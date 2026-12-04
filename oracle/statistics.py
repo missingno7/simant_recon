@@ -9,6 +9,7 @@ from pathlib import Path
 import random
 
 from .compare import observations, sequence
+from .verification import CONTROLLED, INPUTS, REPLAYED, describe as verification
 
 SCHEMA = "simant-statistical-sample-v1"
 # Practical margins in the units below. The scenario fixes the observation
@@ -118,7 +119,8 @@ def holm(pvalues):
     return adjusted
 
 
-def compare(reference, candidate, *, trials=1999, alpha=0.05, min_runs=8):
+def compare(reference, candidate, *, trials=1999, alpha=0.05, min_runs=8, inputs=(CONTROLLED,)):
+    inputs = tuple(inputs)
     for key in ("schema", "command_sha256", "clock", "steps", "start_step", "staged_save_sha256"):
         if reference.get(key) != candidate.get(key):
             raise ValueError(f"Different statistical experiment {key}")
@@ -164,7 +166,10 @@ def compare(reference, candidate, *, trials=1999, alpha=0.05, min_runs=8):
         row["detected_difference"] = adjusted[key] <= alpha
     enough = min(len(left), len(right)) >= min_runs
     passed = all(row["within_sample_margin"] and not row["detected_difference"] for row in reports.values())
-    return {"status": "INSUFFICIENT_RUNS" if not enough else "PASS" if passed else "FAIL",
+    status = "INSUFFICIENT_RUNS" if not enough else "PASS" if passed else "FAIL"
+    if REPLAYED in inputs and status == "PASS":
+        status = "REPLAY_MATCH"
+    return {"status": status, "verification": verification(5, inputs),
             "paired": paired, "alpha": alpha, "permutation": "exact" if exact else "monte-carlo",
             "assignments": 2 ** len(left) if exact else trials, "metrics": reports}
 
@@ -179,11 +184,13 @@ def main():
     compare_parser = commands.add_parser("compare")
     compare_parser.add_argument("reference", type=Path)
     compare_parser.add_argument("candidate", type=Path)
+    compare_parser.add_argument("--inputs", choices=INPUTS, action="append", required=True)
     args = parser.parse_args()
     if args.action == "summarize":
         result = summarize(args.captures, start_step=args.start_step)
     else:
-        result = compare(*(json.loads(path.read_text()) for path in (args.reference, args.candidate)))
+        result = compare(*(json.loads(path.read_text()) for path in (args.reference, args.candidate)),
+                         inputs=args.inputs)
     print(json.dumps(result, indent=2))
     return int(result.get("status", "PASS") != "PASS")
 

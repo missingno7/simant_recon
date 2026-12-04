@@ -132,7 +132,7 @@ def decode_frames(image, base, plan, out, guest, steps, full_every):
 
 
 def record(out, *, semantic, observer, build_report=None, saved_game=None, cycles=None,
-           host_seconds=None, max_steps=10000, full_every=256, seeds=None):
+           host_seconds=None, max_steps=10000, full_every=256, seeds=None, sound_off=False):
     capture.hidden_desktop.install()
     out = capture.run.observation_path(out)
     observer_receipt = json.loads(observer.read_text())
@@ -188,6 +188,8 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
         script.write_text(header + "\n".join(event.line() for _, event in transitions) + "\n", encoding="ascii")
         guest = out / "guest"
         args = capture.runner_args(guest, script, cycles, host_seconds, build_report, saved_game=saved_game)
+        if sound_off:
+            args += ["--sound-off"]
         args += ["--capture-observer", str(observer), "--observer-config", str(config)]
         if ideal:
             args += ["--ideal-clock", str(clock_path)]
@@ -217,6 +219,7 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
     receipt = {"schema": "simant-semantic-observation-v2", "steps": len(steps),
                "boundary": "DoAntSim:before-retf",
                "clock_contract": "ideal-v1" if ideal else "cycle-clock",
+               "sound_off": sound_off,
                "initial_draw_states": seeds,
                "staged_save_sha256": staged_save_sha256,
                "command_stream_sha256": capture.sha(semantic),

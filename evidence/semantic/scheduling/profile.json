@@ -1,0 +1,63 @@
+{
+  "id": "dos-logical-read-boundary-v1",
+  "scope": "Local DOS VGA play. Sound-off verification uses a fixed BIOS tick rate. Sound-on adds ordered device/IRQ inputs described by ideal-v1.",
+  "sources": [
+    "src/startup/main.c",
+    "src/ui/view_dialog_helpers.c",
+    "src/window/alerts.c",
+    "evidence/semantic/execution-model/schedule.json",
+    "portable/whole_program/platform/README.md",
+    "portable/tests/acceptance/ideal/README.md"
+  ],
+  "speeds": [
+    {"value": 0, "name": "slow", "delay_mac_ticks": 21, "redraw_period_passes": 1},
+    {"value": 1, "name": "normal", "delay_mac_ticks": 7, "redraw_period_passes": 1},
+    {"value": 2, "name": "fast", "delay_mac_ticks": 0, "redraw_period_passes": 1},
+    {"value": 3, "name": "ultra", "delay_mac_ticks": -1, "redraw_period_passes": 4}
+  ],
+  "entry": {
+    "speed": 1,
+    "phase": 0,
+    "map_flip": 0,
+    "yard_stamp": "uninitialized automatic slot in the DOS executable"
+  },
+  "pass_order": [
+    "Check locks, service queued sound, increment outer_iteration, then read MacTickCount as deadline.",
+    "If GamePaused==0 or (MeMoveMe!=0 and CurGameTool<10), add speed delay to deadline and perform one complete DoAntSim.",
+    "Read live GameSpeed and phase. Enter redraw when speed!=3 or (phase & 3)==0.",
+    "In the redraw block update open Map, Yard, Edit in that order. Run the recurring input pump at least once, then poll MacTickCount and repeat only while it is below deadline.",
+    "Always pump once more, including on an Ultra pass with no redraw. Set phase=(phase+1)&63. Repeat without step debt."
+  ],
+  "views": {
+    "map": "If open, a nonnegative map flip, background Map and non-Ultra speed take the background lane. If not blocked, draw on odd flip then XOR 1; if blocked, neither. All other open-Map passes regenerate and draw, then zero flip.",
+    "yard": "If open, call WaitedEnough(stamp,72) first, even for mode<=2. Draw when due or mode<=2. Otherwise refresh message for mode>1. A backwards sample or expiry refreshes stamp with an additional read.",
+    "edit": "If open, update edit then call the empty post-update hook. The logical sequence is PreDrawSpider, PreDrawBalloons/DrawCurBalloons, visible DrawSpider including DrawPalps and speech, then DrawBalloons.",
+    "nested": "Preserve extra logical draw work in in-step feedback and synchronous animations, input expose/scroll/tool paths and modal loops. Yard draw runs rain before swarms. Cat walking meow and dog bark use MapMode==0 and YardMode<2 in the simulation update even without outer redraw."
+  },
+  "commands": {
+    "source": "src/ui/view_dialog_helpers.c; src/ui/game_menu.c; src/window/events.c",
+    "outer": "DoEvent recursion guard, deferred file/quit, one window event, held Ctrl cursor actions and BIOS key. Edge scrolling follows in its helper. Accelerator admission and eventual menu command can be distinct pumps.",
+    "external": "At admitted clock reads deliver due BIOS-tick script transitions after device work, preserving equal-threshold file order. Modal tracking yields at its own reads. V2 can additionally queue gestures at a named logical boundary, with dispatch deferred to clock admission."
+  },
+  "time_inputs": {
+    "quantum_ns": 1000000,
+    "display_period_ns": [16800000000, 1007],
+    "bios_tick_rate_hz_sound_off": [14318180, 786432],
+    "bios_origin": 786520,
+    "bios_day_ticks": 1573040,
+    "software_tick_origin": 0,
+    "ram_seed_046c_0000": 0,
+    "civil_origin": "1992-01-01T12:00:00",
+    "reads": ["TickCount", "BIOS tick read/stamp", "interrupt countdown read", "BIOS keyboard poll/retry", "window input count", "scan state, Scroll Lock and modifier byte", "mouse state and cursor refresh"],
+    "advance": "An eligible read charges Q unless a qualifying video write is pending in its current grid interval. Then choose the strictly next rational grid edge rounded up to ns. IRQ-origin, IF-disabled and nested/internal reads cost zero. Other computation costs zero.",
+    "fixed_rate_tick_delta": "For logical endpoint times a and b in ns, floor(b * 14318180 / (786432 * 1000000000)) - floor(a * 14318180 / (786432 * 1000000000)). Add to BIOS modulo 1573040 and to the private count modulo 2^32 while enabled.",
+    "per_pass": "Sum admitted-read charges, including nested work, and apply the endpoint formula. No fixed tick count per pass. Positive deadline offsets impose a minimum difference of seven/three software ticks from the initial sample for Slow/Normal when stepping, before the final pump; Fast/Ultra have no positive minimum.",
+    "sound_on": "Replace fixed-rate advancement with actual old-INT08 chaining times from the independently advanced fast/slow PIT, IRQ and sound provider timeline. Mode 6 uses divisor 214 with chain reload 306 and first remaining 1, then divisor 3424 with reload 19 and first remaining (old_remaining>>4)+1 in its inactive-sample branch. Derive countdown and song/sample completion at ordered endpoints."
+  },
+  "rng": {
+    "before_game_seed": {"S": 0, "R": 1},
+    "algorithm": {"S": "16-bit left shift with carry feedback 0x1bf5", "R": "32-bit state * 214013 + 2531011; result bits 16..30"},
+    "startup": "DOS query stub leaves AX=0, entering both seed calls. SeedSRand sets S=low16(TickCount)^0x3751. SeedRRand seeds S again, takes one SRand128 to select the warm-up count, seeds R with a fresh low16(TickCount), then advances R that many times.",
+    "world": "RandYard consumes R to generate patch seeds. RandWorld replaces S with the selected patch seed before building the local world. Load does not restore either live state. RAM at 046C:0000 is not the BIOS clock or the gameplay R state."
+  }
+}

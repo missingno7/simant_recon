@@ -6,6 +6,7 @@ from pathlib import Path
 from dos import run
 
 from . import commands, compare, decode
+from .verification import INPUTS
 
 
 def main():
@@ -37,20 +38,23 @@ def main():
     sub.add_argument("--seed", type=lambda word: int(word, 0), nargs=2, metavar=("S", "R"),
                      help="Set S and R at the first DOS step, for ideal-clock statistical samples")
     sub.add_argument("--full-every", type=int, default=256, help="Keep one full V2 checkpoint every N steps")
+    sub.add_argument("--sound-off", action="store_true", help="Stage shipped Sound Mode: 0 in a V2 capture")
     sub = subs.add_parser("compare")
     sub.add_argument("reference", type=Path)
     sub.add_argument("candidate", type=Path)
     sub.add_argument("--detail", type=int, default=1, help="Maximum differences to show at the first differing tick")
     sub.add_argument("--shared", action="store_true", help="Compare available values across save and memory")
     sub.add_argument("--ignore-presentation", action="store_true")
+    sub.add_argument("--inputs", choices=INPUTS, action="append", required=True,
+                     help="Declare input provenance. Repeat when both independent rules and external inputs are used.")
     args = parser.parse_args()
     try:
         if args.action == "compare":
             result = compare.compare(compare.sequence(args.reference), compare.sequence(args.candidate),
                                      detail=args.detail, shared=args.shared,
-                                     include_presentation=not args.ignore_presentation)
+                                     include_presentation=not args.ignore_presentation, inputs=args.inputs)
             print(json.dumps(result, indent=2))
-            return result["status"] != "EQUAL"
+            return result["status"] not in ("EQUAL", "REPLAY_MATCH")
         if args.action == "capture":
             settings = dict(build_report=args.build_report, saved_game=args.saved_game,
                             cycles=args.cycles, host_seconds=args.host_seconds, max_steps=args.max_steps)
@@ -60,10 +64,10 @@ def main():
                 if args.scenario or args.unobserved:
                     raise ValueError("The event observer requires --commands and a live capture")
                 result = record(args.out, semantic=args.commands, observer=args.event_observer,
-                                full_every=args.full_every, seeds=args.seed, **settings)
+                                full_every=args.full_every, seeds=args.seed, sound_off=args.sound_off, **settings)
             else:
-                if args.seed is not None:
-                    raise ValueError("--seed requires an ideal-clock semantic event observer")
+                if args.seed is not None or args.sound_off:
+                    raise ValueError("--seed and --sound-off require a semantic event observer")
                 from .capture import record
 
                 result = record(args.out, scenario=args.scenario, semantic=args.commands,

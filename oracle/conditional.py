@@ -1,5 +1,6 @@
 """Run a bounded DOS decision with individually supplied random results."""
 import argparse
+from .verification import CONTROLLED, INPUTS, describe as verification
 import hashlib
 import json
 import sys
@@ -355,6 +356,8 @@ def main():
     parser.add_argument("--out", type=Path, help="Local DOS comparison report under build/")
     parser.add_argument("--cases", action="store_true", help="Print semantic inputs for an independent adapter")
     parser.add_argument("--actual", type=Path, help="Compare adapter outputs keyed by case ID")
+    parser.add_argument("--inputs", choices=INPUTS, action="append",
+                        help="Declare the adapter input provenance when using --actual")
     parser.add_argument("--decision", choices=sorted({case["decision"] for case in directed_cases()}))
     args = parser.parse_args()
     inventory = list(directed_cases())
@@ -365,6 +368,8 @@ def main():
         print(json.dumps({"schema": "simant-conditional-cases-v1", "cases": cases}))
         return 0
     if args.actual:
+        if not args.inputs:
+            parser.error("--actual requires --inputs")
         reference = json.loads((ROOT / "evidence/semantic/verification/conditional-v1.json").read_text())
         if reference["cases_sha256"] != cases_digest(inventory):
             raise ValueError("Conditional case inventory has changed since the reference run")
@@ -372,7 +377,8 @@ def main():
         actual = json.loads(args.actual.read_text(encoding="utf-8"))
         expected = {case["id"]: reference["outputs"][case["id"]] for case in cases}
         problems = [field_name(row[0]) for row in differences(expected, actual, (), False, set())]
-        print(json.dumps({"matched": not problems, "different_fields": problems}))
+        print(json.dumps({"matched": not problems, "different_fields": problems,
+                          "verification": verification(4, args.inputs)}))
         return int(bool(problems))
     pairs, results = {}, []
     for case in cases:
@@ -383,12 +389,15 @@ def main():
         _, original, canonical = pairs[target]
         expected, actual = evaluate(original, case), evaluate(canonical, case)
         results.append({"case": case, "expected": expected, "canonical": actual, "equal": actual == expected})
-    report = {"schema": "simant-conditional-report-v1", "cases_sha256": cases_digest(cases), "builds": {
+    proof = verification(4, (CONTROLLED,))
+    report = {"schema": "simant-conditional-report-v1", "cases_sha256": cases_digest(cases),
+              "verification": proof, "builds": {
         target: pair.identity for target, (pair, _, _) in pairs.items()}, "results": results}
     path = tools().modctx.under_build(args.out)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"{sum(row['equal'] for row in results)}/{len(results)} conditional decisions equal")
+    print(json.dumps({"matched": sum(row["equal"] for row in results), "cases": len(results),
+                      "verification": proof}))
     return int(any(not row["equal"] for row in results))
 
 

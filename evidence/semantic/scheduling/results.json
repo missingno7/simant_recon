@@ -1,0 +1,150 @@
+{
+  "profile": "dos-logical-read-boundary-v1",
+  "recipe": "oracle/scenarios/scheduling-quick.json",
+  "recipe_sha256": "60b6929ea711836239455cb5af2289028af1d526c698a039a0da59f838101452",
+  "original_executable_sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
+  "canonical_source_base": "3701c9ab8ee35ca0a32c1da39ce1941b8e90cabb",
+  "boundary": "after complete DoAntSim, before outer redraw",
+  "scope": "Shipped Sound Mode: 0. Both engines start from their own startup state and execute the ideal program-read rule. The timed gestures and step bound are external inputs.",
+  "observer_clock_revision": "native-clock-v1-display-v4",
+  "original_clock": {
+    "instructions": 471508526,
+    "reads": 59676,
+    "moves": 2308607,
+    "ns": 74796180735,
+    "pit_reads": 0,
+    "vga_reads": 0,
+    "sound_isrs": 0
+  },
+  "original_first_step": {
+    "bios_tick": 786747,
+    "software_tick": 227,
+    "simulation_lfsr": 16738,
+    "runtime_lcg": 2807111349
+  },
+  "original_final_step": {
+    "bios_tick": 787881,
+    "software_tick": 1361,
+    "simulation_lfsr": 24389,
+    "runtime_lcg": 590786722
+  },
+  "timing": {
+    "slow": {
+      "steps": 22,
+      "redraw_eligible": 22,
+      "consecutive_pass_tick_deltas": {
+        "7": 21
+      }
+    },
+    "normal": {
+      "steps": 62,
+      "redraw_eligible": 62,
+      "consecutive_pass_tick_deltas": {
+        "3": 60,
+        "29": 1
+      }
+    },
+    "fast": {
+      "steps": 236,
+      "redraw_eligible": 236,
+      "consecutive_pass_tick_deltas": {
+        "1": 71,
+        "0": 163,
+        "28": 1
+      }
+    },
+    "ultra": {
+      "steps": 2880,
+      "redraw_eligible": 720,
+      "consecutive_pass_tick_deltas": {
+        "0": 2260,
+        "1": 619
+      }
+    }
+  },
+  "original_snapshots_sha256": "d41097cc945ba694703f8e2cb2323b2c5c2c9e558b2e3554c411150eda8ae42c",
+  "runs": {
+    "read-boundary": {
+      "steps": 3200,
+      "gestures": 38,
+      "snapshots_sha256": "d41097cc945ba694703f8e2cb2323b2c5c2c9e558b2e3554c411150eda8ae42c",
+      "script_sha256": "2493df9d9ad88f35dd24a0c2d204818c62ddbf1b8d5a7906b93a17b700a027fb",
+      "comparison": {
+        "status": "EQUAL",
+        "observations_compared": 3200,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        },
+        "skipped_unavailable": [],
+        "first_difference": null,
+        "differences_at_first_tick": []
+      }
+    },
+    "flat-read-control": {
+      "steps": 3200,
+      "gestures": 38,
+      "snapshots_sha256": "2566d71504d1c50c4e5fe02bb81cd53d38671b56750b79688ee5b14645ec0dbb",
+      "script_sha256": "2493df9d9ad88f35dd24a0c2d204818c62ddbf1b8d5a7906b93a17b700a027fb",
+      "comparison": {
+        "status": "DIFFERS",
+        "observations_compared": 1,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": false
+        },
+        "skipped_unavailable": [],
+        "first_difference": {
+          "tick": 1,
+          "subsystem": "clocks",
+          "field": "clocks.bios_tick",
+          "reference": 786747,
+          "candidate": 786746
+        },
+        "differences_at_first_tick": [
+          {
+            "tick": 1,
+            "subsystem": "clocks",
+            "field": "clocks.bios_tick",
+            "reference": 786747,
+            "candidate": 786746
+          },
+          {
+            "tick": 1,
+            "subsystem": "clocks",
+            "field": "clocks.software_tick",
+            "reference": 227,
+            "candidate": 226
+          },
+          {
+            "tick": 1,
+            "subsystem": "creatures",
+            "field": "creatures.cat.deadline",
+            "reference": 881,
+            "candidate": 878
+          }
+        ]
+      },
+      "first_rng_difference": {
+        "step": 86,
+        "reference": {
+          "simulation_lfsr": 59924,
+          "runtime_lcg": 1842561970
+        },
+        "candidate": {
+          "simulation_lfsr": 29962,
+          "runtime_lcg": 1842561970
+        }
+      }
+    }
+  },
+  "native_test_executable_sha256": "fe0d0ad3925bebfee7ddb4c2b37cdb81533de454ecf92a0105c94e1f72df840c"
+}

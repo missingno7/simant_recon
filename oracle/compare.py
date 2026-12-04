@@ -4,6 +4,7 @@ from itertools import islice, zip_longest
 from pathlib import Path
 
 from .snapshot import LIVE
+from .verification import REPLAYED, describe as verification
 
 MISSING = object()
 HEADER = {"schema", "phase", "tick"}
@@ -67,15 +68,21 @@ def describe(diff, tick):
     return out
 
 
-def compare(reference, candidate, *, detail=1, shared=False, include_presentation=True):
+def compare(reference, candidate, *, detail=1, shared=False, include_presentation=True, inputs=()):
     """Report differences on the first unequal observation, in stable field order."""
     if detail < 1:
         raise ValueError("detail must be at least one")
+    inputs = tuple(inputs)
     skipped = set()
     seen = 0
+    phase = None
 
     def result(rows):
-        return {"status": "DIFFERS" if rows else "EQUAL", "observations_compared": seen,
+        level = 3 if phase == "after_step" else 6
+        status = "DIFFERS" if rows else "REPLAY_MATCH" if REPLAYED in inputs else "EQUAL"
+        return {"status": status, "observations_compared": seen,
+                "verification": verification(level, inputs, equal=not rows,
+                                             exact_scope=not shared and include_presentation),
                 "skipped_unavailable": sorted(skipped), "first_difference": rows[0] if rows else None,
                 **({"differences_at_first_tick": rows} if detail > 1 else {})}
 
@@ -83,11 +90,13 @@ def compare(reference, candidate, *, detail=1, shared=False, include_presentatio
                                                       fillvalue=MISSING), 1):
         if left is MISSING or right is MISSING:
             available = right if left is MISSING else left
+            phase = available["phase"]
             value = {"phase": available["phase"], "tick": available["tick"]}
             diff = (("sequence", "observation"), MISSING, value) if left is MISSING else (
                 ("sequence", "observation"), value, MISSING)
             return result([describe(diff, available["tick"])])
         seen = index
+        phase = left["phase"]
         if left["phase"] != right["phase"] and not (
                 shared and {left["phase"], right["phase"]} == {"save", "memory"}):
             return result([describe((("sequence", "phase"), left["phase"], right["phase"]),

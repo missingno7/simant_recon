@@ -403,3 +403,20 @@ acceptance references were migrated by original address and extent with all 40 r
 unchanged (`portable/tests/acceptance/reference_migration.py`, 16 controls): sound off 18/18
 and sound on 18/18 pass with no new gameplay divergence; the playback lane and the full
 upper-layer gate wait for Windows to permit the private-desktop audit again.
+
+### Reference scheduling profile (2026-12-04)
+
+[scheduling.md](scheduling.md) classifies every clock the game reads (physical host time,
+historical machine time, simulation time, logical presentation time, screen refresh) with what
+game logic can observe of each, and states the original outer loop as a portable profile
+(`evidence/semantic/scheduling/profile.json`): step admission per speed and pause, redraw
+admission per speed and phase, presentation-update boundaries, command admission and logical
+clock inputs. The SDL3 port running those rules on its virtual clock, without emulating
+machine time, matched the original DOS executable on all 3,200 Quick Game snapshots at all four
+speeds (sound mode 0, the same 38 timed inputs): an exact level-3 scenario comparison with both
+lanes executing the scheduling rules independently. Removing the logical video-write boundary
+changes the cat deadline at step 1 and S at step 86, so that boundary is part of the observable
+schedule; physical refresh is not. Win16 keeps each step's internal order but admits steps and
+redraws on a different timer. The oracle now labels every comparison with its verification
+level and input provenance (`oracle/verification.py`). Open: pause with a walking player, clock
+wraparound, sound-on scheduling without an audio device.

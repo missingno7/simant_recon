@@ -30,8 +30,8 @@ foreach ($lane in 'closed', 'open') {
 foreach ($lane in 'hidden', 'visible') {
     python -m oracle capture --commands "oracle/scenarios/event-palps-$lane.json" --event-observer $observer --saved-game "$work/spider-fixture/A.ANT" --out "$work/spider-$lane" --cycles 10000 --host-seconds 120 --max-steps 84 --full-every 64
 }
-python -m oracle.measure rng-delta "$work/yard-closed" "$work/yard-open"
-python -m oracle.measure rng-delta "$work/spider-hidden" "$work/spider-visible"
+python -m oracle.measure rng-delta "$work/yard-closed" "$work/yard-open" --inputs controlled_external_inputs
+python -m oracle.measure rng-delta "$work/spider-hidden" "$work/spider-visible" --inputs controlled_external_inputs
 
 python -m evidence.semantic.presentation.speech_fixture $base "$work/speech-fixture/A.ANT"
 foreach ($lane in 'closed', 'open') {

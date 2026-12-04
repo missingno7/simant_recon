@@ -175,6 +175,24 @@ class CompareTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "expected observation tick 2"):
             compare.compare(self.original, bad)
 
+    def test_verification_scope_and_input_provenance(self):
+        from oracle.verification import CONTROLLED, INDEPENDENT, REPLAYED
+
+        inputs = (INDEPENDENT, CONTROLLED)
+        exact = compare.compare(self.original, self.original, inputs=inputs)
+        self.assertEqual(exact["verification"], {"level": 3, "inputs": list(inputs),
+                                                "independent_equivalence": True})
+        replay = compare.compare(self.original, self.original, inputs=(*inputs, REPLAYED))
+        self.assertEqual(replay["status"], "REPLAY_MATCH")
+        self.assertFalse(replay["verification"]["independent_equivalence"])
+        filtered = compare.compare(self.original, self.original, inputs=inputs,
+                                   include_presentation=False)
+        self.assertFalse(filtered["verification"]["independent_equivalence"])
+        saved = decode.decode_save(fixture_save())
+        integration = compare.compare([saved], [saved], inputs=(CONTROLLED,))
+        self.assertEqual(integration["verification"]["level"], 6)
+        self.assertFalse(integration["verification"]["independent_equivalence"])
+
 
 @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "JSON Schema validator missing")
 class CommandsTest(unittest.TestCase):

@@ -90,6 +90,15 @@ class StatisticsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "continuous"):
             statistics.metrics([first, second])
 
+    def test_replayed_samples_cannot_pass_as_independent(self):
+        from oracle.verification import CONTROLLED, REPLAYED
+
+        observed = sample()
+        result = statistics.compare(observed, observed, inputs=(CONTROLLED, REPLAYED))
+        self.assertEqual(result["status"], "REPLAY_MATCH")
+        self.assertEqual(result["verification"]["level"], 5)
+        self.assertFalse(result["verification"]["independent_equivalence"])
+
     def test_unpaired_distance_and_holm(self):
         candidate = sample(10)
         for run in candidate["runs"]:

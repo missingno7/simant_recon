@@ -1,0 +1,163 @@
+# DOS reference scheduling
+
+The reference profile advances the original game in program order. A profile
+pass may admit a simulation step, logical presentation work and commands. The
+same execution can run headless. Physical scanout and audio consumption are
+outputs. [Machine-readable profile](../evidence/semantic/scheduling/profile.json)
+
+## Clocks the game observes
+
+| Domain | What can affect execution |
+|---|---|
+| Physical host time | SDL pacing and wake opportunities in live play. A deterministic run uses an independent virtual epoch. DOS civil time also reaches the allocator's diagnostic dump. |
+| Historical machine time | BIOS events read the day count or its low word. The private input interrupt count wraps at 32 bits and has its own enable. Input feedback reads a saturating countdown and keyboard emulation reads an IRQ phase. Sound reprograms the PIT and changes when it chains the old IRQ. Normal DOSBox cycle budgets affect when IRQs arrive. |
+| Simulation time | `GameTime` counts steps, `Cycle` wraps after 4096 and `YardCycle` modulo 1024. Per-entity, tutorial, history and colony phases advance at their own eligible calls. Bird and cat poll during steps but compare deadlines against outer passes and Mac ticks respectively. |
+| Logical presentation time | Outer phase, map flip, absolute software/Mac tick deadlines, modal waits, and the song sequencer. Speech, balloons, ribbons, barks and themes have distinct polling and visibility predicates. Some reads advance gameplay or consume S even with sound disabled or without physical drawing. |
+| Screen refresh | Ideal-v1 uses a virtual mode-12h grid and a qualifying video-write latch. The next admitted read can sample a later tick after a write. Physical refresh and SDL uploads are outside that calculation. |
+
+`MacTickCount` multiplies the private count by three with DOS long width.
+Absolute deadlines generally use signed comparisons and can observe wrap.
+`WaitedEnough` specifically accepts a backwards sample and re-stamps with
+another read. BIOS wraps at its day boundary, independently of the private
+counter. Saved absolute deadlines can be loaded against the current process's
+counters. Both DOS dword helpers read low and high words separately, so a
+hardware IRQ at a word carry can interrupt the read. Ideal-v1 advances time
+before the helper runs. The [clock classification](../evidence/semantic/scheduling/clocks.json)
+covers every timer row in the [execution registry](../evidence/semantic/execution-model/schedule.json),
+including sentinel and mixed-use fields.
+
+## Outer pass
+
+1. Check window locks, service pending sound, increment the outer iteration
+   count and take a Mac tick sample. If running or walking with `MeMoveMe != 0
+   && CurGameTool < 10`, add the speed delay and call `DoAntSim` once. The
+   pause exception runs the full step.
+2. Admit redraw on every Slow, Normal or Fast pass and on Ultra phases where
+   `phase & 3 == 0`. Use the live speed and window state. Process open Map,
+   Yard and Edit in that order. The unblocked background Map can alternate
+   updates at non-Ultra speeds. The Yard calls `WaitedEnough(stamp,72)` in
+   software ticks, even in modes 0–2 where it draws regardless. In mode 3 it
+   refreshes the message between full redraws. The initial DOS yard stamp is
+   an uninitialized local. Edit prepares spider and current balloons before
+   visible spider/palp/speech work and final balloon drawing.
+3. If redraw was admitted, pump events and edge scrolling at least once, then
+   repeat while the current Mac tick sample is below the deadline. The running
+   offsets are 21, 7, 0 and −1 for Slow through Ultra. On a paused pass without
+   walking the deadline remains the initial sample. Always run the final
+   pump, including on an Ultra pass with no redraw. Finish by advancing phase
+   modulo 64. Held experimental tools can increment it within a pump.
+
+The pump can handle deferred file/quit actions, a window event, held Ctrl
+cursor keys and BIOS keys. Accelerators may enqueue a menu command for
+another pump. Synchronous animation, modal tracking, feedback, scroll and
+expose can perform more input and logical draws inside these operations.
+The outer loop carries no missed-step credit. [DOS loop](../src/startup/main.c) ·
+[Execution model](execution-model.md)
+
+## Logical clock inputs
+
+At main entry ideal-v1 starts elapsed time at zero, BIOS at `0xC0058`,
+the private count at zero, and civil time at noon on 1992-01-01. Each eligible
+foreground read charges 1 ms. The set includes clock and countdown reads,
+input queue counts, keyboard/mouse polls, modifier reads and foreground BIOS
+stamps. Nested/internal, IRQ-origin and IF-disabled reads cost zero. After a
+qualifying VGA aperture or palette write, the next eligible read advances to
+the next rational grid edge (period 16,800,000,000/1007 ns, endpoint rounded
+up). Qualifying writes include every store to A0000h–AFFFFh, even when the
+pixel value stays the same, DAC data and attribute palette/overscan data.
+Writes already retired by an edge have no effect. Advance devices to the
+endpoint, then admit eligible script inputs by elapsed BIOS ticks in file order.
+The timed recipe rounds each gesture threshold up to the next BIOS tick.
+
+With sound off, take the difference of the fixed-rate tick counts at the
+previous and current endpoint, using `floor(elapsed_ns * 14318180 /
+(786432 * 1000000000))`. The amount per pass follows its reads and grid edges.
+The positive speed delays require seven or three private ticks from the initial
+sample before the wait finishes, and the final pump can add more. Fast and
+Ultra have no positive minimum. Sound Mode 6 needs the actual old-INT08
+chaining schedule because timer reloads and sound requests can change clock
+edges and song completion. [Ideal clock contract](../portable/tests/acceptance/ideal/README.md)
+
+S starts from zero-initialized storage and the CRT R state starts at 1.
+The DOS startup stub leaves AX zero and enters both seed calls. S takes the
+low TickCount word XOR `0x3751`. `SeedRRand` repeats the S seed, uses the
+low seven bits of one advanced S state for the warm-up length, seeds R from
+a fresh low TickCount word and advances R that many times. S keeps its 16-bit `0x1bf5` feedback;
+R keeps its 32-bit `214013 * state + 2531011` recurrence and bits 16–30
+output. `RandYard` generates patch seeds with R and `RandWorld` installs
+the selected patch seed in S. The ideal RAM word at 046C:0000 is at a separate
+address. The save format omits both live RNG states.
+[RNG source](../src/simulation/random.c) · [Scheduling data](../evidence/semantic/scheduling/profile.json)
+
+A restartable checkpoint also needs both live RNG states, the clock and grid
+phases, enable/countdown state, the pass and draw phases, pending input and
+logical work, and the view state that gates it. A checkpoint inside a modal
+operation needs that operation's continuation. The level-3 test starts at
+process entry and observes completed simulation steps.
+
+The cat's inactive checks are clock-admitted and run only on a step. Changing
+speed changed measured closed-view spawn checks from 46.9 per 1,000 Slow
+steps to 2.5 at Ultra. Bird checks are instead due after outer passes.
+Dog barks and walking-cat meows observe the logical yard view even on a
+pass that skips redraw. Draw-time speech and ribbons test their deadlines
+at the relevant draw; advancing the clock alone does not make them expire.
+[Presentation experiments](presentation-effects.md)
+
+## Win16 boundary
+
+Win16 keeps the admitted step's relative ordering, phase masks, pause-walk
+exception, RNG recurrences and many local view/deadline rules. Its root
+timer ID 0 requests 17 ms when active and 170 ms when deactivated. The
+callback drains queued timer messages into credits and permits bounded
+repeat passes. The reviewed exit conditions include two extra credits with
+three passes, three extra credits, a left press or loss of the root window.
+Modal pumps may dispatch timers unless suspended. Its speed
+thresholds are callback credits (6, 2, 0, −1); Fast schedules every second
+redraw phase, Ultra every fourth, subject to window and activation gates.
+
+Win16 passes `GetTickCount()/55` through the same factor-of-three conversion.
+`SimBird` still uses +30/+20 but counts callback passes. Paint can reuse
+the edit buffer without generating it, and iconic updates can draw from S.
+The clocks and admission rules therefore diverge even where the operation
+body matches. A portable contract can preserve the shared step and view-rule
+semantics across both hosts. Comparing complete trajectories requires picking
+the corresponding scheduling profile. [DOS and Win16 evidence](dos-windows.md)
+
+## Portable level-3 verification
+
+The original under ideal-v1 and the fresh SDL3 build agreed on all 3,200
+complete semantic snapshots across Normal, Slow, Fast and Ultra, including both
+RNGs, both clocks and absolute deadlines. A fixed-rate tick accumulator and
+the native logical read rule suffice for this Sound Mode 0 scenario. The
+original capture recorded zero sound ISR entries and zero direct PIT or VGA
+status reads. Both runs started independently and received the same 38 timed
+gestures. The final step boundary stopped observation in each run.
+
+| Speed | Steps | Private-tick deltas between consecutive passes at that speed |
+|---|---:|---|
+| Slow | 22 | 7 |
+| Normal | 62 | 3, 29 |
+| Fast | 236 | 0, 1, 28 |
+| Ultra | 2,880 | 0, 1 |
+
+With the same native code and flat 1 ms charges, the control first differed
+at step 1 (software tick 226 vs 227, cat deadline 878 vs 881), and S first
+diverged at step 86. The virtual video-write boundary matters even on a
+headless host. A passive renderer could emit corresponding logical write
+boundaries, but parity with the canonical renderer's write admission remains
+to be established. The portable result covers Quick Game and four speeds.
+Named window/step gesture adapters, paused walking, the first mode-3 yard
+stamp, wraparound and sound-on parity under a device-free scheduler remain
+outside this experiment. [Comparison evidence](../evidence/semantic/scheduling/results.json)
+
+Run from the root with a local SDL3 SDK, the pinned DOS tools and Visual
+Studio's `vswhere.exe` on PATH. The verifier builds a test observer around
+the native step, projects complete snapshot fields through the existing
+DOS and native bindings, and runs an independent negative control.
+
+```powershell
+python dos/build.py --link --jobs 8
+python portable/build.py --out build/workers/sched-profile/native
+python -m oracle.ideal --out build/workers/sched-profile/observer
+python evidence/semantic/scheduling/verify.py --build build/workers/sched-profile/native --dos-observer build/workers/sched-profile/observer/observer-build.json --out build/workers/sched-profile/comparison
+```

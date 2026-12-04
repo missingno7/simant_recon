@@ -6,6 +6,30 @@ describes the inputs it can replay. Run both implementations independently and c
 their outputs offline. The reference stream supplies no state, RNG choices or timings to
 the implementation under test.
 
+## Verification ladder
+
+| Level | Comparison |
+|---|---|
+| 1 | Exact algorithm from identical state using the original RNGs |
+| 2 | Exact subsystem mutations, operation order and RNG consumption |
+| 3 | Exact scenario snapshots under equivalent scheduling and commands |
+| 4 | Conditional differential decisions from controlled state and random inputs |
+| 5 | Comparison of independently generated distributions when trajectories cannot genuinely match |
+| 6 | Gameplay invariants and integration, including save/load projections |
+
+Each comparison reports its level and declared input provenance in
+`verification`. Use `--inputs independent_scheduling` when each run executes the
+schedule itself and `--inputs controlled_external_inputs` for gestures, fixtures, initial
+states or controlled draws supplied by the experiment. Repeat the flag when both apply.
+Use `--inputs replayed_original_decisions` whenever the candidate consumes original
+decisions, timings or outputs. A matching snapshot replay reports `REPLAY_MATCH`
+and `independent_equivalence: false`.
+The comparator checks values, so the caller is responsible for the input declaration.
+Programmatic snapshot comparisons with no declaration leave the input list empty and
+make no equivalence claim. Shared or filtered comparisons are scoped diagnostics.
+Level 5 remains a fallback. Its pass is bounded by the sample and declared margins.
+See the [scheduling profile and measured adapter scope](../docs/scheduling.md).
+
 ## Observe and compare
 
 Run these commands from the repository root. Captures use pinned DOSBox-X on the private
@@ -15,7 +39,7 @@ bindings use Capstone, as the reconstruction tools do.
 ```powershell
 python -m oracle capture --commands oracle/scenarios/new-game-save.json --out build/workers/oracle-1/original
 python -m oracle capture --scenario dos/scenarios/new-game-save.json --build-report build/current/dos/build-report.json --out build/workers/oracle-1/canonical-run
-python -m oracle compare build/workers/oracle-1/original/snapshots.jsonl build/workers/oracle-1/canonical-run/snapshots.jsonl --detail 5
+python -m oracle compare build/workers/oracle-1/original/snapshots.jsonl build/workers/oracle-1/canonical-run/snapshots.jsonl --detail 5 --inputs independent_scheduling --inputs controlled_external_inputs
 
 python -m oracle decode-save build/workers/oracle-1/original/guest/A.ANT --out build/workers/oracle-1/save.json
 python -m oracle decode-memory build/workers/oracle-1/original/guest/exec-post.1.bin --out build/workers/oracle-1/memory.json
@@ -135,7 +159,7 @@ $observer = 'build/oracle-event-observer/observer-build.json'
 $recipe = 'oracle/scenarios/event-save-load.json'
 python -m oracle capture --commands $recipe --event-observer $observer --out build/event-original
 python -m oracle capture --commands $recipe --event-observer $observer --build-report build/current/dos/build-report.json --out build/event-canonical
-python -m oracle compare build/event-original/snapshots.jsonl build/event-canonical/snapshots.jsonl --detail 5
+python -m oracle compare build/event-original/snapshots.jsonl build/event-canonical/snapshots.jsonl --detail 5 --inputs independent_scheduling --inputs controlled_external_inputs
 ```
 
 `event-window-admission` demonstrates a command following `window_opened`.
@@ -149,7 +173,7 @@ prepared from the original save above.
 python -m oracle.fixtures build/event-original/guest/A.ANT --out build/event-yard-input/A.ANT
 python -m oracle capture --commands oracle/scenarios/event-yard-open.json --event-observer $observer --saved-game build/event-yard-input/A.ANT --out build/event-yard-open
 python -m oracle capture --commands oracle/scenarios/event-yard-closed.json --event-observer $observer --saved-game build/event-yard-input/A.ANT --out build/event-yard-closed
-python -m oracle.measure rng-delta build/event-yard-closed build/event-yard-open
+python -m oracle.measure rng-delta build/event-yard-closed build/event-yard-open --inputs controlled_external_inputs
 ```
 
 The prepared save deliberately sets rain active, two airborne ants across
@@ -194,7 +218,7 @@ $observer = 'build/scratch/oracle-ideal/observer-build.json'
 $recipe = 'oracle/scenarios/event-planes-spider.json'
 python -m oracle capture --commands $recipe --event-observer $observer --out build/scratch/ideal-original
 python -m oracle capture --commands $recipe --event-observer $observer --build-report build/current/dos/build-report.json --out build/scratch/ideal-canonical
-python -m oracle compare build/scratch/ideal-original/snapshots.jsonl build/scratch/ideal-canonical/snapshots.jsonl
+python -m oracle compare build/scratch/ideal-original/snapshots.jsonl build/scratch/ideal-canonical/snapshots.jsonl --inputs independent_scheduling --inputs controlled_external_inputs
 ```
 
 The V2 observer still admits the command at its named game event. The ideal-v1
@@ -217,7 +241,7 @@ diverged at step 61 on the cycle-clock observer.
 ```powershell
 python -m oracle.conditional --out build/scratch/conditional.json
 python -m oracle.conditional --cases
-python -m oracle.conditional --actual build/scratch/adapter-results.json
+python -m oracle.conditional --actual build/scratch/adapter-results.json --inputs controlled_external_inputs
 ```
 
 The first command requires the original, pinned MSC toolchain and Unicorn. It
@@ -276,7 +300,7 @@ for ($i = 0; $i -lt $ref.runs.Count; $i++) {
     $captures += $dir
 }
 python -m oracle.statistics summarize @captures | Set-Content -Encoding ascii build/scratch/stat-control.json
-python -m oracle.statistics compare $reference build/scratch/stat-control.json
+python -m oracle.statistics compare $reference build/scratch/stat-control.json --inputs controlled_external_inputs
 ```
 
 Use [the statistical sample schema](schema/statistical-sample-v1.json) for a
@@ -311,9 +335,9 @@ recomputes the metrics from the altered stream.
 ## Gameplay invariants
 
 ```powershell
-python -m oracle.invariants build/scratch/ideal-original/snapshots.jsonl
+python -m oracle.invariants build/scratch/ideal-original/snapshots.jsonl --inputs controlled_external_inputs
 python -m oracle.invariants --capture-roundtrip build/scratch/original-new-game-save --out build/scratch/load-check
-python -m oracle.invariants build/scratch/load-check/loaded.json --roundtrip-from build/scratch/load-check/saved.json
+python -m oracle.invariants build/scratch/load-check/loaded.json --roundtrip-from build/scratch/load-check/saved.json --inputs controlled_external_inputs
 ```
 
 For the live load check, obtain `build/scratch/original-new-game-save` with

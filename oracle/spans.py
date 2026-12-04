@@ -14,12 +14,16 @@ def projected_records(tree):
             yield from projected_records(field)
 
 
-def save_spans(binding, base):
+def selected_records():
     selected = set(projected_records(snapshot.TREE)) | {"OptionStates"}
     for suffix in snapshot.PLANES.values():
         selected.add("ListIndex" + suffix)
         selected.update(suffix + "list" + name for name in "XYTMS")
-    for name in sorted(selected):
+    return sorted(selected)
+
+
+def save_spans(binding, base):
+    for name in selected_records():
         _, length, _ = snapshot.records()[name]
         symbol, extra = name, 0
         if name.startswith("("):

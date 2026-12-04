@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .compare import differences, field_name, observations, sequence
 from .snapshot import PLANES
+from .verification import CONTROLLED, INPUTS, describe as verification
 
 ANT = "evidence/semantic/ant-model/fields.json"
 WORLD = "evidence/semantic/world-model/fields.json"
@@ -117,7 +118,7 @@ def roundtrip(saved, loaded):
     yield "roundtrip_pause", "options.paused", loaded["options"]["paused"] == 1, loaded["options"]["paused"]
 
 
-def report(rows, saved=None):
+def report(rows, saved=None, *, inputs=(CONTROLLED,)):
     counts, violations, first = Counter(), Counter(), {}
     total = 0
 
@@ -135,7 +136,8 @@ def report(rows, saved=None):
             add(roundtrip(saved, row), row["tick"])
     if not total:
         raise ValueError("No observations supplied")
-    return {"schema": "simant-invariant-report-v1", "observations": total, "checks": {
+    return {"schema": "simant-invariant-report-v1", "observations": total,
+            "verification": verification(6, inputs), "checks": {
         name: {"scope": scope, "source": source, "checks": counts[name], "violations": violations[name],
                "first": first.get(name)}
         for name, (scope, source) in RULES.items()}}
@@ -202,6 +204,8 @@ def main():
     parser.add_argument("--capture-roundtrip", type=Path, metavar="ORIGINAL_CAPTURE",
                         help="Replay LoadGame on the original using A.ANT from a prior capture")
     parser.add_argument("--out", type=Path, help="Scratch directory for a live round trip")
+    parser.add_argument("--inputs", choices=INPUTS, action="append",
+                        help="Declare input provenance for a supplied snapshot stream")
     args = parser.parse_args()
     if args.capture_roundtrip:
         if not args.out or args.snapshots or args.roundtrip_from:
@@ -213,7 +217,9 @@ def main():
         saved = None
         if args.roundtrip_from:
             saved, = observations(sequence(args.roundtrip_from))
-        result = report(sequence(args.snapshots), saved)
+        if not args.inputs:
+            parser.error("Provide --inputs for supplied snapshots")
+        result = report(sequence(args.snapshots), saved, inputs=args.inputs)
     print(json.dumps(result, indent=2))
     return int(any(row["violations"] and row["scope"] != "hypothesis" for row in result["checks"].values()))
 

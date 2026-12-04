@@ -4,9 +4,10 @@ import json
 from pathlib import Path
 
 from . import compare
+from .verification import INPUTS, describe as verification
 
 
-def rng_delta(reference, candidate):
+def rng_delta(reference, candidate, *, inputs=()):
     """Report observed draw counts and the first differing paired RNG state."""
     def trace(path):
         return json.loads((path / "rng.json").read_text())
@@ -20,7 +21,8 @@ def rng_delta(reference, candidate):
             first = {"step": x["tick"], "reference": {key: x[key] for key in keys},
                      "candidate": {key: y[key] for key in keys}}
             break
-    return {"reference_steps": len(a["steps"]), "candidate_steps": len(b["steps"]),
+    return {"verification": verification(3, inputs),
+            "reference_steps": len(a["steps"]), "candidate_steps": len(b["steps"]),
             "reference_draws": counts[0], "candidate_draws": counts[1], "first_rng_difference": first}
 
 
@@ -60,9 +62,10 @@ def main():
     rng = subs.add_parser("rng-delta")
     rng.add_argument("reference", type=Path)
     rng.add_argument("candidate", type=Path)
+    rng.add_argument("--inputs", choices=INPUTS, action="append", required=True)
     args = parser.parse_args()
     result = (caste_path(args.snapshots) if args.action == "caste-path"
-              else rng_delta(args.reference, args.candidate))
+              else rng_delta(args.reference, args.candidate, inputs=args.inputs))
     print(json.dumps(result, indent=2))
 
 
