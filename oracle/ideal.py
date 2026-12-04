@@ -49,7 +49,9 @@ def extension(out):
                         'if(getenv("SIMANT_IDEAL") && !semantic_config && (!compact_context_fingerprints')
     compact.write_text(text, encoding="utf-8")
     (out / OBSERVER.name).write_bytes(OBSERVER.read_bytes())
-    return {str(path): ideal_build.sha(path) for path in (Path(__file__), OBSERVER)}
+    checkpoint = Path(__file__).with_name("checkpoint_observer.inc")
+    (out / checkpoint.name).write_bytes(checkpoint.read_bytes())
+    return {str(path): ideal_build.sha(path) for path in (Path(__file__), OBSERVER, checkpoint)}
 
 
 def bind(memory, base, addresses, build_report):

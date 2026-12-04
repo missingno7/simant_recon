@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SimAnt live checkpoint candidate v1",
+  "description": "Evidence-bearing original DOS capture, separate from SaveRec. Version 1 is explicitly incomplete: this schema cannot certify arbitrary continuation or portable heap restoration. Addresses and raw bytes are historical adapter data, not a required modern representation.",
+  "type": "object",
+  "required": ["schema", "boundary", "step", "completeness", "identity", "provenance", "fields", "inventory", "machine"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "simant-checkpoint-v1"},
+    "boundary": {"const": "DoAntSim:before-retf"},
+    "step": {"type": "integer", "minimum": 1},
+    "completeness": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "resumable", "blockers"],
+      "properties": {
+        "status": {"const": "incomplete"},
+        "resumable": {"const": false},
+        "blockers": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    },
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["oracle_sha256", "load_base", "clock_contract"],
+      "properties": {
+        "oracle_sha256": {"$ref": "#/$defs/digest"},
+        "load_base": {"type": "integer", "minimum": 0, "multipleOf": 16},
+        "clock_contract": {"const": "ideal-v1"}
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["capture_receipt_sha256", "memory_sha256", "graph_sha256", "declarations_sha256", "verified_object_fixups", "program_sha256", "command_stream_sha256"],
+      "properties": {
+        "capture_receipt_sha256": {"$ref": "#/$defs/digest"},
+        "memory_sha256": {"$ref": "#/$defs/digest"},
+        "graph_sha256": {"$ref": "#/$defs/digest"},
+        "declarations_sha256": {"$ref": "#/$defs/digest"},
+        "program_sha256": {"$ref": "#/$defs/digest"},
+        "command_stream_sha256": {"$ref": "#/$defs/digest"},
+        "verified_object_fixups": {"type": "boolean"}
+      }
+    },
+    "fields": {"type": "array", "minItems": 307, "items": {"$ref": "#/$defs/field"}},
+    "inventory": {
+      "description": "Generated from the semantic program graph and canonical storage/declaration views. Categories preserve review status; lengths do not assert original ownership or liveness. Null lengths are retained gaps.",
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "image_relative", "group", "category", "classification_status", "length", "extent_basis", "extent_candidates", "extent_sources", "address_basis", "users"],
+        "properties": {
+          "id": {"type": "string"}, "image_relative": {"type": "integer", "minimum": 0},
+          "group": {"$ref": "#/$defs/group"},
+          "category": {"type": "string"}, "classification_status": {"type": "string"},
+          "length": {"type": ["integer", "null"], "minimum": 1},
+          "extent_basis": {"enum": ["canonical_COMDEF", "canonical_definition_view", "canonical_declaration_view"]},
+          "extent_candidates": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+          "extent_sources": {"type": "array", "items": {"type": "string"}},
+          "address_basis": {"type": "string"},
+          "users": {"type": "array", "items": {"type": "object"}}
+        }
+      }
+    },
+    "machine": {
+      "type": "object", "additionalProperties": false,
+      "required": ["boundary_registers", "main_stack"],
+      "properties": {
+        "boundary_registers": {"type": ["object", "null"]},
+        "main_stack": {"type": ["object", "null"]}
+      }
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "group": {"enum": ["historical_save", "simulation", "logical_presentation", "scheduling", "historical_machine", "unresolved"]},
+    "field": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "address", "bytes", "hex", "group", "basis", "save_coverage"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "address": {"type": "integer", "minimum": 0, "maximum": 655359},
+        "bytes": {"type": "integer", "minimum": 1, "maximum": 655360},
+        "hex": {"type": "string", "pattern": "^(?:[0-9a-f]{2})+$"},
+        "group": {"$ref": "#/$defs/group"},
+        "basis": {"type": "string"},
+        "save_coverage": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["record", "offset", "bytes"],
+          "properties": {
+            "record": {"type": "string"},
+            "offset": {"type": "integer", "minimum": 0},
+            "bytes": {"type": "integer", "minimum": 1}
+          }
+        }}
+      }
+    }
+  }
+}

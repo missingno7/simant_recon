@@ -90,6 +90,60 @@ arbitrary live execution checkpoint. See [execution model](execution-model.md) a
 the oracle's save-versus-memory availability rules. No Mac/Win16 format compatibility
 is inferred here beyond the separately recorded [comparison](dos-windows.md).
 
+## Live checkpoint candidate v1 (separate from SaveRec)
+
+[checkpoint-v1.json](../oracle/schema/checkpoint-v1.json) describes an evidence-bearing
+capture at `DoAntSim:before-retf`, before `main` resumes drawing/input. It is JSON,
+versioned independently of the unframed 48,386-byte save stream. **V1 is incomplete
+and explicitly has `resumable: false`.** A bounded successful transfer does not prove
+that arbitrary execution can resume from this candidate.
+
+```powershell
+python tools/semantic.py
+python -m oracle.ideal --out build/workers/checkpoint/observer-restore
+python -m oracle capture --commands oracle/scenarios/statistics-quick.json --event-observer build/workers/checkpoint/observer-restore/observer-build.json --full-every 16 --out build/workers/checkpoint/capture
+python -m oracle checkpoint build/workers/checkpoint/capture --step 16 --out build/workers/checkpoint/state.json
+```
+
+The exporter requires a retained full frame and verifies its receipt digest,
+original-executable binding, and any boundary-register receipt. `fields` contains
+exact-width, little-endian raw memory views as hex; it preserves all 307 SaveRec
+ranges, including crossing-owner spans. Each view records the physical SaveRec
+intersections, including partial coverage. Overlapping views must agree. The
+`unsaved:NAME:offset+length` views expose unsaved holes and extra ant-list slots
+without allowing an omission to discard their saved prefix. The
+derived `inventory` covers every semantic-graph global, retains category review
+status and names unresolved extents; no nearest-symbol size is invented. Extents
+come from canonical COMDEFs, source-pinned declaration/definition views, and
+symbolic MASM declarations. Those views do not prove original storage ownership
+or read-before-write liveness. Group assignment is a proposed interpretation of
+the existing semantic classifications, not a proof of portability.
+
+| State family | Candidate treatment |
+| --- | --- |
+| Simulation | SaveRec plus live Life grids, both exact RNG states, list allocation views (including extra slots), cached counts and other bound globals |
+| Logical presentation | Balloon candidates/flags/messages/deadlines, speech state, ribbon pointers/deadlines, camera/window and animation handles; pointer values do **not** serialize their pointees |
+| Scheduling | Software clock, loop count/phase, delays, pending input ring and descriptors; `main`'s deadline at BP-4 and yard redraw stamp at BP-10 require the boundary register receipt |
+| Historical machine | BIOS tick and bound driver/allocator/graphics views are retained for diagnosis; raw handles, pointers, device registers and stacks are not a portable game-state contract |
+
+The main frame offsets are established by original `root:15F8:01CF/020B/02F1`
+and the `WaitedEnough` argument at `029D`. The exporter requires the far return to
+`root:15F8:0216`, after `DoAntSim` has restored the caller's BP. Future commands,
+already admitted gesture transitions, ideal-clock phase, PIC/device state and
+heap object graphs remain additional continuation obligations. A command-stream
+digest identifies the recipe; it does not serialize its pending queue.
+
+`capture --experimental-restore state.json` writes the candidate's coalesced guest
+spans into a second **original**, at the same step and load base under ideal-v1.
+Its receipt marks the intervention and hashes its payload. It does not restore
+CPU/device/observer state or relocate heap pointers. `--omit-checkpoint-field ID`
+leaves that non-SaveRec field's recipient bytes intact, removing all overlapping
+alias writes. Equality where the omitted bytes were already equal establishes
+only an identical intervention in that fixture, not general redundancy.
+The [measured original transfer and omission results](../evidence/semantic/verification/checkpoint-v1.json)
+record the successful short continuation and the longer view/balloon replay that
+did not complete; neither is a completeness certificate.
+
 ## Resource database container
 
 DOS sources: [database_index.c](../src/resources/database_index.c),

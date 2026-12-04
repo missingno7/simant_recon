@@ -420,3 +420,16 @@ schedule; physical refresh is not. Win16 keeps each step's internal order but ad
 redraws on a different timer. The oracle now labels every comparison with its verification
 level and input provenance (`oracle/verification.py`). Open: pause with a walking player, clock
 wraparound, sound-on scheduling without an audio device.
+
+### Checkpoint state, first pass (2026-12-04)
+
+`oracle/checkpoint.py` and `oracle/schema/checkpoint-v1.json` define a live checkpoint
+separate from the save format (`docs/formats.md`, new section): all 307 SaveRec ranges plus
+the live Life grids, both RNG states, other global views and main's scheduling locals (the
+redraw/input deadline and the never-initialised yard redraw stamp, whose observed bytes are
+kept). Restoring the candidate into an independent original run at step 16 made steps 17-64
+match the uninterrupted run exactly; every one of the 650 non-SaveRec views has an omission
+result (omitting surface Life or S diverges at step 17). The candidate is explicitly
+**incomplete**: a Full Game transfer stalled at step 135 with the clip workspace and the
+allocator free-list cursor already differing, so heap, pending input and clock state still
+need closure.

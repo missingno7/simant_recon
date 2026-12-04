@@ -40,6 +40,8 @@ def build(out):
     (out / source.name).write_text(text, encoding="utf-8")
     observer_hash = sha(OBSERVER)
     (out / OBSERVER.name).write_bytes(OBSERVER.read_bytes())
+    checkpoint = Path(__file__).with_name("checkpoint_observer.inc")
+    (out / checkpoint.name).write_bytes(checkpoint.read_bytes())
 
     obj = SOURCE / "obj/dosbox-x/x64/Release SDL2"
     logs = obj / "dosbox-x.tlog"
@@ -80,7 +82,7 @@ def build(out):
     write_json(receipt, dict(schema=SCHEMA, executable=str(executable), sha256=sha(executable),
                              scope="DOSBox-X V3 event admission and read-only state spans",
                              inputs={str(path): sha(path) for path in
-                                     [source, OBSERVER, Path(__file__), compiler_log, linker_log,
+                                     [source, OBSERVER, checkpoint, Path(__file__), compiler_log, linker_log,
                                       *sorted(obj.glob("*.obj"))]}))
     print(receipt)
 

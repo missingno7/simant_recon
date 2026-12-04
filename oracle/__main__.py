@@ -37,8 +37,16 @@ def main():
     sub.add_argument("--event-observer", type=Path, help="Build receipt for simant-commands-v2")
     sub.add_argument("--seed", type=lambda word: int(word, 0), nargs=2, metavar=("S", "R"),
                      help="Set S and R at the first DOS step, for ideal-clock statistical samples")
-    sub.add_argument("--full-every", type=int, default=256, help="Keep one full V2 checkpoint every N steps")
+    sub.add_argument("--full-every", type=int, default=256, help="Keep one full V2 memory control every N steps")
     sub.add_argument("--sound-off", action="store_true", help="Stage shipped Sound Mode: 0 in a V2 capture")
+    sub.add_argument("--experimental-restore", type=Path,
+                     help="Apply an incomplete checkpoint candidate's guest spans at its step; original/ideal only")
+    sub.add_argument("--omit-checkpoint-field", action="append", default=[],
+                     help="Leave this non-SaveRec field's physical bytes in the recipient, including aliases")
+    sub = subs.add_parser("checkpoint", help="Export an explicitly incomplete live checkpoint candidate")
+    sub.add_argument("input", type=Path, help="Semantic V2 ideal capture directory")
+    sub.add_argument("--step", type=int, required=True)
+    sub.add_argument("--out", type=Path, required=True)
     sub = subs.add_parser("compare")
     sub.add_argument("reference", type=Path)
     sub.add_argument("candidate", type=Path)
@@ -49,6 +57,17 @@ def main():
                      help="Declare input provenance. Repeat when both independent rules and external inputs are used.")
     args = parser.parse_args()
     try:
+        if args.action == "checkpoint":
+            from . import checkpoint
+            data = checkpoint.export(args.input, args.step)
+            out = run.observation_path(args.out)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with out.open("x", encoding="utf-8") as file:
+                json.dump(data, file, indent=2)
+                file.write("\n")
+            print(json.dumps({"out": str(out), "status": data["completeness"]["status"],
+                              "fields": len(data["fields"])}))
+            return 0
         if args.action == "compare":
             result = compare.compare(compare.sequence(args.reference), compare.sequence(args.candidate),
                                      detail=args.detail, shared=args.shared,
@@ -64,10 +83,13 @@ def main():
                 if args.scenario or args.unobserved:
                     raise ValueError("The event observer requires --commands and a live capture")
                 result = record(args.out, semantic=args.commands, observer=args.event_observer,
-                                full_every=args.full_every, seeds=args.seed, sound_off=args.sound_off, **settings)
+                                full_every=args.full_every, seeds=args.seed, sound_off=args.sound_off,
+                                restore_checkpoint=args.experimental_restore,
+                                omit_checkpoint_fields=args.omit_checkpoint_field, **settings)
             else:
-                if args.seed is not None or args.sound_off:
-                    raise ValueError("--seed and --sound-off require a semantic event observer")
+                if (args.seed is not None or args.sound_off or args.experimental_restore
+                        or args.omit_checkpoint_field):
+                    raise ValueError("--seed, --sound-off and --experimental-restore require a semantic event observer")
                 from .capture import record
 
                 result = record(args.out, scenario=args.scenario, semantic=args.commands,

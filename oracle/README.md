@@ -355,6 +355,14 @@ caste populations, the queen tally relationship and nonnegative food are
 reported as hypotheses with separate counts. Egg locations accept the
 `[-1, -1]` sentinel established by `RandWorld`.
 
+Live checkpoint candidates are separate from save files and semantic snapshots.
+See [the checkpoint contract and limits](../docs/formats.md#live-checkpoint-candidate-v1-separate-from-saverec).
+`python -m oracle checkpoint CAPTURE --step N --out build/.../state.json` exports
+a retained ideal-clock full frame, including bound unsaved globals and scheduling
+locals. Its schema deliberately records incomplete/nonresumable status. Optional
+`capture --experimental-restore` performs original-only guest-span interventions;
+its receipt must not be presented as complete VM or portable restoration.
+
 Run the offline controls with
 `python -m unittest discover -s tests -p test_semantic_verification.py`.
 Set `SIMANT_ORACLE_IDEAL_OBSERVER` to opt into the paired DOS test.

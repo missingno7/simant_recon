@@ -1,6 +1,8 @@
 /* Semantic oracle extension to the pinned DOSBox-X V3 acceptance observer.
- * All guest state reads are observational. Inputs use V3's normal PIC events.
+ * Inputs use V3's normal PIC events. RESTORE is an explicitly requested guest
+ * state intervention; ordinary captures remain observational except SEED.
  */
+#include "checkpoint_observer.inc"
 struct SemanticSpan {
     uint32_t address, length;
 };
@@ -127,6 +129,11 @@ static bool SemanticStart(bool ideal = false) {
         } else if (tag == "SEED" && ideal) {
             config >> std::hex >> semantic_seed_pc >> semantic_seed_s >> semantic_seed_r;
             if (!semantic_seed_pc || semantic_seed_s > 65535) abort();
+        } else if (tag == "RESTORE" && ideal) {
+            unsigned step;
+            std::string path;
+            config >> std::dec >> step >> std::quoted(path);
+            CheckpointLoad(step, path);
         } else if (tag == "RNG") {
             uint32_t pc;
             char stream;
@@ -165,6 +172,7 @@ static void SemanticObserve(uint32_t pc) {
     }
     if (pc == semantic_return) {
         if (SegPhys(ds) != semantic_ds || mem_readb(pc) != 0xcb || ++semantic_step >= semantic_limit) abort();
+        CheckpointApply(semantic_step);
         for (const auto &span : semantic_spans) SemanticWrite(semantic_frames, span.address, span.length);
         if (semantic_every && (semantic_step == 1 || semantic_step % semantic_every == 0)) {
             const auto path = "semantic-full." + std::to_string(semantic_step) + ".bin";
@@ -172,6 +180,7 @@ static void SemanticObserve(uint32_t pc) {
             if (!full) abort();
             SemanticWrite(full, 0, 0xa0000);
             if (fclose(full)) abort();
+            CheckpointRegisters(semantic_step, pc);
         }
         fprintf(semantic_log, "S %u %.6f %u %u\n", semantic_step,
                 PIC_FullIndex() - acceptance_start_time, semantic_s_draws, semantic_r_draws);
