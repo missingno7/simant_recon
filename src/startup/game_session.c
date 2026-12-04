@@ -14,16 +14,7 @@
 
 typedef char far * far *Handle;
 
-struct Event {
-    int what;
-    int message;
-    int x4;
-    int modifiers;
-    int h;
-    int v;
-    int code;
-    int xE;
-};
+#include "event.h"
 
 #include "rect.h"
 
@@ -37,7 +28,7 @@ void far app_exit_demo_expired(void)
     app_cleanup_and_exit("SimAnt IBM DEMO version has expired.  Please get an update.", 0);
 }
 
-extern Handle far db_LoadObject(int object, int kind);
+extern char far * far db_LoadObject(int object, int kind);
 extern void far Punt(char far *format, ...);
 extern unsigned char near mono_pattern_inverted_prefix[];
 extern void far db_PurgeObject(int object, int kind);
@@ -150,7 +141,7 @@ int far MenuQuit(void)
 }
 
 extern void far win_Open(int win);
-extern Handle far res_load_with_alloc_type(int object, int kind, int type);
+extern char far * far res_load_with_alloc_type(int object, int kind, int type);
 extern char far * far mem_Lock(Handle h);
 extern int near gfx_screen_width_pixels;
 extern void far font_SetFont(int font);
@@ -162,9 +153,9 @@ extern void _fastcall win_SetColorFromObjNum(int obj);
 extern void _fastcall win_PrintTextInRect(int first, char far *text, struct Rect far *rect);
 extern int far kbd_poll_bios_key(void);
 extern int far kbd_read_key_code(void);
-extern int _fastcall win_GetEvent(struct Event far *ev);
+extern int _fastcall win_GetEvent(struct Event far * ev);
 extern Handle far mem_Unlock(Handle h);
-extern void far db_ReleaseHandle(Handle handle);
+extern void far db_ReleaseHandle(char far * handle);
 extern void _fastcall win_Close(int win);
 
 extern void far OpenCasteWindow(void);
@@ -190,8 +181,8 @@ extern int far MePlane;
 extern int far WinPrintf(char far *format, ...);
 extern int far TutLesson;
 extern int far TutGiven;
-extern int _fastcall win_is_zoomed();
-extern void _fastcall win_toggle_zoom();
+extern int _fastcall win_is_zoomed(int);
+extern void _fastcall win_toggle_zoom(int);
 extern int far MeLocY;
 extern int far MeLocX;
 extern void far CenterEdit(int x, int y);

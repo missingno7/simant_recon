@@ -42,7 +42,7 @@ void far win_default_hook_noop(void)
 {
 }
 
-extern char far * far * far res_load_with_alloc_type(int object, int kind, int type);
+extern char far * far res_load_with_alloc_type(int object, int kind, int type);
 extern void far Punt(char far *format, ...);
 extern char far * far * near win_handles[];
 extern void _fastcall win_LockWin(int win);
@@ -94,9 +94,9 @@ extern void far font_InitFonts(void);
 extern void far win_LockInit(void);
 extern void (far * far win_drawHooks[])(int phase);
 extern char near gfx_display_mode;
-extern char far * far * far db_LoadObject(int object, int kind);
+extern char far * far db_LoadObject(int object, int kind);
 extern char far * far mem_Lock(char far * far *handle);
-extern void far mem_Unlock(char far * far *handle);
+extern char far * far * far mem_Unlock(char far * far * handle);
 extern void far db_PurgeObject(int object, int kind);
 #include "pt.h"
 extern void far gr_BitMapSize(struct Pt far *size, int id);
@@ -268,7 +268,7 @@ void far win_Open(int win, ...)
     win_FlushEvents();
 }
 
-extern void _fastcall win_redraw_exposed_windows(struct Rect far *rect);
+extern void _fastcall win_redraw_exposed_windows(char far * rect);
 
 void _fastcall win_Close(int win)
 {
@@ -323,7 +323,7 @@ void _fastcall win_ToTop(int win)
 }
 
 extern void far clip_lower_window(int win);
-extern void _fastcall win_redraw_rect(struct Rect far *rect);
+extern void _fastcall win_redraw_rect(char far * rect);
 
 /*
  * Lower a window, or close an auto-dismiss front window, then update affected drawing.
@@ -407,7 +407,7 @@ void _fastcall win_set_auxiliary_hook(void (far *hook)(void))
 }
 
 
-extern int far * _fastcall win_ObjAddr(int);
+extern char far * _fastcall win_ObjAddr(int);
 
 extern int far win_any_window_open(void);
 /*

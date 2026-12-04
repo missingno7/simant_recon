@@ -99,7 +99,7 @@ static unsigned char PatchY[6] = { 255, 0, 1, 0, 0, 0 };  /* 26C0 */
 
 extern long far MacTickCount(void);
 extern int far RRand(int range);
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 extern void far InitWater(void);
 extern int far SRand32(void);
 void far SimKidInside(void);
@@ -165,8 +165,8 @@ extern int far RainCnt;
 extern int far LastMowX;
 extern int far LastMowY;
 extern int far CurGameType;
-extern char far BxTab[4];
-extern char far ByTab[4];
+extern signed char far BxTab[4];
+extern signed char far ByTab[4];
 extern int far CurYardPnt[2];
 extern unsigned char far YMapPopB[12][16];
 extern int far BColoniesKilled;
@@ -826,10 +826,10 @@ void far SimBird(void)
 }
 
 extern int far CatDir;
-extern char far Dx8[];
+extern signed char far Dx8[];
 extern int far CatX;
 extern int far CatY;
-extern char far Dy8[];
+extern signed char far Dy8[];
 extern int far SRand16(void);
 extern unsigned long far GetDis(int x1, int y1, int x2, int y2);
 

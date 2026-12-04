@@ -12,7 +12,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1242,
+          "line": 1231,
           "anchor": "SpidBalloonTicks = TickCount() + SRand64() + 180;"
         },
         {
@@ -75,22 +75,22 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1083,
+          "line": 1072,
           "anchor": "void far PreDrawSpider(void)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1103,
+          "line": 1092,
           "anchor": "if (MapPlane != MAP_PLANE_SURFACE)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1216,
+          "line": 1205,
           "anchor": "if (SMode == 5)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1345,
+          "line": 1334,
           "anchor": "r = SRand1(4);"
         },
         {
@@ -110,27 +110,27 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1241,
+          "line": 1230,
           "anchor": "if (GamePaused == GAME_RUNNING && SpidBalloonTicks < TickCount())"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1245,
+          "line": 1234,
           "anchor": "if (++spider_message_variant >= 5)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1250,
+          "line": 1239,
           "anchor": "if (SMode == LastSMode && SMode <= 4)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1255,
+          "line": 1244,
           "anchor": "SpidBalloonTicks = TickCount() + SRand32() + 30;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1800,
+          "line": 1789,
           "anchor": "if (!BalloonIsVisible(plane, tx, ty))"
         }
       ]
@@ -145,37 +145,37 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 182,
+          "line": 180,
           "anchor": "if (SillySoundsOptionStorage == 1)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1691,
+          "line": 1680,
           "anchor": "if (y - 3 < MapPnt.y"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1704,
+          "line": 1693,
           "anchor": "if (EggBalloonCnt != 0)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1841,
+          "line": 1830,
           "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1847,
+          "line": 1836,
           "anchor": "RFightBalloonTicks = 0;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1928,
+          "line": 1917,
           "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 2006,
+          "line": 1995,
           "anchor": "if (shown >= 1"
         }
       ]
@@ -190,17 +190,17 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1798,
+          "line": 1787,
           "anchor": "if (message_balloon_count >= 6)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1807,
+          "line": 1796,
           "anchor": "message_balloon_count++;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 2064,
+          "line": 2053,
           "anchor": "message_balloon_count = 0;"
         }
       ]
@@ -235,7 +235,7 @@
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 198,
+          "line": 196,
           "anchor": "DoWater();"
         }
       ]
@@ -330,12 +330,12 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 946,
+          "line": 935,
           "anchor": "if (TickCount() > edit_message_deadline)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 991,
+          "line": 980,
           "anchor": "edit_message_dirty = 0;"
         },
         {
@@ -345,7 +345,7 @@
         },
         {
           "file": "src/ui/map_window.c",
-          "line": 532,
+          "line": 523,
           "anchor": "if (TickCount() > map_message_deadline)"
         },
         {
@@ -390,12 +390,12 @@
         },
         {
           "file": "src/ui/map_window.c",
-          "line": 483,
+          "line": 474,
           "anchor": "if (MapMode == MAP_MODE_YARD)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 623,
+          "line": 612,
           "anchor": "void far win_EditChanged(void)"
         },
         {
@@ -435,7 +435,7 @@
         },
         {
           "file": "src/ui/map_window.c",
-          "line": 146,
+          "line": 137,
           "anchor": "case OBJ_MAP_HELP: LessonTemp = 1;"
         },
         {
@@ -475,22 +475,22 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 169,
+          "line": 160,
           "anchor": "if (g_1A2E == set)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 172,
+          "line": 163,
           "anchor": "TERRAINset = set;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 196,
+          "line": 187,
           "anchor": "Barrier = 0x90;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 199,
+          "line": 190,
           "anchor": "Barrier = 0x50;"
         },
         {
@@ -500,7 +500,7 @@
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 627,
+          "line": 625,
           "anchor": "MapA[nx][ny] > Barrier"
         },
         {
@@ -933,12 +933,12 @@
       "citations": [
         {
           "file": "src/simulation/tables.c",
-          "line": 223,
+          "line": 219,
           "anchor": "unsigned char far OptionStates[2]"
         },
         {
           "file": "src/simulation/tables.c",
-          "line": 237,
+          "line": 231,
           "anchor": "SillySoundsOptionStorage[4]"
         },
         {
@@ -948,7 +948,7 @@
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 182,
+          "line": 180,
           "anchor": "SillySoundsOptionStorage == 1"
         }
       ]
@@ -959,12 +959,12 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 43,
+          "line": 34,
           "anchor": "char far *editMessage = 0;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 44,
+          "line": 35,
           "anchor": "long edit_message_deadline = 0;"
         },
         {

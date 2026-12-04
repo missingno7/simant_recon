@@ -455,7 +455,7 @@ void far XferPatch(void)
 #include "event.h"
 
 extern void far * far * far WindPromptStrs;
-extern void far EditMessage(void far *, long, int);
+extern void far EditMessage(char far *, long, int);
 extern int far LayDownQueenMode;
 extern int _fastcall win_GetEvent(struct Event far *);
 extern void far GetMousePos(Point far *);

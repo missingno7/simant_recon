@@ -9,7 +9,7 @@
 
 #include "rect.h"
 
-extern void far mouse_select_cursor_shape(int a);
+extern int far mouse_select_cursor_shape(int a);
 extern void far mouse_initialize_driver(void);
 extern void far input_install_hooks(void);
 extern void far hotbox_initialize_dispatch(void);
@@ -27,7 +27,7 @@ void far input_init_desktop_region(void)
     input_register_object_rect(&gfx_screen_clip_list, 0xff00);
 }
 
-extern long far * far * far db_LoadObject(int object, int kind);
+extern char far * far db_LoadObject(int object, int kind);
 extern long far * far menu_resource_tables;
 extern void far db_UnhookObject(int object, int kind);
 extern int far menu_layout_bar(int draw);

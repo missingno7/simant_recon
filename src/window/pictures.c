@@ -12,12 +12,12 @@
 #include "picture.h"
 
 extern char far * far db_LoadObject(int object, int kind);
-extern void far db_ReleaseObject(int object, int kind);
+extern void far db_ReleaseObject(unsigned object, int kind);
 extern void far GPutPacked(int x, int y, char far *pic);
 extern void far GPutPic(int x, int y, char far *image);
 extern void far GPutImg(int x, int y, char far *image);
-extern char far * far malloc(unsigned int size);
-extern void far free(char far *block);
+extern void far * far malloc(unsigned size);
+extern void far free(void far * block);
 extern int far WinPrintf(char far *format, ...);
 extern void far gfx_tandy_mask_to_buffer(char far *image, char far *buffer, int shift, int flag);
 extern void far gfx_mono_mask_bitmap_to_buffer(char far *image, char far *buffer, int shift, int flag);

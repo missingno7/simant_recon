@@ -50,17 +50,17 @@ void far snd_midi_note_off(int a, int b, int dev);
 void far snd_midi_percussion_off(int a, int b, int dev);
 void far snd_program_change_noop(void);
 void far snd_midi_select_program(int dev, int a);
-extern void far snd_start_sample_note();
-extern void far snd_opl_set_note_level();
-extern void far snd_ps1_set_note();
-extern void far snd_regchip_set_note();
-extern void far snd_tandy_set_note();
-extern void far snd_stop_sample_voice();
-extern void far snd_opl_clear_voice_pitch();
-extern void far snd_ps1_silence_voice();
-extern void far snd_regchip_silence_voice();
-extern void far snd_tandy_silence_voice();
-extern void far snd_opl_select_instrument();
+extern void far snd_start_sample_note(int, int, int, int);
+extern void far snd_opl_set_note_level(int, int, unsigned, int);
+extern void far snd_ps1_set_note(int, int, int, int);
+extern void far snd_regchip_set_note(int, int, int, int);
+extern void far snd_tandy_set_note(int, int, int, int);
+extern void far snd_stop_sample_voice(int, int);
+extern void far snd_opl_clear_voice_pitch(int, int);
+extern void far snd_ps1_silence_voice(int, int);
+extern void far snd_regchip_silence_voice(int, int);
+extern void far snd_tandy_silence_voice(int, int);
+extern void far snd_opl_select_instrument(int, int);
 
 unsigned g_7502 = 0x7f;
 void (far *g_7504[8])() = {

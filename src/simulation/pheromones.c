@@ -17,8 +17,8 @@ extern unsigned char far PherMapBT[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
 extern unsigned char far PherMapRT[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
 extern unsigned char far PherMapA[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
 extern unsigned char far pheromone_diffusion_snapshot[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
-extern char far Dy8[8];
-extern char far Dx8[8];
+extern signed char far Dy8[8];
+extern signed char far Dx8[8];
 
 void far FillHolesBN(void)
 {

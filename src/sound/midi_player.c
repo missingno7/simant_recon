@@ -14,11 +14,7 @@
  *   pointer segment word by song load and due-event processing.
  */
 
-struct Song {
-    int program[14];
-    int bank[14];
-    char far * far *data;
-};
+#include "song.h"
 
 /*
  * Track count read from big-endian song header offset ten.
@@ -77,7 +73,7 @@ extern char far * far * far midi_song_data_handle;
 static int midi_track_offsets[18];
 static _segment midi_song_data_segment;
 extern int far midi_song_data_bytes;
-extern int far mem_Size(char far * far *handle);
+extern long far mem_Size(char far * far * handle);
 void far snd_song_initialize_tracks(void);
 void far snd_song_reset_clock(void);
 extern int far midi_service_countdown;
@@ -105,8 +101,8 @@ void far snd_load_and_start_song(int number)
     midi_playback_state = 1;
     midi_service_countdown = 5;
     for (i = 0; i < 14; i++) {
-        midi_channel_instruments[i] = snd_active_song_record->bank[i];
-        midi_channel_priorities[i] = snd_active_song_record->program[i];
+        midi_channel_instruments[i] = snd_active_song_record->instrument[i];
+        midi_channel_priorities[i] = snd_active_song_record->priority[i];
     }
     snd_control_interrupts_enable();
 }

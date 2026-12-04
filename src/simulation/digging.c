@@ -7,7 +7,7 @@
  * Windows: SIMONE, from recorded function pairs in the Windows symbol inventory.
  */
 
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 extern int far SRand8(void);
 extern int far IsClear3x3(int plane, int x, int y);
 extern int far IsItDigable(int colony, int x, int y);
@@ -22,8 +22,8 @@ extern int far LastNewHoleR[2];
 extern int far LastNewExitR[2];
 extern unsigned char far MapB[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
 extern unsigned char far MapR[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
-extern char far Dy8[8];
-extern char far Dx8[8];
+extern signed char far Dy8[8];
+extern signed char far Dx8[8];
 /*
  * Surface hole-border tile values indexed by Dx8/Dy8 direction.
  */

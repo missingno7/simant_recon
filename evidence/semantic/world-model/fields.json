@@ -910,7 +910,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntA",
-          "line": 547,
+          "line": 545,
           "spelling": "MapA",
           "role": "read",
           "anchor": "tile = MapA[nx][ny];"
@@ -918,7 +918,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntAA",
-          "line": 627,
+          "line": 625,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -926,7 +926,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDigOutAntA",
-          "line": 693,
+          "line": 691,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -934,7 +934,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToNestAnt",
-          "line": 742,
+          "line": 740,
           "spelling": "MapA",
           "role": "read",
           "anchor": "tile = MapA[nx][ny];"
@@ -942,7 +942,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToAlarm",
-          "line": 822,
+          "line": 820,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -950,7 +950,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoReturnFoodAnt",
-          "line": 877,
+          "line": 875,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -958,7 +958,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
-          "line": 941,
+          "line": 939,
           "spelling": "MapA",
           "role": "read",
           "anchor": "tile = MapA[nx][ny];"
@@ -966,7 +966,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRecruitAnt",
-          "line": 1024,
+          "line": 1022,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -974,7 +974,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DeadAntHere",
-          "line": 1173,
+          "line": 1171,
           "spelling": "MapA",
           "role": "read",
           "anchor": "otile = MapA[oldX][oldY];"
@@ -982,7 +982,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DeadAntHere",
-          "line": 1176,
+          "line": 1174,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[oldX][oldY] = SRand16();"
@@ -990,7 +990,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DeadAntHere",
-          "line": 1179,
+          "line": 1177,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[x][y] < 0x18) {"
@@ -998,7 +998,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DeadAntHere",
-          "line": 1181,
+          "line": 1179,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = SRand4() + 0x14;"
@@ -1006,7 +1006,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DeadAntHere",
-          "line": 1183,
+          "line": 1181,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = SRand4() + 0x10;"
@@ -1014,7 +1014,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DeadAntHere",
-          "line": 1187,
+          "line": 1185,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[oldX][oldY] = (otile - 8) >> 2;"
@@ -1022,7 +1022,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DeadAntHere",
-          "line": 1190,
+          "line": 1188,
           "spelling": "MapA",
           "role": "read",
           "anchor": "otile = MapA[x][y];"
@@ -1030,7 +1030,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DeadAntHere",
-          "line": 1193,
+          "line": 1191,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = SRand1(2) + otile * 4 + 0xa;"
@@ -1038,7 +1038,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DeadAntHere",
-          "line": 1195,
+          "line": 1193,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = SRand1(2) + (otile + 2) * 4;"
@@ -1046,7 +1046,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAttackAnt",
-          "line": 1232,
+          "line": 1230,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -1054,7 +1054,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "IsItHole",
-          "line": 1269,
+          "line": 1267,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[x][y] == 0x50)"
@@ -1062,7 +1062,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "IsItHole",
-          "line": 1273,
+          "line": 1271,
           "spelling": "MapA",
           "role": "read",
           "anchor": "tile = MapA[x][y];"
@@ -1326,7 +1326,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 807,
+          "line": 796,
           "spelling": "MapA",
           "role": "read",
           "anchor": "edit_current_terrain_tile = MapA[mx][my];"
@@ -1414,7 +1414,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 317,
+          "line": 308,
           "spelling": "MapA",
           "role": "address_escape",
           "anchor": "q = &MapA[0][0];"
@@ -1550,7 +1550,7 @@
       "canonical_definition": {
         "path": "src/simulation/maps_lists.c",
         "line": 23,
-        "declaration": "unsigned char far MapA[8192] = { 0 };"
+        "declaration": "unsigned char far MapA[128][64] = { 0 };"
       },
       "consumer_declarations": [
         {
@@ -1595,7 +1595,7 @@
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 67,
+          "line": 65,
           "declaration": "extern unsigned char far MapA[128][64];"
         },
         {
@@ -1620,7 +1620,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 742,
+          "line": 731,
           "declaration": "extern unsigned char far MapA[128][64];"
         },
         {
@@ -1630,7 +1630,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 179,
+          "line": 170,
           "declaration": "extern unsigned char far MapA[128][64];"
         },
         {
@@ -2223,7 +2223,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 824,
+          "line": 813,
           "spelling": "MapB",
           "role": "read",
           "anchor": "edit_current_terrain_tile = MapB[mx][my] - 0x70;"
@@ -2247,7 +2247,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 408,
+          "line": 399,
           "spelling": "MapB",
           "role": "address_escape",
           "anchor": "q = &MapB[0][0];"
@@ -2315,7 +2315,7 @@
       "canonical_definition": {
         "path": "src/simulation/maps_lists.c",
         "line": 26,
-        "declaration": "unsigned char far MapB[4096] = { 0 };"
+        "declaration": "unsigned char far MapB[64][64] = { 0 };"
       },
       "consumer_declarations": [
         {
@@ -2340,7 +2340,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 748,
+          "line": 737,
           "declaration": "extern unsigned char far MapB[64][64];"
         },
         {
@@ -2350,7 +2350,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 190,
+          "line": 181,
           "declaration": "extern unsigned char far MapB[64][64];"
         },
         {
@@ -2946,7 +2946,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 845,
+          "line": 834,
           "spelling": "MapR",
           "role": "read",
           "anchor": "edit_current_terrain_tile = MapR[mx][my] - 0x70;"
@@ -2970,7 +2970,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 405,
+          "line": 396,
           "spelling": "MapR",
           "role": "address_escape",
           "anchor": "q = &MapR[0][0];"
@@ -3039,7 +3039,7 @@
       "canonical_definition": {
         "path": "src/simulation/maps_lists.c",
         "line": 29,
-        "declaration": "unsigned char far MapR[4096] = { 0 };"
+        "declaration": "unsigned char far MapR[64][64] = { 0 };"
       },
       "consumer_declarations": [
         {
@@ -3069,7 +3069,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 750,
+          "line": 739,
           "declaration": "extern unsigned char far MapR[64][64];"
         },
         {
@@ -3079,7 +3079,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 188,
+          "line": 179,
           "declaration": "extern unsigned char far MapR[64][64];"
         },
         {
@@ -3279,7 +3279,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "SimEggA",
-          "line": 392,
+          "line": 390,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = type;"
@@ -3287,7 +3287,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "SimEggA",
-          "line": 395,
+          "line": 393,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3295,7 +3295,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "SimQueenA",
-          "line": 408,
+          "line": 406,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = type;"
@@ -3303,7 +3303,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "SimQueenA",
-          "line": 411,
+          "line": 409,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3311,7 +3311,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "LostHeadA",
-          "line": 424,
+          "line": 422,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "if (LifeA[row][column] - life == -8)"
@@ -3319,7 +3319,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRepoFly",
-          "line": 490,
+          "line": 488,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[AlistX[index]][AlistY[index]] = 0;"
@@ -3327,7 +3327,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntA",
-          "line": 551,
+          "line": 549,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3335,31 +3335,31 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntA",
-          "line": 559,
+          "line": 557,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoRandAntA",
+          "line": 560,
+          "spelling": "LifeA",
+          "role": "read",
+          "anchor": "tile = LifeA[nx][ny];"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntA",
           "line": 562,
           "spelling": "LifeA",
-          "role": "read",
-          "anchor": "tile = LifeA[nx][ny];"
-        },
-        {
-          "path": "src/simulation/surface_ants.c",
-          "function": "DoRandAntA",
-          "line": 564,
-          "spelling": "LifeA",
           "role": "write",
           "anchor": "AlistT[index] = LifeA[nx][ny] = dir | flags;"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntA",
-          "line": 565,
+          "line": 563,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3367,7 +3367,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntA",
-          "line": 587,
+          "line": 585,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3375,7 +3375,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntA",
-          "line": 591,
+          "line": 589,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3383,7 +3383,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntA",
-          "line": 596,
+          "line": 594,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3391,31 +3391,31 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntAA",
-          "line": 629,
+          "line": 627,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoRandAntAA",
+          "line": 630,
+          "spelling": "LifeA",
+          "role": "read",
+          "anchor": "tile = LifeA[nx][ny];"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntAA",
           "line": 632,
           "spelling": "LifeA",
-          "role": "read",
-          "anchor": "tile = LifeA[nx][ny];"
-        },
-        {
-          "path": "src/simulation/surface_ants.c",
-          "function": "DoRandAntAA",
-          "line": 634,
-          "spelling": "LifeA",
           "role": "write",
           "anchor": "AlistT[index] = LifeA[nx][ny] = dir | flags;"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntAA",
-          "line": 635,
+          "line": 633,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3423,7 +3423,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntAA",
-          "line": 646,
+          "line": 644,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3431,7 +3431,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntAA",
-          "line": 651,
+          "line": 649,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3439,7 +3439,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDigOutAntA",
-          "line": 690,
+          "line": 688,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3447,7 +3447,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDigOutAntA",
-          "line": 695,
+          "line": 693,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3455,7 +3455,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDigOutAntA",
-          "line": 698,
+          "line": 696,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "if (LifeA[nx][ny] == 0) {"
@@ -3463,7 +3463,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDigOutAntA",
-          "line": 699,
+          "line": 697,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "AlistT[index] = LifeA[nx][ny] = dirindex | flags;"
@@ -3471,7 +3471,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDigOutAntA",
-          "line": 700,
+          "line": 698,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3479,7 +3479,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDigOutAntA",
-          "line": 705,
+          "line": 703,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3487,7 +3487,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToNestAnt",
-          "line": 746,
+          "line": 744,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3495,31 +3495,31 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToNestAnt",
-          "line": 754,
+          "line": 752,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoToNestAnt",
+          "line": 755,
+          "spelling": "LifeA",
+          "role": "read",
+          "anchor": "tile = LifeA[nx][ny];"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToNestAnt",
           "line": 757,
           "spelling": "LifeA",
-          "role": "read",
-          "anchor": "tile = LifeA[nx][ny];"
-        },
-        {
-          "path": "src/simulation/surface_ants.c",
-          "function": "DoToNestAnt",
-          "line": 759,
-          "spelling": "LifeA",
           "role": "write",
           "anchor": "AlistT[index] = LifeA[nx][ny] = dir | flags;"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToNestAnt",
-          "line": 760,
+          "line": 758,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3527,7 +3527,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToNestAnt",
-          "line": 779,
+          "line": 777,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3535,7 +3535,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToNestAnt",
-          "line": 783,
+          "line": 781,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3543,7 +3543,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToNestAnt",
-          "line": 788,
+          "line": 786,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3551,7 +3551,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToAlarm",
-          "line": 815,
+          "line": 813,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3559,31 +3559,31 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToAlarm",
-          "line": 824,
+          "line": 822,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoToAlarm",
+          "line": 825,
+          "spelling": "LifeA",
+          "role": "read",
+          "anchor": "tile = LifeA[nx][ny];"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToAlarm",
           "line": 827,
           "spelling": "LifeA",
-          "role": "read",
-          "anchor": "tile = LifeA[nx][ny];"
-        },
-        {
-          "path": "src/simulation/surface_ants.c",
-          "function": "DoToAlarm",
-          "line": 829,
-          "spelling": "LifeA",
           "role": "write",
           "anchor": "AlistT[index] = LifeA[nx][ny] = dir | flags;"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToAlarm",
-          "line": 830,
+          "line": 828,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3591,7 +3591,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToAlarm",
-          "line": 841,
+          "line": 839,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3599,7 +3599,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToAlarm",
-          "line": 846,
+          "line": 844,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3607,7 +3607,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoReturnFoodAnt",
-          "line": 879,
+          "line": 877,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3615,7 +3615,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoReturnFoodAnt",
-          "line": 882,
+          "line": 880,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "AlistT[index] = LifeA[nx][ny] = ndir | flags;"
@@ -3623,7 +3623,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoReturnFoodAnt",
-          "line": 883,
+          "line": 881,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3631,7 +3631,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
-          "line": 944,
+          "line": 942,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3639,31 +3639,31 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
-          "line": 952,
+          "line": 950,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoForageAnt",
+          "line": 957,
+          "spelling": "LifeA",
+          "role": "read",
+          "anchor": "tile = LifeA[nx][ny];"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
           "line": 959,
           "spelling": "LifeA",
-          "role": "read",
-          "anchor": "tile = LifeA[nx][ny];"
-        },
-        {
-          "path": "src/simulation/surface_ants.c",
-          "function": "DoForageAnt",
-          "line": 961,
-          "spelling": "LifeA",
           "role": "write",
           "anchor": "AlistT[index] = LifeA[nx][ny] = dir | flags;"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
-          "line": 962,
+          "line": 960,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3671,7 +3671,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
-          "line": 982,
+          "line": 980,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3679,7 +3679,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
-          "line": 986,
+          "line": 984,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3687,7 +3687,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
-          "line": 991,
+          "line": 989,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3695,31 +3695,31 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRecruitAnt",
-          "line": 1026,
+          "line": 1024,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoRecruitAnt",
+          "line": 1027,
+          "spelling": "LifeA",
+          "role": "read",
+          "anchor": "tile = LifeA[nx][ny];"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRecruitAnt",
           "line": 1029,
           "spelling": "LifeA",
-          "role": "read",
-          "anchor": "tile = LifeA[nx][ny];"
-        },
-        {
-          "path": "src/simulation/surface_ants.c",
-          "function": "DoRecruitAnt",
-          "line": 1031,
-          "spelling": "LifeA",
           "role": "write",
           "anchor": "AlistT[index] = LifeA[nx][ny] = dir | flags;"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRecruitAnt",
-          "line": 1032,
+          "line": 1030,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3727,7 +3727,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRecruitAnt",
-          "line": 1044,
+          "line": 1042,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3735,7 +3735,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRecruitAnt",
-          "line": 1048,
+          "line": 1046,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3743,7 +3743,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRecruitAnt",
-          "line": 1053,
+          "line": 1051,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3751,7 +3751,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "GoInNest",
-          "line": 1079,
+          "line": 1077,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3759,7 +3759,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "StartFightA",
-          "line": 1090,
+          "line": 1088,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3767,7 +3767,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "StartFightA",
-          "line": 1095,
+          "line": 1093,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[nx][ny] = (winner & ANT_COLONY_RED_BIT) + 0x70;"
@@ -3775,7 +3775,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoFightA",
-          "line": 1152,
+          "line": 1150,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3783,7 +3783,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoFightA",
-          "line": 1154,
+          "line": 1152,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistS[index];"
@@ -3791,7 +3791,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoFightA",
-          "line": 1155,
+          "line": 1153,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "AlistT[index] = LifeA[x][y];"
@@ -3799,7 +3799,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DeadAntHere",
-          "line": 1198,
+          "line": 1196,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3807,7 +3807,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAttackAnt",
-          "line": 1234,
+          "line": 1232,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3815,7 +3815,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAttackAnt",
-          "line": 1237,
+          "line": 1235,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "tile = LifeA[nx][ny];"
@@ -3823,7 +3823,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAttackAnt",
-          "line": 1239,
+          "line": 1237,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "AlistT[index] = LifeA[nx][ny] = dir | flags;"
@@ -3831,7 +3831,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAttackAnt",
-          "line": 1240,
+          "line": 1238,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -3839,7 +3839,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAttackAnt",
-          "line": 1251,
+          "line": 1249,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -3847,7 +3847,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAttackAnt",
-          "line": 1256,
+          "line": 1254,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = AlistT[index];"
@@ -4063,7 +4063,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 808,
+          "line": 797,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "v = LifeA[mx][my];"
@@ -4111,7 +4111,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 316,
+          "line": 307,
           "spelling": "LifeA",
           "role": "address_escape",
           "anchor": "p = &LifeA[0][0];"
@@ -4250,7 +4250,7 @@
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 58,
+          "line": 56,
           "declaration": "extern unsigned char far LifeA[128][64];"
         },
         {
@@ -4265,7 +4265,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 743,
+          "line": 732,
           "declaration": "extern unsigned char far LifeA[128][64];"
         },
         {
@@ -4280,7 +4280,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 178,
+          "line": 169,
           "declaration": "extern unsigned char far LifeA[128][64];"
         },
         {
@@ -4821,7 +4821,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 825,
+          "line": 814,
           "spelling": "LifeB",
           "role": "read",
           "anchor": "v = LifeB[mx][my];"
@@ -4885,7 +4885,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 407,
+          "line": 398,
           "spelling": "LifeB",
           "role": "address_escape",
           "anchor": "p = &LifeB[0][0];"
@@ -4983,7 +4983,7 @@
       "canonical_definition": {
         "path": "src/simulation/maps_lists.c",
         "line": 45,
-        "declaration": "unsigned char far LifeB[4096] = { 0 };"
+        "declaration": "unsigned char far LifeB[64][64] = { 0 };"
       },
       "consumer_declarations": [
         {
@@ -5013,7 +5013,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 749,
+          "line": 738,
           "declaration": "extern unsigned char far LifeB[64][64];"
         },
         {
@@ -5028,7 +5028,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 189,
+          "line": 180,
           "declaration": "extern unsigned char far LifeB[64][64];"
         },
         {
@@ -5505,7 +5505,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 846,
+          "line": 835,
           "spelling": "LifeR",
           "role": "read",
           "anchor": "v = LifeR[mx][my];"
@@ -5569,7 +5569,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 404,
+          "line": 395,
           "spelling": "LifeR",
           "role": "address_escape",
           "anchor": "p = &LifeR[0][0];"
@@ -5653,7 +5653,7 @@
       "canonical_definition": {
         "path": "src/simulation/maps_lists.c",
         "line": 48,
-        "declaration": "unsigned char far LifeR[4096] = { 0 };"
+        "declaration": "unsigned char far LifeR[64][64] = { 0 };"
       },
       "consumer_declarations": [
         {
@@ -5683,7 +5683,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 751,
+          "line": 740,
           "declaration": "extern unsigned char far LifeR[64][64];"
         },
         {
@@ -5698,7 +5698,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 187,
+          "line": 178,
           "declaration": "extern unsigned char far LifeR[64][64];"
         },
         {
@@ -5926,7 +5926,7 @@
       "canonical_definition": {
         "path": "src/simulation/maps_lists.c",
         "line": 32,
-        "declaration": "unsigned char far ExitMapB[4096] = { 0 };"
+        "declaration": "unsigned char far ExitMapB[64][64] = { 0 };"
       },
       "consumer_declarations": [
         {
@@ -6177,7 +6177,7 @@
       "canonical_definition": {
         "path": "src/simulation/maps_lists.c",
         "line": 35,
-        "declaration": "unsigned char far ExitMapR[4096] = { 0 };"
+        "declaration": "unsigned char far ExitMapR[64][64] = { 0 };"
       },
       "consumer_declarations": [
         {
@@ -6337,7 +6337,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToAlarm",
-          "line": 814,
+          "line": 812,
           "spelling": "PherMapA",
           "role": "read",
           "anchor": "if (PherMapA[x >> 1][y >> 1] == 0 && SRand4() == 0) {"
@@ -6345,7 +6345,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
-          "line": 920,
+          "line": 918,
           "spelling": "PherMapA",
           "role": "read",
           "anchor": "if (PherMapA[x >> 1][y >> 1] != 0) {"
@@ -6353,7 +6353,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRecruitAnt",
-          "line": 1016,
+          "line": 1014,
           "spelling": "PherMapA",
           "role": "read",
           "anchor": "if (PherMapA[x >> 1][y >> 1] != 0)"
@@ -6385,7 +6385,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 784,
+          "line": 773,
           "spelling": "PherMapA",
           "role": "read",
           "anchor": "v = PherMapA[mx >> 1][my >> 1];"
@@ -6409,7 +6409,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 519,
+          "line": 510,
           "spelling": "PherMapA",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapA);"
@@ -6482,7 +6482,7 @@
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 73,
+          "line": 71,
           "declaration": "extern unsigned char far PherMapA[64][32];"
         },
         {
@@ -6497,7 +6497,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 737,
+          "line": 726,
           "declaration": "extern unsigned char far PherMapA[64][32];"
         },
         {
@@ -6507,7 +6507,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 207,
+          "line": 198,
           "declaration": "extern unsigned char far PherMapA[];"
         },
         {
@@ -6663,7 +6663,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRepoExit",
-          "line": 468,
+          "line": 466,
           "spelling": "PherMapBN",
           "role": "read",
           "anchor": "scent = PherMapBN[AlistX[index] >> 1][AlistY[index] >> 1];"
@@ -6671,7 +6671,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDefendNest",
-          "line": 515,
+          "line": 513,
           "spelling": "PherMapBN",
           "role": "read",
           "anchor": "scent = PherMapBN[AlistX[index] >> 1][AlistY[index] >> 1];"
@@ -6695,7 +6695,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 787,
+          "line": 776,
           "spelling": "PherMapBN",
           "role": "read",
           "anchor": "v = PherMapBN[mx >> 1][my >> 1];"
@@ -6719,7 +6719,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 507,
+          "line": 498,
           "spelling": "PherMapBN",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapBN);"
@@ -6790,7 +6790,7 @@
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 62,
+          "line": 60,
           "declaration": "extern unsigned char far PherMapBN[64][32];"
         },
         {
@@ -6800,7 +6800,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 738,
+          "line": 727,
           "declaration": "extern unsigned char far PherMapBN[64][32];"
         },
         {
@@ -6810,7 +6810,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 203,
+          "line": 194,
           "declaration": "extern unsigned char far PherMapBN[];"
         },
         {
@@ -6966,7 +6966,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRepoExit",
-          "line": 466,
+          "line": 464,
           "spelling": "PherMapRN",
           "role": "read",
           "anchor": "scent = PherMapRN[AlistX[index] >> 1][AlistY[index] >> 1];"
@@ -6974,7 +6974,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDefendNest",
-          "line": 513,
+          "line": 511,
           "spelling": "PherMapRN",
           "role": "read",
           "anchor": "scent = PherMapRN[AlistX[index] >> 1][AlistY[index] >> 1];"
@@ -6998,7 +6998,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 793,
+          "line": 782,
           "spelling": "PherMapRN",
           "role": "read",
           "anchor": "v = PherMapRN[mx >> 1][my >> 1];"
@@ -7022,7 +7022,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 513,
+          "line": 504,
           "spelling": "PherMapRN",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapRN);"
@@ -7093,7 +7093,7 @@
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 61,
+          "line": 59,
           "declaration": "extern unsigned char far PherMapRN[64][32];"
         },
         {
@@ -7103,7 +7103,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 740,
+          "line": 729,
           "declaration": "extern unsigned char far PherMapRN[64][32];"
         },
         {
@@ -7113,7 +7113,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 205,
+          "line": 196,
           "declaration": "extern unsigned char far PherMapRN[];"
         },
         {
@@ -7285,7 +7285,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 790,
+          "line": 779,
           "spelling": "PherMapBT",
           "role": "read",
           "anchor": "v = PherMapBT[mx >> 1][my >> 1];"
@@ -7309,7 +7309,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 510,
+          "line": 501,
           "spelling": "PherMapBT",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapBT);"
@@ -7384,7 +7384,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 739,
+          "line": 728,
           "declaration": "extern unsigned char far PherMapBT[64][32];"
         },
         {
@@ -7394,7 +7394,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 204,
+          "line": 195,
           "declaration": "extern unsigned char far PherMapBT[];"
         },
         {
@@ -7566,7 +7566,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 796,
+          "line": 785,
           "spelling": "PherMapRT",
           "role": "read",
           "anchor": "v = PherMapRT[mx >> 1][my >> 1];"
@@ -7590,7 +7590,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 516,
+          "line": 507,
           "spelling": "PherMapRT",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapRT);"
@@ -7665,7 +7665,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 741,
+          "line": 730,
           "declaration": "extern unsigned char far PherMapRT[64][32];"
         },
         {
@@ -7675,7 +7675,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 206,
+          "line": 197,
           "declaration": "extern unsigned char far PherMapRT[];"
         },
         {
@@ -7774,7 +7774,7 @@
       "canonical_definition": {
         "path": "src/simulation/maps_lists.c",
         "line": 75,
-        "declaration": "unsigned char far PherMapF[2048] = { 0 };"
+        "declaration": "unsigned char far PherMapF[64][32] = { 0 };"
       },
       "consumer_declarations": [
         {
@@ -7883,7 +7883,7 @@
       "canonical_definition": {
         "path": "src/simulation/maps_lists.c",
         "line": 67,
-        "declaration": "unsigned char far pheromone_diffusion_snapshot[2048] = { 0 };"
+        "declaration": "unsigned char far pheromone_diffusion_snapshot[64][32] = { 0 };"
       },
       "consumer_declarations": [
         {
@@ -8052,7 +8052,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "GoInNest",
-          "line": 1067,
+          "line": 1065,
           "spelling": "HoleMapB",
           "role": "read",
           "anchor": "if (HoleMapB[y] != 0)"
@@ -8141,7 +8141,7 @@
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 75,
+          "line": 73,
           "declaration": "extern unsigned char far HoleMapB[];"
         },
         {
@@ -8304,7 +8304,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "GoInNest",
-          "line": 1075,
+          "line": 1073,
           "spelling": "HoleMapR",
           "role": "read",
           "anchor": "if (HoleMapR[y] != 0)"
@@ -8397,7 +8397,7 @@
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 77,
+          "line": 75,
           "declaration": "extern unsigned char far HoleMapR[];"
         },
         {
@@ -9592,7 +9592,7 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dx8"
+            "signed char far Dx8[8] = {"
           ]
         },
         {
@@ -9974,7 +9974,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "LostHeadA",
-          "line": 422,
+          "line": 420,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "row = x + Dx8[life & ANT_DIRECTION_MASK];"
@@ -9982,7 +9982,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntA",
-          "line": 545,
+          "line": 543,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "nx = x + Dx8[dir];"
@@ -9990,7 +9990,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntAA",
-          "line": 625,
+          "line": 623,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "nx = x + Dx8[dir];"
@@ -9998,7 +9998,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDigOutAntA",
-          "line": 679,
+          "line": 677,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "nx = x + Dx8[dirindex];"
@@ -10006,7 +10006,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToNestAnt",
-          "line": 740,
+          "line": 738,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "nx = x + Dx8[dir];"
@@ -10014,7 +10014,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToAlarm",
-          "line": 820,
+          "line": 818,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "nx = x + Dx8[dir];"
@@ -10022,7 +10022,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoReturnFoodAnt",
-          "line": 875,
+          "line": 873,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "nx = x + Dx8[ndir];"
@@ -10030,7 +10030,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
-          "line": 939,
+          "line": 937,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "nx = x + Dx8[dir];"
@@ -10038,7 +10038,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRecruitAnt",
-          "line": 1022,
+          "line": 1020,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "nx = x + Dx8[dir];"
@@ -10046,7 +10046,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAttackAnt",
-          "line": 1230,
+          "line": 1228,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "nx = x + Dx8[dir];"
@@ -10254,7 +10254,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DrawSpider",
-          "line": 1252,
+          "line": 1241,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, BALLOON_SPIDER_PIXELS,"
@@ -10359,23 +10359,23 @@
       "canonical_definition": {
         "path": "src/simulation/tables.c",
         "line": 30,
-        "declaration": "unsigned char far Dx8[8] = {"
+        "declaration": "signed char far Dx8[8] = {\n    0x00, 0x01, 0x01, 0x01, 0x00, 0xFF, 0xFF, 0xFF\n};"
       },
       "consumer_declarations": [
         {
           "path": "src/simulation/ant_lists.c",
           "line": 33,
-          "declaration": "extern char far Dx8[8];"
+          "declaration": "extern signed char far Dx8[8];"
         },
         {
           "path": "src/simulation/digging.c",
           "line": 26,
-          "declaration": "extern char far Dx8[8];"
+          "declaration": "extern signed char far Dx8[8];"
         },
         {
           "path": "src/simulation/food_water_counts.c",
           "line": 30,
-          "declaration": "extern char far Dx8[8];"
+          "declaration": "extern signed char far Dx8[8];"
         },
         {
           "path": "src/simulation/life_tiles.c",
@@ -10385,7 +10385,7 @@
         {
           "path": "src/simulation/pheromones.c",
           "line": 21,
-          "declaration": "extern char far Dx8[8];"
+          "declaration": "extern signed char far Dx8[8];"
         },
         {
           "path": "src/simulation/red_initiator.c",
@@ -10405,22 +10405,22 @@
         {
           "path": "src/simulation/strategy.c",
           "line": 72,
-          "declaration": "extern char far Dx8[8];"
+          "declaration": "extern signed char far Dx8[8];"
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 60,
-          "declaration": "extern char far Dx8[8];"
+          "line": 58,
+          "declaration": "extern signed char far Dx8[8];"
         },
         {
           "path": "src/simulation/world_generation.c",
           "line": 146,
-          "declaration": "extern char far Dx8[];"
+          "declaration": "extern signed char far Dx8[];"
         },
         {
           "path": "src/simulation/yard_creatures.c",
           "line": 23,
-          "declaration": "extern char far Dx8[8];"
+          "declaration": "extern signed char far Dx8[8];"
         },
         {
           "path": "src/simulation/yellow_ant.c",
@@ -10430,12 +10430,12 @@
         {
           "path": "src/ui/cheats.c",
           "line": 19,
-          "declaration": "extern char far Dx8[];"
+          "declaration": "extern signed char far Dx8[];"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 1140,
-          "declaration": "extern char far Dx8[8];"
+          "line": 1129,
+          "declaration": "extern signed char far Dx8[8];"
         },
         {
           "path": "src/ui/yellow_commands.c",
@@ -10463,7 +10463,7 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dy8"
+            "signed char far Dy8[8] = {"
           ]
         },
         {
@@ -10845,7 +10845,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "LostHeadA",
-          "line": 423,
+          "line": 421,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "column = y + Dy8[life & ANT_DIRECTION_MASK];"
@@ -10853,7 +10853,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntA",
-          "line": 546,
+          "line": 544,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "ny = y + Dy8[dir];"
@@ -10861,7 +10861,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntAA",
-          "line": 626,
+          "line": 624,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "ny = y + Dy8[dir];"
@@ -10869,7 +10869,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDigOutAntA",
-          "line": 680,
+          "line": 678,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "ny = y + Dy8[dirindex];"
@@ -10877,7 +10877,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToNestAnt",
-          "line": 741,
+          "line": 739,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "ny = y + Dy8[dir];"
@@ -10885,7 +10885,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToAlarm",
-          "line": 821,
+          "line": 819,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "ny = y + Dy8[dir];"
@@ -10893,7 +10893,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoReturnFoodAnt",
-          "line": 876,
+          "line": 874,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "ny = y + Dy8[ndir];"
@@ -10901,7 +10901,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
-          "line": 940,
+          "line": 938,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "ny = y + Dy8[dir];"
@@ -10909,7 +10909,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRecruitAnt",
-          "line": 1023,
+          "line": 1021,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "ny = y + Dy8[dir];"
@@ -10917,7 +10917,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAttackAnt",
-          "line": 1231,
+          "line": 1229,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "ny = y + Dy8[dir];"
@@ -11125,7 +11125,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DrawSpider",
-          "line": 1252,
+          "line": 1241,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, BALLOON_SPIDER_PIXELS,"
@@ -11230,23 +11230,23 @@
       "canonical_definition": {
         "path": "src/simulation/tables.c",
         "line": 34,
-        "declaration": "unsigned char far Dy8[8] = {"
+        "declaration": "signed char far Dy8[8] = {\n    0xFF, 0xFF, 0x00, 0x01, 0x01, 0x01, 0x00, 0xFF\n};"
       },
       "consumer_declarations": [
         {
           "path": "src/simulation/ant_lists.c",
           "line": 32,
-          "declaration": "extern char far Dy8[8];"
+          "declaration": "extern signed char far Dy8[8];"
         },
         {
           "path": "src/simulation/digging.c",
           "line": 25,
-          "declaration": "extern char far Dy8[8];"
+          "declaration": "extern signed char far Dy8[8];"
         },
         {
           "path": "src/simulation/food_water_counts.c",
           "line": 31,
-          "declaration": "extern char far Dy8[8];"
+          "declaration": "extern signed char far Dy8[8];"
         },
         {
           "path": "src/simulation/life_tiles.c",
@@ -11256,7 +11256,7 @@
         {
           "path": "src/simulation/pheromones.c",
           "line": 20,
-          "declaration": "extern char far Dy8[8];"
+          "declaration": "extern signed char far Dy8[8];"
         },
         {
           "path": "src/simulation/red_initiator.c",
@@ -11276,22 +11276,22 @@
         {
           "path": "src/simulation/strategy.c",
           "line": 73,
-          "declaration": "extern char far Dy8[8];"
+          "declaration": "extern signed char far Dy8[8];"
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 59,
-          "declaration": "extern char far Dy8[8];"
+          "line": 57,
+          "declaration": "extern signed char far Dy8[8];"
         },
         {
           "path": "src/simulation/world_generation.c",
           "line": 147,
-          "declaration": "extern char far Dy8[];"
+          "declaration": "extern signed char far Dy8[];"
         },
         {
           "path": "src/simulation/yard_creatures.c",
           "line": 22,
-          "declaration": "extern char far Dy8[8];"
+          "declaration": "extern signed char far Dy8[8];"
         },
         {
           "path": "src/simulation/yellow_ant.c",
@@ -11301,12 +11301,12 @@
         {
           "path": "src/ui/cheats.c",
           "line": 18,
-          "declaration": "extern char far Dy8[];"
+          "declaration": "extern signed char far Dy8[];"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 1139,
-          "declaration": "extern char far Dy8[8];"
+          "line": 1128,
+          "declaration": "extern signed char far Dy8[8];"
         },
         {
           "path": "src/ui/yellow_commands.c",
@@ -11334,7 +11334,7 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dx9"
+            "signed char far Dx9[10] = {"
           ]
         },
         {
@@ -11413,13 +11413,13 @@
       "canonical_definition": {
         "path": "src/simulation/tables.c",
         "line": 39,
-        "declaration": "unsigned char far Dx9[10] = {"
+        "declaration": "signed char far Dx9[10] = {\n    0x00, 0x00, 0x01, 0x01, 0x01, 0x00, 0xFF, 0xFF, 0xFF, 0x00\n};"
       },
       "consumer_declarations": [
         {
           "path": "src/simulation/yard_creatures.c",
           "line": 42,
-          "declaration": "extern char far Dx9[9];"
+          "declaration": "extern signed char far Dx9[9];"
         },
         {
           "path": "src/simulation/yellow_ant.c",
@@ -11452,7 +11452,7 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dy9"
+            "signed char far Dy9[10] = {"
           ]
         },
         {
@@ -11523,13 +11523,13 @@
       "canonical_definition": {
         "path": "src/simulation/tables.c",
         "line": 43,
-        "declaration": "unsigned char far Dy9[10] = {"
+        "declaration": "signed char far Dy9[10] = {\n    0x00, 0xFF, 0xFF, 0x00, 0x01, 0x01, 0x01, 0x00, 0xFF, 0x00\n};"
       },
       "consumer_declarations": [
         {
           "path": "src/simulation/yard_creatures.c",
           "line": 41,
-          "declaration": "extern char far Dy9[9];"
+          "declaration": "extern signed char far Dy9[9];"
         },
         {
           "path": "src/simulation/yellow_ant.c",
@@ -11562,7 +11562,7 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far TurnTab[72]"
+            "signed char far TurnTab[72] = {"
           ]
         },
         {
@@ -11730,7 +11730,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDigOutAntA",
-          "line": 675,
+          "line": 673,
           "spelling": "TurnTab",
           "role": "read",
           "anchor": "dirindex = TurnTab[attribute & ANT_DIRECTION_MASK][SRand8()];"
@@ -11738,7 +11738,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "RandTurn",
-          "line": 1203,
+          "line": 1201,
           "spelling": "TurnTab",
           "role": "read",
           "anchor": "return TurnTab[dir][SRand8()];"
@@ -11766,7 +11766,7 @@
       "canonical_definition": {
         "path": "src/simulation/tables.c",
         "line": 49,
-        "declaration": "unsigned char far TurnTab[72] = {"
+        "declaration": "signed char far TurnTab[72] = {\n    0x00, 0x01, 0x01, 0x01, 0x07, 0x07, 0x07, 0x07, 0x00, 0x01, 0x02, 0x02, 0x02, 0x02, 0x00, 0x00,\n    0x01, 0x01, 0x02, 0x03, 0x03, 0x03, 0x03, 0x01, 0x02, 0x02, 0x02, 0x03, 0x04, 0x04, 0x04, 0x04,\n    0x03, 0x03, 0x03, 0x03, 0x04, 0x05, 0x05, 0x05, 0x06, 0x06, 0x04, 0x04, 0x04, 0x05, 0x06, 0x06,\n    0x07, 0x07, 0x07, 0x05, 0x05, 0x05, 0x06, 0x07, 0x00, 0x00, 0x00, 0x00, 0x06, 0x06, 0x06, 0x07,\n    0x00, 0x01, 0xFE, 0x03, 0xFC, 0x05, 0xFA, 0x07\n};"
       },
       "consumer_declarations": [
         {
@@ -11777,11 +11777,11 @@
         {
           "path": "src/simulation/strategy.c",
           "line": 74,
-          "declaration": "extern char far TurnTab[][8];"
+          "declaration": "extern signed char far TurnTab[][8];"
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 72,
+          "line": 70,
           "declaration": "extern signed char far TurnTab[8][8];"
         }
       ],
@@ -11805,7 +11805,7 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far absSearchDirs[8]"
+            "signed char far absSearchDirs[8] = {"
           ]
         },
         {
@@ -11870,7 +11870,7 @@
       "canonical_definition": {
         "path": "src/simulation/tables.c",
         "line": 57,
-        "declaration": "unsigned char far absSearchDirs[8] = {"
+        "declaration": "signed char far absSearchDirs[8] = {\n    0x00, 0x01, 0xFF, 0x02, 0xFE, 0x03, 0xFD, 0x04\n};"
       },
       "consumer_declarations": [
         {
@@ -11951,8 +11951,8 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 303,
-        "declaration": "unsigned char far RT3[54] = {"
+        "line": 289,
+        "declaration": "unsigned char far RT3[18][3] = {\n    0x5B, 0x54, 0x55, 0x5A, 0x5C, 0x56, 0x59, 0x58, 0x57, 0x5B, 0x55, 0x00, 0x59, 0x5E, 0x55, 0x00,\n    0x59, 0x57, 0x5B, 0x54, 0x55, 0x59, 0x58, 0x57, 0x00, 0x00, 0x00, 0x5B, 0x55, 0x00, 0x59, 0x57,\n    0x00, 0x00, 0x00, 0x00, 0x5B, 0x55, 0x00, 0x5A, 0x56, 0x00, 0x59, 0x57, 0x00, 0x5B, 0x55, 0x00,\n    0x5A, 0x5E, 0x55, 0x59, 0x58, 0x57\n};"
       },
       "consumer_declarations": [
         {
@@ -12028,8 +12028,8 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 290,
-        "declaration": "unsigned char far RT5[150] = {"
+        "line": 276,
+        "declaration": "unsigned char far RT5[30][5] = {\n    0x00, 0x5B, 0x54, 0x55, 0x00, 0x5B, 0x5C, 0x5C, 0x56, 0x00, 0x5A, 0x5C, 0x5C, 0x5E, 0x55, 0x59,\n    0x5D, 0x5C, 0x5C, 0x56, 0x00, 0x59, 0x58, 0x58, 0x57, 0x00, 0x00, 0x5B, 0x54, 0x55, 0x00, 0x5B,\n    0x5C, 0x5C, 0x56, 0x5B, 0x5C, 0x5C, 0x5F, 0x57, 0x5A, 0x5F, 0x58, 0x57, 0x00, 0x59, 0x57, 0x00,\n    0x00, 0x00, 0x00, 0x00, 0x5B, 0x54, 0x55, 0x5B, 0x54, 0x5C, 0x5F, 0x57, 0x5A, 0x5F, 0x58, 0x57,\n    0x00, 0x59, 0x57, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,\n    0x5B, 0x54, 0x54, 0x54, 0x55, 0x59, 0x5D, 0x5C, 0x5C, 0x56, 0x00, 0x59, 0x5D, 0x5C, 0x56, 0x00,\n    0x00, 0x59, 0x58, 0x57, 0x5B, 0x54, 0x54, 0x54, 0x55, 0x59, 0x5D, 0x5C, 0x5F, 0x57, 0x00, 0x5A,\n    0x5C, 0x56, 0x00, 0x5B, 0x5C, 0x5F, 0x57, 0x00, 0x59, 0x58, 0x57, 0x00, 0x00, 0x00, 0x00, 0x5B,\n    0x54, 0x55, 0x00, 0x5B, 0x5C, 0x5F, 0x57, 0x5B, 0x5C, 0x5C, 0x56, 0x00, 0x59, 0x5D, 0x5C, 0x5E,\n    0x55, 0x00, 0x59, 0x58, 0x58, 0x57\n};"
       },
       "consumer_declarations": [
         {
@@ -12137,7 +12137,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 329,
+          "line": 320,
           "spelling": "CTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = CTab[*q]; else buf++;"
@@ -12162,7 +12162,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 183,
+          "line": 174,
           "declaration": "extern unsigned char far CTab[];"
         }
       ],
@@ -12206,7 +12206,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 323,
+          "line": 314,
           "spelling": "HTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = HTab[*q]; else buf++;"
@@ -12231,7 +12231,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 182,
+          "line": 173,
           "declaration": "extern unsigned char far HTab[];"
         }
       ],
@@ -12275,7 +12275,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 433,
+          "line": 424,
           "spelling": "CTabR",
           "role": "read",
           "anchor": "if (!fresh) *buf++ = CTabR[*q >> 2]; else buf++;"
@@ -12300,7 +12300,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 192,
+          "line": 183,
           "declaration": "extern unsigned char far CTabR[];"
         }
       ],
@@ -12344,7 +12344,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 343,
+          "line": 334,
           "spelling": "bw_CTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_CTab[*q]; else buf++;"
@@ -12369,7 +12369,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 186,
+          "line": 177,
           "declaration": "extern unsigned char far bw_CTab[];"
         }
       ],
@@ -12413,7 +12413,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 337,
+          "line": 328,
           "spelling": "bw_HTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_HTab[*q]; else buf++;"
@@ -12438,7 +12438,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 185,
+          "line": 176,
           "declaration": "extern unsigned char far bw_HTab[];"
         }
       ],
@@ -12482,7 +12482,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 416,
+          "line": 407,
           "spelling": "bw_CTabR",
           "role": "read",
           "anchor": "if (!fresh) *buf++ = bw_CTabR[*q >> 2]; else buf++;"
@@ -12507,7 +12507,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 191,
+          "line": 182,
           "declaration": "extern unsigned char far bw_CTabR[];"
         }
       ],
@@ -12551,7 +12551,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 323,
+          "line": 314,
           "spelling": "LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = HTab[*q]; else buf++;"
@@ -12559,7 +12559,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 329,
+          "line": 320,
           "spelling": "LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = CTab[*q]; else buf++;"
@@ -12584,7 +12584,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 181,
+          "line": 172,
           "declaration": "extern unsigned char far LTab[];"
         }
       ],
@@ -12628,7 +12628,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 337,
+          "line": 328,
           "spelling": "bw_LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_HTab[*q]; else buf++;"
@@ -12636,7 +12636,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 343,
+          "line": 334,
           "spelling": "bw_LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_CTab[*q]; else buf++;"
@@ -12661,7 +12661,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 184,
+          "line": 175,
           "declaration": "extern unsigned char far bw_LTab[];"
         }
       ],
@@ -12849,7 +12849,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DeadAntHere",
-          "line": 1174,
+          "line": 1172,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset == 0) {"
@@ -12857,7 +12857,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "IsItHole",
-          "line": 1268,
+          "line": 1266,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset == 0) {"
@@ -12865,7 +12865,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "IsItFood",
-          "line": 1283,
+          "line": 1281,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset == 0) {"
@@ -12921,7 +12921,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "edit_load_terrain_tiles",
-          "line": 172,
+          "line": 163,
           "spelling": "TERRAINset",
           "role": "write",
           "anchor": "TERRAINset = set;"
@@ -12929,7 +12929,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 319,
+          "line": 310,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset == 1) {"
@@ -12937,7 +12937,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 333,
+          "line": 324,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset == 1) {"
@@ -13028,7 +13028,7 @@
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 86,
+          "line": 84,
           "declaration": "extern int far TERRAINset;"
         },
         {
@@ -13048,12 +13048,12 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 154,
+          "line": 145,
           "declaration": "extern int far TERRAINset;"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 180,
+          "line": 171,
           "declaration": "extern int far TERRAINset;"
         },
         {
@@ -13117,7 +13117,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntA",
-          "line": 557,
+          "line": 555,
           "spelling": "Barrier",
           "role": "read",
           "anchor": "} else if (tile > Barrier) {"
@@ -13125,7 +13125,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRandAntAA",
-          "line": 627,
+          "line": 625,
           "spelling": "Barrier",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -13133,7 +13133,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoDigOutAntA",
-          "line": 693,
+          "line": 691,
           "spelling": "Barrier",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -13141,7 +13141,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToNestAnt",
-          "line": 752,
+          "line": 750,
           "spelling": "Barrier",
           "role": "read",
           "anchor": "} else if (tile > Barrier) {"
@@ -13149,7 +13149,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoToAlarm",
-          "line": 822,
+          "line": 820,
           "spelling": "Barrier",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -13157,7 +13157,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoReturnFoodAnt",
-          "line": 877,
+          "line": 875,
           "spelling": "Barrier",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -13165,7 +13165,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoForageAnt",
-          "line": 950,
+          "line": 948,
           "spelling": "Barrier",
           "role": "read",
           "anchor": "if (tile > Barrier) {"
@@ -13173,7 +13173,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRecruitAnt",
-          "line": 1024,
+          "line": 1022,
           "spelling": "Barrier",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -13181,7 +13181,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAttackAnt",
-          "line": 1232,
+          "line": 1230,
           "spelling": "Barrier",
           "role": "read",
           "anchor": "if (MapA[nx][ny] > Barrier) {"
@@ -13189,7 +13189,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "OverlayTileSet",
-          "line": 196,
+          "line": 187,
           "spelling": "Barrier",
           "role": "write",
           "anchor": "Barrier = 0x90;"
@@ -13197,7 +13197,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "OverlayTileSet",
-          "line": 199,
+          "line": 190,
           "spelling": "Barrier",
           "role": "write",
           "anchor": "Barrier = 0x50;"
@@ -13245,12 +13245,12 @@
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 68,
+          "line": 66,
           "declaration": "extern int far Barrier;"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 189,
+          "line": 180,
           "declaration": "extern int far Barrier;"
         },
         {
@@ -15133,7 +15133,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 299,
+          "line": 297,
           "spelling": "Tindex",
           "role": "write",
           "anchor": "Tindex = ListIndexA;"
@@ -15141,7 +15141,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 300,
+          "line": 298,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "while (Tindex > 0) {"
@@ -15149,7 +15149,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 301,
+          "line": 299,
           "spelling": "Tindex",
           "role": "read_write",
           "anchor": "Tindex--;"
@@ -15157,7 +15157,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 303,
+          "line": 301,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "t = AlistT[Tindex];"
@@ -15165,7 +15165,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 310,
+          "line": 308,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DeadAntHere(AlistX[Tindex], AlistY[Tindex],"
@@ -15173,7 +15173,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 310,
+          "line": 308,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DeadAntHere(AlistX[Tindex], AlistY[Tindex],"
@@ -15181,7 +15181,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 311,
+          "line": 309,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "AlistT[Tindex] & ANT_COLONY_RED_BIT);"
@@ -15189,7 +15189,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 312,
+          "line": 310,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "AlistT[Tindex] = 0;"
@@ -15197,7 +15197,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 318,
+          "line": 316,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "t = AlistT[Tindex];"
@@ -15205,7 +15205,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 321,
+          "line": 319,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "mode = AlistM[Tindex];"
@@ -15213,7 +15213,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 328,
+          "line": 326,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoRandAntA(Tindex);"
@@ -15221,7 +15221,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 332,
+          "line": 330,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoToNestAnt(Tindex);"
@@ -15229,7 +15229,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 335,
+          "line": 333,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoForageAnt(Tindex);"
@@ -15237,7 +15237,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 338,
+          "line": 336,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoReturnFoodAnt(Tindex);"
@@ -15245,7 +15245,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 341,
+          "line": 339,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoDigOutAntA(Tindex);"
@@ -15253,7 +15253,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 344,
+          "line": 342,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoRecruitAnt(Tindex);"
@@ -15261,7 +15261,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 347,
+          "line": 345,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoAttackAnt(Tindex);"
@@ -15269,7 +15269,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 350,
+          "line": 348,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "SimEggA(Tindex);"
@@ -15277,7 +15277,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 353,
+          "line": 351,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "SimQueenA(Tindex);"
@@ -15285,7 +15285,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 356,
+          "line": 354,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoFightA(Tindex);"
@@ -15293,7 +15293,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 359,
+          "line": 357,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoToAlarm(Tindex);"
@@ -15301,7 +15301,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 362,
+          "line": 360,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoDefendNest(Tindex);"
@@ -15309,7 +15309,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 365,
+          "line": 363,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoRestAnt(Tindex);"
@@ -15317,7 +15317,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 368,
+          "line": 366,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoRepoLoit(Tindex);"
@@ -15325,7 +15325,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 371,
+          "line": 369,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoRepoExit(Tindex);"
@@ -15333,7 +15333,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 374,
+          "line": 372,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoRepoFly(Tindex);"
@@ -15341,7 +15341,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoAntSimA",
-          "line": 377,
+          "line": 375,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DoRedInitiator(Tindex);"
@@ -15349,7 +15349,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRepoLoit",
-          "line": 454,
+          "line": 452,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"
@@ -15357,7 +15357,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRepoLoit",
-          "line": 457,
+          "line": 455,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"
@@ -15365,7 +15365,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRepoExit",
-          "line": 475,
+          "line": 473,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_FLY;"
@@ -15373,7 +15373,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoRepoExit",
-          "line": 478,
+          "line": 476,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_FLY;"
@@ -15381,7 +15381,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoFightA",
-          "line": 1156,
+          "line": 1154,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "AlistM[Tindex] = GetNewMode((AlistT[index] & ANT_CASTE_MASK) >> 3, AlistT[index]);"
@@ -15572,7 +15572,7 @@
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 52,
+          "line": 50,
           "declaration": "extern int far Tindex;"
         },
         {
@@ -17429,7 +17429,7 @@
         {
           "path": "src/simulation/surface_ants.c",
           "function": "FeedAnts",
-          "line": 288,
+          "line": 286,
           "spelling": "FoodA",
           "role": "read",
           "anchor": "if (FoodA >= NextFeed)"
@@ -17559,7 +17559,7 @@
         },
         {
           "path": "src/simulation/surface_ants.c",
-          "line": 50,
+          "line": 48,
           "declaration": "extern int far FoodA;"
         },
         {
@@ -18477,8 +18477,8 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dx8[8]",
-            "unsigned char far Dy8[8]"
+            "signed char far Dx8[8] = {",
+            "signed char far Dy8[8] = {"
           ]
         },
         {
@@ -18501,8 +18501,8 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dx8[8]",
-            "unsigned char far Dy8[8]"
+            "signed char far Dx8[8] = {",
+            "signed char far Dy8[8] = {"
           ]
         },
         {
@@ -18525,8 +18525,8 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dx8[8]",
-            "unsigned char far Dy8[8]"
+            "signed char far Dx8[8] = {",
+            "signed char far Dy8[8] = {"
           ]
         },
         {
@@ -18549,8 +18549,8 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dx8[8]",
-            "unsigned char far Dy8[8]"
+            "signed char far Dx8[8] = {",
+            "signed char far Dy8[8] = {"
           ]
         },
         {
@@ -18573,8 +18573,8 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dx8[8]",
-            "unsigned char far Dy8[8]"
+            "signed char far Dx8[8] = {",
+            "signed char far Dy8[8] = {"
           ]
         },
         {
@@ -18597,8 +18597,8 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dx8[8]",
-            "unsigned char far Dy8[8]"
+            "signed char far Dx8[8] = {",
+            "signed char far Dy8[8] = {"
           ]
         },
         {
@@ -18621,8 +18621,8 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dx8[8]",
-            "unsigned char far Dy8[8]"
+            "signed char far Dx8[8] = {",
+            "signed char far Dy8[8] = {"
           ]
         },
         {
@@ -18645,8 +18645,8 @@
         {
           "path": "src/simulation/tables.c",
           "anchors": [
-            "unsigned char far Dx8[8]",
-            "unsigned char far Dy8[8]"
+            "signed char far Dx8[8] = {",
+            "signed char far Dy8[8] = {"
           ]
         },
         {
@@ -22013,9 +22013,9 @@
         {
           "path": "src/simulation/maps_lists.c",
           "anchors": [
-            "unsigned char far MapA[8192]",
-            "unsigned char far MapB[4096]",
-            "unsigned char far MapR[4096]"
+            "unsigned char far MapA[128][64] = { 0 };",
+            "unsigned char far MapB[64][64] = { 0 };",
+            "unsigned char far MapR[64][64] = { 0 };"
           ]
         }
       ],
@@ -22050,9 +22050,9 @@
         {
           "path": "src/simulation/maps_lists.c",
           "anchors": [
-            "unsigned char far MapA[8192]",
-            "unsigned char far MapB[4096]",
-            "unsigned char far MapR[4096]"
+            "unsigned char far MapA[128][64] = { 0 };",
+            "unsigned char far MapB[64][64] = { 0 };",
+            "unsigned char far MapR[64][64] = { 0 };"
           ]
         }
       ],

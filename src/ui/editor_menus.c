@@ -23,7 +23,7 @@
 #include "event.h"
 
 extern int far ELayerMode;
-extern int far win_DoProxMenu();
+extern int far win_DoProxMenu(int, int, ...);
 extern void far clip_SetWin(int win);
 extern void _fastcall win_SetObjSelectedState(int obj, int state);
 extern void far ForceUpdateEdit(void);
@@ -55,10 +55,10 @@ extern int far MePlane;
 extern void far ClearMyLife(int plane, int x, int y, int type, int dir);
 extern int far MeMode;
 extern void far InitSpider(void);
-extern void far SetEditWinTitle();
+extern void far SetEditWinTitle(void);
 extern void far myBeginSound(int, int, int);
 extern int far DoExpMenu(int x, int y);
-extern void far WinPrintf(char far *fmt, ...);
+extern int far WinPrintf(char far * fmt, ...);
 extern void far InitYelloAnt(void);
 extern int far MapPlane;
 extern void far SetMyLife(int, int, int, int, int, int);
@@ -126,7 +126,7 @@ extern int far tileHeight;
 extern void _fastcall win_GetObjSize(int obj, struct Pt far *size);
 extern int near gfx_screen_width_pixels;
 extern int near gfx_screen_height_pixels;
-extern void far win_Open();
+extern void far win_Open(int, ...);
 extern char far * far * far EggStr;
 extern char far * far * far CasteStr;
 extern void far font_SetFont(int font);

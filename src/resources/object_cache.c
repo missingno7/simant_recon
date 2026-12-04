@@ -28,14 +28,14 @@ typedef struct {
 
 typedef CacheTable far * far *CacheHandle;
 
-extern void far * far Ralloc(long size, int flags, char far *name);
-extern void far RallocFree(void far *handle);
-extern unsigned long far mem_handle_age_delta(char far *handle);
-extern void far RallocFreshen(char far *handle);
-extern int far RallocType(char far *handle);
-extern int far RallocFreed(char far *handle);
-extern int far mem_LockLevel(char far *handle);
-extern void far * far malloc(int size);
+extern char far * far * far Ralloc(long size, int flags, char far * name);
+extern void far RallocFree(char far * far * handle);
+extern long far mem_handle_age_delta(char far * far * handle);
+extern void far RallocFreshen(char far * far * handle);
+extern int far RallocType(char far * far * handle);
+extern int far RallocFreed(char far * far * handle);
+extern int far mem_LockLevel(char far * far * handle);
+extern void far * far malloc(unsigned size);
 extern void far free(void far *p);
 extern void far Punt(char far *format, ...);
 

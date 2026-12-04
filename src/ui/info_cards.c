@@ -248,7 +248,7 @@ void far win_PrintStyleTextInRect(char far *text, int far *styl, struct Rect far
 /* The three nested tests above take three declaration numbers. These unnamed
  * parameters preserve the later functions' declaration context; spelling is inferred. */
 extern char far * far res_load_with_alloc_type(int, int, int);
-extern char far * far mem_Lock(char far *handle);
+extern char far * far mem_Lock(char far * far * handle);
 
 int far win_GetStyleTextHeight(char far *text, int far *styl, int width, int font1, int font2)
 {
@@ -333,13 +333,13 @@ int far win_GetStyleTextHeight(char far *text, int far *styl, int width, int fon
 
 extern void far win_SetObjFormatStr(int obj, char far *text);
 /* Offsets the additional nested test in win_GetStyleTextHeight (inferred layout). */
-extern void far mem_Unlock(char far *);
+extern char far * far * far mem_Unlock(char far * far *);
 extern void far db_PurgeObject(int object, int kind);
 extern void _fastcall win_DrawTitle(int obj);
 extern void _fastcall win_GetObjRect(int obj, struct Rect far *rect);
 extern void far clip_SetWin(int win);
 extern void far clip_SubInclude(struct Rect far *rect);
-extern long far mem_Size(char far *handle);
+extern long far mem_Size(char far * far * handle);
 extern void _fastcall win_SetColorFromObjNum(int obj);
 /* The prototypes without parameter names in this file are written that way because the
  * operand order of DisplayCard's pointer sums depends on how many identifiers the file
@@ -551,11 +551,11 @@ void far OpenInfoWindow(void)
 
 extern void far clip_Push(void);
 extern char far * far GSaveRect(struct Rect far *);
-extern unsigned char near gfx_display_mode;
+extern char near gfx_display_mode;
 extern int near _foreColor;
 extern void far GBoxFillOutline(int, int, int, int, int);
 extern int far StillDown(void);
-extern void far win_Events(void);
+extern int far win_Events(void);
 extern void far gfx_restore_and_free_rect(struct Rect far *, char far *);
 extern void far clip_Pop(void);
 

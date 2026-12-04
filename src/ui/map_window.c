@@ -17,16 +17,7 @@
 
 #include <string.h>
 
-struct Event {
-    int what;
-    int message;
-    int x4;
-    int modifiers;
-    int h;
-    int v;
-    int code;
-    int xE;
-};
+#include "event.h"
 
 #include "rect.h"
 
@@ -53,7 +44,7 @@ void far DeinitMapFunctions(void)
 
 extern long far RallocMemoryFree(void);
 extern long far RallocMemorySoft(void);
-extern void far WinPrintf(char far *format, ...);
+extern int far WinPrintf(char far * format, ...);
 extern char far * far * far mem_Alloc(long size, int kind, char far *name);
 extern char far * far * far map_generated_buffer_handle;
 extern char near gfx_display_mode;
@@ -174,7 +165,7 @@ extern void far win_MapChanged(void);
 extern int far MapMode;
 extern char far * far * far map_generated_image_handle;
 extern char far * far mem_Lock(char far * far *handle);
-extern void far mem_Unlock(char far * far *handle);
+extern char far * far * far mem_Unlock(char far * far * handle);
 extern unsigned char far LifeA[128][64];
 extern unsigned char far MapA[128][64];
 extern int far TERRAINset;
@@ -208,7 +199,7 @@ extern unsigned char far PherMapA[];
 extern int far ConvColor(int color);
 extern long far TickCount(void);
 extern void _fastcall win_SetColorNum(int color);
-extern void far ui_draw_centered_clipped_text(long msg, struct Rect far *rect, int y);
+extern void far ui_draw_centered_clipped_text(char far * msg, struct Rect far * rect, int y);
 extern void far clip_SubInclude(struct Rect far *rect);
 extern int far SpidOn;
 extern int far MapPlane;

@@ -176,7 +176,7 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 1203,
+          "line": 1201,
           "anchor": "return TurnTab[dir][SRand8()];"
         },
         {
@@ -3902,7 +3902,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 291,
+        "line": 289,
         "anchor": "NextFeed = SRand1(0x32) + 1;"
       },
       "entry_condition": "At Cycle & 63 == 0, including Cycle zero."
@@ -3918,7 +3918,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 302,
+        "line": 300,
         "anchor": "if (SRand256() == 0) {"
       },
       "entry_condition": "During the surface-list traversal of every DoAntSim step."
@@ -3936,7 +3936,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 309,
+        "line": 307,
         "anchor": "if (SRand32() > t) {"
       },
       "entry_condition": "During the surface-list traversal of every DoAntSim step."
@@ -3952,7 +3952,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 393,
+        "line": 391,
         "anchor": "if (SRand1(200) == 0) {"
       }
     },
@@ -3967,7 +3967,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 440,
+        "line": 438,
         "anchor": "else if (SRand4() == 0)"
       }
     },
@@ -3982,7 +3982,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 448,
+        "line": 446,
         "anchor": "if (SRand2())"
       }
     },
@@ -3999,7 +3999,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 474,
+        "line": 472,
         "anchor": "if (FlyAwayR != 0 && (FlyAwayR == 1 || SRand1(FlyAwayR) == 0))"
       }
     },
@@ -4016,7 +4016,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 477,
+        "line": 475,
         "anchor": "if (FlyAwayB != 0 && (FlyAwayB == 1 || SRand1(FlyAwayB) == 0))"
       }
     },
@@ -4031,7 +4031,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 487,
+        "line": 485,
         "anchor": "if (SRand32() == 0) {"
       }
     },
@@ -4048,7 +4048,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 496,
+        "line": 494,
         "anchor": "if (SRand16() == 0) {"
       }
     },
@@ -4063,7 +4063,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 544,
+        "line": 542,
         "anchor": "dir = GetRandDir(x, y, attribute & ANT_DIRECTION_MASK);"
       },
       "source_spelling": "GetRandDir"
@@ -4081,7 +4081,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 558,
+        "line": 556,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4097,7 +4097,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 576,
+        "line": 574,
         "anchor": "if (SRand8() == 0 && (caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER))"
       }
     },
@@ -4115,7 +4115,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 590,
+        "line": 588,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4133,7 +4133,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 595,
+        "line": 593,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4148,7 +4148,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 624,
+        "line": 622,
         "anchor": "dir = GetRandDir(x, y, attribute & ANT_DIRECTION_MASK);"
       },
       "source_spelling": "GetRandDir"
@@ -4165,7 +4165,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 628,
+        "line": 626,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4184,7 +4184,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 645,
+        "line": 643,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4203,7 +4203,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 650,
+        "line": 648,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4218,7 +4218,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 675,
+        "line": 673,
         "anchor": "dirindex = TurnTab[attribute & ANT_DIRECTION_MASK][SRand8()];"
       }
     },
@@ -4233,7 +4233,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 676,
+        "line": 674,
         "anchor": "bdir = Bounce(x, y);"
       },
       "source_spelling": "Bounce"
@@ -4249,7 +4249,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 686,
+        "line": 684,
         "anchor": "if (SRand8() == 0) {"
       }
     },
@@ -4266,7 +4266,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 694,
+        "line": 692,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4284,7 +4284,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 704,
+        "line": 702,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4301,7 +4301,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 753,
+        "line": 751,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4319,7 +4319,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 782,
+        "line": 780,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4337,7 +4337,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 787,
+        "line": 785,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4353,7 +4353,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 814,
+        "line": 812,
         "anchor": "if (PherMapA[x >> 1][y >> 1] == 0 && SRand4() == 0) {"
       }
     },
@@ -4370,7 +4370,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 823,
+        "line": 821,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4390,7 +4390,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 840,
+        "line": 838,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4410,7 +4410,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 845,
+        "line": 843,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4426,7 +4426,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 878,
+        "line": 876,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4441,7 +4441,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 914,
+        "line": 912,
         "anchor": "if (SRand32() == 0) {"
       }
     },
@@ -4460,7 +4460,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 931,
+        "line": 929,
         "anchor": "if (SRand8())"
       }
     },
@@ -4481,7 +4481,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 951,
+        "line": 949,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4502,7 +4502,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 953,
+        "line": 951,
         "anchor": "if (SRand16() == 0) {"
       }
     },
@@ -4526,7 +4526,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 985,
+        "line": 983,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4550,7 +4550,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 990,
+        "line": 988,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4566,7 +4566,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1025,
+        "line": 1023,
         "anchor": "AlistT[index] = SRand8() | flags;"
       }
     },
@@ -4585,7 +4585,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1047,
+        "line": 1045,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4604,7 +4604,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1052,
+        "line": 1050,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4619,7 +4619,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1124,
+        "line": 1122,
         "anchor": "if (RRand(10) < threshold) {"
       }
     },
@@ -4634,7 +4634,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1151,
+        "line": 1149,
         "anchor": "AlistT[index] = (AlistT[index] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);"
       }
     },
@@ -4649,7 +4649,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1153,
+        "line": 1151,
         "anchor": "if (SRand16() == 0) {"
       }
     },
@@ -4665,7 +4665,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1176,
+        "line": 1174,
         "anchor": "MapA[oldX][oldY] = SRand16();"
       }
     },
@@ -4682,7 +4682,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1181,
+        "line": 1179,
         "anchor": "MapA[x][y] = SRand4() + 0x14;"
       }
     },
@@ -4699,7 +4699,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1183,
+        "line": 1181,
         "anchor": "MapA[x][y] = SRand4() + 0x10;"
       }
     },
@@ -4716,7 +4716,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1193,
+        "line": 1191,
         "anchor": "MapA[x][y] = SRand1(2) + otile * 4 + 0xa;"
       }
     },
@@ -4733,7 +4733,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1195,
+        "line": 1193,
         "anchor": "MapA[x][y] = SRand1(2) + (otile + 2) * 4;"
       }
     },
@@ -4748,7 +4748,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1203,
+        "line": 1201,
         "anchor": "return TurnTab[dir][SRand8()];"
       }
     },
@@ -4764,7 +4764,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1233,
+        "line": 1231,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4783,7 +4783,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1250,
+        "line": 1248,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4802,7 +4802,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1255,
+        "line": 1253,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -6898,7 +6898,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1242,
+        "line": 1231,
         "anchor": "SpidBalloonTicks = TickCount() + SRand64() + 180;"
       },
       "entry_condition": "Edit viewport composition when PreDrawSpider accepts the active surface spider within the viewport."
@@ -6915,7 +6915,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1243,
+        "line": 1232,
         "anchor": "if (SRand2() == 0) {"
       },
       "entry_condition": "Edit viewport composition when PreDrawSpider accepts the active surface spider within the viewport."
@@ -6932,7 +6932,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1255,
+        "line": 1244,
         "anchor": "SpidBalloonTicks = TickCount() + SRand32() + 30;"
       },
       "entry_condition": "Edit viewport composition when PreDrawSpider accepts the active surface spider within the viewport."
@@ -6948,7 +6948,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1345,
+        "line": 1334,
         "anchor": "r = SRand1(4);"
       },
       "entry_condition": "Both display-mode branches of DrawSpider when SMode != 5, including while paused."
@@ -6967,7 +6967,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1853,
+        "line": 1842,
         "anchor": "BFightBalloonTicks = TickCount() + SRand32() + 60;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -6986,7 +6986,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1854,
+        "line": 1843,
         "anchor": "if (SRand2() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7005,7 +7005,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1862,
+        "line": 1851,
         "anchor": "RFightBalloonTicks = TickCount() + SRand32() + 60;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7024,7 +7024,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1863,
+        "line": 1852,
         "anchor": "if (SRand2() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7042,7 +7042,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1888,
+        "line": 1877,
         "anchor": "EggBalloonTicks = TickCount() + SRand32() + 170;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7060,7 +7060,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1889,
+        "line": 1878,
         "anchor": "if (SRand4() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7078,7 +7078,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1908,
+        "line": 1897,
         "anchor": "QueenBalloonTicks = TickCount() + SRand32() + 180;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7096,7 +7096,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1909,
+        "line": 1898,
         "anchor": "if (SRand4() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7114,7 +7114,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1928,
+        "line": 1917,
         "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7132,7 +7132,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1929,
+        "line": 1918,
         "anchor": "if (SRand2() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."

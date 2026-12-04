@@ -11,12 +11,12 @@
 
 extern int far cheat_key_count;
 extern char far cheat_key_prefix[];
-extern char far cheat_code_table[][4];
+extern signed char far cheat_code_table[][4];
 extern int far QueenStorageR;
 extern int far MeLocY;
 extern int far MeLocX;
-extern char far Dy8[];
-extern char far Dx8[];
+extern signed char far Dy8[];
+extern signed char far Dx8[];
 extern int far HealthB;
 extern int far HealthR;
 extern int far AlwaysHealthy;
@@ -30,7 +30,7 @@ extern int far RColoniesStarted;
 extern int far NeverHungry;
 extern int far MeHealth;
 
-extern void far WinPrintf(char far *fmt, ...);
+extern int far WinPrintf(char far * fmt, ...);
 extern void far myBeginSound(int sound, int a, int b);
 extern void far snd_cheat_request_noop(int a);
 extern void far SetMyHealth(int health);

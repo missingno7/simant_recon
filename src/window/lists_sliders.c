@@ -25,7 +25,7 @@ struct List {
 };
 
 extern char far * far mem_Lock(char far * far *handle);
-extern void far mem_Unlock(char far * far *handle);
+extern char far * far * far mem_Unlock(char far * far * handle);
 extern unsigned int far _fstrlen(char far *s);
 
 
@@ -236,10 +236,7 @@ void _fastcall list_draw_visible_rows(char far *o)
 }
 
 extern void far Punt(char far *format, ...);
-struct Pt {
-    int x;
-    int y;
-};
+#include "pt.h"
 
 extern struct Pt far window_scroll_arrow_size;
 extern int far WinPrintf(char far *format, ...);
@@ -397,16 +394,7 @@ found:
     mem_Unlock(list->text);
 }
 
-struct Event {
-    int what;
-    int message;
-    int x4;
-    int modifiers;
-    int h;
-    int v;
-    int code;
-    int xE;
-};
+#include "event.h"
 
 /*
  * Apply a click to list selection and repaint its visible rows.

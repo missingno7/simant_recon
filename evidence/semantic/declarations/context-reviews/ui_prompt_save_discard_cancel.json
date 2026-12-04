@@ -1,0 +1,34 @@
+{
+  "schema": "simant-canonical-semantic-review-v1",
+  "function": "ui_prompt_save_discard_cancel",
+  "module": "S15:384C",
+  "status": "BEHAVIOR_EXACT_CONFIRMED",
+  "definition_sha256": "cef1e395da69057cec316ba9b6c900cb513fccbf4235a7c6acc932b9f2c50ea5",
+  "supersedes": {
+    "program_sha256": "6c8dd65b0e04e79c3ba1731fde34af330f87d77e925748281ab322ff64cc62ba",
+    "source_sha256": "84dd062af1c71b9a53ffe343d8842e86dcd14bd853860aa8e021eed745e40093",
+    "definition_sha256": "cef1e395da69057cec316ba9b6c900cb513fccbf4235a7c6acc932b9f2c50ea5",
+    "receipt_sha256": "9f61f33981423c5333562037bfc1a6bad9e770c5da546ac86c040e3d3a6fcccf"
+  },
+  "audit": {
+    "status": "BEHAVIOR_EXACT_CONFIRMED",
+    "unexplained_semantic_differences": [],
+    "inherited_static_review": "evidence/canonical/semantic/ui_prompt_save_discard_cancel-game-constants.json",
+    "inherited_static_review_sha256": "9f61f33981423c5333562037bfc1a6bad9e770c5da546ac86c040e3d3a6fcccf"
+  },
+  "root_review": {
+    "reviewer": "root",
+    "complete_cfg": true,
+    "complete_data_widths": true,
+    "complete_calls_effects": true,
+    "codegen_only_residue": true,
+    "source_correction_reviewed": true,
+    "basis": "Existing complete static review inherited on unchanged definition tokens and freshly identical whole-module live OMF contributions. No new exact claim or repeated disassembly review."
+  },
+  "declaration_context_proof": {
+    "path": "evidence/semantic/declarations/context-reviews/live-contributions.json",
+    "sha256": "9b0932f84b630208ef64403ffb3e186956ae99a8bc0fe94e5119769d9db096d2",
+    "module": "S15:384C",
+    "candidate": "build/workers/integrate-4/drafts/combined/src/startup/game_session.c"
+  }
+}

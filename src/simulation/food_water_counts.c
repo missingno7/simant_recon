@@ -14,7 +14,7 @@
 #include "strings_ids.h"
 
 #include "ant_ids.h"
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 extern int far SRand2(void);
 extern int far RRand(int range);
 extern void far Feedback(void);
@@ -27,8 +27,8 @@ extern void far myBeginSound(int a, int b, int c);
 extern void far myBeginSong(int id, int arg);
 extern void far PictStrnDialog(int a, int b, int c);
 
-extern char far Dx8[8];
-extern char far Dy8[8];
+extern signed char far Dx8[8];
+extern signed char far Dy8[8];
 extern unsigned char far red_yard_population_tail[][16];
 extern int far ClearRainFlag;
 extern unsigned char far MapA[128][64];

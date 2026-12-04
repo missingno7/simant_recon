@@ -27,9 +27,9 @@ struct Obj;
 void _fastcall win_constrain_drag_rect(int win, int mode, struct Rect far *r);
 
 extern void _fastcall win_LockWin(int win);
-extern struct Win far * _fastcall win_WinAddr(int win);
+extern char far * _fastcall win_WinAddr(int win);
 extern void _fastcall win_UnlockWin(int win);
-extern struct Obj far * _fastcall win_ObjAddr(int obj);
+extern char far * _fastcall win_ObjAddr(int obj);
 extern struct Rect far menu_bar_rect;
 extern int near gfx_screen_height_pixels;
 extern int near gfx_screen_width_pixels;
@@ -190,7 +190,7 @@ extern int near mouse_x_pixels;
 extern int near mouse_y_pixels;
 extern void far GetMousePos(struct Pt far *pt);
 extern struct Rect far win_offsets[];
-extern void _fastcall win_redraw_exposed_windows(struct Rect far *rect);
+extern void _fastcall win_redraw_exposed_windows(char far * rect);
 extern int far StillDown(void);
 extern void far win_FlushEvents(void);
 

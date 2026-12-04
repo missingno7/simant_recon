@@ -22,8 +22,8 @@ unsigned char g_1D8A[16] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf
 unsigned char g_1D9A[16] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x3e, 0xff, 0x0e, 0x1f, 0x06, 0x0f, 0x02, 0x07, 0, 0x02 };
 unsigned char g_1DAA[16] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7c, 0xff, 0x70, 0xf8, 0x60, 0xf0, 0x40, 0xe0, 0, 0x40 };
 
-extern char far * far malloc(unsigned size);
-extern void far * far curFontPtr;
+extern void far * far malloc(unsigned size);
+extern void far * curFontPtr;
 extern void far Punt(char far *format, ...);
 extern char far * far _fstrcpy(char far *dest, char far *src);
 extern int far font_StringWidth(char far *text, void far *font);
@@ -36,8 +36,8 @@ extern void far CopyCharRep(unsigned char far *pattern, int dx, int y, char far 
 extern char far * far font_MakeImage(char far *s, int x, void far *font);
 extern void far MoveTextToBalloon(char far *image, char far *dest, int x, int y);
 extern Handle far mem_Unlock(Handle h);
-extern void far free(char far *p);
-extern unsigned char near gfx_display_mode;
+extern void far free(void far * p);
+extern char near gfx_display_mode;
 Handle far ConvertMonoMaskToTandy(Handle h);
 Handle far ConvertMonoMaskToColor(Handle h);
 extern void far exchange(char far *dest, char far *src, int n);

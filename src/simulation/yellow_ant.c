@@ -86,7 +86,7 @@ extern void far ClearMyLife(int plane, int x, int y, int type, int dir);
 extern void far SetMyLife(int plane, int x, int y, int type, int dir, int code);
 extern void far myBeginSound(int sound, int a, int b);
 extern void far * far * far WindPromptStrs;
-extern void far EditMessage(void far *, long, int);
+extern void far EditMessage(char far *, long, int);
 extern int far MeStartedFight;
 void far YellowFight(int list, int index);
 extern void far SetAntIndex(int list, int index, int x, int y,

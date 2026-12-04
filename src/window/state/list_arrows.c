@@ -6,7 +6,7 @@
  * Windows: unknown; no historical storage-TU pairing is claimed.
  */
 
-struct Pt { int x; int y; };
+#include "pt.h"
 
 /*
  * Dimensions of bitmap 0x6f used for list scroll arrows.

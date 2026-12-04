@@ -61,7 +61,7 @@ extern struct AnimObj far * far anim_last_added_object;
 extern Handle far mem_Alloc(long, int, char far *);
 extern void far * far _fmemmove(void far *, void far *, unsigned);
 extern void far mem_Free(Handle);
-extern Handle far res_load_with_alloc_type(int, int, int);
+extern char far * far res_load_with_alloc_type(int, int, int);
 extern void (far * far gfx_copy_to_buffer_hook)(char far *, char far *, int, int);
 extern void (far * far gfx_mask_to_buffer_hook)(char far *, char far *, int, int);
 extern void far mem_mark_discardable_1c82(Handle);

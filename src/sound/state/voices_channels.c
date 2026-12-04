@@ -18,14 +18,7 @@ struct Voice {
     union VoicePayload payload;
 };
 
-struct Chan {
-    char type;
-    char num;
-    char c2;
-    char c3;
-    char c4;
-    char c5;
-};
+#include "chan.h"
 
 /*
  * Instrument descriptors selected by the active sound-driver setup.

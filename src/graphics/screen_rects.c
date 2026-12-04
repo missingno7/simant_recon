@@ -181,7 +181,7 @@ void far GRectFillOutline(struct Rect far *r, int width)
 
 extern char near gfx_saved_rect_transfer_active;
 extern int (far * near gfx_picture_size_hook)(int left, int top, int right, int bottom);
-extern char far * far mem_malloc(int size, char far *name);
+extern char far * far mem_malloc(unsigned size, char far * name);
 extern void (far * near gfx_capture_rect_hook)(int left, int top, int right, int bottom, char far *buffer);
 
 char far * far GSaveRect(struct Rect far *r)
@@ -218,8 +218,8 @@ void far gfx_restore_and_free_rect(struct Rect far *r, char far *buf)
 }
 
 extern void far GPutPic(int x, int y, char far *image);
-extern void far free(char far *block);
-extern void _fastcall win_redraw_rect(struct Rect far *rect);
+extern void far free(void far * block);
+extern void _fastcall win_redraw_rect(char far * rect);
 
 /*
  * Restore saved pixels and optionally free them, or repaint the rectangle if no save
@@ -269,7 +269,7 @@ extern void far Punt(char far *format, ...);
 extern char far * far * far mem_Alloc(long size, int flags, char far *name);
 extern char far * far mem_Lock(char far * far *handle);
 extern void (far * far gfx_mask_to_buffer_hook)();
-extern void far mem_Unlock(char far * far *handle);
+extern char far * far * far mem_Unlock(char far * far * handle);
 extern void far mem_Free(char far * far *handle);
 
 void far GPutPacked(int x, int y, char far *pic)

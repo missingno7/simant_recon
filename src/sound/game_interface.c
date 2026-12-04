@@ -21,8 +21,8 @@ int snd_interface_initialized = 0;
 extern int far snd_requested_driver_mode;
 extern int far snd_probe_preferred_device(void);
 extern int far snd_initialize_device_channels(int mode, int flag);
-extern void far WinPrintf(char *fmt, ...);
-extern int far * far snd_capabilities_pointer;
+extern int far WinPrintf(char far * fmt, ...);
+extern int far * snd_capabilities_pointer;
 
 void far snd_init_driver_once(void)
 {

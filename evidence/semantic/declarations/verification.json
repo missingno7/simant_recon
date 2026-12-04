@@ -1,0 +1,161 @@
+{
+  "schema": "simant-declaration-audit-verification-v1",
+  "scope": "Integrated declaration/type unifications at the pinned starting commit; published only in this worktree, uncommitted.",
+  "starting_commit": "77f35aaf904afa8e089d0df97029773957f16adb",
+  "inventory": {
+    "C_declarations": 7179,
+    "record_definitions": 74,
+    "MASM_declarations_and_definitions": 970,
+    "source_modules": 212,
+    "headers": 25,
+    "parse_errors": 0
+  },
+  "publication": {
+    "modules": 75,
+    "recipe_edits": 386,
+    "formerly_incompatible_views_unified": 368,
+    "excluded_modules": 12,
+    "exact_function_regressions": 0
+  },
+  "current_classification": {
+    "c": 390,
+    "a": 275,
+    "compatible": 1764
+  },
+  "remaining_incompatible": {
+    "declarations": 390,
+    "symbols": 189,
+    "kinds": {
+      "array shape, object/pointer/record representation": 221,
+      "scalar width/sign/plain-char views": 15,
+      "function argument/return/calling ABI views": 137,
+      "record layout/tag/field views": 16,
+      "segmented distance/placement qualifiers": 1
+    },
+    "examples": {
+      "array shape, object/pointer/record representation": [
+        "AMapPnt",
+        "AlistM",
+        "AlistS",
+        "AlistT",
+        "AnTab",
+        "BMapPnt",
+        "BlistM",
+        "BlistS"
+      ],
+      "scalar width/sign/plain-char views": [
+        "AdviceStrs",
+        "Cycle",
+        "WindPromptStrs",
+        "ems_version",
+        "gfx_fill_pattern",
+        "gfx_picture_size_hook",
+        "mouse_button_state",
+        "sine_quadrant_resource"
+      ],
+      "function argument/return/calling ABI views": [
+        "AnimYellowInsane",
+        "DBAdd",
+        "DBDelete",
+        "DoScenario",
+        "EditMessage",
+        "EndGameDialog",
+        "FindIndex",
+        "GRectPartialMixedOutline"
+      ],
+      "record layout/tag/field views": [
+        "CurEggPnt",
+        "CurFightPnt",
+        "CurQueenPnt",
+        "CurRestPnt",
+        "LastEggPnt",
+        "LastFightPnt",
+        "LastQueenPnt",
+        "LastRestPnt"
+      ],
+      "segmented distance/placement qualifiers": [
+        "win_layout_change_hook"
+      ]
+    },
+    "record_groups": [
+      {
+        "name": "struct Voice",
+        "structural_variants": 2
+      },
+      {
+        "name": "typedef DBHeader",
+        "structural_variants": 2
+      },
+      {
+        "name": "typedef IndexEntry",
+        "structural_variants": 3
+      },
+      {
+        "name": "typedef IndexHeader",
+        "structural_variants": 2
+      },
+      {
+        "name": "typedef OpenDBRec",
+        "structural_variants": 4
+      },
+      {
+        "name": "typedef Pnt",
+        "structural_variants": 2
+      }
+    ]
+  },
+  "semantic_context": "All six behavior-reviewed definition token hashes and all five whole-module live contributions unchanged; carryover reviews inherit the existing static reviews.",
+  "body_proof": "999 function definitions token-identical except four object-qualified member spellings; only three function-token pins and 23 DOS source extents carried forward on this proof. No verifier changed.",
+  "storage_updates": "Only CurYardPnt spelling applied; four balloon-provider spellings remain struct Pnt because that module was excluded.",
+  "citation_note": "No missing/ambiguous citations. The 40 ant-model source_pins are historical review snapshots already stale at the starting commit; retained as required by that verifier, which reports them informationally. Function-body pins and live access/graph inventories are current.",
+  "commands": [
+    {
+      "command": "python tools/promote.py --canonical-plan build/workers/integrate-4/canonical-plan.json --verify-only",
+      "result": "VERIFY-ONLY OK"
+    },
+    {
+      "command": "python tools/promote.py --canonical-plan build/workers/integrate-4/canonical-plan.json",
+      "result": "PROMOTED 75; verified 212"
+    },
+    {
+      "command": "python -m unittest tests.test_semantic_evidence tests.test_semantic_classification tests.test_citations tests.test_semantic_constants tests.test_declarations",
+      "result": "32 tests; OK"
+    },
+    {
+      "command": "python tools/semantic.py",
+      "result": "Classified 1734 functions and 978 data entries (68 aliases); 12855 dependencies, 400 category boundaries"
+    },
+    {
+      "command": "python tools/validate.py",
+      "result": [
+        "reconstruction tests: OK (skipped=4)",
+        "  CODE             NOT EQUAL       1638 of 1644 game functions exact; 6 not exact",
+        "  DATA             NOT EQUAL       113900 initialised bytes exact; 85 storage units of our own; uninitialised far data sizes unverified for 14928 of 19408 bytes; 113 bytes unresolved",
+        "  LAYOUT           NOT REPRODUCED  the working DOS build orders data its own way; no link from this source reproduces the original placement",
+        "  WHOLE EXECUTABLE NOT BUILT       the 1991 RTLink/Plus release is missing; its 17001-byte overlay manager is not reproduced",
+        "VALIDATION PASS"
+      ]
+    },
+    {
+      "command": "python tools/repository.py --write-status",
+      "result": "{\n  \"schema\": \"simant-repository-guard-report-v1\",\n  \"passed\": true,\n  \"issues\": [],\n  \"summary\": {\n    \"issue_count\": 0,\n    \"live_blockers\": 9,\n    \"retained_file_roles\": {\n      \"inventory/workflow\": 507,\n      \"Pinned DOS acceptance scenarios and emulated-time input scripts\": 33,\n      \"Reviewed proof, toolchain facts or explicit unresolved investigation\": 499,\n      \"Shared C headers of the canonical source, pinned in the C compiler profiles (layout/toolchain.json include_files) and included where each module defined the declarations\": 25,\n      \"Locked historical metadata/current proof and architecture policy\": 6,\n      \"Semantic snapshot, command and replay contracts for independent implementations, exercised by tests/test_semantic_oracle.py\": 11,\n      \"Pinned BSD-licensed OPL emulator and redistribution provenance\": 2,\n      \"Parse-only C frontend declarations; never native runtime includes\": 14,\n      \"Pinned GCC LTO pre-existing declaration mismatch signatures consumed by portable/build.py\": 1,\n      \"Pinned native BIOS font resources\": 8,\n      \"Reviewed canonical DOS cross-owner storage contracts consumed by portable/build.py\": 1,\n      \"Current native differential/runtime fixtures\": 201,\n      \"Application manifest: Common Controls v6 and per-monitor-v2 DPI awareness for the enhanced native workspace\": 1,\n      \"Windows resource script linked by portable/build.py: embeds workspace.manifest into the native executable\": 1,\n      \"Permanent filesystem/handle service controls\": 16,\n      \"Permanent acceptance/negative controls\": 63,\n      \"Reconstruction workflow and diagnostics (CLI or imported helper)\": 56\n    }\n  }\n}"
+    }
+  ],
+  "input_sha256": {
+    "src/program.json": "5c3368ef74a4981c3769aa1991743a08538805558bb7f4a6f7554bfaef0dc91d",
+    "layout/manifest.json": "bc41f81b94342c7df123ec25afa6a859f371aedcc6393088d92186d42030792f",
+    "layout/symbols.json": "b4ac094190f160a3bb5f39303daa9428f86291958049d6007c8dbacb10fc98ad",
+    "layout/toolchain.json": "c5999de5bb940911ba4d637af6b4796951e2cd9e235d30fb823c6ba2ee67d589",
+    "layout/oracle.lock.json": "2c6d9e98c688621ad49a08c78d0e0968f4076b036be56ec0738217b533ccde13"
+  },
+  "proof_artifacts_sha256": {
+    "evidence/semantic/declarations/inventory.json": "3269c2f9755b32dc93d00efaad00dfc54ca0ec4177af629cee168098ecfc68ff",
+    "evidence/semantic/declarations/conflicts.json": "419655fb9ce1c74115f8a22e8e2d64604eaef5fc9f0ded37956e2655f4960d98",
+    "evidence/semantic/declarations/integration.json": "be2e75ddc5f5b6dcf8f46b0e03b97a990e2e08ad3a3395b35721e546b273e077",
+    "evidence/semantic/declarations/publication.json": "e0499596891b4dfd264196c20d44572c7c8164ce9171b6945e07dcca56f987f9",
+    "build/workers/integrate-4/canonical-plan.json": "9d04f718aed6785747d8d43e5aeef429afb6b134d5550f126a326c5f0b8e4932",
+    "build/workers/integrate-4/verify-plan.log": "b5b42835a8155cc1528605b03ea89748c37dc1bc225bbe3fa657b397b22bc271",
+    "build/workers/integrate-4/validate.log": "59b350f48bcb6bac0cc294377a5510958dd751d1d130acabd3ac310ab23b5c37",
+    "build/workers/integrate-4/body-and-census-proof.json": "bc8b3e12c14d376aa5d807348e196ea9e85c13744646881f1dcccfaaabcb6001"
+  }
+}

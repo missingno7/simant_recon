@@ -131,7 +131,7 @@ void far ui_pump_events_periodically(void)
 extern int far win_Events(void);
 extern int far kbd_poll_bios_key(void);
 extern int far kbd_scan_state(int);
-extern void far DoEvent(void);
+extern int far DoEvent(void);
 extern int far kbd_scroll_lock_state(void);
 extern int near mouse_x_pixels;
 extern int near gfx_screen_width_pixels;
@@ -394,7 +394,7 @@ void far UpdateEverything(void)
     win_redraw_current_clip();
 }
 
-extern void _fastcall win_redraw_rect(struct Rect far *rect);
+extern void _fastcall win_redraw_rect(char far * rect);
 extern struct Rect far gfx_screen_clip_list;
 
 void far win_redraw_current_clip(void)

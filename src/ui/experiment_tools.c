@@ -30,7 +30,7 @@ extern int far IsValidLocation(int plane, int x, int y);
 void far DoTool(int x, int y);
 void far ExpAddAnt(int x, int y);
 void far ReDrawMapEdit(int flags);
-extern int far myButton(void);
+extern void far myButton(void);
 extern void far GetMousePos(struct Pt far *pt);
 extern int far main_cycle_phase;
 extern int _fastcall win_IsWinInFront(int win);
@@ -89,7 +89,7 @@ void far processExp(int x, int y, int shift)
 }
 
 extern int far GetLife(int plane, int x, int y);
-extern void far MagnifyMenu(int x, int y, int plane);
+extern int far MagnifyMenu(int x, int y, int plane);
 void far DropWall(int x, int y, int tx, int ty);
 void far ExpDig(int x, int y, int tx, int ty);
 void far ExpAddFood(int x, int y);
@@ -157,9 +157,9 @@ void far ReDrawMapEdit(int flags)
 
 extern int far IsValidA(int x, int y);
 extern unsigned char far MapA[128][64];
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 void far ConnectAll(int x, int y);
-extern char far ExpSubStates[];
+extern signed char far ExpSubStates[];
 extern unsigned char far LifeA[128][64];
 extern void far myBeginSound(int sound, int a, int b);
 extern int far GetDir(int x1, int y1, int x2, int y2);
@@ -202,7 +202,7 @@ void far DropWall(int fromX, int fromY, int tx, int ty)
 
 extern int far DigMyNewHole(int x, int y);
 extern void far * far * far WindPromptStrs;
-extern void far EditMessage(void far *msg, long ticks, int mode);
+extern void far EditMessage(char far * msg, long ticks, int mode);
 extern int far IsItDigable(int plane, int x, int y);
 extern void far DigTileB(int x, int y);
 extern void far MakeNewHoleB(int x);

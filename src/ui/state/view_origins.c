@@ -10,10 +10,8 @@
  * registered base. Original COMMON order, padding and values remain unproven.
  */
 
-typedef struct {
-    int x;
-    int y;
-} Point;
+#include "point.h"
+typedef struct Point Point;
 
 Point far MapPnt;
 Point far AMapPnt;

@@ -1,0 +1,34 @@
+{
+  "schema": "simant-canonical-semantic-review-v1",
+  "function": "DoCalcTile",
+  "module": "root:0250",
+  "status": "BEHAVIOR_EXACT_CONFIRMED",
+  "definition_sha256": "f1a5eeab98c485e874b794a21cee7774576bc356a553d8635948f6b8ed3d1052",
+  "supersedes": {
+    "program_sha256": "6c8dd65b0e04e79c3ba1731fde34af330f87d77e925748281ab322ff64cc62ba",
+    "source_sha256": "e15e47e9fdfacfaa670318d024b4aa50b45d91eeb1877f640e06c08c8a2f2330",
+    "definition_sha256": "f1a5eeab98c485e874b794a21cee7774576bc356a553d8635948f6b8ed3d1052",
+    "receipt_sha256": "886b4ed3f5655f5e5529c1bcc5327a2bf4bcdc1739aa88a1e169a6138924e0e4"
+  },
+  "audit": {
+    "status": "BEHAVIOR_EXACT_CONFIRMED",
+    "unexplained_semantic_differences": [],
+    "inherited_static_review": "evidence/canonical/semantic/DoCalcTile-game-constants-refined.json",
+    "inherited_static_review_sha256": "886b4ed3f5655f5e5529c1bcc5327a2bf4bcdc1739aa88a1e169a6138924e0e4"
+  },
+  "root_review": {
+    "reviewer": "root",
+    "complete_cfg": true,
+    "complete_data_widths": true,
+    "complete_calls_effects": true,
+    "codegen_only_residue": true,
+    "source_correction_reviewed": true,
+    "basis": "Existing complete static review inherited on unchanged definition tokens and freshly identical whole-module live OMF contributions. No new exact claim or repeated disassembly review."
+  },
+  "declaration_context_proof": {
+    "path": "evidence/semantic/declarations/context-reviews/live-contributions.json",
+    "sha256": "9b0932f84b630208ef64403ffb3e186956ae99a8bc0fe94e5119769d9db096d2",
+    "module": "root:0250",
+    "candidate": "build/workers/integrate-4/drafts/combined/src/ui/edit_view.c"
+  }
+}

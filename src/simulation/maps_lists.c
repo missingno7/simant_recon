@@ -20,19 +20,19 @@
 unsigned char far YMapSeeds[384] = { 0 };
 /* Surface terrain [x][y], x=0..127,y=0..63, byte offset x*64+y; SaveRec 0.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
-unsigned char far MapA[8192] = { 0 };
+unsigned char far MapA[128][64] = { 0 };
 /* Black nest terrain [x][y], both axes 0..63; SaveRec 1.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
-unsigned char far MapB[4096] = { 0 };
+unsigned char far MapB[64][64] = { 0 };
 /* Red nest terrain [x][y], both axes 0..63; SaveRec 2.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
-unsigned char far MapR[4096] = { 0 };
+unsigned char far MapR[64][64] = { 0 };
 /* Black nest exit potential [x][y], stride 64; local relaxation in FixExitMapB; saved.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
-unsigned char far ExitMapB[4096] = { 0 };
+unsigned char far ExitMapB[64][64] = { 0 };
 /* Red nest exit potential [x][y], stride 64; local relaxation in FixExitMapR; saved.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
-unsigned char far ExitMapR[4096] = { 0 };
+unsigned char far ExitMapR[64][64] = { 0 };
 /* Surface occupancy [x][y], stride 64. Empty=0; player markers=0xff/0xfe;
  * GetLife returns -1 for empty. Not saved: DoLoadInitializations rebuilds from lists.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
@@ -42,10 +42,10 @@ unsigned char far ExitMapR[4096] = { 0 };
 unsigned char far LifeA[8192] = { 0 };
 /* Black nest occupancy [x][y], stride 64; same markers as LifeA; rebuilt on load.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
-unsigned char far LifeB[4096] = { 0 };
+unsigned char far LifeB[64][64] = { 0 };
 /* Red nest occupancy [x][y], stride 64; same markers as LifeA; rebuilt on load.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
-unsigned char far LifeR[4096] = { 0 };
+unsigned char far LifeR[64][64] = { 0 };
 unsigned char far AlistX[1001] = { 0 };
 unsigned char far AlistY[1001] = { 0 };
 unsigned char far AlistM[1001] = { 0 };
@@ -64,7 +64,7 @@ unsigned char far RlistS[501] = { 0 };
 /*
  * Snapshot of PherMapA used while averaging neighboring cells.
  */
-unsigned char far pheromone_diffusion_snapshot[2048] = { 0 };
+unsigned char far pheromone_diffusion_snapshot[64][32] = { 0 };
 /* Surface alarm intensity [x>>1][y>>1], stride 32; saved. AlarmHere caps
  * its addition at 200, but AlarmHere2/SetSM do not impose that universal cap.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
@@ -72,7 +72,7 @@ unsigned char far PherMapA[2048] = { 0 };
 /* 2048-byte grid with only zeroing writers and no direct C reader found.
  * Name alone does not establish a food-scent algorithm; not in SaveRec.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
-unsigned char far PherMapF[2048] = { 0 };
+unsigned char far PherMapF[64][32] = { 0 };
 /* Black nest/homing intensity [surfaceX>>1][surfaceY>>1], stride 32; saved.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
 unsigned char far PherMapBN[2048] = { 0 };

@@ -51,7 +51,7 @@ extern int far RedDestX;
 extern int far FuzLocY;
 extern int far RedDestY;
 int far GetRedBestDirs(int plane, int x, int y, int a, int b);
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 extern signed char far Dy8[];
 extern signed char far Dx8[];
 extern unsigned char far LifeA[][64];
@@ -149,7 +149,7 @@ void far GetNewRedTask(void)
     RedTask = 1;
 }
 
-extern int far GetDis(int x1, int y1, int x2, int y2);
+extern long far GetDis(int x1, int y1, int x2, int y2);
 extern int far TileCanBeMovedOn(int plane, int x, int y, int fromPlane, int fromX, int fromY, int digging);
 extern int far GetLife(int plane, int x, int y);
 extern int far IsClearTile(int plane, int x, int y);

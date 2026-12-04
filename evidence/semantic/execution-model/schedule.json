@@ -133,17 +133,17 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 278,
+          "line": 269,
           "anchor": "gGameNeedsSaving = 0;"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 280,
+          "line": 271,
           "anchor": "r = DoScenario(flag);"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 284,
+          "line": 275,
           "anchor": "if (LoadGame(0, 0) == 0)"
         },
         {
@@ -169,17 +169,17 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 303,
+          "line": 294,
           "anchor": "CurGameType = r;"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 310,
+          "line": 301,
           "anchor": "JustXfered = 1;"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 325,
+          "line": 316,
           "anchor": "SetDefaultWindows();"
         },
         {
@@ -266,17 +266,17 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 298,
+          "line": 289,
           "anchor": "case OBJ_SCENARIO_TUTORIAL:"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 316,
+          "line": 307,
           "anchor": "TutLesson = 1;"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 327,
+          "line": 318,
           "anchor": "if (r == 0 && !win_is_zoomed())"
         },
         {
@@ -297,7 +297,7 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 289,
+          "line": 280,
           "anchor": "case OBJ_SCENARIO_QUICK_GAME:"
         },
         {
@@ -323,7 +323,7 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 292,
+          "line": 283,
           "anchor": "case OBJ_SCENARIO_FULL_GAME:"
         },
         {
@@ -349,7 +349,7 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 295,
+          "line": 286,
           "anchor": "case OBJ_SCENARIO_EXPERIMENTAL:"
         },
         {
@@ -364,7 +364,7 @@
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 288,
+          "line": 286,
           "anchor": "if (FoodA >= NextFeed)"
         },
         {
@@ -391,7 +391,7 @@
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 312,
+          "line": 303,
           "anchor": "RandYard();"
         }
       ]
@@ -487,7 +487,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 670,
+          "line": 659,
           "anchor": "void far edit_post_update_noop(void)"
         }
       ]
@@ -552,7 +552,7 @@
         },
         {
           "file": "src/simulation/tables.c",
-          "line": 250,
+          "line": 242,
           "anchor": "unsigned char far GameSpeed[14]"
         },
         {
@@ -603,7 +603,7 @@
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 210,
+          "line": 208,
           "anchor": "DoAntMoveY();"
         }
       ]
@@ -663,17 +663,17 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 179,
+          "line": 177,
           "anchor": "if (++Cycle > 0x1000)"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 181,
+          "line": 179,
           "anchor": "GameTime++;"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 182,
+          "line": 180,
           "anchor": "if (SillySoundsOptionStorage == 1)"
         }
       ]
@@ -709,17 +709,17 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 193,
+          "line": 191,
           "anchor": "if ((Cycle & 0x3f) == 0)"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 195,
+          "line": 193,
           "anchor": "if ((Cycle & 0x1f) == 0)"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 219,
+          "line": 217,
           "anchor": "switch ((Cycle & 0x60) >> 5)"
         }
       ]
@@ -738,7 +738,7 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 197,
+          "line": 195,
           "anchor": "DoSimYard();"
         },
         {
@@ -776,27 +776,27 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 198,
+          "line": 196,
           "anchor": "DoWater();"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 199,
+          "line": 197,
           "anchor": "DoAntLions();"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 200,
+          "line": 198,
           "anchor": "MoveSpider();"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 202,
+          "line": 200,
           "anchor": "DoPillar();"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 203,
+          "line": 201,
           "anchor": "GetStrategy();"
         }
       ]
@@ -816,27 +816,27 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 204,
+          "line": 202,
           "anchor": "ClrModePop();"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 205,
+          "line": 203,
           "anchor": "DoAntSimA();"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 209,
+          "line": 207,
           "anchor": "TallyModePop();"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 210,
+          "line": 208,
           "anchor": "DoAntMoveY();"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 300,
+          "line": 298,
           "anchor": "while (Tindex > 0)"
         },
         {
@@ -852,17 +852,17 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 211,
+          "line": 209,
           "anchor": "Feedback();"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 212,
+          "line": 210,
           "anchor": "if (IsGameOver)"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 214,
+          "line": 212,
           "anchor": "gGameNeedsSaving = 1;"
         },
         {
@@ -1062,22 +1062,22 @@
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 136,
+          "line": 127,
           "anchor": "int far MenuQuit(void)"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 147,
+          "line": 138,
           "anchor": "while (SaveGame(SAVE_CHOOSE_FILENAME) == 0);"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 123,
+          "line": 114,
           "anchor": "input_shutdown_hooks();"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 124,
+          "line": 115,
           "anchor": "gfx_restore_text_mode();"
         },
         {
@@ -1419,12 +1419,12 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 179,
+          "line": 177,
           "anchor": "if (++Cycle > 0x1000)"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 181,
+          "line": 179,
           "anchor": "GameTime++;"
         },
         {
@@ -1464,7 +1464,7 @@
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 223,
+          "line": 221,
           "anchor": "HistUpdate();"
         }
       ]
@@ -1689,7 +1689,7 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 255,
+          "line": 253,
           "anchor": "--FlyAwayB;"
         },
         {
@@ -1836,12 +1836,12 @@
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 569,
+          "line": 567,
           "anchor": "AlistS[index]--;"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 383,
+          "line": 381,
           "anchor": "void far SimEggA(int index)"
         }
       ]
@@ -1858,7 +1858,7 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 288,
+          "line": 286,
           "anchor": "if (FoodA >= NextFeed)"
         },
         {
@@ -1927,32 +1927,32 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1242,
+          "line": 1231,
           "anchor": "SpidBalloonTicks = TickCount() + SRand64() + 180;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1853,
+          "line": 1842,
           "anchor": "BFightBalloonTicks = TickCount() + SRand32() + 60;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1862,
+          "line": 1851,
           "anchor": "RFightBalloonTicks = TickCount() + SRand32() + 60;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1888,
+          "line": 1877,
           "anchor": "EggBalloonTicks = TickCount() + SRand32() + 170;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1908,
+          "line": 1897,
           "anchor": "QueenBalloonTicks = TickCount() + SRand32() + 180;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1928,
+          "line": 1917,
           "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
         }
       ]
@@ -1977,7 +1977,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 946,
+          "line": 935,
           "anchor": "if (TickCount() > edit_message_deadline)"
         },
         {
@@ -1987,7 +1987,7 @@
         },
         {
           "file": "src/ui/map_window.c",
-          "line": 532,
+          "line": 523,
           "anchor": "if (TickCount() > map_message_deadline)"
         }
       ]
@@ -2227,17 +2227,17 @@
       "citations": [
         {
           "file": "src/sound/midi_player.c",
-          "line": 222,
+          "line": 218,
           "anchor": "midi_track_event_ticks[i] = snd_song_read_varlen();"
         },
         {
           "file": "src/sound/midi_player.c",
-          "line": 277,
+          "line": 273,
           "anchor": "midi_track_event_ticks[midi_current_track] += delta;"
         },
         {
           "file": "src/sound/midi_player.c",
-          "line": 262,
+          "line": 258,
           "anchor": "midi_tick_delay_scale = v / 13;"
         },
         {
@@ -2272,7 +2272,7 @@
       "citations": [
         {
           "file": "src/simulation/tables.c",
-          "line": 223,
+          "line": 219,
           "anchor": "unsigned char far OptionStates[2]"
         },
         {

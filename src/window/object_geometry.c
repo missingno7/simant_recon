@@ -304,7 +304,7 @@ void _fastcall win_Recalc(int win);
 void _fastcall win_set_frame_hit_rects(int flag, char far *w);
 void _fastcall win_activate_pointer_regions(int win);
 extern char far * far mem_Lock(char far * far *handle);
-extern void far mem_Unlock(char far * far *handle);
+extern char far * far * far mem_Unlock(char far * far * handle);
 
 void _fastcall win_Recalc(int win)
 {
@@ -400,8 +400,8 @@ void _fastcall win_set_frame_hit_rects(int flag, char far *w)
     }
 }
 
-extern void far input_register_object_rect(char far *obj, int objNum);
-extern void far input_register_proximity_rect(char far *w, int id);
+extern void far input_register_object_rect(struct Rect far * obj, int objNum);
+extern void far input_register_proximity_rect(struct Rect far * w, int id);
 extern void far win_reset_proximity_object(void);
 
 #include "obj.h"

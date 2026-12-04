@@ -77,7 +77,7 @@ extern int far RMapPnt[2];
 extern void far SetSRandSeed(unsigned long seed);
 extern void far InitSpider(void);
 extern void far MakeMap(int width, int kind);
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 extern int far SRand2(void);
 extern int far SRand4(void);
 extern int far SRand8(void);
@@ -96,8 +96,8 @@ extern void far InvalEuMap(int a, int b, int columns, int rows);
 extern int far CurYardPnt[2];
 extern int far YMapPnt[2];
 extern int far CurGameTool;
-extern unsigned long far LastThemeTime;
-extern unsigned long far TimeTemp;
+extern long far LastThemeTime;
+extern long far TimeTemp;
 extern int far LastThemeSong;
 extern int far HouseColonies;
 extern int far JustToBeMean;
@@ -143,8 +143,8 @@ static char tutorialRed[30] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 4, 6, 3, 4, 6, 5, 6, 3, 0, 4, 3, 2, 5
 };
-extern char far Dx8[];
-extern char far Dy8[];
+extern signed char far Dx8[];
+extern signed char far Dy8[];
 extern int far DigTileThemB(int x, int y);
 extern void far DigTileB(int x, int y);
 extern int far DigTileThemR(int x, int y);

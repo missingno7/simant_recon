@@ -11,7 +11,7 @@
 #include "pictures_ids.h"
 #include "strings_ids.h"
 
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 extern unsigned char far MapA[128][64];
 extern int far SowX[3];
 extern int far SowY[3];
@@ -19,8 +19,8 @@ extern int far SowDir[3];
 extern int far SowSave[3];
 extern unsigned char far SowTab[8];
 extern int far SRand4(void);
-extern char far Dy8[8];
-extern char far Dx8[8];
+extern signed char far Dy8[8];
+extern signed char far Dx8[8];
 extern int far IsValidA(int x, int y);
 extern unsigned char far LifeA[128][64];
 extern int far LionIndex;
@@ -38,8 +38,8 @@ extern unsigned char far LionListT[];
 extern int far GetMap(int plane, int x, int y);
 extern int far IsThisPebble(int plane, int tile);
 extern int far IsThisFood(int category, int tile);
-extern char far Dy9[9];
-extern char far Dx9[9];
+extern signed char far Dy9[9];
+extern signed char far Dx9[9];
 extern int far IsYellowAnt(int value);
 extern int far MeDir;
 extern int far MeType;

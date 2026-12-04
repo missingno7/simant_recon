@@ -32,9 +32,9 @@ int far BlackWon;
  * Boolean; winner described by BlackWon. */
 int far IsGameOver;
 
-struct Pnt { int x; int y; };
+#include "point.h"
 
-struct Pnt far CurYardPnt;
+struct Point far CurYardPnt;
 int far CurGameType;
 int far MigrateX;
 int far MigrateY;

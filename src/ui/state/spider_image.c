@@ -7,10 +7,8 @@
  * Build profile: msc600ax; /AL /Os /Gs.
  */
 
-typedef struct Point {
-    int x;
-    int y;
-} Point;
+#include "point.h"
+typedef struct Point Point;
 
 typedef struct SpiderImage {
     Point dimensions;

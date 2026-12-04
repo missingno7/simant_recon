@@ -30,7 +30,7 @@ extern int far MeMode;
 extern int far MeHealth;
 extern int far MeWarnHealth;
 extern void far * far * far AdviceStrs;
-extern void far EditMessage(void far *, long, int);
+extern void far EditMessage(char far *, long, int);
 extern int far BlkWarnHealth;
 extern int far HealthB;
 extern int far TilesDugB;

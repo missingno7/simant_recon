@@ -44,7 +44,7 @@ void far snd_expand_sample_resource(Handle far *handle, unsigned far *size, int 
     }
 }
 
-extern Handle far res_load_firm_object(int object, int kind);
+extern char far * far res_load_firm_object(int object, int kind);
 extern long far mem_Size(Handle h);
 
 /*
@@ -65,7 +65,7 @@ int far snd_load_sample_resource(struct Sample far *s)
 
 extern void far snd_sample_interrupts_disable(void);
 extern struct Sample far * far snd_sample_release_list[];
-extern void far db_ReleaseHandle(Handle h);
+extern void far db_ReleaseHandle(char far * h);
 extern void far snd_sample_interrupts_enable(void);
 
 /*

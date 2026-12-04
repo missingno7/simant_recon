@@ -29,7 +29,7 @@ extern int far GetWinner(int a, int b);
 extern unsigned char far RlistS[];
 extern int far MePlane;
 extern unsigned char far MapR[64][64];
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 extern int far GetEnterDirR(int x, int y, int dir);
 extern int far GetExitDirR(int x, int y, int dir);
 extern int far SRand8(void);

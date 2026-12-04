@@ -41,7 +41,7 @@ extern int far CurGameTool;
 extern void far EndLifeTransferMode(void);
 extern void far EndTargetMode(void);
 extern char far * far * far WindPromptStrs;
-extern void far EditMessage(void far *, long, int);
+extern void far EditMessage(char far *, long, int);
 extern void far clip_SetWin(int win);
 extern void _fastcall win_SetObjSelectedState(int obj, int state);
 extern void far clip_Off(void);

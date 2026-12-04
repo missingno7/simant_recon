@@ -10,7 +10,7 @@
  */
 
 #include "ant_ids.h"
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 extern int far SRand2(void);
 extern int far SRand4(void);
 extern int far SRand8(void);
@@ -25,10 +25,8 @@ extern int far FightBalloonCnt;
 extern int far RestBalloonCnt;
 extern int far QueenBalloonCnt;
 extern int far EggBalloonCnt;
-typedef struct {
-    int v;
-    int h;
-} Point;
+#include "point.h"
+typedef struct Point Point;
 
 extern Point far LastFightPnt;
 extern Point far LastRestPnt;
@@ -56,8 +54,8 @@ extern unsigned char far AlistX[];
 extern long far BAntsExpired;
 extern unsigned char far AlistM[];
 extern unsigned char far LifeA[128][64];
-extern char far Dy8[8];
-extern char far Dx8[8];
+extern signed char far Dy8[8];
+extern signed char far Dx8[8];
 extern unsigned char far PherMapRN[64][32];
 extern unsigned char far PherMapBN[64][32];
 extern int far SwarmCntB;
@@ -184,8 +182,8 @@ void far DoAntSim(void)
         RestBalloonCnt = 0;
         QueenBalloonCnt = 0;
         EggBalloonCnt = 0;
-        LastFightPnt.h = -1;
-        LastFightPnt.v = -1;
+        LastFightPnt.y = -1;
+        LastFightPnt.x = -1;
         LastRestPnt = LastFightPnt;
         LastQueenPnt = LastFightPnt;
         LastEggPnt = LastFightPnt;

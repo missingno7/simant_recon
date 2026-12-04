@@ -119,7 +119,7 @@ void far gfx_load_fonts_mono_350_400(void)
     db_UnhookObject(0x15, 9);
 }
 
-extern void far WinPrintf(char far *fmt, ...);
+extern int far WinPrintf(char far * fmt, ...);
 
 /*
  * Install font object 13h for the 320-pixel planar driver if available.

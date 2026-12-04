@@ -8,16 +8,7 @@
  * Build profile: msc600ax; /AL /Os /Gs.
  */
 
-struct Event {
-    int what;
-    int message;
-    int x4;
-    int modifiers;
-    int h;
-    int v;
-    int code;
-    int xE;
-};
+#include "event.h"
 /*
  * Event popped from the input queue and processed by the window dispatcher.
  */

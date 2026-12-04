@@ -148,7 +148,7 @@ void far win_outline_obj_rect(int obj, int color, int width)
     GRectOutline(&r, width);
 }
 
-extern unsigned char near gfx_display_mode;
+extern char near gfx_display_mode;
 extern void (far * near gfx_put_cached_tile_hook)(int x, int y, int offset);
 extern char far * far * far ui_icon_bitmap_handle;
 extern void (far * near gfx_put_picture_hook)(int x, int y, char far *p, int w, int h);
@@ -250,10 +250,10 @@ void far res_purge_handle(char far *handle)
     db_PurgeHandle(handle);
 }
 
-extern char far * far mem_Lock(char far *h);
+extern char far * far mem_Lock(char far * far * h);
 extern void far UnpackInit(char far *packed, int length);
 extern unsigned int far Unpack(char far *dest, unsigned int length);
-extern void far mem_Unlock(char far *h);
+extern char far * far * far mem_Unlock(char far * far * h);
 extern void far db_ReleaseObject(unsigned int object, int kind);
 
 int far gr_BitMapSize(Point far *size, int object)

@@ -42,7 +42,7 @@ extern char near gfx_display_mode;
 extern int far printf(char far *format, ...);
 extern void far exit(int code);
 extern int far sprintf(char far *buf, char far *format, ...);
-extern void far db_SetDataBase(char far *name);
+extern int far db_SetDataBase(char far * name);
 extern void far mouse_load_builtin_cursor_pairs(void);
 extern void far Punt(char far *message);
 extern void far gfx_planar_init_640x350(void);

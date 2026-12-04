@@ -108,10 +108,10 @@ void _fastcall win_load_and_lock_resource(int win, int high)
 
 #include "win.h"
 
-extern int far RallocType(struct Win far * far *handle);
+extern int far RallocType(char far * far * handle);
 extern void far RallocFree(char far * far *handle);
-extern void far mem_unlock_encoded_handle(struct Win far * far *handle);
-extern void far mem_mark_discardable_20e2(struct Win far * far *handle);
+extern char far * far * far mem_unlock_encoded_handle(char far * far * handle);
+extern void far mem_mark_discardable_20e2(char far * far * handle);
 extern struct Rect far win_offsets[];
 
 extern int far WinPrintf(char far *format, ...);

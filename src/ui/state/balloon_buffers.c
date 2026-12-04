@@ -8,7 +8,8 @@
  * Build profile: msc600ax; /AL /Os /Gs.
  */
 
-typedef struct Pnt { int x; int y; } Pnt;
+#include "point.h"
+typedef struct Point Pnt;
 char far * far CurBalloonMsgs[6];
 Pnt far CurBalloonPnts[6];
 int far CurBalloonFlags[6];

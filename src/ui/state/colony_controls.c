@@ -21,10 +21,7 @@ struct TriLevel {
     unsigned weight;
 };
 
-struct Pt {
-    int x;
-    int y;
-};
+#include "pt.h"
 
 struct TriPoints {
     int apexX;

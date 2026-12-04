@@ -200,7 +200,7 @@ void far DoNestAntB(int x, int y, int attr)
 
 extern unsigned char far MapB[64][64];
 void far StealFoodB(int x, int y);
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 int far TryMoveDirB(int x, int y, int dir);
 extern int far GetEnterDirB(int x, int y, int dir);
 extern int far GetExitDirB(int x, int y, int limit);

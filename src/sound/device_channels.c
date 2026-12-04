@@ -61,7 +61,7 @@ extern void far snd_select_two_channel_timer(int a, int b);
 extern void far snd_start_sample_timer(void);
 extern void far snd_control_interrupts_enable(void);
 extern int far snd_driver_capabilities[];
-extern int far snd_expand_sample_resource(char far * far *handle, int far *size, int object, int type);
+extern void far snd_expand_sample_resource(char far * far * far * handle, unsigned far * size, int object, int type);
 extern void far db_set_recall_hook(int (far *hook)(char far * far *handle, int far *size, int object, int type));
 
 /*
@@ -324,7 +324,7 @@ int far snd_init_blaster_channels(void)
     return 1;
 }
 
-extern void far snd_find_regchip_base(void);
+extern int far snd_find_regchip_base(void);
 extern int far snd_regchip_base_plus_two;
 extern int far snd_probe_opl_timer(void);
 extern int far snd_port222_output_pointer;

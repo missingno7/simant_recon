@@ -37,7 +37,7 @@ void far ui_draw_centered_clipped_text(char far *text, struct Rect far *r, int y
 }
 
 extern int far OptionStates[];
-extern char far * far editMessage;
+extern char far * editMessage;
 extern long far edit_message_deadline;
 extern long far TickCount(void);
 extern int far edit_message_dirty;

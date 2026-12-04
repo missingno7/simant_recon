@@ -37,7 +37,7 @@
 #define SEG(p) ((unsigned long)(p) >> 16)
 #define OFF(p) ((unsigned)(p))
 
-typedef struct {
+typedef struct Block {
     int handle;                 /* +00 offset of the master pointer */
     long size;                  /* +02 requested size in bytes */
     unsigned paras;             /* +06 size in paragraphs incl. header */
@@ -81,7 +81,7 @@ extern Block far * near mem_arena_end_pointer;
 extern Block far * near mem_free_list_cursor;
 
 extern void far Punt(char far *format, ...);
-extern void far WinPrintf(char far *format, ...);
+extern int far WinPrintf(char far * format, ...);
 extern void far ems_query_page_frame(void);
 extern void far ems_query_page_counts(void);
 extern int far ems_allocate_pages(int pages);

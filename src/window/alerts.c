@@ -255,7 +255,7 @@ static int g_5584[] = { 2, 3, 2 };
 void far kbd_drain_bios_chars(void);
 int far gfx_restore_text_mode_success(void);
 extern int far kbd_read_key_code(void);
-extern void far ui_step_button_focus(int key, int far *sel, int count, int id);
+extern int far ui_step_button_focus(int key, int far * sel, int count, int id);
 
 
 /* Declaration order is inferred (declaration numbers, docs/codegen-rules.md): these two

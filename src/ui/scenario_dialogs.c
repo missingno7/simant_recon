@@ -178,7 +178,7 @@ extern int _fastcall win_GetEvent(struct Event far *ev);
 extern void far DialogClearWait(void);
 extern int far DialogAbort(void);
 extern void _fastcall win_Close(int win);
-extern void far WinPrintf(char far *format, ...);
+extern int far WinPrintf(char far * format, ...);
 
 int far DoScenario(void)
 {
@@ -396,7 +396,7 @@ void far DrawCastePopUp(void)
 
 extern int far GamePaused;
 extern int far CurGameTool;
-extern void far EditMessage(void far *text, long pos, int mode);
+extern void far EditMessage(char far * text, long pos, int mode);
 
 void far SetDefaultWindPrompt(int mode)
 {
@@ -412,7 +412,7 @@ void far SetDefaultWindPrompt(int mode)
 
 extern int far OptionStates[];
 extern char far * far * far LoadStringAnt(int object);
-extern void far free(char far * far *block);
+extern void far free(void far * block);
 extern void far db_PurgeObject(int object, int kind);
 
 void far PictStrnDialog(int picture, int object, int force)
@@ -503,7 +503,7 @@ extern char far * far * far EndGameRatingStrs;
 extern int far mySongIsDone(void);
 extern int far SRand2(void);
 extern int far NewGame(int a);
-extern void far MenuQuit(void);
+extern int far MenuQuit(void);
 
 void far EndGameDialog(void)
 {
@@ -561,7 +561,7 @@ extern void far myBeginSound(int sound, int a, int b);
 extern long far MacTickCount(void);
 extern int far AnTab[];
 extern void far myDelay(long ticks);
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 
 void far SpiderDialog(void)
 {
@@ -608,15 +608,15 @@ void far SpiderDialog(void)
 }
 
 
-extern char far * far * far db_LoadObject(int object, int kind);
+extern char far * far db_LoadObject(int object, int kind);
 extern char far * far mem_Lock(char far * far *handle);
 extern char far * far * far customer_line1_handle;
 extern char far * far * far customer_line2_handle;
 extern char far * far * far customer_id_text_handle;
 extern int far kbd_poll_bios_key(void);
 extern void far kbd_read_key_code(void);
-extern void far mem_Unlock(char far * far *handle);
-extern void far db_ReleaseHandle(char far * far *handle);
+extern char far * far * far mem_Unlock(char far * far * handle);
+extern void far db_ReleaseHandle(char far * handle);
 
 void far CustomerIDDialog(void)
 {

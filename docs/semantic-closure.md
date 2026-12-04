@@ -296,3 +296,16 @@ appeared). Original and canonical runs that start diverging do so first in wall-
 fields: the BIOS and software tick counts, then tick-based deadlines (`CatDelay`, dog bark),
 and only then S. The game's simulation reads real time (tick-based deadlines); the next oracle step binds both
 lanes to the existing ideal clock to confirm that this explains every difference.
+
+### Declaration and type consistency (2026-12-04)
+
+`tools/declarations.py` generates a census of every C declaration and definition (7,179),
+record definition and MASM declaration, and `tools/declaration_conflicts.py` classifies every
+symbol whose declarations disagree (`evidence/semantic/declarations/`). 368 formerly
+incompatible views were unified in 75 modules (signed tables following their DOS consumers,
+typed word and grid storage, prototype repairs, shared point/event/bitmap/channel/song
+records), each module's complete object contribution unchanged. Twelve modules were left
+alone because the unified spelling changes their import or COMDEF order. Remaining: 390
+incompatible views (221 array/pointer/record representation, 137 call/return conventions,
+16 record layouts, 15 scalar width or sign, 1 segment distance) and 242 deliberate SaveRec
+address-only declarations; none was forced together by inventing a capacity or owner.

@@ -17,7 +17,7 @@ extern void far InitAntLions(int count);
 extern void far InitPillar(void);
 extern int far DROPdir;
 extern unsigned char far MapA[WORLD_SURFACE_WIDTH][WORLD_MAP_HEIGHT];
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 extern int far SRand16(void);
 extern int far SRand4(void);
 extern unsigned char far RT5[30][5];

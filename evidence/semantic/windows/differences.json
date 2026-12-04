@@ -926,7 +926,7 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 179,
+          "line": 177,
           "anchor": "if (++Cycle > 0x1000)",
           "symbol": "DoAntSim",
           "address": "root:0894:000E"
@@ -1131,7 +1131,7 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 150,
+          "line": 148,
           "anchor": "void far DoAntSimA(void)",
           "symbol": "DoAntSimA",
           "address": "root:0894:034B"
@@ -2292,7 +2292,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 915,
+          "line": 904,
           "anchor": "void far DrawSpider(void);",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
@@ -2361,7 +2361,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1121,
+          "line": 1110,
           "anchor": "void far DrawPalps(int x, int y, int dir);",
           "symbol": "DrawPalps",
           "address": "root:0250:2166"
@@ -2394,7 +2394,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1841,
+          "line": 1830,
           "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)",
           "symbol": "DrawCurBalloons",
           "address": "root:0250:454D"
@@ -2733,14 +2733,14 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 956,
+          "line": 945,
           "anchor": "PreDrawBalloons();",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 957,
+          "line": 946,
           "anchor": "if (spider_redraw_tile_left != 500)",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
@@ -3724,7 +3724,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 943,
+          "line": 932,
           "anchor": "clip_Push();",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
@@ -4240,11 +4240,11 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 446,
+          "line": 444,
           "anchor": "void far DoRepoLoit(int index)",
           "symbol": "DoRepoLoit",
           "address": "root:0894:0751",
-          "end_line": 459,
+          "end_line": 457,
           "extent_sha256": "8b1cfa2dfad3ff675de9d43da646d1dfdc066defef7d5f0e5a00d4a286e8cf42"
         }
       ],
@@ -4273,11 +4273,11 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 217,
+          "line": 215,
           "anchor": "void far DoSmells(void)",
           "symbol": "DoSmells",
           "address": "root:0894:0138",
-          "end_line": 244,
+          "end_line": 242,
           "extent_sha256": "788349f796df34b8fb19729d32c198a3ed70d9d17f27168b929e5be71e1cb5fa"
         }
       ],
@@ -4306,11 +4306,11 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 278,
+          "line": 276,
           "anchor": "void far FeedAnts(void)",
           "symbol": "FeedAnts",
           "address": "root:0894:02D2",
-          "end_line": 292,
+          "end_line": 290,
           "extent_sha256": "ff5e446038cd6355cb9453d383cf764c4aac5b414c2aff396896accfc97eb4b1"
         }
       ],
@@ -4339,23 +4339,23 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 1109,
+          "line": 1107,
           "anchor": "int far GetWinner(int a, int b)",
           "symbol": "GetWinner",
           "address": "root:0894:1E34",
-          "end_line": 1142,
+          "end_line": 1140,
           "extent_sha256": "e0b29164ae1619f38b3461d5c3b0e724af1da532230f207bcffee2b1848674c4"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 1102,
+          "line": 1100,
           "anchor": "static unsigned char near combatLevel[16]",
           "symbol": "GetWinner",
           "address": "root:0894:1E34"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 1105,
+          "line": 1103,
           "anchor": "static unsigned char near combatOdds[16]",
           "symbol": "GetWinner",
           "address": "root:0894:1E34"
@@ -4430,11 +4430,11 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 260,
+          "line": 258,
           "anchor": "void far TallyModePop(void)",
           "symbol": "TallyModePop",
           "address": "root:0894:01E5",
-          "end_line": 276,
+          "end_line": 274,
           "extent_sha256": "0ce2db872a6008c3123d510a6d018ccb35a6b5554af62fdd9f887dd7442f4bfb"
         }
       ],
@@ -4760,14 +4760,14 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1115,
+          "line": 1104,
           "anchor": "spider_redraw_tile_left = SpidX / 16 - x - 3;",
           "symbol": "PreDrawSpider",
           "address": "root:0250:179F"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1203,
+          "line": 1192,
           "anchor": "for (idx = ty * 40 + (tx = spider_redraw_tile_left), n = 0; n < 7; n++, tx++, p += w, idx++) {",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
@@ -4842,14 +4842,14 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1116,
+          "line": 1105,
           "anchor": "spider_redraw_tile_top = SpidY / 16 - y - 3;",
           "symbol": "PreDrawSpider",
           "address": "root:0250:179F"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1203,
+          "line": 1192,
           "anchor": "for (idx = ty * 40 + (tx = spider_redraw_tile_left), n = 0; n < 7; n++, tx++, p += w, idx++) {",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
@@ -4924,7 +4924,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1488,
+          "line": 1477,
           "anchor": "ed_MoveTo(x + spider_diagonal_leg_anchor_x[0], y + Dy[0]);",
           "symbol": "DrawLegs",
           "address": "root:0250:2744"
@@ -5156,14 +5156,14 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 182,
+          "line": 180,
           "anchor": "if (SillySoundsOptionStorage == 1)",
           "symbol": "DoAntSim",
           "address": "root:0894:000E"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1841,
+          "line": 1830,
           "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)",
           "symbol": "DrawCurBalloons",
           "address": "root:0250:454D"

@@ -65,7 +65,7 @@ char far *snd_decode_delta_nibbles(unsigned char far *src, char far *dst, unsign
 extern int far midi_service_active;
 extern void far snd_sample_interrupts_disable(void);
 extern struct SndChan far snd_sample_channel_records[];
-extern void far snd_load_sample_resource(struct Sample far *s);
+extern int far snd_load_sample_resource(struct Sample far * s);
 extern void far snd_sample_interrupts_enable(void);
 extern unsigned far snd_volume_table_offset;
 extern void far snd_start_sample_timer(void);

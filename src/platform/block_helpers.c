@@ -14,7 +14,7 @@ void far BlockMove(void far *src, void far *dst, unsigned n)
     _fmemcpy(dst, src, n);
 }
 
-extern long far RallocSize(void far * far *h);
+extern long far RallocSize(char far * far * h);
 extern int far WinPrintf(char far *format, ...);
 
 void far FlipHandleWords(unsigned far * far *h)

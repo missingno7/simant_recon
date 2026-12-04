@@ -137,7 +137,7 @@ extern int near gfx_background_colour;
 extern int far gfx_text_pen_x;
 extern void (far * near gfx_fill_rect_hook)(int, int, int, int, int);
 extern void far clip_Off(void);
-extern void far free(char far *p);
+extern void far free(void far * p);
 extern void far db_PurgeObject(int object, int kind);
 
 void far AboutDialog(void)

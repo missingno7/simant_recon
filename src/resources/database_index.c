@@ -48,7 +48,7 @@ extern int far read(int fd, void far *buffer, unsigned int count);
 extern int far close(int fd);
 extern void far Punt(char far *format, ...);
 extern void far DosPunt(char far *message);
-extern void far * far * far Ralloc(long size, int flags, char far *name);
+extern char far * far * far Ralloc(long size, int flags, char far * name);
 extern void far free(void far *p);
 
 void far OpenIndex(char far *path, int db)

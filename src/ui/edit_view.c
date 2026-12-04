@@ -18,16 +18,7 @@
 #include "pictures_ids.h"
 #include "windows_ids.h"
 
-struct Event {
-    int what;
-    int message;
-    int x4;
-    int modifiers;
-    int h;
-    int v;
-    int code;
-    int xE;
-};
+#include "event.h"
 
 typedef char far * far *Handle;
 
@@ -134,7 +125,7 @@ int far edit_alloc_tile_ems(void)
 }
 
 extern Handle far edit_life_alt_tiles_handle;
-extern void far db_ReleaseHandle(Handle handle);
+extern void far db_ReleaseHandle(char far * handle);
 extern Handle far edit_life_tiles_handle;
 
 void far edit_release_life_tiles(void)
@@ -153,7 +144,7 @@ static int g_1A2E = -1;
 
 extern int far TERRAINset;
 extern char near gfx_display_mode;
-extern Handle far res_load_firm_object(int object, int kind);
+extern char far * far res_load_firm_object(int object, int kind);
 extern Handle far edit_uploaded_tiles_handle;
 extern void far gfx_planar_upload_tiles(char far *p, unsigned seg, int n);
 extern void far gfx_planar_upload_plane(char far *p, unsigned seg, int page, unsigned n);
@@ -202,7 +193,7 @@ void far OverlayTileSet(int type, int id)
 }
 
 extern int far edit_tile_renderer_kind;
-extern Handle far res_load_with_alloc_type(int object, int kind, int type);
+extern char far * far res_load_with_alloc_type(int object, int kind, int type);
 extern long far mem_Size(Handle h);
 extern int far mem_handle_above_ems_boundary(Handle h);
 extern Handle far Ralloc(long size, int flags, char far *name);
@@ -549,10 +540,8 @@ void far edit_scroll_delta(int a, int b)
     edit_scroll_and_redraw(a, b);
 }
 
-typedef struct {
-    int x;
-    int y;
-} Pnt;
+#include "point.h"
+typedef struct Point Pnt;
 
 void far BoundEditPosition(void);
 void far UpdateEdit(void);
@@ -1116,18 +1105,18 @@ void far PreDrawSpider(void)
     spider_redraw_tile_top = SpidY / 16 - y - 3;
 }
 
-extern void far anim_bitmap_to_buffer(int x, int y, Pnt far *buf, int id);
+extern void far anim_bitmap_to_buffer(int x, int y, char far * buf, int id);
 void far DrawLegs(int x, int y, int dir, int frame);
 void far DrawPalps(int x, int y, int dir);
 extern void (far * far gfx_scratch_to_buffer_hook)(char far *p, int stride);
 extern void far gfx_buffer_line_target(Pnt far *buf, int mode);
 extern int far SMode;
 extern int far Scycle;
-extern char far DBodX[];
-extern char far DBodY[];
+extern signed char far DBodX[];
+extern signed char far DBodY[];
 extern int far SpidDir;
-extern char far BodX[];
-extern char far BodY[];
+extern signed char far BodX[];
+extern signed char far BodY[];
 extern int far SillySoundsOptionStorage;
 extern long far SpidBalloonTicks;
 extern int far SRand64(void);
@@ -1136,8 +1125,8 @@ extern int far WantSpiderBalloon;
 extern int far spider_message_variant;
 extern int far LastSMode;
 extern char far * far * far SpiderMsgs;
-extern char far Dy8[8];
-extern char far Dx8[8];
+extern signed char far Dy8[8];
+extern signed char far Dx8[8];
 extern int far SRand32(void);
 void far AddMsgBalloon(int x, int y, int plane, int style, char far *msg);
 
@@ -1325,16 +1314,16 @@ void far ed_LineTo(int x, int y)
 }
 
 extern int far MeSMode;
-extern int far SRand1(int range);
+extern int far SRand1(unsigned range);
 extern int far MeMode;
-extern char far PyT[4];
-extern char far PxT[4];
-extern char far PyT2[4];
-extern char far PxT2[4];
-extern char far PyD[4];
-extern char far PxD[4];
-extern char far PyD2[4];
-extern char far PxD2[4];
+extern signed char far PyT[4];
+extern signed char far PxT[4];
+extern signed char far PyT2[4];
+extern signed char far PxT2[4];
+extern signed char far PyD[4];
+extern signed char far PxD[4];
+extern signed char far PyD2[4];
+extern signed char far PxD2[4];
 void far DrawPalps(int x, int y, int dir)
 {
     int r;
@@ -1415,42 +1404,42 @@ void far DrawPalps(int x, int y, int dir)
     }
 }
 
-extern char far Ly[4];
-extern char far Lx[4];
-extern char far L1yA[8];
-extern char far L1xA[8];
-extern char far L1yB[8];
-extern char far L1xB[8];
-extern char far L2yA[8];
-extern char far L2xA[8];
-extern char far L2yB[8];
-extern char far L2xB[8];
-extern char far L3yA[8];
-extern char far L3xA[8];
-extern char far L3yB[8];
-extern char far L3xB[8];
-extern char far L4yA[8];
-extern char far L4xA[8];
-extern char far L4yB[8];
-extern char far L4xB[8];
-extern char far Dy[4];
-extern char far spider_diagonal_leg_anchor_x[4];
-extern char far D1yA[8];
-extern char far D1xA[8];
-extern char far D1yB[8];
-extern char far D1xB[8];
-extern char far D2yA[8];
-extern char far D2xA[8];
-extern char far D2yB[8];
-extern char far D2xB[8];
-extern char far D3yA[8];
-extern char far D3xA[8];
-extern char far D3yB[8];
-extern char far D3xB[8];
-extern char far D4yA[8];
-extern char far D4xA[8];
-extern char far D4yB[8];
-extern char far D4xB[8];
+extern signed char far Ly[4];
+extern signed char far Lx[4];
+extern signed char far L1yA[8];
+extern signed char far L1xA[8];
+extern signed char far L1yB[8];
+extern signed char far L1xB[8];
+extern signed char far L2yA[8];
+extern signed char far L2xA[8];
+extern signed char far L2yB[8];
+extern signed char far L2xB[8];
+extern signed char far L3yA[8];
+extern signed char far L3xA[8];
+extern signed char far L3yB[8];
+extern signed char far L3xB[8];
+extern signed char far L4yA[8];
+extern signed char far L4xA[8];
+extern signed char far L4yB[8];
+extern signed char far L4xB[8];
+extern signed char far Dy[4];
+extern signed char far spider_diagonal_leg_anchor_x[4];
+extern signed char far D1yA[8];
+extern signed char far D1xA[8];
+extern signed char far D1yB[8];
+extern signed char far D1xB[8];
+extern signed char far D2yA[8];
+extern signed char far D2xA[8];
+extern signed char far D2yB[8];
+extern signed char far D2xB[8];
+extern signed char far D3yA[8];
+extern signed char far D3xA[8];
+extern signed char far D3yB[8];
+extern signed char far D3xB[8];
+extern signed char far D4yA[8];
+extern signed char far D4xA[8];
+extern signed char far D4yB[8];
+extern signed char far D4xB[8];
 void far DrawLegs(int x, int y, int dir, int frame)
 {
     int other;

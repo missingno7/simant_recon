@@ -48,7 +48,7 @@ Handle near cursor_mask_handles[6];
  */
 Handle near cursor_image_handles[6];
 
-extern Handle far db_LoadObject(int object, int kind);
+extern char far * far db_LoadObject(int object, int kind);
 extern void far db_UnhookObject(int object, int kind);
 
 /*

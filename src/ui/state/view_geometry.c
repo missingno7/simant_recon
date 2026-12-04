@@ -17,11 +17,7 @@
 
 #include "rect.h"
 
-struct Bitmap {
-    int width;
-    int height;
-    char far *bits;
-};
+#include "bitmap.h"
 
 /*
  * Pixel bounds used to draw the main map and locate its cursor.
