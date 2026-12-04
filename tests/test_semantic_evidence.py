@@ -37,6 +37,12 @@ class SemanticEvidence(unittest.TestCase):
         result = run(ROOT / 'evidence/semantic/yard-model/verify.py', *extra)
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
+    def test_windows_differences(self):
+        win16 = Path('D:/Prog/simantw_recon')
+        extra = ['--win16', str(win16)] if (win16 / 'src/recovery.json').is_file() else []
+        result = run(ROOT / 'evidence/semantic/windows/verify.py', *extra)
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
     def test_adjacency_classification(self):
         result = run(ROOT / 'evidence/semantic/adjacency/verify.py')
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])

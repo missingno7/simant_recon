@@ -200,3 +200,18 @@ opaque objects and representation views). The remaining aliases are representati
 an ASM queue descriptor, signed rectangle fields) and two address-to-address storage
 aliases whose owner is unproven. `tools/citations.py --map BATCH` follows alias
 retirements, which remove the alias instead of recording history.
+
+### DOS versus Windows (2026-12-04)
+
+[dos-windows.md](dos-windows.md) compares the shipped DOS and Win16 builds for a
+reimplementer, backed by 93 records in
+[differences.json](../evidence/semantic/windows/differences.json) (`verify.py`, with
+`--win16 PATH` also checking the Win16 citations; gated). The simulation step, scent and
+feeding phases, strategy, combat, world and yard generation, both RNG algorithms and all
+307 save records (48,386 bytes) agree. Win16 keeps every presentation coupling DOS has:
+the cat's yard-view gate and the RNG draws in `DrawSpider`, `DrawPalps`,
+`DrawCurBalloons`, `DrawRain` and `DrawSwarm`, and draw-time expiry of the human speech
+flag. What differs is the host schedule (timer callbacks with credited catch-up instead of
+a polling outer loop, different speed credits, a different redraw cadence and clock
+source) and the tutorial (Win16 skips DOS lesson 43). `tools/citations.py` now leaves
+citations into other checkouts alone.

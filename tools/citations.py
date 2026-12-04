@@ -54,6 +54,16 @@ class Sources:
     def __init__(self):
         self.cache = {}
         self.files = None
+        self.history = {}
+
+    def ours(self, path):
+        """Was this path ever part of this repository? Registries also cite other
+        checkouts (e.g. the Win16 reconstruction); those are never re-pointed here."""
+        if path not in self.history:
+            out = subprocess.run(['git', 'log', '-1', '--format=%h', '--', path], cwd=ROOT,
+                                 capture_output=True, text=True).stdout.strip()
+            self.history[path] = bool(out)
+        return self.history[path]
 
     def lines(self, path):
         if path not in self.cache:
@@ -93,6 +103,8 @@ def repair(obj, path_key, text_key, sources, renamed):
     lines = sources.lines(path)
     if lines and at(lines, line, text):
         return 'ok', None
+    if lines is None and not sources.ours(path):
+        return 'foreign', None
     candidates = [text]
     renamed_text = re.sub(r'\b\w+\b', lambda m: renamed.get(m[0], m[0]), text)
     if renamed_text != text:
@@ -126,6 +138,8 @@ def repair_set(obj, sources, renamed=None):
     lines = sources.lines(obj['path'])
     if lines is not None and all(any(a in line for line in lines) for a in anchors):
         return 'ok', None
+    if lines is None and not sources.ours(obj['path']):
+        return 'foreign', None
     if renamed and lines is not None:
         spelled = [re.sub(r'\b\w+\b', lambda m: renamed.get(m[0], m[0]), a) for a in anchors]
         if spelled != anchors and all(any(a in line for line in lines) for a in spelled):
@@ -152,7 +166,7 @@ def walk(obj, visit):
 
 def process(file, write, sources, renamed):
     data = json.loads(file.read_text(encoding='utf-8'))
-    counts = {'ok': 0, 'moved': 0, 'relocated': 0, 'ambiguous': 0, 'missing': 0, 'stale_pins': 0}
+    counts = {'ok': 0, 'moved': 0, 'relocated': 0, 'ambiguous': 0, 'missing': 0, 'foreign': 0, 'stale_pins': 0}
     problems = []
 
     def visit(obj):
