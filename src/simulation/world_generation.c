@@ -1,3 +1,5 @@
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "world_ids.h"
 /*
  * Initializes simulation variables and generates the yard, maps, nests and starting ants. It
@@ -193,10 +195,10 @@ void far AddFood(int count, int sound);
 
 void far InitSimVars(void)
 {
-    GameSpeed = 1;
+    GameSpeed = GAME_SPEED_NORMAL;
     MeWarnHealth = 30;
     BlkWarnHealth = 30;
-    CurExpTool = 0;
+    CurExpTool = EXP_TOOL_MAGNIFY;
     SwarmCntR = 0;
     SwarmCntB = 0;
     QueenStorageR = 0;
@@ -310,7 +312,7 @@ void far RandWorld(unsigned seed, int blackSize, int redSize, int mapWidth, int 
         HoleMapR[x] = 0;
     }
 
-    if (CurGameType != 2 || blackSize >= 1) MakeNewHoleB(0x20);
+    if (CurGameType != GAME_TYPE_FULL || blackSize >= 1) MakeNewHoleB(0x20);
     if (redSize >= 1) MakeNewHoleR(0x20);
 
     TileTotYR = 0;
@@ -346,7 +348,7 @@ void far RandWorld(unsigned seed, int blackSize, int redSize, int mapWidth, int 
     FoodB = 0;
     FoodR = 0;
     FoodA = 0;
-    if (CurGameType != 3) AddFood(-1, 0);
+    if (CurGameType != GAME_TYPE_EXPERIMENT) AddFood(-1, 0);
 
     HealthB = 100;
     HealthR = 100;
@@ -385,10 +387,10 @@ void far RandYard(void)
 
     InitSimYard();
 
-    CurGameTool = -1;
+    CurGameTool = GAME_TOOL_NORMAL;
     LastThemeTime = 0;
     TimeTemp = 0;
-    LastThemeSong = 0;
+    LastThemeSong = THEME_VARIANT_FIRST;
     HouseColonies = 0;
     JustToBeMean = 0;
     BlackWon = 0;
@@ -399,17 +401,17 @@ void far RandYard(void)
     Invincible = 0;
     GameTime = 0L;
 
-    if (CurGameType <= 1)
-        MapPlane = 2;
+    if (CurGameType <= GAME_TYPE_QUICK)
+        MapPlane = MAP_PLANE_BLACK_NEST;
     else
-        MapPlane = 1;
+        MapPlane = MAP_PLANE_SURFACE;
     MapMode = MapPlane;
-    YardMode = 0;
+    YardMode = YARD_VIEW_YARD;
 
     for (i = 0; i < 192; i++)
         YMapSeeds[0][i] = (RRand(0x7fff) - 0xc000) & 0x7fff;
 
-    if (CurGameType == 2)
+    if (CurGameType == GAME_TYPE_FULL)
         RandWorld(YMapSeeds[*(CurYardPnt + 1)][*CurYardPnt], MeNestStarted = 0, 1, *YMapPnt, *(YMapPnt + 1));
     else
         RandWorld(YMapSeeds[*(CurYardPnt + 1)][*CurYardPnt], MeNestStarted = 1, 1, *YMapPnt, *(YMapPnt + 1));
@@ -430,12 +432,12 @@ void far GenerateTutorial(void)
 {
     int i;
 
-    CurGameType = 1;
+    CurGameType = GAME_TYPE_QUICK;
     RandYard();
     AddBlackAnts(32);
     AddRedAnts(32);
     FullCount();
-    CurGameType = 2;
+    CurGameType = GAME_TYPE_FULL;
     SetMapPlane(MePlane);
     for (i = 0; i < 30; i++) {
         YMapPopB[tutorialX[i]][tutorialY[i]] = tutorialBlack[i] << 5;
@@ -519,14 +521,14 @@ void far InitYelloAnt(void)
     MeEggCarried = 0xfd;
     if (MeDropAlarm != 0) {
         MeDropAlarm = 0;
-        ELayerMode = -1;
+        ELayerMode = EDIT_SCENT_NONE;
     }
     SetMyHealth(100);
 
-    if (CurGameType != 3) {
+    if (CurGameType != GAME_TYPE_EXPERIMENT) {
         MeColor = 0;
         MeMode = 0;
-        if (CurGameType != 2 || MeNestStarted != 0) {
+        if (CurGameType != GAME_TYPE_FULL || MeNestStarted != 0) {
             SetMyLife(2, RebornX, RebornY, 0x10, 2, 0xff);
         } else {
             int x, y;

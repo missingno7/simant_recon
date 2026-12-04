@@ -13,6 +13,8 @@
  *   AnimYellowFight/AnimYellowInsane; no parameters consumed or sound state changed.
  * snd_antlion_effect_noop: root:00DF:0164 is empty; DoAntLions calls it with 26h,0,0,0,6000L,10.
  */
+#include "game_ids.h"
+
 
 int snd_interface_initialized = 0;
 
@@ -61,7 +63,7 @@ extern void far snd_load_and_start_song(int song);
 
 void far myBeginSong(int song)
 {
-    if (snd_interface_initialized && OptionStates[1]) {
+    if (snd_interface_initialized && OptionStates[OPTION_MUSIC]) {
         edit_release_life_tiles();
         snd_load_and_start_song(song);
     }
@@ -75,7 +77,7 @@ extern void far snd_start_configured_effect(int sound);
 
 void far myBeginSound(int a, int b, int c)
 {
-    if (snd_interface_initialized && OptionStates[2])
+    if (snd_interface_initialized && OptionStates[OPTION_SOUND_EFFECTS])
         snd_start_configured_effect(a);
 }
 
@@ -93,7 +95,7 @@ extern int far snd_service_and_test_stopped(void);
 
 int far mySongIsDone(void)
 {
-    if (snd_interface_initialized && OptionStates[1])
+    if (snd_interface_initialized && OptionStates[OPTION_MUSIC])
         return snd_service_and_test_stopped();
     return 1;
 }
@@ -111,6 +113,6 @@ void far snd_antlion_effect_noop(void)
  */
 void far snd_start_effect_one_if_music(void)
 {
-    if (snd_interface_initialized && OptionStates[1])
+    if (snd_interface_initialized && OptionStates[OPTION_MUSIC])
         snd_start_configured_effect(1);
 }

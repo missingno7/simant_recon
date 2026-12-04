@@ -7,6 +7,8 @@
  * HIGH confidence, not confirmed.
  */
 
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "audio_ids.h"
 #include "flags_ids.h"
 #include "pictures_ids.h"
@@ -122,31 +124,31 @@ void far MapToolsMenu(void)
 
     win_GetObjRect(OBJ_MAP_TOOLS, &r);
     switch (CurGameType) {
-    case 1:
+    case GAME_TYPE_QUICK:
         win_GetObjSize(WIN_QUICK_GAME_TOOLS_MENU, &size);
         if (win_DoProxMenu(WIN_QUICK_GAME_TOOLS_MENU, -1, (r.right - size.x + r.left) / 2, r.top - size.y - 4) < 0)
             break;
         SetExpTool(CurExpTool);
-        CurGameType = 3;
+        CurGameType = GAME_TYPE_EXPERIMENT;
         ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);
         MeMode = 2;
         InitSpider();
         SetEditWinTitle(0, 0);
         myBeginSound(SND_ACCEPT, 0, 0x7e);
         break;
-    case 2:
+    case GAME_TYPE_FULL:
         win_GetObjSize(WIN_FULL_GAME_TOOLS_MENU, &size);
         win_DoProxMenu(WIN_FULL_GAME_TOOLS_MENU, -1, (r.right - size.x + r.left) / 2, r.top - size.y - 4);
         break;
-    case 3:
+    case GAME_TYPE_EXPERIMENT:
         win_GetObjSize(WIN_EXPERIMENT_TOOLS_MENU, &size);
         item = DoExpMenu((r.right - size.x + r.left) / 2, r.top - size.y - 4);
-        if (item == -1)
+        if (item == PROX_MENU_CANCEL)
             break;
-        if (item == 7) {
-            CurGameType = 1;
+        if (item == EXP_TOOL_RETURN_TO_ANT) {
+            CurGameType = GAME_TYPE_QUICK;
             InitYelloAnt();
-            if (MapPlane == 1)
+            if (MapPlane == MAP_PLANE_SURFACE)
                 SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 0xff);
             SetEditWinTitle(0, 0);
             myBeginSong(SONG_RETURN_TO_ANT, 0x7e);
@@ -256,27 +258,27 @@ void far Mini_DrawMapI(void)
         map_scanline_image_handle = mem_Alloc(0x400L, 1, "Map window image");
         map_generated_image_handle = mem_Alloc(0x2000L, 1, "Generated map window");
     }
-    if (MapPlane < 2)
+    if (MapPlane < MAP_PLANE_BLACK_NEST)
         map_generate_surface_colours();
-    if (MapPlane > 1 && MapPlane < 4) {
+    if (MapPlane > MAP_PLANE_SURFACE && MapPlane < 4) {
         map_generate_nest_colours();
         multiplier = 0x40;
         minimap_side_margin_pixels = minimap_x_scale << 5;
     }
     switch (MapMode) {
-    case 4:
+    case MAP_MODE_BLACK_NEST_SCENT:
         map_expand_scent_colours(PherMapBN);
         break;
-    case 5:
+    case MAP_MODE_BLACK_TRAIL_SCENT:
         map_expand_scent_colours(PherMapBT);
         break;
-    case 6:
+    case MAP_MODE_RED_NEST_SCENT:
         map_expand_scent_colours(PherMapRN);
         break;
-    case 7:
+    case MAP_MODE_RED_TRAIL_SCENT:
         map_expand_scent_colours(PherMapRT);
         break;
-    case 8:
+    case MAP_MODE_ALARM_SCENT:
         map_expand_scent_colours(PherMapA);
         break;
     }

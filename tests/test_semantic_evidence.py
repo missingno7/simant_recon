@@ -18,6 +18,11 @@ def run(*args):
 
 
 class SemanticEvidence(unittest.TestCase):
+    def test_game_model_registries(self):
+        extra = ['--original'] if ORACLE.exists() else []
+        result = run(ROOT / 'evidence/semantic/game-model/verify.py', '--negative-controls', *extra)
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
     def test_execution_model_registries(self):
         extra = ['--oracle'] if ORACLE.exists() else []
         result = run(ROOT / 'evidence/semantic/execution-model/verify.py', *extra)

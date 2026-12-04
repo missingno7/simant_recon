@@ -11,6 +11,9 @@
  * edit_post_update_noop: root:0250:0ED2 is empty.
  */
 
+
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "pictures_ids.h"
 #include "windows_ids.h"
 
@@ -281,7 +284,7 @@ void far edit_map_tile_ems_for_plane(void)
 {
     if (g_19D0) {
         ems_save_handle_map(g_19D0);
-        if (MapPlane < 2)
+        if (MapPlane < MAP_PLANE_BLACK_NEST)
             ems_map_multiple_pages(g_19D0, 4, g_19D2);
         else
             ems_map_multiple_pages(g_19D0, 4, g_19E2);
@@ -502,13 +505,13 @@ void far ProcEditEvent(struct Event far *event)
         EditToolsMenu();
         break;
     case 8:
-        SetMapPlane(1);
+        SetMapPlane(MAP_PLANE_SURFACE);
         break;
     case 9:
-        SetMapPlane(2);
+        SetMapPlane(MAP_PLANE_BLACK_NEST);
         break;
     case 10:
-        SetMapPlane(3);
+        SetMapPlane(MAP_PLANE_RED_NEST);
         break;
     case 11:
         GotoMyAnt();
@@ -523,7 +526,7 @@ void far ProcEditEvent(struct Event far *event)
         GotoRQueen();
         break;
     case 15:
-        SetPause(GamePaused == 0);
+        SetPause(GamePaused == GAME_RUNNING);
         break;
     case 16:
         EditScentMenu();
@@ -680,7 +683,7 @@ void far win_DrawEditWindow(int flags)
         win_EditChanged();
         edit_render_viewport();
         win_EditChanged();
-        if (CurGameType == 3)
+        if (CurGameType == GAME_TYPE_EXPERIMENT)
             id = CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE;
         else
             id = PIC_NORMAL_TOOL_ICON;
@@ -696,8 +699,8 @@ void far BoundEditPosition(void)
 
     ylimit = 0x40;
     switch (MapPlane) {
-    case 0:
-    case 1:
+    case MAP_PLANE_YARD:
+    case MAP_PLANE_SURFACE:
         limit = 0x80;
         break;
     default:
@@ -718,8 +721,8 @@ void far CenterEdit(int x, int y)
     int width;
 
     switch (MapPlane) {
-    case 0:
-    case 1:
+    case MAP_PLANE_YARD:
+    case MAP_PLANE_SURFACE:
         width = 0x80;
         break;
     default:
@@ -772,23 +775,23 @@ void far DoCalcTile(int x, int y)
     edit_current_terrain_tile = 0;
     edit_current_life_tile = 0;
     switch (MapPlane) {
-    case 0:
-    case 1:
+    case MAP_PLANE_YARD:
+    case MAP_PLANE_SURFACE:
         mx &= 0x7f;
         switch (ELayerMode) {
-        case 0:
+        case MAP_PLANE_YARD:
             v = PherMapA[mx >> 1][my >> 1];
             break;
-        case 1:
+        case MAP_PLANE_SURFACE:
             v = PherMapBN[mx >> 1][my >> 1];
             break;
-        case 2:
+        case MAP_PLANE_BLACK_NEST:
             v = PherMapBT[mx >> 1][my >> 1];
             break;
-        case 3:
+        case MAP_PLANE_RED_NEST:
             v = PherMapRN[mx >> 1][my >> 1];
             break;
-        case 4:
+        case EDIT_SCENT_RED_TRAIL:
             v = PherMapRT[mx >> 1][my >> 1];
             break;
         default:
@@ -815,7 +818,7 @@ noscent:
         else
             edit_current_life_tile = v + 0x100;
         break;
-    case 2:
+    case MAP_PLANE_BLACK_NEST:
         mx &= 0x3f;
         edit_current_terrain_tile = MapB[mx][my] - 0x70;
         v = LifeB[mx][my];
@@ -836,7 +839,7 @@ noscent:
             edit_current_life_tile = v + 0x200;
         }
         break;
-    case 3:
+    case MAP_PLANE_RED_NEST:
         mx &= 0x3f;
         edit_current_terrain_tile = MapR[mx][my] - 0x70;
         v = LifeR[mx][my];
@@ -1097,7 +1100,7 @@ void far PreDrawSpider(void)
         sx = sx * 3 / 4;
         sy = sy * 3 / 4;
     }
-    if (MapPlane != 1)
+    if (MapPlane != MAP_PLANE_SURFACE)
         return;
     if (px > sx)
         return;
@@ -1235,7 +1238,7 @@ void far DrawSpider(void)
         }
     }
     if (fd_3D57_07B2) {
-        if (GamePaused == 0 && SpidBalloonTicks < TickCount()) {
+        if (GamePaused == GAME_RUNNING && SpidBalloonTicks < TickCount()) {
             SpidBalloonTicks = TickCount() + SRand64() + 180;
             if (SRand2() == 0) {
                 WantSpiderBalloon = 1;
@@ -1246,7 +1249,7 @@ void far DrawSpider(void)
         }
         if (SMode == LastSMode && SMode <= 4) {
             if (WantSpiderBalloon)
-                AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, 10,
+                AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, BALLOON_SPIDER_PIXELS,
                               SpiderMsgs[SMode * 5 + spider_message_variant]);
         } else {
             SpidBalloonTicks = TickCount() + SRand32() + 30;
@@ -1785,7 +1788,7 @@ void far AddMsgBalloon(int x, int y, int plane, int style, char far *msg)
     int tx;
     int ty;
 
-    if (style == 10) {
+    if (style == BALLOON_SPIDER_PIXELS) {
         tx = x / tileWidth;
         ty = y / tileHeight;
     } else {
@@ -1796,8 +1799,8 @@ void far AddMsgBalloon(int x, int y, int plane, int style, char far *msg)
         return;
     if (!BalloonIsVisible(plane, tx, ty))
         return;
-    CurBalloonPnts[message_balloon_count].x = style == 10 ? x : tileWidth * x + 8;
-    CurBalloonPnts[message_balloon_count].y = style == 10 ? y : tileHeight * y + 8;
+    CurBalloonPnts[message_balloon_count].x = style == BALLOON_SPIDER_PIXELS ? x : tileWidth * x + 8;
+    CurBalloonPnts[message_balloon_count].y = style == BALLOON_SPIDER_PIXELS ? y : tileHeight * y + 8;
     CurBalloonPlane[message_balloon_count] = plane;
     CurBalloonFlags[message_balloon_count] = style;
     CurBalloonMsgs[message_balloon_count] = msg;
@@ -1835,7 +1838,7 @@ extern void (far * far gfx_buffer_intersection_hook)(void far *a, void far *b, v
  * that fixes all five in a different DrawSpider state; it is count-coupled with DrawSpider. */
 void far DrawCurBalloons(void)
 {
-    if (!fd_3D57_07B2 || ELayerMode != -1)
+    if (!fd_3D57_07B2 || ELayerMode != EDIT_SCENT_NONE)
         return;
     if (FightBalloonCnt == 0 && LastFightPnt.x >= 0 && LastFightPnt.y >= 0) {
         CurFightPnt = LastFightPnt;
@@ -1845,7 +1848,7 @@ void far DrawCurBalloons(void)
         BFightBalloonTicks = 0;
     }
     if (FightBalloonCnt > 0) {
-        if (GamePaused == 0) {
+        if (GamePaused == GAME_RUNNING) {
             if (BFightBalloonTicks < TickCount()) {
                 BFightBalloonTicks = TickCount() + SRand32() + 60;
                 if (SRand2() == 0) {
@@ -1866,9 +1869,9 @@ void far DrawCurBalloons(void)
             }
         }
         if (WantBFightBalloon)
-            AddMsgBalloon(CurFightPnt.x, CurFightPnt.y, CurFightPlane, 0, BFightMsgs[BFightBalloonIndex]);
+            AddMsgBalloon(CurFightPnt.x, CurFightPnt.y, CurFightPlane, BALLOON_BLACK_FIGHT, BFightMsgs[BFightBalloonIndex]);
         if (WantRFightBalloon)
-            AddMsgBalloon(CurFightPnt.x, CurFightPnt.y, CurFightPlane, 1, RFightMsgs[RFightBalloonIndex]);
+            AddMsgBalloon(CurFightPnt.x, CurFightPnt.y, CurFightPlane, BALLOON_RED_FIGHT, RFightMsgs[RFightBalloonIndex]);
     }
     if (EggBalloonCnt == 0 && LastEggPnt.x >= 0 && LastEggPnt.y >= 0) {
         CurEggPnt = LastEggPnt;
@@ -1878,7 +1881,7 @@ void far DrawCurBalloons(void)
         WantEggBalloon = 0;
     }
     if (EggBalloonCnt > 0) {
-        if (GamePaused == 0 && EggBalloonTicks < TickCount()) {
+        if (GamePaused == GAME_RUNNING && EggBalloonTicks < TickCount()) {
             EggBalloonTicks = TickCount() + SRand32() + 170;
             if (SRand4() == 0) {
                 WantEggBalloon = 1;
@@ -1888,7 +1891,7 @@ void far DrawCurBalloons(void)
                 WantEggBalloon = 0;
         }
         if (WantEggBalloon)
-            AddMsgBalloon(CurEggPnt.x, CurEggPnt.y, CurEggPlane, 2, EggMsgs[egg_message_index]);
+            AddMsgBalloon(CurEggPnt.x, CurEggPnt.y, CurEggPlane, BALLOON_EGG_QUEEN_REST, EggMsgs[egg_message_index]);
     }
     if (QueenBalloonCnt == 0 && LastQueenPnt.x >= 0 && LastQueenPnt.y >= 0) {
         CurQueenPnt = LastQueenPnt;
@@ -1898,7 +1901,7 @@ void far DrawCurBalloons(void)
         WantQueenBalloon = 0;
     }
     if (QueenBalloonCnt > 0) {
-        if (GamePaused == 0 && QueenBalloonTicks < TickCount()) {
+        if (GamePaused == GAME_RUNNING && QueenBalloonTicks < TickCount()) {
             QueenBalloonTicks = TickCount() + SRand32() + 180;
             if (SRand4() == 0) {
                 WantQueenBalloon = 1;
@@ -1908,7 +1911,7 @@ void far DrawCurBalloons(void)
                 WantQueenBalloon = 0;
         }
         if (WantQueenBalloon)
-            AddMsgBalloon(CurQueenPnt.x, CurQueenPnt.y, CurQueenPlane, 2, QueenMsgs[QueenBalloonIndex]);
+            AddMsgBalloon(CurQueenPnt.x, CurQueenPnt.y, CurQueenPlane, BALLOON_EGG_QUEEN_REST, QueenMsgs[QueenBalloonIndex]);
     }
     if (RestBalloonCnt == 0 && LastRestPnt.x >= 0 && LastRestPnt.y >= 0) {
         CurRestPnt = LastRestPnt;
@@ -1918,7 +1921,7 @@ void far DrawCurBalloons(void)
         WantRestBalloon = 0;
     }
     if (RestBalloonCnt > 0) {
-        if (GamePaused == 0 && RestBalloonTicks < TickCount()) {
+        if (GamePaused == GAME_RUNNING && RestBalloonTicks < TickCount()) {
             RestBalloonTicks = TickCount() + SRand64() + 120;
             if (SRand2() == 0) {
                 WantRestBalloon = 1;
@@ -1928,7 +1931,7 @@ void far DrawCurBalloons(void)
                 WantRestBalloon = 0;
         }
         if (WantRestBalloon)
-            AddMsgBalloon(CurRestPnt.x, CurRestPnt.y, CurRestPlane, 2, RestMsgs[RestBalloonIndex]);
+            AddMsgBalloon(CurRestPnt.x, CurRestPnt.y, CurRestPlane, BALLOON_EGG_QUEEN_REST, RestMsgs[RestBalloonIndex]);
     }
 }
 

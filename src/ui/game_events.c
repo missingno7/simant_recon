@@ -10,6 +10,7 @@
  *   ui_pump_events_edge_scroll then clears it.
  */
 
+#include "game_ids.h"
 #include "events_ids.h"
 #include "windows_ids.h"
 
@@ -76,14 +77,14 @@ int far DoEvent(void)
     if (ui_pending_menu_item) {
         switch (ui_pending_menu_item) {
         case MENU_CMD_LOAD:
-            if (LoadGame(0L) == 0 && CurGameType == -1 && NewGame(1) < 0)
+            if (LoadGame(0L) == 0 && CurGameType == GAME_TYPE_INVALID && NewGame(1) < 0)
                 MenuQuit();
             break;
         case MENU_CMD_SAVE:
-            SaveGame(1);
+            SaveGame(SAVE_REUSE_FILENAME);
             break;
         case MENU_CMD_SAVE_AS:
-            SaveGame(0);
+            SaveGame(SAVE_CHOOSE_FILENAME);
             break;
         case MENU_CMD_QUIT:
             MenuQuit();
@@ -272,7 +273,7 @@ void far input_translate_special_key(struct Event far *ev)
     } else if (ev->bios_shift_flags & 8) {
         switch (ev->code) {
         case EVENT_SCAN_RECRUIT_THOUSAND_SHORTCUT:
-            YellowCommand(3);
+            YellowCommand(YELLOW_CMD_RECRUIT_THOUSAND);
             break;
         }
     } else {

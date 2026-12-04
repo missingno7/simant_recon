@@ -8,6 +8,7 @@
  * MapPnt is clamped to 0..hScrollMax/0F38; view centres are remembered per plane.
  */
 
+#include "game_ids.h"
 #include "point.h"
 typedef struct Point Point;
 
@@ -215,15 +216,15 @@ extern void far edit_post_update_noop(void);
 void far FinishDiagStep(void)
 {
     switch (MapPlane) {
-    case 1:
+    case MAP_PLANE_SURFACE:
         AMapPnt.x = EditColumns / 2 + MapPnt.x;
         AMapPnt.y = EditRows / 2 + MapPnt.y;
         break;
-    case 2:
+    case MAP_PLANE_BLACK_NEST:
         BMapPnt.x = EditColumns / 2 + MapPnt.x;
         BMapPnt.y = EditRows / 2 + MapPnt.y;
         break;
-    case 3:
+    case MAP_PLANE_RED_NEST:
         RMapPnt.x = EditColumns / 2 + MapPnt.x;
         RMapPnt.y = EditRows / 2 + MapPnt.y;
         break;
@@ -235,13 +236,13 @@ void far FinishDiagStep(void)
 void far FinishHorzStep(void)
 {
     switch (MapPlane) {
-    case 1:
+    case MAP_PLANE_SURFACE:
         AMapPnt.x = EditColumns / 2 + MapPnt.x;
         break;
-    case 2:
+    case MAP_PLANE_BLACK_NEST:
         BMapPnt.x = EditColumns / 2 + MapPnt.x;
         break;
-    case 3:
+    case MAP_PLANE_RED_NEST:
         RMapPnt.x = EditColumns / 2 + MapPnt.x;
         break;
     }
@@ -252,13 +253,13 @@ void far FinishHorzStep(void)
 void far FinishVertStep(void)
 {
     switch (MapPlane) {
-    case 1:
+    case MAP_PLANE_SURFACE:
         AMapPnt.y = EditRows / 2 + MapPnt.y;
         break;
-    case 2:
+    case MAP_PLANE_BLACK_NEST:
         BMapPnt.y = EditRows / 2 + MapPnt.y;
         break;
-    case 3:
+    case MAP_PLANE_RED_NEST:
         RMapPnt.y = EditRows / 2 + MapPnt.y;
         break;
     }

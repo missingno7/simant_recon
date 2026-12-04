@@ -17,6 +17,7 @@
  * inside ConnectAll where the original has it.
  */
 
+#include "game_ids.h"
 #include "audio_ids.h"
 #include "hardware_ids.h"
 #include "windows_ids.h"
@@ -63,7 +64,7 @@ void far processExp(int x, int y, int shift)
             if (win_IsWinInFront(WIN_MAP)) {
                 nx = (pt.x - map_viewport_rect[0]) / mapXsize;
                 ny = (pt.y - map_viewport_rect[1]) / mapYsize;
-                if (MapPlane > 1)
+                if (MapPlane > MAP_PLANE_SURFACE)
                     nx -= 32;
             } else {
                 nx = (pt.x - editTileRect[0]) / tileWidth + MapPnt[0];
@@ -77,7 +78,7 @@ void far processExp(int x, int y, int shift)
                 if (IsValidLocation(MapPlane, x, y))
                     DoTool(x, y);
             }
-            if (CurExpTool >= 5 && IsValidLocation(MapPlane, nx, ny)) {
+            if (CurExpTool >= EXP_TOOL_SCENT && IsValidLocation(MapPlane, nx, ny)) {
                 DoTool(nx, ny);
                 experiment_repeat_phase ^= 1;
             }
@@ -98,27 +99,27 @@ void far ExpKillAnts(int x, int y);
 void far DoTool(int x, int y)
 {
     switch (CurExpTool) {
-    case 0:
+    case EXP_TOOL_MAGNIFY:
         if (GetLife(MapPlane, x, y))
             MagnifyMenu(x, y, MapPlane);
         break;
-    case 1:
-        if (MapPlane == 1)
+    case EXP_TOOL_WALL:
+        if (MapPlane == MAP_PLANE_SURFACE)
             DropWall(ExpLastPnt[0], ExpLastPnt[1], x, y);
         break;
-    case 2:
+    case EXP_TOOL_DIG:
         ExpDig(ExpLastPnt[0], ExpLastPnt[1], x, y);
         break;
-    case 3:
+    case EXP_TOOL_ANT:
         ExpAddAnt(x, y);
         break;
-    case 4:
+    case EXP_TOOL_FOOD:
         ExpAddFood(x, y);
         break;
-    case 5:
+    case EXP_TOOL_SCENT:
         ExpIncSmell(x, y);
         break;
-    case 6:
+    case EXP_TOOL_KILL:
         ExpKillAnts(x, y);
         break;
     }
@@ -179,7 +180,7 @@ void far DropWall(int fromX, int fromY, int tx, int ty)
             if (MapA[x][y] > 0x50 && MapA[x][y] < 0x68)
                 MapA[x][y] = SRand1(16);
             ConnectAll(x, y);
-        } else if (ExpSubStates[1] == 0) {
+        } else if (ExpSubStates[EXP_TOOL_WALL] == EXP_WALL_CONNECTED) {
             if (MapA[x][y] < 0x50 && LifeA[x][y] == 0)
                 MapA[x][y] = 0x60;
             ConnectAll(x, y);
@@ -222,23 +223,23 @@ void far ExpDig(int fromX, int fromY, int tx, int ty)
     int dir;
 
 
-    fill = ExpSubStates[2];
+    fill = ExpSubStates[EXP_TOOL_DIG];
     if (*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 8)
         fill ^= 1;
     x = fromX;
     y = fromY;
     do {
-        if (fill == 0) {
+        if (fill == EXP_DIG_OPEN) {
             switch (MapPlane) {
-            case 1:
+            case MAP_PLANE_SURFACE:
                 if (DigMyNewHole(x, y)) {
                     myBeginSound(SND_DIG, 0, 0x7e);
                 } else {
                     myBeginSound(SND_REJECT, 0, 0x7e);
-                    EditMessage(WindPromptStrs[22], 120L, 1);
+                    EditMessage(WindPromptStrs[PROMPT_HOLE_NO_ROOM], 120L, 1);
                 }
                 break;
-            case 2:
+            case MAP_PLANE_BLACK_NEST:
                 if (!IsItDigable(2, x, y) || y == 0)
                     break;
                 DigTileB(x, y);
@@ -246,7 +247,7 @@ void far ExpDig(int fromX, int fromY, int tx, int ty)
                     MakeNewHoleB(x);
                 myBeginSound(SND_DIG, 0, 0x7e);
                 break;
-            case 3:
+            case MAP_PLANE_RED_NEST:
                 if (!IsItDigable(3, x, y) || y == 0)
                     break;
                 DigTileR(x, y);
@@ -259,7 +260,7 @@ void far ExpDig(int fromX, int fromY, int tx, int ty)
             switch (MapPlane) {
             case 1:
                 myBeginSound(SND_REJECT, 0, 0x7e);
-                EditMessage(WindPromptStrs[21], 180L, 1);
+                EditMessage(WindPromptStrs[PROMPT_NO_SURFACE_FILL], 180L, 1);
                 break;
             case 2:
                 if (IsItDigable(2, x, y) || y == 0)
@@ -333,17 +334,17 @@ void far ExpAddAnt(int x, int y)
     int amt;
 
     amt = SRand1(8) + 16;
-    if (ExpSubStates[3] == 1)
+    if (ExpSubStates[EXP_TOOL_ANT] == EXP_ANT_RED)
         amt += 0x80;
 
     switch (MapPlane) {
-    case 1:
+    case MAP_PLANE_SURFACE:
         if (IsClearTile(1, x, y))
             AddAntToAList(x, y, amt, 2, 0);
         else
             return;
         break;
-    case 2:
+    case MAP_PLANE_BLACK_NEST:
         if (y == 0)
             return;
         if (MapB[x][y] >= 0x1c)
@@ -353,7 +354,7 @@ void far ExpAddAnt(int x, int y)
         else
             AddAntToBList(x, y, amt, 2, 0);
         break;
-    case 3:
+    case MAP_PLANE_RED_NEST:
         if (y == 0)
             return;
         if (MapR[x][y] >= 0x1c)
@@ -376,7 +377,7 @@ void far ExpAddFood(int x, int y)
     int fx;
     int fy;
 
-    if (ExpSubStates[4] == 0) {
+    if (ExpSubStates[EXP_TOOL_FOOD] == EXP_FOOD_SINGLE) {
         if (IncFoodHere(x, y))
             myBeginSound(SND_FOOD_ACTION, 0, 0x7e);
     } else {
@@ -400,7 +401,7 @@ void far ExpIncSmell(int x, int y)
     int sy;
     int v;
 
-    if (MapPlane == 1) {
+    if (MapPlane == MAP_PLANE_SURFACE) {
         sx = x >> 1;
         sy = y >> 1;
         v = GetSM(sx, sy);
@@ -438,7 +439,7 @@ void far ExpKillAnts(int x, int y)
     int ky;
     int v;
 
-    n = ExpSubStates[6] == 0 ? 8 : 1;
+    n = ExpSubStates[EXP_TOOL_KILL] == EXP_KILL_SCATTER ? 8 : 1;
     for (i = 0; i < 8; i++) {
         if (n == 1) {
             kx = x;
@@ -451,7 +452,7 @@ void far ExpKillAnts(int x, int y)
         }
         if (IsValidLocation(MapPlane, kx, ky)) {
             switch (MapPlane) {
-            case 1:
+            case MAP_PLANE_SURFACE:
                 if (LifeA[kx][ky]) {
                     Tindex = FindInAList(kx, ky);
                     if (Tindex >= 0) {
@@ -466,7 +467,7 @@ void far ExpKillAnts(int x, int y)
                 if (v >= 0x38 && v <= 0x3e)
                     KillAntLion(FindInLionList(kx, ky));
                 break;
-            case 2:
+            case MAP_PLANE_BLACK_NEST:
                 v = LifeB[kx][ky];
                 if (v) {
                     Tindex = FindInBList(kx, ky, v);
@@ -476,7 +477,7 @@ void far ExpKillAnts(int x, int y)
                     }
                 }
                 break;
-            case 3:
+            case MAP_PLANE_RED_NEST:
                 v = LifeR[kx][ky];
                 if (v) {
                     Tindex = FindInRList(kx, ky, v);
@@ -505,7 +506,7 @@ int far IncFoodHere(int x, int y)
     int base;
     int v;
 
-    if (MapPlane == 1)
+    if (MapPlane == MAP_PLANE_SURFACE)
         base = 0x48;
     else
         base = 0x10;
@@ -516,10 +517,10 @@ int far IncFoodHere(int x, int y)
         if (base + 3 < v)
             return 0;
         v = SRand1(8);
-        if (MapPlane == 1)
+        if (MapPlane == MAP_PLANE_SURFACE)
             if (FoodA > 0)
                 FoodA--;
-        else if (MapPlane == 2)
+        else if (MapPlane == MAP_PLANE_BLACK_NEST)
             if (FoodB > 0)
                 FoodB--;
         else
@@ -532,9 +533,9 @@ int far IncFoodHere(int x, int y)
             if (v < 0x18)
                 v = base;
         } else v++;
-        if (MapPlane == 1)
+        if (MapPlane == MAP_PLANE_SURFACE)
             FoodA++;
-        else if (MapPlane == 2)
+        else if (MapPlane == MAP_PLANE_BLACK_NEST)
             FoodB++;
         else
             FoodR++;
@@ -689,26 +690,27 @@ extern unsigned char far PherMapRN[64][32];
 extern unsigned char far PherMapRT[64][32];
 extern unsigned char far PherMapA[64][32];
 
+/* Experiment scent order differs from ELayerMode: alarm is last here. */
 int far GetSM(int x, int y)
 {
     int v;
 
     if (!IsValidSLoc(x, y))
         return -1;
-    switch (ExpSubStates[5]) {
-    case 0:
+    switch (ExpSubStates[EXP_TOOL_SCENT]) {
+    case EXP_SCENT_BLACK_NEST:
         v = PherMapBN[x][y];
         break;
-    case 1:
+    case EXP_SCENT_BLACK_TRAIL:
         v = PherMapBT[x][y];
         break;
-    case 2:
+    case EXP_SCENT_RED_NEST:
         v = PherMapRN[x][y];
         break;
-    case 3:
+    case EXP_SCENT_RED_TRAIL:
         v = PherMapRT[x][y];
         break;
-    case 4:
+    case EXP_SCENT_ALARM:
         v = PherMapA[x][y];
         break;
     }
@@ -720,20 +722,20 @@ void far SetSM(int x, int y, int val)
     if (IsValidSLoc(x, y)) {
         if (val > 255)
             val = 255;
-        switch (ExpSubStates[5]) {
-        case 0:
+        switch (ExpSubStates[EXP_TOOL_SCENT]) {
+        case EXP_SCENT_BLACK_NEST:
             PherMapBN[x][y] = val;
             break;
-        case 1:
+        case EXP_SCENT_BLACK_TRAIL:
             PherMapBT[x][y] = val;
             break;
-        case 2:
+        case EXP_SCENT_RED_NEST:
             PherMapRN[x][y] = val;
             break;
-        case 3:
+        case EXP_SCENT_RED_TRAIL:
             PherMapRT[x][y] = val;
             break;
-        case 4:
+        case EXP_SCENT_ALARM:
             PherMapA[x][y] = val;
             break;
         }

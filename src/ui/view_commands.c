@@ -7,6 +7,8 @@
  * HIGH confidence, not confirmed.
  */
 
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "audio_ids.h"
 #include "hardware_ids.h"
 #include "pictures_ids.h"
@@ -97,6 +99,7 @@ void far SubtractFood(void)
 
 extern int far CurEditMode;
 
+/* Stored plane-derived value; direct DOS uses only set and serialize it. */
 void far SetEditMode(int value)
 {
     CurEditMode = value;
@@ -115,27 +118,27 @@ extern void _fastcall win_MakeGroupUnselected(int win, int group);
 
 void far SetMapModeAnt(int mode)
 {
-    if (MapMode == mode && mode >= 4 && mode <= 8)
-        mode = 1;
+    if (MapMode == mode && mode >= MAP_MODE_BLACK_NEST_SCENT && mode <= MAP_MODE_ALARM_SCENT)
+        mode = MAP_MODE_SURFACE;
     switch (mode) {
-    case 0:
+    case MAP_MODE_YARD:
         MapMode = mode;
         SetYardMode(YardMode);
         break;
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-        if (MapPlane != 1)
-            SetMapPlane(1);
-    case 1:
-    case 2:
-    case 3:
+    case MAP_MODE_BLACK_NEST_SCENT:
+    case MAP_MODE_BLACK_TRAIL_SCENT:
+    case MAP_MODE_RED_NEST_SCENT:
+    case MAP_MODE_RED_TRAIL_SCENT:
+    case MAP_MODE_ALARM_SCENT:
+        if (MapPlane != MAP_PLANE_SURFACE)
+            SetMapPlane(MAP_PLANE_SURFACE);
+    case MAP_MODE_SURFACE:
+    case MAP_MODE_BLACK_NEST:
+    case MAP_MODE_RED_NEST:
         MapMode = mode;
         SetMapTitle();
-        if (mode >= 4 && mode <= 8)
-            win_MakeObjSelected(g_1960[mode - 4]);
+        if (mode >= MAP_MODE_BLACK_NEST_SCENT && mode <= MAP_MODE_ALARM_SCENT)
+            win_MakeObjSelected(g_1960[mode - MAP_MODE_BLACK_NEST_SCENT]);
         else
             win_MakeGroupUnselected(WIN_MAP, 2);
         break;
@@ -163,11 +166,11 @@ extern void far DrawYard(void);
 
 void far SetYardMode(int newMode)
 {
-    if (newMode == 4) {
+    if (newMode == YARD_VIEW_RESTORE_MAP) {
         SetMapPlane(OldMapPlane);
     } else {
         WinPrintf("\nYardmode=%d, newMode=%d", YardMode, newMode);
-        if (newMode != 0 && newMode != 1) {
+        if (newMode != YARD_VIEW_YARD && newMode != YARD_VIEW_HOUSE) {
             YardMode = newMode;
             win_LockWin(WIN_YARD);
             win_MakeObjInvisible(OBJ_YARD_BACKGROUND);
@@ -226,16 +229,16 @@ void far SetMapPlaneLocation(int plane, int x, int y)
 {
     int win, obj;
 
-    if (plane != 0)
+    if (plane != MAP_PLANE_YARD)
         InvalEuMap(0, 0, EditColumns, EditRows);
     else
         OldMapPlane = MapPlane;
     MapPlane = plane;
-    if (plane == 1)
+    if (plane == MAP_PLANE_SURFACE)
         hScrollMax = 0x80 - EditColumns;
     else
         hScrollMax = 0x40 - EditColumns;
-    if (MapPlane != 0) {
+    if (MapPlane != MAP_PLANE_YARD) {
         CenterEdit(x, y);
         UpdateEdit();
         edit_post_update_noop();
@@ -245,18 +248,18 @@ void far SetMapPlaneLocation(int plane, int x, int y)
     SetMapModeAnt(MapPlane);
     win = obj = 0;
     switch (MapPlane) {
-    case 0:
+    case MAP_PLANE_YARD:
         obj = OBJ_MAP_YARD;
         break;
-    case 1:
+    case MAP_PLANE_SURFACE:
         win = 8;
         obj = OBJ_MAP_SURFACE;
         break;
-    case 2:
+    case MAP_PLANE_BLACK_NEST:
         win = 9;
         obj = OBJ_MAP_BLACK_NEST;
         break;
-    case 3:
+    case MAP_PLANE_RED_NEST:
         win = 10;
         obj = OBJ_MAP_RED_NEST;
         break;
@@ -278,7 +281,7 @@ extern int far map_background_redraw_phase;
 
 void far GotoMapPoint(int plane, int x, int y)
 {
-    if (MapPlane == plane && plane > 0) {
+    if (MapPlane == plane && plane > MAP_PLANE_YARD) {
         CenterEdit(x, y);
         map_background_redraw_phase = 0;
     } else {
@@ -295,32 +298,32 @@ void far SetMapPlane(int plane)
 {
     Point pt;
 
-    if (plane != 0)
+    if (plane != MAP_PLANE_YARD)
         InvalEuMap(0, 0, EditColumns, EditRows);
     else
         OldMapPlane = MapPlane;
     MapPlane = plane;
-    if (plane == 1)
+    if (plane == MAP_PLANE_SURFACE)
         hScrollMax = 0x80 - EditColumns;
     else
         hScrollMax = 0x40 - EditColumns;
     SetEditMode(MapPlane2EditTab[MapPlane]);
     switch (MapPlane) {
-    case 0:
+    case MAP_PLANE_YARD:
         pt = YMapPnt;
         break;
-    case 1:
+    case MAP_PLANE_SURFACE:
         pt = AMapPnt;
         break;
-    case 2:
+    case MAP_PLANE_BLACK_NEST:
         pt = BMapPnt;
         break;
-    case 3:
+    case MAP_PLANE_RED_NEST:
         pt = RMapPnt;
         break;
     }
     SetMapPlaneLocation(plane, pt.x, pt.y);
-    if (MapPlane != 0)
+    if (MapPlane != MAP_PLANE_YARD)
         CenterEdit(pt.x, pt.y);
     SetMapModeAnt(MapPlane);
     UpdateEdit();
@@ -345,7 +348,7 @@ extern void far myBeginSound(int a, int b, int c);
 void far GotoMyAnt(void)
 {
     LessonTemp = 1;
-    if (CurGameType == 3)
+    if (CurGameType == GAME_TYPE_EXPERIMENT)
         myBeginSound(SND_REJECT, 0, 0x7e);
     else
         GotoMapPoint(MePlane, MeLocX, MeLocY);
@@ -360,21 +363,21 @@ void far GotoSpider(void)
     if (SpidOn == 0)
         myBeginSound(SND_REJECT, 0, 0x7e);
     else
-        GotoMapPoint(1, SpidX >> 4, SpidY >> 4);
+        GotoMapPoint(MAP_PLANE_SURFACE, SpidX >> 4, SpidY >> 4);
 }
 
 extern Point far LastBlackEgg;
 
 void far GotoBQueen(void)
 {
-    GotoMapPoint(2, LastBlackEgg.x, LastBlackEgg.y);
+    GotoMapPoint(MAP_PLANE_BLACK_NEST, LastBlackEgg.x, LastBlackEgg.y);
 }
 
 extern Point far LastRedEgg;
 
 void far GotoRQueen(void)
 {
-    GotoMapPoint(3, LastRedEgg.x, LastRedEgg.y);
+    GotoMapPoint(MAP_PLANE_RED_NEST, LastRedEgg.x, LastRedEgg.y);
 }
 
 void far f_015B_0780(void)
@@ -416,7 +419,7 @@ void far XferPatch(void)
     x = YMapPnt.x;
     if (x == CurYardPnt.x && CurYardPnt.y == y)
         return;
-    if (CurGameType != 2) {
+    if (CurGameType != GAME_TYPE_FULL) {
         myBeginSound(SND_REJECT, 0, 0x7e);
         PictStrnDialog(PIC_NONE, STR_TRANSFER_FULL_GAME_ONLY, 1);
     } else if (ColonyTotalBlack <= 1 && BpopT <= 1) {
@@ -479,10 +482,10 @@ void far PlaceQueenInYard(void)
     patchX = -1;
     if (QueenStorageB < 1) {
         myBeginSound(SND_REJECT, 0, 0x7e);
-        if (CurGameType != 2)
-            EditMessage(WindPromptStrs[16], 180L, 1);
+        if (CurGameType != GAME_TYPE_FULL)
+            EditMessage(WindPromptStrs[PROMPT_PLACE_QUEEN_FULL_ONLY], 180L, 1);
         else
-            EditMessage(WindPromptStrs[7], 180L, 1);
+            EditMessage(WindPromptStrs[PROMPT_NO_NEW_QUEENS], 180L, 1);
         return;
     }
     if (LayDownQueenMode == 1)
@@ -508,7 +511,7 @@ void far PlaceQueenInYard(void)
     else if (r.bottom > 15)
         r.bottom = 15;
     do {
-        EditMessage(WindPromptStrs[8], -2L, 1);
+        EditMessage(WindPromptStrs[PROMPT_PLACE_QUEEN], -2L, 1);
         lastY = lastX = -1;
         done = 0;
         while (!done) {
@@ -558,12 +561,12 @@ void far PlaceQueenInYard(void)
             BColoniesStarted++;
             MakeDMap(ColonyUpdateFlag = 1);
             DrawMap();
-            EditMessage(WindPromptStrs[9], 120L, 1);
+            EditMessage(WindPromptStrs[PROMPT_COLONY_STARTED], 120L, 1);
             if (QueenStorageB <= 0)
                 return;
             UpdateYard();
         } else {
-            EditMessage(WindPromptStrs[10], 120L, 1);
+            EditMessage(WindPromptStrs[PROMPT_OUT_OF_BOUNDS], 120L, 1);
             myBeginSound(SND_REJECT, 0, 0x7e);
             if (*(char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 3)
                 myDelay(30L);

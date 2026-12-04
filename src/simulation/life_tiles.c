@@ -1,3 +1,4 @@
+#include "game_ids.h"
 #include "world_ids.h"
 /*
  * Queries and updates life and terrain at map locations. It also implements the yellow ant
@@ -534,37 +535,38 @@ void far DoEditAndMapUpdateDraw(void)
     DoEditUpdateDraw();
 }
 
+/* Target/transfer entry saves pause; completion restores it after clearing tool. */
 void far TargetAnt(void)
 {
-    if (CurGameTool == 0xb) {
+    if (CurGameTool == GAME_TOOL_SPIDER_TARGET) {
         EndTargetMode();
         return;
     }
     SaveGamePaused = GamePaused;
-    CurGameTool = 0xb;
-    PauseGame(1);
+    CurGameTool = GAME_TOOL_SPIDER_TARGET;
+    PauseGame(GAME_PAUSED);
 }
 
 void far EndTargetMode(void)
 {
-    CurGameTool = -1;
+    CurGameTool = GAME_TOOL_NORMAL;
     PauseGame(SaveGamePaused);
 }
 
 void far StartLifeTransfer(void)
 {
-    if (CurGameTool == 0xa) {
+    if (CurGameTool == GAME_TOOL_LIFE_TRANSFER) {
         EndLifeTransferMode();
         return;
     }
     SaveGamePaused = GamePaused;
-    CurGameTool = 0xa;
-    PauseGame(1);
+    CurGameTool = GAME_TOOL_LIFE_TRANSFER;
+    PauseGame(GAME_PAUSED);
 }
 
 void far EndLifeTransferMode(void)
 {
-    CurGameTool = -1;
+    CurGameTool = GAME_TOOL_NORMAL;
     PauseGame(SaveGamePaused);
 }
 
@@ -1084,10 +1086,10 @@ void far EatMyFood(int kind)
     case 1:
         YellowDialog(PIC_YELLOW_DIALOG_EATING, -1);
         EditMsgDelay = 0L;
-        EditMessage(WindPromptStrs[11], 120L, 0);
+        EditMessage(WindPromptStrs[PROMPT_HEALTH_RESTORED], 120L, 0);
         break;
     case 2:
-        EditMessage(WindPromptStrs[12], 120L, 0);
+        EditMessage(WindPromptStrs[PROMPT_FOOD_DONATION], 120L, 0);
         break;
     case 3:
         myBeginSound(SND_EAT, 0, 0x7e);
@@ -1095,7 +1097,7 @@ void far EatMyFood(int kind)
             myDelay(5L);
         myBeginSound(SND_FOOD_OR_WALL_ACTION, 0, 0x7e);
         EditMsgDelay = 0L;
-        EditMessage(WindPromptStrs[13], 180L, 0);
+        EditMessage(WindPromptStrs[PROMPT_CANNIBAL_HEALTH], 180L, 0);
         break;
     }
     if (kind != 2) {

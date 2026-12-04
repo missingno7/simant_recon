@@ -19,6 +19,7 @@ Anything else is a real change to a port contract and is reported, not rewritten
 import collections
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +29,7 @@ sys.path.insert(0, str(ROOT / 'portable'))
 sys.path.insert(0, str(ROOT / 'tools'))
 from canonical_native_abi import semantic_spans  # noqa: E402
 import canonical  # noqa: E402
+import csrc  # noqa: E402
 
 SPANS = ROOT / 'portable/semantic-spans.json'
 WORDS = ROOT / 'evidence/canonical/native-word-intermediates/contracts.json'
@@ -39,6 +41,17 @@ def sha_file(rel):
 
 def sha_text(rel):
     return hashlib.sha256((ROOT / rel).read_text(encoding='latin1').encode('latin1')).hexdigest()
+
+
+def expand_literal_ids(text):
+    """Preserve the word-site review across descriptive literal substitutions.
+
+    This does not fold expressions or mask operators. Unknown identifiers and
+    all nonliteral macros remain significant in canonical.definition_sha.
+    """
+    constants={n:v for header in (ROOT/'include').glob('*_ids.h')
+               for n,v in re.findall(r'^#define\s+(\w+)\s+(-?(?:0[xX][\da-fA-F]+|\d+))\s*$',header.read_text(),re.M)}
+    return ''.join(constants.get(t.text,t.text) if t.kind=='id' else t.text for t in csrc.tokenize(text))
 
 
 def write_like(path, document, raw):
@@ -89,8 +102,8 @@ def refresh_words(check):
                                    capture_output=True).stdout.decode('latin1')
         now = (ROOT / routine['source']).read_bytes().decode('latin1')
         try:
-            same = canonical.definition_sha(committed, routine['function']) == \
-                canonical.definition_sha(now, routine['function'])
+            same = canonical.definition_sha(expand_literal_ids(committed), routine['function']) == \
+                canonical.definition_sha(expand_literal_ids(now), routine['function'])
         except Exception as exc:  # renamed or removed routine: a real contract change
             same = False
             problems.append(f"{routine['id']}: cannot compare {routine['function']}: {exc}")

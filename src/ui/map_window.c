@@ -8,6 +8,8 @@
  * Functions not yet exact: DrawMapCursor.
  */
 
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "audio_ids.h"
 #include "hardware_ids.h"
 #include "pictures_ids.h"
@@ -125,14 +127,14 @@ void far ProcMapEvent(struct Event far *ev)
     switch (ev->code) {
     case OBJ_MAP_VIEWPORT: MapAreaEvent(ev); break;
     case OBJ_MAP_YARD: MapToYard(); break;
-    case OBJ_MAP_SURFACE: ClearMapScentButtons(); SetMapPlane(1); break;
-    case OBJ_MAP_BLACK_NEST: ClearMapScentButtons(); SetMapPlane(2); break;
-    case OBJ_MAP_RED_NEST: ClearMapScentButtons(); SetMapPlane(3); win_ToTop(WIN_MAP); break;
-    case OBJ_MAP_BLACK_NEST_SCENT: SetMapModeAnt(4); win_ToTop(WIN_MAP); break;
-    case OBJ_MAP_BLACK_TRAIL_SCENT: SetMapModeAnt(5); break;
-    case OBJ_MAP_ALARM_SCENT: SetMapModeAnt(8); break;
-    case OBJ_MAP_RED_NEST_SCENT: SetMapModeAnt(6); break;
-    case OBJ_MAP_RED_TRAIL_SCENT: SetMapModeAnt(7); break;
+    case OBJ_MAP_SURFACE: ClearMapScentButtons(); SetMapPlane(MAP_PLANE_SURFACE); break;
+    case OBJ_MAP_BLACK_NEST: ClearMapScentButtons(); SetMapPlane(MAP_PLANE_BLACK_NEST); break;
+    case OBJ_MAP_RED_NEST: ClearMapScentButtons(); SetMapPlane(MAP_PLANE_RED_NEST); win_ToTop(WIN_MAP); break;
+    case OBJ_MAP_BLACK_NEST_SCENT: SetMapModeAnt(MAP_MODE_BLACK_NEST_SCENT); win_ToTop(WIN_MAP); break;
+    case OBJ_MAP_BLACK_TRAIL_SCENT: SetMapModeAnt(MAP_MODE_BLACK_TRAIL_SCENT); break;
+    case OBJ_MAP_ALARM_SCENT: SetMapModeAnt(MAP_MODE_ALARM_SCENT); break;
+    case OBJ_MAP_RED_NEST_SCENT: SetMapModeAnt(MAP_MODE_RED_NEST_SCENT); break;
+    case OBJ_MAP_RED_TRAIL_SCENT: SetMapModeAnt(MAP_MODE_RED_TRAIL_SCENT); break;
     case 0x10e: g_2994 = !g_2994; break;
     case OBJ_MAP_BEHAVIOR: OpenModeWindow(); break;
     case OBJ_MAP_YELLOW_ANT: MapToYellowAnt(ev); break;
@@ -398,7 +400,7 @@ void far map_generate_nest_colours(void)
         _fmemcpy(buf, mem_Lock(map_generated_buffer_handle), 0x2000);
         mem_Unlock(map_generated_buffer_handle);
     }
-    if (MapMode == 3) {
+    if (MapMode == MAP_MODE_RED_NEST) {
         p = &LifeR[0][0];
         q = &MapR[0][0];
     } else {
@@ -478,7 +480,7 @@ void far map_render_immediate(void)
     char far *gen;
     char far *old;
 
-    if (MapMode == 0) {
+    if (MapMode == MAP_MODE_YARD) {
         MapToYard();
         return;
     }
@@ -489,31 +491,31 @@ void far map_render_immediate(void)
     if (MapMode != g_2992)
         win_MapChanged();
     switch (MapMode) {
-    case 0:
+    case MAP_MODE_YARD:
         Punt("Draw map - yard");
         break;
-    case 1:
+    case MAP_MODE_SURFACE:
         map_generate_surface_colours();
         break;
-    case 2:
-    case 3:
+    case MAP_MODE_BLACK_NEST:
+    case MAP_MODE_RED_NEST:
         map_generate_nest_colours();
         multiplier = 0x40;
         map_side_margin_pixels = mapXsize << 5;
         break;
-    case 4:
+    case MAP_MODE_BLACK_NEST_SCENT:
         map_expand_scent_colours(PherMapBN);
         break;
-    case 5:
+    case MAP_MODE_BLACK_TRAIL_SCENT:
         map_expand_scent_colours(PherMapBT);
         break;
-    case 6:
+    case MAP_MODE_RED_NEST_SCENT:
         map_expand_scent_colours(PherMapRN);
         break;
-    case 7:
+    case MAP_MODE_RED_TRAIL_SCENT:
         map_expand_scent_colours(PherMapRT);
         break;
-    case 8:
+    case MAP_MODE_ALARM_SCENT:
         map_expand_scent_colours(PherMapA);
         break;
     }
@@ -540,7 +542,7 @@ void far map_render_immediate(void)
     clip_SubInclude(&map_viewport_rect);
     img = mem_Lock(map_generated_image_handle);
     gen = mem_Lock(map_scanline_image_handle);
-    if (SpidOn && !g_2994 && MapPlane == 1) {
+    if (SpidOn && !g_2994 && MapPlane == MAP_PLANE_SURFACE) {
         sx = SpidX >> 4;
         sy = SpidY >> 4;
     } else
@@ -566,7 +568,7 @@ void far map_render_immediate(void)
     mem_Unlock(map_generated_image_handle);
     mem_Free(map_scanline_image_handle);
     mem_Free(map_generated_image_handle);
-    if (MapPlane == 1 && !g_2994)
+    if (MapPlane == MAP_PLANE_SURFACE && !g_2994)
         DrawMapFoot();
     DrawMapCursor();
     clip_Pop();
@@ -592,14 +594,14 @@ void far win_DrawMapWindow(int flags)
     int id;
 
     if (flags & 2) {
-        if (MapMode == 0)
+        if (MapMode == MAP_MODE_YARD)
             MapToYard();
         else {
             win_MapChanged();
             clip_SetWin(WIN_MAP);
             DrawMapData();
             map_render_immediate();
-            id = CurGameType == 3 ? CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE : PIC_NORMAL_TOOL_ICON;
+            id = CurGameType == GAME_TYPE_EXPERIMENT ? CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE : PIC_NORMAL_TOOL_ICON;
             win_SetColorFromObjNum(OBJ_MAP_TOOLS);
             win_DrawBitMapAtObjNum(OBJ_MAP_TOOLS, id);
         }

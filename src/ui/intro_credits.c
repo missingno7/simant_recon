@@ -6,6 +6,8 @@
  * Windows: SIMANT, from recorded function pairs in the Windows symbol inventory.
  */
 
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "audio_ids.h"
 #include "pictures_ids.h"
 #include "strings_ids.h"
@@ -65,9 +67,9 @@ void far DrawSimPayoff(void)
 
     MapToYard();
     if (YardMode)
-        SetYardMode(0);
+        SetYardMode(YARD_VIEW_YARD);
     if (MapPlane)
-        SetMapPlane(0);
+        SetMapPlane(MAP_PLANE_YARD);
     DrawYard();
     myDelay(0x96L);
     win_LockWin(WIN_ANIMATION_DIALOG);

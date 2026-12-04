@@ -7,6 +7,9 @@
  * HIGH confidence, not confirmed.
  */
 
+
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "audio_ids.h"
 #include "flags_ids.h"
 #include "pictures_ids.h"
@@ -81,31 +84,31 @@ void far ProcYardEvent(struct Event far *ev)
         YardToMap();
         break;
     case OBJ_YARD_YARD_HOUSE:
-        if (YardMode < 2)
+        if (YardMode < YARD_VIEW_STRATEGIC)
             SetYardMode(YardMode ^ 1);
         else
-            SetYardMode(0);
+            SetYardMode(YARD_VIEW_YARD);
         break;
     case OBJ_YARD_STRATEGIC:
-        SetYardMode(2);
+        SetYardMode(YARD_VIEW_STRATEGIC);
         break;
     case OBJ_YARD_GRAPHIC:
-        SetYardMode(3);
+        SetYardMode(YARD_VIEW_GRAPHIC);
         break;
     case OBJ_YARD_MATING:
-        if (CurGameType != 2) {
+        if (CurGameType != GAME_TYPE_FULL) {
             myBeginSound(SND_REJECT, 0, 0x7e);
-            EditMessage(WindPromptStrs[15], 180L, 1);
+            EditMessage(WindPromptStrs[PROMPT_FERTILIZE_FULL_ONLY], 180L, 1);
         } else {
             n = CastePopB[3] + CastePopB[4];
             if (MeType == 0x40 || MeType == 0x20)
                 n--;
             if (n <= 0) {
                 myBeginSound(SND_REJECT, 0, 0x7e);
-                EditMessage(WindPromptStrs[5], 180L, 1);
+                EditMessage(WindPromptStrs[PROMPT_NEED_REPRODUCTIVES], 180L, 1);
             } else {
                 FlyAwayB = 200;
-                EditMessage(WindPromptStrs[6], 180L, 1);
+                EditMessage(WindPromptStrs[PROMPT_MATING_STARTED], 180L, 1);
             }
         }
         break;
@@ -164,7 +167,7 @@ void far yard_update_message(void)
             mapMessage = 0;
         } else {
             win_SetColorNum(3);
-            if (YardMode > 1)
+            if (YardMode > YARD_VIEW_HOUSE)
                 ui_draw_centered_clipped_text(mapMessage, &map_viewport_rect, map_viewport_rect.top + 4);
         }
     }
@@ -201,8 +204,8 @@ void far win_DrawYardWindow(int flags)
 
     if (flags & 1) {
         EraseYardCursor();
-        if (YardMode > 1) {
-            if (YardMode > 2 || map_yard_redraw_pending || !(flags & 4) || YardMode != g_2A54) {
+        if (YardMode > YARD_VIEW_HOUSE) {
+            if (YardMode > YARD_VIEW_STRATEGIC || map_yard_redraw_pending || !(flags & 4) || YardMode != g_2A54) {
                 if (gfx_screen_width_pixels != 320 && !(gfx_display_mode & 1)) {
                     yard_update_message();
                     win_DrawObjectNum(OBJ_YARD_MESSAGE);
@@ -305,7 +308,7 @@ void far DrawSimKid(void)
         hanim_SetObjectPos(x, y, BoyFrame + PIC_YARD_HUMAN_FRAME_BASE, yardAnimHandle, g_2A2A, -1);
     else
         g_2A2A = hanim_AddAnimObject(yardAnimHandle, x, y, BoyFrame + PIC_YARD_HUMAN_FRAME_BASE, -1);
-    if (GamePaused == 0 && MacTickCount() > BoyMsgCnt)
+    if (GamePaused == GAME_RUNNING && MacTickCount() > BoyMsgCnt)
         BoyMessOn = 0;
     if (g_2A3E != -1) {
         hanim_RemoveAnimObject(yardAnimHandle, g_2A3E);
@@ -450,7 +453,7 @@ void far DrawMower(void)
 
     frame = 0;
     if (BoyHere == 3 || BoyHere == 4) {
-        if (GamePaused == 0)
+        if (GamePaused == GAME_RUNNING)
             myBeginSound(SND_MOWER, 0, 0x40);
         switch (BoyFrame) {
         case 0x67:
@@ -643,7 +646,7 @@ void far DrawSwarm(void)
 {
     int i, x, y;
 
-    if (MapMode == 0) {
+    if (MapMode == MAP_MODE_YARD) {
         SwarmCentY = CurYardPnt[1] * 10 + 0x2e;
         SwarmCentX = CurYardPnt[0] * 28 - CurYardPnt[1] * 10 + 0xb2;
         for (i = 0; i < SwarmCntB; i++) {

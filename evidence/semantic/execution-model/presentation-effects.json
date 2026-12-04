@@ -12,7 +12,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1239,
+          "line": 1242,
           "anchor": "SpidBalloonTicks = TickCount() + SRand64() + 180;"
         },
         {
@@ -75,22 +75,22 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1080,
+          "line": 1083,
           "anchor": "void far PreDrawSpider(void)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1100,
-          "anchor": "if (MapPlane != 1)"
+          "line": 1103,
+          "anchor": "if (MapPlane != MAP_PLANE_SURFACE)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1213,
+          "line": 1216,
           "anchor": "if (SMode == 5)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1342,
+          "line": 1345,
           "anchor": "r = SRand1(4);"
         },
         {
@@ -110,27 +110,27 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1238,
-          "anchor": "if (GamePaused == 0 && SpidBalloonTicks < TickCount())"
+          "line": 1241,
+          "anchor": "if (GamePaused == GAME_RUNNING && SpidBalloonTicks < TickCount())"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1242,
+          "line": 1245,
           "anchor": "if (++spider_message_variant >= 5)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1247,
+          "line": 1250,
           "anchor": "if (SMode == LastSMode && SMode <= 4)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1252,
+          "line": 1255,
           "anchor": "SpidBalloonTicks = TickCount() + SRand32() + 30;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1797,
+          "line": 1800,
           "anchor": "if (!BalloonIsVisible(plane, tx, ty))"
         }
       ]
@@ -150,32 +150,32 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1688,
+          "line": 1691,
           "anchor": "if (y - 3 < MapPnt.y"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1701,
+          "line": 1704,
           "anchor": "if (EggBalloonCnt != 0)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1838,
-          "anchor": "if (!fd_3D57_07B2 || ELayerMode != -1)"
+          "line": 1841,
+          "anchor": "if (!fd_3D57_07B2 || ELayerMode != EDIT_SCENT_NONE)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1844,
+          "line": 1847,
           "anchor": "RFightBalloonTicks = 0;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1922,
+          "line": 1925,
           "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 2000,
+          "line": 2003,
           "anchor": "if (shown >= 1"
         }
       ]
@@ -190,17 +190,17 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1795,
+          "line": 1798,
           "anchor": "if (message_balloon_count >= 6)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1804,
+          "line": 1807,
           "anchor": "message_balloon_count++;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 2058,
+          "line": 2061,
           "anchor": "message_balloon_count = 0;"
         }
       ]
@@ -215,22 +215,22 @@
       "citations": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 562,
+          "line": 565,
           "anchor": "if (RainOn)"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 612,
+          "line": 615,
           "anchor": "i = 14;"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 614,
+          "line": 617,
           "anchor": "x = SRand1(400) + 50;"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 615,
+          "line": 618,
           "anchor": "y = SRand1(150);"
         },
         {
@@ -250,32 +250,32 @@
       "citations": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 646,
-          "anchor": "if (MapMode == 0)"
+          "line": 649,
+          "anchor": "if (MapMode == MAP_MODE_YARD)"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 650,
+          "line": 653,
           "anchor": "if (i >= 16 || QueenStorageB <= i)"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 652,
+          "line": 655,
           "anchor": "if (TooFar(SwarmXB[i], SwarmYB[i]))"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 679,
+          "line": 682,
           "anchor": "if (TooFar(SwarmXR[i], SwarmYR[i]))"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 963,
+          "line": 965,
           "anchor": "&SwarmXB"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1168,
+          "line": 1170,
           "anchor": "&SwarmCentX"
         },
         {
@@ -300,22 +300,22 @@
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 539,
+          "line": 542,
           "anchor": "if ((mode || BoyHere) && BoyFrame >= 0)"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 308,
+          "line": 311,
           "anchor": "MacTickCount() > BoyMsgCnt"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 936,
+          "line": 938,
           "anchor": "&BoyMsgCnt"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1019,
+          "line": 1021,
           "anchor": "&BoyMessOn"
         }
       ]
@@ -330,37 +330,37 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 942,
+          "line": 945,
           "anchor": "if (TickCount() > edit_message_deadline)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 987,
+          "line": 990,
           "anchor": "edit_message_dirty = 0;"
         },
         {
           "file": "src/ui/ribbon_messages.c",
-          "line": 49,
-          "anchor": "OptionStates[4] == 0 || editMessage != 0L"
+          "line": 50,
+          "anchor": "OptionStates[OPTION_MESSAGES] == 0 || editMessage != 0L"
         },
         {
           "file": "src/ui/map_window.c",
-          "line": 530,
+          "line": 532,
           "anchor": "if (TickCount() > map_message_deadline)"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 161,
+          "line": 164,
           "anchor": "if (TickCount() > map_message_deadline)"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 574,
+          "line": 577,
           "anchor": "ColonyUpdateFlag = 0;"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1039,
+          "line": 1041,
           "anchor": "&ColonyUpdateFlag"
         }
       ]
@@ -375,27 +375,27 @@
       "citations": [
         {
           "file": "src/ui/view_commands.c",
-          "line": 122,
+          "line": 125,
           "anchor": "MapMode = mode;"
         },
         {
           "file": "src/ui/view_commands.c",
-          "line": 171,
+          "line": 174,
           "anchor": "YardMode = newMode;"
         },
         {
           "file": "src/ui/view_commands.c",
-          "line": 233,
+          "line": 236,
           "anchor": "MapPlane = plane;"
         },
         {
           "file": "src/ui/map_window.c",
-          "line": 481,
-          "anchor": "if (MapMode == 0)"
+          "line": 483,
+          "anchor": "if (MapMode == MAP_MODE_YARD)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 619,
+          "line": 622,
           "anchor": "void far win_EditChanged(void)"
         },
         {
@@ -415,32 +415,32 @@
       "citations": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 321,
+          "line": 324,
           "anchor": "void far DrawCastePopUp(void)"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 328,
+          "line": 331,
           "anchor": "LessonTemp = 1;"
         },
         {
           "file": "src/ui/view_commands.c",
-          "line": 334,
+          "line": 337,
           "anchor": "void far CenterAnt(void)"
         },
         {
           "file": "src/ui/view_commands.c",
-          "line": 345,
+          "line": 348,
           "anchor": "void far GotoMyAnt(void)"
         },
         {
           "file": "src/ui/map_window.c",
-          "line": 144,
+          "line": 146,
           "anchor": "case OBJ_MAP_HELP: LessonTemp = 1;"
         },
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 573,
+          "line": 575,
           "anchor": "LessonTemp = 1;"
         },
         {
@@ -475,22 +475,22 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 165,
+          "line": 168,
           "anchor": "if (g_1A2E == set)"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 168,
+          "line": 171,
           "anchor": "TERRAINset = set;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 192,
+          "line": 195,
           "anchor": "Barrier = 0x90;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 195,
+          "line": 198,
           "anchor": "Barrier = 0x50;"
         },
         {
@@ -505,7 +505,7 @@
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 575,
+          "line": 577,
           "anchor": "OverlayTileSet(0, CurGndTileID);"
         }
       ]
@@ -610,7 +610,7 @@
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 454,
+          "line": 457,
           "anchor": "myBeginSound(SND_MOWER, 0, 0x40);"
         }
       ]
@@ -625,7 +625,7 @@
       "citations": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 194,
+          "line": 196,
           "anchor": "if (SRand1(50) == 0)"
         },
         {
@@ -645,22 +645,22 @@
         },
         {
           "file": "src/sound/game_interface.c",
-          "line": 105,
+          "line": 107,
           "anchor": "void far snd_antlion_effect_noop(void)"
         },
         {
           "file": "src/sound/game_interface.c",
-          "line": 79,
+          "line": 81,
           "anchor": "snd_start_configured_effect(a);"
         },
         {
           "file": "src/ui/experiment_tools.c",
-          "line": 190,
+          "line": 191,
           "anchor": "SRand1(10000) + 2000"
         },
         {
           "file": "src/ui/experiment_tools.c",
-          "line": 450,
+          "line": 451,
           "anchor": "SRand1(1000) + 0x278f"
         }
       ]
@@ -715,7 +715,7 @@
       "citations": [
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 511,
+          "line": 514,
           "anchor": "if (cause >= 7 && cause < 10)"
         },
         {
@@ -750,27 +750,27 @@
       "citations": [
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 363,
+          "line": 366,
           "anchor": "void far YellowBirth(int plane"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 386,
+          "line": 389,
           "anchor": "t = TickCount() + 300;"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 400,
+          "line": 403,
           "anchor": "MeNestStarted = 1;"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 405,
+          "line": 408,
           "anchor": "t = MacTickCount() + 10;"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 410,
+          "line": 413,
           "anchor": "SetLife(MePlane, x, y, i);"
         }
       ]
@@ -785,32 +785,32 @@
       "citations": [
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 516,
+          "line": 519,
           "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 521,
-          "anchor": "if (OptionStates[3]) SpiderDialog();"
+          "line": 524,
+          "anchor": "if (OptionStates[OPTION_EVENTS]) SpiderDialog();"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 598,
+          "line": 601,
           "anchor": "frame = SRand1(2) ?"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 547,
+          "line": 550,
           "anchor": "if (mySongIsDone() && !played)"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 549,
+          "line": 552,
           "anchor": "myBeginSong(SRand2() + SONG_ANT_THEME_BASE"
         },
         {
           "file": "src/sound/game_interface.c",
-          "line": 94,
+          "line": 96,
           "anchor": "int far mySongIsDone(void)"
         }
       ]
@@ -830,17 +830,17 @@
         },
         {
           "file": "src/ui/intro_credits.c",
-          "line": 66,
+          "line": 68,
           "anchor": "MapToYard();"
         },
         {
           "file": "src/ui/intro_credits.c",
-          "line": 71,
+          "line": 73,
           "anchor": "DrawYard();"
         },
         {
           "file": "src/ui/intro_credits.c",
-          "line": 88,
+          "line": 90,
           "anchor": "deadline = MacTickCount() + 0x258L;"
         }
       ]
@@ -855,7 +855,7 @@
       "citations": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 644,
+          "line": 646,
           "anchor": "if (TickCount() >= LastThemeTime + 0x1c20)"
         },
         {
@@ -865,12 +865,12 @@
         },
         {
           "file": "src/ui/view_dialog_helpers.c",
-          "line": 186,
+          "line": 187,
           "anchor": "void far myButton(void)"
         },
         {
           "file": "src/sound/game_interface.c",
-          "line": 97,
+          "line": 99,
           "anchor": "return snd_service_and_test_stopped();"
         },
         {
@@ -905,22 +905,22 @@
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 130,
+          "line": 133,
           "anchor": "MeMoveMe = 1;"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 113,
+          "line": 116,
           "anchor": "LayDownQueenMode = 1;"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 107,
+          "line": 110,
           "anchor": "FlyAwayB = 200;"
         },
         {
           "file": "src/ui/experiment_tools.c",
-          "line": 62,
+          "line": 63,
           "anchor": "main_cycle_phase++;"
         }
       ]
@@ -933,17 +933,17 @@
       "citations": [
         {
           "file": "src/simulation/tables.c",
-          "line": 219,
+          "line": 221,
           "anchor": "unsigned char far OptionStates[2]"
         },
         {
           "file": "src/simulation/tables.c",
-          "line": 229,
+          "line": 231,
           "anchor": "fd_3D57_07B2[4]"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1002,
+          "line": 1004,
           "anchor": "{ 2, 6, (void far *)&OptionStates }"
         },
         {
@@ -959,17 +959,17 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 39,
+          "line": 42,
           "anchor": "char far *editMessage = 0;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 40,
+          "line": 43,
           "anchor": "long edit_message_deadline = 0;"
         },
         {
           "file": "src/ui/ribbon_messages.c",
-          "line": 54,
+          "line": 55,
           "anchor": "edit_message_deadline = TickCount() +"
         }
       ]

@@ -6,6 +6,7 @@
  * Windows: ANTEDIT, from recorded function pairs in the Windows symbol inventory.
  */
 
+#include "game_ids.h"
 #include "events_ids.h"
 #include "windows_ids.h"
 
@@ -128,7 +129,7 @@ int far DoExpMenu(int x, int y)
             win_Open(i, r.left - size.x, r.top);
         else
             win_Open(i, r.right, r.top);
-        if (ExpSubStates[cur] != -1)
+        if (ExpSubStates[cur] != EXP_SUBMENU_NONE)
             _win_SetProxItem(ExpSubStates[cur] + openSub + 2);
     next:
         if (ButtonHeld())

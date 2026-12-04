@@ -134,12 +134,12 @@
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 218,
+          "line": 220,
           "anchor": "SetSRandSeed(seed);"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 410,
+          "line": 412,
           "anchor": "YMapSeeds[0][i] ="
         }
       ]
@@ -213,16 +213,16 @@
     {
       "id": "player-spawn",
       "summary": "InitYelloAnt evaluates the subtrahend first for both pairs. The tested coordinate pair is (32+second16-first16, 32+second8-first8) with both 16 draws before both 8 draws.",
-      "disassembly": "python tools/context.py InitYelloAnt (0A94–0ABB)",
+      "disassembly": "python tools/context.py InitYelloAnt (0A94\u20130ABB)",
       "citations": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 540,
+          "line": 542,
           "anchor": "count = SRand16() - SRand16() + 0x20;"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 541,
+          "line": 543,
           "anchor": "col = SRand8() - SRand8() + 0x20;"
         }
       ]
@@ -230,7 +230,7 @@
     {
       "id": "antlion-spawn",
       "summary": "AddRandAntLion draws with ranges 0x41,0x40,0x21,0x20 in that order on each placement try. Sum the first two for x and last two for y.",
-      "disassembly": "python tools/context.py AddRandAntLion (029B–02CF)",
+      "disassembly": "python tools/context.py AddRandAntLion (029B\u201302CF)",
       "citations": [
         {
           "file": "src/simulation/yard_creatures.c",
@@ -247,7 +247,7 @@
     {
       "id": "insane-animation-target",
       "summary": "AnimYellowInsane draws the destination y offset first, then the x offset in the same R stream.",
-      "disassembly": "python tools/context.py AnimYellowInsane (0CFE–0D31)",
+      "disassembly": "python tools/context.py AnimYellowInsane (0CFE\u20130D31)",
       "citations": [
         {
           "file": "src/simulation/yellow_ant.c",
@@ -259,7 +259,7 @@
     {
       "id": "cheat-egg",
       "summary": "Both CheatKeys egg arms draw RRand(6) for the egg value first, then S for y offset, then S for x.",
-      "disassembly": "python tools/context.py CheatKeys (0241–02D1)",
+      "disassembly": "python tools/context.py CheatKeys (0241\u201302D1)",
       "citations": [
         {
           "file": "src/ui/cheats.c",
@@ -1113,7 +1113,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 166,
+        "line": 168,
         "anchor": "fd_3D57_0184[SRand1(6)][0] = 0x14;"
       }
     },
@@ -1128,7 +1128,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 194,
+        "line": 196,
         "anchor": "if (SRand1(50) == 0)"
       },
       "entry_condition": "During every DoAntSim step, before creatures and ant lists."
@@ -1144,7 +1144,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 197,
+        "line": 199,
         "anchor": "if (SRand1(10) == 0 && WaterTable > 4) {"
       },
       "entry_condition": "During every DoAntSim step, before creatures and ant lists."
@@ -1163,7 +1163,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 209,
+        "line": 211,
         "anchor": "MapA[x][y] = SRand1(14);"
       },
       "entry_condition": "During every DoAntSim step, before creatures and ant lists."
@@ -1183,7 +1183,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 221,
+        "line": 223,
         "anchor": "MapA[x][y] = SRand1(14);"
       },
       "entry_condition": "During every DoAntSim step, before creatures and ant lists."
@@ -1201,7 +1201,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 224,
+        "line": 226,
         "anchor": "if (WaterTable < 0x40 && SRand1(10) == 0) {"
       },
       "entry_condition": "During every DoAntSim step, before creatures and ant lists."
@@ -1217,7 +1217,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 236,
+        "line": 238,
         "anchor": "x = RRand(128);"
       }
     },
@@ -1232,7 +1232,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 237,
+        "line": 239,
         "anchor": "y = RRand(64);"
       }
     },
@@ -1248,7 +1248,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 301,
+        "line": 303,
         "anchor": "t = SRand1(8);"
       }
     },
@@ -1264,7 +1264,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 307,
+        "line": 309,
         "anchor": "t = SRand1(8);"
       }
     },
@@ -1280,7 +1280,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 323,
+        "line": 325,
         "anchor": "MapA[x][y] = SRand16();"
       }
     },
@@ -1295,7 +1295,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 411,
+        "line": 413,
         "anchor": "MapB[x][y] = SRand8();"
       }
     },
@@ -1310,7 +1310,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 429,
+        "line": 431,
         "anchor": "MapR[x][y] = SRand8();"
       }
     },
@@ -1326,7 +1326,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 518,
+        "line": 520,
         "anchor": "return SRand2() * 4 + 3;"
       }
     },
@@ -1342,7 +1342,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 550,
+        "line": 552,
         "anchor": "return SRand2() * 4 + 3;"
       }
     },
@@ -1362,7 +1362,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 597,
+        "line": 599,
         "anchor": "} else if (SRand2()) {"
       }
     },
@@ -1382,7 +1382,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 633,
+        "line": 635,
         "anchor": "} else if (SRand2()) {"
       }
     },
@@ -1401,7 +1401,7 @@
       ],
       "citation": {
         "file": "src/simulation/life_tiles.c",
-        "line": 979,
+        "line": 981,
         "anchor": "MapA[x][y] = SRand1(7) + 0x59;"
       }
     },
@@ -1420,7 +1420,7 @@
       ],
       "citation": {
         "file": "src/simulation/life_tiles.c",
-        "line": 982,
+        "line": 984,
         "anchor": "MapA[x][y] = SRand16();"
       }
     },
@@ -1437,7 +1437,7 @@
       ],
       "citation": {
         "file": "src/simulation/life_tiles.c",
-        "line": 989,
+        "line": 991,
         "anchor": "SetMap(plane, x, y, SRand8());"
       }
     },
@@ -1454,7 +1454,7 @@
       ],
       "citation": {
         "file": "src/simulation/life_tiles.c",
-        "line": 1160,
+        "line": 1162,
         "anchor": "tile = SRand8();"
       }
     },
@@ -4817,7 +4817,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 218,
+        "line": 220,
         "anchor": "SetSRandSeed(seed);"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4834,7 +4834,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 241,
+        "line": 243,
         "anchor": "MapB[count][0] = SRand4() + 0x1c;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4851,7 +4851,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 242,
+        "line": 244,
         "anchor": "MapR[count][0] = SRand4() + 0x1c;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4869,7 +4869,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 244,
+        "line": 246,
         "anchor": "if (mapKind > 3) MapB[count][0] = SRand1(2) + 0x1c;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4887,7 +4887,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 246,
+        "line": 248,
         "anchor": "if (mapKind > 3) MapR[count][0] = SRand1(2) + 0x1c;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4903,7 +4903,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 265,
+        "line": 267,
         "anchor": "lim1 = SRand1(6) + 7;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4919,7 +4919,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 266,
+        "line": 268,
         "anchor": "lim2 = 15 - SRand2();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4935,7 +4935,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 270,
+        "line": 272,
         "anchor": "count = SGRand(0x80);"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4951,7 +4951,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 271,
+        "line": 273,
         "anchor": "x = SRand64();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4969,7 +4969,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 277,
+        "line": 279,
         "anchor": "roll = SRand16();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4988,7 +4988,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 278,
+        "line": 280,
         "anchor": "if (roll < lim1) LifeA[count][x] = SRand8() + 0x10;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5008,7 +5008,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 279,
+        "line": 281,
         "anchor": "else if (roll < lim2) LifeA[count][x] = SRand8() + 0x30;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5028,7 +5028,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 280,
+        "line": 282,
         "anchor": "else if (SRand2()) LifeA[count][x] = SRand8() + 0x20;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5049,7 +5049,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 280,
+        "line": 282,
         "anchor": "else if (SRand2()) LifeA[count][x] = SRand8() + 0x20;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5070,7 +5070,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 281,
+        "line": 283,
         "anchor": "else LifeA[count][x] = SRand8() + 0x40;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5086,7 +5086,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 287,
+        "line": 289,
         "anchor": "lim1 = SRand1(6) + 7;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5102,7 +5102,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 288,
+        "line": 290,
         "anchor": "lim2 = 15 - SRand2();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5118,7 +5118,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 292,
+        "line": 294,
         "anchor": "count = 0x7f - SGRand(0x80);"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5134,7 +5134,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 293,
+        "line": 295,
         "anchor": "x = SRand64();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5152,7 +5152,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 299,
+        "line": 301,
         "anchor": "roll = SRand16();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5171,7 +5171,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 300,
+        "line": 302,
         "anchor": "if (roll < lim1) LifeA[count][x] = SRand8() - 0x70;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5191,7 +5191,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 301,
+        "line": 303,
         "anchor": "else if (roll < lim2) LifeA[count][x] = SRand8() - 0x50;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5211,7 +5211,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 302,
+        "line": 304,
         "anchor": "else if (SRand2()) LifeA[count][x] = SRand8() - 0x60;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5232,7 +5232,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 302,
+        "line": 304,
         "anchor": "else if (SRand2()) LifeA[count][x] = SRand8() - 0x60;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5253,7 +5253,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 303,
+        "line": 305,
         "anchor": "else LifeA[count][x] = SRand8() - 0x40;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5269,7 +5269,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 410,
+        "line": 412,
         "anchor": "YMapSeeds[0][i] = (RRand(0x7fff) - 0xc000) & 0x7fff;"
       },
       "entry_condition": "When starting a game or performing pre-load initialization."
@@ -5285,7 +5285,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 455,
+        "line": 457,
         "anchor": "dir = (SRand1(5) + dir - 3) & 7;"
       }
     },
@@ -5300,7 +5300,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 490,
+        "line": 492,
         "anchor": "dir = (SRand1(5) + dir - 3) & 7;"
       }
     },
@@ -5322,7 +5322,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 540,
+        "line": 542,
         "anchor": "count = SRand16() - SRand16() + 0x20;"
       },
       "count": 2
@@ -5345,7 +5345,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 541,
+        "line": 543,
         "anchor": "col = SRand8() - SRand8() + 0x20;"
       },
       "count": 2
@@ -5361,7 +5361,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 568,
+        "line": 570,
         "anchor": "count = SRand4() + 7;"
       }
     },
@@ -5376,7 +5376,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 573,
+        "line": 575,
         "anchor": "if (SRand2() == 0)"
       }
     },
@@ -5392,7 +5392,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 574,
+        "line": 576,
         "anchor": "wobble = SRand1(3) - 1;"
       }
     },
@@ -5407,7 +5407,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 608,
+        "line": 610,
         "anchor": "count = SRand4() + 7;"
       }
     },
@@ -5422,7 +5422,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 612,
+        "line": 614,
         "anchor": "wobble = SRand1(3) - 1;"
       }
     },
@@ -5437,7 +5437,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 677,
+        "line": 679,
         "anchor": "cy = SRand1(0x30) + 8;"
       }
     },
@@ -5452,7 +5452,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 680,
+        "line": 682,
         "anchor": "cx = SRand128();"
       }
     },
@@ -5467,7 +5467,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 681,
+        "line": 683,
         "anchor": "cy = SRand64();"
       }
     },
@@ -5482,7 +5482,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 685,
+        "line": 687,
         "anchor": "radius = SRand8() + 5;"
       }
     },
@@ -5497,7 +5497,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 687,
+        "line": 689,
         "anchor": "angle = SRand256();"
       }
     },
@@ -5512,7 +5512,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 688,
+        "line": 690,
         "anchor": "r = SRand1(radius);"
       }
     },
@@ -5529,7 +5529,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 728,
+        "line": 730,
         "anchor": "switch (SRand1(10)) {"
       }
     },
@@ -5546,7 +5546,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 741,
+        "line": 743,
         "anchor": "type = SRand8() + base;"
       }
     },
@@ -5563,7 +5563,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 764,
+        "line": 766,
         "anchor": "switch (SRand1(10)) {"
       }
     },
@@ -5580,7 +5580,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 777,
+        "line": 779,
         "anchor": "type = SRand8() + base + 0x80;"
       }
     },
@@ -6898,7 +6898,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1239,
+        "line": 1242,
         "anchor": "SpidBalloonTicks = TickCount() + SRand64() + 180;"
       },
       "entry_condition": "Edit viewport composition when PreDrawSpider accepts the active surface spider within the viewport."
@@ -6915,7 +6915,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1240,
+        "line": 1243,
         "anchor": "if (SRand2() == 0) {"
       },
       "entry_condition": "Edit viewport composition when PreDrawSpider accepts the active surface spider within the viewport."
@@ -6932,7 +6932,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1252,
+        "line": 1255,
         "anchor": "SpidBalloonTicks = TickCount() + SRand32() + 30;"
       },
       "entry_condition": "Edit viewport composition when PreDrawSpider accepts the active surface spider within the viewport."
@@ -6948,7 +6948,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1342,
+        "line": 1345,
         "anchor": "r = SRand1(4);"
       },
       "entry_condition": "Both display-mode branches of DrawSpider when SMode != 5, including while paused."
@@ -6967,7 +6967,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1850,
+        "line": 1853,
         "anchor": "BFightBalloonTicks = TickCount() + SRand32() + 60;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -6986,7 +6986,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1851,
+        "line": 1854,
         "anchor": "if (SRand2() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7005,7 +7005,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1859,
+        "line": 1862,
         "anchor": "RFightBalloonTicks = TickCount() + SRand32() + 60;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7024,7 +7024,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1860,
+        "line": 1863,
         "anchor": "if (SRand2() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7042,7 +7042,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1882,
+        "line": 1885,
         "anchor": "EggBalloonTicks = TickCount() + SRand32() + 170;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7060,7 +7060,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1883,
+        "line": 1886,
         "anchor": "if (SRand4() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7078,7 +7078,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1902,
+        "line": 1905,
         "anchor": "QueenBalloonTicks = TickCount() + SRand32() + 180;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7096,7 +7096,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1903,
+        "line": 1906,
         "anchor": "if (SRand4() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7114,7 +7114,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1922,
+        "line": 1925,
         "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7132,7 +7132,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1923,
+        "line": 1926,
         "anchor": "if (SRand2() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7150,7 +7150,7 @@
       ],
       "citation": {
         "file": "src/ui/experiment_tools.c",
-        "line": 180,
+        "line": 181,
         "anchor": "MapA[x][y] = SRand1(16);"
       },
       "entry_condition": "When an accepted experimental tool operation deposits or removes terrain."
@@ -7169,7 +7169,7 @@
       ],
       "citation": {
         "file": "src/ui/experiment_tools.c",
-        "line": 189,
+        "line": 190,
         "anchor": "MapA[x][y] = SRand1(3) + 0x51;"
       },
       "entry_condition": "When an accepted experimental tool operation deposits or removes terrain."
@@ -7187,7 +7187,7 @@
       ],
       "citation": {
         "file": "src/ui/experiment_tools.c",
-        "line": 190,
+        "line": 191,
         "anchor": "myBeginSound(SND_FOOD_OR_WALL_ACTION, SRand1(10000) + 2000, 0x7e);"
       },
       "entry_condition": "When an accepted experimental tool operation deposits or removes terrain."
@@ -7203,7 +7203,7 @@
       ],
       "citation": {
         "file": "src/ui/experiment_tools.c",
-        "line": 335,
+        "line": 336,
         "anchor": "amt = SRand1(8) + 16;"
       },
       "entry_condition": "When an accepted experimental tool operation adds ants."
@@ -7220,7 +7220,7 @@
       ],
       "citation": {
         "file": "src/ui/experiment_tools.c",
-        "line": 385,
+        "line": 386,
         "anchor": "fx = SRand1(9) + x - 4;"
       },
       "entry_condition": "When an accepted experimental tool operation scatters food."
@@ -7237,7 +7237,7 @@
       ],
       "citation": {
         "file": "src/ui/experiment_tools.c",
-        "line": 386,
+        "line": 387,
         "anchor": "fy = SRand1(9) + y - 4;"
       },
       "entry_condition": "When an accepted experimental tool operation scatters food."
@@ -7254,7 +7254,7 @@
       ],
       "citation": {
         "file": "src/ui/experiment_tools.c",
-        "line": 448,
+        "line": 449,
         "anchor": "kx = SRand1(9) + x - 4;"
       },
       "entry_condition": "When an accepted experimental tool operation kills ants."
@@ -7271,7 +7271,7 @@
       ],
       "citation": {
         "file": "src/ui/experiment_tools.c",
-        "line": 449,
+        "line": 450,
         "anchor": "ky = SRand1(9) + y - 4;"
       },
       "entry_condition": "When an accepted experimental tool operation kills ants."
@@ -7288,7 +7288,7 @@
       ],
       "citation": {
         "file": "src/ui/experiment_tools.c",
-        "line": 450,
+        "line": 451,
         "anchor": "myBeginSound(SND_EXPERIMENT_KILL, SRand1(1000) + 0x278f, 0x7e);"
       },
       "entry_condition": "When an accepted experimental tool operation kills ants."
@@ -7306,7 +7306,7 @@
       ],
       "citation": {
         "file": "src/ui/experiment_tools.c",
-        "line": 518,
+        "line": 519,
         "anchor": "v = SRand1(8);"
       },
       "entry_condition": "When an experimental food placement tries the specific tile."
@@ -7323,7 +7323,7 @@
       ],
       "citation": {
         "file": "src/ui/scenario_dialogs.c",
-        "line": 549,
+        "line": 552,
         "anchor": "myBeginSong(SRand2() + SONG_ANT_THEME_BASE, 0x7e);"
       },
       "entry_condition": "When DoAntSim observes IsGameOver. Draw after mySongIsDone first returns true during the dialog."
@@ -7339,7 +7339,7 @@
       ],
       "citation": {
         "file": "src/ui/scenario_dialogs.c",
-        "line": 598,
+        "line": 601,
         "anchor": "frame = SRand1(2) ? STR_DEATH_SPIDER_VENOM : STR_DEATH_SPIDER_DRAINED;"
       },
       "entry_condition": "On spider-caused player death with event dialogs enabled. Draw after the blocking animation exits."
@@ -7357,7 +7357,7 @@
       ],
       "citation": {
         "file": "src/ui/view_commands.c",
-        "line": 94,
+        "line": 96,
         "anchor": "MapA[row][column] = SRand16();"
       }
     },
@@ -7372,7 +7372,7 @@
       ],
       "citation": {
         "file": "src/ui/view_commands.c",
-        "line": 593,
+        "line": 596,
         "anchor": "switch (RRand(15)) {"
       },
       "entry_condition": "When the mystery command is activated."
@@ -7388,7 +7388,7 @@
       ],
       "citation": {
         "file": "src/ui/yard_window.c",
-        "line": 614,
+        "line": 617,
         "anchor": "x = SRand1(400) + 50;"
       },
       "entry_condition": "Every Draw_SimYard call for yard/house graphical mode while RainOn."
@@ -7404,7 +7404,7 @@
       ],
       "citation": {
         "file": "src/ui/yard_window.c",
-        "line": 615,
+        "line": 618,
         "anchor": "y = SRand1(150);"
       },
       "entry_condition": "Every Draw_SimYard call for yard/house graphical mode while RainOn."
@@ -7423,7 +7423,7 @@
       ],
       "citation": {
         "file": "src/ui/yard_window.c",
-        "line": 653,
+        "line": 656,
         "anchor": "SwarmXB[i] = SRand16() - 10;"
       },
       "entry_condition": "Every Draw_SimYard call for yard/house graphical mode. The body checks MapMode."
@@ -7442,7 +7442,7 @@
       ],
       "citation": {
         "file": "src/ui/yard_window.c",
-        "line": 654,
+        "line": 657,
         "anchor": "SwarmYB[i] = SRand16() - 10;"
       },
       "entry_condition": "Every Draw_SimYard call for yard/house graphical mode. The body checks MapMode."
@@ -7460,7 +7460,7 @@
       ],
       "citation": {
         "file": "src/ui/yard_window.c",
-        "line": 656,
+        "line": 659,
         "anchor": "SwarmXB[i] += SRand1(3) - 1;"
       },
       "entry_condition": "Every Draw_SimYard call for yard/house graphical mode. The body checks MapMode."
@@ -7478,7 +7478,7 @@
       ],
       "citation": {
         "file": "src/ui/yard_window.c",
-        "line": 658,
+        "line": 661,
         "anchor": "SwarmYB[i] += SRand1(3) - 1;"
       },
       "entry_condition": "Every Draw_SimYard call for yard/house graphical mode. The body checks MapMode."
@@ -7496,7 +7496,7 @@
       ],
       "citation": {
         "file": "src/ui/yard_window.c",
-        "line": 681,
+        "line": 684,
         "anchor": "SwarmXR[i] += SRand1(3) - 1;"
       },
       "entry_condition": "Every Draw_SimYard call for yard/house graphical mode. The body checks MapMode."
@@ -7514,7 +7514,7 @@
       ],
       "citation": {
         "file": "src/ui/yard_window.c",
-        "line": 683,
+        "line": 686,
         "anchor": "SwarmYR[i] += SRand1(3) - 1;"
       },
       "entry_condition": "Every Draw_SimYard call for yard/house graphical mode. The body checks MapMode."
@@ -7531,7 +7531,7 @@
       ],
       "citation": {
         "file": "src/ui/yellow_commands.c",
-        "line": 516,
+        "line": 519,
         "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
       },
       "entry_condition": "On player ant death, once for the indicated cause, before replacement or defeat resolution."
@@ -7548,7 +7548,7 @@
       ],
       "citation": {
         "file": "src/ui/yellow_commands.c",
-        "line": 523,
+        "line": 526,
         "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
       },
       "entry_condition": "On player ant death, once for the indicated cause, before replacement or defeat resolution."
@@ -7565,7 +7565,7 @@
       ],
       "citation": {
         "file": "src/ui/yellow_commands.c",
-        "line": 529,
+        "line": 532,
         "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
       },
       "entry_condition": "On player ant death, once for the indicated cause, before replacement or defeat resolution."
@@ -7582,7 +7582,7 @@
       ],
       "citation": {
         "file": "src/ui/yellow_commands.c",
-        "line": 545,
+        "line": 548,
         "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
       },
       "entry_condition": "On player ant death, once for the indicated cause, before replacement or defeat resolution."
@@ -7599,7 +7599,7 @@
       ],
       "citation": {
         "file": "src/ui/yellow_commands.c",
-        "line": 551,
+        "line": 554,
         "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
       },
       "entry_condition": "On player ant death, once for the indicated cause, before replacement or defeat resolution."
@@ -7616,7 +7616,7 @@
       ],
       "citation": {
         "file": "src/ui/yellow_commands.c",
-        "line": 557,
+        "line": 560,
         "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
       },
       "entry_condition": "On player ant death, once for the indicated cause, before replacement or defeat resolution."
@@ -7633,7 +7633,7 @@
       ],
       "citation": {
         "file": "src/ui/yellow_commands.c",
-        "line": 563,
+        "line": 566,
         "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
       },
       "entry_condition": "On player ant death, once for the indicated cause, before replacement or defeat resolution."
@@ -7650,7 +7650,7 @@
       ],
       "citation": {
         "file": "src/ui/yellow_commands.c",
-        "line": 569,
+        "line": 572,
         "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
       },
       "entry_condition": "On player ant death, once for the indicated cause, before replacement or defeat resolution."

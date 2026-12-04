@@ -215,3 +215,16 @@ flag. What differs is the host schedule (timer callbacks with credited catch-up 
 a polling outer loop, different speed credits, a different redraw cadence and clock
 source) and the tutorial (Win16 skips DOS lesson 43). `tools/citations.py` now leaves
 citations into other checkouts alone.
+
+### Player-facing constants and game model (2026-12-04)
+
+`include/game_ids.h` adds 129 descriptive constants (tools, edit/map/yard modes, map
+planes, speeds, option and experiment selectors, menu, prompt and dialog results, balloon
+kinds, save/load results), used in 23 modules re-proven exact; existing ids are reused.
+`evidence/semantic/game-model/` records 36 value domains (producers, consumers, every
+value) and 14 transition contracts, verified against the original with `--original`.
+Behaviours worth knowing: entering one special tool from the other overwrites the saved
+pause state; a paused game with a walking player runs the whole simulation step;
+`SetMapPlane(0)` leaves `OldMapPlane` zero; a failed load can leave a partly reset state;
+save accepts short writes. The Windows comparison registry was carried across the
+constants by macro-expanded line equality (`build/workers/integrate-3/rebase_windows.py`).

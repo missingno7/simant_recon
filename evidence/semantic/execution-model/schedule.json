@@ -133,32 +133,32 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 276,
+          "line": 278,
           "anchor": "gGameNeedsSaving = 0;"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 278,
+          "line": 280,
           "anchor": "r = DoScenario(flag);"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 282,
+          "line": 284,
           "anchor": "if (LoadGame(0, 0) == 0)"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 187,
+          "line": 190,
           "anchor": "(ev.code >> 8) == 2"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 192,
+          "line": 195,
           "anchor": "DialogClearWait();"
         },
         {
           "file": "src/ui/view_dialog_helpers.c",
-          "line": 404,
+          "line": 405,
           "anchor": "int far DialogAbort(void)"
         }
       ]
@@ -169,37 +169,37 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 301,
+          "line": 303,
           "anchor": "CurGameType = r;"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 308,
+          "line": 310,
           "anchor": "JustXfered = 1;"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 323,
+          "line": 325,
           "anchor": "SetDefaultWindows();"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 377,
+          "line": 379,
           "anchor": "ClrArrays();"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 378,
+          "line": 380,
           "anchor": "ClearHistory(1);"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 379,
+          "line": 381,
           "anchor": "initControls();"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 400,
+          "line": 402,
           "anchor": "GameTime = 0L;"
         },
         {
@@ -220,42 +220,42 @@
       "citations": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 381,
+          "line": 383,
           "anchor": "*CurYardPnt = 11;"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 410,
+          "line": 412,
           "anchor": "YMapSeeds[0][i] ="
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 218,
+          "line": 220,
           "anchor": "SetSRandSeed(seed);"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 220,
+          "line": 222,
           "anchor": "MakeMap(mapWidth, mapKind);"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 331,
+          "line": 333,
           "anchor": "BuildAntListA();"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 344,
+          "line": 346,
           "anchor": "InitYelloAnt();"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 357,
+          "line": 359,
           "anchor": "Cycle = 0;"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 360,
+          "line": 362,
           "anchor": "CountAnts();"
         }
       ]
@@ -266,17 +266,17 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 296,
+          "line": 298,
           "anchor": "case OBJ_SCENARIO_TUTORIAL:"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 314,
+          "line": 316,
           "anchor": "TutLesson = 1;"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 325,
+          "line": 327,
           "anchor": "if (r == 0 && !win_is_zoomed())"
         },
         {
@@ -297,23 +297,23 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 287,
+          "line": 289,
           "anchor": "case OBJ_SCENARIO_QUICK_GAME:"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 415,
+          "line": 417,
           "anchor": "MeNestStarted = 1, 1"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 530,
+          "line": 532,
           "anchor": "SetMyLife(2, RebornX, RebornY, 0x10"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 349,
-          "anchor": "if (CurGameType != 3) AddFood(-1, 0);"
+          "line": 351,
+          "anchor": "if (CurGameType != GAME_TYPE_EXPERIMENT) AddFood(-1, 0);"
         }
       ]
     },
@@ -323,22 +323,22 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 290,
+          "line": 292,
           "anchor": "case OBJ_SCENARIO_FULL_GAME:"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 413,
+          "line": 415,
           "anchor": "MeNestStarted = 0, 1"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 539,
+          "line": 541,
           "anchor": "for (tries = 0; tries < 100; tries++)"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 549,
+          "line": 551,
           "anchor": "SetMyLife(1, x, y, 0x40"
         }
       ]
@@ -349,18 +349,18 @@
       "citations": [
         {
           "file": "src/startup/game_session.c",
-          "line": 293,
+          "line": 295,
           "anchor": "case OBJ_SCENARIO_EXPERIMENTAL:"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 555,
+          "line": 557,
           "anchor": "MeMode = 2;"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 349,
-          "anchor": "if (CurGameType != 3) AddFood(-1, 0);"
+          "line": 351,
+          "anchor": "if (CurGameType != GAME_TYPE_EXPERIMENT) AddFood(-1, 0);"
         },
         {
           "file": "src/simulation/surface_ants.c",
@@ -369,7 +369,7 @@
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 100,
+          "line": 103,
           "anchor": "processExp(x, y, shift);"
         }
       ]
@@ -381,17 +381,17 @@
       "citations": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 429,
+          "line": 431,
           "anchor": "void far GenerateTutorial(void)"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 441,
+          "line": 443,
           "anchor": "YMapPopB[tutorialX[i]][tutorialY[i]]"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 310,
+          "line": 312,
           "anchor": "RandYard();"
         }
       ]
@@ -461,7 +461,7 @@
         },
         {
           "file": "src/ui/view_dialog_helpers.c",
-          "line": 272,
+          "line": 273,
           "anchor": "void far MakeDMap(void)"
         }
       ]
@@ -487,7 +487,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 666,
+          "line": 669,
           "anchor": "void far edit_post_update_noop(void)"
         }
       ]
@@ -508,7 +508,7 @@
         },
         {
           "file": "src/ui/experiment_tools.c",
-          "line": 62,
+          "line": 63,
           "anchor": "main_cycle_phase++;"
         }
       ]
@@ -542,17 +542,17 @@
       "citations": [
         {
           "file": "src/ui/game_menu.c",
-          "line": 165,
+          "line": 168,
           "anchor": "case MENU_CMD_SLOW:"
         },
         {
           "file": "src/ui/game_menu.c",
-          "line": 177,
+          "line": 180,
           "anchor": "GameSpeed = n;"
         },
         {
           "file": "src/simulation/tables.c",
-          "line": 242,
+          "line": 244,
           "anchor": "unsigned char far GameSpeed[14]"
         },
         {
@@ -568,37 +568,37 @@
       "citations": [
         {
           "file": "src/ui/view_dialog_helpers.c",
-          "line": 145,
+          "line": 146,
           "anchor": "if (win_Events() || kbd_poll_bios_key()"
         },
         {
           "file": "src/ui/game_events.c",
-          "line": 73,
+          "line": 74,
           "anchor": "if (g_2D3A) return 0;"
         },
         {
           "file": "src/ui/game_events.c",
-          "line": 76,
+          "line": 77,
           "anchor": "if (ui_pending_menu_item) {"
         },
         {
           "file": "src/ui/game_events.c",
-          "line": 95,
+          "line": 96,
           "anchor": "win_GetEvent(&ev);"
         },
         {
           "file": "src/ui/game_events.c",
-          "line": 135,
+          "line": 136,
           "anchor": "while (kbd_scan_state(0x1d))"
         },
         {
           "file": "src/ui/game_events.c",
-          "line": 163,
+          "line": 164,
           "anchor": "input_dispatch_game_key();"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 130,
+          "line": 133,
           "anchor": "MeMoveMe = 1;"
         },
         {
@@ -614,12 +614,12 @@
       "citations": [
         {
           "file": "src/ui/game_menu.c",
-          "line": 47,
+          "line": 50,
           "anchor": "void far SetPause(int value)"
         },
         {
           "file": "src/ui/game_menu.c",
-          "line": 55,
+          "line": 58,
           "anchor": "GamePaused = value;"
         },
         {
@@ -635,22 +635,22 @@
       "citations": [
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 544,
-          "anchor": "CurGameTool = 0xb;"
+          "line": 546,
+          "anchor": "CurGameTool = GAME_TOOL_SPIDER_TARGET;"
         },
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 561,
-          "anchor": "CurGameTool = 0xa;"
+          "line": 563,
+          "anchor": "CurGameTool = GAME_TOOL_LIFE_TRANSFER;"
         },
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 551,
+          "line": 553,
           "anchor": "PauseGame(SaveGamePaused);"
         },
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 573,
+          "line": 575,
           "anchor": "LessonTemp = 1;"
         }
       ]
@@ -867,7 +867,7 @@
         },
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 178,
+          "line": 180,
           "anchor": "CountUpdate();"
         },
         {
@@ -885,28 +885,28 @@
       "citations": [
         {
           "file": "src/ui/editor_menus.c",
-          "line": 79,
-          "anchor": "CurGameType = 3;"
+          "line": 82,
+          "anchor": "CurGameType = GAME_TYPE_EXPERIMENT;"
         },
         {
           "file": "src/ui/editor_menus.c",
-          "line": 82,
+          "line": 85,
           "anchor": "InitSpider();"
         },
         {
           "file": "src/ui/editor_menus.c",
-          "line": 93,
-          "anchor": "if (item == 7)"
+          "line": 96,
+          "anchor": "if (item == EXP_TOOL_RETURN_TO_ANT)"
         },
         {
           "file": "src/ui/minimap.c",
-          "line": 130,
-          "anchor": "CurGameType = 3;"
+          "line": 132,
+          "anchor": "CurGameType = GAME_TYPE_EXPERIMENT;"
         },
         {
           "file": "src/ui/minimap.c",
-          "line": 147,
-          "anchor": "CurGameType = 1;"
+          "line": 149,
+          "anchor": "CurGameType = GAME_TYPE_QUICK;"
         }
       ]
     },
@@ -916,17 +916,17 @@
       "citations": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 142,
+          "line": 144,
           "anchor": "if (CastePopB[5] && TemCensus[12] == 0"
         },
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 157,
+          "line": 159,
           "anchor": "if (CastePopR[5] && TemCensus[28] == 0"
         },
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 171,
+          "line": 173,
           "anchor": "JustXfered = 0;"
         }
       ]
@@ -968,32 +968,32 @@
       "citations": [
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 491,
+          "line": 494,
           "anchor": "void far YellowDeath(int cause)"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 591,
+          "line": 594,
           "anchor": "i = ListIndexB;"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 617,
+          "line": 620,
           "anchor": "i = ListIndexA;"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 631,
+          "line": 634,
           "anchor": "i = ListIndexR;"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 650,
+          "line": 653,
           "anchor": "if (ColonyTotalBlack < 2)"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 656,
+          "line": 659,
           "anchor": "SpecialXfer();"
         }
       ]
@@ -1004,22 +1004,22 @@
       "citations": [
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 691,
+          "line": 694,
           "anchor": "void far SpecialXfer(void)"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 698,
+          "line": 701,
           "anchor": "YMapPopB[CurYardPnt[0]][CurYardPnt[1]] = 0;"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 728,
+          "line": 731,
           "anchor": "if (YMapPopB[x][y])"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 732,
+          "line": 735,
           "anchor": "XferPatch();"
         }
       ]
@@ -1027,16 +1027,16 @@
     {
       "id": "red-reintroduction",
       "summary": "Full Game home-patch red queen loss may seed a house-edge population when total red colonies was exactly one and current patch is (11,8). Separately, a red yard population going to zero in column 11 causes SimColonies to assign loop y=8 and seed one red colony in columns 2..7, row 0. The assignment changes traversal in the same pass.",
-      "disassembly": "python tools/context.py SimColonies (2059–207F: cmp di,0xb then mov si,8 and SRand1)",
+      "disassembly": "python tools/context.py SimColonies (2059\u2013207F: cmp di,0xb then mov si,8 and SRand1)",
       "citations": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 165,
+          "line": 167,
           "anchor": "ColonyTotalRed == 1 && CurYardPnt[0] == 0xb"
         },
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 166,
+          "line": 168,
           "anchor": "fd_3D57_0184[SRand1(6)][0] = 0x14;"
         },
         {
@@ -1052,37 +1052,37 @@
       "citations": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 37,
+          "line": 40,
           "anchor": "void far EndGameDialog(void)"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 552,
+          "line": 555,
           "anchor": "if (NewGame(0) < 0)"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 134,
+          "line": 136,
           "anchor": "int far MenuQuit(void)"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 145,
-          "anchor": "while (SaveGame(0) == 0);"
+          "line": 147,
+          "anchor": "while (SaveGame(SAVE_CHOOSE_FILENAME) == 0);"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 121,
+          "line": 123,
           "anchor": "input_shutdown_hooks();"
         },
         {
           "file": "src/startup/game_session.c",
-          "line": 122,
+          "line": 124,
           "anchor": "gfx_restore_text_mode();"
         },
         {
           "file": "src/ui/game_menu.c",
-          "line": 103,
+          "line": 106,
           "anchor": "case MENU_CMD_NEW:"
         }
       ]
@@ -1093,32 +1093,32 @@
       "citations": [
         {
           "file": "src/ui/view_commands.c",
-          "line": 411,
+          "line": 414,
           "anchor": "void far XferPatch(void)"
         },
         {
           "file": "src/ui/view_commands.c",
-          "line": 422,
+          "line": 425,
           "anchor": "ColonyTotalBlack <= 1 && BpopT <= 1"
         },
         {
           "file": "src/ui/view_commands.c",
-          "line": 436,
+          "line": 439,
           "anchor": "SwarmCntB = 0;"
         },
         {
           "file": "src/ui/view_commands.c",
-          "line": 440,
+          "line": 443,
           "anchor": "RandWorld(YMapSeeds[y][x]"
         },
         {
           "file": "src/ui/view_commands.c",
-          "line": 442,
+          "line": 445,
           "anchor": "HealthR = 0;"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 359,
+          "line": 361,
           "anchor": "ClearHistory(0);"
         }
       ]
@@ -1129,42 +1129,42 @@
       "citations": [
         {
           "file": "src/ui/save_load.c",
-          "line": 157,
+          "line": 159,
           "anchor": "int far SaveGame(int useLast)"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 199,
+          "line": 201,
           "anchor": "if (write(fd, p->data, p->count * p->size) == -1)"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 203,
+          "line": 205,
           "anchor": "remove(name);"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 601,
+          "line": 603,
           "anchor": "307 records and one null terminator."
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 931,
+          "line": 933,
           "anchor": "&YMapSeeds"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 939,
+          "line": 941,
           "anchor": "&GameTime"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1044,
+          "line": 1046,
           "anchor": "&Cycle"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1186,
+          "line": 1188,
           "anchor": "&YardCycle"
         }
       ]
@@ -1175,33 +1175,33 @@
       "citations": [
         {
           "file": "src/ui/save_load.c",
-          "line": 115,
+          "line": 117,
           "anchor": "if (gGameNeedsSaving != 0)"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 132,
+          "line": 134,
           "anchor": "DoPreLoadInits();"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 136,
-          "anchor": "CurGameType = -1;"
+          "line": 138,
+          "anchor": "CurGameType = GAME_TYPE_INVALID;"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 555,
+          "line": 557,
           "anchor": "void far DoPreLoadInits(void)"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 561,
+          "line": 563,
           "anchor": "RandYard();"
         },
         {
           "file": "src/ui/game_events.c",
-          "line": 79,
-          "anchor": "CurGameType == -1"
+          "line": 80,
+          "anchor": "CurGameType == GAME_TYPE_INVALID"
         }
       ]
     },
@@ -1211,42 +1211,42 @@
       "citations": [
         {
           "file": "src/ui/save_load.c",
-          "line": 147,
-          "anchor": "PauseGame(1);"
+          "line": 149,
+          "anchor": "PauseGame(GAME_PAUSED);"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 149,
+          "line": 151,
           "anchor": "if (fd_3D57_07AA == 0)"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 575,
+          "line": 577,
           "anchor": "OverlayTileSet(0, CurGndTileID);"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 585,
+          "line": 587,
           "anchor": "for (i = ListIndexA; i >= 0; i--)"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 592,
+          "line": 594,
           "anchor": "SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 255);"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 593,
+          "line": 595,
           "anchor": "FullCount();"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 594,
+          "line": 596,
           "anchor": "SetDefaultWindows();"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 596,
+          "line": 598,
           "anchor": "SetDefaultWindPrompt(1);"
         }
       ]
@@ -1349,7 +1349,7 @@
       "citations": [
         {
           "file": "src/ui/view_dialog_helpers.c",
-          "line": 194,
+          "line": 195,
           "anchor": "return TickCount() * 3;"
         },
         {
@@ -1359,7 +1359,7 @@
         },
         {
           "file": "src/ui/view_dialog_helpers.c",
-          "line": 179,
+          "line": 180,
           "anchor": "WaitedEnough(&t, ticks / 3)"
         }
       ]
@@ -1434,12 +1434,12 @@
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 400,
+          "line": 402,
           "anchor": "GameTime = 0L;"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1186,
+          "line": 1188,
           "anchor": "&YardCycle"
         }
       ]
@@ -1589,7 +1589,7 @@
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 935,
+          "line": 937,
           "anchor": "&BirdDelay"
         }
       ]
@@ -1618,7 +1618,7 @@
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 937,
+          "line": 939,
           "anchor": "&CatDelay"
         }
       ]
@@ -1643,12 +1643,12 @@
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 308,
+          "line": 311,
           "anchor": "MacTickCount() > BoyMsgCnt"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 938,
+          "line": 940,
           "anchor": "&DogBarkDelay"
         }
       ]
@@ -1694,7 +1694,7 @@
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 107,
+          "line": 110,
           "anchor": "FlyAwayB = 200;"
         },
         {
@@ -1804,7 +1804,7 @@
         },
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 1066,
+          "line": 1068,
           "anchor": "MeHealthCntDwn = 0;"
         },
         {
@@ -1863,7 +1863,7 @@
         },
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 198,
+          "line": 200,
           "anchor": "--WaterTable;"
         },
         {
@@ -1873,12 +1873,12 @@
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1025,
+          "line": 1027,
           "anchor": "&BoyWait"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 354,
+          "line": 356,
           "anchor": "EditMsgDelay = 0;"
         }
       ]
@@ -1893,7 +1893,7 @@
       "citations": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 644,
+          "line": 646,
           "anchor": "LastThemeTime + 0x1c20"
         },
         {
@@ -1903,12 +1903,12 @@
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 389,
+          "line": 391,
           "anchor": "LastThemeTime = 0;"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1078,
+          "line": 1080,
           "anchor": "&LastThemeSong"
         }
       ]
@@ -1927,32 +1927,32 @@
       "citations": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1239,
+          "line": 1242,
           "anchor": "SpidBalloonTicks = TickCount() + SRand64() + 180;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1850,
+          "line": 1853,
           "anchor": "BFightBalloonTicks = TickCount() + SRand32() + 60;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1859,
+          "line": 1862,
           "anchor": "RFightBalloonTicks = TickCount() + SRand32() + 60;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1882,
+          "line": 1885,
           "anchor": "EggBalloonTicks = TickCount() + SRand32() + 170;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1902,
+          "line": 1905,
           "anchor": "QueenBalloonTicks = TickCount() + SRand32() + 180;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1922,
+          "line": 1925,
           "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
         }
       ]
@@ -1967,27 +1967,27 @@
       "citations": [
         {
           "file": "src/ui/ribbon_messages.c",
-          "line": 54,
+          "line": 55,
           "anchor": "edit_message_deadline = TickCount() +"
         },
         {
           "file": "src/ui/ribbon_messages.c",
-          "line": 62,
+          "line": 63,
           "anchor": "map_message_deadline = TickCount() +"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 942,
+          "line": 945,
           "anchor": "if (TickCount() > edit_message_deadline)"
         },
         {
           "file": "src/ui/yard_window.c",
-          "line": 161,
+          "line": 164,
           "anchor": "if (TickCount() > map_message_deadline)"
         },
         {
           "file": "src/ui/map_window.c",
-          "line": 530,
+          "line": 532,
           "anchor": "if (TickCount() > map_message_deadline)"
         }
       ]
@@ -2005,17 +2005,17 @@
       "citations": [
         {
           "file": "src/ui/view_dialog_helpers.c",
-          "line": 123,
+          "line": 124,
           "anchor": "WaitedEnough(&g_8BA4, 2)"
         },
         {
           "file": "src/ui/view_dialog_helpers.c",
-          "line": 222,
+          "line": 223,
           "anchor": "g_8BAC = secs * 18;"
         },
         {
           "file": "src/ui/view_dialog_helpers.c",
-          "line": 228,
+          "line": 229,
           "anchor": "g_8BAC = 5400;"
         },
         {
@@ -2101,27 +2101,27 @@
       "citations": [
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 88,
+          "line": 91,
           "anchor": "t = TickCount() + 6;"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 386,
+          "line": 389,
           "anchor": "t = TickCount() + 300;"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 405,
+          "line": 408,
           "anchor": "t = MacTickCount() + 10;"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 776,
+          "line": 779,
           "anchor": "t1 = MacTickCount() + 300;"
         },
         {
           "file": "src/ui/yellow_commands.c",
-          "line": 777,
+          "line": 780,
           "anchor": "t2 = MacTickCount() + 30;"
         },
         {
@@ -2155,22 +2155,22 @@
         },
         {
           "file": "src/ui/intro_credits.c",
-          "line": 164,
+          "line": 166,
           "anchor": "WaitedEnough(&timer, 0x5a)"
         },
         {
           "file": "src/ui/intro_credits.c",
-          "line": 87,
+          "line": 89,
           "anchor": "nextFrame = MacTickCount() + 0x1eL;"
         },
         {
           "file": "src/ui/intro_credits.c",
-          "line": 88,
+          "line": 90,
           "anchor": "deadline = MacTickCount() + 0x258L;"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 577,
+          "line": 580,
           "anchor": "t = MacTickCount() + 8;"
         },
         {
@@ -2272,37 +2272,37 @@
       "citations": [
         {
           "file": "src/simulation/tables.c",
-          "line": 219,
+          "line": 221,
           "anchor": "unsigned char far OptionStates[2]"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1002,
+          "line": 1004,
           "anchor": "{ 2, 6, (void far *)&OptionStates }"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 410,
+          "line": 412,
           "anchor": "YMapSeeds[0][i] ="
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 931,
+          "line": 933,
           "anchor": "{ 2, 192, (void far *)&YMapSeeds }"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 585,
+          "line": 587,
           "anchor": "for (i = ListIndexA; i >= 0; i--)"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 910,
+          "line": 912,
           "anchor": "{ 1, 1000, (void far *)&AlistT }"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 915,
+          "line": 917,
           "anchor": "{ 1, 500, (void far *)&BlistT }"
         },
         {

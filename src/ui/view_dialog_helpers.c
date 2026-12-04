@@ -34,6 +34,7 @@
  *   2/resource 30001 (PIC_YARD_MESSAGE_BUFFER), else other/null branches.
  */
 
+#include "game_ids.h"
 #include "pictures_ids.h"
 #include "windows_ids.h"
 
@@ -326,7 +327,7 @@ void far YardToMap(void)
     ClearMapScentButtons();
     if (!win_IsWinOpen(WIN_MAP)) {
         if (win_IsWinOpen(WIN_YARD)) {
-            SetMapPlane(1);
+            SetMapPlane(MAP_PLANE_SURFACE);
             win_Swap(WIN_YARD, WIN_MAP);
         } else {
             win_Open(WIN_MAP);
@@ -338,7 +339,7 @@ void far MapToYard(void)
 {
     if (!win_IsWinOpen(WIN_YARD)) {
         if (win_IsWinOpen(WIN_MAP)) {
-            SetMapPlane(0);
+            SetMapPlane(MAP_PLANE_YARD);
             win_Swap(WIN_MAP, WIN_YARD);
         } else {
             win_Open(WIN_YARD);

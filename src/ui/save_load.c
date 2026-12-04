@@ -12,6 +12,7 @@
  *   source/claim spelling.
  */
 
+#include "game_ids.h"
 #include "events_ids.h"
 #include "flags_ids.h"
 #include "windows_ids.h"
@@ -102,6 +103,7 @@ unsigned char g_2776[128] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
 
+/* Failure may follow RandYard and partial record stores; zero does not mean rollback. */
 int far LoadGame(void)
 {
     struct SaveRec far *p;
@@ -111,15 +113,15 @@ int far LoadGame(void)
     register int n;
     register int r;
 
-    ok = 0;
+    ok = GAME_FILE_UNSUCCESSFUL;
     if (gGameNeedsSaving != 0) {
         do {
-            r = ui_prompt_save_discard_cancel(0);
-            if (r == 2)
-                return 0;
-        } while (r == 1 && SaveGame(0) == 0);
+            r = ui_prompt_save_discard_cancel(SAVE_PROMPT_BEFORE_LOAD);
+            if (r == SAVE_PROMPT_CANCEL)
+                return GAME_FILE_UNSUCCESSFUL;
+        } while (r == SAVE_PROMPT_SAVE && SaveGame(SAVE_CHOOSE_FILENAME) == 0);
     }
-    if (FileSelect(name, "Load Game", "LOAD", 0) != 0) {
+    if (FileSelect(name, "Load Game", "LOAD", FILE_SELECT_LOAD) != 0) {
         _fstrcpy(save_last_filename, name);
         gGameNeedsSaving = 0;
         fd = open(name, O_RDONLY | O_BINARY);
@@ -133,18 +135,18 @@ int far LoadGame(void)
             for (p = save_record_table; p->count != 0; p++) {
                 if ((r = read(fd, p->data, n = p->count * p->size)) != n) {
                     ui_message_acknowledge("  Read error  \ngame not loaded");
-                    CurGameType = -1;
+                    CurGameType = GAME_TYPE_INVALID;
                     goto done;
                 }
             }
-            ok = 1;
+            ok = GAME_FILE_SUCCESS;
             EditMessage(0L, -2L, 1);
 done:
             close(fd);
         }
         if (ok) {
             SetMenuEntries();
-            PauseGame(1);
+            PauseGame(GAME_PAUSED);
             DoLoadInitializations();
             if (fd_3D57_07AA == 0)
                 StopSong();
@@ -163,13 +165,13 @@ int far SaveGame(int useLast)
     int ok;
     int total;
 
-    ok = 0;
+    ok = GAME_FILE_UNSUCCESSFUL;
     if (save_last_filename != 0L && *save_last_filename != 0 && useLast != 0) {
         _fstrcpy(name, save_last_filename);
         goto tryit;
     }
 select:
-    if (FileSelect(name, "Save Game", "SAVE", 1) == 0)
+    if (FileSelect(name, "Save Game", "SAVE", FILE_SELECT_SAVE) == 0)
         goto done;
     _fstrcpy(save_last_filename, name);
     WinPrintf("\nlastFileName==%s", save_last_filename);
@@ -177,7 +179,7 @@ tryit:
     fd = open(name, O_RDWR | O_BINARY);
     if (fd > 0) {
         sprintf(msg, "OVERWRITE\n%s", name);
-        if (ui_choice_prompt(msg, 0) == 0)
+        if (ui_choice_prompt(msg, CHOICE_SET_YES_NO) == CHOICE_FIRST)
             goto write;
         close(fd);
         goto select;
@@ -201,7 +203,7 @@ write:
             ui_message_acknowledge(sys_errlist[errno]);
             close(fd);
             remove(name);
-            return 0;
+            return GAME_FILE_UNSUCCESSFUL;
         }
     }
     WinPrintf("\nWRITING");
@@ -209,7 +211,7 @@ write:
     sprintf(msg, "%s\nSaved correctly", name);
     ui_message_transient(msg);
     _fstrcpy(save_last_filename, name);
-    ok = 1;
+    ok = GAME_FILE_SUCCESS;
     close(fd);
 done:
     return ok;
@@ -296,7 +298,7 @@ int far FileSelect(char far *name, char far *title, char far *verb, int save)
     int tmp2;
 
     oldDrive = 0;
-    ok = 1;
+    ok = GAME_FILE_SUCCESS;
     sel = -1;
     chdir(lastDir);
     if (s_2966 == 0)
@@ -314,7 +316,7 @@ int far FileSelect(char far *name, char far *title, char far *verb, int save)
     win_SetObjFormatStr(OBJ_FILE_SELECT_ACCEPT, verb);
     win_SetObjFormatStr(OBJ_FILE_SELECT_TITLE, title);
     win_get_obj_layout_rect(OBJ_FILE_SELECT_NAME_GROUP_LAYOUT, &r);
-    if (save != 1) {
+    if (save != FILE_SELECT_SAVE) {
         win_MakeGroupUnselectable(WIN_FILE_SELECT, 5);
         win_MakeGroupInvisible(WIN_FILE_SELECT, 5);
         r2 = r;
@@ -326,7 +328,7 @@ int far FileSelect(char far *name, char far *title, char far *verb, int save)
     }
     win_Open(WIN_FILE_SELECT);
 redraw:
-    if (save == 1)
+    if (save == FILE_SELECT_SAVE)
         win_DrawObjectNum(OBJ_FILE_SELECT_NAME_FRAME);
     *name = fname[0] = 0;
     nDirs = nFiles = 0;
@@ -358,7 +360,7 @@ retry:
     win_print_text_at_obj_offset(OBJ_FILE_SELECT_PATH, "", 0, 0);
     win_ClearObjToEOL(OBJ_FILE_SELECT_PATH);
     win_print_text_at_obj_offset(OBJ_FILE_SELECT_PATH, path, 4, 0);
-    if (save == 1) {
+    if (save == FILE_SELECT_SAVE) {
         win_GetObjRect(OBJ_FILE_SELECT_NAME_FRAME, &r3);
         tmp2 = r3.top;
         y = (r3.bottom + tmp2 - font_FontHeight() + 1) / 2;
@@ -428,7 +430,7 @@ first:
     for (;;) {
         if (kbd_poll_bios_key() && ((unsigned)path >= 0)) {
             key = kbd_read_key_code();
-            if (!(key & KEY_EXTENDED_BIT) && isalnum(key) && save == 1) {
+            if (!(key & KEY_EXTENDED_BIT) && isalnum(key) && save == FILE_SELECT_SAVE) {
                 text_entry_pending_key = key;
                 goto edit;
             }
@@ -469,7 +471,7 @@ edit:
                         }
                     if (*name != 0) {
                         *name = 0;
-                        if (save == 1)
+                        if (save == FILE_SELECT_SAVE)
                             win_DrawObjectNum(OBJ_FILE_SELECT_NAME_INPUT);
                         break;
                     }
@@ -512,10 +514,10 @@ drive:
         goto redraw;
     }
 cancel:
-    *name = ok = 0;
+    *name = ok = GAME_FILE_UNSUCCESSFUL;
     goto close;
 done:
-    ok = 1;
+    ok = GAME_FILE_SUCCESS;
 close:
     win_Close(WIN_FILE_SELECT);
     win_set_obj_layout_rect(OBJ_FILE_SELECT_NAME_GROUP_LAYOUT, &r);

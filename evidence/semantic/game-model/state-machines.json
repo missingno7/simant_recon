@@ -1,0 +1,1080 @@
+{
+  "schema": "simant-game-model-state-machines-v1",
+  "basis": "Ordered DOS source transitions; no redesign or inferred validation.",
+  "machines": [
+    {
+      "id": "tool-and-pause",
+      "states": [
+        -1,
+        10,
+        11
+      ],
+      "transitions": [
+        {
+          "trigger": "RandYard",
+          "from_state": "*",
+          "to_state": -1,
+          "effects": "Clear tool to normal. No direct GamePaused or SaveGamePaused reset is present in this routine.",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 375,
+              "anchor": "void far RandYard(void)",
+              "function": "RandYard"
+            }
+          ]
+        },
+        {
+          "trigger": "StartLifeTransfer when tool!=10",
+          "from_state": "*",
+          "to_state": 10,
+          "effects": "SaveGamePaused=GamePaused; set tool10 before PauseGame(1).",
+          "citations": [
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 556,
+              "anchor": "void far StartLifeTransfer(void)",
+              "function": "StartLifeTransfer"
+            }
+          ]
+        },
+        {
+          "trigger": "TargetAnt when tool!=11",
+          "from_state": "*",
+          "to_state": 11,
+          "effects": "SaveGamePaused=GamePaused; set tool11 before PauseGame(1).",
+          "citations": [
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 539,
+              "anchor": "void far TargetAnt(void)",
+              "function": "TargetAnt"
+            }
+          ]
+        },
+        {
+          "trigger": "StartLifeTransfer when already10 / successful exchange",
+          "from_state": 10,
+          "to_state": -1,
+          "effects": "EndLifeTransferMode clears tool then PauseGame(saved pause).",
+          "citations": [
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 556,
+              "anchor": "void far StartLifeTransfer(void)",
+              "function": "StartLifeTransfer"
+            },
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 573,
+              "anchor": "void far ExchangeLives(int a, int b, int c)",
+              "function": "ExchangeLives"
+            },
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 567,
+              "anchor": "void far EndLifeTransferMode(void)",
+              "function": "EndLifeTransferMode"
+            }
+          ]
+        },
+        {
+          "trigger": "TargetAnt when already11 / successful prey selection",
+          "from_state": 11,
+          "to_state": -1,
+          "effects": "EndTargetMode clears tool then restores saved pause; prey success sets MeSMode6.",
+          "citations": [
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 539,
+              "anchor": "void far TargetAnt(void)",
+              "function": "TargetAnt"
+            },
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 250,
+              "anchor": "void far processSpider(int x, int y, int mode)",
+              "function": "processSpider"
+            },
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 550,
+              "anchor": "void far EndTargetMode(void)",
+              "function": "EndTargetMode"
+            }
+          ]
+        },
+        {
+          "trigger": "SetPause(0)",
+          "from_state": [
+            10,
+            11
+          ],
+          "to_state": -1,
+          "effects": "End matching special mode first, then assign requested zero pause and clear message.",
+          "citations": [
+            {
+              "path": "src/ui/game_menu.c",
+              "line": 50,
+              "anchor": "void far SetPause(int value)",
+              "function": "SetPause"
+            }
+          ]
+        },
+        {
+          "trigger": "NewGame fresh selection",
+          "from_state": [
+            10,
+            11
+          ],
+          "to_state": -1,
+          "effects": "End matching selection before resetting yard. Load branch follows its own saved state.",
+          "citations": [
+            {
+              "path": "src/startup/game_session.c",
+              "line": 274,
+              "anchor": "int far NewGame(int flag)",
+              "function": "NewGame"
+            }
+          ]
+        }
+      ],
+      "notes": "Entry from the other special tool overwrites SaveGamePaused with current forced pause; it does not implicitly unwind the previous tool. Pause exception tests tool<10, not equality with -1."
+    },
+    {
+      "id": "map-plane-and-overlay",
+      "states": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "transitions": [
+        {
+          "trigger": "SetMapPlane(plane)",
+          "from_state": "*",
+          "to_state": "plane0..3",
+          "effects": "For plane0 first save OldMapPlane then store MapPlane0; the nested SetMapPlaneLocation(0) saves the now-zero MapPlane again, leaving OldMapPlane0. SetEditMode([0,0,1,2][plane]); select saved origin; call location setter; recenter/update.",
+          "citations": [
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 297,
+              "anchor": "void far SetMapPlane(int plane)",
+              "function": "SetMapPlane"
+            },
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 228,
+              "anchor": "void far SetMapPlaneLocation(int plane, int x, int y)",
+              "function": "SetMapPlaneLocation"
+            }
+          ]
+        },
+        {
+          "trigger": "SetMapPlaneLocation(plane,x,y)",
+          "from_state": "*",
+          "to_state": "plane0..3",
+          "effects": "Write plane and local bounds; zero selects current yard patch; nonzero centers/updates; SetMapModeAnt(plane); update tab/object selection. Does not write CurEditMode.",
+          "citations": [
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 228,
+              "anchor": "void far SetMapPlaneLocation(int plane, int x, int y)",
+              "function": "SetMapPlaneLocation"
+            }
+          ]
+        },
+        {
+          "trigger": "SetMapModeAnt same selected scent",
+          "from_state": "4..8",
+          "to_state": 1,
+          "effects": "Repeated scent selection becomes surface mode.",
+          "citations": [
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 119,
+              "anchor": "void far SetMapModeAnt(int mode)",
+              "function": "SetMapModeAnt"
+            }
+          ]
+        },
+        {
+          "trigger": "SetMapModeAnt scent with plane!=1",
+          "from_state": "*",
+          "to_state": "4..8",
+          "effects": "SetMapPlane(1) first, then store scent mode and select matching button.",
+          "citations": [
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 119,
+              "anchor": "void far SetMapModeAnt(int mode)",
+              "function": "SetMapModeAnt"
+            }
+          ]
+        },
+        {
+          "trigger": "SetMapModeAnt(0)",
+          "from_state": "*",
+          "to_state": 0,
+          "effects": "Store0, call SetYardMode(current), then return.",
+          "citations": [
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 119,
+              "anchor": "void far SetMapModeAnt(int mode)",
+              "function": "SetMapModeAnt"
+            }
+          ]
+        },
+        {
+          "trigger": "SetMapModeAnt(1..3)",
+          "from_state": "*",
+          "to_state": "1..3",
+          "effects": "Store mode and title, clear scent-button group; does not itself assign plane.",
+          "citations": [
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 119,
+              "anchor": "void far SetMapModeAnt(int mode)",
+              "function": "SetMapModeAnt"
+            }
+          ]
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "yard-view",
+      "states": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "transitions": [
+        {
+          "trigger": "Yard/House button",
+          "from_state": "0..1",
+          "to_state": "old XOR1",
+          "effects": "Toggle background bitmap; from strategic/graphic selects0.",
+          "citations": [
+            {
+              "path": "src/ui/yard_window.c",
+              "line": 75,
+              "anchor": "void far ProcYardEvent(struct Event far *ev)",
+              "function": "ProcYardEvent"
+            },
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 167,
+              "anchor": "void far SetYardMode(int newMode)",
+              "function": "SetYardMode"
+            }
+          ]
+        },
+        {
+          "trigger": "Strategic / Graphic button",
+          "from_state": "*",
+          "to_state": "2 / 3",
+          "effects": "Store selected mode; hide yard background; redraw.",
+          "citations": [
+            {
+              "path": "src/ui/yard_window.c",
+              "line": 75,
+              "anchor": "void far ProcYardEvent(struct Event far *ev)",
+              "function": "ProcYardEvent"
+            },
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 167,
+              "anchor": "void far SetYardMode(int newMode)",
+              "function": "SetYardMode"
+            }
+          ]
+        },
+        {
+          "trigger": "View menu yard/house/strategic/graphic",
+          "from_state": "*",
+          "to_state": "command-0x21",
+          "effects": "Set mode if different, select plane0, open/swap yard as needed.",
+          "citations": [
+            {
+              "path": "src/ui/game_menu.c",
+              "line": 95,
+              "anchor": "void far ProcMenu(struct Event far *ev)",
+              "function": "ProcMenu"
+            }
+          ]
+        },
+        {
+          "trigger": "SetYardMode(4)",
+          "from_state": "*",
+          "to_state": "unchanged",
+          "effects": "Restore old map plane; skip YardMode assignment and selection-table lookup.",
+          "citations": [
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 167,
+              "anchor": "void far SetYardMode(int newMode)",
+              "function": "SetYardMode"
+            }
+          ]
+        }
+      ],
+      "notes": "Mode3 full redraw uses72 Mac ticks; modes0..2 update on each eligible main redraw. Invalid direct/saved modes are not guarded; adjacency record covers mode5 lookup."
+    },
+    {
+      "id": "game-speed",
+      "states": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "transitions": [
+        {
+          "trigger": "main startup",
+          "from_state": "*",
+          "to_state": 1,
+          "effects": "Normal speed after successful chooser.",
+          "citations": [
+            {
+              "path": "src/startup/main.c",
+              "line": 83,
+              "anchor": "void main(int argc, char far * far *argv)",
+              "function": "main"
+            }
+          ]
+        },
+        {
+          "trigger": "Slow/Normal/Fast/Ultra menu",
+          "from_state": "*",
+          "to_state": "0/1/2/3",
+          "effects": "Set speed and synchronize menu checkmarks.",
+          "citations": [
+            {
+              "path": "src/ui/game_menu.c",
+              "line": 95,
+              "anchor": "void far ProcMenu(struct Event far *ev)",
+              "function": "ProcMenu"
+            },
+            {
+              "path": "src/ui/game_menu.c",
+              "line": 21,
+              "anchor": "void far SetMenuEntries(void)",
+              "function": "SetMenuEntries"
+            }
+          ]
+        },
+        {
+          "trigger": "main outer iteration",
+          "from_state": "same",
+          "to_state": "same",
+          "effects": "Add delay21/7/0/-1; step if permitted; Ultra redraw only phase&3==0.",
+          "citations": [
+            {
+              "path": "src/startup/main.c",
+              "line": 83,
+              "anchor": "void main(int argc, char far * far *argv)",
+              "function": "main"
+            }
+          ]
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "option-words",
+      "states": [
+        0,
+        1
+      ],
+      "transitions": [
+        {
+          "trigger": "menu commands0x31..0x36",
+          "from_state": "any word",
+          "to_state": "!old",
+          "effects": "Index=command-0x31; logical negation normalizes that word. Music first StopSong, including when enabling.",
+          "citations": [
+            {
+              "path": "src/ui/game_menu.c",
+              "line": 95,
+              "anchor": "void far ProcMenu(struct Event far *ev)",
+              "function": "ProcMenu"
+            }
+          ]
+        },
+        {
+          "trigger": "yellow birth/death animation",
+          "from_state": "*",
+          "to_state": "temporarily0 then saved",
+          "effects": "Temporarily suppress effects word2 and restore prior value.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 366,
+              "anchor": "void far YellowBirth(int plane, int x, int y, int type, int mode)",
+              "function": "YellowBirth"
+            },
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 494,
+              "anchor": "void far YellowDeath(int cause)",
+              "function": "YellowDeath"
+            }
+          ]
+        }
+      ],
+      "notes": "Storage initial words[0,1,1,1,1,0]; load copies raw words. Some simulation silly-option consumers require exactly1, others any nonzero. Existing OPTION_SILLY_SOUNDS also gates balloons through overlapping physical fd_3D57_07B2."
+    },
+    {
+      "id": "game-type",
+      "states": [
+        0,
+        1,
+        2,
+        3,
+        -1
+      ],
+      "transitions": [
+        {
+          "trigger": "fresh chooser objects0x202/203/204/206",
+          "from_state": "*",
+          "to_state": "selected type",
+          "effects": "Quick1 Full2 Experimental3 Tutorial0; end special tool; RandYard; default windows; Tutorial arms lesson1.",
+          "citations": [
+            {
+              "path": "src/startup/game_session.c",
+              "line": 274,
+              "anchor": "int far NewGame(int flag)",
+              "function": "NewGame"
+            }
+          ]
+        },
+        {
+          "trigger": "Load chooser",
+          "from_state": "*",
+          "to_state": "loaded word",
+          "effects": "On failure reopen chooser. On success local return r=1, while CurGameType remains loaded type.",
+          "citations": [
+            {
+              "path": "src/startup/game_session.c",
+              "line": 274,
+              "anchor": "int far NewGame(int flag)",
+              "function": "NewGame"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 107,
+              "anchor": "int far LoadGame(void)",
+              "function": "LoadGame"
+            }
+          ]
+        },
+        {
+          "trigger": "Quick tools menu accepted",
+          "from_state": 1,
+          "to_state": 3,
+          "effects": "Retain maps; ClearMyLife; MeMode2; InitSpider; title refresh.",
+          "citations": [
+            {
+              "path": "src/ui/editor_menus.c",
+              "line": 71,
+              "anchor": "void far EditToolsMenu(void)",
+              "function": "EditToolsMenu"
+            },
+            {
+              "path": "src/ui/minimap.c",
+              "line": 119,
+              "anchor": "void far MapToolsMenu(void)",
+              "function": "MapToolsMenu"
+            }
+          ]
+        },
+        {
+          "trigger": "Experiment tool7",
+          "from_state": 3,
+          "to_state": 1,
+          "effects": "InitYelloAnt; install player Life when viewing surface; request return song; SetExpTool(7) still occurs.",
+          "citations": [
+            {
+              "path": "src/ui/editor_menus.c",
+              "line": 71,
+              "anchor": "void far EditToolsMenu(void)",
+              "function": "EditToolsMenu"
+            },
+            {
+              "path": "src/ui/minimap.c",
+              "line": 119,
+              "anchor": "void far MapToolsMenu(void)",
+              "function": "MapToolsMenu"
+            }
+          ]
+        },
+        {
+          "trigger": "short read during load",
+          "from_state": "*",
+          "to_state": -1,
+          "effects": "Partial stores retained; error sentinel consumed by DoEvent.",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 107,
+              "anchor": "int far LoadGame(void)",
+              "function": "LoadGame"
+            },
+            {
+              "path": "src/ui/game_events.c",
+              "line": 68,
+              "anchor": "int far DoEvent(void)",
+              "function": "DoEvent"
+            }
+          ]
+        }
+      ],
+      "notes": "Tutorial generation and simulation/outcome paths remain owned by existing yard/world registries; this graph records UI/session transitions only."
+    },
+    {
+      "id": "experiment-menu",
+      "states": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        -1
+      ],
+      "transitions": [
+        {
+          "trigger": "open",
+          "from_state": "*",
+          "to_state": "CurExpTool",
+          "effects": "Highlight current tool; result/openSub start-1.",
+          "citations": [
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 44,
+              "anchor": "int far DoExpMenu(int x, int y)",
+              "function": "DoExpMenu"
+            }
+          ]
+        },
+        {
+          "trigger": "hover tool0..6",
+          "from_state": "*",
+          "to_state": "hovered tool",
+          "effects": "Close prior submenu; open indexed submenu when present; restore signed remembered selection unless-1.",
+          "citations": [
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 44,
+              "anchor": "int far DoExpMenu(int x, int y)",
+              "function": "DoExpMenu"
+            }
+          ]
+        },
+        {
+          "trigger": "submenu event n>=2",
+          "from_state": "same",
+          "to_state": "same",
+          "effects": "ExpSubStates[cur]=low item-2; no n upper bound or validated cur is inferred.",
+          "citations": [
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 44,
+              "anchor": "int far DoExpMenu(int x, int y)",
+              "function": "DoExpMenu"
+            }
+          ]
+        },
+        {
+          "trigger": "Enter / desktop click / release",
+          "from_state": "hovered",
+          "to_state": "hovered",
+          "effects": "Return current tool; caller SetExpTool; tool7 additionally changes game type.",
+          "citations": [
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 44,
+              "anchor": "int far DoExpMenu(int x, int y)",
+              "function": "DoExpMenu"
+            },
+            {
+              "path": "src/ui/editor_menus.c",
+              "line": 71,
+              "anchor": "void far EditToolsMenu(void)",
+              "function": "EditToolsMenu"
+            },
+            {
+              "path": "src/ui/minimap.c",
+              "line": 119,
+              "anchor": "void far MapToolsMenu(void)",
+              "function": "MapToolsMenu"
+            }
+          ]
+        },
+        {
+          "trigger": "Escape",
+          "from_state": "*",
+          "to_state": -1,
+          "effects": "Cancel; caller leaves tool unchanged.",
+          "citations": [
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 44,
+              "anchor": "int far DoExpMenu(int x, int y)",
+              "function": "DoExpMenu"
+            },
+            {
+              "path": "src/ui/editor_menus.c",
+              "line": 71,
+              "anchor": "void far EditToolsMenu(void)",
+              "function": "EditToolsMenu"
+            },
+            {
+              "path": "src/ui/minimap.c",
+              "line": 119,
+              "anchor": "void far MapToolsMenu(void)",
+              "function": "MapToolsMenu"
+            }
+          ]
+        }
+      ],
+      "notes": "Submenu slots0/7 initializeFF; slots1..6 initialize0. UI resource ranges establish nominal choices; malformed signed-char and out-of-bounds paths remain explicit."
+    },
+    {
+      "id": "edit-scent",
+      "states": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "transitions": [
+        {
+          "trigger": "scent menu accepted item",
+          "from_state": "*",
+          "to_state": "item-1",
+          "effects": "Set overlay, select indicator iff not-1, force redraw.",
+          "citations": [
+            {
+              "path": "src/ui/editor_menus.c",
+              "line": 31,
+              "anchor": "void far EditScentMenu(void)",
+              "function": "EditScentMenu"
+            }
+          ]
+        },
+        {
+          "trigger": "SetAlarmDropState(on) with MePlane1 and MeMode0",
+          "from_state": "*",
+          "to_state": 0,
+          "effects": "Set overlay0, selected indicator and MeDropAlarm1; quiet suppresses sound only. Otherwise reject without changing overlay.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 878,
+              "anchor": "void far SetAlarmDropState(int state, int quiet)",
+              "function": "SetAlarmDropState"
+            }
+          ]
+        },
+        {
+          "trigger": "SetAlarmDropState(off)",
+          "from_state": "*",
+          "to_state": -1,
+          "effects": "Clear alarm flag and indicator; set normal terrain even when quiet.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 878,
+              "anchor": "void far SetAlarmDropState(int state, int quiet)",
+              "function": "SetAlarmDropState"
+            }
+          ]
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "save-discard-cancel",
+      "states": [
+        0,
+        1,
+        2
+      ],
+      "transitions": [
+        {
+          "trigger": "D/d/Enter or object0x2103",
+          "from_state": "waiting",
+          "to_state": 0,
+          "effects": "Discard dirty game; continue load/quit.",
+          "citations": [
+            {
+              "path": "src/startup/game_session.c",
+              "line": 199,
+              "anchor": "int far ui_prompt_save_discard_cancel(int which)",
+              "function": "ui_prompt_save_discard_cancel"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 107,
+              "anchor": "int far LoadGame(void)",
+              "function": "LoadGame"
+            },
+            {
+              "path": "src/startup/game_session.c",
+              "line": 136,
+              "anchor": "int far MenuQuit(void)",
+              "function": "MenuQuit"
+            }
+          ]
+        },
+        {
+          "trigger": "S/s or object0x2104",
+          "from_state": "waiting",
+          "to_state": 1,
+          "effects": "Call SaveGame(0); repeat prompt while unsuccessful.",
+          "citations": [
+            {
+              "path": "src/startup/game_session.c",
+              "line": 199,
+              "anchor": "int far ui_prompt_save_discard_cancel(int which)",
+              "function": "ui_prompt_save_discard_cancel"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 107,
+              "anchor": "int far LoadGame(void)",
+              "function": "LoadGame"
+            },
+            {
+              "path": "src/startup/game_session.c",
+              "line": 136,
+              "anchor": "int far MenuQuit(void)",
+              "function": "MenuQuit"
+            }
+          ]
+        },
+        {
+          "trigger": "C/c/Escape or object0x2105",
+          "from_state": "waiting",
+          "to_state": 2,
+          "effects": "Abort caller action.",
+          "citations": [
+            {
+              "path": "src/startup/game_session.c",
+              "line": 199,
+              "anchor": "int far ui_prompt_save_discard_cancel(int which)",
+              "function": "ui_prompt_save_discard_cancel"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 107,
+              "anchor": "int far LoadGame(void)",
+              "function": "LoadGame"
+            },
+            {
+              "path": "src/startup/game_session.c",
+              "line": 136,
+              "anchor": "int far MenuQuit(void)",
+              "function": "MenuQuit"
+            }
+          ]
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "load-game",
+      "states": [
+        0,
+        1
+      ],
+      "transitions": [
+        {
+          "trigger": "cancel prompt/file selector",
+          "from_state": "pending",
+          "to_state": 0,
+          "effects": "Return0; before file open no load reset.",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 107,
+              "anchor": "int far LoadGame(void)",
+              "function": "LoadGame"
+            }
+          ]
+        },
+        {
+          "trigger": "valid open",
+          "from_state": "pending",
+          "to_state": "loading",
+          "effects": "Remember path and clear dirty before open; DoPreLoadInits calls RandYard before copying307 records.",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 107,
+              "anchor": "int far LoadGame(void)",
+              "function": "LoadGame"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 557,
+              "anchor": "void far DoPreLoadInits(void)",
+              "function": "DoPreLoadInits"
+            }
+          ]
+        },
+        {
+          "trigger": "record short read",
+          "from_state": "loading",
+          "to_state": 0,
+          "effects": "Set CurGameType=-1; leave prior reset/record writes; close descriptor.",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 107,
+              "anchor": "int far LoadGame(void)",
+              "function": "LoadGame"
+            }
+          ]
+        },
+        {
+          "trigger": "all records read",
+          "from_state": "loading",
+          "to_state": 1,
+          "effects": "Set menus; PauseGame1; reconstruct Life grids and view state; conditionally StopSong via overlapping music word.",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 107,
+              "anchor": "int far LoadGame(void)",
+              "function": "LoadGame"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 567,
+              "anchor": "void far DoLoadInitializations(void)",
+              "function": "DoLoadInitializations"
+            }
+          ]
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "save-game",
+      "states": [
+        0,
+        1
+      ],
+      "transitions": [
+        {
+          "trigger": "useLast and remembered path",
+          "from_state": "pending",
+          "to_state": "open",
+          "effects": "Reuse path; otherwise FileSelect(save1).",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 159,
+              "anchor": "int far SaveGame(int useLast)",
+              "function": "SaveGame"
+            }
+          ]
+        },
+        {
+          "trigger": "existing file",
+          "from_state": "open",
+          "to_state": "write or select",
+          "effects": "Overwrite choice set0: result0 writes; otherwise close/reselect.",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 159,
+              "anchor": "int far SaveGame(int useLast)",
+              "function": "SaveGame"
+            }
+          ]
+        },
+        {
+          "trigger": "write returns-1",
+          "from_state": "write",
+          "to_state": 0,
+          "effects": "Clear remembered filename, report, close and delete target. Positive short writes are not rejected.",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 159,
+              "anchor": "int far SaveGame(int useLast)",
+              "function": "SaveGame"
+            }
+          ]
+        },
+        {
+          "trigger": "loop completes",
+          "from_state": "write",
+          "to_state": 1,
+          "effects": "Clear dirty, report success, remember path and close.",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 159,
+              "anchor": "int far SaveGame(int useLast)",
+              "function": "SaveGame"
+            }
+          ]
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "balloon-queue",
+      "states": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "transitions": [
+        {
+          "trigger": "AddMsgBalloon visible with count<6",
+          "from_state": "count",
+          "to_state": "count+1",
+          "effects": "Style10 uses pixel coordinates, others convert tile coords with+8. Append position/plane/style/message.",
+          "citations": [
+            {
+              "path": "src/ui/edit_view.c",
+              "line": 1786,
+              "anchor": "void far AddMsgBalloon(int x, int y, int plane, int style, char far *msg)",
+              "function": "AddMsgBalloon"
+            }
+          ]
+        },
+        {
+          "trigger": "DrawBalloons",
+          "from_state": "*",
+          "to_state": 0,
+          "effects": "At most one visible message rendered; MakeBalloon tail0; clears whole queue. First null message breaks scan.",
+          "citations": [
+            {
+              "path": "src/ui/edit_view.c",
+              "line": 1957,
+              "anchor": "void far DrawBalloons(void)",
+              "function": "DrawBalloons"
+            }
+          ]
+        }
+      ],
+      "notes": "CurBalloonFlags is written but DrawBalloons does not read it; style is not proof of multiple tail kinds."
+    },
+    {
+      "id": "theme-round-robin",
+      "states": [
+        0,
+        1,
+        2
+      ],
+      "transitions": [
+        {
+          "trigger": "RandYard",
+          "from_state": "*",
+          "to_state": 0,
+          "effects": "Reset variant and theme timestamp.",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 375,
+              "anchor": "void far RandYard(void)",
+              "function": "RandYard"
+            }
+          ]
+        },
+        {
+          "trigger": "TryAntTheme after7200 input ticks",
+          "from_state": "0/1/2",
+          "to_state": "1/2/0",
+          "effects": "Store timestamp; increment/wrap; request SONG_ANT_THEME_BASE+variant. Wrapper gates by initialized audio and music option.",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 644,
+              "anchor": "void far TryAntTheme(void)",
+              "function": "TryAntTheme"
+            },
+            {
+              "path": "src/sound/game_interface.c",
+              "line": 64,
+              "anchor": "void far myBeginSong(int song)",
+              "function": "myBeginSong"
+            }
+          ]
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "dialog-poll",
+      "states": [],
+      "transitions": [
+        {
+          "trigger": "DialogWaitInit(seconds)",
+          "from_state": "*",
+          "to_state": "waiting",
+          "effects": "Wait for button release; timestamp TickCount; delay=seconds*18.",
+          "citations": [
+            {
+              "path": "src/ui/view_dialog_helpers.c",
+              "line": 218,
+              "anchor": "void far DialogWaitInit(int secs)",
+              "function": "DialogWaitInit"
+            }
+          ]
+        },
+        {
+          "trigger": "DialogAbort",
+          "from_state": "waiting",
+          "to_state": "0 or1",
+          "effects": "Return1 on timeout or Escape; consumes pending key otherwise and returns0.",
+          "citations": [
+            {
+              "path": "src/ui/view_dialog_helpers.c",
+              "line": 405,
+              "anchor": "int far DialogAbort(void)",
+              "function": "DialogAbort"
+            }
+          ]
+        },
+        {
+          "trigger": "DialogAbortOrCont",
+          "from_state": "waiting",
+          "to_state": "0,1,or raw key",
+          "effects": "Timeout returns1; pending key returns unnormalized BIOS key; no input0. Callers test truthiness.",
+          "citations": [
+            {
+              "path": "src/ui/view_dialog_helpers.c",
+              "line": 414,
+              "anchor": "int far DialogAbortOrCont(void)",
+              "function": "DialogAbortOrCont"
+            }
+          ]
+        }
+      ],
+      "notes": "Do not label DialogAbortOrCont a three-valued accept/cancel result. It returns raw key codes as well as timeout1."
+    }
+  ]
+}

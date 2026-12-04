@@ -8,6 +8,8 @@
  * Functions not yet exact: ui_prompt_save_discard_cancel.
  */
 
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "windows_ids.h"
 
 typedef char far * far *Handle;
@@ -137,12 +139,12 @@ int far MenuQuit(void)
 
     if (gGameNeedsSaving) {
         do {
-            r = ui_prompt_save_discard_cancel(1);
-            if (r == 2)
+            r = ui_prompt_save_discard_cancel(SAVE_PROMPT_BEFORE_QUIT);
+            if (r == SAVE_PROMPT_CANCEL)
                 return 0;
-            if (r != 1)
+            if (r != SAVE_PROMPT_SAVE)
                 break;
-        } while (SaveGame(0) == 0);
+        } while (SaveGame(SAVE_CHOOSE_FILENAME) == 0);
     }
     app_cleanup_and_exit("SimAnt was brought to you by the people at MAXIS.  Thank you for playing.", 0);
 }
@@ -221,29 +223,29 @@ int far ui_prompt_save_discard_cancel(int which)
             case 0x0d:
             case 'D':
             case 'd':
-                result = 0;
+                result = SAVE_PROMPT_DISCARD;
                 goto done;
             case 'S':
             case 's':
-                result = 1;
+                result = SAVE_PROMPT_SAVE;
                 goto done;
             case 0x1b:
             case 'C':
             case 'c':
-                result = 2;
+                result = SAVE_PROMPT_CANCEL;
                 goto done;
             }
         }
         if (win_GetEvent(&ev)) {
             switch (ev.code) {
             case 0x2103:
-                result = 0;
+                result = SAVE_PROMPT_DISCARD;
                 goto done;
             case 0x2104:
-                result = 1;
+                result = SAVE_PROMPT_SAVE;
                 goto done;
             case 0x2105:
-                result = 2;
+                result = SAVE_PROMPT_CANCEL;
                 goto done;
             }
         }
@@ -285,23 +287,23 @@ int far NewGame(int flag)
         } else {
             switch (r) {
             case OBJ_SCENARIO_QUICK_GAME:
-                r = 1;
+                r = GAME_TYPE_QUICK;
                 break;
             case OBJ_SCENARIO_FULL_GAME:
-                r = 2;
+                r = GAME_TYPE_FULL;
                 break;
             case OBJ_SCENARIO_EXPERIMENTAL:
-                r = 3;
+                r = GAME_TYPE_EXPERIMENT;
                 break;
             case OBJ_SCENARIO_TUTORIAL:
-                r = 0;
+                r = GAME_TYPE_TUTORIAL;
                 break;
             }
             if (r >= 0 && r < 4) {
                 CurGameType = r;
-                if (CurGameTool == 10)
+                if (CurGameTool == GAME_TOOL_LIFE_TRANSFER)
                     EndLifeTransferMode();
-                else if (CurGameTool == 11)
+                else if (CurGameTool == GAME_TOOL_SPIDER_TARGET)
                     EndTargetMode();
                 SetDefaultWindPrompt(1);
                 SetEditWinTitle(0L);
@@ -310,7 +312,7 @@ int far NewGame(int flag)
                 RandYard();
                 WinPrintf("MePLane=%d", MePlane);
                 SetMapPlane(MePlane);
-                if (CurGameType == 0) {
+                if (CurGameType == GAME_TYPE_TUTORIAL) {
                     TutLesson = 1;
                     TutGiven = 0;
                     if (flag == 0)

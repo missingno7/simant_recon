@@ -8,6 +8,8 @@
  * Build profile: msc600ax; /AL /Os /Oe /Og.
  */
 
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "audio_ids.h"
 #include "strings_ids.h"
 
@@ -142,7 +144,7 @@ void far CountAnts(void)
     if (CastePopB[5] && TemCensus[12] == 0 && JustXfered == 0) {
         myBeginSong(SONG_BLACK_QUEEN_DIED, 0x7e);
         PictStrnDialog(0, STR_BLACK_QUEEN_DIED, 1);
-        if (CurGameType <= 1) {
+        if (CurGameType <= GAME_TYPE_QUICK) {
             PictStrnDialog(0, STR_DEFEATED_BY_REDS, 1);
             IsGameOver = 1;
             BlackWon = 0;
@@ -157,12 +159,12 @@ void far CountAnts(void)
     if (CastePopR[5] && TemCensus[28] == 0 && JustXfered == 0) {
         myBeginSong(SONG_RED_QUEEN_DIED, 0x7e);
         PictStrnDialog(0, STR_RED_QUEEN_DIED, 1);
-        if (CurGameType <= 1) {
+        if (CurGameType <= GAME_TYPE_QUICK) {
             PictStrnDialog(0, STR_DEFEATED_REDS, 1);
             IsGameOver = 1;
             BlackWon = 1;
         }
-        if (CurGameType == 2 && ColonyTotalRed == 1 && CurYardPnt[0] == 0xb && CurYardPnt[1] == 8)
+        if (CurGameType == GAME_TYPE_FULL && ColonyTotalRed == 1 && CurYardPnt[0] == 0xb && CurYardPnt[1] == 8)
             fd_3D57_0184[SRand1(6)][0] = 0x14;
     }
     BpopT = CastePopB[3] + CastePopB[1] + CastePopB[2] + CastePopB[4] + CastePopB[5];
@@ -643,8 +645,8 @@ void far TryAntTheme(void)
 {
     if (TickCount() >= LastThemeTime + 0x1c20) {
         LastThemeTime = TickCount();
-        if (++LastThemeSong > 2)
-            LastThemeSong = 0;
+        if (++LastThemeSong > THEME_VARIANT_LAST)
+            LastThemeSong = THEME_VARIANT_FIRST;
         myBeginSong(LastThemeSong + SONG_ANT_THEME_BASE, 0x7e);
     }
 }

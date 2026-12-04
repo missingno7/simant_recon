@@ -129,7 +129,7 @@ def normalized_sha(s):
     fails, even when the cited symbol and a few anchor strings still exist.
     """
     constants = {}
-    for family in ('ant','world','yard'):
+    for family in ('ant','world','yard','game','events'):
         header = ROOT / ('include/'+family+'_ids.h')
         if header.exists():
             constants.update(re.findall(r'^#define\s+(\w+)\s+(-?(?:0[xX][0-9a-fA-F]+|\d+))\s*$',

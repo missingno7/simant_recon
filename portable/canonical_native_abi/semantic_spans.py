@@ -100,6 +100,10 @@ class Contracts:
         # Whole-canonical literal index census. Width is the consumer's DOS
         # declaration, not the defining byte owner's element type.
         self.cross_accesses=[]
+        # Named literal indices have the same DOS cross-owner accesses as their
+        # former numeric spellings. Keep source offsets for the locator census.
+        constants={n:int(v,0) for header in (self.root/'include').glob('*_ids.h')
+                   for n,v in re.findall(r'^#define\s+(\w+)\s+(-?(?:0[xX][\da-fA-F]+|\d+))\s*$',header.read_text(),re.M)}
         for path,text in sorted(texts.items()):
             clean=mask_literals(text)
             declaration_ranges=[]
@@ -110,9 +114,12 @@ class Contracts:
                 name=match[2]
                 if name not in self.layout:continue
                 width=1 if 'char' in match[1] else 4 if 'long' in match[1] else 2
-                for use in re.finditer(r'\b'+re.escape(name)+r'\s*\[\s*(-?(?:0x[\da-fA-F]+|\d+))\s*\]',clean):
+                for use in re.finditer(r'\b'+re.escape(name)+r'\s*\[\s*(-?(?:0x[\da-fA-F]+|\d+)|[A-Za-z_]\w*)\s*\]',clean):
                     if any(lo<=use.start()<hi for lo,hi in declaration_ranges):continue
-                    index=int(use[1],0)
+                    if use[1] in constants:index=constants[use[1]]
+                    else:
+                        try:index=int(use[1],0)
+                        except ValueError:continue # Dynamic index, outside literal census.
                     if 0<=index and (index+1)*width<=self.layout[name]['bytes']:continue
                     # Negative indexes in supported-domain exclusions remain
                     # explicit debt; this contract realizes proven positive

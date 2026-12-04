@@ -17,6 +17,9 @@
  * declaration after 0AE8 decides the compare order in YellowCommandKey.
  */
 
+
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "audio_ids.h"
 #include "events_ids.h"
 #include "flags_ids.h"
@@ -96,13 +99,13 @@ void far processEdit(struct Event far *ePtr)
     }
     x = (ePtr->h - editTileRect.left) / tileWidth + MapPnt.x;
     y = (ePtr->v - editTileRect.top) / tileHeight + MapPnt.y;
-    if (CurGameType == 3) {
+    if (CurGameType == GAME_TYPE_EXPERIMENT) {
         processExp(x, y, shift);
         return;
     }
     if (YellowDied) YellowDied = 0;
     switch (CurGameTool) {
-    case -1:
+    case GAME_TOOL_NORMAL:
         if (!shift) {
             if (IsItYellow(MePlane, x, y) == 1) {
                 if (myButton() == 1) {
@@ -120,7 +123,7 @@ void far processEdit(struct Event far *ePtr)
                 return;
             MeCmd = ((MeColor ^ life) & 0x80) ? 3 : 4;
             MeTargLife = life;
-            if (MapPlane == 0)
+            if (MapPlane == MAP_PLANE_YARD)
                 MeTargLifePlane = 1;
             else
                 MeTargLifePlane = MapPlane;
@@ -131,7 +134,7 @@ void far processEdit(struct Event far *ePtr)
             return;
         }
         WinPrintf("\nMapPlane=%d", MapPlane);
-        if (MapPlane <= 1) {
+        if (MapPlane <= MAP_PLANE_SURFACE) {
             if (MeMode == 1) {
                 processSpider(x, y, shift);
                 return;
@@ -155,11 +158,11 @@ void far processEdit(struct Event far *ePtr)
         SetGoalsY(MapPlane, x, y);
         MeMoveMe = 1;
         return;
-    case 10:
-        ExchangeLives(MapPlane == 0 ? 1 : MapPlane, x, y);
+    case GAME_TOOL_LIFE_TRANSFER:
+        ExchangeLives(MapPlane == MAP_PLANE_YARD ? 1 : MapPlane, x, y);
         return;
-    case 11:
-        if (MapPlane <= 1 && MeMode == 1)
+    case GAME_TOOL_SPIDER_TARGET:
+        if (MapPlane <= MAP_PLANE_SURFACE && MeMode == 1)
             processSpider(x, y, shift);
         return;
     }
@@ -193,7 +196,7 @@ void far DoLaserFire(int x1, int y1, int x2, int y2)
     int originY;
 
     myBeginSound(SND_LASER, 0x8265, 0x3f);
-    if (MapPlane == 1) {
+    if (MapPlane == MAP_PLANE_SURFACE) {
         if (gfx_display_mode == 2) {
             x2 = (3 * x2) / 4;
             y2 = (3 * y2) / 4;
@@ -249,7 +252,7 @@ void far processSpider(int x, int y, int mode)
     int life;
     int idx;
 
-    if (mode < 1 && CurGameTool != 11) {
+    if (mode < 1 && CurGameTool != GAME_TOOL_SPIDER_TARGET) {
         Starg = -2;
         StargLife = -1;
         SMode = 0;
@@ -265,7 +268,7 @@ void far processSpider(int x, int y, int mode)
             StargLife = life;
             Starg = idx;
             SMode = 2;
-            if (CurGameTool == 11) {
+            if (CurGameTool == GAME_TOOL_SPIDER_TARGET) {
                 myBeginSound(SND_COMMAND_ACK, 0, 0x7e);
                 MeSMode = 6;
                 EndTargetMode();
@@ -273,7 +276,7 @@ void far processSpider(int x, int y, int mode)
             return;
         }
     }
-    if (CurGameTool == 11) {
+    if (CurGameTool == GAME_TOOL_SPIDER_TARGET) {
         myBeginSound(SND_REJECT, 0, 0x7e);
         return;
     }
@@ -367,9 +370,9 @@ void far YellowBirth(int plane, int x, int y, int type, int mode)
     int oldType;
     int i;
 
-    save = OptionStates[2];
+    save = OptionStates[OPTION_SOUND_EFFECTS];
     oldType = MeType;
-    OptionStates[2] = 0;
+    OptionStates[OPTION_SOUND_EFFECTS] = 0;
     MeMode = 0;
     if (mode == 0) {
         MeEgg = 1;
@@ -393,7 +396,7 @@ void far YellowBirth(int plane, int x, int y, int type, int mode)
         DoEditAndMapUpdateDraw();
     }
     win_FlushEvents();
-    OptionStates[2] = save;
+    OptionStates[OPTION_SOUND_EFFECTS] = save;
     myBeginSound(SND_EGG_ACTION, 0, 0x7e);
     myDelay(45L);
     ResetYellowVars(MePlane, MeLocX, MeLocY);
@@ -500,11 +503,11 @@ void far YellowDeath(int cause)
     SetSimCursor(6);
     SetDefaultWindPrompt(1);
     if (MeMode == 0 && (MeType & 8)) {
-        save = OptionStates[2];
-        OptionStates[2] = 0;
+        save = OptionStates[OPTION_SOUND_EFFECTS];
+        OptionStates[OPTION_SOUND_EFFECTS] = 0;
         if (!DropMyObject(MePlane, MeLocX, MeLocY, MeLocX, MeLocY))
             MeType = (MeType & 0x80) | (UnCarryCaste[(MeType & 0x78) >> 3] << 3);
-        OptionStates[2] = save;
+        OptionStates[OPTION_SOUND_EFFECTS] = save;
     }
     GotoMyAnt();
     DoEditAndMapUpdateDraw();
@@ -515,66 +518,66 @@ void far YellowDeath(int cause)
     case 0:
         myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);
         strn = MeStartedFight ? STR_DEATH_ATTACK_FAILED : STR_DEATH_ENEMY_ATTACK;
-        if (OptionStates[3]) PictStrnDialog(PIC_DEATH_FIGHT_OR_ELECTROCUTION, strn, 1);
+        if (OptionStates[OPTION_EVENTS]) PictStrnDialog(PIC_DEATH_FIGHT_OR_ELECTROCUTION, strn, 1);
         break;
     case 1:
-        if (OptionStates[3]) SpiderDialog();
+        if (OptionStates[OPTION_EVENTS]) SpiderDialog();
         BAntsEaten++;
         myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);
         AnimYellowFight(MePlane, MeLocX, MeLocY, MeDir, MeType, cause);
         break;
     case 2:
-        if (OptionStates[3]) LionDialog();
+        if (OptionStates[OPTION_EVENTS]) LionDialog();
         BAntsEaten++;
         myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);
         AnimYellowFight(MePlane, MeLocX, MeLocY, MeDir, MeType, cause);
         break;
     case 3:
         myBeginSound(SND_REJECT, 0, 0x7e);
-        if (OptionStates[3])
+        if (OptionStates[OPTION_EVENTS])
             PictStrnDialog(PIC_NONE, STR_DEATH_ANTS, 1);
         BAntsKilled++;
         break;
     case 4:
         myBeginSound(SND_REJECT, 0, 0x7e);
-        if (OptionStates[3])
+        if (OptionStates[OPTION_EVENTS])
             PictStrnDialog(PIC_NONE, STR_DEATH_MADNESS, 1);
         BAntsKilled++;
         break;
     case 5:
         myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);
-        if (OptionStates[3])
+        if (OptionStates[OPTION_EVENTS])
             PictStrnDialog(PIC_DEATH_FOOT, STR_DEATH_FOOT, 1);
         BAntsKilled++;
         break;
     case 6:
         myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);
-        if (OptionStates[3])
+        if (OptionStates[OPTION_EVENTS])
             PictStrnDialog(PIC_DEATH_MOWER, STR_DEATH_MOWER, 1);
         BAntsKilled++;
         break;
     case 7:
         myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);
-        if (OptionStates[3])
+        if (OptionStates[OPTION_EVENTS])
             PictStrnDialog(PIC_DEATH_DROWNED, STR_DEATH_DROWNED, 1);
         BAntsKilled++;
         break;
     case 8:
         myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);
-        if (OptionStates[3])
+        if (OptionStates[OPTION_EVENTS])
             PictStrnDialog(PIC_DEATH_STARVED, STR_DEATH_STARVED, 1);
         BAntsExpired++;
         break;
     case 9:
         myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);
-        if (OptionStates[3])
+        if (OptionStates[OPTION_EVENTS])
             PictStrnDialog(PIC_DEATH_INSECTICIDE, STR_DEATH_INSECTICIDE, 1);
         BAntsKilled++;
         break;
     case 10:
         BAntsKilled++;
         AnimYellowFight(MePlane, MeLocX, MeLocY, MeDir, MeType, 10);
-        if (OptionStates[3])
+        if (OptionStates[OPTION_EVENTS])
             PictStrnDialog(PIC_DEATH_FIGHT_OR_ELECTROCUTION, STR_DEATH_ELECTROCUTED, 1);
         break;
     }
@@ -642,11 +645,11 @@ void far YellowDeath(int cause)
         }
     }
     if (!found) {
-        if (CurGameType <= 1) {
+        if (CurGameType <= GAME_TYPE_QUICK) {
             IsGameOver = 1;
             BlackWon = 0;
             return;
-        } else if (CurGameType == 2) {
+        } else if (CurGameType == GAME_TYPE_FULL) {
             if (ColonyTotalBlack < 2) {
                 IsGameOver = 1;
                 BlackWon = 0;
@@ -702,10 +705,10 @@ void far SpecialXfer(void)
         else
             win_ToTop(WIN_YARD);
     }
-    SetYardMode(2);
+    SetYardMode(YARD_VIEW_STRATEGIC);
     ColonyUpdateFlag = 1;
-    SetMapPlane(0);
-    EditMessage(WindPromptStrs[20], -2L, 1);
+    SetMapPlane(MAP_PLANE_YARD);
+    EditMessage(WindPromptStrs[PROMPT_SELECT_BLACK_COLONY], -2L, 1);
     done = 0;
     while (!done) {
         if (!win_GetEvent(&ev))
@@ -733,11 +736,11 @@ void far SpecialXfer(void)
                 done = 1;
             } else {
                 myBeginSound(SND_REJECT, 0, 0x7e);
-                EditMessage(WindPromptStrs[19], 120L, 1);
+                EditMessage(WindPromptStrs[PROMPT_NO_BLACK_COLONY], 120L, 1);
             }
         } else {
             myBeginSound(SND_REJECT, 0, 0x7e);
-            EditMessage(WindPromptStrs[10], 120L, 1);
+            EditMessage(WindPromptStrs[PROMPT_OUT_OF_BOUNDS], 120L, 1);
         }
     }
     EditMessage(0L, -2L, 1);
@@ -761,7 +764,7 @@ void far LionDialog(void)
     int y0;
     int frame;
 
-    if (OptionStates[3] == 0)
+    if (OptionStates[OPTION_EVENTS] == 0)
         return;
     win_LockWin(WIN_ANIMATION_DIALOG);
     win_SetObjBitmap(OBJ_ANIMATION_DIALOG_PICTURE, PIC_ANT_LION_DIALOG_FRAME_BASE);
@@ -811,7 +814,7 @@ void far YellowDialog(int bitmap, int promptIndex)
     int x0;
     int y0;
 
-    if (OptionStates[3] == 0)
+    if (OptionStates[OPTION_EVENTS] == 0)
         return;
     win_LockWin(WIN_ANIMATION_DIALOG);
     win_SetObjBitmap(OBJ_ANIMATION_DIALOG_PICTURE, bitmap);
@@ -822,7 +825,7 @@ void far YellowDialog(int bitmap, int promptIndex)
     switch (bitmap) {
     case PIC_YELLOW_DEATH_DIALOG:
     case PIC_YELLOW_BIRTH_DIALOG:
-        win_PrintfAtObj(OBJ_ANIMATION_DIALOG_PROMPT, WindPromptStrs[promptIndex + 23]);
+        win_PrintfAtObj(OBJ_ANIMATION_DIALOG_PROMPT, WindPromptStrs[promptIndex + PROMPT_ANT_KILLED]);
         myDelay(300L);
         break;
     case PIC_YELLOW_DIALOG_EATING:
@@ -876,7 +879,7 @@ void far SetAlarmDropState(int state, int quiet)
 {
     if (state) {
         if (MePlane == 1 && MeMode == 0) {
-            ELayerMode = 0;
+            ELayerMode = EDIT_SCENT_ALARM;
             win_SetObjSelectedState(0x10, state);
             MeDropAlarm = 1;
             if (quiet == 0)
@@ -886,7 +889,7 @@ void far SetAlarmDropState(int state, int quiet)
     } else {
         MeDropAlarm = 0;
         win_SetObjSelectedState(0x10, state);
-        ELayerMode = -1;
+        ELayerMode = EDIT_SCENT_NONE;
         if (quiet == 0)
             myBeginSound(SND_COMMAND_ACK, 0, 0x7e);
     }
@@ -902,35 +905,35 @@ int far YellowCommandKey(int key)
     handled = 1;
     switch (key) {
     case 0x30:
-        YellowCommand(7);
+        YellowCommand(YELLOW_CMD_TOGGLE_ALARM);
         break;
     case 0x31:
         if (MeMode == 0) {
             if (MeType == 0x40 && MeNestStarted == 0)
-                YellowCommand(8);
+                YellowCommand(YELLOW_CMD_QUEEN_DROP_OR_LIFT);
             else
-                YellowCommand(1);
+                YellowCommand(YELLOW_CMD_RECRUIT_FIVE);
         } else
-            YellowCommand(10);
+            YellowCommand(YELLOW_CMD_SPIDER_TARGET);
         break;
     case 0x32:
         if (MeMode == 0) {
             if (MeType == 0x40 && MeNestStarted == 0)
-                YellowCommand(9);
+                YellowCommand(YELLOW_CMD_QUEEN_BECOME_WORKER);
             else
-                YellowCommand(2);
+                YellowCommand(YELLOW_CMD_RECRUIT_TEN);
         } else
-            YellowCommand(11);
+            YellowCommand(YELLOW_CMD_SPIDER_HUNT);
         break;
     case 0x33:
-        YellowCommand(4);
+        YellowCommand(YELLOW_CMD_RELEASE);
         break;
     case 0x34:
-        YellowCommand(5);
+        YellowCommand(YELLOW_CMD_RELEASE_ALL);
         break;
     case 0x58:
     case 0x78:
-        YellowCommand(6);
+        YellowCommand(YELLOW_CMD_EXCHANGE_BODY);
         break;
     case 0x88:
         if (*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 3) {
@@ -953,7 +956,7 @@ int far YellowCommandKey(int key)
         break;
     case 0x824:
         if (MeMode == 1)
-            YellowCommand(12);
+            YellowCommand(YELLOW_CMD_SPIDER_LASER);
         break;
     case KEY_EXT_HOME:
         myBeginSound(SND_COMMAND_ACK, 0, 0x7e);
@@ -977,40 +980,40 @@ void far YellowCommand(int cmd)
     if (MeMode > 1)
         return;
     switch (cmd) {
-    case 0:
+    case YELLOW_CMD_HELP:
         YellowHelp();
         break;
-    case 1:
+    case YELLOW_CMD_RECRUIT_FIVE:
         myBeginSong(SONG_RECRUIT_FIVE, 0x7e);
         Recruit(5);
         break;
-    case 2:
+    case YELLOW_CMD_RECRUIT_TEN:
         myBeginSong(SONG_RECRUIT_TEN, 0x7e);
         Recruit(10);
         break;
-    case 3:
+    case YELLOW_CMD_RECRUIT_THOUSAND:
         myBeginSong(SONG_RECRUIT_THOUSAND, 0x7e);
         Recruit(1000);
         break;
-    case 4:
+    case YELLOW_CMD_RELEASE:
         myBeginSong(SONG_RELEASE_RECRUITS, 0x7e);
         UnRecruit(0);
         break;
-    case 5:
+    case YELLOW_CMD_RELEASE_ALL:
         myBeginSong(SONG_RELEASE_ALL_RECRUITS, 0x7e);
         UnRecruit(1);
         break;
-    case 6:
+    case YELLOW_CMD_EXCHANGE_BODY:
         StartLifeTransfer();
         break;
-    case 7:
+    case YELLOW_CMD_TOGGLE_ALARM:
         SetAlarmDropState(!MeDropAlarm, 0);
         break;
-    case 8:
+    case YELLOW_CMD_QUEEN_DROP_OR_LIFT:
         if (MePlane != 1 || TryMyDropOrLift(MePlane, MeLocX, MeLocY) == -1)
             myBeginSound(SND_REJECT, 0, 0x7e);
         break;
-    case 9:
+    case YELLOW_CMD_QUEEN_BECOME_WORKER:
         if (MePlane == 2 && MeLocY >= 3) {
             SetSimCursor(6);
             YellowBirth(MePlane, MeLocX + Dx8[MeDir ^ 4] * 2,
@@ -1018,10 +1021,10 @@ void far YellowCommand(int cmd)
         } else
             myBeginSound(SND_REJECT, 0, 0x7e);
         break;
-    case 10:
+    case YELLOW_CMD_SPIDER_TARGET:
         TargetAnt();
         break;
-    case 11:
+    case YELLOW_CMD_SPIDER_HUNT:
         if (MeSMode == 7) {
             MeSMode = 0;
             myBeginSound(SND_ACCEPT, 0x56ee, 0x7e);
@@ -1030,7 +1033,7 @@ void far YellowCommand(int cmd)
             myBeginSound(SND_ACCEPT, 0x2b77, 0x7e);
         }
         break;
-    case 12:
+    case YELLOW_CMD_SPIDER_LASER:
         if (MeSMode == 8) {
             MeSMode = 0;
             myBeginSound(SND_ACCEPT, 0x56ee, 0x7e);

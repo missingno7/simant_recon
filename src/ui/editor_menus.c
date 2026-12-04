@@ -8,6 +8,9 @@
  * Build profile: msc600ax; /AL /Os /Og /Oe.
  */
 
+
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "audio_ids.h"
 #include "hardware_ids.h"
 #include "pictures_ids.h"
@@ -30,11 +33,11 @@ void far EditScentMenu(void)
     int r;
 
     r = win_DoProxMenu(WIN_SCENT_MENU, ELayerMode + 1);
-    if (r == -1)
+    if (r == PROX_MENU_CANCEL)
         return;
     ELayerMode = r - 1;
     clip_SetWin(WIN_EDIT);
-    win_SetObjSelectedState(0x10, ELayerMode != -1);
+    win_SetObjSelectedState(0x10, ELayerMode != EDIT_SCENT_NONE);
     ForceUpdateEdit();
 }
 
@@ -72,28 +75,28 @@ void far EditToolsMenu(void)
 
     win_GetObjRect(7, &r);
     switch (CurGameType) {
-    case 1:
+    case GAME_TYPE_QUICK:
         if (win_DoProxMenu(WIN_QUICK_GAME_TOOLS_MENU, -1, r.right + 2, r.top) < 0)
             break;
         SetExpTool(CurExpTool);
-        CurGameType = 3;
+        CurGameType = GAME_TYPE_EXPERIMENT;
         ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);
         MeMode = 2;
         InitSpider();
         SetEditWinTitle(0, 0);
         myBeginSound(SND_ACCEPT, 0, 0x7e);
         break;
-    case 2:
+    case GAME_TYPE_FULL:
         win_DoProxMenu(WIN_FULL_GAME_TOOLS_MENU, -1, r.right + 2, r.top);
         break;
-    case 3:
+    case GAME_TYPE_EXPERIMENT:
         WinPrintf("\nITEM=%x, startTool=%x", item = DoExpMenu(r.right + 2, r.top), 7);
-        if (item == -1)
+        if (item == PROX_MENU_CANCEL)
             break;
-        if (item == 7) {
-            CurGameType = 1;
+        if (item == EXP_TOOL_RETURN_TO_ANT) {
+            CurGameType = GAME_TYPE_QUICK;
             InitYelloAnt();
-            if (MapPlane == 1)
+            if (MapPlane == MAP_PLANE_SURFACE)
                 SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 0xff);
             SetEditWinTitle(0, 0);
             myBeginSong(SONG_RETURN_TO_ANT, 0x7e);
@@ -217,9 +220,9 @@ int far MagnifyMenu(int x, int y, int plane)
 
 int far AntMenu(struct Event far *ev)
 {
-    static char antCmds[4] = { 8, 9, 0, 0 };
-    static char nestCmds[6] = { 1, 2, 4, 5, 6, 0 };
-    static char spiderCmds[4] = { 10, 11, 6, 0 };
+    static char antCmds[4] = { YELLOW_CMD_QUEEN_DROP_OR_LIFT, YELLOW_CMD_QUEEN_BECOME_WORKER, YELLOW_CMD_HELP, YELLOW_CMD_HELP };
+    static char nestCmds[6] = { YELLOW_CMD_RECRUIT_FIVE, YELLOW_CMD_RECRUIT_TEN, YELLOW_CMD_RELEASE, YELLOW_CMD_RELEASE_ALL, YELLOW_CMD_EXCHANGE_BODY, YELLOW_CMD_HELP };
+    static char spiderCmds[4] = { YELLOW_CMD_SPIDER_TARGET, YELLOW_CMD_SPIDER_HUNT, YELLOW_CMD_EXCHANGE_BODY, YELLOW_CMD_HELP };
     int n;
     int r;
     int cmd;
@@ -250,14 +253,14 @@ int far AntMenu(struct Event far *ev)
         cmd = r;
         if (MeMode == 1) {
             cmd = spiderCmds[cmd];
-            if (cmd == 11 && (*(char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 8))
-                cmd = 12;
+            if (cmd == YELLOW_CMD_SPIDER_HUNT && (*(char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 8))
+                cmd = YELLOW_CMD_SPIDER_LASER;
         } else if (MeType == 0x40 && MeNestStarted == 0)
             cmd = antCmds[cmd];
         else {
             cmd = nestCmds[cmd];
-            if (cmd == 2 && (*(char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 3))
-                cmd = 3;
+            if (cmd == YELLOW_CMD_RECRUIT_TEN && (*(char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 3))
+                cmd = YELLOW_CMD_RECRUIT_THOUSAND;
         }
         YellowCommand(cmd);
     }

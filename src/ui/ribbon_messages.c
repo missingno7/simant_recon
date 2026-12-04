@@ -6,6 +6,7 @@
  * Windows: SIMANT, from recorded function pairs in the Windows symbol inventory.
  */
 
+#include "game_ids.h"
 #include "rect.h"
 
 #include "pt.h"
@@ -46,7 +47,7 @@ extern int far map_yard_redraw_pending;
 
 void far EditMessage(char far *message, long duration, int mode)
 {
-    if (mode == 0 && (OptionStates[4] == 0 || editMessage != 0L)) {
+    if (mode == 0 && (OptionStates[OPTION_MESSAGES] == 0 || editMessage != 0L)) {
         if (message != 0L || edit_message_deadline != 0x7fffffffL)
             return;
     }

@@ -19,6 +19,9 @@
  *    Alternative scopes and prototype-name removals also match; these forms are inferred.
  */
 
+
+#include "game_ids.h"
+#include "yard_ids.h"
 #include "audio_ids.h"
 #include "pictures_ids.h"
 #include "strings_ids.h"
@@ -105,7 +108,7 @@ long far CalcScore(int far *scores)
     else
         scores[3] = 100;
 
-    if (CurGameType == 2 || CurGameType == 3) {
+    if (CurGameType == GAME_TYPE_FULL || CurGameType == GAME_TYPE_EXPERIMENT) {
         n = RColoniesStarted + BColoniesStarted;
         if (n > 0)
             scores[4] = (long)BColoniesStarted * 100 / n;
@@ -142,7 +145,7 @@ long far CalcScore(int far *scores)
     for (k = 0; k < 8; k++)
         score += (long)scores[k] * weights[k] * 51;
 
-    if (CurGameType != 2) {
+    if (CurGameType != GAME_TYPE_FULL) {
         score = score * 29 / 10;
         if (GameTime < 4100) {
             q = GameTime / 100;
@@ -267,14 +270,14 @@ void far ScoreDialog(void)
     win_LockWin(WIN_SCORE);
     for (i = 0; i < 4; i++)
         win_SetObjFormatStr(OBJ_SCORE_FIRST_PERCENT + i, scores[i]);
-    win_SetObjFormatStr(OBJ_SCORE_CONTINUE, WindPromptStrs[14]);
+    win_SetObjFormatStr(OBJ_SCORE_CONTINUE, WindPromptStrs[PROMPT_CONTINUE]);
     win_FlushEvents();
     win_Open(WIN_SCORE);
     if (gfx_screen_width_pixels == 320)
         font_SetFont(0);
     else
         font_SetFont(4);
-    if (CurGameType == 2) {
+    if (CurGameType == GAME_TYPE_FULL) {
         for (i = 4; i < 8; i++)
             win_PrintfAtObj(OBJ_SCORE_FIRST_PERCENT + i, "%d%%", scores[i]);
     } else {
@@ -285,7 +288,7 @@ void far ScoreDialog(void)
         font_SetFont(3);
     else
         font_SetFont(4);
-    if (CurGameType == 3) {
+    if (CurGameType == GAME_TYPE_EXPERIMENT) {
         win_PrintfAtObj(OBJ_SCORE_OVERALL_TITLE, MiscStrs[17]);
         win_PrintfAtObj(OBJ_SCORE_OVERALL_VALUE, MiscStrs[18]);
         ev.code = 0;
@@ -397,14 +400,14 @@ extern void far EditMessage(void far *text, long pos, int mode);
 
 void far SetDefaultWindPrompt(int mode)
 {
-    if (GamePaused == 0)
+    if (GamePaused == GAME_RUNNING)
         EditMessage(0L, -2L, mode);
-    else if (CurGameTool == -1)
-        EditMessage(WindPromptStrs[2], -2L, mode);
-    else if (CurGameTool == 10)
-        EditMessage(WindPromptStrs[3], -2L, mode);
-    else if (CurGameTool == 11)
-        EditMessage(WindPromptStrs[17], -2L, mode);
+    else if (CurGameTool == GAME_TOOL_NORMAL)
+        EditMessage(WindPromptStrs[PROMPT_PAUSED], -2L, mode);
+    else if (CurGameTool == GAME_TOOL_LIFE_TRANSFER)
+        EditMessage(WindPromptStrs[PROMPT_EXCHANGE_BODY], -2L, mode);
+    else if (CurGameTool == GAME_TOOL_SPIDER_TARGET)
+        EditMessage(WindPromptStrs[PROMPT_SELECT_SPIDER_PREY], -2L, mode);
 }
 
 extern int far OptionStates[];
@@ -418,7 +421,7 @@ void far PictStrnDialog(int picture, int object, int force)
     char far * far *strings;
 
     WinPrintf("StrnID=%d", object);
-    if (force || OptionStates[3]) {
+    if (force || OptionStates[OPTION_EVENTS]) {
         count = 0;
         strings = LoadStringAnt(object);
         if (strings)
@@ -508,16 +511,16 @@ void far EndGameDialog(void)
     long score, s;
     int level, played;
 
-    if (OptionStates[1]) {
+    if (OptionStates[OPTION_MUSIC]) {
         if (BlackWon == 0)
             myBeginSong(SONG_END_GAME_LOSS, 0x7e);
-        else if (CurGameType == 2)
+        else if (CurGameType == GAME_TYPE_FULL)
             myBeginSong(SONG_END_GAME_WIN, 0x7e);
         else
             myBeginSong(SONG_END_GAME_WIN, 0x7e);
     }
     score = CalcScore(scores);
-    s = CurGameType == 2 ? score / 5 : score;
+    s = CurGameType == GAME_TYPE_FULL ? score / 5 : score;
     if (s < 214220L)
         level = 0;
     else if (s < 428440L)

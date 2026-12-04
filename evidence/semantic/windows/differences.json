@@ -340,8 +340,8 @@
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 117,
-          "anchor": "r = ui_prompt_save_discard_cancel(0);",
+          "line": 119,
+          "anchor": "r = ui_prompt_save_discard_cancel(SAVE_PROMPT_BEFORE_LOAD);",
           "symbol": "LoadGame",
           "address": "S09:35F5:0000"
         }
@@ -539,7 +539,7 @@
         },
         {
           "file": "src/ui/view_dialog_helpers.c",
-          "line": 194,
+          "line": 195,
           "anchor": "return TickCount() * 3;",
           "symbol": "MacTickCount",
           "address": "root:00F8:02BE"
@@ -1355,7 +1355,7 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 218,
+          "line": 220,
           "anchor": "SetSRandSeed(seed);",
           "symbol": "RandWorld",
           "address": "S08:35F5:0050"
@@ -1383,7 +1383,7 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 410,
+          "line": 412,
           "anchor": "YMapSeeds[0][i] = (RRand(0x7fff) - 0xc000) & 0x7fff;",
           "symbol": "RandYard",
           "address": "S08:35F5:059B"
@@ -1411,7 +1411,7 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 624,
+          "line": 626,
           "anchor": "MakeRedQueen(x + 2, y, 2);",
           "symbol": "PlaceRedQueen",
           "address": "S08:35F5:0D12"
@@ -2011,22 +2011,22 @@
       "dos": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 59,
-          "anchor": "static char weights[8]",
+          "line": 62,
+          "anchor": "static char weights[8] = { 13, 17, 19, 23, 29, 31, 37, 41 };",
           "symbol": "CalcScore",
           "address": "S14:384C:0000"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 126,
+          "line": 129,
           "anchor": "scores[6] = (long)sum * 100 / 155;",
           "symbol": "CalcScore",
           "address": "S14:384C:0000"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 154,
-          "anchor": "if (GameTime < 8100)",
+          "line": 157,
+          "anchor": "if (GameTime < 8100) {",
           "symbol": "CalcScore",
           "address": "S14:384C:0000"
         }
@@ -2187,7 +2187,7 @@
       "dos": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 266,
+          "line": 269,
           "anchor": "OverallScore = CalcScore(scores);",
           "symbol": "ScoreDialog",
           "address": "S14:384C:05C6"
@@ -2292,8 +2292,8 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 911,
-          "anchor": "void far DrawSpider(void)",
+          "line": 914,
+          "anchor": "void far DrawSpider(void);",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
         }
@@ -2361,8 +2361,8 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1118,
-          "anchor": "void far DrawPalps(int x, int y, int dir)",
+          "line": 1121,
+          "anchor": "void far DrawPalps(int x, int y, int dir);",
           "symbol": "DrawPalps",
           "address": "root:0250:2166"
         }
@@ -2394,8 +2394,8 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1838,
-          "anchor": "if (!fd_3D57_07B2 || ELayerMode != -1)",
+          "line": 1841,
+          "anchor": "if (!fd_3D57_07B2 || ELayerMode != EDIT_SCENT_NONE)",
           "symbol": "DrawCurBalloons",
           "address": "root:0250:454D"
         }
@@ -2499,7 +2499,7 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 614,
+          "line": 617,
           "anchor": "x = SRand1(400) + 50;",
           "symbol": "DrawRain",
           "address": "S13:384C:0E11"
@@ -2540,7 +2540,7 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 650,
+          "line": 653,
           "anchor": "if (i >= 16 || QueenStorageB <= i)",
           "symbol": "DrawSwarm",
           "address": "S13:384C:0EE0"
@@ -2639,7 +2639,7 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 562,
+          "line": 565,
           "anchor": "if (RainOn)",
           "symbol": "Draw_SimYard",
           "address": "S13:384C:0B07"
@@ -2696,8 +2696,8 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 308,
-          "anchor": "if (GamePaused == 0 && MacTickCount() > BoyMsgCnt)",
+          "line": 311,
+          "anchor": "if (GamePaused == GAME_RUNNING && MacTickCount() > BoyMsgCnt)",
           "symbol": "DrawSimKid",
           "address": "S13:384C:047E"
         }
@@ -2733,14 +2733,14 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 952,
+          "line": 955,
           "anchor": "PreDrawBalloons();",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 953,
+          "line": 956,
           "anchor": "if (fd_50F6_37D2 != 500)",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
@@ -2832,15 +2832,15 @@
       "dos": [
         {
           "file": "src/ui/save_load.c",
-          "line": 199,
-          "anchor": "if (write(fd, p->data, p->count * p->size) == -1)",
+          "line": 201,
+          "anchor": "if (write(fd, p->data, p->count * p->size) == -1) {",
           "symbol": "SaveGame",
           "address": "S09:35F5:0188"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1001,
-          "anchor": "{ 2, 10, (void far *)(HistGraphColors + 20) }",
+          "line": 1003,
+          "anchor": "{ 2, 10, (void far *)(HistGraphColors + 20) },",
           "symbol": "SaveGame",
           "address": "S09:35F5:0188"
         }
@@ -2984,22 +2984,22 @@
       "dos": [
         {
           "file": "src/ui/save_load.c",
-          "line": 902,
-          "anchor": "{ 1, 8192, (void far *)&MapA }",
+          "line": 904,
+          "anchor": "{ 1, 8192, (void far *)&MapA },",
           "symbol": "SaveGame",
           "address": "S09:35F5:0188"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 910,
-          "anchor": "{ 1, 1000, (void far *)&AlistT }",
+          "line": 912,
+          "anchor": "{ 1, 1000, (void far *)&AlistT },",
           "symbol": "SaveGame",
           "address": "S09:35F5:0188"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 921,
-          "anchor": "{ 1, 500, (void far *)&RlistS }",
+          "line": 923,
+          "anchor": "{ 1, 500, (void far *)&RlistS },",
           "symbol": "SaveGame",
           "address": "S09:35F5:0188"
         }
@@ -3040,21 +3040,21 @@
       "dos": [
         {
           "file": "src/ui/save_load.c",
-          "line": 132,
+          "line": 134,
           "anchor": "DoPreLoadInits();",
           "symbol": "LoadGame",
           "address": "S09:35F5:0000"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 148,
+          "line": 150,
           "anchor": "DoLoadInitializations();",
           "symbol": "LoadGame",
           "address": "S09:35F5:0000"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 593,
+          "line": 595,
           "anchor": "FullCount();",
           "symbol": "DoLoadInitializations",
           "address": "S09:35F5:0DBB"
@@ -3157,8 +3157,8 @@
       "dos": [
         {
           "file": "src/ui/save_load.c",
-          "line": 122,
-          "anchor": "FileSelect(name, \"Load Game\", \"LOAD\", 0)",
+          "line": 124,
+          "anchor": "if (FileSelect(name, \"Load Game\", \"LOAD\", FILE_SELECT_LOAD) != 0) {",
           "symbol": "LoadGame",
           "address": "S09:35F5:0000"
         },
@@ -3347,15 +3347,15 @@
       "dos": [
         {
           "file": "src/ui/save_load.c",
-          "line": 269,
-          "anchor": "int far FileSelect(",
+          "line": 271,
+          "anchor": "int far FileSelect(char far *name, char far *title, char far *verb, int save)",
           "symbol": "FileSelect",
           "address": "S09:35F5:03C6"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 117,
-          "anchor": "ui_prompt_save_discard_cancel(0)",
+          "line": 119,
+          "anchor": "r = ui_prompt_save_discard_cancel(SAVE_PROMPT_BEFORE_LOAD);",
           "symbol": "LoadGame",
           "address": "S09:35F5:0000"
         }
@@ -3724,7 +3724,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 939,
+          "line": 942,
           "anchor": "clip_Push();",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
@@ -3777,8 +3777,8 @@
         },
         {
           "file": "src/sound/game_interface.c",
-          "line": 76,
-          "anchor": "void far myBeginSound(",
+          "line": 78,
+          "anchor": "void far myBeginSound(int a, int b, int c)",
           "symbol": "myBeginSound",
           "address": "root:00DF:00E8"
         }
@@ -3943,11 +3943,11 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 505,
+          "line": 507,
           "anchor": "int far GetExitDirB(int x, int y, int dir)",
           "symbol": "GetExitDirB",
           "address": "root:0BE8:0C0F",
-          "end_line": 535,
+          "end_line": 537,
           "extent_sha256": "66148cdbcf827c194da83f18439cb767c5f6220fcb61249445316ff708ad2189"
         }
       ],
@@ -3976,11 +3976,11 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 537,
+          "line": 539,
           "anchor": "int far GetExitDirR(int x, int y, int dir)",
           "symbol": "GetExitDirR",
           "address": "root:0BE8:0CBB",
-          "end_line": 567,
+          "end_line": 569,
           "extent_sha256": "ca2cf9eadf480625be6e0e2bfb3f74a606f60e618ac72334bef17b05955a21c3"
         }
       ],
@@ -4009,11 +4009,11 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 258,
+          "line": 260,
           "anchor": "void far InitWater(void)",
           "symbol": "InitWater",
           "address": "root:0BE8:063A",
-          "end_line": 264,
+          "end_line": 266,
           "extent_sha256": "dace38a492ecc837d005c00445ac27a7b24591f432d1cf02536d6eaf32d86b25"
         }
       ],
@@ -4042,11 +4042,11 @@
       "dos": [
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 1400,
+          "line": 1402,
           "anchor": "int far IsValidA(int x, int y)",
           "symbol": "IsValidA",
           "address": "root:10F7:2867",
-          "end_line": 1405,
+          "end_line": 1407,
           "extent_sha256": "432c4f4b23bf008cfd916863c3089ebd31a51946c49ada0f83998bc4169cbb64"
         }
       ],
@@ -4075,11 +4075,11 @@
       "dos": [
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 309,
+          "line": 310,
           "anchor": "int far AddAntToList(int plane, int x, int y, int type, int a, int b)",
           "symbol": "AddAntToList",
           "address": "root:10F7:054D",
-          "end_line": 331,
+          "end_line": 332,
           "extent_sha256": "423ac4e3f476dae879cc646954d2f092f83b3212adec6da2874c1d4725c236b4"
         }
       ],
@@ -4108,11 +4108,11 @@
       "dos": [
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 272,
+          "line": 273,
           "anchor": "int far IsClear3x3(int type, int y, int x)",
           "symbol": "IsClear3x3",
           "address": "root:10F7:048E",
-          "end_line": 284,
+          "end_line": 285,
           "extent_sha256": "62566ce87963e15b2ad734114cf4be413c61fba1884390f386e6aa01d698272e"
         }
       ],
@@ -4463,12 +4463,12 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 429,
+          "line": 431,
           "anchor": "void far GenerateTutorial(void)",
           "symbol": "GenerateTutorial",
           "address": "S08:35F5:07C2",
-          "end_line": 444,
-          "extent_sha256": "15241776e39f44f5d940a0b8678d53d755b8a90dd84651438c39c92011309a9c"
+          "end_line": 446,
+          "extent_sha256": "bcfdb575e9e1f653211639c5fb41b386cf3ed2f586d66355bad7f8702b8c6919"
         }
       ],
       "win16": [
@@ -4496,12 +4496,12 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 194,
+          "line": 196,
           "anchor": "void far InitSimVars(void)",
           "symbol": "InitSimVars",
           "address": "S08:35F5:0000",
-          "end_line": 204,
-          "extent_sha256": "a358a4f5474435c8d893c718d599b033909b0626b1f970d50d1f8fc9c90c9ca6"
+          "end_line": 206,
+          "extent_sha256": "4d5e86912f00e6cc499cb25be0f1e5a0c6d6d247a5955bb398241b006456369e"
         }
       ],
       "win16": [
@@ -4529,12 +4529,12 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 516,
+          "line": 518,
           "anchor": "void far InitYelloAnt(void)",
           "symbol": "InitYelloAnt",
           "address": "S08:35F5:0A00",
-          "end_line": 562,
-          "extent_sha256": "65cc84b4ba9e58aa15f618e4d035e1e9e506e6467d683eaa40f097914db47775"
+          "end_line": 564,
+          "extent_sha256": "71ec10d3a5fb9712577b87b551abc1ed325cdcae089079dacd9482a0e004304f"
         }
       ],
       "win16": [
@@ -4562,11 +4562,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 591,
+          "line": 593,
           "anchor": "void far MakeBlkQueen(int x, int y, int dir)",
           "symbol": "MakeBlkQueen",
           "address": "S08:35F5:0C4C",
-          "end_line": 602,
+          "end_line": 604,
           "extent_sha256": "e3f4b9179b6bb8e9c249e31bfb3e3dbbcd55d1febe7b3da8d3ba28aa30d2dee7"
         }
       ],
@@ -4595,11 +4595,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 627,
+          "line": 629,
           "anchor": "void far MakeRedQueen(int x, int y, int dir)",
           "symbol": "MakeRedQueen",
           "address": "S08:35F5:0DA0",
-          "end_line": 638,
+          "end_line": 640,
           "extent_sha256": "16b35d4d92dfdd12c8668c74695814dc6ad5dcb768ac39f9bdce395a2ad913ab"
         }
       ],
@@ -4760,15 +4760,15 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1112,
+          "line": 1115,
           "anchor": "fd_50F6_37D2 = SpidX / 16 - x - 3;",
           "symbol": "PreDrawSpider",
           "address": "root:0250:179F"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1200,
-          "anchor": "n < 7; n++, tx++",
+          "line": 1203,
+          "anchor": "for (idx = ty * 40 + (tx = fd_50F6_37D2), n = 0; n < 7; n++, tx++, p += w, idx++) {",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
         }
@@ -4842,15 +4842,15 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1113,
+          "line": 1116,
           "anchor": "fd_50F6_37D4 = SpidY / 16 - y - 3;",
           "symbol": "PreDrawSpider",
           "address": "root:0250:179F"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1200,
-          "anchor": "n < 7; n++, tx++",
+          "line": 1203,
+          "anchor": "for (idx = ty * 40 + (tx = fd_50F6_37D2), n = 0; n < 7; n++, tx++, p += w, idx++) {",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
         }
@@ -4924,8 +4924,8 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1485,
-          "anchor": "x + fd_3D57_0A8C[0]",
+          "line": 1488,
+          "anchor": "ed_MoveTo(x + fd_3D57_0A8C[0], y + Dy[0]);",
           "symbol": "DrawLegs",
           "address": "root:0250:2744"
         }
@@ -4984,15 +4984,15 @@
       "dos": [
         {
           "file": "src/ui/view_commands.c",
-          "line": 28,
-          "anchor": "fd_3D57_0798 == 1",
+          "line": 30,
+          "anchor": "if (fd_3D57_0798 == 1) {",
           "symbol": "AddSomeAnts",
           "address": "root:015B:000E"
         },
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 1365,
-          "anchor": "if ((fd_3D57_0798 ||",
+          "line": 1367,
+          "anchor": "if ((fd_3D57_0798 || (MeType == 0x40 && !MeNestStarted)) &&",
           "symbol": "TryMyDropOrLift",
           "address": "root:10F7:26D4"
         }
@@ -5042,7 +5042,7 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 653,
+          "line": 655,
           "anchor": "value = sine_quadrant_resource[index];",
           "symbol": "fracSIN",
           "address": "S08:35F5:0E67"
@@ -5098,7 +5098,7 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 166,
+          "line": 168,
           "anchor": "fd_3D57_0184[SRand1(6)][0] = 0x14;",
           "symbol": "CountAnts",
           "address": "root:0BE8:0002"
@@ -5163,8 +5163,8 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1838,
-          "anchor": "if (!fd_3D57_07B2",
+          "line": 1841,
+          "anchor": "if (!fd_3D57_07B2 || ELayerMode != EDIT_SCENT_NONE)",
           "symbol": "DrawCurBalloons",
           "address": "root:0250:454D"
         }
@@ -5344,7 +5344,7 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 178,
+          "line": 180,
           "anchor": "CountUpdate();",
           "symbol": "FullCount",
           "address": "root:0BE8:038F"
@@ -5642,7 +5642,7 @@
       "dos": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 224,
+          "line": 227,
           "anchor": "shown = win_set_flag_0040(win);",
           "symbol": "DoWinHelp",
           "address": "S14:384C:04FB"
@@ -5678,8 +5678,8 @@
       "dos": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 187,
-          "anchor": "(ev.code >> 8) == 2",
+          "line": 190,
+          "anchor": "if (win_GetEvent(&ev) && (ev.code >> 8) == 2) {",
           "symbol": "DoScenario",
           "address": "S14:384C:0491"
         },
@@ -5899,7 +5899,7 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 281,
+          "line": 283,
           "anchor": "v = MapR[x][y];",
           "symbol": "DropWater",
           "address": "root:0BE8:06EE"
@@ -5927,14 +5927,14 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 225,
+          "line": 227,
           "anchor": "DropWater(WaterTable);",
           "symbol": "DoWater",
           "address": "root:0BE8:03AC"
         },
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 281,
+          "line": 283,
           "anchor": "v = MapR[x][y];",
           "symbol": "DropWater",
           "address": "root:0BE8:06EE"
