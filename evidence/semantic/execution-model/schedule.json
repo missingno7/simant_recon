@@ -1,0 +1,2321 @@
+{
+  "startup": [
+    {
+      "id": "dos-entry",
+      "summary": "MSC __astart invokes main. main opens install.exe five times to probe handles, closes them, retains the first descriptor word, ignores two signals, installs the resource cache hook, and probes/resets BIOS fixed disks before IBMInitStuff.",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 90,
+          "anchor": "open(\"install.exe\", 0)"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 102,
+          "anchor": "startup_executable_fd = fh[0]"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 106,
+          "anchor": "bios_probe_reset_disks();"
+        }
+      ]
+    },
+    {
+      "id": "dos-initialize",
+      "summary": "Read configuration then apply switch/environment overrides. Check available memory, establish resource directory, open optional language and shared databases, choose graphics resources and initialize input/window state. Show startup bitmap, compact allocator, load mouse/menu/tiles/application data/windows, wait until 72 TickCount units after the recorded stamp, redraw desktop menu.",
+      "citations": [
+        {
+          "file": "src/startup/dos_config.c",
+          "line": 73,
+          "anchor": "ReadConfig();"
+        },
+        {
+          "file": "src/startup/dos_config.c",
+          "line": 144,
+          "anchor": "db_SetDataBase(\"shared\");"
+        },
+        {
+          "file": "src/startup/dos_config.c",
+          "line": 157,
+          "anchor": "input_init_desktop_region();"
+        },
+        {
+          "file": "src/startup/dos_config.c",
+          "line": 178,
+          "anchor": "LoadTiles();"
+        },
+        {
+          "file": "src/startup/dos_config.c",
+          "line": 182,
+          "anchor": "while (!WaitedEnough(&t, 0x48))"
+        }
+      ]
+    },
+    {
+      "id": "game-initialize",
+      "summary": "InitApplicationStuff calls initStuff: strings, resource 1000/kind 9, outside tile overlay, then InitSimVars and both RNG seed entry calls. The DOS f_00F8_02EF stub returns AX zero via the zero-size stack check. InitApplicationWindows registers seven draw hooks, state/layout/close hooks, and map functions, then attempts the startup header read using the retained descriptor.",
+      "disassembly": "python tools/context.py initStuff; python tools/context.py f_00F8_02EF",
+      "citations": [
+        {
+          "file": "src/startup/application_windows.c",
+          "line": 88,
+          "anchor": "initStuff();"
+        },
+        {
+          "file": "src/resources/game_strings.c",
+          "line": 35,
+          "anchor": "PrepareStrings();"
+        },
+        {
+          "file": "src/resources/game_strings.c",
+          "line": 47,
+          "anchor": "InitSimVars();"
+        },
+        {
+          "file": "src/resources/game_strings.c",
+          "line": 49,
+          "anchor": "SeedRRand();"
+        },
+        {
+          "file": "src/startup/application_windows.c",
+          "line": 56,
+          "anchor": "win_SetWinDrawHook(WIN_EDIT"
+        },
+        {
+          "file": "src/startup/application_windows.c",
+          "line": 70,
+          "anchor": "lseek(startup_executable_fd"
+        }
+      ]
+    },
+    {
+      "id": "intro-to-play",
+      "summary": "Open sound database and initialize selected driver once. Load monochrome patterns when mode bit 0 is set. Run intro and customer ID, then NewGame(1). Startup Cancel exits. Reset redraw phase and map flip to zero, set speed Normal on entry to the loop (including after a startup load).",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 108,
+          "anchor": "db_SetDataBase(\"sound\");"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 112,
+          "anchor": "ShowIntro();"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 113,
+          "anchor": "CustomerIDDialog();"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 114,
+          "anchor": "if (NewGame(1) < 0)"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 116,
+          "anchor": "main_cycle_phase = 0;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 120,
+          "anchor": "GameSpeed = 1;"
+        }
+      ]
+    }
+  ],
+  "new_game": [
+    {
+      "id": "selection",
+      "summary": "NewGame clears dirty at entry. DoScenario opens chooser and flushes events. Return the first window event with high byte 2, or Cancel on DialogAbort. A canceled or failed Load returns to chooser. Each unsuccessful chooser pass calls DialogClearWait before DialogAbort, so the shared wait baseline is renewed during idle polling. This chooser exposes Tutorial, Quick, Full, Experimental, Load and Cancel. No separate scenario campaign is selected here.",
+      "citations": [
+        {
+          "file": "src/startup/game_session.c",
+          "line": 273,
+          "anchor": "gGameNeedsSaving = 0;"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 275,
+          "anchor": "r = DoScenario(flag);"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 279,
+          "anchor": "if (LoadGame(0, 0) == 0)"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 187,
+          "anchor": "(ev.code >> 8) == 2"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 192,
+          "anchor": "f_00F8_032A();"
+        },
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 377,
+          "anchor": "int far DialogAbort(void)"
+        }
+      ]
+    },
+    {
+      "id": "session-reset",
+      "summary": "Assign the new game type, end active transfer/target tool, refresh prompt/title, set JustXfered and clear stored black queens, then RandYard. RandYard clears world arrays and resets score/history, controls, yard positions/entities and listed game flags, GameTime and map modes. History and control resets occur before generation. Default window setup and centering redraw follow selection, and dirty is cleared again.",
+      "citations": [
+        {
+          "file": "src/startup/game_session.c",
+          "line": 298,
+          "anchor": "CurGameType = r;"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 305,
+          "anchor": "JustXfered = 1;"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 320,
+          "anchor": "SetDefaultWindows();"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 366,
+          "anchor": "ClrArrays();"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 367,
+          "anchor": "o24_39C7_01B8(1);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 368,
+          "anchor": "f_0798_0F0D();"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 389,
+          "anchor": "GameTime = 0L;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 175,
+          "anchor": "void far InitSimYard(void)"
+        },
+        {
+          "file": "src/ui/history_window.c",
+          "line": 150,
+          "anchor": "if (newGame == 1)"
+        }
+      ]
+    },
+    {
+      "id": "patch-seeds",
+      "summary": "Set current and selected yard patch to (11,8). Fill 192 words of patch seed storage from R, then pass YMapSeeds[8][11] to RandWorld. It replaces S state, resets spider and terrain, initializes nests, life, pheromones and entrances, seeds ant populations and queens, initializes player, food and health, resets Cycle and patch history, counts ants, and sets default camera points.",
+      "citations": [
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 370,
+          "anchor": "*CurYardPnt = 11;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 399,
+          "anchor": "YMapSeeds[0][i] ="
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 207,
+          "anchor": "SetSRandSeed(seed);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 209,
+          "anchor": "o18_384C_0000(mapWidth, mapKind);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 320,
+          "anchor": "f_0EC1_0719();"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 333,
+          "anchor": "InitYelloAnt();"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 346,
+          "anchor": "Cycle = 0;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 349,
+          "anchor": "CountAnts();"
+        }
+      ]
+    },
+    {
+      "id": "tutorial",
+      "summary": "Type 0. RandWorld starts both colonies with input sizes 1/1 and sets the player to the black nest. Set TutLesson=1 and TutGiven=0 and ensure edit is open/zoomed as in NewGame. Feedback advances the tutorial, including window/command conditions and teaching mutations. Lesson 56 presents the final message. The next lesson has no action or completion case, and the game can continue under ordinary type <= 1 end rules.",
+      "citations": [
+        {
+          "file": "src/startup/game_session.c",
+          "line": 293,
+          "anchor": "case OBJ_SCENARIO_TUTORIAL:"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 311,
+          "anchor": "TutLesson = 1;"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 322,
+          "anchor": "if (r == 0 && !win_is_zoomed())"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 296,
+          "anchor": "STR_TUTORIAL_END"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 441,
+          "anchor": "case 56: return 1;"
+        }
+      ]
+    },
+    {
+      "id": "quick",
+      "summary": "Type 1. Both colonies receive input sizes 1/1, both queens are placed, start in black nest as yellow worker, normal food. Queen census transitions end the game.",
+      "citations": [
+        {
+          "file": "src/startup/game_session.c",
+          "line": 284,
+          "anchor": "case OBJ_SCENARIO_QUICK_GAME:"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 404,
+          "anchor": "MeNestStarted = 1, 1"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 519,
+          "anchor": "SetMyLife(2, RebornX, RebornY, 0x10"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 338,
+          "anchor": "if (CurGameType != 3) AddFood(-1, 0);"
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "summary": "Type 2. Input sizes 0/1, MeNestStarted=0, no black queen from RandWorld. The player starts as a black reproductive on the surface, selected by up to 100 spot trials with center fallback. Yard-level colony spread, residence and red elimination supply victory conditions.",
+      "citations": [
+        {
+          "file": "src/startup/game_session.c",
+          "line": 287,
+          "anchor": "case OBJ_SCENARIO_FULL_GAME:"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 402,
+          "anchor": "MeNestStarted = 0, 1"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 528,
+          "anchor": "for (tries = 0; tries < 100; tries++)"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 538,
+          "anchor": "SetMyLife(1, x, y, 0x40"
+        }
+      ]
+    },
+    {
+      "id": "experimental",
+      "summary": "Type 3. RandWorld still receives sizes 1/1 and places their queens. Initial food injection and later automatic food injection are skipped. Player state is MeMode=2 at surface center. Edit clicks dispatch to experiment tools, and yard defeat/victory predicates apply only to Full or the Quick/Tutorial types as specified below.",
+      "citations": [
+        {
+          "file": "src/startup/game_session.c",
+          "line": 290,
+          "anchor": "case OBJ_SCENARIO_EXPERIMENTAL:"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 544,
+          "anchor": "MeMode = 2;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 338,
+          "anchor": "if (CurGameType != 3) AddFood(-1, 0);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 285,
+          "anchor": "if (FoodA >= NextFeed)"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 100,
+          "anchor": "processExp(x, y, shift);"
+        }
+      ]
+    },
+    {
+      "id": "unreferenced-tutorial-generator",
+      "summary": "GenerateTutorial builds a Quick yard, adds 32 ants per color, counts, switches to Full and installs 30 authored populations. The DOS graph gives it no caller and NewGame type 0 explicitly uses RandYard. Retain the function as a documented dormant generator.",
+      "disassembly": "python tools/context.py GenerateTutorial --no-asm",
+      "citations": [
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 418,
+          "anchor": "void far GenerateTutorial(void)"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 430,
+          "anchor": "YMapPopB[tutorialX[i]][tutorialY[i]]"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 307,
+          "anchor": "RandYard();"
+        }
+      ]
+    }
+  ],
+  "outer_loop": [
+    {
+      "id": "outer-start",
+      "summary": "On every outer pass, assert no locked windows, increment local frames, service pending sound, increment main_iteration_count even while paused, call empty stub, take a MacTickCount baseline.",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 122,
+          "anchor": "win_NoWindowsShouldBeLocked();"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 125,
+          "anchor": "main_iteration_count++;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 127,
+          "anchor": "i = MacTickCount();"
+        }
+      ]
+    },
+    {
+      "id": "step-gate",
+      "summary": "Run one full DoAntSim if unpaused or MeMoveMe != 0 and CurGameTool < 10. Add the signed delay entry to the baseline before calling simulation. No accumulated elapsed-time catch-up.",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 128,
+          "anchor": "if (GamePaused == 0 || (MeMoveMe != 0 && CurGameTool < 10))"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 129,
+          "anchor": "i += game_speed_delay_table[GameSpeed];"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 130,
+          "anchor": "DoAntSim();"
+        }
+      ]
+    },
+    {
+      "id": "redraw-map",
+      "summary": "After the simulation gate, draw at all speeds except Ultra, which enters this block only when phase & 3 == 0. For an open map, background at non-Ultra and nonnegative flip takes the alternate redraw branch if fd_50F6_04C0 is zero, drawing when flip bit 0 is set then XORing that bit. Otherwise the MakeDMap stub and DrawMap run, and flip clears.",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 132,
+          "anchor": "if (GameSpeed != 3 || (main_cycle_phase & 3) == 0)"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 135,
+          "anchor": "if (fd_50F6_04C0 == 0)"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 138,
+          "anchor": "fd_50F6_0AA6 ^= 1;"
+        },
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 245,
+          "anchor": "void far MakeDMap(void)"
+        }
+      ]
+    },
+    {
+      "id": "redraw-yard-edit",
+      "summary": "Open yard follows map. WaitedEnough(stamp,72) is evaluated before the mode test. Modes 0/1/2 always take UpdateYard. Mode 3 takes the full draw on interval success and otherwise refreshes the message area. Open edit then updates view and calls empty f_0250_0ED2.",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 147,
+          "anchor": "if (WaitedEnough(&stamp, 0x48) || YardMode <= 2)"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 150,
+          "anchor": "yard_refresh_message_area();"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 153,
+          "anchor": "UpdateEdit();"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 659,
+          "anchor": "void far f_0250_0ED2(void)"
+        }
+      ]
+    },
+    {
+      "id": "wait-and-dispatch",
+      "summary": "Inside redraw block pump events/edge scroll at least once, continuing until MacTickCount is at least the baseline plus simulation delay (or baseline when no step). Then always pump once more outside the block. The three skipped Ultra phases do only the outside pump. Advance main_cycle_phase = (phase+1)&63 after all pumps. Experiment drag increments this same phase inside its held-button loop without running a simulation step.",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 159,
+          "anchor": "while (MacTickCount() < i);"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 162,
+          "anchor": "main_cycle_phase = (main_cycle_phase + 1) & 0x3f;"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 62,
+          "anchor": "main_cycle_phase++;"
+        }
+      ]
+    },
+    {
+      "id": "speeds",
+      "summary": "The four menu values index signed delays in Mac ticks. Idle tick-quantized minimum intervals for positive delays are seven TickCount units for Slow and three for Normal. Fast and Ultra are CPU/workload bounded. Flash feedback, modal loops and rendering can consume time before the deadline check, so these are pacing targets.",
+      "entries": [
+        {
+          "value": 0,
+          "name": "Slow",
+          "mac_ticks": 21
+        },
+        {
+          "value": 1,
+          "name": "Normal",
+          "mac_ticks": 7
+        },
+        {
+          "value": 2,
+          "name": "Fast",
+          "mac_ticks": 0
+        },
+        {
+          "value": 3,
+          "name": "Ultra",
+          "mac_ticks": -1
+        }
+      ],
+      "original_data": "3D57:07CE signed words 21, 7, 0, -1",
+      "citations": [
+        {
+          "file": "src/ui/game_menu.c",
+          "line": 165,
+          "anchor": "case MENU_CMD_SLOW:"
+        },
+        {
+          "file": "src/ui/game_menu.c",
+          "line": 177,
+          "anchor": "GameSpeed = n;"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 210,
+          "anchor": "unsigned char far GameSpeed[14]"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 159,
+          "anchor": "while (MacTickCount() < i);"
+        }
+      ]
+    },
+    {
+      "id": "commands",
+      "summary": "Pump invokes DoEvent when events, BIOS key, held Ctrl or pending menu item are present. DoEvent has a reentrancy guard. It handles deferred Load/Save/Save As/Quit first, then one window event, held Ctrl cursor moves, then at most one BIOS-key dispatch. Accelerator dispatch can enqueue a later menu event. Edit clicks choose targets/actions or mutate immediately through special tools. Motion is advanced by the next permitted DoAntSim in DoAntMoveY, following ant AI and before Feedback. The pump can also scroll repeatedly, each step redrawing synchronously.",
+      "citations": [
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 118,
+          "anchor": "if (win_Events() || kbd_poll_bios_key()"
+        },
+        {
+          "file": "src/ui/game_events.c",
+          "line": 69,
+          "anchor": "if (g_2D3A) return 0;"
+        },
+        {
+          "file": "src/ui/game_events.c",
+          "line": 72,
+          "anchor": "if (ui_pending_menu_item) {"
+        },
+        {
+          "file": "src/ui/game_events.c",
+          "line": 91,
+          "anchor": "win_GetEvent(&ev);"
+        },
+        {
+          "file": "src/ui/game_events.c",
+          "line": 131,
+          "anchor": "while (kbd_scan_state(0x1d))"
+        },
+        {
+          "file": "src/ui/game_events.c",
+          "line": 159,
+          "anchor": "input_dispatch_game_key();"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 130,
+          "anchor": "MeMoveMe = 1;"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 207,
+          "anchor": "DoAntMoveY();"
+        }
+      ]
+    },
+    {
+      "id": "pause",
+      "summary": "SetPause(0) exits transfer or target mode before assigning GamePaused. UI and IRQ clocks keep running. A queued movement can run all simulation phases while paused if the step gate permits. This is more than moving the player alone. Mouse/menu/modal events can also mutate state during pause.",
+      "citations": [
+        {
+          "file": "src/ui/game_menu.c",
+          "line": 47,
+          "anchor": "void far SetPause(int value)"
+        },
+        {
+          "file": "src/ui/game_menu.c",
+          "line": 55,
+          "anchor": "GamePaused = value;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 128,
+          "anchor": "if (GamePaused == 0 || (MeMoveMe != 0 && CurGameTool < 10))"
+        }
+      ]
+    },
+    {
+      "id": "tool-pause",
+      "summary": "TargetAnt and StartLifeTransfer save the current pause flag, select tools 11 and 10 respectively, and pause. Repeating the mode command or clearing it restores the saved pause state through EndTargetMode or EndLifeTransferMode. ExchangeLives sets the tutorial action marker before it tests whether the exchange succeeds.",
+      "citations": [
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 541,
+          "anchor": "CurGameTool = 0xb;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 558,
+          "anchor": "CurGameTool = 0xa;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 548,
+          "anchor": "PauseGame(SaveGamePaused);"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 570,
+          "anchor": "LessonTemp = 1;"
+        }
+      ]
+    }
+  ],
+  "simulation_step": [
+    {
+      "id": "advance",
+      "summary": "Increment Cycle, wrap to zero if greater than 4096, increment unsigned long GameTime. With balloon option word exactly 1, clear four counts and candidate points before ant evaluation.",
+      "citations": [
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 176,
+          "anchor": "if (++Cycle > 0x1000)"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 178,
+          "anchor": "GameTime++;"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 179,
+          "anchor": "if (fd_3D57_07B2 == 1)"
+        }
+      ]
+    },
+    {
+      "id": "periodic-food-and-scent",
+      "summary": "FeedAnts at Cycle & 63 == 0. DoSmells at Cycle & 31 == 0. DoSmells dispatches using (Cycle & 0x60) >> 5. Cycle 4096 and the following Cycle 0 both take phase zero, so a plain modulo-4096 clock changes behavior.",
+      "phases": [
+        [
+          "CompactListA",
+          "FullCount",
+          "HistUpdate",
+          "SmoothAlarm"
+        ],
+        [
+          "CompactListB",
+          "FillHolesBN",
+          "ColonySmellBN",
+          "ColonySmellBT"
+        ],
+        [
+          "FullCount",
+          "HistUpdate",
+          "SmoothAlarm"
+        ],
+        [
+          "CompactListR",
+          "FillHolesRN",
+          "ColonySmellRN",
+          "ColonySmellRT"
+        ]
+      ],
+      "citations": [
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 190,
+          "anchor": "if ((Cycle & 0x3f) == 0)"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 192,
+          "anchor": "if ((Cycle & 0x1f) == 0)"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 216,
+          "anchor": "switch ((Cycle & 0x60) >> 5)"
+        }
+      ]
+    },
+    {
+      "id": "yard",
+      "summary": "DoSimYard increments YardCycle modulo 1024. It runs human indoor/outdoor according to NodeNum < 38, bird, cat, dog when no for-sale state, rain, then colonies at YardCycle & 31 == 0. InitSimYard starts YardCycle at -1, so the very first step runs the colony phase.",
+      "order": [
+        "SimKidInside or SimKidOutside",
+        "SimBird",
+        "SimCat",
+        "SimDog if ForSaleState==0",
+        "SimRain",
+        "SimColonies"
+      ],
+      "citations": [
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 194,
+          "anchor": "DoSimYard();"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 216,
+          "anchor": "YardCycle = -1;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 224,
+          "anchor": "YardCycle++;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 227,
+          "anchor": "if (NodeNum < 0x26)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1134,
+          "anchor": "if (YardCycle & 0x1f)"
+        }
+      ]
+    },
+    {
+      "id": "weather-creatures-strategy",
+      "summary": "After the yard run DoWater, DoAntLions, MoveSpider, and DoPillar on odd Cycle only. Then GetStrategy computes based on pre-clear stored counts. The canonical source uses some address aliases for these entries.",
+      "order": [
+        "DoWater",
+        "DoAntLions",
+        "MoveSpider",
+        "DoPillar if Cycle & 1",
+        "GetStrategy"
+      ],
+      "citations": [
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 195,
+          "anchor": "DoWater();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 196,
+          "anchor": "f_0AD9_03D3();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 197,
+          "anchor": "f_0CDB_00B3();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 199,
+          "anchor": "f_0AD9_093C();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 200,
+          "anchor": "f_1383_0002();"
+        }
+      ]
+    },
+    {
+      "id": "ant-order",
+      "summary": "Clear temporary activity counts and decrement nonzero flee clocks. Process surface, black nest, red nest and yellow player in that order. Tally permanent activity counts, then move the yellow player. Surface/nest passes are descending through their lists, so iteration order is observable.",
+      "order": [
+        "ClrModePop",
+        "DoAntSimA",
+        "DoAntSimB",
+        "DoAntSimR",
+        "DoAntSimY",
+        "TallyModePop",
+        "DoAntMoveY"
+      ],
+      "citations": [
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 201,
+          "anchor": "ClrModePop();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 202,
+          "anchor": "DoAntSimA();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 206,
+          "anchor": "TallyModePop();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 207,
+          "anchor": "DoAntMoveY();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 297,
+          "anchor": "while (Tindex > 0)"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 43,
+          "anchor": "while (fd_50F6_0F18 > 0)"
+        }
+      ]
+    },
+    {
+      "id": "feedback-and-end",
+      "summary": "Feedback runs after player movement and also through FullCount -> CountUpdate, so it can run twice in one simulation step. It can execute tutorial state transitions or modal dialogs. EndGameDialog is entered if IsGameOver after Feedback. On returning, the caller sets dirty even if NewGame just cleared it.",
+      "citations": [
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 208,
+          "anchor": "f_0E2E_000A();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 209,
+          "anchor": "if (IsGameOver)"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 211,
+          "anchor": "gGameNeedsSaving = 1;"
+        },
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 174,
+          "anchor": "CountUpdate();"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 43,
+          "anchor": "RunTutor();"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "in-place-type-switch",
+      "summary": "The Edit and Map tool menus can enter Experimental from Quick in the existing world. Accepted selection keeps the maps, sets type 3, clears the player marker, sets MeMode=2 and reinitializes the spider. Experimental item 7 returns to type 1, initializes the yellow ant and refreshes the UI. Neither path invokes RandYard.",
+      "citations": [
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 79,
+          "anchor": "CurGameType = 3;"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 82,
+          "anchor": "InitSpider();"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 93,
+          "anchor": "if (item == 7)"
+        },
+        {
+          "file": "src/ui/minimap.c",
+          "line": 130,
+          "anchor": "CurGameType = 3;"
+        },
+        {
+          "file": "src/ui/minimap.c",
+          "line": 147,
+          "anchor": "CurGameType = 1;"
+        }
+      ]
+    },
+    {
+      "id": "quick-and-tutorial-end",
+      "summary": "CountAnts reacts when a previous queen caste count was nonzero and the new census has none, excluding JustXfered. Black queen loss sets defeat for type <=1. Red queen loss sets victory for type <=1. Black is handled before red, so if both transitions occur in the same census the red-loss assignment is later.",
+      "citations": [
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 138,
+          "anchor": "if (CastePopB[5] && TemCensus[12] == 0"
+        },
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 153,
+          "anchor": "if (CastePopR[5] && TemCensus[28] == 0"
+        },
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 167,
+          "anchor": "JustXfered = 0;"
+        }
+      ]
+    },
+    {
+      "id": "full-victory-and-defeat",
+      "summary": "SimColonies evaluates goals after updating populations. If its HouseColonies tally exceeds 24, set ForSaleState and remove human from yard state. The tally is over the code's qualifying occupied patches. Once ForSaleState != 0 and no red colonies remain, award victory, execute blocking DrawSimPayoff and return. Otherwise lose when fewer than two black colonies and black queen, egg, reproductive male and reproductive female caste counts are all zero.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1162,
+          "anchor": "if (x < 2 || (x == 3 && y < 5))"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1235,
+          "anchor": "HouseColonies > 24"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1245,
+          "anchor": "if (ForSaleState != 0 && ColonyTotalRed == 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1250,
+          "anchor": "DrawSimPayoff();"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1253,
+          "anchor": "if (ColonyTotalBlack < 2 && CastePopB[5] == 0"
+        }
+      ]
+    },
+    {
+      "id": "player-death",
+      "summary": "YellowDeath drops carried payload where possible, plays cause-specific effects and performs a descending preferred replacement search: black-nest eggs, then a suitable black ant in black nest, surface, red nest. Egg replacement births the player. Living replacement removes that ant from its list. If none, type <=1 loses, Full loses when fewer than two black colonies, otherwise Full enters SpecialXfer. Experimental has no dedicated defeat in this branch.",
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 491,
+          "anchor": "void far YellowDeath(int cause)"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 591,
+          "anchor": "i = ListIndexB;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 617,
+          "anchor": "i = ListIndexA;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 631,
+          "anchor": "i = ListIndexR;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 650,
+          "anchor": "if (ColonyTotalBlack < 2)"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 656,
+          "anchor": "SpecialXfer();"
+        }
+      ]
+    },
+    {
+      "id": "forced-patch-selection",
+      "summary": "SpecialXfer zeros the active black yard population and brings the strategic yard view forward. It blocks on window events until a valid occupied black patch is picked, then invokes XferPatch. This is a synchronous input transition inside death handling.",
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 691,
+          "anchor": "void far SpecialXfer(void)"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 698,
+          "anchor": "YMapPopB[CurYardPnt[0]][CurYardPnt[1]] = 0;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 728,
+          "anchor": "if (YMapPopB[x][y])"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 732,
+          "anchor": "XferPatch();"
+        }
+      ]
+    },
+    {
+      "id": "red-reintroduction",
+      "summary": "Full Game home-patch red queen loss may seed a house-edge population when total red colonies was exactly one and current patch is (11,8). Separately, a red yard population going to zero in column 11 causes SimColonies to assign loop y=8 and seed one red colony in columns 2..7, row 0. The assignment changes traversal in the same pass.",
+      "disassembly": "python tools/context.py SimColonies (2059–207F: cmp di,0xb then mov si,8 and SRand1)",
+      "citations": [
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 161,
+          "anchor": "ColonyTotalRed == 1 && CurYardPnt[0] == 0xb"
+        },
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 162,
+          "anchor": "fd_3D57_0184[SRand1(6)][0] = 0x14;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1194,
+          "anchor": "YMapPopR[SRand1(6) + 2][0] = 20;"
+        }
+      ]
+    },
+    {
+      "id": "end-dialog-and-teardown",
+      "summary": "Present result score/rating and wait for event or shared dismissal clock. EndGameDialog calls NewGame(0) and MenuQuit if the chooser returns cancel. MenuQuit on a dirty game loops prompt/save until discard, cancel or successful save. Normal cleanup stops sound channels when configured, unhooks input and restores text mode, prints message and exits. New-game menu opens its chooser directly and NewGame clears dirty on entry.",
+      "citations": [
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 37,
+          "anchor": "void far EndGameDialog(void)"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 552,
+          "anchor": "if (o15_384C_03C6(0) < 0)"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 131,
+          "anchor": "int far MenuQuit(void)"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 142,
+          "anchor": "while (SaveGame(0) == 0);"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 118,
+          "anchor": "input_shutdown_hooks();"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 119,
+          "anchor": "gfx_restore_text_mode();"
+        },
+        {
+          "file": "src/ui/game_menu.c",
+          "line": 103,
+          "anchor": "case MENU_CMD_NEW:"
+        }
+      ]
+    },
+    {
+      "id": "patch-transfer",
+      "summary": "Full-game transfer accepts a distinct selected patch and eligibility tests for colonies/reproductive player. It changes CurYardPnt, draws map, sets JustXfered, clears stored queens and swarm counts, then regenerates the patch from its saved patch seed/populations. RandWorld resets local Cycle/history. Yard phase and GameTime survive. It sets HealthR=0 when selected patch red population is zero.",
+      "citations": [
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 407,
+          "anchor": "void far XferPatch(void)"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 418,
+          "anchor": "ColonyTotalBlack <= 1 && BpopT <= 1"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 432,
+          "anchor": "SwarmCntB = 0;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 436,
+          "anchor": "RandWorld(YMapSeeds[y][x]"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 438,
+          "anchor": "HealthR = 0;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 348,
+          "anchor": "o24_39C7_01B8(0);"
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "summary": "Save chooses/reuses filename, prompts on overwrite, and writes 307 ordered size*count byte ranges until zero count. There is no header write in this save path despite adjacent header data. Success clears dirty. A write returning -1 closes/removes the file. The source tests -1 rather than full byte count. Save includes clock/phase words and visual state listed in the table, but neither live RNG state.",
+      "citations": [
+        {
+          "file": "src/ui/save_load.c",
+          "line": 152,
+          "anchor": "int far SaveGame(int useLast)"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 194,
+          "anchor": "if (write(fd, p->data, p->count * p->size) == -1)"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 198,
+          "anchor": "remove(name);"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 596,
+          "anchor": "307 records and one null terminator."
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 923,
+          "anchor": "&YMapSeeds"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 931,
+          "anchor": "&GameTime"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1036,
+          "anchor": "&Cycle"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1178,
+          "anchor": "&YardCycle"
+        }
+      ]
+    },
+    {
+      "id": "load-pre",
+      "summary": "Dirty load can prompt to save/discard/cancel. On file selection set last filename and clear dirty. Once open, DoPreLoadInits sets JustXfered and resets timestamp fields, then calls RandYard before reading any record. RandYard sets TimeTemp to zero after the preliminary 300 and advances current RNG streams. A short read marks CurGameType=-1 after partial mutation. Load from DoEvent can go back to startup chooser on that failure.",
+      "citations": [
+        {
+          "file": "src/ui/save_load.c",
+          "line": 110,
+          "anchor": "if (gGameNeedsSaving != 0)"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 127,
+          "anchor": "DoPreLoadInits();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 131,
+          "anchor": "CurGameType = -1;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 550,
+          "anchor": "void far DoPreLoadInits(void)"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 556,
+          "anchor": "RandYard();"
+        },
+        {
+          "file": "src/ui/game_events.c",
+          "line": 75,
+          "anchor": "CurGameType == -1"
+        }
+      ]
+    },
+    {
+      "id": "load-post",
+      "summary": "After the record list is read, clear the ribbon, refresh menus and force PauseGame(1) despite the saved Pause word. Select ground overlay from terrain selection. Clear three Life grids and repopulate from loaded lists in descending order starting at their index words. Restore player marker when MeMode==0. Run FullCount, restore default window setup, center and prompt. Recount can run tutorial and queen checks. Stop song when the loaded music word is zero.",
+      "citations": [
+        {
+          "file": "src/ui/save_load.c",
+          "line": 142,
+          "anchor": "o11_35F5_0088(1);"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 144,
+          "anchor": "if (fd_3D57_07AA == 0)"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 570,
+          "anchor": "OverlayTileSet(0, CurGndTileID);"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 580,
+          "anchor": "for (i = ListIndexA; i >= 0; i--)"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 587,
+          "anchor": "SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 255);"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 588,
+          "anchor": "FullCount();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 589,
+          "anchor": "o15_384C_037F();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 591,
+          "anchor": "SetDefaultWindPrompt(1);"
+        }
+      ]
+    }
+  ],
+  "timers": [
+    {
+      "variables": [
+        "tick_count",
+        "tick_count_on"
+      ],
+      "unit": "input INT 08h ticks",
+      "advance_or_owner": "Private 32-bit software count, initially zero, incremented by the chained input ISR while enabled. TickCount returns its words. Pause does not stop these interrupts.",
+      "citations": [
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 231,
+          "anchor": "tick_count_on"
+        },
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 830,
+          "anchor": "_TickCount\tproc"
+        },
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 867,
+          "anchor": "inc word ptr cs:tick_count"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "BIOS_tick_dword",
+        "event_timestamp"
+      ],
+      "unit": "BIOS INT 08h ticks",
+      "advance_or_owner": "BIOS data area 0040:006C independently maintained by the original interrupt chain. Input queue records take the low word. The separate read helper loads ES=0 and reads 046C/046E. This is distinct from the software count. Nominal PC rate about 18.2 Hz.",
+      "citations": [
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 632,
+          "anchor": "with shift state and BIOS tick time"
+        },
+        {
+          "file": "src/platform/bios_helpers.asm",
+          "line": 36,
+          "anchor": "_timer_bios_tick_count\tproc"
+        },
+        {
+          "file": "src/platform/bios_helpers.asm",
+          "line": 39,
+          "anchor": "mov ax, word ptr es:[46Ch]"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "tmr_countdown",
+        "fd_1B73_0006",
+        "tick_phase"
+      ],
+      "unit": "5 countdown units or 1 phase unit per input interrupt",
+      "advance_or_owner": "Start helpers set countdown, ISR saturates after subtracting 5 regardless of TickCount enable. Key emulation advances tick_phase per interrupt and resets it via keyboard state changes. Held movement accelerates at 4/10/28.",
+      "citations": [
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 860,
+          "anchor": "sub word ptr cs:tmr_countdown, 5"
+        },
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 871,
+          "anchor": "inc word ptr cs:tick_phase"
+        },
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 932,
+          "anchor": "cmp ax, 1Ch"
+        },
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 1419,
+          "anchor": "mov word ptr cs:tick_phase, ax"
+        },
+        {
+          "file": "src/window/text_bitmap_helpers.c",
+          "line": 320,
+          "anchor": "fd_1B73_0006 = ticks;"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "MacTickCount",
+        "main.i"
+      ],
+      "unit": "three Mac ticks per software tick",
+      "advance_or_owner": "MacTickCount derives from TickCount. main takes a baseline on all passes, adds a delay only when stepping, and compares after redraw and input. myDelay integer-divides its argument by 3 before WaitedEnough.",
+      "citations": [
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 167,
+          "anchor": "return TickCount() * 3;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 129,
+          "anchor": "i += game_speed_delay_table[GameSpeed];"
+        },
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 152,
+          "anchor": "WaitedEnough(&t, ticks / 3)"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "main_iteration_count",
+        "main_cycle_phase",
+        "main.frames",
+        "main.last",
+        "map_flip",
+        "main.stamp"
+      ],
+      "unit": "outer passes, phase, or software ticks for stamp",
+      "advance_or_owner": "main_iteration_count advances even while paused. Phase advances modulo 64 after pump and may be incremented by drag. Local frames increments each pass and last copies it during redraw. There is no consumer of last in main. Map flip toggles in the background-map lane. Yard stamp is automatic with no explicit initialization in main. WaitedEnough updates it on success.",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 123,
+          "anchor": "frames++;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 156,
+          "anchor": "last = frames;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 125,
+          "anchor": "main_iteration_count++;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 138,
+          "anchor": "fd_50F6_0AA6 ^= 1;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 83,
+          "anchor": "long stamp;"
+        },
+        {
+          "file": "src/window/alerts.c",
+          "line": 398,
+          "anchor": "*timer = TickCount();"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "Cycle",
+        "GameTime",
+        "YardCycle"
+      ],
+      "unit": "simulation steps",
+      "advance_or_owner": "DoAntSim advances Cycle and GameTime once. DoSimYard advances YardCycle once. RandWorld resets Cycle, RandYard resets GameTime and InitSimYard sets YardCycle to -1. Saved, restored from records.",
+      "citations": [
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 176,
+          "anchor": "if (++Cycle > 0x1000)"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 178,
+          "anchor": "GameTime++;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 224,
+          "anchor": "YardCycle++;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 389,
+          "anchor": "GameTime = 0L;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1178,
+          "anchor": "&YardCycle"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "HistStart",
+        "HistCnt"
+      ],
+      "unit": "history samples",
+      "advance_or_owner": "HistUpdate writes 10 series into a 64-slot ring and increments count up to 63. Called by DoSmells phases 0 and 2 even if the history window is shut.",
+      "citations": [
+        {
+          "file": "src/ui/history_window.c",
+          "line": 309,
+          "anchor": "if (HistCnt < 0x3f)"
+        },
+        {
+          "file": "src/ui/history_window.c",
+          "line": 311,
+          "anchor": "HistStart = (HistStart + 1) & 0x3f;"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 220,
+          "anchor": "o24_39C7_0608();"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "TutorCnt",
+        "TutHowLong",
+        "TutLesson",
+        "TutGiven",
+        "TimeTemp",
+        "LessonTemp"
+      ],
+      "unit": "Feedback calls, lesson polls, or lesson-specific values",
+      "advance_or_owner": "TutorCnt resets above 1024, work when low three bits zero. TutHowLong advances per poll, reset at lesson display. After >15 and MacTickCount>TimeTemp rearm presentation. TimeTemp stores dug-tile thresholds for 3/4 and absolute Mac ticks +600 for 7/9/26. The common reminder still compares it with MacTickCount. LessonTemp is an action flag or coordinate/control snapshot, depending on lesson.",
+      "citations": [
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 74,
+          "anchor": "if (++TutorCnt > 0x400)"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 78,
+          "anchor": "TutHowLong++;"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 86,
+          "anchor": "TutHowLong > 15"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 114,
+          "anchor": "TimeTemp = TilesDugB + 2;"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 129,
+          "anchor": "TimeTemp = MacTickCount() + 0x258L;"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "RainCnt",
+        "BoyTurnCnt",
+        "BoyStandCnt",
+        "NodeCnt",
+        "FootTog",
+        "DogTurnCnt",
+        "CatCycle",
+        "CatFrame",
+        "BirdFrame"
+      ],
+      "unit": "eligible entity passes",
+      "advance_or_owner": "Rain counts down while raining and terrain permits. Boy turn counter advances while not mowing on eligible outdoor updates, with the FootHere phase gate. Standing count decrements in its branch, NodeCnt drives indoor keyframes, and FootTog alternates indoor foot side. Dog turn countdown is per active dog pass. CatCycle advances when CatOn, twice in CatOn==2. CatFrame is also a state threshold. BirdFrame toggles when active.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 269,
+          "anchor": "RainCnt--;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 288,
+          "anchor": "if (--BoyTurnCnt < 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 380,
+          "anchor": "BoyStandCnt--;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 547,
+          "anchor": "nodeLen[NodeNum] < ++NodeCnt"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 417,
+          "anchor": "FootTog = !FootTog;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 921,
+          "anchor": "if (--DogTurnCnt < 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 840,
+          "anchor": "CatCycle = (CatCycle + 1) & 0xfff;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 885,
+          "anchor": "if (++CatCycle > 30)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 784,
+          "anchor": "BirdFrame = (BirdFrame + 1) & 1;"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "BirdDelay"
+      ],
+      "unit": "outer iterations",
+      "advance_or_owner": "SimBird schedules +30 when leaving and +20 on an inactive polling attempt. Strict > comparison. Loaded absolute values are reused against the current process's iteration count.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 787,
+          "anchor": "BirdDelay = main_iteration_count + 30L;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 811,
+          "anchor": "if (main_iteration_count > BirdDelay)"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 927,
+          "anchor": "&BirdDelay"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "CatDelay"
+      ],
+      "unit": "absolute Mac ticks",
+      "advance_or_owner": "SimCat schedules +600 after disappearing or +200 when testing inactive spawn. Strict >. Affects next available simulation-step spawn test.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 894,
+          "anchor": "CatDelay = MacTickCount() + 600L;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 898,
+          "anchor": "if (MacTickCount() > CatDelay)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 899,
+          "anchor": "CatDelay = MacTickCount() + 200L;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 929,
+          "anchor": "&CatDelay"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "DogBarkDelay",
+        "BoyMsgCnt"
+      ],
+      "unit": "absolute Mac ticks",
+      "advance_or_owner": "MakeBark schedules +60+SRand1(30) under the yard view guard. SendBoyMsg schedules +300. DrawSimKid clears BoyMessOn on strictly greater time only while unpaused and drawn.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1009,
+          "anchor": "DogBarkDelay = MacTickCount() + SRand1(30) + 60;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 244,
+          "anchor": "BoyMsgCnt = MacTickCount() + 300L;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 304,
+          "anchor": "MacTickCount() > BoyMsgCnt"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 930,
+          "anchor": "&DogBarkDelay"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "SwarmDelayB",
+        "SwarmDelayR"
+      ],
+      "unit": "colony update ticks (every 32 YardCycle phases)",
+      "advance_or_owner": "SimColonies increments black only in LayDownQueenMode==1 and increments red each colony update. It redraws the stochastic threshold SRand8()+10 on each eligible test and resets the matching counter after crossing.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1208,
+          "anchor": "SwarmDelayB++;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1217,
+          "anchor": "SwarmDelayR++;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1218,
+          "anchor": "SwarmDelayR > SRand8() + 10"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "FlyAwayB",
+        "FlyAwayR",
+        "JustToBeMean"
+      ],
+      "unit": "simulation/strategy steps",
+      "advance_or_owner": "ClrModePop decrements both nonzero flight counters. Mating UI and excess red reproductives set 200. Red strategy decrements JustToBeMean while active. StartAttack sets 30+SRand1(100).",
+      "citations": [
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 252,
+          "anchor": "--FlyAwayB;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 103,
+          "anchor": "FlyAwayB = 200;"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 218,
+          "anchor": "FlyAwayR = 200;"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 220,
+          "anchor": "JustToBeMean--;"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 248,
+          "anchor": "JustToBeMean = SRand1(100) + 30;"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "Scycle",
+        "Scycle2",
+        "EatCnt",
+        "SpidBurpCnt",
+        "DeathCnt"
+      ],
+      "unit": "eligible spider passes and sprite phases",
+      "advance_or_owner": "MoveSpider increments Scycle2 modulo 1024 and samples scan on quarter phase. Movement advances Scycle. Capture sets EatCnt (11 or 50), feeding decrements and checks modulo 10. Finished feeding decrements the burp-event counter (reload 10). KillSpider sets DeathCnt=500 and mode 5 decrements on each eligible pass.",
+      "citations": [
+        {
+          "file": "src/simulation/spider.c",
+          "line": 105,
+          "anchor": "Scycle2 = (Scycle2 + 1) & 0x3ff;"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 336,
+          "anchor": "EatCnt = MeSMode >= 7 ? 11 : 50;"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 348,
+          "anchor": "if (--SpidBurpCnt == 0)"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 432,
+          "anchor": "DeathCnt = 500;"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 380,
+          "anchor": "if (--DeathCnt == 0)"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "LionListS",
+        "LionListT",
+        "PillarSeg"
+      ],
+      "unit": "eligible creature updates",
+      "advance_or_owner": "Antlion state 1 uses counters for attack duration and tile frames. Subsequent state counts down frame value. PillarSeg advances by decrement after an unblocked head test in DoPillar, on eligible odd-cycle calls.",
+      "citations": [
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 269,
+          "anchor": "LionListS[i]--;"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 280,
+          "anchor": "LionListT[i]--;"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 376,
+          "anchor": "if (--PillarSeg == 4)"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "MeSteps",
+        "MeHealthCntDwn",
+        "MeCrazyCnt"
+      ],
+      "unit": "eligible movement or health checks",
+      "advance_or_owner": "MeSteps counts successful ordinary steps, with health cost on odd values. DoAntSimY increments zero-health counter, death at 100. SetMyHealth resets it on positive health. MeCrazyCnt is a direction-selection counter with signed sentinels, decremented on chosen random-direction path.",
+      "citations": [
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 173,
+          "anchor": "MeSteps++;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 189,
+          "anchor": "if (MeSteps & 1)"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 320,
+          "anchor": "if (++MeHealthCntDwn >= 100)"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1061,
+          "anchor": "MeHealthCntDwn = 0;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 827,
+          "anchor": "MeCrazyCnt--;"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "AlistS",
+        "BlistS",
+        "RlistS",
+        "egg_stage"
+      ],
+      "unit": "ant activity visits or phase-gated ant visits",
+      "advance_or_owner": "Per-ant slots carry state-dependent values including timers for movement/feeding/fighting. They are also used as data, such as a stored contestant/result. Eggs age in encoded Life/type values under phase masks. For black eggs the mask is 31 if BpopT<=2 else 127. For red it is 31 if RpopT==1 else 127.",
+      "citations": [
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 397,
+          "anchor": "if (!(fd_50F6_0F08 & mask))"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 433,
+          "anchor": "if (!(Cycle & mask))"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 565,
+          "anchor": "AlistS[index]--;"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 379,
+          "anchor": "void far SimEggA(int index)"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "NextFeed",
+        "WaterTable",
+        "BoyWait",
+        "EditMsgDelay"
+      ],
+      "unit": "threshold or unresolved legacy storage",
+      "advance_or_owner": "NextFeed is a food total threshold, recomputed at successful periodic spawning. WaterTable is a terrain level, moved by weather rolls. BoyWait gets initialized (20) and saved but no source countdown/read was found apart from persistence. EditMsgDelay gets reset, while active ribbon deadlines live in different storage.",
+      "citations": [
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 285,
+          "anchor": "if (FoodA >= NextFeed)"
+        },
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 194,
+          "anchor": "--WaterTable;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 181,
+          "anchor": "BoyWait = 0x14;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1017,
+          "anchor": "&BoyWait"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 343,
+          "anchor": "EditMsgDelay = 0;"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "LastThemeTime",
+        "LastThemeSong"
+      ],
+      "unit": "software ticks and song index",
+      "advance_or_owner": "TryAntTheme on nest transitions waits until TickCount >= last+7200, then stamps current time and increments/wraps song index 0..2. RandYard resets both. The song index is saved but the timestamp is initialized at load.",
+      "citations": [
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 640,
+          "anchor": "LastThemeTime + 0x1c20"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 534,
+          "anchor": "TryAntTheme();"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 378,
+          "anchor": "LastThemeTime = 0;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1070,
+          "anchor": "&LastThemeSong"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "SpidBalloonTicks",
+        "BFightBalloonTicks",
+        "RFightBalloonTicks",
+        "EggBalloonTicks",
+        "QueenBalloonTicks",
+        "RestBalloonTicks"
+      ],
+      "unit": "absolute software ticks",
+      "advance_or_owner": "Established by the draw call, then polled on eligible redraw. Range, resets and opt-in are in presentation-effects.json. They do not measure GameTime.",
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1232,
+          "anchor": "SpidBalloonTicks = TickCount() + SRand64() + 180;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1843,
+          "anchor": "BFightBalloonTicks = TickCount() + SRand32() + 60;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1852,
+          "anchor": "RFightBalloonTicks = TickCount() + SRand32() + 60;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1875,
+          "anchor": "EggBalloonTicks = TickCount() + SRand32() + 170;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1895,
+          "anchor": "QueenBalloonTicks = TickCount() + SRand32() + 180;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1915,
+          "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "edit_message_deadline",
+        "map_message_deadline"
+      ],
+      "unit": "absolute software ticks",
+      "advance_or_owner": "EditMessage computes TickCount+(duration*3)/2 separately for each ribbon or LONG_MAX if duration<0. Edit viewport, map_render_immediate and yard_update_message clear on strict >, setting dirty state for redraw.",
+      "citations": [
+        {
+          "file": "src/ui/ribbon_messages.c",
+          "line": 54,
+          "anchor": "edit_message_deadline = TickCount() +"
+        },
+        {
+          "file": "src/ui/ribbon_messages.c",
+          "line": 62,
+          "anchor": "map_message_deadline = TickCount() +"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 935,
+          "anchor": "if (TickCount() > g_19CA)"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 157,
+          "anchor": "if (TickCount() > map_message_deadline)"
+        },
+        {
+          "file": "src/ui/map_window.c",
+          "line": 530,
+          "anchor": "if (TickCount() > map_message_deadline)"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "g_8BA4",
+        "g_8BA8",
+        "g_8BAC",
+        "g_8CE8",
+        "dialog_wait_delay"
+      ],
+      "unit": "software ticks",
+      "advance_or_owner": "Periodic pump interval 2 (no normal caller found). DialogWaitInit stores current time and secs*18. DialogClearWait sets 5400. Dismiss helpers use a distinct timestamp and caller-supplied tick delay. WaitedEnough returns true at elapsed >= delay or clock less than stamp, then re-stamps.",
+      "citations": [
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 96,
+          "anchor": "WaitedEnough(&g_8BA4, 2)"
+        },
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 195,
+          "anchor": "g_8BAC = secs * 18;"
+        },
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 201,
+          "anchor": "g_8BAC = 5400;"
+        },
+        {
+          "file": "src/window/text_bitmap_helpers.c",
+          "line": 290,
+          "anchor": "g_8CE8 = TickCount();"
+        },
+        {
+          "file": "src/window/alerts.c",
+          "line": 393,
+          "anchor": "if (TickCount() < *timer ||"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "click_stamp",
+        "g_6364",
+        "text_entry_lastTick",
+        "ButtonHeld.lastTick",
+        "ButtonHeld.countdown"
+      ],
+      "unit": "software ticks and observed changes",
+      "advance_or_owner": "Object feedback can wait one input INT 08h tick. Double click compares same object/button and now-10 < previous stamp. ButtonHeld observes two tick changes after init. Text field caret advances with changes in its local lastTick.",
+      "citations": [
+        {
+          "file": "src/window/events.c",
+          "line": 67,
+          "anchor": "timer_wait_countdown(5);"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 73,
+          "anchor": "TickCount() - 10 < g_6364"
+        },
+        {
+          "file": "src/window/menu_helpers.c",
+          "line": 360,
+          "anchor": "countdown = 2;"
+        },
+        {
+          "file": "src/window/text_entry.c",
+          "line": 115,
+          "anchor": "if (TickCount() != lastTick)"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "timer_wait_double_ticks.t"
+      ],
+      "unit": "observed software tick changes",
+      "advance_or_owner": "Wait for two software tick changes per requested unit, each loop re-samples the clock. Used in slider repeat and menu tracking.",
+      "citations": [
+        {
+          "file": "src/graphics/text_layout.c",
+          "line": 60,
+          "anchor": "ticks <<= 1;"
+        },
+        {
+          "file": "src/graphics/text_layout.c",
+          "line": 63,
+          "anchor": "while (TickCount() == t)"
+        },
+        {
+          "file": "src/window/menu_tracking.c",
+          "line": 205,
+          "anchor": "timer_wait_double_ticks(1); kbd_disable_mouse_emulation();"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "processEdit.t",
+        "YellowBirth.t",
+        "LionDialog.t1",
+        "LionDialog.t2",
+        "AnimYellowFight.t",
+        "AnimYellowInsane.t"
+      ],
+      "unit": "software or Mac ticks per call",
+      "advance_or_owner": "Edit double-click consumes up to six software ticks. YellowBirth uses a +300 software-tick music wait and +10 Mac ticks for each growth frame. Fight animation updates t=MacTickCount()+6, insane animation +3 and both wait while now<=t. The two independent lion dialog deadlines are +300 overall and +30 per frame. Animations are synchronous.",
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 88,
+          "anchor": "t = TickCount() + 6;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 386,
+          "anchor": "t = TickCount() + 300;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 405,
+          "anchor": "t = MacTickCount() + 10;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 776,
+          "anchor": "t1 = MacTickCount() + 300;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 777,
+          "anchor": "t2 = MacTickCount() + 30;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 374,
+          "anchor": "t = MacTickCount() + 6;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 434,
+          "anchor": "t = MacTickCount() + 3;"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "IBMInitStuff.t",
+        "AboutDialog.timer",
+        "DrawSimPayoff.nextFrame",
+        "DrawSimPayoff.deadline",
+        "SpiderDialog.t",
+        "alert.stamp"
+      ],
+      "unit": "software ticks or Mac ticks",
+      "advance_or_owner": "Startup waits to stamp+72 software ticks. Credits wait 90 before scroll and 54 or 1 for scroll increments. Payoff waits to +30 for first frame and +8 thereafter, with +600 deadline (Mac ticks). Spider dialog uses +8 Mac ticks per frame and shared 8-second dialog timer. Timed alert uses 540 software ticks. Modal closures can alter elapsed time without adding simulation steps.",
+      "citations": [
+        {
+          "file": "src/startup/dos_config.c",
+          "line": 182,
+          "anchor": "WaitedEnough(&t, 0x48)"
+        },
+        {
+          "file": "src/ui/intro_credits.c",
+          "line": 164,
+          "anchor": "WaitedEnough(&timer, 0x5a)"
+        },
+        {
+          "file": "src/ui/intro_credits.c",
+          "line": 87,
+          "anchor": "nextFrame = MacTickCount() + 0x1eL;"
+        },
+        {
+          "file": "src/ui/intro_credits.c",
+          "line": 88,
+          "anchor": "deadline = MacTickCount() + 0x258L;"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 577,
+          "anchor": "t = f_00F8_02BE() + 8;"
+        },
+        {
+          "file": "src/window/alerts.c",
+          "line": 166,
+          "anchor": "WaitedEnough(&stamp, 0x21c)"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "g_6B3E",
+        "g_6B40",
+        "midi_service_countdown",
+        "g_74A3",
+        "g_74A5",
+        "g_74A7",
+        "g_74A9",
+        "g_74AB"
+      ],
+      "unit": "audio IRQ subcounts and PIT divisor",
+      "advance_or_owner": "Fast sample IRQ decrements staging counter g_6B3E, reload g_6B40. Expiry decrements the MIDI service countdown and zero calls the sequencer. Slow IRQ decrements the MIDI countdown directly. g_74A3 and mode-dependent reload words divide IRQs passed to old INT 08h. Fast and slow PIT reloads are g_74A9 and g_74AB. Hardware audio rate is independent of main loop speed, but chained input ticks still matter to play.",
+      "citations": [
+        {
+          "file": "src/sound/sample_timer.asm",
+          "line": 365,
+          "anchor": "dec     word ptr g_6B3E"
+        },
+        {
+          "file": "src/sound/sample_timer.asm",
+          "line": 341,
+          "anchor": "dec     word ptr _midi_service_countdown"
+        },
+        {
+          "file": "src/sound/sample_timer.asm",
+          "line": 372,
+          "anchor": "dec     word ptr g_74A3"
+        },
+        {
+          "file": "src/sound/sample_timer.asm",
+          "line": 208,
+          "anchor": "PIT divisor for the fast timer"
+        }
+      ]
+    },
+    {
+      "variables": [
+        "midi_last_event_ticks",
+        "midi_track_event_ticks",
+        "midi_tick_delay_scale"
+      ],
+      "unit": "song delta-time ticks and audio service quanta",
+      "advance_or_owner": "Song loader reads each track's delta. Scheduler advances current track by the next delta and picks minimum event time. End of track uses LONG_MAX. Tempo conversion derives integer scale and feeds ISR countdown. Audio end-of-song can shorten player animations and select end-dialog music.",
+      "citations": [
+        {
+          "file": "src/sound/midi_player.c",
+          "line": 216,
+          "anchor": "midi_track_event_ticks[i] = snd_song_read_varlen();"
+        },
+        {
+          "file": "src/sound/midi_player.c",
+          "line": 271,
+          "anchor": "midi_track_event_ticks[midi_current_track] += delta;"
+        },
+        {
+          "file": "src/sound/midi_player.c",
+          "line": 256,
+          "anchor": "midi_tick_delay_scale = v / 13;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 382,
+          "anchor": "mySongIsDone())"
+        }
+      ]
+    }
+  ],
+  "uncertainties": [
+    {
+      "id": "yard-stamp",
+      "summary": "main has no explicit initial stamp assignment. Original main disassembly is the authority for the first WaitedEnough argument. Do not prescribe an initial zero value for mode 3 redraw of a live process before the first stamp update.",
+      "disassembly": "python tools/context.py main",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 83,
+          "anchor": "long stamp;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 147,
+          "anchor": "WaitedEnough(&stamp, 0x48)"
+        }
+      ]
+    },
+    {
+      "id": "table-capacity",
+      "summary": "The original six menu words starting at OptionStates are spread across current declared raw objects. The initialized block shows independent labels and word spacing. OptionStates has a two-byte source owner while the indexed menu and save consumers cover six words. The 192 YMapSeeds words are populated and serialized as a contiguous 384-byte span. Inclusive list rebuilds start at the stored index, so full lists read slot 1000 or 500 while the save ranges serialize indices below those values. Canonical arrays supply the extra initialized slot. Its contents after pre-load generation depend on writes before the restore.",
+      "citations": [
+        {
+          "file": "src/simulation/tables.c",
+          "line": 187,
+          "anchor": "unsigned char far OptionStates[2]"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 994,
+          "anchor": "{ 2, 6, (void far *)&OptionStates }"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 399,
+          "anchor": "YMapSeeds[0][i] ="
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 923,
+          "anchor": "{ 2, 192, (void far *)&YMapSeeds }"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 580,
+          "anchor": "for (i = ListIndexA; i >= 0; i--)"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 902,
+          "anchor": "{ 1, 1000, (void far *)&AlistT }"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 907,
+          "anchor": "{ 1, 500, (void far *)&BlistT }"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 28,
+          "anchor": "unsigned char far AlistT[1001]"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 33,
+          "anchor": "unsigned char far BlistT[501]"
+        }
+      ]
+    }
+  ]
+}

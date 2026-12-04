@@ -81,3 +81,65 @@ batches or `promote.py` drafts and published on `main` by the supervising sessio
 Results and dated progress are recorded below as each family lands.
 
 ## Progress
+
+### Program classification (2026-12-04)
+
+`python tools/semantic.py` derives a category and reimplementation disposition for all
+1,734 functions and 978 primary data objects from the registries, the canonical source and
+the bound DOS fixups, and writes `build/current/semantic/program.json` (12,854 call,
+address, read, write and save-record edges) and `category-boundaries.json` (408
+cross-category groups). The only hand-written input is
+[classification-overrides.json](../evidence/semantic/classification-overrides.json),
+one reasoned entry per override; the generator fails on any unclassified object.
+`tests/test_semantic_classification.py` checks coverage and the DOS-backed observations.
+Open: 56 functions and 48 data objects are `unknown`, each with a stated route to
+resolution; module-seeded categories are provisional until reviewed; indirect callbacks
+and runtime path conditions are not yet in the graph. Notable boundary result: yard
+drawing (`DrawRain`, `DrawSwarm`, `Draw_SimYard`, `DrawSimKid`) consumes the simulation
+RNG and writes saved state, in addition to the known `DrawSpider`, `DrawPalps` and
+`DrawCurBalloons`.
+
+### Adjacency findings classified (2026-12-04)
+
+[classification.json](../evidence/semantic/adjacency/classification.json) assigns every
+finding in [data-adjacency.md](data-adjacency.md) one primary category with its
+ordinary-play reach, semantic effect and reimplementation need; `original_bug` rows carry
+an owner recommendation and its trade-off. `python evidence/semantic/adjacency/verify.py`
+checks coverage and citations (not the judgments). Result: 10 essential behaviour, 2
+serialization, 1 presentation, 8 historical artifacts, 18 original bugs (most only on
+constructed overflow or error paths), 24 irrelevant, 18 unresolved. Essential: G06
+(startup consumes AX=0 to seed both RNGs), G07 (a yellow-ant wrapper returns its last
+callee's direction). Serialization: save records 28 (192 bytes over two arrays) and 100
+(12 bytes over five option owners). Open: G03/G11 lack the DOS monochrome resource
+domain, G04 and G10 lack nominal traces, E01-E04 lack observer evidence. The proposed
+source comments are queued for publication with the data-model drafts.
+
+### Execution model (2026-12-04)
+
+[execution-model.md](execution-model.md) specifies startup, session creation per game type,
+the outer loop and input order, the simulation step and its phase counters, speeds,
+pause, timers, save/load transitions and RNG, citing three registries in
+`evidence/semantic/execution-model/`: `schedule.json`, `rng.json` (every generator and all
+450 source call sites, reconciled with the 430 original call instructions) and
+`presentation-effects.json`. `verify.py --oracle` checks every cited anchor and the call
+census against the original; `tests/test_semantic_evidence.py` runs it in the gate, so a
+source change that moves a cited line must refresh the registry. Findings beyond the
+known draw-time RNG consumers: the cat's yard simulation is gated on the yard view
+(confirmed by a bounded DOS probe), the outer loop does no catch-up of missed steps, and
+`GetRRandSeed` reads physical 0x46C0, not the BIOS tick at 0x046C (the source comment and
+its provenance need correcting). Open: the first yard-redraw stamp's initial contents, and
+the owner decision whether the modern engine keeps DOS logical redraw scheduling or
+adopts view-independent rules and RNG.
+
+### Ant data model registries (2026-12-04)
+
+`evidence/semantic/ant-model/` holds `fields.json` (232 records over 143 globals, packed
+fields and enum values: meaning, units, ranges, sentinels, lifetime, SaveRec membership,
+readers and writers) and `state-machines.json` (13 machines, 69 reviewed transitions);
+`verify.py --original` checks 855 citation anchors and seven original-instruction facts.
+Key facts: ant attribute byte `T` is direction/egg age (bits 0-2), caste (3-6) and
+colony (7); `S` is overloaded (scent, preselected fight winner, egg phase); list counts
+are exclusive slot bounds over tombstoned lists, not populations (storage 1001/501,
+saved 1000/500). The 45 proposed constants (`include/ant_ids.h`) and module drafts await
+the joint data-model publication. Open: the complete cross-module mode transition graph,
+pointer-alias closure, producers of castes 10, 11, 15 and mode 18.

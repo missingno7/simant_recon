@@ -1,0 +1,37 @@
+"""Semantic evidence registries stay consistent with the current canonical source.
+
+Each verifier checks its own citations (path, line, anchor text) and coverage; a source
+change that moves or renames a cited line must refresh the registry in the same change.
+"""
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ORACLE = ROOT / 'assets/SIMANT.EXE'
+
+
+def run(*args):
+    return subprocess.run([sys.executable, *map(str, args)], cwd=ROOT,
+                          capture_output=True, text=True, timeout=600)
+
+
+class SemanticEvidence(unittest.TestCase):
+    def test_execution_model_registries(self):
+        extra = ['--oracle'] if ORACLE.exists() else []
+        result = run(ROOT / 'evidence/semantic/execution-model/verify.py', *extra)
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
+    def test_ant_model_registries(self):
+        extra = ['--original'] if ORACLE.exists() else []
+        result = run(ROOT / 'evidence/semantic/ant-model/verify.py', *extra)
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
+    def test_adjacency_classification(self):
+        result = run(ROOT / 'evidence/semantic/adjacency/verify.py')
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
+
+if __name__ == '__main__':
+    unittest.main()

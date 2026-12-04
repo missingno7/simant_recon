@@ -1,0 +1,978 @@
+{
+  "scope": "Persistent gameplay, input or presentation state written by renderer/UI/audio paths. RNG used for presentation even when the draw is in simulation code. Local per-pixel/per-object loop indices and allocator bookkeeping are incidental except where a timer, shared RNG, saved field or gameplay read is involved. Command handlers are included when they expose a simulation-facing presentation dependency.",
+  "decisions": [
+    {
+      "id": "legacy-schedule",
+      "summary": "Full DOS trajectory compatibility requires logical redraw/input/audio decisions independent of actual display refresh. Schedule them at the observed DOS call sites with simulated clocks, view state, original RNG order, modal outcomes and all intermediate redraw triggers. This makes display refresh passive, but view commands and logical DOS rendering cadence still influence play.",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 132,
+          "anchor": "if (GameSpeed != 3 || (main_cycle_phase & 3) == 0)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1232,
+          "anchor": "SpidBalloonTicks = TickCount() + SRand64() + 180;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 863,
+          "anchor": "MapMode == 0 && YardMode < 2 && SRand64() == 0"
+        }
+      ]
+    },
+    {
+      "id": "view-independent-rules",
+      "summary": "To make identical simulation inputs independent of view and frame rate, use an independent cosmetic stream or deterministic visuals and explicitly choose replacement rules for view-gated logic and modal clock input. This changes original RNG trajectories, and choices for cat, tutorial, movement and player/patch transitions can change immediate outcomes. Keep semantic operations at simulation or command boundaries.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 863,
+          "anchor": "MapMode == 0 && YardMode < 2 && SRand64() == 0"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 203,
+          "anchor": "|| MePlane == MapPlane)"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 340,
+          "anchor": "win_IsWinInFront(WIN_MAP) != 0"
+        }
+      ]
+    }
+  ],
+  "bounded_checks": [
+    {
+      "command": "python build/workers/exec-model/probe.py",
+      "fixture": "Original SimCat with S=0, CatOn=1, CatCycle=101, CatDir=2, DogDir=2, BoyHere=0, YardMode=0. Only MapMode varies.",
+      "results": [
+        {
+          "MapMode": 0,
+          "CatOn": 1,
+          "CatCycle": 102,
+          "CatFrame": 4
+        },
+        {
+          "MapMode": 1,
+          "CatOn": 2,
+          "CatCycle": 0,
+          "CatFrame": 10
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "id": "spider-palps",
+      "summary": "DrawPalps consumes one S draw for jitter when SMode>1 or MeSMode>=6. Passed by both non-dead body drawing paths. No gameplay writes besides S.",
+      "dependencies": "Each edit viewport composition that sees a live spider on surface within PreDrawSpider bounds, SMode != 5. Pause and balloon option do not suppress it. Camera, window geometry/zoom and mode-2 scaling change eligibility. Full clipping is separate from PreDrawSpider's world-space predicate.",
+      "ordinary_play": "Yes, with a visible active spider. Spawn is skipped in type 0.",
+      "disposition": "owner decision",
+      "required_operation_or_choice": "Legacy update SpiderPalpVariant(SMode, MeSMode, spiderVisible, logicalRedraw) before rendering. View-independent jitter uses a cosmetic stream or fixed variant. The omitted S draw changes subsequent random outcomes.",
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1073,
+          "anchor": "void far PreDrawSpider(void)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1093,
+          "anchor": "if (MapPlane != 1)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1206,
+          "anchor": "if (SMode == 5)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1335,
+          "anchor": "r = SRand1(4);"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 151,
+          "anchor": "if (!CurGameType)"
+        }
+      ]
+    },
+    {
+      "id": "spider-speech",
+      "summary": "DrawSpider with balloons enabled can draw S twice (next deadline +180+SRand64 and toggle SRand2, optionally rotating a five-message ring), then independently draw once for a +30+SRand32 reset when mode changed or mode>4. The reset occurs even paused. Mode 5 continues to meet the reset condition on each draw.",
+      "dependencies": "Same geometry, plane and redraw gate as spider body. First deadline branch requires unpaused and strict expiry. Second needs mode mismatch or >4. Bubble submission has a separate camera/plane/vertical-clearance test.",
+      "ordinary_play": "Yes, when the Silly/balloon option is enabled and a spider is in the edit region.",
+      "disposition": "owner decision",
+      "required_operation_or_choice": "Legacy UpdateSpiderSpeech(nowTicks, paused, option, eligibleSpider, SMode, priorMode, speechState, S) before body composition. Cosmetic state and text can move to a separate stream if changing the S sequence is accepted.",
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1231,
+          "anchor": "if (GamePaused == 0 && SpidBalloonTicks < TickCount())"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1235,
+          "anchor": "if (++spider_message_variant >= 5)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1240,
+          "anchor": "if (SMode == LastSMode && SMode <= 4)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1245,
+          "anchor": "SpidBalloonTicks = TickCount() + SRand32() + 30;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1790,
+          "anchor": "if (!BalloonIsVisible(plane, tx, ty))"
+        }
+      ]
+    },
+    {
+      "id": "ant-speech",
+      "summary": "The four simulation-facing balloon reporters select eligible targets from the viewport and compare counters/previous targets. DoAntSim resets candidates/counters when option equals one. DrawCurBalloons adopts pending targets, increments counters and resets deadlines, even when paused. Unpaused expired active targets consume S in black fight, red fight, egg, queen, rest order. Actual compositing occurs later and can show only one.",
+      "dependencies": "Edit viewport composition, balloon option nonzero and ELayerMode==-1. Candidate selection depends on plane, scroll origin, viewport bounds and three tiles of headroom. Once active its RNG runs before the final visible-message filter. Zoom and display mode affect which tiles fit. Repaints and scrolls can call the same code.",
+      "ordinary_play": "Yes with option enabled and a qualifying nearby activity. Original option word initially zero.",
+      "disposition": "owner decision",
+      "required_operation_or_choice": "Legacy UpdateAntSpeech(viewSnapshot, latestReporters, option, nowTicks, paused, priorSpeech, S) consumes in original order at logical edit draws and keeps target/clock state next reporters read. View-independent mode can treat all these counters as cosmetic and use an independent stream.",
+      "citations": [
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 179,
+          "anchor": "if (fd_3D57_07B2 == 1)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1681,
+          "anchor": "if (y - 3 < MapPnt.y"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1694,
+          "anchor": "if (EggBalloonCnt != 0)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1831,
+          "anchor": "if (!fd_3D57_07B2 || ELayerMode != -1)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1837,
+          "anchor": "RFightBalloonTicks = 0;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1915,
+          "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1993,
+          "anchor": "if (shown >= 1"
+        }
+      ]
+    },
+    {
+      "id": "balloon-composite",
+      "summary": "AddMsgBalloon appends up to six visible messages. DrawBalloons consumes the presentation queue and clears it after attempting one composite. It reuses tile draw/cache state but the game logic does not need compositing to resolve ant behavior.",
+      "dependencies": "Edit redraw plus viewport and tile size. The queue and appends depend on the accepted callers listed above.",
+      "ordinary_play": "Yes when speech has messages.",
+      "disposition": "visual",
+      "required_operation_or_choice": "Render selected balloons from snapshots with a presentation-owned queue. No gameplay operation required for the queue count or pixel compositor.",
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1788,
+          "anchor": "if (message_balloon_count >= 6)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1797,
+          "anchor": "message_balloon_count++;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2051,
+          "anchor": "message_balloon_count = 0;"
+        }
+      ]
+    },
+    {
+      "id": "yard-rain",
+      "summary": "DrawRain advances S 28 times per call, x then y for each of 14 drops, while Draw_SimYard uses rain animation handles. Actual water simulation is separately advanced by DoWater.",
+      "dependencies": "Open/redrawn yard, graphical modes 0 or 1, RainOn. No pause test. Width 320 changes coordinate scaling after draws. Edit camera/zoom does not enter the predicate.",
+      "ordinary_play": "Yes during rain with the yard/house view drawn.",
+      "disposition": "owner decision",
+      "required_operation_or_choice": "Legacy GenerateRainFrame(rainOn, graphicalYard, S) at logical yard draws. A cosmetic stream or procedural rain removes 28 S draws from later simulation per frame.",
+      "citations": [
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 558,
+          "anchor": "if (RainOn)"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 608,
+          "anchor": "i = 14;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 610,
+          "anchor": "x = SRand1(400) + 50;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 611,
+          "anchor": "y = SRand1(150);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 195,
+          "anchor": "DoWater();"
+        }
+      ]
+    },
+    {
+      "id": "yard-swarms",
+      "summary": "DrawSwarm writes SwarmCentX/Y and particle offsets. Each drawn black particle consumes x/y jitter and two extra draws to reset outlying offsets. Red resets outliers to zero then consumes x/y jitter. These offset buffers and centers are saved. SimBird uses swarm populations, stored queens and independently constructed patch position, not the drawing offsets.",
+      "dependencies": "Draw_SimYard mode<=1 and MapMode==0. Up to min(16, SwarmCnt, QueenStorage) per color, no pause test. Patch supplies center, width scales coordinates after the draws. Viewport can clip sprites after draws.",
+      "ordinary_play": "Yes when reproducing colonies have visible swarms in yard/house.",
+      "disposition": "owner decision",
+      "required_operation_or_choice": "Legacy AdvanceSwarmParticles(patch, counts, queenStocks, priorOffsets, S) on logical yard draw and preserve saved offsets if importing DOS saves. Cosmetic particles can use independent state and noise. Preserve the semantic swarm/queen stocks regardless.",
+      "citations": [
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 642,
+          "anchor": "if (MapMode == 0)"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 646,
+          "anchor": "if (i >= 16 || QueenStorageB <= i)"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 648,
+          "anchor": "if (TooFar(SwarmXB[i], SwarmYB[i]))"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 675,
+          "anchor": "if (TooFar(SwarmXR[i], SwarmYR[i]))"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 955,
+          "anchor": "&SwarmXB"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1160,
+          "anchor": "&SwarmCentX"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 795,
+          "anchor": "if (SwarmCntB > 0)"
+        }
+      ]
+    },
+    {
+      "id": "yard-human-message",
+      "summary": "DrawSimKid clears BoyMessOn at MacTickCount>BoyMsgCnt only when unpaused. SendBoyMsg sets deadline and offset during yard simulation. This is mutable displayed-message state and both the flag and deadline are saved.",
+      "dependencies": "Draw_SimYard graphical yard/house with (mode || BoyHere) and BoyFrame>=0. Open/redraw controls when expiry is observed. Width affects positioning only.",
+      "ordinary_play": "Yes while a speaking human is being drawn.",
+      "disposition": "visual",
+      "required_operation_or_choice": "ExpireHumanSpeech(nowMacTicks, storedDeadline, paused) in presentation state. Preserve draw-gated expiry and the saved flag only for DOS behavior/save parity.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 244,
+          "anchor": "BoyMsgCnt = MacTickCount() + 300L;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 535,
+          "anchor": "if ((mode || BoyHere) && BoyFrame >= 0)"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 304,
+          "anchor": "MacTickCount() > BoyMsgCnt"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 928,
+          "anchor": "&BoyMsgCnt"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1011,
+          "anchor": "&BoyMessOn"
+        }
+      ]
+    },
+    {
+      "id": "ribbons-and-colony-redraw",
+      "summary": "Edit viewport clears the edit message on expiry and clears its dirty flag. Map_render_immediate and yard_update_message clear mapMessage on expiry and update display dirty state. Draw_SimYard clears ColonyUpdateFlag in strategic/graphic mode. SimColonies and placement set it, and save records it. The canonical DOS source has no non-declaration behavioral read of that flag.",
+      "dependencies": "Corresponding open/redrawn view, with mode-3 full-yard throttling and message-only path. Expiry decisions happen at the draw checks. The producer can reject another message while editMessage remains set. No RNG in these ribbon/status paths.",
+      "ordinary_play": "Yes in ordinary messages and strategic/graphic views.",
+      "disposition": "visual",
+      "required_operation_or_choice": "ExpireRibbon(nowTicks, message, deadline) and own redraw flags in presentation. Preserve the producer's suppression and saved flag only to reproduce DOS UI behavior.",
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 935,
+          "anchor": "if (TickCount() > g_19CA)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 980,
+          "anchor": "g_19CE = 0;"
+        },
+        {
+          "file": "src/ui/ribbon_messages.c",
+          "line": 49,
+          "anchor": "OptionStates[4] == 0 || editMessage != 0L"
+        },
+        {
+          "file": "src/ui/map_window.c",
+          "line": 530,
+          "anchor": "if (TickCount() > map_message_deadline)"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 157,
+          "anchor": "if (TickCount() > map_message_deadline)"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 570,
+          "anchor": "ColonyUpdateFlag = 0;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1031,
+          "anchor": "&ColonyUpdateFlag"
+        }
+      ]
+    },
+    {
+      "id": "view-commands",
+      "summary": "SetMapPlane/Location, SetMapModeAnt and SetYardMode write the view state tested by yard cat/bird/bark/speech sounds and player transitions. win_DrawMapWindow can invoke MapToYard from its draw callback. Center, auto-track, scroll and edit window geometry change camera queries and tutorial observations.",
+      "dependencies": "View commands or programmatic redraw/window changes. Camera and zoom change spider/balloon draw eligibility. Map mode rather than front/open state gates SimCat and MakeBark. Player movement reads MapPlane during cross-plane path completion.",
+      "ordinary_play": "Yes, including automatic GotoMyAnt on movement when enabled.",
+      "disposition": "semantic operation",
+      "required_operation_or_choice": "ApplyViewCommand(command, currentPlane/mode, cameraSnapshot, optionalTarget) and UpdateViewportGeometry at explicit UI input boundaries. Pass logical view/mode into compatibility step and tutorial rules. Owner can replace view-gated movement/yard decisions with view-independent rules, which changes outcomes.",
+      "citations": [
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 122,
+          "anchor": "MapMode = mode;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 171,
+          "anchor": "YardMode = newMode;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 229,
+          "anchor": "MapPlane = plane;"
+        },
+        {
+          "file": "src/ui/map_window.c",
+          "line": 481,
+          "anchor": "if (MapMode == 0)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 612,
+          "anchor": "void far win_EditChanged(void)"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 203,
+          "anchor": "|| MePlane == MapPlane)"
+        }
+      ]
+    },
+    {
+      "id": "tutorial-observations",
+      "summary": "DrawCastePopUp sets LessonTemp=1 before drawing its modal. CenterAnt/GotoMyAnt, the map Help event and ExchangeLives set the same marker. ExchangeLives sets it even when the exchange fails. LessonDone polls this flag, front-window relationships, camera, selected plane and knobs. GiveLesson can set health, add ants or clear scent. Lesson 30 can turn off alarm.",
+      "dependencies": "User opens indicated views/dialogs, invokes center/help/caste commands or changes view/controls. Some observations can come from auto-track. Rendering frequency does not decide which lesson runs.",
+      "ordinary_play": "Yes in Tutorial.",
+      "disposition": "semantic operation",
+      "required_operation_or_choice": "RecordTutorialAction(action, view or control state) at command time and AdvanceTutorial(feedbackCall, playerState, viewSnapshot, controls, nowMacTicks) from Feedback. Keep lesson-triggered gameplay writes at that boundary, and render lessons separately.",
+      "citations": [
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 321,
+          "anchor": "void far DrawCastePopUp(void)"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 328,
+          "anchor": "LessonTemp = 1;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 330,
+          "anchor": "void far CenterAnt(void)"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 341,
+          "anchor": "void far GotoMyAnt(void)"
+        },
+        {
+          "file": "src/ui/map_window.c",
+          "line": 144,
+          "anchor": "case OBJ_MAP_HELP: LessonTemp = 1;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 570,
+          "anchor": "LessonTemp = 1;"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 407,
+          "anchor": "win_IsWinInFront(WIN_BEHAVIOR)"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 154,
+          "anchor": "SetMyHealth(8);"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 268,
+          "anchor": "AddBlackAnts(0x50);"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "line": 387,
+          "anchor": "SetAlarmDropState(0, 1);"
+        }
+      ]
+    },
+    {
+      "id": "terrain-resource-setup",
+      "summary": "OverlayTileSet assigns the movement Barrier along with selection of terrain assets. Edit_load_terrain_tiles stores TERRAINset if the requested set differs from its cached selector. Simulation reads both, including movement, rain and creature rules. The hardware presentation path branches only after setting TERRAINset.",
+      "dependencies": "From LoadTiles at startup and OverlayTileSet on patch generation or post-load. Type 0 yard/house IDs choose the supported cases. Cached selector can skip resource work. Display mode selects backend loading, independent of semantic terrain rules after set selection.",
+      "ordinary_play": "Yes on startup, patch generation and load.",
+      "disposition": "semantic operation",
+      "required_operation_or_choice": "SetTerrainRules(terrainKind) updates TERRAINset and Barrier (yard 0/0x50, house 1/0x90) before simulation uses the terrain. Render asset selection from those values. For exact DOS replay retain the cached-selector behavior of the original shared loader for exceptional states.",
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 158,
+          "anchor": "if (g_1A2E == set)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 161,
+          "anchor": "TERRAINset = set;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 185,
+          "anchor": "Barrier = 0x90;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 188,
+          "anchor": "Barrier = 0x50;"
+        },
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 67,
+          "anchor": "OverlayTileSet(0, TILESET_HOUSE);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 623,
+          "anchor": "MapA[nx][ny] > Barrier"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 570,
+          "anchor": "OverlayTileSet(0, CurGndTileID);"
+        }
+      ]
+    },
+    {
+      "id": "cat-view-branch",
+      "summary": "In CatOn==1, a view-gated SRand64 returns early on zero after requesting cat sound, before the next SRand16 and before sit or dog-proximity transitions. An inactive cat is also polled with a Mac tick deadline.",
+      "dependencies": "Per SimCat pass, MapMode==0 and YardMode<2. The sound driver/options can suppress sound but the RNG and early return remain. Independent of redraw frequency if logical view state is fixed.",
+      "ordinary_play": "Yes in ordinary yard view while a cat is walking.",
+      "disposition": "semantic operation",
+      "required_operation_or_choice": "AdvanceCat(step, nowMacTicks, currentLogicalYardView, dog, human, cat, S) keeps the short-circuit and return in the legacy rules. Options for detached rules are to evaluate that branch on every walking step, or remove the bark/meow branch from behavior entirely. Either changes state transitions and RNG consumption compared to some DOS views.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 840,
+          "anchor": "CatCycle = (CatCycle + 1) & 0xfff;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 863,
+          "anchor": "MapMode == 0 && YardMode < 2 && SRand64() == 0"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 867,
+          "anchor": "SRand16() == 0 && CatCycle > 100"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 898,
+          "anchor": "if (MacTickCount() > CatDelay)"
+        }
+      ]
+    },
+    {
+      "id": "bird-and-dog-audio",
+      "summary": "After a bird consumes stored queens, view-gated SRand2 selects a sound. SimDog uses SRand1(6) then SRand4 to request a bark from eligible frames. FollowBoyDir also requests barks. MakeBark gates by yard view and Mac deadline then consumes SRand1(30) for the next bark. BirdDelay uses the outer loop count even though SimBird runs on steps only.",
+      "dependencies": "Yard logical mode gate. Optional game sound may be silent but does not suppress these draws. No camera bounds requirement, no foreground requirement. Active bird/dog conditions still apply.",
+      "ordinary_play": "Yes in ordinary play when those entities reach the guarded states.",
+      "disposition": "owner decision",
+      "required_operation_or_choice": "Keep AdvanceBird(step, iterationClock, patch, stocks, S) and AdvanceDog(step, human, cat, S) for gameplay. Decide whether to retain BirdSoundRoll and ScheduleBark(kind, nowMacTicks, view, deadline, S) in step order, or use a cosmetic stream and explicit schedule. The latter changes subsequent S draws.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 787,
+          "anchor": "BirdDelay = main_iteration_count + 30L;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 798,
+          "anchor": "QueenStorageB -= "
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 806,
+          "anchor": "if (SRand2() == 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 957,
+          "anchor": "DogFrame >= 100 && DogFrame <= 103 && SRand1(6)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 996,
+          "anchor": "MacTickCount() > DogBarkDelay"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1009,
+          "anchor": "DogBarkDelay = MacTickCount() + SRand1(30) + 60;"
+        }
+      ]
+    },
+    {
+      "id": "human-text-and-audio",
+      "summary": "Some SimKidInside and SimKidOutside draws are solely for utterance variants or whether to display one. Other rolls share a branch with a state change, e.g. talking when entering or departing mowing behavior, so the entire human RNG trace cannot be treated as visual. Indoor footstep sound is view-gated. DrawMower emits a repeat sound on yard redraw whenever the mower branch is active and unpaused.",
+      "dependencies": "Human simulation states and current patch. Mower sound depends on yard/house redraw and unpaused state, with no RNG at DrawMower. Speech expiry separately depends on DrawSimKid.",
+      "ordinary_play": "Yes with active human in the yard lifecycle.",
+      "disposition": "owner decision",
+      "required_operation_or_choice": "Keep AdvanceHuman(step, yardState, patch, weather, S) and all rolls that steer motion/mowing. For view-independent AV, emit mower sound from mowing start/active/stop events and choose text variants using a cosmetic generator. DOS trace parity requires even the utterance-only S draws.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 303,
+          "anchor": "SendBoyMsg(SRand1(8) + 7);"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 330,
+          "anchor": "SendBoyMsg(SRand1(3) + 3);"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 569,
+          "anchor": "SendBoyMsg(SRand1(3) + 15);"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 698,
+          "anchor": "f_00DF_00E8(0x18, 0, 0);"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 450,
+          "anchor": "myBeginSound(SND_MOWER, 0, 0x40);"
+        }
+      ]
+    },
+    {
+      "id": "in-step-sound-rng",
+      "summary": "DoWater draws S for rain sound once per eligible raining update. MoveSpider has a feeding-sound coin and randomized argument plus periodic burp coin, advancing S and SpidBurpCnt. DoAntLions draws SRand8 for a call into empty DOS f_00DF_0164. Experiment wall/kill effects evaluate randomized sound argument even though the DOS myBeginSound body queues only the sound id.",
+      "dependencies": "Simulation branch or explicit Experimental command. The spider burp coin additionally depends on OptionStates[5]. No actual audio completion or pixel draw needed for these draws.",
+      "ordinary_play": "Rain/spider/antlion in ordinary gameplay. Wall and kill sound argument draws in Experimental actions.",
+      "disposition": "owner decision",
+      "required_operation_or_choice": "Run original draws in their host behavior operations when keeping DOS sequence, including ignored parameters and no-op calls. For view-independent audio, emit typed events and remove/split only the audio draws after agreeing on new RNG trajectories.",
+      "citations": [
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 190,
+          "anchor": "if (SRand1(50) == 0)"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 344,
+          "anchor": "EatCnt % 10 == 0 && SRand2()"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 348,
+          "anchor": "if (--SpidBurpCnt == 0)"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 239,
+          "anchor": "if (SRand8() == 0)"
+        },
+        {
+          "file": "src/sound/game_interface.c",
+          "line": 101,
+          "anchor": "void far f_00DF_0164(void)"
+        },
+        {
+          "file": "src/sound/game_interface.c",
+          "line": 75,
+          "anchor": "snd_start_configured_effect(a);"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 190,
+          "anchor": "SRand1(10000) + 2000"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 450,
+          "anchor": "SRand1(1000) + 0x278f"
+        }
+      ]
+    },
+    {
+      "id": "yellow-fight-animation",
+      "summary": "AnimYellowFight runs a blocking loop, redraws, rolls S for sound/flicker per kind and S for a random Life direction on each retained frame. The antlion case writes actual terrain state via SetMap. It restores saved player fields and kind 10's terrain at exit, and clears Life at the animated location as coded. Audio status can terminate some kinds early.",
+      "dependencies": "Kind 0 uses six frames. Otherwise front edit window selects 64 with music or 32 without, background eight. Kind 10 overrides to 32. For nonzero kind<10, music-enabled song completion can terminate before Life movement. Redraw side effects can nest.",
+      "ordinary_play": "Yes in player fights and supported death causes.",
+      "disposition": "semantic operation",
+      "required_operation_or_choice": "ResolveYellowFightOutcome(location, kind, durableTerrain, player/Life state) at the command/death boundary. For exact DOS replay run legacy frame-step mutations and RNG with logical focus/music status and poll time, even if video is passive. To detach, settle final Life/terrain explicitly and make jitter/audio cosmetic. The lasting antlion tile and RNG consumption then require an explicit design choice.",
+      "citations": [
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 358,
+          "anchor": "if (kind == 0)"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 361,
+          "anchor": "count = OptionStates[1] ? 0x40 : 0x20;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 380,
+          "anchor": "MapA[x][y] = SRand2() ? tile - 3 : tile;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 382,
+          "anchor": "mySongIsDone())"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 385,
+          "anchor": "SetMap(plane, x, y, n + 0x38);"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 391,
+          "anchor": "MoveMyLife(plane, x, y, type, SRand8());"
+        }
+      ]
+    },
+    {
+      "id": "yellow-insane-animation",
+      "summary": "AnimYellowInsane moves temporary Life and calls redraw on each timed frame. When at the starting point before the final frame, randomizes two destination coordinates using R, otherwise finds a route back. Invalid direction triggers S. Restores player fields after clearing the final Life marker.",
+      "dependencies": "Triggered by player death causes 7..9. Front edit window selects 32 frames, otherwise eight. Deadline +3 Mac ticks and prior random path influence subsequent draws.",
+      "ordinary_play": "Yes for qualifying deaths.",
+      "disposition": "semantic operation",
+      "required_operation_or_choice": "ResolveYellowDeath(cause, playerPosition, carriedObject, map/Life/list state) retains state changes and replacement. DOS-compatible AnimateDeathPath uses logical focus, both streams and frame clock. A cosmetic path and direct final cleanup changes both RNG trajectories and may remove intermediate tile/Life side effects.",
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 511,
+          "anchor": "if (cause >= 7 && cause < 10)"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 429,
+          "anchor": "count = win_IsWinInFront(WIN_EDIT) ? 0x20 : 8;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 437,
+          "anchor": "RRand(7) + x - 3, RRand(7) + y - 3"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 444,
+          "anchor": "d = SRand8();"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 449,
+          "anchor": "ClearMyLife(plane, x, y, type, MeDir);"
+        }
+      ]
+    },
+    {
+      "id": "birth-animation",
+      "summary": "YellowBirth performs a gameplay birth/founding transaction during a modal presentation: rearranges player marker and eggs, changes nest-start and health, temporarily changes the effects option, and advances through egg values before finalizing. Redraws here may consume shared S indirectly.",
+      "dependencies": "Birth or replacement mode, song completion, timer and input. Edit open/visibility gates nested redraw effects.",
+      "ordinary_play": "Yes on player hatching and founding.",
+      "disposition": "semantic operation",
+      "required_operation_or_choice": "CommitBirth(plane, x, y, type, mode, player, Life, colony) must preserve finalized state and queen/egg creation. Keep ordered stage updates and nested logical draws if reproducing DOS timing. Stage visuals can otherwise read snapshots.",
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 363,
+          "anchor": "void far YellowBirth(int plane"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 386,
+          "anchor": "t = TickCount() + 300;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 400,
+          "anchor": "MeNestStarted = 1;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 405,
+          "anchor": "t = MacTickCount() + 10;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 410,
+          "anchor": "SetLife(fd_50F6_048C, x, y, i);"
+        }
+      ]
+    },
+    {
+      "id": "modal-rng",
+      "summary": "YellowDeath rolls one of five death songs for causes 0,1,2,5,6,7,8,9 even if myBeginSong suppresses playback. SpiderDialog draws the death-text variant after its timed/input wait if event dialogs were enabled. EndGameDialog draws theme variant on its first observed song completion. It can do so with music disabled because mySongIsDone returns true there.",
+      "dependencies": "Death cause and OptionStates[3] for SpiderDialog. EndGameDialog timing and audio completion for theme. These are synchronous, not general redraw cadence. Width affects layout only.",
+      "ordinary_play": "Yes through death or game end.",
+      "disposition": "owner decision",
+      "required_operation_or_choice": "Legacy SelectDeathPresentation(cause, eventDialogs, audioStatus, modalOutcome, S) and SelectEndTheme(dialogOpenAtPoll, audioStatus, S) in call order. Separate cosmetic variants if breaking S parity. Retain the death/end transition.",
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 516,
+          "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 521,
+          "anchor": "if (OptionStates[3]) SpiderDialog();"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 598,
+          "anchor": "frame = SRand1(2) ?"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 547,
+          "anchor": "if (f_00DF_0138() && !played)"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 549,
+          "anchor": "f_00DF_00B1(SRand2() + SONG_ANT_THEME_BASE"
+        },
+        {
+          "file": "src/sound/game_interface.c",
+          "line": 90,
+          "anchor": "int far mySongIsDone(void)"
+        }
+      ]
+    },
+    {
+      "id": "full-game-payoff-view",
+      "summary": "DrawSimPayoff moves to yard, sets graphical yard/default plane as needed, and redraws before its timed animation. It can indirectly consume rain/swarm RNG and changes logical view state before completion.",
+      "dependencies": "Full win branch (also a cheat trigger), current mode and plane, yard open/clip path and active rain/swarms. Width changes animation dialog layout only.",
+      "ordinary_play": "Yes at Full Game victory.",
+      "disposition": "semantic operation",
+      "required_operation_or_choice": "ApplyVictoryPresentationView(currentView, yardMode, mapPlane) only in compatibility mode at win transition before legacy visual updates. Owners can choose a passive victory overlay with no view mutation and an independent visual stream.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1250,
+          "anchor": "DrawSimPayoff();"
+        },
+        {
+          "file": "src/ui/intro_credits.c",
+          "line": 66,
+          "anchor": "MapToYard();"
+        },
+        {
+          "file": "src/ui/intro_credits.c",
+          "line": 71,
+          "anchor": "DrawYard();"
+        },
+        {
+          "file": "src/ui/intro_credits.c",
+          "line": 88,
+          "anchor": "deadline = MacTickCount() + 0x258L;"
+        }
+      ]
+    },
+    {
+      "id": "music-service-and-irq",
+      "summary": "TryAntTheme writes timestamp and theme index on nest transitions. snd_service_pending and mySongIsDone service audio. The sample/MIDI IRQ updates countdowns and chains to input time. Song completion affects some modal animation branches.",
+      "dependencies": "Theme time is TickCount, seeded at session reset. Sound sequencing itself depends on driver selection, options and IRQ delivery. Main services before stepping. Held mouse helpers also service pending sound.",
+      "ordinary_play": "Yes, including as a completion input on supported music configurations.",
+      "disposition": "owner decision",
+      "required_operation_or_choice": "ScheduleTheme(nowTicks, lastThemeTime, songIndex) and expose logical SongFinished(song, clock) to legacy animation policy. A modern async backend can render independently, but swapping completion assumptions changes modal dwell, draws and clock-gated simulation behavior.",
+      "citations": [
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 640,
+          "anchor": "if (TickCount() >= LastThemeTime + 0x1c20)"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 124,
+          "anchor": "snd_service_pending();"
+        },
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 159,
+          "anchor": "void far myButton(void)"
+        },
+        {
+          "file": "src/sound/game_interface.c",
+          "line": 93,
+          "anchor": "return snd_service_and_test_stopped();"
+        },
+        {
+          "file": "src/sound/sample_timer.asm",
+          "line": 341,
+          "anchor": "dec     word ptr _midi_service_countdown"
+        },
+        {
+          "file": "src/sound/sample_timer.asm",
+          "line": 396,
+          "anchor": "jmp     dword ptr cs:old_int8"
+        }
+      ]
+    },
+    {
+      "id": "input-and-controls",
+      "summary": "Window event retrieval and object feedback change input timestamps, click classifications and button/drag state. Mode/caste controls update values used in strategy/egg rules. Player tool UI directly sets movement, target, pause, queen placement and Experimental state. These are command semantics even though handlers also draw.",
+      "dependencies": "Window events, focus, coordinate conversion, button holds and software tick deadlines. Experiment drag increments main_cycle_phase in its loop. Inputs and repaint hooks can produce extra redraw-triggered draws.",
+      "ordinary_play": "Yes as routine player interaction.",
+      "disposition": "semantic operation",
+      "required_operation_or_choice": "ApplyPlayerCommand(action, worldTarget, modifiers, clock) before the next step boundary. Map DOS gestures to semantic commands. Preserve timed double click/hold only if matching DOS input behavior. Keep the explicit controls/special tool state, independent of actual widget drawing.",
+      "citations": [
+        {
+          "file": "src/window/events.c",
+          "line": 73,
+          "anchor": "TickCount() - 10 < g_6364"
+        },
+        {
+          "file": "src/ui/colony_controls.c",
+          "line": 200,
+          "anchor": "void far ProcModeEvent"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 130,
+          "anchor": "MeMoveMe = 1;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 109,
+          "anchor": "LayDownQueenMode = 1;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 103,
+          "anchor": "FlyAwayB = 200;"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 62,
+          "anchor": "main_cycle_phase++;"
+        }
+      ]
+    }
+  ],
+  "source_identity_notes": [
+    {
+      "id": "option-views",
+      "summary": "OptionStates[5] and fd_3D57_07B2 name the same DOS word by base + 2*5. It is the last of six options, initially zero. Sim reset tests ==1 while several draw/simulation readers test nonzero. Body-size declarations in the source preserve partial ownership boundaries.",
+      "citations": [
+        {
+          "file": "src/simulation/tables.c",
+          "line": 187,
+          "anchor": "unsigned char far OptionStates[2]"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 197,
+          "anchor": "fd_3D57_07B2[4]"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 994,
+          "anchor": "{ 2, 6, (void far *)&OptionStates }"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 179,
+          "anchor": "fd_3D57_07B2 == 1"
+        }
+      ]
+    },
+    {
+      "id": "ribbon-aliases",
+      "summary": "edit viewport uses g_19C6/g_19CA/g_19CE locals for DGROUP:19C6/19CA/19CE, also referenced as editMessage/edit_message_deadline/edit_message_dirty through far selectors. They represent one DOS ribbon.",
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 36,
+          "anchor": "char far *g_19C6 = 0;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 37,
+          "anchor": "long g_19CA = 0;"
+        },
+        {
+          "file": "src/ui/ribbon_messages.c",
+          "line": 54,
+          "anchor": "edit_message_deadline = TickCount() +"
+        }
+      ]
+    }
+  ]
+}

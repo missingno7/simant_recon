@@ -1,0 +1,1923 @@
+{
+  "schema": "simant-ant-state-machines-v1",
+  "status": "partial-global-closure",
+  "policy": "Conditions describe DOS source evaluation order. No probability independence is assumed. Called movement/combat may alter state before a later guard.",
+  "machines": [
+    {
+      "name": "list-slot-lifecycle",
+      "states": [
+        "outside bound",
+        "live T!=0",
+        "tombstone T==0",
+        "stale tail"
+      ],
+      "scope": "CompactListA/B/R, AddAntToA/B/RList, RemoveFromAList, BuildAntListA, ExitHole, load reconstruction",
+      "closure": "reviewed transitions; global closure remains open",
+      "notes": [
+        "Five parallel arrays share a slot; no persistent ant ID exists.",
+        "GetFromAlist has a real index0 anomaly: it tests if(i), so finding only slot0 returns0 without removal.",
+        "FindInAList rejects tombstones; B/R find routines require exact type, so passing type0 can match a tombstone."
+      ],
+      "transitions": [
+        {
+          "from": "outside bound",
+          "to": "live",
+          "when": "Add path count<1000 surface or<500 nest; callers pass nonzero type",
+          "effects": "Write X/Y/M/T/S, write Life[x][y], increment count; no type/cell bounds validation in add routine.",
+          "citations": [
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 240,
+              "text": "void far AddAntToAList("
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 256,
+              "text": "void far AddAntToBList("
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 272,
+              "text": "void far AddAntToRList("
+            }
+          ]
+        },
+        {
+          "from": "live",
+          "to": "tombstone",
+          "when": "Death/transfer/fight changes T to0; no immediate general list shrink",
+          "effects": "Some paths clear Life; M/X/Y/S residue is allowed until overwrite/compaction.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 390,
+              "text": "    AlistT[index] = 0;"
+            }
+          ]
+        },
+        {
+          "from": "live/tombstone",
+          "to": "compacted live prefix",
+          "when": "CompactList scans i=0..oldcount-1; T==0 decrements shift; live slot copied to i+shift only if shift!=0",
+          "effects": "All five fields copied; count+=negative shift; old tail not zeroed.",
+          "citations": [
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 37,
+              "text": "void far CompactListA(void)"
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 57,
+              "text": "    ListIndexA += shift;"
+            }
+          ]
+        },
+        {
+          "from": "live",
+          "to": "removed and later slots shifted",
+          "when": "RemoveFromAList(index) invoked",
+          "effects": "Clear Life at removed X/Y; decrement count only if>0; BlockMove count-index bytes of every field from index+1; no index validation.",
+          "citations": [
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 106,
+              "text": "void far RemoveFromAList(int index)"
+            }
+          ]
+        },
+        {
+          "from": "map state",
+          "to": "rebuilt list",
+          "when": "BuildAntListA scans x outer0..127,y inner0..63, Life nonzero and IsYellowAnt!=1",
+          "effects": "Write mode2,S0; count increases only while<997, so subsequent entries overwrite slot997, excluded from ordinary count iteration.",
+          "citations": [
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 309,
+              "text": "void far BuildAntListA(void)"
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 325,
+              "text": "                if (ListIndexA < 997)"
+            }
+          ]
+        },
+        {
+          "from": "hole exit",
+          "to": "success/failure",
+          "when": "ExitHole finds first of8 valid adjacent tiles with MapA<0x50; it does not test LifeA occupancy",
+          "effects": "If no tile return0. Otherwise write slot[count] before capacity check; preserve S only for mode6; else0, optionally120 on opposite-side exits except modes3/7. If full compact; if still full return1 without increment. Does not write LifeA.",
+          "citations": [
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 200,
+              "text": "int far ExitHole(int x, int y, int type, int mode, int stat)"
+            }
+          ]
+        },
+        {
+          "from": "saved list",
+          "to": "Life maps rebuilt",
+          "when": "Successful LoadGame calls DoLoadInitializations",
+          "effects": "Clear Life maps, then iterate from ListIndex down through0 inclusive, copying even T0 and extra slot. Reinsert yellow marker when MeMode0; FullCount recomputes census.",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 580,
+              "text": "    for (i = ListIndexA; i >= 0; i--)"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 586,
+              "text": "    if (MeMode == 0)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "raw-mode-dispatch",
+      "states": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "scope": "DoAntSimA and DoNestAntB/R dispatch",
+      "closure": "all local branches reviewed in named scope",
+      "notes": [
+        "Same raw mode has different behaviour on surface, resident nest and invaded nest.",
+        "Mode18 has no established producer. Surface has no case17/18/default, but still tallies and subjects entries to starvation.",
+        "Resident red case6 exits nest; resident black case6 follows recruit path. This asymmetry is retained."
+      ],
+      "transitions": [],
+      "dispatch": {
+        "surface": {
+          "0": "DoRandAntA",
+          "1": "DoToNestAnt",
+          "2": "DoForageAnt",
+          "3": "DoReturnFoodAnt",
+          "4": "DoToNestAnt",
+          "5": "DoDigOutAntA",
+          "6": "DoRecruitAnt",
+          "7": "DoAttackAnt",
+          "8": "SimEggA",
+          "9": "SimQueenA",
+          "10": "DoFightA",
+          "11": "DoToAlarm",
+          "12": "DoDefendNest",
+          "13": "DoRestAnt",
+          "14": "DoRepoLoit",
+          "15": "DoRepoExit",
+          "16": "DoRepoFly",
+          "17": "no case",
+          "18": "no case",
+          "19": "DoRedInitiator"
+        },
+        "resident_black": {
+          "0": "DoRandB",
+          "1": "DoNestingB",
+          "2": "DoDigOutB",
+          "3": "DoFoodInB",
+          "4": "DoDigInB",
+          "5": "DoDigOutB",
+          "6": "DoRecruitN",
+          "7": "DoDigOutB",
+          "8": "SimEggB",
+          "9": "SimQueenB",
+          "10": "DoNestFightB",
+          "11": "DoDigOutB",
+          "12": "DoDigOutB",
+          "13": "DoRestB",
+          "14": "DoRandB plus fly trigger",
+          "15": "DoDigOutB",
+          "16": "DoDigOutB",
+          "17": "DoDrownB",
+          "18": "default DoRandB",
+          "19": "default DoRandB"
+        },
+        "resident_red": {
+          "0": "DoRandR",
+          "1": "DoNestingR",
+          "2": "DoDigOutR",
+          "3": "DoFoodInR",
+          "4": "DoDigInR",
+          "5": "DoDigOutR",
+          "6": "DoDigOutR",
+          "7": "DoDigOutR",
+          "8": "SimEggR",
+          "9": "SimQueenR",
+          "10": "DoNestFightR",
+          "11": "DoDigOutR",
+          "12": "DoDigOutR",
+          "13": "DoRestR",
+          "14": "DoRandR plus fly trigger",
+          "15": "DoDigOutR",
+          "16": "DoDigOutR",
+          "17": "DoDrownR",
+          "18": "default DoRandR",
+          "19": "default DoRandR"
+        },
+        "red_in_black_nest": "If attr>0xef DoNestFightB; otherwise yellow-colony combat/theft checks, then mode7 RaidInB, every other mode RaidOutB.",
+        "black_in_red_nest": "If attr<8 remove immediately; if attr>0x6f DoNestFightR; then combat/theft checks; mode6 StayInR only if MePlane3 otherwise RaidOutR; mode7 RaidInR; every other mode RaidOutR."
+      },
+      "citations": [
+        {
+          "path": "src/simulation/surface_ants.c",
+          "line": 291,
+          "text": "void far DoAntSimA(void)"
+        },
+        {
+          "path": "src/simulation/black_nest.c",
+          "line": 84,
+          "text": "void far DoNestAntB(int x, int y, int attr)"
+        },
+        {
+          "path": "src/simulation/red_nest.c",
+          "line": 133,
+          "text": "void far DoNestAntR(int x, int y, int attr)"
+        }
+      ]
+    },
+    {
+      "name": "surface-forage-and-alarm",
+      "states": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        11,
+        13,
+        "removed",
+        "fight"
+      ],
+      "scope": "DoRandAntA, DoToNestAnt, DoForageAnt, DoToAlarm, DoRestAnt, DoDigOutAntA",
+      "closure": "reviewed transitions; global closure remains open",
+      "notes": [],
+      "transitions": [
+        {
+          "from": 2,
+          "to": 13,
+          "when": "DoForageAnt: no hole, then SRand32()==0 before any caste/pheromone test",
+          "effects": "Set M13; return.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 483,
+              "text": "    if (SRand32() == 0) {"
+            }
+          ]
+        },
+        {
+          "from": 2,
+          "to": 11,
+          "when": "No hole and rest roll did not fire; PherMapA[x>>1][y>>1]!=0",
+          "effects": "Set M11; return.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 916,
+              "text": "    if (PherMapA[x >> 1][y >> 1] != 0) {"
+            }
+          ]
+        },
+        {
+          "from": 2,
+          "to": "GetNewMode(caste,type)",
+          "when": "After previous early returns, caste is neither2 nor6",
+          "effects": "Select colony mode, S0; return.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 920,
+              "text": "    if (caste != 6 && caste != 2) {"
+            }
+          ]
+        },
+        {
+          "from": 2,
+          "to": "0 or GetNewMode",
+          "when": "Eligible caste, GetForageDir result<0; SRand8()!=0 selects0, otherwise selector",
+          "effects": "Clear S; update pheromone; return.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 925,
+              "text": "    dir = f_1383_0A95(x, y, attribute & 7, attribute);"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 926,
+              "text": "    if (dir < 0) {"
+            }
+          ]
+        },
+        {
+          "from": "0/1/2",
+          "to": 3,
+          "when": "Next tile is food and caste2 or6 (after earlier mode-specific guards)",
+          "effects": "Packed caste gains8 (2->3,6->7), direction updated, pickup food, S200; retain current X/Y.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 546,
+              "text": "            AlistT[index] = dir | flags | 8;"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 549,
+              "text": "            PickupFoodA(nx, ny);"
+            }
+          ]
+        },
+        {
+          "from": 11,
+          "to": "GetNewMode",
+          "when": "Current alarm scent==0 AND SRand4()==0",
+          "effects": "Restore Life current T and select mode; return.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 810,
+              "text": "    if (PherMapA[x >> 1][y >> 1] == 0 && SRand4() == 0) {"
+            }
+          ]
+        },
+        {
+          "from": 13,
+          "to": "nest or2 or13",
+          "when": "If on a hole GoInNest; otherwise SRand4()==0 chooses2, else stays13",
+          "effects": "Hole transfer can fail on full nest; rest recovery is probabilistic.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 427,
+              "text": "void far DoRestAnt(int index)"
+            }
+          ]
+        },
+        {
+          "from": 5,
+          "to": "GetNewMode",
+          "when": "Caste not5/9, or caste5/9 and SRand8()==0",
+          "effects": "Select a new mode and clear S. Second path first subtracts0x18 from T and synchronizes Life; selector receives pre-unload caste.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 654,
+              "text": "void far DoDigOutAntA(int index)"
+            }
+          ]
+        },
+        {
+          "from": "moving states",
+          "to": "nest",
+          "when": "IsItHole(x,y) true and target nest has room after compaction",
+          "effects": "x<64 chooses black nest; else red; new underground x=old surface y,y=1,dir4; preserve mode and S; clear old T and Life.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1055,
+              "text": "void far GoInNest(int x, int y, int index)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reproductive-departure",
+      "states": [
+        14,
+        15,
+        16,
+        "removed"
+      ],
+      "scope": "DoRepoLoit, DoRepoExit, DoRepoFly; resident-nest mode14; FlyAway countdown",
+      "closure": "all local branches reviewed in named scope",
+      "notes": [
+        "Delegated movement runs before the FlyAway check and may transfer/remove the slot. Post-call type is read again for colony selection.",
+        "Stores in DoRepoLoit/Exit use global Tindex, expected to equal dispatched index; no independent arbitrary-call invariant is claimed."
+      ],
+      "transitions": [
+        {
+          "from": 14,
+          "to": 15,
+          "when": "Surface: after SRand2 chooses random or nest-directed movement, select colony from current T; selected FlyAway>100",
+          "effects": "Set M[Tindex]15. Underground resident mode14 similarly runs random movement then tests colony FlyAway>100.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 442,
+              "text": "void far DoRepoLoit(int index)"
+            }
+          ]
+        },
+        {
+          "from": 15,
+          "to": 16,
+          "when": "Surface: after scent-guided movement (nest scent<100 toward nest, else random), selected FlyAway!=0 AND (==1 OR SRand1(FlyAway)==0)",
+          "effects": "Set M[Tindex]16.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 457,
+              "text": "void far DoRepoExit(int index)"
+            }
+          ]
+        },
+        {
+          "from": 16,
+          "to": "removed",
+          "when": "SRand32()==0 AND selected-colony SwarmCnt<50",
+          "effects": "Set T0, clear Life at current position. Only in game2 increment SwarmCnt and on SRand16()==0 increment QueenStorage (black also invalidates display).",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 478,
+              "text": "void far DoRepoFly(int index)"
+            }
+          ]
+        },
+        {
+          "from": "FlyAway n!=0",
+          "to": "n-1",
+          "when": "ClrModePop once per DoAntSim before ant list dispatch",
+          "effects": "A countdown of1 becomes0 before dispatch; a surface entry can see1 when starting that simulation with2.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 251,
+              "text": "    if (FlyAwayB)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 252,
+              "text": "        --FlyAwayB;"
+            }
+          ]
+        },
+        {
+          "from": "FlyAway0",
+          "to": "200",
+          "when": "Red GstrR: reproductive census(caste4+caste8)>20 and FlyAwayR==0",
+          "effects": "Start countdown automatically.",
+          "citations": [
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 217,
+              "text": "    if (FlyAwayR == 0 && CastePopR[3] + CastePopR[4] > 20)"
+            }
+          ]
+        },
+        {
+          "from": "FlyAway any",
+          "to": "200",
+          "when": "Black mating UI: full game2, count of caste4+caste8 minus controlled reproductive if any is positive",
+          "effects": "Start/restart black countdown.",
+          "citations": [
+            {
+              "path": "src/ui/yard_window.c",
+              "line": 103,
+              "text": "                FlyAwayB = 200;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "egg-maturation",
+      "states": [
+        "egg1..7",
+        "hatched",
+        "removed"
+      ],
+      "scope": "SimEggA/B/R and PlaceEggB/R",
+      "closure": "all local branches reviewed in named scope",
+      "notes": [
+        "Counts compare black BpopT<=2 versus red RpopT==1: intentionally different.",
+        "This is local egg maturation closure; every predator/theft deletion is not claimed accounted.",
+        "PlaceEggB/R test count<500 and InNestBounds, dig and add mode8,S0; queen attempt counters can increase even if no list slot exists."
+      ],
+      "transitions": [
+        {
+          "from": "surface egg",
+          "to": "removed",
+          "when": "SimEggA: SRand1(200)==0",
+          "effects": "Clear T and Life. Otherwise rewrite Life from T and retain egg age.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 379,
+              "text": "void far SimEggA(int index)"
+            }
+          ]
+        },
+        {
+          "from": "black egg n",
+          "to": "black egg n+1",
+          "when": "SimEggB: Cycle&mask==0; mask0x1f if BpopT<=2 else0x7f; increment does not yet satisfy (attr&0xf)==8",
+          "effects": "Update T and Life, clear S; otherwise retain age.",
+          "citations": [
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 385,
+              "text": "void far SimEggB(int x, int y)"
+            }
+          ]
+        },
+        {
+          "from": "black egg7",
+          "to": "hatched",
+          "when": "Maturation roll reaches(attr&0xf)==8 AND (ModeAuto!=0 OR (modeLevels[2]>>7)>=SGRand(255))",
+          "effects": "caste=MakeMe; T=(caste<<3)+2. Worker2 selects M1 explicitly; others GetNewModeB(caste). S0.",
+          "citations": [
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 400,
+              "text": "            if (ModeAuto != 0 || (int)(modeLevels[2] >> 7) >= f_0093_002B(255)) {"
+            }
+          ]
+        },
+        {
+          "from": "black egg7",
+          "to": "removed",
+          "when": "Maturation reaches hatch and survival expression false",
+          "effects": "T0, TotalEggsDiedB++; update Life,S0.",
+          "citations": [
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 178,
+              "text": "                TotalEggsDiedB++;"
+            }
+          ]
+        },
+        {
+          "from": "red egg n",
+          "to": "red egg n+1 or hatch",
+          "when": "SimEggR: Cycle&mask==0; mask0x1f only if RpopT==1 else0x7f",
+          "effects": "Increment attr; on (attr&0xf)==8 choose CasteTabC[(StrategicModeR%7)*8+SRand8()], T=(caste<<3)+0x82, M=GetNewModeR. No black survival test; S0.",
+          "citations": [
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 421,
+              "text": "void far SimEggR(int x, int y)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "queen-pair-and-reproduction",
+      "states": [
+        12,
+        13,
+        "missing partner",
+        "removed"
+      ],
+      "scope": "MakeBlkQueen/MakeRedQueen, SimQueenA/B/R, LostHead/LostTail, player laying",
+      "closure": "reviewed transitions; global closure remains open",
+      "notes": [],
+      "transitions": [
+        {
+          "from": "construction",
+          "to": "head12 + tail13",
+          "when": "Queen constructor invoked",
+          "effects": "Dig head, rear tile and tile two steps behind; add two mode9 entries with same direction, tail one step behind. Increment queen count regardless of add capacity results.",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 580,
+              "text": "void far MakeBlkQueen(int x, int y, int dir)"
+            },
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 616,
+              "text": "void far MakeRedQueen(int x, int y, int dir)"
+            }
+          ]
+        },
+        {
+          "from": "nest head12",
+          "to": "removed",
+          "when": "SimQueenB/R: SRand64()==0 AND colony health==0",
+          "effects": "Clear head T and Life; report starvation; return before partner checks. General ant-starvation path excludes M9.",
+          "citations": [
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 436,
+              "text": "void far SimQueenB(int x, int y, int caste, int attr)"
+            }
+          ]
+        },
+        {
+          "from": "nest head12",
+          "to": "retained/moved",
+          "when": "SRand64()==0, health!=0 and QueenMove!=0",
+          "effects": "Return early after movement. If no move or roll not0, verify rear partner.",
+          "citations": [
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 450,
+              "text": "            if (QueenMoveB(x, y, attr) != 0)"
+            }
+          ]
+        },
+        {
+          "from": "nest head12",
+          "to": "removed",
+          "when": "LostTail reports no matching tail at rear tile and no exact matching list entry there",
+          "effects": "Set T0 and decrement queen counter; synchronize Life.",
+          "citations": [
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 454,
+              "text": "        if (LostTailB(x, y, t) != 0) {"
+            },
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 609,
+              "text": "int far LostTailB(int x, int y, int attr)"
+            }
+          ]
+        },
+        {
+          "from": "nest tail13",
+          "to": "removed",
+          "when": "Queen count>0 AND LostHead reports no expected head in facing neighbour/map or exact matching list entry",
+          "effects": "Decrement queen count, clear T and Life; return. If count0, this guard is bypassed.",
+          "citations": [
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 476,
+              "text": "        if (RedQueens > 0 && LostHeadR(x, y, type)) {"
+            }
+          ]
+        },
+        {
+          "from": "nest tail13",
+          "to": "egg attempt",
+          "when": "Candidate one tile behind tail in bounds AND Cycle&15==0 AND SRand128()<=colony health",
+          "effects": "Update LastEgg candidate before random test. Call PlaceEgg(type1 black,0x81 red) and DecEat; only black increments TotalEggsLaidB.",
+          "citations": [
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 483,
+              "text": "        if (InNestBounds(nx, ny)) {"
+            },
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 486,
+              "text": "            if ((Cycle & 0xf) == 0 && SRand128() <= HealthR) {"
+            }
+          ]
+        },
+        {
+          "from": "surface tail13",
+          "to": "removed",
+          "when": "SimQueenA: (type&0x7f)>0x67 and LostHeadA true",
+          "effects": "Clear tail and Life; surface queen logic does not lay eggs.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 395,
+              "text": "void far SimQueenA(int index)"
+            }
+          ]
+        },
+        {
+          "from": "player queen",
+          "to": "egg attempt",
+          "when": "MeMode0, MeType0x60, MePlane>1, Cycle&15==0; rear candidate two steps from head in bounds; SRand128()<=MeHealth",
+          "effects": "Place egg in colony-selected nest (type1 passed for either colony), DecEat selected colony, spend5 player health. Candidate plane follows MeColor, not MePlane.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 301,
+              "text": "    if (MeType == 0x60 && MePlane > 1 && !(Cycle & 0xf)) {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fights",
+      "states": [
+        "two enemies",
+        "fight14/mode10",
+        "winner restored",
+        "player death"
+      ],
+      "scope": "StartFightA/GetWinner/DoFightA; nest fights; YellowFight",
+      "closure": "reviewed transitions; global closure remains open",
+      "notes": [],
+      "transitions": [
+        {
+          "from": "two surface enemies",
+          "to": "fight14/M10",
+          "when": "StartFightA removes moving attacker; FindInAList at target returns>=0",
+          "effects": "GetWinner preselects result. Target T=(winner&0x80)+0x70,M10,S=winner; start alarm. If target lookup fails attacker remains deleted.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1078,
+              "text": "void far StartFightA(int ant, int x, int y, int nx, int ny)"
+            }
+          ]
+        },
+        {
+          "from": "fight14/M10",
+          "to": "winner restored",
+          "when": "DoFightA SRand16()==0",
+          "effects": "First randomize frame0..6. Restore S into T/Life; choose GetNewMode from winner; S0; DeadAntHere at winner tile clears Life again.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1140,
+              "text": "void far DoFightA(int index)"
+            }
+          ]
+        },
+        {
+          "from": "nest fight",
+          "to": "winner restored",
+          "when": "DoNestFightB/R SRand16()==0",
+          "effects": "Restore S into T/Life; if caste12 recreate tail; foreign winner mode7; resident gets colony mode (red uses private nestFightMode table). S is not cleared in nest routines.",
+          "citations": [
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 361,
+              "text": "void far DoNestFightR(int x, int y)"
+            }
+          ]
+        },
+        {
+          "from": "combat inputs",
+          "to": "chosen winner",
+          "when": "Invincible==1",
+          "effects": "Increment RAntsKilled and return b if a red else a. Otherwise combatLevel[caste] chooses4x4 odds row/column and RRand(10)<odds selects a, else b; increment losing colony counters.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1105,
+              "text": "int far GetWinner(int a, int b)"
+            }
+          ]
+        },
+        {
+          "from": "player collision",
+          "to": "enemy deleted/player death",
+          "when": "YellowFight compares MeType to winning type derived by GetWinner and reconciles caste loads",
+          "effects": "Player-win path deletes enemy through pl[index] pointer; surface DeadAntHere called first. Loss restores enemy Life and calls YellowDeath0; MeStartedFight chooses message.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 471,
+              "text": "void far YellowFight(int list, int index)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "drowning-and-starvation",
+      "states": [
+        17,
+        "ordinary mode",
+        "tombstone",
+        "player grace",
+        "player death"
+      ],
+      "scope": "DrownBList/RList, DoDrownB/R, DoAntSimA, resident nest starvation, SetMyHealth/DoAntSimY",
+      "closure": "all local branches reviewed in named scope",
+      "notes": [
+        "Surface expiration increments BAntsExpired regardless of colony; the code is preserved.",
+        "Resident nest tallies the dying entry before its mortality roll; surface tallies only surviving entry."
+      ],
+      "transitions": [
+        {
+          "from": "live nest entries",
+          "to": 17,
+          "when": "Drown list: Y==flood row, T!=0, caste>0 and<12",
+          "effects": "Set mode17; colony colour is not filtered.",
+          "citations": [
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 162,
+              "text": "void far DrownBList(int y)"
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 181,
+              "text": "void far DrownRList(int y)"
+            }
+          ]
+        },
+        {
+          "from": 17,
+          "to": "GetNewModeB/R",
+          "when": "Resident DoDrown: local nest tile<0x14",
+          "effects": "Select default mode by caste for that nest; return before death roll.",
+          "citations": [
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 272,
+              "text": "    if (fd_3E1D_2180[x][y] < 0x14) {"
+            }
+          ]
+        },
+        {
+          "from": 17,
+          "to": "tombstone",
+          "when": "Tile>=0x14, then after random direction perturbation SRand1(100)==0",
+          "effects": "Clear T/Life, increment expiration by current colony bit.",
+          "citations": [
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 328,
+              "text": "void far DoDrownR(int x, int y, int attr)"
+            }
+          ]
+        },
+        {
+          "from": "surface live",
+          "to": "tombstone",
+          "when": "Per-entry SRand256()==0 AND T!=0 AND SRand32()>selected-colony health",
+          "effects": "DeadAntHere, T0, BAntsExpired++; queens are not specially excluded on surface.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 291,
+              "text": "void far DoAntSimA(void)"
+            }
+          ]
+        },
+        {
+          "from": "resident live",
+          "to": "tombstone",
+          "when": "Resident nest SRand256()==0 AND mode!=9 AND SRand32()>colony health",
+          "effects": "Clear T/Life, increment matching colony expiration count. Intruders bypass this resident branch.",
+          "citations": [
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 144,
+              "text": "        if (SRand256() == 0 && t != 9 && SRand32() > HealthR) {"
+            }
+          ]
+        },
+        {
+          "from": "player health>0",
+          "to": "health-1",
+          "when": "DoAntSimY active ant and Cycle&63==0; additionally every flooded-nest pass(map>=0x4e), independently",
+          "effects": "SetMyHealth clamps each update; NeverHungry forces100; any positive result clears grace counter.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 281,
+              "text": "void far DoAntSimY(void)"
+            }
+          ]
+        },
+        {
+          "from": "player health0",
+          "to": "death",
+          "when": "After active-player updates, ++MeHealthCntDwn>=100",
+          "effects": "Cause7 if nest plane>=2 and tile>=0x4e, otherwise cause8. Positive SetMyHealth resets countdown.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 320,
+              "text": "        if (++MeHealthCntDwn >= 100) {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "red-initiator",
+      "states": [
+        "absent",
+        "choose0",
+        "food1",
+        "player2"
+      ],
+      "scope": "MakeRedInitiator, DoRedInitiator, GetNewRedTask, TallyModePop",
+      "closure": "all local branches reviewed in named scope",
+      "notes": [
+        "Creation filters only type>0x7f, not caste or mode; the last red slot can be an egg/queen/fight.",
+        "RedInitOn is a latch; absence detection uses TemRModePop19 instead."
+      ],
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "choose0",
+          "when": "TallyModePop sees TemRModePop[19]<1, then MakeRedInitiator finds BpopT>=30 and a backwards-scanned surface T>0x7f",
+          "effects": "Convert first matching slot to T0xb0 (red soldier facingN),M19,S0; RedTask0,RedInitOn1. If no candidate RedInitOn0.",
+          "citations": [
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 17,
+              "text": "void far MakeRedInitiator(void)"
+            }
+          ]
+        },
+        {
+          "from": "choose0",
+          "to": "player2",
+          "when": "GetNewRedTask first UnRecruitRed; MePlane1 AND SRand1(32)+64<MeLocX AND SRand1(10)<ModePopB[5]",
+          "effects": "Set RedTask2; RecruitRed(ModePopB5); return before food-target calculation.",
+          "citations": [
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 116,
+              "text": "void far GetNewRedTask(void)"
+            }
+          ]
+        },
+        {
+          "from": "choose0",
+          "to": "food1",
+          "when": "Player-pursuit compound guard fails",
+          "effects": "Target LastFoodDrop; if x>30 subtract5 else if y<20 add5 else if y>40 subtract5. Recruit quarter of red workers+soldiers if sum<20 else eighth; task1.",
+          "citations": [
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 130,
+              "text": "    RedDestY = LastFoodDrop[1];"
+            }
+          ]
+        },
+        {
+          "from": "player2",
+          "to": "player2",
+          "when": "DoRedInitiator while MePlane1",
+          "effects": "Overwrite destination with FuzLocX/Y; while player underground keep previous destination.",
+          "citations": [
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 80,
+              "text": "    case 2:"
+            }
+          ]
+        },
+        {
+          "from": "food1/player2",
+          "to": "choose0",
+          "when": "GetRedBestDirs<0 AND SRand1(10)==0",
+          "effects": "Set task0 and rewrite current Life from T. Nonnegative direction: move if empty, fight player if yellow, random-turn if red, otherwise no move/update branch for black nonyellow.",
+          "citations": [
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 88,
+              "text": "    if (dir < 0) {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "population-and-mode-allocation",
+      "states": [
+        "census snapshot",
+        "raw pass tally",
+        "summary snapshot",
+        "allocation"
+      ],
+      "scope": "CountAnts, ClrModePop/TallyModePop, SetCasteProd/SetModeProd, GetNewModeB/R",
+      "closure": "all local branches reviewed in named scope",
+      "notes": [],
+      "transitions": [
+        {
+          "from": "lists",
+          "to": "census snapshot",
+          "when": "CountAnts called",
+          "effects": "Zero32 histogram; scan all nonzero T across all lists, add player only MeMode0 using type plus colour. Aggregate CastePop groups; check queen-death old->new unless JustXfered; compute BpopT/RpopT excluding eggs/tails/fights; clear JustXfered.",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 102,
+              "text": "void far CountAnts(void)"
+            }
+          ]
+        },
+        {
+          "from": "previous pass",
+          "to": "raw pass tally",
+          "when": "DoAntSim after environmental updates",
+          "effects": "ClrModePop zeros20 counters per colony, then A/B/R/Y simulation; TallyModePop writes six summary groups. Player DoAntSimY does not itself tally a raw mode.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 201,
+              "text": "    ClrModePop();"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 206,
+              "text": "    TallyModePop();"
+            }
+          ]
+        },
+        {
+          "from": "caste census + targets",
+          "to": "MakeMe",
+          "when": "SetCasteProd runs",
+          "effects": "Normalize worker/soldier/male/new-queen actual and ideal weights independently to100, with0 if total<=0. Choose first strictly most-negative actual-target deficit, default slot0; translate via CasteTabB.",
+          "citations": [
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 143,
+              "text": "void far SetCasteProd(void)"
+            }
+          ]
+        },
+        {
+          "from": "mode summary + targets",
+          "to": "ModeMe",
+          "when": "SetModeProd runs",
+          "effects": "Sum only first3 buckets; scaled[i]=(unsigned long)modeLevels[i]*total/65535; greatest positive scaled-actual deficit chooses first3 ModeTabB entries2/4/1, default0.",
+          "citations": [
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 188,
+              "text": "void far SetModeProd(void)"
+            }
+          ]
+        },
+        {
+          "from": "caste2/6",
+          "to": "new behaviour",
+          "when": "GetNewModeB: ModeAuto==1, or always for red selector",
+          "effects": "Automatic worker/soldier sample respective6x8 table at strategy row and SRand8. Black manual chooses ModeMe for2/6. All other castes use CasteModeTabB.",
+          "citations": [
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 449,
+              "text": "int far GetNewModeB(int caste)"
+            },
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 463,
+              "text": "int far GetNewModeR(int caste)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dead-ant-ring",
+      "states": [
+        "slot0..99",
+        "evicted old location",
+        "new location"
+      ],
+      "scope": "DeadAntHere",
+      "closure": "all local branches reviewed in named scope",
+      "notes": [],
+      "transitions": [
+        {
+          "from": "slot n",
+          "to": "slot(n+1)%100",
+          "when": "Every DeadAntHere call",
+          "effects": "Read old X/Y from advanced slot. Normal terrain erases old corpse only tile0x10..0x17, using SRand16. Alternate terrain erases only8..0x17 restoring(tile-8)>>2.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1159,
+              "text": "void far DeadAntHere(int x, int y, int type)"
+            }
+          ]
+        },
+        {
+          "from": "old location",
+          "to": "new location",
+          "when": "After optional erase, unconditionally write DeadX/Y[DdPtr]=x/y",
+          "effects": "Normal terrain draws only if new Map<0x18: type!=0 gives0x14+SRand4, else0x10+SRand4. Alternate draws only old Map<4, using subtype formula and SRand1(2). Always clear new LifeA, even if terrain blocked drawing.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1173,
+              "text": "        DeadX[DdPtr] = x;"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 391,
+              "text": "    LifeA[x][y] = 0;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "player-command-lifecycle",
+      "states": [
+        "idle",
+        "move0",
+        "object1",
+        "dig2",
+        "fight3",
+        "feed4",
+        "failed",
+        "complete"
+      ],
+      "scope": "processEdit, DoAntMoveY, ResetYellowVars",
+      "closure": "reviewed transitions; global closure remains open",
+      "notes": [
+        "Detailed obstacle-following submachine MeCrazyCnt/Dir/Rot and all mouse/key command routes remain open.",
+        "Target identity validation only compares bits0xf0. It can accept a changed slot after compaction if class and colour match."
+      ],
+      "transitions": [
+        {
+          "from": "idle",
+          "to": "fight3/feed4",
+          "when": "processEdit shift-targets nonyellow adult, active ant, FindAntIndex>=0",
+          "effects": "Enemy colony sets3 else4; store target type/plane/slot and coordinates; SetGoalsY and MeMoveMe1.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 121,
+              "text": "            MeCmd = ((MeColor ^ life) & 0x80) ? 3 : 4;"
+            }
+          ]
+        },
+        {
+          "from": "active target",
+          "to": "failed",
+          "when": "DoAntMoveY: GetAntIndex fails OR ((snapshot^currentT)&0xf0)!=0",
+          "effects": "result=-2; reject feedback; ResetYellowVars current location.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 124,
+              "text": "            || ((MeTargLife ^ tattr) & 0xf0) != 0) {"
+            }
+          ]
+        },
+        {
+          "from": "target",
+          "to": "complete",
+          "when": "Target plane equals player plane AND abs(dx)<=1 AND abs(dy)<=1",
+          "effects": "Face target then goto moved(result-1); fight command calls YellowFight under MeStartedFight1; feed command optionally faces recipient and EatMyFood1; ResetYellowVars.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 131,
+              "text": "            if (dx <= 1)"
+            },
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 132,
+              "text": "            if (dy <= 1) {"
+            }
+          ]
+        },
+        {
+          "from": "object1",
+          "to": "complete/failed",
+          "when": "Goal plane==player plane, computed next tile==goal and TryMyDropOrLift result!=0",
+          "effects": "Result1 translates-1(success), any other nonzero-2(failure); handle at shared done.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 156,
+              "text": "            if ((result = TryMyDropOrLift(MePlane, x, y)) != 0) {"
+            }
+          ]
+        },
+        {
+          "from": "move/dig",
+          "to": "complete/failed/continue",
+          "when": "GetMyDir returns<0 or a valid0..7 direction",
+          "effects": "Negative result handled by shared done. Valid direction moves, increments steps, applies scent/health/nest transition effects. Dig permission flag is MeCmd==2.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 162,
+              "text": "    d = GetMyDir(MePlane, MeLocX, MeLocY,"
+            },
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 659,
+              "text": "        flag = (MeCmd == 2) ? 1 : 0;"
+            }
+          ]
+        },
+        {
+          "from": "move0",
+          "to": "complete",
+          "when": "After movement result0, goal plane==current plane, goal coords==current and MeCmd0",
+          "effects": "Set result-1 then ResetYellowVars. Otherwise result0 returns retaining active command.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 241,
+              "text": "    if (result == 0 && MeGoalPlane == MePlane && MeGoalX == MeLocX"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "player-detour-state",
+      "states": [
+        -2,
+        -1,
+        "count16..0",
+        "side0",
+        "side+1",
+        "side-1"
+      ],
+      "scope": "GetMyBestDir/GetMyInitialRandDir/GetMyNextRandDirs/GetMyRandDirs/CheckMyBestDirs",
+      "closure": "all local branches reviewed in named scope",
+      "notes": [
+        "GetMyInitialRandDir has no explicit C return. The original epilogue returns AX from GetMyRandDirs; retained original-instruction check establishes that register result.",
+        "GetMyRandDirs excludes MeLastX/Y, uses goal plane/coords for TileCanBeMovedOn, and enables digging only for MeCmd2."
+      ],
+      "transitions": [
+        {
+          "from": "count-2",
+          "to": "count16",
+          "when": "GetMyBestDir: best-step result==-2 AND MeCrazyCnt==-2",
+          "effects": "Initial detour: MeCrazyDir=GetDir(goal)-1,MeCrazyCnt16,MeCrazyRot0; call GetMyRandDirs. Ordinary best direction or goal(-1) does not initialize detour.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 817,
+              "text": "int far GetMyBestDir(int plane, int x, int y, int a, int b)"
+            },
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 812,
+              "text": "    MeCrazyCnt = 0x10;"
+            }
+          ]
+        },
+        {
+          "from": "count>=0",
+          "to": "count-1",
+          "when": "GetMyBestDir calls GetMyNextRandDirs",
+          "effects": "CheckMyBestDirs follows best steps for at most64 lookahead iterations. If final result==-2 use side-following; otherwise set count-1 and take best step. GetMyBestDir then decrements count again, so reset-1 becomes-2.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 795,
+              "text": "int far GetMyNextRandDirs(int plane, int x, int y, int a, int b)"
+            },
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 827,
+              "text": "        MeCrazyCnt--;"
+            }
+          ]
+        },
+        {
+          "from": "side0",
+          "to": "side+1 or side-1",
+          "when": "GetMyRandDirs: goal distance>0 and at least one usable neighbour",
+          "effects": "Scan outward from stored direction up to8 trials, clockwise candidate before counterclockwise. First clockwise match sets side1, first counterclockwise match sets-1; both update stored direct-goal direction. No usable neighbour returns-2; already at goal returns-1.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 721,
+              "text": "            if (*rot == 0) {"
+            }
+          ]
+        },
+        {
+          "from": "side+1/-1",
+          "to": "same side or0",
+          "when": "At least one usable neighbour; scan clockwise for positive side or counterclockwise for negative",
+          "effects": "First usable step is selected. If its distance<=current distance update direct-goal direction and clear side0; otherwise keep side. Return chosen direction.",
+          "citations": [
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 740,
+              "text": "                    if (*rot > 0) {"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "all_direct_mode_assignment_sites": [
+    {
+      "path": "src/simulation/ant_lists.c",
+      "function": "CompactListA",
+      "line": 51,
+      "text": "AlistM[j] = AlistM[i];"
+    },
+    {
+      "path": "src/simulation/ant_lists.c",
+      "function": "CompactListB",
+      "line": 74,
+      "text": "BlistM[j] = BlistM[i];"
+    },
+    {
+      "path": "src/simulation/ant_lists.c",
+      "function": "CompactListR",
+      "line": 97,
+      "text": "RlistM[j] = RlistM[i];"
+    },
+    {
+      "path": "src/simulation/ant_lists.c",
+      "function": "DrownBList",
+      "line": 177,
+      "text": "BlistM[i] = 0x11;"
+    },
+    {
+      "path": "src/simulation/ant_lists.c",
+      "function": "DrownRList",
+      "line": 196,
+      "text": "RlistM[i] = 0x11;"
+    },
+    {
+      "path": "src/simulation/ant_lists.c",
+      "function": "ExitHole",
+      "line": 216,
+      "text": "AlistM[ListIndexA] = mode;"
+    },
+    {
+      "path": "src/simulation/ant_lists.c",
+      "function": "AddAntToAList",
+      "line": 249,
+      "text": "AlistM[n] = mode;"
+    },
+    {
+      "path": "src/simulation/ant_lists.c",
+      "function": "AddAntToBList",
+      "line": 265,
+      "text": "BlistM[n] = mode;"
+    },
+    {
+      "path": "src/simulation/ant_lists.c",
+      "function": "AddAntToRList",
+      "line": 281,
+      "text": "RlistM[n] = mode;"
+    },
+    {
+      "path": "src/simulation/ant_lists.c",
+      "function": "BuildAntListA",
+      "line": 322,
+      "text": "AlistM[ListIndexA] = 2;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoNestAntB",
+      "line": 145,
+      "text": "BlistM[fd_50F6_0F18] = 0xf;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoNestAntB",
+      "line": 174,
+      "text": "BlistM[fd_50F6_0F18] = 3;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoNestAntB",
+      "line": 185,
+      "text": "BlistM[i] = 0xa;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "RaidInB",
+      "line": 218,
+      "text": "BlistM[fd_50F6_0F18] = 3;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "RaidInB",
+      "line": 231,
+      "text": "BlistM[fd_50F6_0F18] = 1;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoRestB",
+      "line": 259,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_0976((type & 0x78) >> 3, type);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoDrownB",
+      "line": 273,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_099B((attr & 0x78) >> 3);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoRandB",
+      "line": 292,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoNestFightB",
+      "line": 328,
+      "text": "BlistM[fd_50F6_0F18] = 7;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoNestFightB",
+      "line": 330,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_0976((BlistT[fd_50F6_0F18] & 0x78) >> 3, BlistT[fd_50F6_0F18]);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "CheckNestFightB",
+      "line": 351,
+      "text": "BlistM[index] = 0xa;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "SimEggB",
+      "line": 404,
+      "text": "BlistM[fd_50F6_0F18] = 1;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "SimEggB",
+      "line": 406,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(mode);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoNestingB",
+      "line": 694,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoNestingB",
+      "line": 721,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoNestingB",
+      "line": 728,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoFoodInB",
+      "line": 834,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_099B((attr & 0x78) >> 3);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoDigInB",
+      "line": 852,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoDigInB",
+      "line": 860,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoDigInB",
+      "line": 877,
+      "text": "BlistM[fd_50F6_0F18] = 5;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoDigInB",
+      "line": 880,
+      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoDigOutB",
+      "line": 930,
+      "text": "BlistM[fd_50F6_0F18] = 4;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoDigOutB",
+      "line": 933,
+      "text": "BlistM[fd_50F6_0F18] = 4;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "LeaveNestB",
+      "line": 969,
+      "text": "BlistM[fd_50F6_0F18] = 0;"
+    },
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "GetOutB",
+      "line": 989,
+      "text": "BlistM[fd_50F6_0F18] = 0;"
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "SetAntIndex",
+      "line": 184,
+      "text": "AlistM[index] = (unsigned char)state;"
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "SetAntIndex",
+      "line": 192,
+      "text": "BlistM[index] = (unsigned char)state;"
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "SetAntIndex",
+      "line": 200,
+      "text": "RlistM[index] = (unsigned char)state;"
+    },
+    {
+      "path": "src/simulation/red_initiator.c",
+      "function": "MakeRedInitiator",
+      "line": 28,
+      "text": "AlistM[index] = 0x13;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoNestAntR",
+      "line": 190,
+      "text": "RlistM[Tindex] = 0xf;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoNestAntR",
+      "line": 222,
+      "text": "RlistM[Tindex] = 3;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoNestAntR",
+      "line": 231,
+      "text": "RlistM[i] = 0xa;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "RaidInR",
+      "line": 258,
+      "text": "RlistM[Tindex] = 3;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "RaidInR",
+      "line": 270,
+      "text": "RlistM[Tindex] = 1;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "StayInR",
+      "line": 280,
+      "text": "RlistM[Tindex] = 3;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoRestR",
+      "line": 321,
+      "text": "RlistM[Tindex] = f_1383_0976((type & 0x78) >> 3, type);"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoDrownR",
+      "line": 331,
+      "text": "RlistM[Tindex] = f_1383_0A30((attr & 0x78) >> 3);"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoRandR",
+      "line": 349,
+      "text": "RlistM[Tindex] = f_1383_0A30(modeArg);"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoNestFightR",
+      "line": 370,
+      "text": "RlistM[Tindex] = 7;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoNestFightR",
+      "line": 372,
+      "text": "RlistM[Tindex] = nestFightMode[(RlistT[Tindex] & 0x78) >> 3];"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "CheckNestFightR",
+      "line": 391,
+      "text": "RlistM[index] = 0xa;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "SimEggR",
+      "line": 438,
+      "text": "RlistM[Tindex] = f_1383_0A30(mode);"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoNestingR",
+      "line": 630,
+      "text": "RlistM[Tindex] = f_1383_0A30(caste);"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoNestingR",
+      "line": 647,
+      "text": "RlistM[Tindex] = f_1383_0A30(caste);"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoNestingR",
+      "line": 654,
+      "text": "RlistM[Tindex] = f_1383_0A30(caste);"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoFoodInR",
+      "line": 730,
+      "text": "RlistM[Tindex] = f_1383_0A30((attr & 0x78) >> 3);"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoDigInR",
+      "line": 764,
+      "text": "RlistM[Tindex] = f_1383_0A30(caste);"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoDigInR",
+      "line": 774,
+      "text": "RlistM[Tindex] = f_1383_0A30(caste);"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoDigInR",
+      "line": 790,
+      "text": "RlistM[Tindex] = 5;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoDigInR",
+      "line": 793,
+      "text": "RlistM[Tindex] = 0;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoDigOutR",
+      "line": 848,
+      "text": "RlistM[Tindex] = 4;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoDigOutR",
+      "line": 851,
+      "text": "RlistM[Tindex] = 4;"
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "GetOutR",
+      "line": 881,
+      "text": "RlistM[Tindex] = 0;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "ForceModeA",
+      "line": 258,
+      "text": "AlistM[index] = mode;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "ForceModeA",
+      "line": 268,
+      "text": "AlistM[index] = mode;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "ForceModeA",
+      "line": 274,
+      "text": "AlistM[index] = mode;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "ForceModeB",
+      "line": 287,
+      "text": "BlistM[index] = mode;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "ForceModeB",
+      "line": 295,
+      "text": "BlistM[index] = mode;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "ForceModeB",
+      "line": 301,
+      "text": "BlistM[index] = mode;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "Recruit",
+      "line": 327,
+      "text": "AlistM[i] = 6;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "Recruit",
+      "line": 344,
+      "text": "BlistM[i] = 6;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "UnRecruit",
+      "line": 371,
+      "text": "AlistM[i] = 0;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "UnRecruit",
+      "line": 382,
+      "text": "BlistM[i] = 0;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "UnRecruit",
+      "line": 393,
+      "text": "RlistM[i] = 7;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "RecruitRed",
+      "line": 419,
+      "text": "AlistM[i] = 6;"
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "UnRecruitRed",
+      "line": 438,
+      "text": "AlistM[i] = 0;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoRestAnt",
+      "line": 437,
+      "text": "AlistM[index] = 2;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoRepoLoit",
+      "line": 450,
+      "text": "AlistM[Tindex] = 0xf;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoRepoLoit",
+      "line": 453,
+      "text": "AlistM[Tindex] = 0xf;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoRepoExit",
+      "line": 471,
+      "text": "AlistM[Tindex] = 0x10;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoRepoExit",
+      "line": 474,
+      "text": "AlistM[Tindex] = 0x10;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoRandAntA",
+      "line": 548,
+      "text": "AlistM[index] = 3;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoRandAntA",
+      "line": 573,
+      "text": "AlistM[index] = 2;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoRandAntA",
+      "line": 593,
+      "text": "AlistM[index] = f_1383_0976(caste, attribute);"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoDigOutAntA",
+      "line": 678,
+      "text": "AlistM[index] = f_1383_0976(digmode, attribute);"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoDigOutAntA",
+      "line": 684,
+      "text": "AlistM[index] = f_1383_0976(digmode, attribute);"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoToNestAnt",
+      "line": 743,
+      "text": "AlistM[index] = 3;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoToAlarm",
+      "line": 812,
+      "text": "AlistM[index] = f_1383_0976((attribute & 0x78) >> 3, attribute);"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoForageAnt",
+      "line": 911,
+      "text": "AlistM[index] = 0xd;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoForageAnt",
+      "line": 917,
+      "text": "AlistM[index] = 0xb;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoForageAnt",
+      "line": 921,
+      "text": "AlistM[index] = f_1383_0976(caste, attribute);"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoForageAnt",
+      "line": 928,
+      "text": "AlistM[index] = 0;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoForageAnt",
+      "line": 930,
+      "text": "AlistM[index] = f_1383_0976(caste, attribute);"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoForageAnt",
+      "line": 941,
+      "text": "AlistM[index] = 3;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoForageAnt",
+      "line": 950,
+      "text": "AlistM[index] = f_1383_0976(caste, attribute);"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "StartFightA",
+      "line": 1092,
+      "text": "AlistM[loser] = 0xa;"
+    },
+    {
+      "path": "src/simulation/surface_ants.c",
+      "function": "DoFightA",
+      "line": 1152,
+      "text": "AlistM[Tindex] = f_1383_0976((AlistT[index] & 0x78) >> 3, AlistT[index]);"
+    },
+    {
+      "path": "src/simulation/world_generation.c",
+      "function": "ClrArrays",
+      "line": 830,
+      "text": "AlistM[y] = v;"
+    },
+    {
+      "path": "src/simulation/world_generation.c",
+      "function": "ClrArrays",
+      "line": 835,
+      "text": "BlistM[y] = v;"
+    },
+    {
+      "path": "src/simulation/world_generation.c",
+      "function": "ClrArrays",
+      "line": 838,
+      "text": "RlistM[y] = v;"
+    }
+  ],
+  "remaining_transition_review": "The mode-assignment inventory is complete for direct named lvalues, not arbitrary pointer writes. Mode-changing calls in strategy, life exchange, yellow commands, tutorial and editor paths must still be reconciled into one global transition graph. Reviewed local contracts above do not assert that global closure."
+}
