@@ -81,7 +81,7 @@ def main():
         manifest=json.loads((ref/'manifest.json').read_text())
         if manifest.get('audio_playback')!='audio-playback-v1':raise ValueError('Reference omits playback observations')
         from portable.tests.acceptance.audio_playback import validate_reference
-        validate_reference(ref,manifest)
+        oracle_provenance=validate_reference(ref,manifest)
         out.parent.mkdir(parents=True,exist_ok=True)
         command=[sys.executable,'-c','from pathlib import Path; import sys; from portable.tests.acceptance.ideal_check import lane; lane(*map(Path,sys.argv[1:6]),prepared=Path(sys.argv[6]),timeout=int(sys.argv[7]),playback=True,playback_tolerance_ns=float(sys.argv[8]) if sys.argv[8]!="None" else None,scratch_root=Path(sys.argv[9]) if sys.argv[9]!="None" else None)',
             str(path),str(ref),str(a.build),str(exe),str(out),str(prepared),str(a.timeout),str(a.timing_tolerance_ns),str(a.scratch_root.resolve()) if a.scratch_root else 'None']
@@ -95,7 +95,8 @@ def main():
             maximum_event_ns=audio.get('playback_events',{}).get('maximum_ns'),
             coverage={label:coverage(read_content(p,manifest['steps'])) for label,p in
                 [('dos',ref/'capture/observer.txt.content'),('native',out/'audio-content.txt')]},
-            reference_manifest_sha256=sha(ref/'manifest.json'),native_executable_sha256=sha(exe))
+            reference_manifest_sha256=sha(ref/'manifest.json'),native_executable_sha256=sha(exe),
+            oracle_provenance=oracle_provenance)
         (out/'playback-result.json').write_text(json.dumps(result,indent=2)+'\n')
         print(f'{path.stem}/{target}: {audio["status"]} first={audio["first_difference"]} {result["seconds"]:.2f}s',flush=True)
         return result

@@ -22,9 +22,11 @@ def rules(state):
 
 
 def validate_rules(state,manifest):
+    from .reference_provenance import validate_rule
     for name,receipt in rules(state).items():
-        if state.get(name)!=receipt or manifest.get(name)!=receipt:
+        if state.get(name)!=manifest.get(name):
             raise ValueError('Missing/changed ideal-v1 observer rule: '+name)
+        manifest.setdefault('provenance_migrations',[]).extend(validate_rule(name,state.get(name),receipt))
     for name in SIDECARS:
         if 'capture/'+name not in manifest['files']:
             raise ValueError('Missing pinned ideal-v1 observation: '+name)

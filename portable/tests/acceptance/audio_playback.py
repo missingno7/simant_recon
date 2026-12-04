@@ -62,16 +62,23 @@ def validate_reference(directory, manifest):
         if sha(capture/name)!=expected:raise ValueError('Changed observation image: '+name)
     original=manifest['target']=='original'
     executable=ROOT/'assets/SIMANT.EXE'
+    provenance=[]
     if not original:
         execution=json.loads((capture/'execution-report.json').read_text())
         pin=next(p for p in execution['inputs'] if p['path'].endswith('build-report.json'))
-        executable=ROOT/json.loads((ROOT/pin['path']).read_text())['link']['candidate_executable']['path']
+        from .reference_provenance import playback_image
+        executable,provenance=playback_image(pin,manifest['executable_sha256'])
     if sha(executable)!=manifest['executable_sha256']:raise ValueError('Changed playback oracle executable')
     addresses=capture_addresses(original,executable)
+    if not original:
+        from .reference_provenance import playback_names
+        addresses,names=playback_names(pin,addresses)
+        provenance.append(names)
     memory=(capture/'exec-simstep.1.bin').read_bytes();base=boundary['runtime_base']
     for key,value in [('audio_playback',binding(memory,base,addresses)),
                       ('audio_content',content_binding(memory,base,addresses))]:
         if json.loads(json.dumps(value))!=boundary.get(key):raise ValueError('Changed playback instruction binding: '+key)
+    return provenance
 
 
 def instrument_music_unit(text, source):

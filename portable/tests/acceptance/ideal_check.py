@@ -50,7 +50,11 @@ def lane(scenario,reference,build,exe,out,timeout=600,steps=None,prepared=None,s
     else:
         state=prepare_schema(schema(build,executable=exe))
         syms=symbols_for(exe);anchor=syms.addresses['portable_test_observer_anchor'];palette=syms.expression('app.palette')[0]
-    state=bind_reference_policy(state,json.loads((reference/'schema.json').read_text()))
+    recorded_state=json.loads((reference/'schema.json').read_text())
+    state=bind_reference_policy(state,recorded_state)
+    from portable.tests.acceptance.reference_migration import verify_duplicates
+    state['migration']['duplicate_proof']=verify_duplicates(reference,recorded_state,state['migration'],manifest['steps'])
+    (out/'schema-migration.json').write_text(json.dumps(state['migration'],indent=2)+'\n')
     elapsed('schema')
     items=state['items'];count=len(items);stop=min(steps or manifest['steps'],manifest['steps'])
     profile=json.loads((reference/'machine-profile.json').read_text())
@@ -109,10 +113,11 @@ def lane(scenario,reference,build,exe,out,timeout=600,steps=None,prepared=None,s
         elapsed('native_process')
         for saved in assets.glob('*.ANT'):shutil.copyfile(saved,out/saved.name)
     elapsed('asset_cleanup')
-    expected=read_hashes(reference/'capture/observer.txt.hash',count)
+    reference_count=len(recorded_state['items'])
+    expected=read_hashes(reference/'capture/observer.txt.hash',reference_count)
     actual=read_hashes(out/'native.hash',count) if (out/'native.hash').exists() else []
     raw_expected,raw_actual=expected,actual
-    expected=read_hashes(reference/'capture/observer.txt.hash.ideal-state-v2',count)
+    expected=read_hashes(reference/'capture/observer.txt.hash.ideal-state-v2',reference_count)
     actual=read_hashes(out/'native.hash.ideal-state-v2',count)
     if len(raw_expected)!=len(expected) or len(raw_actual)!=len(actual):
         raise ValueError('Raw/semantic observation coverage differs')
@@ -132,7 +137,11 @@ def lane(scenario,reference,build,exe,out,timeout=600,steps=None,prepared=None,s
         requested_entries=stop,entries=len(actual),equal_entries=equal,first_difference=first,separate_differences=separate,
         seconds=seconds,recording_seconds=manifest['recording_seconds'],code=code,timed_out=timed_out,
         command=command,environment={k:v for k,v in env.items() if k.startswith('SIMANT_')},machine_profile=profile,
-        no_tapes=True,policy_changes=state['policy_changes'])
+        no_tapes=True,policy_changes=state['policy_changes'],schema_migration=state['migration'],
+        provenance_migrations=manifest.get('provenance_migrations',[]))
+    result['newly_observed']=[dict(view=items[n]['name'],entries=len(actual),
+        historical_verdict='UNOBSERVED',first_hash=actual[0][n] if actual else None)
+        for n in range(reference_count,count)]
     observer=json.loads((out/'native-result.json').read_text()) if (out/'native-result.json').exists() else {}
     ideal_rows=[line.split() for line in (reference/'capture/observer.txt.ideal').read_text().splitlines() if line.startswith('S ')]
     expected_clock=[int(row[2]) for row in ideal_rows[:stop]]
@@ -160,7 +169,7 @@ def lane(scenario,reference,build,exe,out,timeout=600,steps=None,prepared=None,s
     if sound_off:
         result['variant']='sound-off'
         result['sound_configuration']=manifest['sound_configuration']
-        first_dos=split_frame(reference/'capture/observer.txt.frame.1',items)
+        first_dos=split_frame(reference/'capture/observer.txt.frame.1',recorded_state['items'])
         first_native=split_frame(out/'native.frame.1',items)
         globals_={}
         for name in ('snd_requested_driver_mode','snd_interface_initialized'):

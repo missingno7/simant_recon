@@ -390,3 +390,16 @@ its per-step effect on cat outcomes was not distinguishable from zero. Directed 
 fight animation can leave a changed terrain tile and the insanity animation can excavate and
 erase another occupant's Life byte, so those animations carry rules, not only pictures. Still
 open: how often animations fire in active play, Mac ribbon expiry.
+
+### Semantic export and port acceptance (2026-12-04)
+
+`python tools/export.py` writes a derived semantic export (`build/current/semantic/export/`,
+schema `evidence/semantic/export-schema.json`, tested by `tests/test_semantic_export.py`): ten
+topics covering all 1,734 functions, 978 globals and 13,384 graph edges from 265 hashed
+inputs. Facts the registries do not hold are listed as missing rather than filled in (2,898,
+for example 691 functions without a recorded name kind and 331 without a signature), which is
+now the closure worklist. The README has a short reading path for a reimplementer. The port's
+acceptance references were migrated by original address and extent with all 40 references
+unchanged (`portable/tests/acceptance/reference_migration.py`, 16 controls): sound off 18/18
+and sound on 18/18 pass with no new gameplay divergence; the playback lane and the full
+upper-layer gate wait for Windows to permit the private-desktop audit again.

@@ -17,6 +17,21 @@ vehicle, not an oracle. The SDL3 port lowers the same source mechanically
 diagnostic environment and behavioural test vehicle. Its enhanced Windows mode
 (`--windows`) is frozen. Working rules are in [AGENTS.md](AGENTS.md).
 
+## Start here: reimplementation
+
+Read these references in order:
+
+1. [Execution model](docs/execution-model.md)
+2. [Ant modes](docs/ant-modes.md)
+3. [Presentation effects](docs/presentation-effects.md)
+4. [DOS and Windows comparison](docs/dos-windows.md)
+5. [File formats](docs/formats.md)
+6. [Behavioural oracle and contracts](oracle/README.md)
+7. Generate the current semantic export with [`python tools/export.py`](tools/export.py).
+   It writes ignored JSON topics to `build/current/semantic/export/`; unresolved fields
+   are listed in `index.json` instead of being inferred.
+8. Review [semantic closure](docs/semantic-closure.md) for remaining unknowns and work.
+
 ## Build and validation
 
 Local prerequisites: Python 3.10+, Capstone 5.x, the hash-pinned period tools

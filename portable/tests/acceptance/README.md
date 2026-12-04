@@ -2,7 +2,7 @@
 
 Both keyboard-context-v1 and anim-id-pattern-v1 are part of the **shared ideal-v1
 state contract for every sound variant**. ideal_observation.py prepares the same
-1032-view schema, emits both recorder configurations and validates both receipts.
+current schema, emits both recorder configurations and validates both receipts.
 The helpers, event-code/byte scope and eleven-holder allowlist are unchanged.
 Both observers require both rules in ideal mode; raw observations are retained.
 Sound selection changes only configuration and the variant's hardware assertions.
@@ -168,8 +168,30 @@ only decides the verdict. A reference's identity is verified against the policy
 it was recorded under, then the verdict follows the current `runtime_views.json`,
 the tracked and reviewed classification. Views whose category changed since
 recording are listed as `policy_changes` in each lane result. Native storage
-locations are resolved afresh; names, ordering, extents, sentinels and original
-addresses must match exactly, or the reference must be recorded again.
+locations are resolved afresh. `reference_migration.py` binds each recorded column
+by original DOS address, complete width and sentinel rule, retaining the recorded
+name/order and all duplicate columns. Every retained raw and qualified hash row
+and every full byte checkpoint must agree within duplicate extent groups. Each
+lane writes `schema-migration.json`: all recorded/current indices, names and
+classifications, duplicate proof, and newly observed extents. New extents follow
+the retained columns in native streams and have `UNOBSERVED` historical verdicts;
+no old expected hash is synthesized. Lost or ambiguous extents require recording.
+
+Both observer rules retain their exact view indices and parameters in migrated
+lanes. `reference_provenance.py` checks historical source blobs from their actual
+pinned Git revisions against current ordered source tokens, allowing only
+DOS-registered renames, literal ID expansion and three explicitly listed canonical
+prototype repairs. Complete function definitions and all remaining tokens must
+agree. Receipts report old/new file identities, token proof, address anchors and
+each prototype repair; this is source-content continuity within that stated scope,
+not byte equality of the source files. A canonical capture's historical build
+report can be resolved at `build/reference/provenance/SHA256/build-report.json`;
+the archived bytes must have the original recorded digest and identify the same
+DOS executable. The current build report never replaces its expected digest.
+Playback also requires byte-identical `SOURCE.EXE` and `SOURCE.MAP` beside that
+archived report, using its existing executable and map pins, and rebinds the
+observer against the original pinned live-memory images and instructions.
+Immutable references, manifests and captured streams are not rewritten.
 Reclassifying a view needs evidence in its `reason` (for the cursor call
 counters: `evidence/canonical/native-input-irq/cursor-counters.md`).
 

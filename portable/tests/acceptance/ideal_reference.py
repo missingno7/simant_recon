@@ -79,7 +79,11 @@ def validate(directory,scenario):
     for pin in execution['inputs']:
         path=ROOT/pin['path']
         if pin['path'].startswith('assets/') or pin['path'].endswith('build-report.json'):
-            if sha(path)!=pin['sha256']:raise ValueError('Changed reference input: '+pin['path'])
+            if not path.is_file() or sha(path)!=pin['sha256']:
+                if pin['path'].endswith('build-report.json'):
+                    from .reference_provenance import archived_build
+                    manifest.setdefault('provenance_migrations',[]).append(archived_build(pin,manifest['executable_sha256']))
+                else:raise ValueError('Changed reference input: '+pin['path'])
     recipe=json.loads(scenario.read_text())
     if manifest.get('clock_admission')!='native-clock-v1-display-v4' or data.get('clock_revision')!='native-clock-v1-display-v4':
         raise ValueError('Reference predates the display rule; re-record with native-clock-v1-display-v4')

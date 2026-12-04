@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "simant-semantic-export-v1",
+  "title": "SimAnt semantic export package",
+  "description": "Schema for build/current/semantic/export/index.json and its topic documents.",
+  "type": "object",
+  "required": ["index", "topics"],
+  "properties": {
+    "index": {"$ref": "#/$defs/index"},
+    "topics": {
+      "type": "object",
+      "required": ["functions", "globals", "types", "constants", "state-machines", "rng-consumers", "presentation-effects", "save-records", "resources", "contracts"],
+      "properties": {
+        "functions": {"$ref": "#/$defs/functions"},
+        "globals": {"$ref": "#/$defs/globals"},
+        "types": {"$ref": "#/$defs/types"},
+        "constants": {"$ref": "#/$defs/constants"},
+        "state-machines": {"$ref": "#/$defs/stateMachines"},
+        "rng-consumers": {"$ref": "#/$defs/rngConsumers"},
+        "presentation-effects": {"$ref": "#/$defs/presentationEffects"},
+        "save-records": {"$ref": "#/$defs/saveRecords"},
+        "resources": {"$ref": "#/$defs/resources"},
+        "contracts": {"$ref": "#/$defs/contracts"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256Map": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    },
+    "index": {
+      "type": "object",
+      "required": ["schema", "source_revision", "generator", "semantic_graph", "topics", "input_hashes", "missing_inputs", "missing"],
+      "properties": {
+        "schema": {"const": "simant-semantic-export-index-v1"},
+        "source_revision": {
+          "type": "object",
+          "required": ["git_head", "basis"],
+          "properties": {"git_head": {"type": ["string", "null"]}, "basis": {"type": "string"}},
+          "additionalProperties": false
+        },
+        "generator": {"type": "string"},
+        "semantic_graph": {
+          "type": "object",
+          "required": ["verified_object_fixups", "function_count", "global_count", "edge_count", "scope"],
+          "properties": {
+            "verified_object_fixups": {"type": "boolean"},
+            "function_count": {"type": "integer", "minimum": 0},
+            "global_count": {"type": "integer", "minimum": 0},
+            "edge_count": {"type": "integer", "minimum": 0},
+            "scope": {"type": "object"}
+          }
+        },
+        "topics": {"type": "array", "items": {"$ref": "#/$defs/topicIndex"}},
+        "input_hashes": {"$ref": "#/$defs/sha256Map"},
+        "missing_inputs": {"type": "array", "items": {"type": "string"}},
+        "missing": {
+          "type": "object",
+          "required": ["counts", "items"],
+          "properties": {
+            "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+            "items": {"type": "array", "items": {"$ref": "#/$defs/missingItem"}}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "topicIndex": {
+      "type": "object",
+      "required": ["name", "file", "row_count"],
+      "properties": {"name": {"type": "string"}, "file": {"type": "string"}, "row_count": {"type": "integer", "minimum": 0}},
+      "additionalProperties": false
+    },
+    "missingItem": {
+      "type": "object",
+      "required": ["topic", "id", "field", "reason"],
+      "properties": {"topic": {"type": "string"}, "id": {}, "field": {"type": "string"}, "reason": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "functionReference": {
+      "type": "object",
+      "required": ["function_id", "name", "kind", "evidence"],
+      "properties": {
+        "function_id": {"type": "string"}, "name": {"type": "string"},
+        "kind": {"type": "string"}, "evidence": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "globalAccess": {
+      "type": "object",
+      "required": ["global_id", "name", "kind", "evidence"],
+      "properties": {
+        "global_id": {"type": "string"}, "name": {"type": "string"},
+        "kind": {"enum": ["read", "write"]}, "evidence": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "function": {
+      "type": "object",
+      "required": ["id", "name", "name_kind", "name_kind_status", "category", "category_status", "disposition", "signature", "callers", "callees", "address_references", "reads", "writes", "rng_use", "source", "source_proof"],
+      "properties": {
+        "id": {"type": "string"}, "name": {"type": "string"},
+        "name_kind": {"enum": ["descriptive", "recovered", "opaque", "runtime", "unrecorded"]},
+        "name_kind_status": {"type": "string"}, "category": {"type": "string"},
+        "category_status": {"type": "string"}, "disposition": {"type": "string"},
+        "signature": {"type": "object", "required": ["status", "type"], "properties": {"status": {"type": "string"}, "type": {"type": ["object", "null"]}}},
+        "callers": {"type": "array", "items": {"$ref": "#/$defs/functionReference"}},
+        "callees": {"type": "array", "items": {"$ref": "#/$defs/functionReference"}},
+        "address_references": {"type": "array", "items": {"$ref": "#/$defs/functionReference"}},
+        "reads": {"type": "array", "items": {"$ref": "#/$defs/globalAccess"}},
+        "writes": {"type": "array", "items": {"$ref": "#/$defs/globalAccess"}},
+        "rng_use": {"type": "object", "required": ["status", "path", "direct_targets", "streams", "scope"]},
+        "source": {"type": "object", "required": ["status", "path", "line"]}, "source_proof": {"type": "string"}
+      }
+    },
+    "functions": {
+      "type": "object", "required": ["schema", "functions"],
+      "properties": {"schema": {"const": "simant-semantic-export-functions-v1"}, "functions": {"type": "array", "items": {"$ref": "#/$defs/function"}}},
+      "additionalProperties": false
+    },
+    "globalReaderWriter": {
+      "type": "object",
+      "required": ["function_id", "name", "evidence", "source"],
+      "properties": {"function_id": {"type": "string"}, "name": {"type": ["string", "null"]}, "evidence": {"type": "object"}, "source": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "global": {
+      "type": "object",
+      "required": ["id", "name", "category", "category_status", "disposition", "type", "size_bytes", "owner", "meaning", "save_records", "save_status", "readers", "writers"],
+      "properties": {
+        "id": {"type": "string"}, "name": {"type": "string"}, "category": {"type": "string"},
+        "category_status": {"type": "string"}, "disposition": {"type": "string"},
+        "type": {"type": "object", "required": ["status", "c_type"]},
+        "size_bytes": {"type": "object", "required": ["status", "bytes"], "properties": {"bytes": {"type": ["integer", "null"], "minimum": 0}}},
+        "owner": {"type": "object", "required": ["status", "canonical_source"]},
+        "meaning": {"type": "object", "required": ["status", "evidence"]},
+        "save_records": {"type": "array", "items": {"type": "object"}},
+        "save_status": {"type": "string"},
+        "readers": {"type": "array", "items": {"$ref": "#/$defs/globalReaderWriter"}},
+        "writers": {"type": "array", "items": {"$ref": "#/$defs/globalReaderWriter"}}
+      }
+    },
+    "alias": {
+      "type": "object", "required": ["name", "target_id"],
+      "properties": {"name": {"type": "string"}, "target_id": {"type": "string"}}
+    },
+    "globals": {
+      "type": "object", "required": ["schema", "globals", "aliases"],
+      "properties": {"schema": {"const": "simant-semantic-export-globals-v1"}, "globals": {"type": "array", "items": {"$ref": "#/$defs/global"}}, "aliases": {"type": "array", "items": {"$ref": "#/$defs/alias"}}},
+      "additionalProperties": false
+    },
+    "types": {
+      "type": "object", "required": ["schema", "typedefs", "records", "record_groups", "unresolved_records"],
+      "properties": {"schema": {"const": "simant-semantic-export-types-v1"}, "typedefs": {"type": "array", "items": {"type": "object", "required": ["id", "name", "type", "path", "line"]}}, "records": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "fields"]}}, "record_groups": {"type": "array", "items": {"type": "object"}}, "unresolved_records": {"type": "array", "items": {"type": "object", "required": ["id", "status"]}}},
+      "additionalProperties": false
+    },
+    "constants": {
+      "type": "object", "required": ["schema", "constants"],
+      "properties": {"schema": {"const": "simant-semantic-export-constants-v1"}, "constants": {"type": "array", "items": {"type": "object", "required": ["name", "value_expression", "header", "line", "evidence_comment"], "properties": {"name": {"type": "string"}, "value_expression": {"type": ["string", "null"]}, "header": {"type": "string"}, "line": {"type": "integer"}, "evidence_comment": {"type": ["string", "null"]}}}}},
+      "additionalProperties": false
+    },
+    "stateMachines": {
+      "type": "object", "required": ["schema", "machines", "execution_schedule"],
+      "properties": {"schema": {"const": "simant-semantic-export-state-machines-v1"}, "machines": {"type": "array", "items": {"type": "object", "required": ["registry", "machine"]}}, "execution_schedule": {"type": "object"}},
+      "additionalProperties": false
+    },
+    "rngConsumers": {
+      "type": "object", "required": ["schema", "implementations", "evaluation_order", "consumers"],
+      "properties": {"schema": {"const": "simant-semantic-export-rng-v1"}, "implementations": {"type": "array"}, "evaluation_order": {"type": "array"}, "consumers": {"type": "array", "items": {"type": "object", "required": ["caller_id", "caller_name", "callee_id", "callee_name", "reference_status"]}}, "consumer_scope": {"type": "string"}, "original_call_edges": {"type": "array"}, "instruction_count_explanations": {"type": "array"}},
+      "additionalProperties": false
+    },
+    "presentationEffects": {
+      "type": "object", "required": ["schema", "execution_model", "cross_version_registry"],
+      "properties": {"schema": {"const": "simant-semantic-export-presentation-v1"}, "execution_model": {"type": "object", "required": ["registry", "effects"]}, "cross_version_registry": {"type": "object", "required": ["registry", "effects"]}},
+      "additionalProperties": false
+    },
+    "saveRecord": {
+      "type": "object", "required": ["index", "stream_offset", "element_size", "count", "byte_length", "source_expression", "global_id", "reference_status"],
+      "properties": {"index": {"type": "integer"}, "stream_offset": {"type": "integer"}, "element_size": {"type": "integer"}, "count": {"type": "integer"}, "byte_length": {"type": "integer"}, "source_expression": {"type": "string"}, "global_id": {"type": ["string", "null"]}, "reference_status": {"type": "string"}}
+    },
+    "saveRecords": {
+      "type": "object", "required": ["schema", "active_record_count", "stream_bytes", "records"],
+      "properties": {"schema": {"const": "simant-semantic-export-save-records-v1"}, "active_record_count": {"type": "integer"}, "stream_bytes": {"type": "integer"}, "records": {"type": "array", "items": {"$ref": "#/$defs/saveRecord"}}, "source": {"type": "string"}, "terminator_count": {"type": "integer"}},
+      "additionalProperties": false
+    },
+    "resources": {
+      "type": "object", "required": ["schema", "resource_kinds"],
+      "properties": {"schema": {"const": "simant-semantic-export-resources-v1"}, "resource_kinds": {"type": "array", "items": {"type": "object", "required": ["id", "name", "description", "documentation_status", "source"]}}},
+      "additionalProperties": false
+    },
+    "contracts": {
+      "type": "object", "required": ["schema", "artifacts"],
+      "properties": {"schema": {"const": "simant-semantic-export-contracts-v1"}, "artifacts": {"type": "array", "items": {"type": "object", "required": ["kind", "path", "status"]}}},
+      "additionalProperties": false
+    }
+  }
+}
