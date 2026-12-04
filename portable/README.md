@@ -1,5 +1,10 @@
 # Canonical SDL3 build
 
+**Maintenance state (2026-12-04).** The SDL3 port is kept as a reference, diagnostic
+environment and behavioural validation vehicle. It does not dictate the architecture of
+the reconstruction or of the future reimplementation, and its enhanced Windows mode is
+frozen ([semantic closure](../docs/semantic-closure.md)).
+
 The approved [enhanced Windows design](../docs/enhanced-mode.md) and
 [phase 0 API/verification contracts](../docs/enhanced-mode/contracts.md) now live
 in the repository. `SIMANT_ENHANCED_CONTRACTS=1` enables copied semantic

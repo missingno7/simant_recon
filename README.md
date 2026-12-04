@@ -3,14 +3,19 @@
 A matching reconstruction of the 1991 DOS game lives in `src/`; `src/program.json` is
 its single inventory for both the DOS build and the SDL3 port.
 
-The original `SIMANT.EXE` is the only oracle, and the goal is to rebuild it completely.
-1,617 of 1,640 game functions are byte-exact today; 23 are only behaviour-reviewed, and
-data ownership, layout and the original link are not reproduced yet
-([progress](docs/progress.md)). `dos/build.py` links a working DOS build from this source
+The original `SIMANT.EXE` is the only oracle. The active mission is **semantic closure**
+([campaign](docs/semantic-closure.md)): make this source a readable, fully understood
+executable specification of the game, for a later modern reimplementation, while
+keeping every historical byte-exact match. The current counts (exact functions,
+behaviour-reviewed functions, opaque names, data and layout debt) are generated on the
+[status page](docs/status.md) and in [progress](docs/progress.md); this README does not
+repeat them. `dos/build.py` links a working DOS build from this source
 whose recorded replays matched the original
 ([receipt](evidence/canonical/validation/canonical-dos-acceptance.json)); it is a test
 vehicle, not an oracle. The SDL3 port lowers the same source mechanically
-([port method](docs/port-repair.md)). Working rules are in [AGENTS.md](AGENTS.md).
+([port method](docs/port-repair.md)); it is kept in maintenance as a reference,
+diagnostic environment and behavioural test vehicle. Its enhanced Windows mode
+(`--windows`) is frozen. Working rules are in [AGENTS.md](AGENTS.md).
 
 ## Build and validation
 

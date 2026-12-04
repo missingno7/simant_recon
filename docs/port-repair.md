@@ -1,5 +1,9 @@
 # SDL3 port repair method
 
+**Maintenance state (2026-12-04).** Port repair is no longer the active mission; the
+method below applies when a port defect is investigated for diagnosis or validation.
+See [semantic-closure.md](semantic-closure.md).
+
 **Architecture:** readable native canonical C is the shipped source, in the spirit of
 stunts_recon. No static recompilation. The closed canonical DOS build
 (`functional-source-oracle-v1`) is the oracle; original machine code and the

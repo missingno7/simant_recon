@@ -9,15 +9,45 @@ build, inspect and continue without our conversation and without trusting our re
 Read `README.md`, `docs/codegen-rules.md` and `docs/tu-evidence.md` before changing `src/`.
 
 The project has three layers, each built on the one below: this reconstruction, the
-faithful SDL3 port, and the enhanced native presentation. Upper layers adapt to the
-source, never the reverse.
+faithful SDL3 port, and the enhanced native presentation (frozen). Upper layers adapt to
+the source, never the reverse.
+
+## Active mission: semantic closure (since 2026-12-04)
+
+This repository is the foundation for a later, separate modern reimplementation
+(`simant_definitive`, not created yet): a proper native game written as if Maxis had
+handed us their source. Our job is to make that work straightforward and accurate, so
+that its implementer can work from our source, contracts and tests without opening a
+disassembler. The campaign, its baseline and its work queue are in
+[docs/semantic-closure.md](docs/semantic-closure.md).
+
+* **Primary work** is understanding and cleaning up the reconstructed game: names for
+  every opaque symbol whose purpose can be proven, the data model and its fields, bits
+  and sentinels, constants and state machines, the execution model (loop order, timers,
+  every RNG consumer, simulation effects of presentation code), the classification of
+  every function, the meaning of the adjacency findings, and a semantic observation and
+  replay oracle that an independent implementation can be tested against.
+* **Historical matching continues.** No exact function may regress. Semantic changes
+  land through `tools/rename.py` and `tools/promote.py` like any other source change.
+  Strict matching, steering removal and the remaining non-exact functions are pursued
+  in priority order (simulation, then state and persistence, then resources, then the
+  rest); the linker, RTLink and physical segment placement get no effort while semantic
+  unknowns remain.
+* **Upper layers are in maintenance.** The SDL3 port (`portable/`) is kept as a
+  reference, diagnostic environment and behavioural validation vehicle. The enhanced
+  Windows UI (`--windows`, `docs/enhanced-mode.md`) is frozen: no redesign, polish or
+  repair. Neither dictates the architecture of the reconstruction or of the future
+  reimplementation.
+* **Progress** is understanding proven from the DOS code and landed in canonical source,
+  a registry, or an executable test. Documentation volume, speculative names and
+  scaffolding are not progress. Generated inventories are derived from the existing
+  registries; no second, hand-maintained inventory is created.
 
 ## Milestone: `canonical-source-stable-for-port` (2026-11-13)
 
-The canonical source is stable enough to be the foundation for port validation. Active
-work is now the **faithful SDL3 port** (`docs/port-repair.md`): three-way behavioural
-verification (original DOS, canonical DOS, native) over the normal shipped game, and
-fixes at the lowest layer that is wrong.
+The canonical source is stable enough to be the foundation for behavioural work
+(`docs/port-repair.md` records the port's three-way method: original DOS, canonical DOS,
+native).
 
 What the milestone claims: every game function except six is byte-exact in a whole
 module; the six are behaviour-reviewed; the gate (`tools/validate.py`) passes. What it
@@ -27,13 +57,10 @@ of our own storage units, layout dependencies (`docs/data-adjacency.md`), and th
 RTLink/Plus release (linker findings in `docs/exe-format.md` and
 `docs/toolchain-fingerprint.md` are completed research, inactive).
 
-Historical and readability work (opaque names, comments, constants, file boundaries,
-declaration arrangement, the linker) continues only when it explains an observed
-original/canonical or canonical/native difference, exposes an unsafe layout, pointer,
-integer or aliasing assumption, blocks a portability or correctness fix, or settles an
-architectural question the port needs. The canonical source stays the only game logic:
-the port derives from it and never carries a second implementation or native-only fixes
-in `src/`. The completion checklist below remains the definition of a finished
+Readability and semantic work (names, comments, constants, types, file boundaries,
+logical ownership) is now active work in its own right (see the mission above). The
+canonical source stays the only game logic: the port derives from it and never carries
+a second implementation or native-only fixes in `src/`. The completion checklist below remains the definition of a finished
 reconstruction; it is no longer a precondition for port work.
 
 ## What counts as proof
@@ -138,12 +165,16 @@ not a full executable match, and item 6 stays open.
 
 ## Workers
 
-Codex workers use only two models. GPT 6.1 Sol (`gpt-6.1-sol`, `high`; `xhigh` for hard
-root causes) takes investigations, hard matching, cross-function synthesis and
-integration. GPT-6 Luna (`gpt-6-luna`, `xhigh`) takes mechanical or tightly bounded
-tasks with an exact recipe and one check. The supervising session takes the hardest
-blockers itself. Each worker owns its hypotheses and its scratch directory
-`build/workers/NAME/`; it never writes canonical files. Handoffs carry the result, the
+Codex workers: GPT 6.2 Sol (`gpt-6.2-sol`) or GPT 6.1 Sol (`gpt-6.1-sol`), `high`
+(`xhigh` for hard root causes), take investigations, hard matching, cross-function
+synthesis and integration. GPT-6 Luna (`gpt-6-luna`, `xhigh`) takes mechanical or
+tightly bounded tasks with an exact recipe and one check. Workers are organised by
+subsystem family, not by arbitrary batches. The supervising session takes the hardest
+blockers itself and is the only publisher on `main`. Each worker owns its hypotheses and
+its scratch directory `build/workers/NAME/`; it prepares canonical changes as
+`rename.py` batches or `promote.py` drafts that pass `--verify-only`, never publishes
+them. Workers in git worktrees copy ignored inputs (`assets/`, `build/deps/`), never
+link them: removing a worktree follows junctions. Handoffs carry the result, the
 concrete obstacle and the smallest useful evidence references.
 
 ## Tools
