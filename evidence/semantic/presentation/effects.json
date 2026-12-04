@@ -16,7 +16,9 @@
       "9": "8c0c8a6b351b75fdda2ee3fd111d2a30783f49e2cd49db62069caf92fc0acd83",
       "10": "c89c81f052c82787221aae3745fe897a8986688444bc005ffe46e085c6201a13",
       "11": "2cf5b15841ec848a8ec2dfab047a8b192b7311be674eceb911e97f0cfbd44324",
-      "4": "ae464e6484885562d5d5a140f7c3571fb95e3b99700d9ad7ffce1b4a25f66718"
+      "4": "ae464e6484885562d5d5a140f7c3571fb95e3b99700d9ad7ffce1b4a25f66718",
+      "8": "d3ba54d04e7b4f7e5c0468fd2fb1fb5850212fd2d0ab6094562c87e32df0354e",
+      "6": "1f08adf42031406c8c57c3aefaadfacc14c8d658236e03058c01e06f119bf022"
     },
     "mac_s_rng": [
       {
@@ -92,7 +94,8 @@
         "code": 5,
         "target": "361E"
       }
-    ]
+    ],
+    "probe_measurements": "probe-results.json"
   },
   "graph": {
     "categories": [
@@ -385,7 +388,7 @@
         "architectural artifact",
         "Strong for the clock and stream coupling as a presentation mechanism. Mac and Win16 retain drawing/update placement and the same draws. Win16 can blit without regenerating the view."
       ],
-      "measurement": "spider",
+      "measurement": "spider clock_fixture",
       "alternative": "Keep message selection and timing in a separate visual state machine. Original message traces need the DOS deadlines, regeneration admissions and S order.",
       "citations": [],
       "mac_status": "branch-compared",
@@ -583,7 +586,7 @@
         "architectural artifact",
         "Strong for the view-coupled shared stream and adoption as a presentation mechanism. Both Win16 and Mac retain selection on edit regeneration, while their compositing paths differ."
       ],
-      "measurement": "balloons",
+      "measurement": "balloons clock_fixture",
       "alternative": "Move reporters and deadlines to a logical speech update. Change view eligibility or use a cosmetic stream to change speech coverage or S phase respectively.",
       "citations": [],
       "mac_status": "branch-compared",
@@ -1021,7 +1024,7 @@
         "architectural artifact",
         "Strong for draw-admitted expiry. Mac and Win16 both retain the pause check and store in human drawing, using host clocks. A sentence expiring is consistent with intent. The draw requirement is a separate scheduling choice."
       ],
-      "measurement": "speech",
+      "measurement": "speech clock_fixture",
       "alternative": "Expire on a dedicated visual clock, or preserve DOS draw eligibility for save/UI replay.",
       "citations": [],
       "mac_status": "branch-compared"
@@ -1097,7 +1100,7 @@
         "architectural artifact",
         "Strong for serialized redraw housekeeping. The Mac strategic painter consumes its redraw flag as a dirty gate, whereas the DOS body clears it without a matching behavioral read. Mac ribbon expiry is open."
       ],
-      "measurement": null,
+      "measurement": "clock_fixture",
       "alternative": "Keep dirty flags and ribbon clocks in presentation. A legacy serializer and logical redraw update can keep the DOS byte and expiry parity.",
       "citations": [],
       "mac_status": "partial"
@@ -1395,7 +1398,184 @@
               "44": "17AC"
             }
           },
-          "finding": "Mac matches the 8-poll divisor, 1024 wrap and reissue after 15 polls plus deadline. Lesson 9 uses the same camera-coordinate sum/timeout. Lessons 10 and 12 check FrontWindow identity, and lesson 43 uses the lesson marker as in DOS. Win16 skips the DOS lesson-43 help action. Mac also checks alarm and clears it in the exchange lesson. Exact Mac marker writers remain open."
+          "finding": "Mac matches the 8-poll divisor, 1024 wrap and reissue after 15 polls plus deadline. Lesson 9 uses the same camera-coordinate sum/timeout. Lessons 10 and 12 check FrontWindow identity, and lesson 43 uses the lesson marker as in DOS. Win16 skips the DOS lesson-43 help action. Mac also checks alarm and clears it in the exchange lesson."
+        },
+        {
+          "code": 6,
+          "export": "0590",
+          "end": "062C",
+          "instructions": {
+            "0598": [
+              "move.w",
+              "#$1, -$3732(a5)"
+            ],
+            "05A2": [
+              "cmp.w",
+              "-$3722(a5), d0"
+            ],
+            "05AC": [
+              "jsr",
+              "$546(pc)"
+            ],
+            "05C8": [
+              "add.w",
+              "-$19a2(a5), d7"
+            ],
+            "05D6": [
+              "move.w",
+              "-$19a0(a5), d6"
+            ],
+            "0614": [
+              "jsr",
+              "$45a(a5)"
+            ]
+          },
+          "finding": "CenterAnt writes the tutorial marker before changing logical edit plane and centering to the player's coordinates."
+        },
+        {
+          "code": 6,
+          "export": "062C",
+          "end": "06B8",
+          "instructions": {
+            "062C": [
+              "move.w",
+              "#$1, -$3732(a5)"
+            ],
+            "0632": [
+              "cmpi.w",
+              "#$3, -$374e(a5)"
+            ],
+            "0642": [
+              "jsr",
+              "$362(a5)"
+            ],
+            "064A": [
+              "move.w",
+              "-$19a0(a5), -(a7)"
+            ],
+            "0652": [
+              "move.w",
+              "-$199e(a5), -(a7)"
+            ],
+            "0656": [
+              "jsr",
+              "$500(pc)"
+            ]
+          },
+          "finding": "GotoMyAnt writes the marker before its Experimental rejection or coordinate handoff."
+        },
+        {
+          "code": 6,
+          "export": "1088",
+          "end": "1438",
+          "instructions": {
+            "109A": [
+              "move.l",
+              "-$387e(a5), -(a7)"
+            ],
+            "115A": [
+              "pea.l",
+              "-$4154(a0)"
+            ],
+            "1162": [
+              "jsr",
+              "$41a(a5)"
+            ],
+            "13A8": [
+              "move.w",
+              "#$1, -$3732(a5)"
+            ],
+            "13C2": [
+              "move.w",
+              "#$36b1, -(a7)"
+            ],
+            "13CA": [
+              "jsr",
+              "$4da(a5)"
+            ],
+            "13DE": [
+              ".byte",
+              "0xa9, 0x28"
+            ],
+            "13E8": [
+              "move.w",
+              "#$36b2, -(a7)"
+            ],
+            "13F4": [
+              "jsr",
+              "$72a(a5)"
+            ]
+          },
+          "finding": "The Map Help hit-test branch sets the marker and presents PICT 14001 (Map Help). The adjacent population branch presents PICT 14002 and enters the caste display slot."
+        },
+        {
+          "code": 7,
+          "export": "0004",
+          "end": "01E6",
+          "instructions": {
+            "000C": [
+              "move.w",
+              "#$1, -$3732(a5)"
+            ],
+            "0030": [
+              "lea.l",
+              "-$1b6e(a5), a4"
+            ],
+            "0034": [
+              "lea.l",
+              "-$1b7a(a5), a3"
+            ],
+            "0050": [
+              "cmpi.w",
+              "#$6, d6"
+            ],
+            "006A": [
+              "moveq",
+              "#$44, d0"
+            ],
+            "007C": [
+              "moveq",
+              "#$44, d1"
+            ]
+          },
+          "finding": "The caste popup sets the marker before building its paired caste bars.",
+          "entry_slot": "072A"
+        },
+        {
+          "code": 10,
+          "export": "31C2",
+          "end": "4164",
+          "instructions": {
+            "31D8": [
+              "move.w",
+              "#$1, -$3732(a5)"
+            ],
+            "31EA": [
+              "jsr",
+              "$3256(pc)"
+            ],
+            "31F4": [
+              "jsr",
+              "$31c2(pc)"
+            ],
+            "31F8": [
+              "cmpi.w",
+              "#$60, -$1998(a5)"
+            ],
+            "3226": [
+              "move.l",
+              "#$2afe007e, -(a7)"
+            ],
+            "322C": [
+              "jsr",
+              "$35a(a5)"
+            ],
+            "3248": [
+              "move.w",
+              "#$2ee0, -(a7)"
+            ]
+          },
+          "finding": "The exchange attempt sets the marker even if the transfer fails. Success can play the queen exchange song."
         }
       ],
       "intent": [
@@ -1610,7 +1790,7 @@
         "undetermined",
         "Strong evidence of common implementation. All three builds have the same sound guard and return ahead of the same state transitions. No independent evidence establishes that suppressing sit/chase while meowing was a design requirement."
       ],
-      "measurement": "yard cat-control",
+      "measurement": "yard cat-control ordinary cat_conditional_partition",
       "alternative": "Keep view-conditioned early return for exact replay. A view-independent meow interruption preserves a chosen conditional rate in both views. Cosmetic-only meows allow both later checks and change conditional state rates.",
       "citations": [],
       "mac_status": "branch-compared",
@@ -1711,7 +1891,7 @@
         "intended mechanic",
         "Strong for real-clock cooldown in all three targets with matching thresholds and spawn check. Host conversion and interaction with paused/modal elapsed time are implementation-specific."
       ],
-      "measurement": "yard",
+      "measurement": "yard ordinary stocked",
       "alternative": "Keep absolute clock semantics including save/load epochs, or use elapsed active time or simulation steps. The latter alternatives change attempts per simulation step and post-pause behavior.",
       "citations": [],
       "mac_status": "branch-compared",
@@ -1778,7 +1958,7 @@
           "code": 12,
           "export": "1F3E",
           "end": "3BCA",
-          "finding": "Mac has the view checks, absolute TickCount comparison and TickCount+60+SRand1(30) bark store. Exact caller admission outside the matched bark routine remains open.",
+          "finding": "Mac tests logical view, absolute TickCount and TickCount+60+SRand1(30) bark storage. Audio uses Mac resource numbers.",
           "instructions": {
             "339E": [
               "tst.w",
@@ -1821,16 +2001,72 @@
               "a0, -$1916(a5)"
             ]
           }
+        },
+        {
+          "code": 12,
+          "export": "1F3E",
+          "end": "3BCA",
+          "instructions": {
+            "32B4": [
+              "cmpi.w",
+              "#$67, -$1920(a5)"
+            ],
+            "32BC": [
+              "move.w",
+              "#$6, -(a7)"
+            ],
+            "32C0": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "32C8": [
+              "bne.b",
+              "$32da"
+            ],
+            "32CA": [
+              "move.w",
+              "#$5, -(a7)"
+            ],
+            "32CE": [
+              "jsr",
+              "$1aa(a5)"
+            ],
+            "32D4": [
+              "jsr",
+              "$3394(pc)"
+            ],
+            "3308": [
+              "cmpi.w",
+              "#$1, d5"
+            ],
+            "330E": [
+              "cmpi.w",
+              "#$1, d4"
+            ],
+            "3314": [
+              "tst.b",
+              "-$194e(a5)"
+            ],
+            "331A": [
+              "move.l",
+              "#$1007f, -(a7)"
+            ],
+            "3320": [
+              "jsr",
+              "$3394(pc)"
+            ]
+          },
+          "finding": "Both callers agree with DOS: frame 100 through 103, zero SRand1(6), then SRand4 at level 5; or both patch deltas below 1 with mowing active, kind 1 at level 127."
         }
       ],
       "intent": [
         "intended mechanic",
         "Strong for view-gated sound and rate limiting. Mac matches both, and Win16 retains the guard with a different timing backend. The use of gameplay S for bark scheduling is an implementation choice."
       ],
-      "measurement": "yard",
+      "measurement": "yard ordinary stocked",
       "alternative": "Use a separate audio RNG and timeline while keeping spatial audibility and similar request rates. Exact compatibility retains draw order including pre-gate rolls.",
       "citations": [],
-      "mac_status": "partial",
+      "mac_status": "branch-compared",
       "rng_sites": [
         {
           "caller": "SimBird",
@@ -1934,7 +2170,7 @@
         "architectural artifact",
         "Strong for the choice of clock. Mac uses one absolute TickCount+180 at both sites. DOS uses two outer-loop delays. Win16 uses two gameCycles delays on timer passes. A cooldown is common while its simulation-step rate is host-dependent."
       ],
-      "measurement": "yard",
+      "measurement": "yard ordinary stocked",
       "alternative": "Choose a specified clock with documented attempt rates, or reproduce each DOS outer pass and both offsets for exact replay.",
       "citations": [],
       "mac_status": "branch-compared",
@@ -2016,7 +2252,7 @@
           "code": 12,
           "export": "1F3E",
           "end": "3BCA",
-          "finding": "Mac outdoor path retains shared message/transition rolls, and uses the same cosmetic SRand1(200) / range-8 variant and the range-3 mowing variants. Indoor paths are open.",
+          "finding": "Mac outdoor path retains shared message/transition rolls, and uses the same cosmetic SRand1(200) / range-8 variant and the range-3 mowing variants.",
           "instructions": {
             "20A8": [
               "move.w",
@@ -2087,6 +2323,78 @@
               "#$4, -$3996(a5)"
             ]
           }
+        },
+        {
+          "code": 12,
+          "export": "1F3E",
+          "end": "3BCA",
+          "instructions": {
+            "2A7C": [
+              "tst.w",
+              "-$4242(a5)"
+            ],
+            "2A84": [
+              "cmpi.w",
+              "#$2, -$371e(a5)"
+            ],
+            "2A8C": [
+              "cmpi.w",
+              "#$3, -$397a(a5)"
+            ],
+            "2A94": [
+              "cmpi.w",
+              "#$14, -$3978(a5)"
+            ],
+            "2A9C": [
+              "cmpi.w",
+              "#$384, -$398c(a5)"
+            ],
+            "2AA4": [
+              "cmpi.w",
+              "#$1, -$397a(a5)"
+            ],
+            "2AAC": [
+              "cmpi.w",
+              "#$15, -$3978(a5)"
+            ],
+            "2AB4": [
+              "cmpi.w",
+              "#$387, -$398c(a5)"
+            ],
+            "2AC2": [
+              "jsr",
+              "$362(a5)"
+            ],
+            "2ACA": [
+              "cmpi.w",
+              "#$6, -$397a(a5)"
+            ],
+            "2AD2": [
+              "cmpi.w",
+              "#$14, -$3978(a5)"
+            ],
+            "2ADA": [
+              "cmpi.w",
+              "#$6, -$398c(a5)"
+            ],
+            "2AE2": [
+              "cmpi.w",
+              "#$3, -$397a(a5)"
+            ],
+            "2AEA": [
+              "cmpi.w",
+              "#$15, -$3978(a5)"
+            ],
+            "2AF2": [
+              "cmpi.w",
+              "#$1, -$398c(a5)"
+            ],
+            "2B00": [
+              "jsr",
+              "$362(a5)"
+            ]
+          },
+          "finding": "Indoor footsteps share the graphical-view gate and all four node/count/frame triples. Mac uses different resource IDs for frames 900/903 and 6/1."
         }
       ],
       "intent": [
@@ -2541,7 +2849,7 @@
         "undetermined",
         "Strong evidence of shared implementation. Mac keeps both terrain effects, including the kind-2 tile update before Life movement. The need for a mutable gameplay map during presentation, and ordinary-play reach of indirect digs, remain separate questions."
       ],
-      "measurement": null,
+      "measurement": "animations ordinary",
       "alternative": "Keep relevant terrain and marker operations in an explicit transaction, or replay the complete frame loop with DOS time, music completion and RNG order.",
       "citations": [],
       "mac_status": "branch-compared",
@@ -2571,7 +2879,7 @@
         "rule"
       ],
       "execution_model": "yellow-insane-animation",
-      "dos": "32 frames in front, otherwise 8. Wait until Mac clock > previous deadline, then set now+3. If at origin before the last frame, draw two RRand(7) values for offsets -3..3, otherwise target origin. Invalid direction consumes SRand8. Valid direction changes the animated position. MoveMyLife touches Life and can excavate an eligible nest tile through SetLife. That indirect path also exists in fight and birth. Source proof establishes the guard. A reachable dig attributable to animation in normal play remains open.",
+      "dos": "Foreground 32 frames, otherwise 8. Wait until Mac clock > previous deadline, then set now+3. At origin before the last frame, draw two RRand(7) offsets; otherwise target origin. A failed direction consumes SRand8. The original probes show that a positive Life write can excavate an eligible start cell or a queen's rotated tail cell, and can erase an occupied fallback destination's Life byte without a terrain change. Direct path selection rejects dirt.",
       "dependencies": "Blocking animation, front Edit window, clocks and destination/path conditions.",
       "functions": [
         "AnimYellowInsane",
@@ -2752,7 +3060,7 @@
         "undetermined",
         "Strong for common animation geometry and RNG call placement across all three. Mac uses QuickDraw Random in place of CRT R. Indirect digs still need a gameplay reach check."
       ],
-      "measurement": null,
+      "measurement": "animations ordinary",
       "alternative": "Animate pixels separately and explicitly execute any intended terrain effects. A compatibility transaction preserves transient Life, any admitted dig updates and the original S/R trace.",
       "citations": [
         {
@@ -2976,7 +3284,7 @@
         "intended mechanic",
         "Strong for birth, founding and replacement. All three implement the model transaction. Mac differences in waits show that the DOS wait pattern is host presentation behavior."
       ],
-      "measurement": null,
+      "measurement": "animations ordinary",
       "alternative": "Keep the state transaction and use an asynchronous visual depiction, or reproduce all DOS intermediate writes/waits for replay.",
       "citations": [],
       "mac_status": "branch-compared"
@@ -3009,7 +3317,7 @@
           "code": 10,
           "export": "54E8",
           "end": "5F78",
-          "finding": "Mac death arms use the same S range-5 draw for song variants with a different resource base and the spider dialog precedes the cause-1 song roll. Remaining spider-text and end-theme branches are open.",
+          "finding": "Mac death arms use the same S range-5 draw for song variants with a different resource base and the spider dialog precedes the cause-1 song roll.",
           "instructions": {
             "55B8": [
               "move.w",
@@ -3065,7 +3373,7 @@
           "code": 7,
           "export": "2286",
           "end": "24C0",
-          "finding": "Mac result modal polls the song-completion helper, draws mask-1 just once after completion and requests a theme from the same five-digit resource family. Spider text choice remains open.",
+          "finding": "Mac result modal polls the song-completion helper, draws mask-1 just once after completion and requests a theme from the same five-digit resource family.",
           "instructions": {
             "2466": [
               "jsr",
@@ -3096,13 +3404,82 @@
               "$35a(a5)"
             ]
           }
+        },
+        {
+          "code": 12,
+          "export": "1CF8",
+          "end": "1E82",
+          "instructions": {
+            "1D6A": [
+              "move.w",
+              "#$3016, -(a7)"
+            ],
+            "1D74": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "1D78": [
+              "lea.l",
+              "$190(a0), a0"
+            ],
+            "1D82": [
+              "moveq",
+              "#$8, d5"
+            ],
+            "1D98": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "1D9A": [
+              "moveq",
+              "#$8, d5"
+            ],
+            "1DA0": [
+              "cmpi.w",
+              "#$3, d7"
+            ],
+            "1E34": [
+              "jsr",
+              "$262(a5)"
+            ],
+            "1E3E": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "1E46": [
+              "move.w",
+              "#$2, -(a7)"
+            ],
+            "1E4A": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "1E52": [
+              "bne.b",
+              "$1e5a"
+            ],
+            "1E54": [
+              "move.w",
+              "#$273f, d7"
+            ],
+            "1E5A": [
+              "move.w",
+              "#$2740, d7"
+            ],
+            "1E66": [
+              "jsr",
+              "$63a(a5)"
+            ]
+          },
+          "finding": "The death branch's A5 slot invokes this spider modal. It advances every eight Toolbox ticks with a 400-tick cap, then makes the DOS range-two S text choice and opens one of the two text resources.",
+          "entry_slot": "0B42"
         }
       ],
       "intent": null,
       "measurement": null,
       "alternative": "Use a visual/audio stream and preserve the death and end transitions. Reproduce modal admission and S draws to match original traces.",
       "citations": [],
-      "mac_status": "partial",
+      "mac_status": "branch-compared",
       "rng_sites": [
         {
           "caller": "EndGameDialog",
@@ -3353,7 +3730,7 @@
           "code": 4,
           "export": "0E34",
           "end": "0E5E",
-          "finding": "The Mac completion helper checks device and sound state and has a true-return fallback. The fight and result dialog call this slot while their media-dependent loops run. The nest-theme timestamp and IRQ/host timing equivalence are open.",
+          "finding": "The Mac completion helper checks device and sound state and has a true-return fallback. The fight and result dialog call it. Host device and DOS IRQ equivalence remain open.",
           "instructions": {
             "0E34": [
               "tst.w",
@@ -3393,13 +3770,106 @@
             ]
           },
           "entry_slot": "034A"
+        },
+        {
+          "code": 9,
+          "export": "0D94",
+          "end": "0DD2",
+          "instructions": {
+            "0D96": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "0D98": [
+              "movea.l",
+              "-$372a(a5), a0"
+            ],
+            "0D9C": [
+              "lea.l",
+              "$1c20(a0), a0"
+            ],
+            "0DA2": [
+              "bhi.b",
+              "$dd0"
+            ],
+            "0DA6": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "0DA8": [
+              "move.l",
+              "(a7)+, -$372a(a5)"
+            ],
+            "0DAC": [
+              "addq.w",
+              "#$1, -$3726(a5)"
+            ],
+            "0DB0": [
+              "cmpi.w",
+              "#$2, -$3726(a5)"
+            ],
+            "0DB8": [
+              "clr.w",
+              "-$3726(a5)"
+            ],
+            "0DC4": [
+              "addi.w",
+              "#$2713, d0"
+            ],
+            "0DCA": [
+              "jsr",
+              "$35a(a5)"
+            ]
+          },
+          "finding": "Mac uses Toolbox TickCount, admits at elapsed 7200 inclusive, saves now, increments the next theme modulo three and requests resource 10003 plus that index.",
+          "entry_slot": "084A"
+        },
+        {
+          "code": 10,
+          "export": "0A8C",
+          "end": "271E",
+          "instructions": {
+            "0BE8": [
+              "jsr",
+              "$84a(a5)"
+            ],
+            "0CBC": [
+              "link.w",
+              "a6, #$fffe"
+            ],
+            "0CC4": [
+              "jsr",
+              "$84a(a5)"
+            ],
+            "0CE4": [
+              "and.w",
+              "-$19a2(a5), d0"
+            ]
+          },
+          "finding": "Both Macintosh nest transitions call the same theme slot. Their local structures match the DOS EnterNest and ExitNest ordering."
+        },
+        {
+          "code": 8,
+          "export": "3C26",
+          "end": "3F8C",
+          "instructions": {
+            "3C76": [
+              "clr.l",
+              "-$372a(a5)"
+            ],
+            "3C7A": [
+              "clr.w",
+              "-$3726(a5)"
+            ]
+          },
+          "finding": "Mac scenario initialization clears both theme clock and index."
         }
       ],
       "intent": [
         "architectural artifact",
         "Strong for audio-completion dependency in simulation-bearing modals. DOS interrupt and Win16 native completion sources differ. A nest theme cadence itself can be intentional. Mac equivalent open."
       ],
-      "measurement": null,
+      "measurement": "animations clock_fixture",
       "alternative": "Give sound its own timeline. For exact compatibility expose logical completion and clock values to modal frame admissions.",
       "citations": [],
       "mac_status": "partial"
@@ -3587,7 +4057,7 @@
         "architectural artifact",
         "Strong. Mac and DOS share the outer-loop speed and Ultra structure, but differ in their clock and pump placement. Win16 replaces the loop with timer credits and changes the paint gates."
       ],
-      "measurement": "yard",
+      "measurement": "yard ordinary stocked clock_fixture",
       "alternative": "Independent refresh can retain logical step/redraw/clock events for replay. A fixed simulation schedule changes opportunities per elapsed second and changes shared-stream offsets unless the logical draws are modeled.",
       "citations": [
         {
@@ -3630,7 +4100,7 @@
         {
           "code": 7,
           "export": "28F8",
-          "finding": "Recognizable score arithmetic tail with 4100 and 8100 thresholds, full multiplier 5 and elapsed game time added on return. The relevant caller and persisted destination are open.",
+          "finding": "The calculator uses the comparable 4100 and 8100 thresholds, full multiplier 5 and elapsed game time.",
           "end": "31C4",
           "instructions": {
             "3144": [
@@ -3659,7 +4129,7 @@
           "code": 7,
           "export": "31C4",
           "end": "3370",
-          "finding": "The Mac dialog calls the local score calculator with a scratch output array, stores the returned longword in A5-$1b80 and then passes the score buffer to drawing. Mac serialization and reset of A5-$1b80 are open.",
+          "finding": "The dialog stores the calculator return at A5-$1b80 before drawing. The corresponding saved field is bound below.",
           "instructions": {
             "323A": [
               "pea.l",
@@ -3710,6 +4180,104 @@
               "$5.w"
             ]
           }
+        },
+        {
+          "code": 8,
+          "export": "0004",
+          "end": "0EA6",
+          "instructions": {
+            "0038": [
+              "move.l",
+              "#$5341474d, -$1114(a5)"
+            ],
+            "05BA": [
+              "move.l",
+              "-$3754(a5), -$fe2(a5)"
+            ],
+            "05C0": [
+              "move.l",
+              "-$1b80(a5), -$fde(a5)"
+            ],
+            "0D84": [
+              "move.l",
+              "#$c62, -$114(a6)"
+            ],
+            "0D94": [
+              "pea.l",
+              "-$1006(a5)"
+            ],
+            "0D98": [
+              "jsr",
+              "$257a(pc)"
+            ]
+          },
+          "finding": "Mac save stamps SAGM, packs the score long at buffer base A5-$1006 plus $28, and writes the $c62-byte buffer through the local file wrapper.",
+          "direct_caller": {
+            "at": "2408"
+          }
+        },
+        {
+          "code": 8,
+          "export": "0EA6",
+          "end": "1BEA",
+          "instructions": {
+            "0F0E": [
+              "cmpi.l",
+              "#$5341474d, -$1114(a5)"
+            ],
+            "1348": [
+              "move.l",
+              "#$c62, -$4(a6)"
+            ],
+            "1358": [
+              "pea.l",
+              "-$1006(a5)"
+            ],
+            "135C": [
+              "jsr",
+              "$255e(pc)"
+            ],
+            "139A": [
+              "move.l",
+              "-$fde(a5), -$1b80(a5)"
+            ],
+            "1BDC": [
+              "jsr",
+              "$1bea(pc)"
+            ]
+          },
+          "finding": "Mac load checks SAGM, reads the same $c62-byte buffer, and copies its score long back to the live score.",
+          "direct_caller": {
+            "at": "22F6"
+          }
+        },
+        {
+          "code": 7,
+          "export": "3E4C",
+          "end": "41C2",
+          "instructions": {
+            "3EDE": [
+              "cmpi.w",
+              "#$1, $8(a6)"
+            ],
+            "3EE4": [
+              "bne.b",
+              "$3efe"
+            ],
+            "3EE6": [
+              "clr.l",
+              "-$1b80(a5)"
+            ],
+            "3EF0": [
+              "clr.w",
+              "-$1b86(a5)"
+            ],
+            "3F08": [
+              "clr.l",
+              "-$1ab8(a5)"
+            ]
+          },
+          "finding": "The history initializer clears the cached score when called with argument 1."
         }
       ],
       "intent": [
@@ -3735,7 +4303,7 @@
           "anchor": "{ 4, 1, (void far *)&OverallScore },"
         }
       ],
-      "mac_status": "partial"
+      "mac_status": "branch-compared"
     },
     {
       "id": "outcome-commands",
@@ -3758,7 +4326,7 @@
           "code": 7,
           "export": "2286",
           "end": "24C0",
-          "finding": "Mac result dialog exits on configured keys, calls the scenario route with argument zero and uses the negative return to invoke exit/cleanup. Its load and reset path requires further alignment.",
+          "finding": "The result dialog passes zero to the scenario chooser at 24A6 and invokes exit/cleanup for its negative return.",
           "instructions": {
             "2410": [
               "move.w",
@@ -3809,6 +4377,96 @@
               "$2aa(a5)"
             ]
           }
+        },
+        {
+          "code": 6,
+          "export": "1EF4",
+          "end": "1FB6",
+          "instructions": {
+            "1F14": [
+              "move.w",
+              "$8(a6), -(a7)"
+            ],
+            "1F18": [
+              "jsr",
+              "$682(a5)"
+            ],
+            "1F1E": [
+              "cmpi.w",
+              "#$4, d7"
+            ],
+            "1F26": [
+              "jsr",
+              "$7a2(a5)"
+            ],
+            "1F30": [
+              "tst.b",
+              "d6"
+            ],
+            "1F34": [
+              "tst.w",
+              "d7"
+            ],
+            "1F46": [
+              "bge.b",
+              "$1fac"
+            ],
+            "1F48": [
+              "move.w",
+              "d7, -$374e(a5)"
+            ],
+            "1F66": [
+              "move.b",
+              "#$1, -(a7)"
+            ],
+            "1F7A": [
+              "jsr",
+              "$782(a5)"
+            ],
+            "1FA8": [
+              "jsr",
+              "$22ae(pc)"
+            ],
+            "1FAC": [
+              "move.w",
+              "d7, d0"
+            ]
+          },
+          "finding": "The result menu slot reaches this scenario chooser. Choice 4 calls the load route and loops when that route reports failure. Choices 0 to 3 enter fresh initialization; a negative chooser result returns to the caller.",
+          "entry_slot": "052A"
+        },
+        {
+          "code": 8,
+          "export": "228E",
+          "end": "22FE",
+          "entry_slot": "07A2",
+          "instructions": {
+            "22BE": [
+              "move.w",
+              "#$2, -(a7)"
+            ],
+            "22C2": [
+              ".byte",
+              "0xa9, 0xea"
+            ],
+            "22D0": [
+              "tst.b",
+              "-$4e(a6)"
+            ],
+            "22D8": [
+              "moveq",
+              "#$0, d0"
+            ],
+            "22EE": [
+              "move.w",
+              "-$48(a6), -(a7)"
+            ],
+            "22F6": [
+              "jsr",
+              "$ea6(pc)"
+            ]
+          },
+          "finding": "Choice 4 reaches the Standard File picker via this slot. Cancel returns zero to the scenario chooser. The ordinary selected-file path calls the SAGM reader at 0EA6."
         }
       ],
       "intent": [
@@ -3824,7 +4482,7 @@
           "anchor": "if (NewGame(0) < 0)"
         }
       ],
-      "mac_status": "partial",
+      "mac_status": "branch-compared",
       "schedule_records": [
         "selection",
         "session-reset",

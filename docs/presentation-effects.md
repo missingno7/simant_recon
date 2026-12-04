@@ -25,24 +25,90 @@ ordering. Each alternative describes an independent design choice.
 | Logical view and origins | Rule | View action, focus, plane, scroll, geometry | Saved camera and view change, then redraw or gate future branches | Undetermined for callback effects. Win and Mac retain logical view readers | Explicit view actions preserve controls independently of paint |
 | Tutorial observations | Rule | Focus, camera, selected plane, UI marks, clocks | Advances lessons that can change health, ants or scent | Authored lesson checks. Mac shares verified camera/focus cases. Win skips the lesson-43 action | Record explicit lesson observations. DOS polling needed for exact progression |
 | Terrain asset setup | Rule | Overlay selection, cached selector | Changes movement barrier and terrain rules | Architectural coupling. All three retain resource and barrier selection | Assign terrain as model state and choose resources from it |
-| Cat walking meow | Stream + rule | Walking, logical yard/house | 5 early returns in 174 gated calls. Zero without gate | Undetermined. Same gate and early return in DOS, Win and Mac | Gate the interruption independently of view, or make meowing cosmetic and retain both downstream checks |
-| Cat spawn clock | Rule | Inactive cat, deadline, speed, pause, modal time | Open 15 checks and one spawn, closed 13 and two spawns in 590 steps each | Authored cooldown. Both threshold values and rolls agree across versions | Active time or simulation steps change attempts per second and per step |
-| Bird sound and dog bark | Stream + rule | View, feeding/frame/proximity gates, bark deadline | Bark deadline updated three times in the open run and zero in the control | Authored rate/audibility gates. Win and Mac match these branches | Separate audio RNG/clock changes S and may change exact requests |
-| Bird recheck clock | Rule | Absolute outer-pass deadline, step, patch, stock | Both lanes observed one new flight. First flight-height difference at step 105 | Architectural clock choice. Mac TickCount+180 at both sites. DOS/Win count passes with offsets 30/20 | Explicit cooldown preserves a specified rate. DOS loop replay preserves original expiry |
+| Cat walking meow | Stream + rule | Walking, logical yard/house | 102 early returns in 6,249 gated rolls across the idle cohorts | Undetermined. Same gate and early return in DOS, Win and Mac | Gate the interruption independently of view, or make meowing cosmetic and retain both downstream checks |
+| Cat spawn clock | Rule | Inactive cat, deadline, speed, pause, modal time | 0–3.91 appearances per 1,000 steps across the idle cohorts | Authored cooldown. Both threshold values and rolls agree across versions | Active time or simulation steps change attempts per second and per step |
+| Bird sound and dog bark | Stream + rule | View, feeding/frame/proximity gates, bark deadline | Open idle runs requested 5.76–9.06 barks per 1,000 steps. The closed gate prevents requests | Authored rate/audibility gates. Mac also matches both bark callers | Separate audio RNG/clock changes S and may change exact requests |
+| Bird recheck clock | Rule | Absolute outer-pass deadline, step, patch, stock | Idle stock stayed zero. The stocked fixture yielded 10.00–11.88 flights per 1,000 steps | Architectural clock choice. Mac TickCount+180 at both sites. DOS/Win count passes with offsets 30/20 | Explicit cooldown preserves a specified rate. DOS loop replay preserves original expiry |
 | Human utterances and mower sound | Stream + rule | Human action/frame, geographical view, mower redraw | Mixed transition and speech rolls. Extra redraws can repeat mower audio | Authored actions. Redraw-based audio is architectural. Mac outdoor branches agree | Keep movement rolls and schedule speech/audio separately |
 | In-step sound rolls | Stream + rule | Rain/terrain, feeding, burp, antlion, Experimental tools | Affects S and burp admission. Some randomized arguments are unused by DOS audio | Architectural argument consumption. Mac retains the spider and rain coins | Move audio-only draws and counters to the audio timeline |
-| Fight animation | Stream + rule | Cause, edit focus, music and clock | Writes Life and terrain during blocking frames. Range/reach verified statically | Undetermined for persistent tiles and indirect digs. Win and Mac retain the frame-side operations | Explicit Life/terrain transaction with passive animation |
-| Insanity animation | Stream + rule | Edit focus, frame deadlines, position/path | R only on randomized destinations, S fallback, Life writes and optional dig | Undetermined for dig reach. All three retain both streams and Life calls. Mac uses QuickDraw Random for R | Separate path depiction while preserving any required terrain effects |
+| Fight animation | Stream + rule | Cause, edit focus, music and clock | Kind 2 retained a changed tile. Positive Life at a diggable origin also excavated | Win and Mac retain the frame-side operations. Frequency depends on cause and terrain | Explicit Life/terrain transaction with passive animation |
+| Insanity animation | Stream + rule | Edit focus, frame deadlines, position/path | Directed paths excavated a queen's tail cells and erased another occupant's Life byte | All three retain both streams and Life calls. Mac uses QuickDraw Random for R | Separate path depiction while preserving any required terrain effects |
 | Yellow birth | Stream + rule | Mode, plane, music/events, frame redraw | Writes egg/Life, health, nest-start and caste/population state | Authored birth and replacement. Win stops simulation and Mac uses different waits | Execute the state transaction independently of animation waits |
 | Modal song and death text | Stream | Cause, event-dialog option, song availability and completion | Selection advances S during blocking modals | Mac retains S range-5 death-song variants. Other modal draws open | Cosmetic stream preserves the end/death transition |
 | Victory payoff | Stream + rule | Full win, logical view, active weather/swarm and drawing | Forces yard view and can redraw before end dialog | Architectural view mutation. Win and Mac retain the yard transition and redraw | Passive payoff changes saved view and redraw history |
 | Theme and audio completion | Rule | Nest transition, software ticks, IRQs, song completion | Updates theme deadline/index and can change modal frame counts | Architectural completion coupling. Mac retains song completion in the modal. Win uses native timing | Dedicated audio clock, with logical completions for replay |
 | Input and controls | Rule | Actions, coordinate conversion, holds and pause | Changes goals, allocation, flight/placement, drag phase and step eligibility | Authored controls. Win host timing differs. Mac shares the pause exception. Its gesture gates are partly open | Semantic commands preserve effects with different gesture timing |
 | Outer redraw and clocks | Rule | Speed, pause, focus, redraw phase, IRQ | 1,817 vs 1,770 software ticks in the matched 590-step windows | Architectural. Mac shares Ultra gating. Win uses timer credits | Independent refresh with optional logical DOS redraw events |
-| Score dialog | Rule | User opens score. Score inputs at entry | 0 to 27,578 at step 29. Control stayed at 0 | Architectural UI-owned cache. Win retains the store. Mac stores before drawing. Its save correspondence is open | Explicit calculation timing or DOS command-triggered persistence |
+| Score dialog | Rule | User opens score. Score inputs at entry | 0 to 27,578 at step 29. Control stayed at 0 | Architectural UI-owned cache. Mac also saves, restores and resets the stored score | Explicit calculation timing or DOS command-triggered persistence |
 | Result dialog commands | Rule | Explicit New Game, Load or Quit | Calls session operations with their ordinary RNG and SaveRec effects | Authored commands. Win changes dialog/file routing. Mac keeps a scenario-or-exit path | Invoke the same domain actions from semantic commands |
 
 ## Rule details
+
+### Animal rates under the ideal clock
+
+Seeded original-DOS Full Games ran for 320 measured steps after warmup, with the
+Events option off. Each speed used 18–20 complete idle pairs. The separate stocked
+fixture used 10–12 complete pairs per speed and cadence. Values below are per
+1,000 steps, with closed and open Yard views in that order. The results include
+the 95% seed-cluster intervals on both step and emulated-second rates and their
+paired differences. [Counts, intervals and exclusions](../evidence/semantic/presentation/probe-results.json)
+
+| Speed | Cat appearances | Cat sits | Cat chases | Dog barks | Bird flights with stock |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Slow | 3.91 / 3.59 | 0.31 / 0.31 | 4.22 / 3.44 | 0 / 8.13 | 11.20 / 11.72 |
+| Normal | 2.03 / 2.03 | 0.16 / 0.31 | 2.50 / 2.34 | 0 / 9.06 | 10.94 / 11.56 |
+| Fast | 0.35 / 0.52 | 0.17 / 0.35 | 1.22 / 1.04 | 0 / 7.47 | 10.00 / 10.63 |
+| Ultra | 0 / 0.33 | 0.16 / 0.33 | 0.99 / 0.82 | 0 / 5.76 | 11.08 / 11.08 |
+
+Closed Slow and Fast saw 0.010 and 0.013 cat appearances per second, with
+95% intervals of 0.007–0.013 and 0–0.034. Fast stocked birds flew at 0.387/s
+closed (0.327–0.436) and 0.209/s open (0.185–0.234). The Fast open yard spent
+about twice the emulated time per step. Open dog requests rose from 0.022/s
+(0.014–0.029) at Slow to 0.329/s (0.235–0.422) at Ultra. Closed barks are
+structurally zero. Zero-event intervals elsewhere have no empirical spread.
+The receipt gives the exact upper bound on the chance of any event per run
+when a cell saw none. [Cohort design](../evidence/semantic/presentation/recipes.md)
+
+Cat spawn checks fell from 46.9 to 2.5 per 1,000 steps from Slow to Ultra when
+closed, and from 51.1 to 3.8 when open. Each check uses the same range-16 S
+roll. All paired cat outcome intervals per step included zero. At Fast,
+the open lane had 0.026 fewer chases per second (95% interval 0.003–0.053
+fewer) alongside the longer step exposure. These are individual intervals.
+Open added 6,249 cat meow rolls and 29,988 rain draws across the idle pairs. Bird polling
+without stock was 46.875 per 1,000 steps at every speed and both views over
+these windows. Stocked play adds feeding-cycle and stock effects. The stocked
+open lane recorded 143 post-feeding sound coins at natural cadence. Each took
+one extra S draw after feeding. Bark's 188 successful idle gates took one
+additional S range-30 draw each to schedule the next allowed bark.
+
+### Redraw cadence under the ideal clock
+
+The directed clock fixture held the five ant balloon channels eligible,
+centered Edit on the spider and armed expired ribbons and a human utterance.
+Counts below are per 384 steps for one paired seed. Each cell gives native
+cadence followed by keeping every fourth eligible periodic window redraw.
+Input pumps, waits and redraws called outside that block still run. Ultra
+already admits only one pass in four. [Full timer counts](../evidence/semantic/presentation/probe-results.json)
+
+| Speed | Periodic redraws | Software ticks, open | Spider expiry/reset, closed | Ant deadline updates, open¹ | Human flag clears, open | Edit and yard ribbon clears, open |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Slow | 384 → 97 | 2,680 → 2,680 | 4/3 → 9/3 | 33/35/15/14/17 → 29/31/14/14/16 | 4 → 1 | 15/15 → 14/14 |
+| Normal | 384 → 97 | 1,152 → 1,152 | 5/3 → 7/2 | 16/15/7/6/8 → 15/14/7/6/8 | 3 → 3 | 7/7 → 6/6 |
+| Fast | 384 → 97 | 478 → 193 | 2/72 → 2/2 | 7/6/3/3/4 → 3/3/2/1/2 | 2 → 2 | 3/3 → 2/1 |
+| Ultra | 97 → 25 | 186 → 87 | 2/2 → 1/3 | 3/3/1/1/2 → 1/2/1/1/1 | 2 → 1 | 1/1 → 1/1 |
+
+¹ Black fight, red fight, egg, queen, rest. The configured spider was drawn in
+the closed lane. Opening Yard changed the fixture's view and suppressed its
+spider drawing. In the closed lane the map ribbon cleared 8 → 7, 7 → 6,
+1 → 1 and 1 → 1 times at the respective speeds. Cat appearance checks in
+the open fixture were 22 → 29, 16 → 17, 7 → 1 and 3 → 2. The inactive bird
+polled 18 times in every cell. These counts include the effects of unequal
+RNG histories and available targets. Theme never had a nest-transition
+opportunity. A direct DOS call kept the prior theme at elapsed 7,199 software
+ticks and advanced it at 7,200 and 7,201. In a directed replay of the actual
+open-view clock samples, with a hypothetical nest transition every step and
+60 ticks left on the cooldown, the original gate first admitted at steps
+10 → 10, 20 → 20, 45 → 117 and 138 → 254 respectively.
 
 ### Spider speech
 
@@ -88,10 +154,11 @@ keeps it armed for all ten measured steps. [DOS yard drawing](../src/ui/yard_win
 
 ### Ribbons and colony redraw
 
-Ribbons expire inside viewport or yard updates, including a message-only update.
+Ribbons expire inside Edit, Map or Yard updates, including a message-only update.
 Strategic and graphic yard draws clear the saved colony flag. The Mac painter also
 reads its flag to decide whether to redraw when it is unforced. The DOS source
-contains stores and serialization for its flag. [DOS yard drawing](../src/ui/yard_window.c)
+contains stores and serialization for its flag. The Mac ribbon expiry
+correspondence remains open. [DOS yard drawing](../src/ui/yard_window.c)
 
 ### Logical view and origins
 
@@ -106,7 +173,9 @@ help and attempted exchange write the lesson marker. Individual lessons can set
 health, add ants or clear scent, so changing admission can change model state.
 Mac CODE 11:1570 uses the same scroll-or-timeout check. Its lessons 10 and 12
 check the front window, and STR# 11022 explicitly directs the player back to Edit.
-Mac retains the marker check for lesson 43, which Win16 skips.
+Mac retains the marker check for lesson 43, which Win16 skips. Mac Center Ant,
+Go to My Ant, Map Help, the caste popup and a body-exchange attempt all write
+one to the same marker.
 [View commands](../src/ui/view_commands.c) · [Tutorial](../src/simulation/tutorial.c)
 
 ### Terrain setup
@@ -123,8 +192,9 @@ before it looks up the TILE resource. Mac yard and terrain consumers read those 
 The score dialog stores its calculation before opening the window, including in
 Experimental. History reset clears the field. The end dialog calculates its own
 local value. Win16 retains the score store and delegates paint to a separate hook.
-Mac CODE 7:323E calls the same calculator as its result dialog, stores its
-return at 3242, then draws from the score buffer. Its save representation is open.
+Mac CODE 7:323E calls the same calculator as its result dialog and stores its
+return at 3242. CODE 8 packs the score long at offset 0x28 in its 0xC62-byte
+save block and restores it on load. The history initializer clears it for argument 1.
 The DOS Status run stored 27,578 by step 29 and retained it through step 80. The
 control remained at zero. [Scoring dialog](../src/ui/scenario_dialogs.c) [Save table](../src/ui/save_load.c)
 
@@ -135,19 +205,19 @@ takes the following `SRand64` draw. Zero requests sound and skips both the
 sit and chase tests. Mac CODE 12:2FD4 through 305A has the same gate and return. This is
 evidence of shared code and leaves the early return's design intent open.
 
-For every nonzero pre-gate S state with both downstream prerequisites held true,
-the open-view branch gives 1,023 early returns, 3,584 sits and 60,928 chases out
-of 65,535 states. The ungated path gives 4,095 sits and 61,440 chases. These
-conditional counts use equal weight per nonzero state. [Cat implementation](../src/simulation/yard.c)
+With sit and chase prerequisites held true, advancing S once without the
+early return changes 4,096 of the 65,535 individual choices. Both the unshifted
+and shift-only lanes yield 4,095 sits and 61,440 chases. The real early return
+then replaces 511 of the shift-only sits and 512 of its chases with meows. This
+finite comparison weights each nonzero pre-gate S state equally. [Cat implementation](../src/simulation/yard.c)
 
 ### Cat appearance clock
 
 The spawn rule polls `MacTickCount()>CatDelay` while inactive, then schedules a
 200-tick check and uses `SRand16()==0` or debug key `0x8d`. Chase expiry sets a
 600-tick deadline. Mac CODE 12:30E4 through 311E uses Toolbox TickCount and the
-same deadlines. In the live pair, S, swarm storage and software ticks first
-differed at step 61. Cat movement first differed at step 67. The cohort had too few spawns to
-infer an appearance-rate difference. [Cat implementation](../src/simulation/yard.c) [Capture results](../evidence/semantic/presentation/measurements.json)
+same deadlines. Window state can shift the S phase and the clock exposure;
+the spawn test itself has no view gate. [Cat implementation](../src/simulation/yard.c)
 
 ### Bird recheck clock
 
@@ -186,26 +256,33 @@ that coin from RainOn alone. DOS also checks the terrain selector.
 ### Fight animation
 
 Fight frames vary by kind, edit focus and audio. Kind 10 flickers a terrain byte
-and restores it after the loop. Kind 2 changes map tiles through `SetMap` and
-has no analogous restore. A retained fight frame draws an S direction. Mac CODE
-10:0714 retains both terrain writes, music completion and the same focus counts.
+and restores it after the loop. In the background kind-2 probe, eight frames
+left the surface tile at 0x3C from 0x50. Immediate song completion skipped
+those stores. The kind-0 start on black nest dirt dug the origin and smoothed
+four neighbors. Its clear-floor control had no final map or Life changes.
+Each retained fight frame draws an S direction. Mac CODE 10:0714 retains
+both terrain writes, music completion and the same focus counts.
 [Fight animation](../src/simulation/yellow_ant.c)
 
 ### Insanity animation
 
-The animation uses two R draws at the origin before the last frame and takes an S
-fallback when path selection fails. Both use temporary Life writes. Positive Life
-writes through `SetLife` can excavate a diggable nest tile, which carries its own
-RNG and exit/map effects. Static edges establish that conditional path. Normal
-play reach for animation-caused digs is open. Mac CODE 10:0904 retains that
-animation and draws the two offsets from QuickDraw Random. [Life and digging](../src/simulation/life_tiles.c)
+The animation uses two R draws at the origin before the last frame and an S
+fallback when path selection fails. Its head path rejects dirt. A directed
+worker case dug at its dirt origin. A queen starting with a clear head and tail
+dug six tiles through later tail writes. A worker steered into an occupied
+fallback tile cleared its Life byte on departure. That probe had no terrain
+change. Mac CODE 10:0904 uses QuickDraw Random for the two offsets.
+[Life and digging](../src/simulation/life_tiles.c) · [Directed results](../evidence/semantic/presentation/probe-results.json)
 
 ### Birth transaction
 
-Birth writes `MeNestStarted=1`, health 100, and mode-dependent queen/player
-changes after its frame waits. Mac CODE 10:51EE retains the transaction and uses
-Toolbox TickCount for frame deadlines. Its egg loop waits without a per-frame
-event break, and the initial egg sound proceeds directly to the reset call.
+Both DOS probes ended with `MeNestStarted=1` and health 100. Mode 0 left the
+respawned worker at its black-nest tile with Life 255 and the egg counter at 7.
+Mode 1 on dirt retained three dug cells, installed a queen head and tail and
+moved the player two tiles behind the initial head. The black population word
+increased from two to three. Mac CODE 10:51EE retains the transaction and uses
+Toolbox TickCount for frame deadlines. Its egg loop omits the per-frame event
+break, and the initial egg sound proceeds directly to the reset call.
 [DOS birth](../src/ui/yellow_commands.c)
 
 ### Victory payoff
@@ -217,8 +294,9 @@ and plane as needed, redraws, and runs its timed victory sequence. [Victory payo
 ### Theme and audio completion
 
 Song completion can skip remaining fight frames and admits the first end-theme
-draw. The DOS interrupt clock also runs during applicable waits. Win16's clock,
-timer callbacks and paint admission differ. [Windows scheduling](dos-windows.md)
+draw. Mac nest entry and exit call CODE 9:0D94, which uses the same inclusive
+7,200-tick threshold and wraps the theme index after two. The DOS interrupt
+clock also runs during applicable waits. [Windows scheduling](dos-windows.md)
 
 ### Outer redraw and clocks
 
@@ -249,9 +327,20 @@ named oracle admissions. Block-level counts show the variation within the
 590-step cohort. Individual steps share creature state and RNG history, so a
 binomial confidence interval over them would overstate independence. The exhaustive
 pre-gate count quantifies the isolated cat branch without that sampling assumption.
-The trace counts S sites directly and observes selected state only after steps.
-Other effects are static findings until a directed fixture or another observation
-boundary supplies measurements. [Recipes](../evidence/semantic/presentation/recipes.md)
+The multi-seed estimates resample whole paired runs. Three idle and ten stocked
+trials stalled or faulted and their partners were excluded from the relevant
+paired estimates. Idle bird stock stayed zero. The zero-count bootstrap intervals
+for rare events describe the observed sample. The results also give a one-sided
+95% bound for the chance of any event in a comparable run when every run has
+zero events.
+
+The completed idle pairs cover 49,280 steps without a fight, insanity or birth
+animation entry. Two incomplete idle prefixes contain a completed fight
+animation and no observed descendant dig. This bounds the observed exposure
+and demonstrates reach in idle play. The incidence across player actions and
+terrain remains open. The directed original-code probes model UI, audio and
+clock services and retain the Life, path-selection and dig implementations.
+[Recipes](../evidence/semantic/presentation/recipes.md) · [Result details](../evidence/semantic/presentation/probe-results.json)
 
 The verifier traverses resolved calls and tail calls from presentation categories,
 checks RNG and SaveRec write endpoints, and attributes session-command descendants

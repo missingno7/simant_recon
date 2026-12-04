@@ -64,12 +64,35 @@ consequences, and the available alternatives, and we separate two kinds:
 
 Rule effects are compared with the Windows and Macintosh versions to tell intended game
 mechanics from consequences of the original architecture; Windows retaining a behaviour is
-weak evidence on its own, since it shares the DOS source. The owner's stated preference for
-the future project is to decouple simulation from rendering, with statistical equivalence
-and explicit gameplay invariants instead of identical full-game trajectories; verification
-tooling built here therefore also supports conditional differential tests with controlled
-random inputs and statistical comparison. The guiding principle is to preserve the game's
-rules, not the accidental consequences of its historical implementation.
+weak evidence on its own, since it shares the DOS source. The guiding principle is to
+preserve the game's logic, not the machine, without giving up reproducibility, determinism
+or comparability where they can be kept naturally (owner clarification, 2026-12-04):
+
+* **Original algorithms stay exact.** Both random generators are portable (16-bit S LFSR,
+  feedback 0x1BF5; 32-bit R LCG, multiplier 214013, increment 2531011); replacing them would
+  change correlations, periods and modulo distributions.
+* **Logical updates are separated from drawing.** A presentation-coupled function is split
+  into pixel drawing, logical presentation updates, animation state transitions, RNG
+  consumption, gameplay effects and its scheduling/admission conditions; the meaningful
+  operations can be expressed as explicit deterministic state updates with a passive
+  renderer, without VGA, clipping or the window manager.
+* **Clocks are separated:** physical host time, historical machine time, simulation time,
+  logical presentation time and screen refresh. A renderer's frame rate must not change
+  results, while the original logical schedule stays reproducible for verification through
+  a portable reference scheduling profile (not another emulator).
+* **Verification levels, strongest first and complementary:** (1) exact algorithm
+  comparison from identical state with the original RNGs; (2) exact subsystem comparison
+  including mutations, ordering and RNG consumption; (3) exact scenario comparison under
+  equivalent logical scheduling and commands; (4) conditional differential comparison with
+  controlled random inputs where schedules differ; (5) statistical equivalence only where
+  trajectories genuinely cannot match; (6) gameplay invariants and integration tests.
+  Independently executing recovered scheduling rules and supplying controlled external
+  inputs are valid techniques; replaying the original's decisions or outputs is never
+  presented as independent equivalence.
+* **View-dependent rules are rules.** The cat's yard-view gate changes a decision; it is
+  investigated as a possible logical game condition, never silently removed.
+* **Reproducible checkpoints** (RNG states, timers, phase counters, pending logical
+  operations) are documented separately from the historical save format.
 
 ## Work queue
 
@@ -355,3 +378,15 @@ recorded identities. Open: the three acceptance lanes and enhanced invariance st
 gameplay verdict because their immutable references predate the current inventory (1,032
 retained observation views versus 1,013 now); a faithful address/extent migration is in
 progress. Enhanced mode remains frozen.
+
+### Presentation effects measured as rates (2026-12-04)
+
+[presentation-effects.md](presentation-effects.md) now gives rates with 95% intervals from
+paired original-DOS cohorts at all four speeds, yard view open and closed. Clock-driven rules
+scale with speed, not simulation steps: cat spawn checks fall from 46.9 to 2.5 per 1,000 steps
+between Slow and Ultra; dog bark requests exist only with the yard open (0.022/s at Slow to
+0.329/s at Ultra). The view-gated cat meow took 102 early returns in 6,249 gated rolls, and
+its per-step effect on cat outcomes was not distinguishable from zero. Directed probes show the
+fight animation can leave a changed terrain tile and the insanity animation can excavate and
+erase another occupant's Life byte, so those animations carry rules, not only pictures. Still
+open: how often animations fire in active play, Mac ribbon expiry.

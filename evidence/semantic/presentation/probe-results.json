@@ -1,0 +1,7572 @@
+{
+  "schema": "simant-presentation-measurements-v2",
+  "rate_units": "point, 2.5% and 97.5% seed-cluster bootstrap quantiles",
+  "cat_conditional_partition": {
+    "pre_gate_states": 65535,
+    "closed": {
+      "chase": 61440,
+      "sit": 4095
+    },
+    "shift_only": {
+      "chase": 61440,
+      "sit": 4095
+    },
+    "open": {
+      "chase": 60928,
+      "sit": 3584,
+      "meow": 1023
+    },
+    "shift_only_changes": {
+      "different_downstream_choice": 4096
+    },
+    "return_instead_of": {
+      "sit": 511,
+      "chase": 512
+    }
+  },
+  "ordinary": {
+    "0-1": {
+      "paired_seeds": 20,
+      "discarded_unpaired_runs": 0,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            3.90625,
+            2.8125,
+            5.0
+          ],
+          "open": [
+            3.59375,
+            2.65625,
+            4.53125
+          ],
+          "open_minus_closed": [
+            -0.3125,
+            -1.5625,
+            0.78125
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.3125,
+            0.0,
+            0.78125
+          ],
+          "open": [
+            0.3125,
+            0.0,
+            0.78125
+          ],
+          "open_minus_closed": [
+            0.0,
+            -0.625,
+            0.625
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            4.21875,
+            2.96875,
+            5.46875
+          ],
+          "open": [
+            3.4375,
+            2.34375,
+            4.53125
+          ],
+          "open_minus_closed": [
+            -0.78125,
+            -2.34375,
+            0.625
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            8.125,
+            5.3125,
+            10.9375
+          ],
+          "open_minus_closed": [
+            8.125,
+            5.3125,
+            10.9375
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.01029,
+            0.0074,
+            0.01316
+          ],
+          "open": [
+            0.00951,
+            0.00702,
+            0.01201
+          ],
+          "open_minus_closed": [
+            -0.00077,
+            -0.00408,
+            0.00214
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.00082,
+            0.0,
+            0.00206
+          ],
+          "open": [
+            0.00083,
+            0.0,
+            0.00207
+          ],
+          "open_minus_closed": [
+            0.0,
+            -0.00164,
+            0.00166
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.01111,
+            0.00782,
+            0.01439
+          ],
+          "open": [
+            0.0091,
+            0.0062,
+            0.01198
+          ],
+          "open_minus_closed": [
+            -0.00201,
+            -0.00615,
+            0.00171
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.02151,
+            0.01408,
+            0.02895
+          ],
+          "open_minus_closed": [
+            0.02151,
+            0.01408,
+            0.02895
+          ]
+        }
+      },
+      "paired_runs": 20,
+      "excluded_unpaired_runs": 0,
+      "zero_event_incidence_upper_95": 0.13911,
+      "closed": {
+        "steps": 6400,
+        "seconds": 2430.5723674279993,
+        "software_ticks": 44637,
+        "stocked_steps": 0,
+        "counts": {
+          "cat_appearance": 25,
+          "cat_sit": 2,
+          "cat_chase": 27,
+          "bird_flight": 0,
+          "bark": 0,
+          "cat_walk": 2705,
+          "cat_inactive": 3404,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 2705,
+          "cat_spawn_roll": 300,
+          "bird_poll": 300,
+          "bird_spawn_roll": 300,
+          "bird_sound_roll": 0,
+          "bird_feeding": 0,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 6400,
+          "yard_draw": 0,
+          "edit_draw": 6400,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 220,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 100,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              2695495968
+            ],
+            "9531dc654a13666126d862bebbed7c07316d583ea2d655293cbb3f1a83b514e5"
+          ],
+          [
+            [
+              5429,
+              3835406829
+            ],
+            "64e0e40906e359e2e43265068177ccceb92627f9d038facef76125849141ffdb"
+          ],
+          [
+            [
+              6561,
+              778069058
+            ],
+            "8d959fdadf36921b9943e03ef39c5123a2387c9d887aa3d417978d6863213128"
+          ],
+          [
+            [
+              11298,
+              1597853714
+            ],
+            "951a2bf4d4f71447e9c20a1c4f9c77c5a4ec8ec2299e8d5cd888d624e1d40b97"
+          ],
+          [
+            [
+              11528,
+              2007194682
+            ],
+            "31c2e6dcaa762dfa9e052b9a32543c193d2df7a065fca3eae29ebac695034253"
+          ],
+          [
+            [
+              13351,
+              2532764657
+            ],
+            "37c60e6c0065de52d2eb934407ce96010ca7a3de41292a0e0fe90e41d05cc30c"
+          ],
+          [
+            [
+              13377,
+              2546963071
+            ],
+            "5f3c5228be36b9c9f569a0eed105fd2ebc9d92e5c06b2c1f4d0220c2e6a1f9f8"
+          ],
+          [
+            [
+              21981,
+              4118337773
+            ],
+            "2f2de228565ccfe2b8c50bfb7495fc5387f9f9dfa83c07442249c3dd4453cca2"
+          ],
+          [
+            [
+              23113,
+              326564885
+            ],
+            "7460302953f73796b37dff8bc4a9d0dc0df44a869f835844ed7ad32f2dc8f5a7"
+          ],
+          [
+            [
+              24384,
+              35382047
+            ],
+            "d2175e24c21e8aeaecce15d6cb6cc7b9b554b663ef3d68278757e09f30eded5b"
+          ],
+          [
+            [
+              32130,
+              1596395818
+            ],
+            "b595bc8ef85414c5b918c00d7d4cd62a7c20923de5a866b2acbab3b59bbfd6e2"
+          ],
+          [
+            [
+              34601,
+              2968310559
+            ],
+            "99f2b8041317104ea24734b25eca4de9901dc397b5d822dbf900f97e49fdedb7"
+          ],
+          [
+            [
+              36139,
+              2150300338
+            ],
+            "74cdfa51f47d7c88a105e38b21933cbab8f8fbcd04d065b006203c3a11d14e44"
+          ],
+          [
+            [
+              36718,
+              1619594643
+            ],
+            "3469f6544ffc7c62e4458fcfc62adf1caddc4aa08a12dfcaeb35efbc150b3b8b"
+          ],
+          [
+            [
+              42117,
+              2370029890
+            ],
+            "1462a756f528558cd15cb4132eccdf1e37bc7cae6681e7160bcb287c59d021fd"
+          ],
+          [
+            [
+              47881,
+              90420331
+            ],
+            "d269fea50437dfd8212a5f703520e9a50c1fc47e7dcd602e3b769eb8c2c89076"
+          ],
+          [
+            [
+              50459,
+              4171792431
+            ],
+            "a7d29518921f9a6b76313c814c1e8ded53c4ff41de769cfe6f2d9422348a5f81"
+          ],
+          [
+            [
+              54652,
+              4029190601
+            ],
+            "b3bc0561f33570e8cc67e2f84b53b4e28d932da3c22e608d74ec28bc0b8ac740"
+          ],
+          [
+            [
+              57694,
+              1713701530
+            ],
+            "f4d8e317ff9157fb1069df86bc3d3d9f6098307e4f8df8035e779a14632c0e99"
+          ],
+          [
+            [
+              64925,
+              3841940693
+            ],
+            "d6db1efefbc7d344a89f2c5e18e8a5987d9cf5b9331a6617fbd1f6ed95cac928"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 6400,
+        "seconds": 2417.586774573,
+        "software_ticks": 44640,
+        "stocked_steps": 0,
+        "counts": {
+          "cat_appearance": 23,
+          "cat_sit": 2,
+          "cat_chase": 22,
+          "bird_flight": 0,
+          "bark": 52,
+          "cat_walk": 2458,
+          "cat_inactive": 3688,
+          "cat_meow_roll": 2458,
+          "cat_meow": 39,
+          "cat_sit_roll": 2419,
+          "cat_spawn_roll": 327,
+          "bird_poll": 300,
+          "bird_spawn_roll": 300,
+          "bird_sound_roll": 0,
+          "bird_feeding": 0,
+          "bark_clock": 67,
+          "bark_wait_roll": 52,
+          "DrawRain": 13132,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 6400,
+          "yard_draw": 6400,
+          "edit_draw": 6400,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 42,
+          "edit_ribbon_clear": 220,
+          "yard_ribbon_clear": 220,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              2695495968
+            ],
+            "98ad9ed64055b51950aaa0e65ac4518182b1abf2f2b91a7735fe71d9ffb1f4a2"
+          ],
+          [
+            [
+              5429,
+              3835406829
+            ],
+            "1e5778381410b968f6bb67031b98a794deee071c1c1eed80c78b9e4b3225f1c4"
+          ],
+          [
+            [
+              6561,
+              778069058
+            ],
+            "d8be68e8e2b24c4c24076102aec620d098efb4b6b410ef8fcac2872db36c4550"
+          ],
+          [
+            [
+              11298,
+              1597853714
+            ],
+            "0a5405c3eddb5de90cde998ffa45eebb4c47482b4890afff3d6c595980e79cd4"
+          ],
+          [
+            [
+              11528,
+              2007194682
+            ],
+            "92c9ff00ba65b78e97ffd1555c68ee86e9f46793ff416991104f160a58a6b237"
+          ],
+          [
+            [
+              13351,
+              2532764657
+            ],
+            "c19685eb40615303e7fb3965255c8abca2624e634c54d164e7b5568701ece332"
+          ],
+          [
+            [
+              13377,
+              2546963071
+            ],
+            "19d4e7827c65e6d879a99f8b612ac9f05a31db9faa74829d1fbd169794198a85"
+          ],
+          [
+            [
+              21981,
+              4118337773
+            ],
+            "e5a7768d1838e6d8fe74b3e08eccc8a1d608aaa1d200584f3e4dea8199c20438"
+          ],
+          [
+            [
+              23113,
+              326564885
+            ],
+            "4547f0b11fc6bb2c4f35fd3f209b720eacb3a5e07ab90e2733b46b20c22076da"
+          ],
+          [
+            [
+              24384,
+              35382047
+            ],
+            "1afe41c96148dba68e057dd48a7440e5a897e3daaf43a7d209317ce2e0872bb2"
+          ],
+          [
+            [
+              32130,
+              1596395818
+            ],
+            "3aba28d1f52b3342100d1344f4d7a43ee1726645f84a86e24b5b0a5b1be257ee"
+          ],
+          [
+            [
+              34601,
+              2968310559
+            ],
+            "b66e757c47cf64a27011e3c70525cdceb4604fc34fb60de69001a88bd9ba4b9f"
+          ],
+          [
+            [
+              36139,
+              2150300338
+            ],
+            "2dce1d05fce43fe591aaf7ccb1510cb7944ff7c97b9d37e3e6c14d2a5377d846"
+          ],
+          [
+            [
+              36718,
+              1619594643
+            ],
+            "80e512663d8d27bab8e1d080a257b2117c10a0cf15527813c1b538110301cc57"
+          ],
+          [
+            [
+              42117,
+              2370029890
+            ],
+            "13e3642c70b26751f04d5b97d5b4467673ce56e3be79b93aa0a149e35090e79d"
+          ],
+          [
+            [
+              47881,
+              90420331
+            ],
+            "700997bd0bf6d18f1a2fc8576b21e5be3a3c1834bad2978f7313a6771c5bc2c5"
+          ],
+          [
+            [
+              50459,
+              4171792431
+            ],
+            "5a87f603a76ebc44f7f89b57294145dd1ca36aed5ee8a250f72b6285fe4d88b2"
+          ],
+          [
+            [
+              54652,
+              4029190601
+            ],
+            "c002485fd17cc742ee2af90c360eaf1ed44300b38b3c653d9c63a9f58e928068"
+          ],
+          [
+            [
+              57694,
+              1713701530
+            ],
+            "700b58b92d1fbe7d7b2a5d5c3884146393896f4c8278730dbab05bbff999c883"
+          ],
+          [
+            [
+              64925,
+              3841940693
+            ],
+            "fa70f482cc58c4fcc195a931a644f82640ed2f8be92fec5f83745c6fe09b9a1c"
+          ]
+        ]
+      }
+    },
+    "1-1": {
+      "paired_seeds": 20,
+      "discarded_unpaired_runs": 0,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            2.03125,
+            1.25,
+            2.8125
+          ],
+          "open": [
+            2.03125,
+            1.09375,
+            2.96875
+          ],
+          "open_minus_closed": [
+            0.0,
+            -0.9375,
+            0.9375
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.15625,
+            0.0,
+            0.46875
+          ],
+          "open": [
+            0.3125,
+            0.0,
+            0.78125
+          ],
+          "open_minus_closed": [
+            0.15625,
+            -0.3125,
+            0.625
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            2.5,
+            1.5625,
+            3.4375
+          ],
+          "open": [
+            2.34375,
+            1.25,
+            3.4375
+          ],
+          "open_minus_closed": [
+            -0.15625,
+            -1.40625,
+            1.09375
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            9.0625,
+            6.71875,
+            11.40625
+          ],
+          "open_minus_closed": [
+            9.0625,
+            6.71875,
+            11.40625
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.01244,
+            0.00766,
+            0.01723
+          ],
+          "open": [
+            0.01269,
+            0.00692,
+            0.01855
+          ],
+          "open_minus_closed": [
+            0.00025,
+            -0.00562,
+            0.00617
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.00096,
+            0.0,
+            0.00287
+          ],
+          "open": [
+            0.00195,
+            0.0,
+            0.00488
+          ],
+          "open_minus_closed": [
+            0.001,
+            -0.00191,
+            0.00398
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.01531,
+            0.00957,
+            0.02105
+          ],
+          "open": [
+            0.01464,
+            0.00787,
+            0.02146
+          ],
+          "open_minus_closed": [
+            -0.00067,
+            -0.00829,
+            0.00695
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.05661,
+            0.04214,
+            0.07153
+          ],
+          "open_minus_closed": [
+            0.05661,
+            0.04214,
+            0.07153
+          ]
+        }
+      },
+      "paired_runs": 20,
+      "excluded_unpaired_runs": 0,
+      "zero_event_incidence_upper_95": 0.13911,
+      "closed": {
+        "steps": 6400,
+        "seconds": 1044.9590595850002,
+        "software_ticks": 19197,
+        "stocked_steps": 0,
+        "counts": {
+          "cat_appearance": 13,
+          "cat_sit": 1,
+          "cat_chase": 16,
+          "bird_flight": 0,
+          "bark": 0,
+          "cat_walk": 1311,
+          "cat_inactive": 4913,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 1311,
+          "cat_spawn_roll": 189,
+          "bird_poll": 300,
+          "bird_spawn_roll": 300,
+          "bird_sound_roll": 0,
+          "bird_feeding": 0,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 6400,
+          "yard_draw": 0,
+          "edit_draw": 6400,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 100,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 95,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              2695495968
+            ],
+            "4b2253f315b1f0fb0bfbfd513dca5d0804dc60569ae68f190bbaebd616dfd7b4"
+          ],
+          [
+            [
+              5429,
+              3835406829
+            ],
+            "3c54d8243170c2bd6515eec3c45edc06aacb0521560cfd35442a9b6c236b59a3"
+          ],
+          [
+            [
+              6561,
+              778069058
+            ],
+            "075978fd60fe1dd79bbd6cafacd49d4e18941fe0cd88ba27f6562f515c9486f3"
+          ],
+          [
+            [
+              11298,
+              1597853714
+            ],
+            "f9dfb92be493079d33bffca02169c903d63a4acbaf8692432e29fc6a114bef95"
+          ],
+          [
+            [
+              11528,
+              2007194682
+            ],
+            "bace6d165622605acaf1ca01f78fa0ead62b539fa4e7c83a4a7d594b2e128bfd"
+          ],
+          [
+            [
+              13351,
+              2532764657
+            ],
+            "418998cd62034b2a0ef7c953c591259a8b39c6651a55aadbcf658e565ea525c3"
+          ],
+          [
+            [
+              13377,
+              2546963071
+            ],
+            "00e27137276f71ef8464e0b51dce92b2f0d775b040fb6462f167c16132c5c5cd"
+          ],
+          [
+            [
+              21981,
+              4118337773
+            ],
+            "5f300b6d760fca1894fd51ad0fc471cc7c6ede5f385fdb0cf548bc598a5b3ced"
+          ],
+          [
+            [
+              23113,
+              326564885
+            ],
+            "048712384ade2d8c93a59e1afbc03c08fc6ca6880bfb6e7ffcafc0f7ab7c7cec"
+          ],
+          [
+            [
+              24384,
+              35382047
+            ],
+            "6e2352ed456722c04c25315cb434fb0ac8e1e3486d5ebe1a80cb75c3d187d550"
+          ],
+          [
+            [
+              32130,
+              1596395818
+            ],
+            "08030797a63c67d0b74fbd90bf0fa3bf3de69b4d7bb0938bdfd710c7219f9d25"
+          ],
+          [
+            [
+              34601,
+              2968310559
+            ],
+            "0fe63261cfab965f8226a8cdce826cf8963850c5fe5e1ea007c41f592c8f15f8"
+          ],
+          [
+            [
+              36139,
+              2150300338
+            ],
+            "fef29a381758587d4d2d24c3f0030e085568c7cd3138878537ac88db84dba0e2"
+          ],
+          [
+            [
+              36718,
+              1619594643
+            ],
+            "aa98f3ad0fc36e49b9c6e5b27a26c10db381c64d8614c95a4975bd0bb721a6f8"
+          ],
+          [
+            [
+              42117,
+              2370029890
+            ],
+            "3ad3c3d456d30d08556180550ac8ab397ccc1a1ca7d27b56ec302a875ecc2e62"
+          ],
+          [
+            [
+              47881,
+              90420331
+            ],
+            "90716ea3e6ed5509fa1101766c2e416afdfec06683859c5b67db2b5cae1ca2f0"
+          ],
+          [
+            [
+              50459,
+              4171792431
+            ],
+            "103517e9e346a6708a05634156cca2d88a5bc58c8221d6b8fecc4c20353af161"
+          ],
+          [
+            [
+              54652,
+              4029190601
+            ],
+            "45b5ce1a7f19dab1263975a947810c4c34659ed320bd543457b6a01d15e80fd8"
+          ],
+          [
+            [
+              57694,
+              1713701530
+            ],
+            "775f7d000a4263459d7662baefaf2b94c5e0039d6c5e5501e8724092054f0547"
+          ],
+          [
+            [
+              64925,
+              3841940693
+            ],
+            "d88721cd224343f3018be023db9218d692d3eeff2810ed98404d0985bc260504"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 6400,
+        "seconds": 1024.467801387,
+        "software_ticks": 19200,
+        "stocked_steps": 0,
+        "counts": {
+          "cat_appearance": 13,
+          "cat_sit": 2,
+          "cat_chase": 15,
+          "bird_flight": 0,
+          "bark": 58,
+          "cat_walk": 1903,
+          "cat_inactive": 4313,
+          "cat_meow_roll": 1903,
+          "cat_meow": 37,
+          "cat_sit_roll": 1866,
+          "cat_spawn_roll": 165,
+          "bird_poll": 300,
+          "bird_spawn_roll": 300,
+          "bird_sound_roll": 0,
+          "bird_feeding": 0,
+          "bark_clock": 95,
+          "bark_wait_roll": 58,
+          "DrawRain": 12684,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 6400,
+          "yard_draw": 6400,
+          "edit_draw": 6400,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 40,
+          "edit_ribbon_clear": 100,
+          "yard_ribbon_clear": 94,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              2695495968
+            ],
+            "a850586bcd44555c39515ea67758f2a900a77fe6d119e6dee09fa648dfa52fde"
+          ],
+          [
+            [
+              5429,
+              3835406829
+            ],
+            "9fb8647ad5213e0a445814edaad5774296ab60cdba0f11d28308299e893d5e14"
+          ],
+          [
+            [
+              6561,
+              778069058
+            ],
+            "268a77468ab25d891dc01d66171aba14cf7526463ecee83859132f9bd3a0f276"
+          ],
+          [
+            [
+              11298,
+              1597853714
+            ],
+            "9f6478a2b7251078d623242af5b4efef20652cf7ff0b6f294e3b89a03cd5bc11"
+          ],
+          [
+            [
+              11528,
+              2007194682
+            ],
+            "fcd48ffde34c49718ee65949f054381332737819419b19748da7878b1413b719"
+          ],
+          [
+            [
+              13351,
+              2532764657
+            ],
+            "f31b4abec8b417f41a866ebb29e2718830382aac0ae38ab43e85737a1845facb"
+          ],
+          [
+            [
+              13377,
+              2546963071
+            ],
+            "661f6ec4385cab611f58552c4f0ba88374eebcf1e8f109f715cc0d8e39f54b59"
+          ],
+          [
+            [
+              21981,
+              4118337773
+            ],
+            "bca0670c7cc119257930fba61bffdf5a20541799017bf24db66a6eb31cf8c46d"
+          ],
+          [
+            [
+              23113,
+              326564885
+            ],
+            "f717af66c9b0b931a4eaa4bdb8106ea6e3d8f86a36f83a0567d05b419d8d72b6"
+          ],
+          [
+            [
+              24384,
+              35382047
+            ],
+            "fc1353113dd6b4811472c1c4a0b1909d69c4dfec654d3a86513097ab4c393e04"
+          ],
+          [
+            [
+              32130,
+              1596395818
+            ],
+            "da4e20f5520c5a8cb46eb2fe64ab8a752ccb68203b1430f13d8d142c40be2023"
+          ],
+          [
+            [
+              34601,
+              2968310559
+            ],
+            "063feca5f49b375243cf39bc1fb61e47f760a7cc7da38d4e2c726d17e7bd5a64"
+          ],
+          [
+            [
+              36139,
+              2150300338
+            ],
+            "218f1561dbacc39f7d97760e64fb0e13a133505426eff35e7b8875ab721bac5f"
+          ],
+          [
+            [
+              36718,
+              1619594643
+            ],
+            "8c6eb8820d3b0ee029847ca6ff37f5ab6f2508475a9721c3cdb256023ab4e0c8"
+          ],
+          [
+            [
+              42117,
+              2370029890
+            ],
+            "d53b5a881d58dc1e1f8ea0abd65c4c4dfd884fca8e4fee4bacd8308eefed6994"
+          ],
+          [
+            [
+              47881,
+              90420331
+            ],
+            "bcf04483e46ac4c5b541f4a6a434c26d1d5c9f372315e6bd65063a064b2c8818"
+          ],
+          [
+            [
+              50459,
+              4171792431
+            ],
+            "4bd9af111fdeb2f8b3c9dee6f9ca4db590da7b2b685bf1414451698ec11f794e"
+          ],
+          [
+            [
+              54652,
+              4029190601
+            ],
+            "bca6a0c25924a30b85b96b56e62d73c9f139eb2bc432945118a30208a85d7378"
+          ],
+          [
+            [
+              57694,
+              1713701530
+            ],
+            "6d8e8326e557ce6fae48a705721c33fac78693b1d4e34feec91a2b0a3afa981e"
+          ],
+          [
+            [
+              64925,
+              3841940693
+            ],
+            "9f6babee1c0112b60446bd50663a17dd109da9e571565ca52309fe512f7397c2"
+          ]
+        ]
+      }
+    },
+    "2-1": {
+      "paired_seeds": 18,
+      "discarded_unpaired_runs": 2,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            0.34722,
+            0.0,
+            0.86806
+          ],
+          "open": [
+            0.52083,
+            0.0,
+            1.04167
+          ],
+          "open_minus_closed": [
+            0.17361,
+            -0.34722,
+            0.69444
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.17361,
+            0.0,
+            0.52083
+          ],
+          "open": [
+            0.34722,
+            0.0,
+            0.86806
+          ],
+          "open_minus_closed": [
+            0.17361,
+            -0.34722,
+            0.86806
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            1.21528,
+            0.52083,
+            1.90972
+          ],
+          "open": [
+            1.04167,
+            0.34722,
+            1.73611
+          ],
+          "open_minus_closed": [
+            -0.17361,
+            -0.86806,
+            0.52083
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            7.46528,
+            5.20833,
+            9.89583
+          ],
+          "open_minus_closed": [
+            7.46528,
+            5.20833,
+            9.89583
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.01342,
+            0.0,
+            0.03355
+          ],
+          "open": [
+            0.01026,
+            0.0,
+            0.02054
+          ],
+          "open_minus_closed": [
+            -0.00316,
+            -0.02314,
+            0.01368
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.00671,
+            0.0,
+            0.02016
+          ],
+          "open": [
+            0.00684,
+            0.0,
+            0.01711
+          ],
+          "open_minus_closed": [
+            0.00013,
+            -0.01674,
+            0.01382
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.04698,
+            0.02014,
+            0.07387
+          ],
+          "open": [
+            0.02053,
+            0.00684,
+            0.03421
+          ],
+          "open_minus_closed": [
+            -0.02645,
+            -0.05329,
+            -0.0029
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.1471,
+            0.10262,
+            0.19496
+          ],
+          "open_minus_closed": [
+            0.1471,
+            0.10262,
+            0.19496
+          ]
+        }
+      },
+      "paired_runs": 18,
+      "excluded_unpaired_runs": 2,
+      "zero_event_incidence_upper_95": 0.15332,
+      "closed": {
+        "steps": 5760,
+        "seconds": 148.997080433,
+        "software_ticks": 2753,
+        "stocked_steps": 0,
+        "counts": {
+          "cat_appearance": 2,
+          "cat_sit": 1,
+          "cat_chase": 7,
+          "bird_flight": 0,
+          "bark": 0,
+          "cat_walk": 671,
+          "cat_inactive": 5003,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 671,
+          "cat_spawn_roll": 33,
+          "bird_poll": 270,
+          "bird_spawn_roll": 270,
+          "bird_sound_roll": 0,
+          "bird_feeding": 0,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 5760,
+          "yard_draw": 0,
+          "edit_draw": 5760,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 0,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              2695495968
+            ],
+            "90e524487bebd45e84ca0919db6b860da4ce9d97fe3828d7b3a32817cd2e4731"
+          ],
+          [
+            [
+              5429,
+              3835406829
+            ],
+            "c03f200d0c0df4228b690475e2294b6826eadd6fcb4caae47dca635a9ec55ac2"
+          ],
+          [
+            [
+              6561,
+              778069058
+            ],
+            "0a91ce7d9f446b064ccf17c0bbd3506426bd579c85ea219d7c162f6565205b0a"
+          ],
+          [
+            [
+              11298,
+              1597853714
+            ],
+            "409bef25b32659661421c898722d5e95882c8c68d434ad957b509ad9f7184f4e"
+          ],
+          [
+            [
+              13351,
+              2532764657
+            ],
+            "af888a6fa65dcc975ea088c6e2ce300042ef489633a910327aa5b7a8f3d5fc70"
+          ],
+          [
+            [
+              13377,
+              2546963071
+            ],
+            "f5b2ed2b99dc11ed88e752393351b4ef7b07da560df0fd6047aace9544455ac0"
+          ],
+          [
+            [
+              21981,
+              4118337773
+            ],
+            "fff8f8b4f244d05642276db975b53ce8c699c8e927de50236e52849347947b1a"
+          ],
+          [
+            [
+              24384,
+              35382047
+            ],
+            "c8269420e26fa4ba9bfe62e08e87ed65ce412035b65c1a776fde6e55e0784296"
+          ],
+          [
+            [
+              32130,
+              1596395818
+            ],
+            "6e1b1160c49ad5af911fedba25c1f7fdc73ec31e5b1e43dd494afaebbbc6f8aa"
+          ],
+          [
+            [
+              34601,
+              2968310559
+            ],
+            "49bfe96a7c65d7c631cde0ce63b00f5b94b3d910da66b2ca55cfeeaf21edf2fd"
+          ],
+          [
+            [
+              36139,
+              2150300338
+            ],
+            "4f1d4344e951861479cc1f2b7c103ff1d065b2e4e0257f10a42873e7aca34332"
+          ],
+          [
+            [
+              36718,
+              1619594643
+            ],
+            "58499c42cd3ea37120ed378178429bd4bd16efe9d82b3005713f6cc65fda1634"
+          ],
+          [
+            [
+              42117,
+              2370029890
+            ],
+            "0f5d7d6652142be5ab74710a3a49df2c08c1496466421490d75e59788e7db87b"
+          ],
+          [
+            [
+              47881,
+              90420331
+            ],
+            "9fbaa200527f1c300bd4bae47b834381f7154544dfb17d5970f87aa348baebd1"
+          ],
+          [
+            [
+              50459,
+              4171792431
+            ],
+            "2200f6ced1f9e712a99c083875e7a3c73a45d4a21e1efc5d095f4f46131c8d25"
+          ],
+          [
+            [
+              54652,
+              4029190601
+            ],
+            "2060e9da8ebf9571c3d9ac43b989c0eb7ffcdae8b02c531c59ed89f4f1fa5ddb"
+          ],
+          [
+            [
+              57694,
+              1713701530
+            ],
+            "02d397c37296884486831f67044ed3b319e3ba4f3f6330ecedbd995c966f1180"
+          ],
+          [
+            [
+              64925,
+              3841940693
+            ],
+            "ccc7ecc9109d2f28c5b0009cd9b2b4f49612a7028d33863b810540ed81d4f49a"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 5760,
+        "seconds": 292.313540217,
+        "software_ticks": 5414,
+        "stocked_steps": 0,
+        "counts": {
+          "cat_appearance": 3,
+          "cat_sit": 2,
+          "cat_chase": 6,
+          "bird_flight": 0,
+          "bark": 43,
+          "cat_walk": 947,
+          "cat_inactive": 4721,
+          "cat_meow_roll": 947,
+          "cat_meow": 14,
+          "cat_sit_roll": 933,
+          "cat_spawn_roll": 59,
+          "bird_poll": 270,
+          "bird_spawn_roll": 270,
+          "bird_sound_roll": 0,
+          "bird_feeding": 0,
+          "bark_clock": 86,
+          "bark_wait_roll": 43,
+          "DrawRain": 1176,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 5760,
+          "yard_draw": 5760,
+          "edit_draw": 5760,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 12,
+          "edit_ribbon_clear": 18,
+          "yard_ribbon_clear": 14,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              2695495968
+            ],
+            "ea1f155e0c6f88e6dfc0cdddc0df89ca41d8189e53e4d898d91041f0c8a78cd8"
+          ],
+          [
+            [
+              5429,
+              3835406829
+            ],
+            "4c20e9033067fd6a0efec8852bf1ff039cce8a5c524baad455df7e4885a63392"
+          ],
+          [
+            [
+              6561,
+              778069058
+            ],
+            "d9c09cb67d5af3255d9be10faa9bf5a7469031c7065e9d20050006650cd99d57"
+          ],
+          [
+            [
+              11298,
+              1597853714
+            ],
+            "1e3599b34dc2f5ca320787505a5483e55997ad503aff2beb7ae36ae6255f3ff0"
+          ],
+          [
+            [
+              13351,
+              2532764657
+            ],
+            "7f0698c4be4dc6ecf33ee67397deefacfc3930e5ee085b10a6c683e8bacf9429"
+          ],
+          [
+            [
+              13377,
+              2546963071
+            ],
+            "7e00023baf0ac7d32f1f6d656368aad7688ad181bed82a3ccb05d730eb0c3fb0"
+          ],
+          [
+            [
+              21981,
+              4118337773
+            ],
+            "7975567411633946bf2385449fab7909e71dfe0771804d311f63dbcaafe01cfb"
+          ],
+          [
+            [
+              24384,
+              35382047
+            ],
+            "68442fdf910b4a6ac01c498783f8f2b81fb5d2dfb2f1d02607b4a49e0e65bbd7"
+          ],
+          [
+            [
+              32130,
+              1596395818
+            ],
+            "1c22df35738c9389c5e977275e0225a642776216330adabd1ea3d5cb754252b8"
+          ],
+          [
+            [
+              34601,
+              2968310559
+            ],
+            "585d857069a900f24b54a80c659bb1538f894205f7d5aadbddb8669d9385179b"
+          ],
+          [
+            [
+              36139,
+              2150300338
+            ],
+            "adb2e5c4699fbb279d21da1cf1d4b10f4980ac4f1d2e4ee123e43fa1981bff3d"
+          ],
+          [
+            [
+              36718,
+              1619594643
+            ],
+            "2a56cb1d9c9e38303b50eda0458b703918f6701959f81a06b3a339210c00e8d9"
+          ],
+          [
+            [
+              42117,
+              2370029890
+            ],
+            "6690fd10658802e10b12d17beba983ecf997af199de2676a23872dccc68a54ea"
+          ],
+          [
+            [
+              47881,
+              90420331
+            ],
+            "43847c5354fe0a18eb86372bedf4bca7b1ce6224e5d8dc0dbb5b6e1701cf77f9"
+          ],
+          [
+            [
+              50459,
+              4171792431
+            ],
+            "743548a8e11f1705106ee15aa5ad832dfe6732be08e6ade650425c112d9ff0ed"
+          ],
+          [
+            [
+              54652,
+              4029190601
+            ],
+            "792343389c6793e72cbe3db46ecade81f5b69466ff0a65597905ba2dae26ffc0"
+          ],
+          [
+            [
+              57694,
+              1713701530
+            ],
+            "fd0cf2170a81fdf1b5b8d572800d41e3c2056beb0ddd3955c0d75a85ead73ab7"
+          ],
+          [
+            [
+              64925,
+              3841940693
+            ],
+            "b391b4f97a7a17dc0d0697e52cde51f4461fca335c38b2326bfa5e9df642bec8"
+          ]
+        ]
+      }
+    },
+    "3-1": {
+      "paired_seeds": 19,
+      "discarded_unpaired_runs": 1,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.32895,
+            0.0,
+            0.82237
+          ],
+          "open_minus_closed": [
+            0.32895,
+            0.0,
+            0.82237
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.16447,
+            0.0,
+            0.49342
+          ],
+          "open": [
+            0.32895,
+            0.0,
+            0.82237
+          ],
+          "open_minus_closed": [
+            0.16447,
+            -0.32895,
+            0.65789
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.98684,
+            0.32895,
+            1.64474
+          ],
+          "open": [
+            0.82237,
+            0.16447,
+            1.48026
+          ],
+          "open_minus_closed": [
+            -0.16447,
+            -0.98684,
+            0.49342
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            5.75658,
+            4.11184,
+            7.40132
+          ],
+          "open_minus_closed": [
+            5.75658,
+            4.11184,
+            7.40132
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.01877,
+            0.0,
+            0.04692
+          ],
+          "open_minus_closed": [
+            0.01877,
+            0.0,
+            0.04692
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.01228,
+            0.0,
+            0.0369
+          ],
+          "open": [
+            0.01877,
+            0.0,
+            0.04696
+          ],
+          "open_minus_closed": [
+            0.00649,
+            -0.0275,
+            0.03761
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.07368,
+            0.02457,
+            0.12293
+          ],
+          "open": [
+            0.04692,
+            0.00942,
+            0.08445
+          ],
+          "open_minus_closed": [
+            -0.02675,
+            -0.0787,
+            0.01946
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.32847,
+            0.23504,
+            0.42209
+          ],
+          "open_minus_closed": [
+            0.32847,
+            0.23504,
+            0.42209
+          ]
+        }
+      },
+      "paired_runs": 19,
+      "excluded_unpaired_runs": 1,
+      "zero_event_incidence_upper_95": 0.14587,
+      "closed": {
+        "steps": 6080,
+        "seconds": 81.43531678299999,
+        "software_ticks": 1592,
+        "stocked_steps": 0,
+        "counts": {
+          "cat_appearance": 0,
+          "cat_sit": 1,
+          "cat_chase": 6,
+          "bird_flight": 0,
+          "bark": 0,
+          "cat_walk": 620,
+          "cat_inactive": 5384,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 620,
+          "cat_spawn_roll": 15,
+          "bird_poll": 285,
+          "bird_spawn_roll": 285,
+          "bird_sound_roll": 0,
+          "bird_feeding": 0,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 1539,
+          "yard_draw": 0,
+          "edit_draw": 1539,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 0,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              2695495968
+            ],
+            "50c33afeb5165c20607621c7cec86aae0156c4c3e0e2106dbdcaf5402e063f7e"
+          ],
+          [
+            [
+              5429,
+              3835406829
+            ],
+            "4f746aa62768f097cdd1bb75800ec3b653c084e0f6057df9000f74ee736a59cd"
+          ],
+          [
+            [
+              6561,
+              778069058
+            ],
+            "1d3f024a6492902821dab30adbd81af75e4a12a90fc37e7fbeea844c7df153ea"
+          ],
+          [
+            [
+              11298,
+              1597853714
+            ],
+            "39786c6c6671423f0d530c7cbb107a401f0e8d9e38ba91c96754976319a802db"
+          ],
+          [
+            [
+              11528,
+              2007194682
+            ],
+            "9a37a2dbc57dc1da41b4a7a1fc56fd6a32978fe42225588dc06a9483c1dc8b69"
+          ],
+          [
+            [
+              13351,
+              2532764657
+            ],
+            "2d6fa2e04f4f7de133cec33a840c82fde8c520c6cc0ad09bbeb5b0bd6f71e27a"
+          ],
+          [
+            [
+              13377,
+              2546963071
+            ],
+            "6c2df96095c196a2e3606f891ac734cff4cdbfadf17b158cb472e68cd0d911c4"
+          ],
+          [
+            [
+              21981,
+              4118337773
+            ],
+            "696e49337fa1afed2a56044483742b29139530ba9657ab74b3680def8bcb4a4b"
+          ],
+          [
+            [
+              23113,
+              326564885
+            ],
+            "84a40ec54bea58842396706e49b04ae84ef230bc9479596c148cbd5ffa123751"
+          ],
+          [
+            [
+              24384,
+              35382047
+            ],
+            "7413a571c2e07ec207584db1a3665ff09d589cddd5b76ec39eff48658d37cc1b"
+          ],
+          [
+            [
+              34601,
+              2968310559
+            ],
+            "7c8d4dc66e7002f9532398ec903e3c8f51970420a1c718f70547ef43a26d59d6"
+          ],
+          [
+            [
+              36139,
+              2150300338
+            ],
+            "331f3397a339fc0a061b22498e8c729694546b8757d7e7e17b0443cc64b06c7c"
+          ],
+          [
+            [
+              36718,
+              1619594643
+            ],
+            "f6a20b862456fe61a346024148251c17588e8199cd463c9e475f6d20078b7f09"
+          ],
+          [
+            [
+              42117,
+              2370029890
+            ],
+            "211dfc66e7f15ba6c455ea144a480b8a129169dcb7d5c918229259e3b7f91d10"
+          ],
+          [
+            [
+              47881,
+              90420331
+            ],
+            "8700f81d3ccbfeef48f9cf65a382e02e970ea4888edffed4f6dcf1208bfbd0ec"
+          ],
+          [
+            [
+              50459,
+              4171792431
+            ],
+            "7846cccff5ac61e2fa4884c2e6c21e440dd8719c1ef46f29c06ecaab97e486de"
+          ],
+          [
+            [
+              54652,
+              4029190601
+            ],
+            "233703900d90f8496bef1a7ece2cd8fbaf68d7b79b5285551e3023e61edf9ec4"
+          ],
+          [
+            [
+              57694,
+              1713701530
+            ],
+            "f2e9dffa2e23747f82c7add9f1aa17ed6b6b677fd0a1058445ed757e851cbdb5"
+          ],
+          [
+            [
+              64925,
+              3841940693
+            ],
+            "39ef3a89ed9647f5926356fade15ef830d727e4bb95150482e51226a3cad1092"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 6080,
+        "seconds": 106.55381429699997,
+        "software_ticks": 2097,
+        "stocked_steps": 0,
+        "counts": {
+          "cat_appearance": 2,
+          "cat_sit": 2,
+          "cat_chase": 5,
+          "bird_flight": 0,
+          "bark": 35,
+          "cat_walk": 941,
+          "cat_inactive": 5055,
+          "cat_meow_roll": 941,
+          "cat_meow": 12,
+          "cat_sit_roll": 929,
+          "cat_spawn_roll": 23,
+          "bird_poll": 285,
+          "bird_spawn_roll": 285,
+          "bird_sound_roll": 0,
+          "bird_feeding": 0,
+          "bark_clock": 82,
+          "bark_wait_roll": 35,
+          "DrawRain": 2996,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 1539,
+          "yard_draw": 1539,
+          "edit_draw": 1539,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 9,
+          "edit_ribbon_clear": 0,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              2695495968
+            ],
+            "64fa601983d89240a2b7cd6a3ccf3b9273f8024b85ae427860501ea7e84a7552"
+          ],
+          [
+            [
+              5429,
+              3835406829
+            ],
+            "067e626320345f1af89c829e299c7a5c063f6e6b7f19aa63c523ddd45f54ff04"
+          ],
+          [
+            [
+              6561,
+              778069058
+            ],
+            "4818cabe3dd714f2730d4a6ab064233f20fa85cb315c7a474eb1410d33a687cf"
+          ],
+          [
+            [
+              11298,
+              1597853714
+            ],
+            "e36bcc2a92322b0ec307d67391f1fe4d5760360df1615eadd75cbea847130f1b"
+          ],
+          [
+            [
+              11528,
+              2007194682
+            ],
+            "9c1b88d72b457031bdc6a336eea2ca15fa8880a1131c3e2b3ac35363ca66a15e"
+          ],
+          [
+            [
+              13351,
+              2532764657
+            ],
+            "34972d4272ecac97a5edf0ff2a0acf8fda20b20d6acad2216bd19bc2c8532857"
+          ],
+          [
+            [
+              13377,
+              2546963071
+            ],
+            "4cdc4d4033e537aeb2d3718803db0e46fdac3a6de011ff19d2a53b68435b52b9"
+          ],
+          [
+            [
+              21981,
+              4118337773
+            ],
+            "541c115d400a26e766febbcad1a6ba9dfacfdf8597a8c6c19cb876138ef79618"
+          ],
+          [
+            [
+              23113,
+              326564885
+            ],
+            "6e05611560d38a5a31fced7893a541cff744869535b60e220b4f7be8d394767c"
+          ],
+          [
+            [
+              24384,
+              35382047
+            ],
+            "6e18359ba27d3ca0705690e2a74d7c68e79c2acd0278cfc872bc5da193d6cd4b"
+          ],
+          [
+            [
+              34601,
+              2968310559
+            ],
+            "976bfa5d3d1ed117276c377a52c6406bee7d9c41aa132ea382d238e576a009cf"
+          ],
+          [
+            [
+              36139,
+              2150300338
+            ],
+            "f31b87fee76904facd52d23b2c2d54e216bd6d120c8882c6369072a0fd041335"
+          ],
+          [
+            [
+              36718,
+              1619594643
+            ],
+            "9dc41552e650a72c8724e9ffffb97c60ceaf0e9f706315d60895b85554dfa176"
+          ],
+          [
+            [
+              42117,
+              2370029890
+            ],
+            "13f48fb34bfc1f8729c69bc4dedcaf2f3ebe6d66c968531a57a7b0f001ddc020"
+          ],
+          [
+            [
+              47881,
+              90420331
+            ],
+            "e4009aeed77a15a6bf16795816ccfa65fda74c3a79b976db9379504b731f0222"
+          ],
+          [
+            [
+              50459,
+              4171792431
+            ],
+            "e8da3092ca47cf8cd031fbd181bcfea427bf4b1486719d0b866883beb82f10c1"
+          ],
+          [
+            [
+              54652,
+              4029190601
+            ],
+            "7a0a378643dab6861d363cf6b1a02d9f0e7ee259f56d29781eba48e733302bff"
+          ],
+          [
+            [
+              57694,
+              1713701530
+            ],
+            "622e7cf79693822ed65bd79aaf2597c7a74f23f1944af8f6b0d0d56b732d9809"
+          ],
+          [
+            [
+              64925,
+              3841940693
+            ],
+            "15034a5ce0147930125ba94415a60afe009ecfe9f15f372822ffbd23f33a4d24"
+          ]
+        ]
+      }
+    }
+  },
+  "stocked": {
+    "0-1": {
+      "paired_seeds": 12,
+      "discarded_unpaired_runs": 0,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            4.42708,
+            2.86458,
+            5.98958
+          ],
+          "open": [
+            2.60417,
+            1.30208,
+            3.90625
+          ],
+          "open_minus_closed": [
+            -1.82292,
+            -3.90625,
+            0.26042
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.26042,
+            0.0,
+            0.78125
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            -0.26042,
+            -0.78125,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            3.90625,
+            2.60417,
+            5.46875
+          ],
+          "open": [
+            2.34375,
+            1.30208,
+            3.38542
+          ],
+          "open_minus_closed": [
+            -1.5625,
+            -3.64583,
+            0.52083
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            11.19792,
+            10.41667,
+            11.97917
+          ],
+          "open": [
+            11.71875,
+            10.67708,
+            12.76042
+          ],
+          "open_minus_closed": [
+            0.52083,
+            -0.52083,
+            1.82292
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            10.67708,
+            6.25,
+            15.625
+          ],
+          "open_minus_closed": [
+            10.67708,
+            6.25,
+            15.625
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.01167,
+            0.00754,
+            0.01584
+          ],
+          "open": [
+            0.00693,
+            0.00352,
+            0.01032
+          ],
+          "open_minus_closed": [
+            -0.00474,
+            -0.01015,
+            0.00071
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.00069,
+            0.0,
+            0.00206
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            -0.00069,
+            -0.00206,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.01029,
+            0.00685,
+            0.01439
+          ],
+          "open": [
+            0.00623,
+            0.00348,
+            0.00898
+          ],
+          "open_minus_closed": [
+            -0.00406,
+            -0.00957,
+            0.00141
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.02951,
+            0.0274,
+            0.03157
+          ],
+          "open": [
+            0.03117,
+            0.0283,
+            0.03411
+          ],
+          "open_minus_closed": [
+            0.00166,
+            -0.00133,
+            0.00498
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0284,
+            0.01653,
+            0.04149
+          ],
+          "open_minus_closed": [
+            0.0284,
+            0.01653,
+            0.04149
+          ]
+        }
+      },
+      "paired_runs": 12,
+      "excluded_unpaired_runs": 0,
+      "zero_event_incidence_upper_95": 0.22092,
+      "closed": {
+        "steps": 3840,
+        "seconds": 1457.1432661370004,
+        "software_ticks": 26782,
+        "stocked_steps": 3840,
+        "counts": {
+          "cat_appearance": 17,
+          "cat_sit": 1,
+          "cat_chase": 15,
+          "bird_flight": 43,
+          "bark": 0,
+          "cat_walk": 1210,
+          "cat_inactive": 2472,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 1210,
+          "cat_spawn_roll": 224,
+          "bird_poll": 88,
+          "bird_spawn_roll": 88,
+          "bird_sound_roll": 0,
+          "bird_feeding": 41,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 3840,
+          "yard_draw": 0,
+          "edit_draw": 3840,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 132,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 60,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "df01e749ce3e9716ea33d3d8869b5b15a43f480df054f195ca1918dd5b05b356"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "c1102f3ba203eb8ab149e8b3776b28fccc1281fde1f0c69205afb4b3deac3026"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "c34c4f83f7b8e86fa9a42eda0ef1199819b5602eeca447d3b94df2a33982b773"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "a1809c65d1ebce113bd53991eb63df2079d07ffedb4c66fd3cae3bf8f3bfc358"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "764696fa79b6cb7851d8a332974672062eeb98741de6b3f34aa0f3b9aeaaef2b"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "416f76472cb9dc73f119e42fbe746a7b65d9b56ecb66bbf382064da7b9b37649"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "d71129a51bcbb934926eaec50897f48a03d3045079cd8efe63a1624f2e701500"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "661366c563512d7a383fbeeb81fafa9af41a567f0954c416b38aeb5d953111e6"
+          ],
+          [
+            [
+              47881,
+              2406303501
+            ],
+            "94227e5ca48d4467c3fec5436c9bfaf4b48ab8e861f4a8d55f56ab8d3fad9d10"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "d855f3fb4e6bebd6e226de76cdd471c8681c5a5a3401175ded8e3157db0eda2e"
+          ],
+          [
+            [
+              54652,
+              326564885
+            ],
+            "52188c5805c3b7696fe4f70bfb903203e6773d805ae26098cea0b9132803562e"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "f37e559a24a06fa1aa52a51b5900037d1c9e41a7bc1153860aefaa272c51d71a"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 3840,
+        "seconds": 1443.639909631,
+        "software_ticks": 26785,
+        "stocked_steps": 3840,
+        "counts": {
+          "cat_appearance": 10,
+          "cat_sit": 0,
+          "cat_chase": 9,
+          "bird_flight": 45,
+          "bark": 41,
+          "cat_walk": 852,
+          "cat_inactive": 2898,
+          "cat_meow_roll": 852,
+          "cat_meow": 17,
+          "cat_sit_roll": 835,
+          "cat_spawn_roll": 274,
+          "bird_poll": 91,
+          "bird_spawn_roll": 91,
+          "bird_sound_roll": 41,
+          "bird_feeding": 41,
+          "bark_clock": 51,
+          "bark_wait_roll": 41,
+          "DrawRain": 11200,
+          "DrawSwarm": 122984,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 3840,
+          "yard_draw": 3840,
+          "edit_draw": 3840,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 24,
+          "edit_ribbon_clear": 132,
+          "yard_ribbon_clear": 132,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "cdbbecc07f7b9a5463fc0f65c963ffd24e5ca28717e8afcc9a84c0af1d03cdae"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "617243b570cf1ad46877412e19e9800c4827144f265fe3d36d4476e5aea019d7"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "a85168927362175e72db05800aee0fd476b9120102d7e30522ade3201a0dbf67"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "0350c0bd3cc415d4813264fc557102528714650890a2f2468ee8249e50414e1e"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "9be29b0e4594089c5f39a23f71fac40cb26ca21969d1e7a41ae91be817d6b81b"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "8e8dd35a81c27b5cc522951fe4d2eeab98ea636e89fc6973f7ca95743ac42d69"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "78fe4007764271b99f2c64dc7348bfaa0a1e69895e719e8d087e3a3c2fbf32e7"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "e3e9f19b0d7e18ef2cfad6861ac292348d34fd445845ef3845c7dfe52f785341"
+          ],
+          [
+            [
+              47881,
+              2406303501
+            ],
+            "4e5dba4f9629092210baa2df58d5811e340ba7a11b482f6f8eaad8e53199264e"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "b8108ec2a8d9a03a30f9aeaea0b2b2ae96a8456e37078058cb55f1e1a5d2d7dd"
+          ],
+          [
+            [
+              54652,
+              326564885
+            ],
+            "5532e1479253692f32716720d4fb898de5fee5234d382c281a60313f1edaa44f"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "8805c9825ff2439a976e2807245ad374fb947d98922ac12f60ef39a61dbc77b2"
+          ]
+        ]
+      }
+    },
+    "0-4": {
+      "paired_seeds": 12,
+      "discarded_unpaired_runs": 0,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            4.42708,
+            2.86458,
+            5.98958
+          ],
+          "open": [
+            3.90625,
+            2.60417,
+            5.46875
+          ],
+          "open_minus_closed": [
+            -0.52083,
+            -2.86458,
+            1.5625
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.26042,
+            0.0,
+            0.78125
+          ],
+          "open": [
+            0.26042,
+            0.0,
+            0.78125
+          ],
+          "open_minus_closed": [
+            0.0,
+            -0.78125,
+            0.78125
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            3.90625,
+            2.60417,
+            5.46875
+          ],
+          "open": [
+            3.90625,
+            2.08333,
+            5.72917
+          ],
+          "open_minus_closed": [
+            0.0,
+            -2.34375,
+            2.34375
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            11.19792,
+            10.41667,
+            11.97917
+          ],
+          "open": [
+            11.19792,
+            9.89583,
+            12.23958
+          ],
+          "open_minus_closed": [
+            0.0,
+            -1.82292,
+            1.82292
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            8.85417,
+            4.94792,
+            14.0625
+          ],
+          "open_minus_closed": [
+            8.85417,
+            4.94792,
+            14.0625
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.01167,
+            0.00754,
+            0.01583
+          ],
+          "open": [
+            0.01034,
+            0.00687,
+            0.01447
+          ],
+          "open_minus_closed": [
+            -0.00133,
+            -0.00752,
+            0.00418
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.00069,
+            0.0,
+            0.00206
+          ],
+          "open": [
+            0.00069,
+            0.0,
+            0.00207
+          ],
+          "open_minus_closed": [
+            0.0,
+            -0.00206,
+            0.00206
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.01029,
+            0.00685,
+            0.01439
+          ],
+          "open": [
+            0.01034,
+            0.00551,
+            0.01519
+          ],
+          "open_minus_closed": [
+            4e-05,
+            -0.00618,
+            0.00627
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.02951,
+            0.0274,
+            0.03157
+          ],
+          "open": [
+            0.02963,
+            0.02625,
+            0.03235
+          ],
+          "open_minus_closed": [
+            0.00012,
+            -0.00464,
+            0.00485
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.02343,
+            0.01307,
+            0.03728
+          ],
+          "open_minus_closed": [
+            0.02343,
+            0.01307,
+            0.03728
+          ]
+        }
+      },
+      "paired_runs": 12,
+      "excluded_unpaired_runs": 0,
+      "zero_event_incidence_upper_95": 0.22092,
+      "closed": {
+        "steps": 3840,
+        "seconds": 1457.207794439,
+        "software_ticks": 26782,
+        "stocked_steps": 3840,
+        "counts": {
+          "cat_appearance": 17,
+          "cat_sit": 1,
+          "cat_chase": 15,
+          "bird_flight": 43,
+          "bark": 0,
+          "cat_walk": 1210,
+          "cat_inactive": 2472,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 1210,
+          "cat_spawn_roll": 224,
+          "bird_poll": 88,
+          "bird_spawn_roll": 88,
+          "bird_sound_roll": 0,
+          "bird_feeding": 41,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 972,
+          "yard_draw": 0,
+          "edit_draw": 972,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 132,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 72,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "39e453069520a4d76beeb38b091cff1875e141fa49a63f89c51a7d8d73a6f5ae"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "5e5bf97229bd69fe97eacf4f61a3f2cdb4ee018917af0a9ba415551a06ade4ab"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "42e66d2e870c6d306cf17bb981f4d618c4388d8e4148a717228b951c81dca51b"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "273f45161cf922246e4bbd6fc70dad26b1be89f31b48465ca2fdbfd7e7c62a2f"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "ace8466a9bc0c77fc5f482bd34a00be2fe885687078cf672d1facdbfc0777876"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "ab2fc1571bb8cc2409d1721e677dc337f71a7ea18655088f7e8537ddc9548738"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "1b92544be484a43482d5e207aa2b76767fffd13ae42690c3c4282819ec869a15"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "9400eb44d9c0b6815949d0b2ef1e6406c1d023ffa8d7515326e59c3b0b994b2f"
+          ],
+          [
+            [
+              47881,
+              2406303501
+            ],
+            "52b1ae16bcf9c4983e278db833c594dad68295aa8f6344262c04637044ccea00"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "fb6ccd0ed0e38e7588a1d6b1a052eca3d507dfe64560d7139bf6bfb3b943fe8d"
+          ],
+          [
+            [
+              54652,
+              326564885
+            ],
+            "165a3ec03a6b70fb50b4cf14a78db6becb55a3fbcef7336d4e74fa19d66dd497"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "757bee66d019678a1f61fa7fe5aa770ec4ceb4a9598886a55644fde6b0a46863"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 3840,
+        "seconds": 1451.1443704070002,
+        "software_ticks": 26785,
+        "stocked_steps": 3840,
+        "counts": {
+          "cat_appearance": 15,
+          "cat_sit": 1,
+          "cat_chase": 15,
+          "bird_flight": 43,
+          "bark": 34,
+          "cat_walk": 1023,
+          "cat_inactive": 2651,
+          "cat_meow_roll": 1023,
+          "cat_meow": 12,
+          "cat_sit_roll": 1011,
+          "cat_spawn_roll": 240,
+          "bird_poll": 88,
+          "bird_spawn_roll": 88,
+          "bird_sound_roll": 43,
+          "bird_feeding": 43,
+          "bark_clock": 47,
+          "bark_wait_roll": 34,
+          "DrawRain": 2940,
+          "DrawSwarm": 30766,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 972,
+          "yard_draw": 972,
+          "edit_draw": 972,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 28,
+          "edit_ribbon_clear": 132,
+          "yard_ribbon_clear": 132,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "63943a2ce9c4c11fa6d35d3d05ac7ad65c31bb72a19414c02727e9685c649f56"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "6b1737eaf3985271250304d1255bebded8cc5ab87854f78018e8bc67415762b0"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "fcb5b009fa656c6f7403a3313b5abba29c75adfdc83e5dd25d292481984c1e3c"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "160cdaed9a98aa947ed965740926ebef212ada483c38129fe90375ec826e735d"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "059b469474d974771f88a0b7e1dafa9e60efbf2bd9ce13ac6e19d9a254097e51"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "b50407e3a96374771ba4748013077583497f94eefda273a82b0b988c5753aeeb"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "89a65766257b014e66daa45d23bbcc4a0b15350f0a50ee03f93714be32818a20"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "3df1ebc834d8cd05c4572283496c678a411199f0a5c5411870cf92475d383adf"
+          ],
+          [
+            [
+              47881,
+              2406303501
+            ],
+            "19c694c8ffd48f2f6eb75fb4302b7da249cf62f4185c2adb39b574ca3ee85ad3"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "1f684504bd24dbc5cfc824d0a21ae7b5c574b3cdceb96a0d13e6a0a9532ecfa3"
+          ],
+          [
+            [
+              54652,
+              326564885
+            ],
+            "f6c05d62a5330d770d2a1cdea122c64f0b65671cea5b5515e8bde2c724fc522e"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "01ebb4159e903965c3ee358ae96ccc9e9fb86ac0379858580904e73d808e3a35"
+          ]
+        ]
+      }
+    },
+    "1-1": {
+      "paired_seeds": 10,
+      "discarded_unpaired_runs": 2,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            1.25,
+            0.3125,
+            2.1875
+          ],
+          "open": [
+            1.875,
+            0.9375,
+            2.8125
+          ],
+          "open_minus_closed": [
+            0.625,
+            -0.9375,
+            2.1875
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            1.5625,
+            0.625,
+            2.5
+          ],
+          "open": [
+            1.25,
+            0.3125,
+            2.1875
+          ],
+          "open_minus_closed": [
+            -0.3125,
+            -1.25,
+            0.625
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            10.9375,
+            8.75,
+            13.125
+          ],
+          "open": [
+            11.5625,
+            10.625,
+            12.5
+          ],
+          "open_minus_closed": [
+            0.625,
+            -1.5625,
+            2.5
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            13.4375,
+            10.0,
+            17.1875
+          ],
+          "open_minus_closed": [
+            13.4375,
+            10.0,
+            17.1875
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.00765,
+            0.00191,
+            0.01339
+          ],
+          "open": [
+            0.01171,
+            0.00585,
+            0.01747
+          ],
+          "open_minus_closed": [
+            0.00406,
+            -0.00563,
+            0.01352
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.00956,
+            0.00382,
+            0.0153
+          ],
+          "open": [
+            0.00781,
+            0.00196,
+            0.01362
+          ],
+          "open_minus_closed": [
+            -0.00175,
+            -0.00763,
+            0.0041
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.06693,
+            0.05355,
+            0.08028
+          ],
+          "open": [
+            0.0722,
+            0.06604,
+            0.07759
+          ],
+          "open_minus_closed": [
+            0.00528,
+            -0.00807,
+            0.01755
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.08391,
+            0.06187,
+            0.10821
+          ],
+          "open_minus_closed": [
+            0.08391,
+            0.06187,
+            0.10821
+          ]
+        }
+      },
+      "paired_runs": 10,
+      "excluded_unpaired_runs": 2,
+      "zero_event_incidence_upper_95": 0.25887,
+      "closed": {
+        "steps": 3200,
+        "seconds": 522.9681350569999,
+        "software_ticks": 9598,
+        "stocked_steps": 3200,
+        "counts": {
+          "cat_appearance": 4,
+          "cat_sit": 0,
+          "cat_chase": 5,
+          "bird_flight": 35,
+          "bark": 0,
+          "cat_walk": 518,
+          "cat_inactive": 2632,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 518,
+          "cat_spawn_roll": 107,
+          "bird_poll": 79,
+          "bird_spawn_roll": 79,
+          "bird_sound_roll": 0,
+          "bird_feeding": 32,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 3200,
+          "yard_draw": 0,
+          "edit_draw": 3200,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 50,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 40,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "f3a5be646cc0757fc08b69869dfff375bb15b4aae65cfd745563445746d0ebe7"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "bc962454bbc8063bc68134187e4439b843cb77fba77442d81b9cb5526d6643f6"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "cdff6238b0575fb5ed3a57bdb1aac58b1d403c6352271c6ebf1acbf252057d85"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "63ffa4492aac8fb6dbaa834d9edd8c687cdda57a2d5e146e9df4693771d4effc"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "53454f72446237fe3f53f2e0336c59ee03a9f3314f309874d627034ff18bf14e"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "8e8d036df15c997b92dfa5b7cb88077dee21022798c8715220a01aaf780ddff1"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "94f96c3e936affa7435a143eb11c32f9055253daa87878f7180086eca9df439d"
+          ],
+          [
+            [
+              47881,
+              2406303501
+            ],
+            "12c0d5f03a369173fbdf21d78fb5552797fb314da9af0ee4c9d570858599d114"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "9ef2d6aa2ac04464451afe987befbe1bb9c74892c32e7cff7d6f15a016c9afd0"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "dfa6d04ed27fc9cd554c931f60446a776e030fda9b181b4b55525c37e096adf9"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 3200,
+        "seconds": 512.434757695,
+        "software_ticks": 9600,
+        "stocked_steps": 3200,
+        "counts": {
+          "cat_appearance": 6,
+          "cat_sit": 0,
+          "cat_chase": 4,
+          "bird_flight": 37,
+          "bark": 43,
+          "cat_walk": 293,
+          "cat_inactive": 2867,
+          "cat_meow_roll": 293,
+          "cat_meow": 2,
+          "cat_sit_roll": 291,
+          "cat_spawn_roll": 120,
+          "bird_poll": 73,
+          "bird_spawn_roll": 73,
+          "bird_sound_roll": 34,
+          "bird_feeding": 34,
+          "bark_clock": 66,
+          "bark_wait_roll": 43,
+          "DrawRain": 6272,
+          "DrawSwarm": 102510,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 3200,
+          "yard_draw": 3200,
+          "edit_draw": 3200,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 18,
+          "edit_ribbon_clear": 50,
+          "yard_ribbon_clear": 46,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "8c4b6f4b2b77a7306be8a1552ae502b2ee32bacebbcace3683b3807e94416044"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "3cfa633f3fa92f09b22df22b2894b9eb27fd2ab0eb3d860164eddfa6bc8cbffe"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "b6400d178338ed04ba60a52296be06f77b07241509dfd427ac4cbae338df8564"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "807f366b7bd98db281a4376ca7cb52f6ec20545518fc1fd12be9cd1e330b3e51"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "a9d82ccd7179f22b3e7ed2540583f2476e073ac6d0fefcd620ce4d3946d73da0"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "6e87793340523f3389882174d2e246af43767344cdb76c2c2ec692d5c1794cbf"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "b2f388ef4d346bc8b4c05d901d3b095893e78e7dc194d0a4b9cb89c354b4b34a"
+          ],
+          [
+            [
+              47881,
+              2406303501
+            ],
+            "e7e435e46e2987d5496fc7745b9e911dc613d2b7e86d254a9f721ee08d8c852e"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "e3d44a78cbfd0b844d67ef1bd834fe4f3b4269381019dbe4a25c38356604098e"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "f7eb93b27f0df817d03d692aba4a7a9462524e870717fcaa8d0ad4b513675936"
+          ]
+        ]
+      }
+    },
+    "1-4": {
+      "paired_seeds": 11,
+      "discarded_unpaired_runs": 1,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            1.42045,
+            0.56818,
+            2.27273
+          ],
+          "open": [
+            1.98864,
+            0.85227,
+            3.125
+          ],
+          "open_minus_closed": [
+            0.56818,
+            -0.85227,
+            2.27273
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            1.70455,
+            0.85227,
+            2.55682
+          ],
+          "open": [
+            2.55682,
+            1.42045,
+            3.97727
+          ],
+          "open_minus_closed": [
+            0.85227,
+            -0.56818,
+            2.55682
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            11.07955,
+            9.09091,
+            13.06818
+          ],
+          "open": [
+            11.64773,
+            10.22727,
+            13.06818
+          ],
+          "open_minus_closed": [
+            0.56818,
+            -1.70455,
+            3.125
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            10.79545,
+            6.53409,
+            15.34091
+          ],
+          "open_minus_closed": [
+            10.79545,
+            6.53409,
+            15.34091
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.00869,
+            0.00348,
+            0.01391
+          ],
+          "open": [
+            0.01234,
+            0.00525,
+            0.01965
+          ],
+          "open_minus_closed": [
+            0.00365,
+            -0.00516,
+            0.01422
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.01043,
+            0.00521,
+            0.01565
+          ],
+          "open": [
+            0.01586,
+            0.00875,
+            0.02473
+          ],
+          "open_minus_closed": [
+            0.00543,
+            -0.00342,
+            0.01599
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.06779,
+            0.05562,
+            0.07994
+          ],
+          "open": [
+            0.07227,
+            0.06327,
+            0.08098
+          ],
+          "open_minus_closed": [
+            0.00448,
+            -0.00973,
+            0.02018
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.06698,
+            0.04068,
+            0.09529
+          ],
+          "open_minus_closed": [
+            0.06698,
+            0.04068,
+            0.09529
+          ]
+        }
+      },
+      "paired_runs": 11,
+      "excluded_unpaired_runs": 1,
+      "zero_event_incidence_upper_95": 0.2384,
+      "closed": {
+        "steps": 3520,
+        "seconds": 575.3139622640001,
+        "software_ticks": 10558,
+        "stocked_steps": 3520,
+        "counts": {
+          "cat_appearance": 5,
+          "cat_sit": 0,
+          "cat_chase": 6,
+          "bird_flight": 39,
+          "bark": 0,
+          "cat_walk": 588,
+          "cat_inactive": 2872,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 588,
+          "cat_spawn_roll": 118,
+          "bird_poll": 85,
+          "bird_spawn_roll": 85,
+          "bird_sound_roll": 0,
+          "bird_feeding": 36,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 891,
+          "yard_draw": 0,
+          "edit_draw": 891,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 55,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 55,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "fe81e1dba725c066a5065f22f3a430de4725e5c938c0d0703dcd9cfe41d43d26"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "9dda91f926cdda8cd459a147b93f502cd7b3cdd85a1d55fa78ffe9cc7c01333d"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "58d6ff828cb7532049378e12f0e0c8047d0052485e3be54ec71dde2abdc7fb14"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "958c50970e3683dfeda4567465040984bfd71c2edc546addab6c815fe0c93a4b"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "9da4ab53c5a68a2307c30ba259d57993fcbe1d18133e155b3c222223952c04b9"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "52e90eec162cada02d3912fa1612da54801b621a2badd96e1429c376f9a00c01"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "621c66806d9a1f01c68ab38d351b83ff35493b1fb3bea341a1f5f10b3210147e"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "2ce0f964fdad2c51fc65a262e873398692d8f1dd47e8b0cca7cfbc781feab79f"
+          ],
+          [
+            [
+              47881,
+              2406303501
+            ],
+            "4e1cb909069c476e9f276406e6abc5cbb482904dc90e1f4f85d38fb5fef02db5"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "7816b446a5449fba30fb4e64c51e5bbfd7900c5a42cab15ac405b9f5779c0e65"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "c435d5e85bf4ba001075984ceff4d1be359def8eedc8f1dde1097e119ca7b7a4"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 3520,
+        "seconds": 567.339185698,
+        "software_ticks": 10560,
+        "stocked_steps": 3520,
+        "counts": {
+          "cat_appearance": 7,
+          "cat_sit": 0,
+          "cat_chase": 9,
+          "bird_flight": 41,
+          "bark": 38,
+          "cat_walk": 566,
+          "cat_inactive": 2870,
+          "cat_meow_roll": 566,
+          "cat_meow": 13,
+          "cat_sit_roll": 553,
+          "cat_spawn_roll": 112,
+          "bird_poll": 85,
+          "bird_spawn_roll": 85,
+          "bird_sound_roll": 37,
+          "bird_feeding": 37,
+          "bark_clock": 61,
+          "bark_wait_roll": 38,
+          "DrawRain": 1596,
+          "DrawSwarm": 28182,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 891,
+          "yard_draw": 891,
+          "edit_draw": 891,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 17,
+          "edit_ribbon_clear": 55,
+          "yard_ribbon_clear": 55,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "73faeacd81ff09a239e44e4b540f496bc05f529568cb543cc9f5029657850a76"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "57ddc36757c84547bf68508adb96bca9d38930c7bc7c561b91ac16facb380839"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "3fd54bf226d3accf59a669b8f83357c75b95092a2df769d9cd7b305e1268ed3f"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "f5ce869cb7c7db82c114db147a1fcc8884e73c56e2c2017fdf63452c114ab87b"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "ab2aa3a4eb1237155e0b0c343f02ac53595cf4ee8d83f8f48a5980e6b685ce9f"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "bec714247ff8c8c22298936ba200689a0367b5c73ed012f1dab47b8fa77b18d0"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "aafb904f49a9c49dacdf03c6e34aa83d4425b76153f9488292490e06d9dbfbbe"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "032cd351e711ef6aad643a6f9611a2f3ac8113de1c302ee844e9d14e94f37d15"
+          ],
+          [
+            [
+              47881,
+              2406303501
+            ],
+            "88d7621131fe5480a350ae8fdd130ace3e11ad8877a8a0d30fc3dc70f5e43cf6"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "35514ff8dfa4d07d56d5c63ac37b1cb0308f0309ee663808777994f5b7666f7f"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "73d1529f77fc18ac87ad071e2511f37064568b4790c43d1ccd00f708b2817675"
+          ]
+        ]
+      }
+    },
+    "2-1": {
+      "paired_seeds": 10,
+      "discarded_unpaired_runs": 2,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.625,
+            0.0,
+            1.5625
+          ],
+          "open_minus_closed": [
+            0.625,
+            0.0,
+            1.5625
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.625,
+            0.0,
+            1.5625
+          ],
+          "open": [
+            0.9375,
+            0.0,
+            1.875
+          ],
+          "open_minus_closed": [
+            0.3125,
+            0.0,
+            0.9375
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            10.0,
+            8.4375,
+            11.25
+          ],
+          "open": [
+            10.625,
+            9.375,
+            11.875
+          ],
+          "open_minus_closed": [
+            0.625,
+            -0.625,
+            2.1875
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            10.3125,
+            8.75,
+            11.875
+          ],
+          "open_minus_closed": [
+            10.3125,
+            8.75,
+            11.875
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.01232,
+            0.0,
+            0.03079
+          ],
+          "open_minus_closed": [
+            0.01232,
+            0.0,
+            0.03079
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.02417,
+            0.0,
+            0.0605
+          ],
+          "open": [
+            0.01848,
+            0.0,
+            0.03694
+          ],
+          "open_minus_closed": [
+            -0.00569,
+            -0.02379,
+            0.01256
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.38672,
+            0.32661,
+            0.43551
+          ],
+          "open": [
+            0.20943,
+            0.18466,
+            0.23414
+          ],
+          "open_minus_closed": [
+            -0.17729,
+            -0.22513,
+            -0.12388
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.20327,
+            0.1724,
+            0.23417
+          ],
+          "open_minus_closed": [
+            0.20327,
+            0.1724,
+            0.23417
+          ]
+        }
+      },
+      "paired_runs": 10,
+      "excluded_unpaired_runs": 2,
+      "zero_event_incidence_upper_95": 0.25887,
+      "closed": {
+        "steps": 3200,
+        "seconds": 82.74714895700001,
+        "software_ticks": 1520,
+        "stocked_steps": 3200,
+        "counts": {
+          "cat_appearance": 0,
+          "cat_sit": 0,
+          "cat_chase": 2,
+          "bird_flight": 32,
+          "bark": 0,
+          "cat_walk": 212,
+          "cat_inactive": 2968,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 212,
+          "cat_spawn_roll": 24,
+          "bird_poll": 77,
+          "bird_spawn_roll": 77,
+          "bird_sound_roll": 0,
+          "bird_feeding": 32,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 3200,
+          "yard_draw": 0,
+          "edit_draw": 3200,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 0,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "08bda1f6b9bfddf4f84bf051e109d1f409aeb89ebe014bb2e2d41a0770b49b7d"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "1de0897c0a25652e822ba993e9d67c52b24af5695c36e4e346045cfae37a9050"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "8d01021140a0c669955eb12fa111ef4084f14c0010fabf234cfaa17717d00834"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "1737a1bfe577be6f92b21dfd8edd9a5c8e1a04ee4f786cb142737e6c84a1f895"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "adf3e8d777479e8e987ab12669ddc68244abca0ea413df282381fb5b61c135b6"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "aa65acf8082fe5994f43eef6f1d9229cc003a74532770a998db782aaf8fe28e2"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "9205ba829cf9b67ea7017899c475d4265b0896c5fabcf7dd94c44fb31987ad52"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "97862fe3eaa910a1ef8ed664404ba34f810428e4957b884db876833027947c6c"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "ab19caca8a22aee6bd59da2daf6aeb62db4005561c453587115aa0a9704d4cbc"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "dce4aac9f4623600cba6dfedc9df093e1e609322c32c3c6647274db6f2f18b21"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 3200,
+        "seconds": 162.346382323,
+        "software_ticks": 3020,
+        "stocked_steps": 3200,
+        "counts": {
+          "cat_appearance": 2,
+          "cat_sit": 0,
+          "cat_chase": 3,
+          "bird_flight": 34,
+          "bark": 33,
+          "cat_walk": 197,
+          "cat_inactive": 2973,
+          "cat_meow_roll": 197,
+          "cat_meow": 2,
+          "cat_sit_roll": 195,
+          "cat_spawn_roll": 41,
+          "bird_poll": 77,
+          "bird_spawn_roll": 77,
+          "bird_sound_roll": 33,
+          "bird_feeding": 33,
+          "bark_clock": 74,
+          "bark_wait_roll": 33,
+          "DrawRain": 3724,
+          "DrawSwarm": 102440,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 3200,
+          "yard_draw": 3200,
+          "edit_draw": 3200,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 8,
+          "edit_ribbon_clear": 10,
+          "yard_ribbon_clear": 8,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "dd58ce015554275d5e45aa01dddd2c5f520234456002ccb02ba5a3538d4de134"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "e02b656eed56053812f1c038989bfa871b6f3a65ae9c916ead459109d8f9d31b"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "080100d8be48c8d21b2e33e46571817ea851bbdccae8f7d05bdbafb1c02fb3e3"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "78a6cfa4836d7a45a51d462dff4e43392f78b07e90b3d55fbe2d258d42df516a"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "ab85af5a062db408cf54e90422dff642ab9edd975fbc1f3d2613166e05c28728"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "9fcbc4da0f5e996cd20cb386afb551a48dbd3f233e12109d2f54b7773b271353"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "eacb3958ad3f5e53864b2c26735a7131c15631f129513756be512a0fd766d6ad"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "83343297cc962086f4064165ac2bbfb2ef844f87feab79e583a387926013d50a"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "db59fb5a93434b60fc9c0e0dce98a517d9d618316d36660e9b7dd6c60f208228"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "679183af5c50338de203b1ff8312f9f55ef7d34969cb3bf456b7653053d9c6ec"
+          ]
+        ]
+      }
+    },
+    "2-4": {
+      "paired_seeds": 10,
+      "discarded_unpaired_runs": 2,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            0.3125,
+            0.0,
+            0.9375
+          ],
+          "open": [
+            0.3125,
+            0.0,
+            0.9375
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.9375,
+            0.0,
+            1.875
+          ],
+          "open": [
+            0.9375,
+            0.0,
+            1.875
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            11.5625,
+            10.0,
+            13.125
+          ],
+          "open": [
+            11.875,
+            10.625,
+            13.125
+          ],
+          "open_minus_closed": [
+            0.3125,
+            -1.5625,
+            2.5
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            8.4375,
+            6.5625,
+            10.0
+          ],
+          "open_minus_closed": [
+            8.4375,
+            6.5625,
+            10.0
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.02016,
+            0.0,
+            0.06048
+          ],
+          "open": [
+            0.01443,
+            0.0,
+            0.04341
+          ],
+          "open_minus_closed": [
+            -0.00573,
+            -0.01709,
+            0.0
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.06048,
+            0.0,
+            0.12118
+          ],
+          "open": [
+            0.04329,
+            0.0,
+            0.0867
+          ],
+          "open_minus_closed": [
+            -0.01719,
+            -0.03451,
+            0.0
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.74596,
+            0.64621,
+            0.84418
+          ],
+          "open": [
+            0.54838,
+            0.4923,
+            0.60515
+          ],
+          "open_minus_closed": [
+            -0.19757,
+            -0.3078,
+            -0.0787
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.38964,
+            0.30377,
+            0.46204
+          ],
+          "open_minus_closed": [
+            0.38964,
+            0.30377,
+            0.46204
+          ]
+        }
+      },
+      "paired_runs": 10,
+      "excluded_unpaired_runs": 2,
+      "zero_event_incidence_upper_95": 0.25887,
+      "closed": {
+        "steps": 3200,
+        "seconds": 49.600714003,
+        "software_ticks": 924,
+        "stocked_steps": 3200,
+        "counts": {
+          "cat_appearance": 1,
+          "cat_sit": 0,
+          "cat_chase": 3,
+          "bird_flight": 37,
+          "bark": 0,
+          "cat_walk": 263,
+          "cat_inactive": 2907,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 263,
+          "cat_spawn_roll": 15,
+          "bird_poll": 75,
+          "bird_spawn_roll": 75,
+          "bird_sound_roll": 0,
+          "bird_feeding": 34,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 810,
+          "yard_draw": 0,
+          "edit_draw": 810,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 0,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "34286de915f668bad25c2c9f48855b3ef263aeaab6bb11d52c92f70d99eb1396"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "113106a133e80b2e25828d2f8b7560db9b5359ec02bcd042a4cba64abb0fb334"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "2ccf719560c4bcf0be2c9b646f5ad1b76e20057ff63ce37ffed9a90ebb39f49a"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "f378c04b7580fb399213049707471baa40819257283ef1969afc53845e0abfad"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "70414455f0a577381dd5a1121e56516d111c304b30f2357e1af9c69fa655cdd3"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "bf56dd337f0f8a77b708ad01728e5c42c3d8ab6cadb7a0e60083ed531335df84"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "ecc4484fa1bb959458c344f62432bbd80cd9a0bd64240a304de61cfe4ae42ba0"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "05eeca41fe384c14b9d8fd3fbc7ac0597694a0c12b2ebf64c3e83da8018caf6f"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "0deb202b1ff332a464569a40f8bc96f78873a3242f4bb1f5311d1608e336da45"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "d8ab05fed2fda89bc9b2da8a05d49d0b0aebc6ca8bb7202fc8b9e5ef57cf37bf"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 3200,
+        "seconds": 69.294513405,
+        "software_ticks": 1325,
+        "stocked_steps": 3200,
+        "counts": {
+          "cat_appearance": 1,
+          "cat_sit": 0,
+          "cat_chase": 3,
+          "bird_flight": 38,
+          "bark": 27,
+          "cat_walk": 103,
+          "cat_inactive": 3067,
+          "cat_meow_roll": 103,
+          "cat_meow": 0,
+          "cat_sit_roll": 103,
+          "cat_spawn_roll": 16,
+          "bird_poll": 71,
+          "bird_spawn_roll": 71,
+          "bird_sound_roll": 34,
+          "bird_feeding": 34,
+          "bark_clock": 82,
+          "bark_wait_roll": 27,
+          "DrawRain": 952,
+          "DrawSwarm": 25626,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 810,
+          "yard_draw": 810,
+          "edit_draw": 810,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 1,
+          "edit_ribbon_clear": 0,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "e681ebd225c0a70094faa13602a565cb8c687d348cad480edb38c3ed8619529e"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "aa2ad3a6513b7a6c97269eadaac39b5a77de837f6ac9bdc3c40330cd114c46b8"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "16b00b3924dafbcfd58349a8f154f9d5a67dc3abf7c158974c56c632e1971bec"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "2f9c3fa77cdaa7944467465342663d7156da0603151942cf5ffe7cb9de6431e8"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "a3deed711da04a90646ce3f27207b13a066b4e19be91c3f382ec11ff32ff5b12"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "b7fd3c1bc8bbe32a9e8ecd907deb7bd2115bc806e2eeb0edefed2017014929a5"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "ebd98954a92ee4fe78fc21833bd5954d52b9d6d6a3e81c8c0766db2c91cb99a6"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "c4a82712c57b851c0acfa0e5c7f162dd1b4dd7e3919e0a44c583bbdb2332ed54"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "94185ff5ebd309acc574e373f3eefea77b95e0c9d01a75f54fec17bd887e88ce"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "50a0327ff4fd148323d9513ac47e32f3ba4114eb9bf3eb10cb20b4edf93bccd3"
+          ]
+        ]
+      }
+    },
+    "3-1": {
+      "paired_seeds": 11,
+      "discarded_unpaired_runs": 1,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.28409,
+            0.0,
+            0.85227
+          ],
+          "open_minus_closed": [
+            0.28409,
+            0.0,
+            0.85227
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.56818,
+            0.0,
+            1.42045
+          ],
+          "open": [
+            0.85227,
+            0.0,
+            1.70455
+          ],
+          "open_minus_closed": [
+            0.28409,
+            0.0,
+            0.85227
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            11.07955,
+            9.65909,
+            12.5
+          ],
+          "open": [
+            11.07955,
+            9.375,
+            12.5
+          ],
+          "open_minus_closed": [
+            0.0,
+            -2.27273,
+            2.27273
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            7.38636,
+            6.53409,
+            8.23864
+          ],
+          "open_minus_closed": [
+            7.38636,
+            6.53409,
+            8.23864
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.01623,
+            0.0,
+            0.04868
+          ],
+          "open_minus_closed": [
+            0.01623,
+            0.0,
+            0.04868
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.04245,
+            0.0,
+            0.1064
+          ],
+          "open": [
+            0.04869,
+            0.0,
+            0.09731
+          ],
+          "open_minus_closed": [
+            0.00623,
+            -0.02027,
+            0.04373
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            0.82784,
+            0.72237,
+            0.93335
+          ],
+          "open": [
+            0.63292,
+            0.5366,
+            0.71493
+          ],
+          "open_minus_closed": [
+            -0.19492,
+            -0.33867,
+            -0.05104
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.42194,
+            0.37309,
+            0.47109
+          ],
+          "open_minus_closed": [
+            0.42194,
+            0.37309,
+            0.47109
+          ]
+        }
+      },
+      "paired_runs": 11,
+      "excluded_unpaired_runs": 1,
+      "zero_event_incidence_upper_95": 0.2384,
+      "closed": {
+        "steps": 3520,
+        "seconds": 47.110479642,
+        "software_ticks": 881,
+        "stocked_steps": 3520,
+        "counts": {
+          "cat_appearance": 0,
+          "cat_sit": 0,
+          "cat_chase": 2,
+          "bird_flight": 39,
+          "bark": 0,
+          "cat_walk": 212,
+          "cat_inactive": 3288,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 212,
+          "cat_spawn_roll": 10,
+          "bird_poll": 84,
+          "bird_spawn_roll": 84,
+          "bird_sound_roll": 0,
+          "bird_feeding": 37,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 891,
+          "yard_draw": 0,
+          "edit_draw": 891,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 0,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "a7caa38e86b46ee4d9e1db3ff9f7bf72d2cea08d19b75f6ea31fbea65102844f"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "26fcaccef9acbbb88e88893b773bf66f637878d7a89b57323073213d8512cf2e"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "9d3a23d85f9c238dc594ad635b98d20bff071dc655a440f61b43cd722ab804a1"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "b63027673f0a893848b9e54778154db2aa9e348270edd262431a6a385813f234"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "a88721546a3b5b9318d774d9188e285c4d5dab336feb89cd255b0fa7021d2107"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "842c6862cb3892851fbb21871374c0d1daae17ad832cc485f3109a8274132852"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "0489175ec8e2de479a7f55843bf564b798191f11047876f2f280644b943a03d4"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "047d3a6603314fee9585a2e7aaf6979f679c883440c2b71006013d19c278f17c"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "06bedf6be39cd2b264d280aa40d8a1d5e8d728650acff7a044665cb292ce4334"
+          ],
+          [
+            [
+              54652,
+              326564885
+            ],
+            "17fa4ee032068c105cab7891fe0e0bafe3ae201dac655bc0aa073fe1783e46e1"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "3d615df1335bd55db35f97bfd74e16a6c8133aaf4368ab569aa21b547b9fef9a"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 3520,
+        "seconds": 61.619431975999994,
+        "software_ticks": 1261,
+        "stocked_steps": 3520,
+        "counts": {
+          "cat_appearance": 1,
+          "cat_sit": 0,
+          "cat_chase": 3,
+          "bird_flight": 39,
+          "bark": 26,
+          "cat_walk": 97,
+          "cat_inactive": 3393,
+          "cat_meow_roll": 97,
+          "cat_meow": 1,
+          "cat_sit_roll": 96,
+          "cat_spawn_roll": 19,
+          "bird_poll": 85,
+          "bird_spawn_roll": 85,
+          "bird_sound_roll": 35,
+          "bird_feeding": 35,
+          "bark_clock": 101,
+          "bark_wait_roll": 26,
+          "DrawRain": 2884,
+          "DrawSwarm": 28218,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 891,
+          "yard_draw": 891,
+          "edit_draw": 891,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 1,
+          "edit_ribbon_clear": 0,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "11fedb8bd5a8fc94bc0c6dda50294e4142cb8aed8e0485726697d2ec1c47c89c"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "8f8feaa7b3197f932418da6fc22aae9accbfd4a36083a4dc16819333298d7c8e"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "420df2a11bd67ff79636af8e59b6d16fb60c22cf2c9bfed89a6614967a7272d6"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "7a0dd6aa1535d4cb7c7624c728d62adb86272f8d7b7ac81660d1095fdfc717cd"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "b86361ffe46a137642321408d5e24eef969bfe883bb4b05a5e7b3756c1f47edd"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "a0c912f0b704acbb17ba7413c4173706b40a409fcc6f6fb32fcf990cfacb96ca"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "9bc3c5fe5bbf83505ca97a4540a7d024b666d4aabade008fe1e4fd868a5ac33a"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "447974e8767f1934963e242dc84ccefd8d3f8732e1815cbe9b0ade79de590e67"
+          ],
+          [
+            [
+              50459,
+              1440489201
+            ],
+            "e7986676df351d1ee3120fc2e82d5d28d936884c1f8b391ad4a1a153cc453fc3"
+          ],
+          [
+            [
+              54652,
+              326564885
+            ],
+            "589b319669b90d909665942ce59b305bee697be336997d5dde55506cdafdc4c5"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "cb35da682cce1b68324976f3a2517b7eda70e34e0c247d1864031b8c2f235cbe"
+          ]
+        ]
+      }
+    },
+    "3-4": {
+      "paired_seeds": 10,
+      "discarded_unpaired_runs": 2,
+      "per_1000_steps": {
+        "cat_appearance": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.3125,
+            0.0,
+            0.9375
+          ],
+          "open_minus_closed": [
+            0.3125,
+            0.0,
+            0.9375
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.625,
+            0.0,
+            1.5625
+          ],
+          "open": [
+            0.9375,
+            0.0,
+            1.875
+          ],
+          "open_minus_closed": [
+            0.3125,
+            0.0,
+            0.9375
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            10.625,
+            9.0625,
+            11.875
+          ],
+          "open": [
+            11.25,
+            9.6875,
+            12.5
+          ],
+          "open_minus_closed": [
+            0.625,
+            -1.5625,
+            2.8125
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            5.625,
+            4.375,
+            6.875
+          ],
+          "open_minus_closed": [
+            5.625,
+            4.375,
+            6.875
+          ]
+        }
+      },
+      "per_second": {
+        "cat_appearance": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.02813,
+            0.0,
+            0.08492
+          ],
+          "open_minus_closed": [
+            0.02813,
+            0.0,
+            0.08492
+          ]
+        },
+        "cat_sit": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open_minus_closed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cat_chase": {
+          "closed": [
+            0.06715,
+            0.0,
+            0.17051
+          ],
+          "open": [
+            0.0844,
+            0.0,
+            0.1697
+          ],
+          "open_minus_closed": [
+            0.01725,
+            -0.02385,
+            0.07986
+          ]
+        },
+        "bird_flight": {
+          "closed": [
+            1.14153,
+            0.97094,
+            1.29248
+          ],
+          "open": [
+            1.01276,
+            0.87403,
+            1.12024
+          ],
+          "open_minus_closed": [
+            -0.12876,
+            -0.34963,
+            0.09782
+          ]
+        },
+        "bark": {
+          "closed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "open": [
+            0.50638,
+            0.39276,
+            0.61943
+          ],
+          "open_minus_closed": [
+            0.50638,
+            0.39276,
+            0.61943
+          ]
+        }
+      },
+      "paired_runs": 10,
+      "excluded_unpaired_runs": 2,
+      "zero_event_incidence_upper_95": 0.25887,
+      "closed": {
+        "steps": 3200,
+        "seconds": 29.784623634999996,
+        "software_ticks": 548,
+        "stocked_steps": 3200,
+        "counts": {
+          "cat_appearance": 0,
+          "cat_sit": 0,
+          "cat_chase": 2,
+          "bird_flight": 34,
+          "bark": 0,
+          "cat_walk": 212,
+          "cat_inactive": 2968,
+          "cat_meow_roll": 0,
+          "cat_meow": 0,
+          "cat_sit_roll": 212,
+          "cat_spawn_roll": 8,
+          "bird_poll": 80,
+          "bird_spawn_roll": 80,
+          "bird_sound_roll": 0,
+          "bird_feeding": 31,
+          "bark_clock": 0,
+          "bark_wait_roll": 0,
+          "DrawRain": 0,
+          "DrawSwarm": 0,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 210,
+          "yard_draw": 0,
+          "edit_draw": 210,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 0,
+          "edit_ribbon_clear": 0,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "8f27e2dd0ccf059e2771758d5ff6237c923e07023d554fa2958cca2c5dcad0b2"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "97f9b44d46c8e6b305fe65c3e50e180ff661a7bb274598baad565739229ea7df"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "895a69c0fe68cb23734ec91650a9c210c80090906db1b38da116dde06700d8a4"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "8b60a99b2dffdf8cef3c13de99490da9efda1c88fe709ea486977f2c7827768e"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "b2a366559ae530145d6f149644a20a4bf2293f1df3df5818d7de2080855d0213"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "2b08b37af91d2475ae6288d14603a1800417fa89cec150601c7ba9fc2639fbff"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "81a1016a953ed945e18f2ec88511d833015a5334af1608e303890dfcd68f096c"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "ab258dca6dce562d6930b6bfd31134d5ae059e57f3bffb584a37c2426bda3c90"
+          ],
+          [
+            [
+              47881,
+              2406303501
+            ],
+            "75a4cd72a4bdbcd11e42d5d66d32495957f2455a166f1a91e1c9423899d78ed3"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "4aa4e7c6de04eb9109948a6354f88dcf0f931da29d02afea5b13175e926210af"
+          ]
+        ]
+      },
+      "open": {
+        "steps": 3200,
+        "seconds": 35.546253226000005,
+        "software_ticks": 712,
+        "stocked_steps": 3200,
+        "counts": {
+          "cat_appearance": 1,
+          "cat_sit": 0,
+          "cat_chase": 3,
+          "bird_flight": 36,
+          "bark": 18,
+          "cat_walk": 157,
+          "cat_inactive": 3013,
+          "cat_meow_roll": 157,
+          "cat_meow": 2,
+          "cat_sit_roll": 155,
+          "cat_spawn_roll": 8,
+          "bird_poll": 76,
+          "bird_spawn_roll": 76,
+          "bird_sound_roll": 32,
+          "bird_feeding": 32,
+          "bark_clock": 70,
+          "bark_wait_roll": 18,
+          "DrawRain": 420,
+          "DrawSwarm": 6400,
+          "DrawSpider": 0,
+          "DrawPalps": 0,
+          "DrawCurBalloons": 0,
+          "redraw_pass": 210,
+          "yard_draw": 210,
+          "edit_draw": 210,
+          "spider_speech": 0,
+          "spider_reset": 0,
+          "ant_black_fight": 0,
+          "ant_red_fight": 0,
+          "ant_egg": 0,
+          "ant_queen": 0,
+          "ant_rest": 0,
+          "human_clear_transition": 1,
+          "edit_ribbon_clear": 0,
+          "yard_ribbon_clear": 0,
+          "map_ribbon_clear": 0,
+          "theme_try": 0,
+          "theme_update": 0,
+          "fight_enter": 0,
+          "insanity_enter": 0,
+          "birth_enter": 0
+        },
+        "animation_digs": {},
+        "traces": [
+          [
+            [
+              514,
+              1598003724
+            ],
+            "1ff24705794d532e3322865e8dc469c5f31de9b293cc1500d355cbd59a34b4b6"
+          ],
+          [
+            [
+              5429,
+              2368386368
+            ],
+            "c9aa883c12dec442fef5e47618e07e882a24101e1b4c255aac3f69aa6a6c9f7b"
+          ],
+          [
+            [
+              6561,
+              90420331
+            ],
+            "8cd5160bd0f5ec102d457ca5fe0cfae9a044b1bf7a7c5a54a31ddd782a1bfbb3"
+          ],
+          [
+            [
+              11298,
+              3781022559
+            ],
+            "50f518ce4bf1f6a97e9a41833816f0542bda6d13e42e74815095ffbd94d73846"
+          ],
+          [
+            [
+              13377,
+              2760175988
+            ],
+            "26483fc7e71d06cc88fc2ae2c24b043cfa6b838534b53147339e497e6407545e"
+          ],
+          [
+            [
+              23113,
+              755434791
+            ],
+            "8f05dacb77187d2e439813ae6b5e45d11801cae7b2c495d47bbe26aa2dfdbdb8"
+          ],
+          [
+            [
+              32130,
+              874917465
+            ],
+            "a3ca650490fe511c682fa05768b37f61138d1f96031c7c5dc7d408f6b92afd78"
+          ],
+          [
+            [
+              34601,
+              2695495968
+            ],
+            "1aeb51b1052fad9cac97cac5373bab95ccfde698af0a8381dc57cebe5d9dd3cf"
+          ],
+          [
+            [
+              47881,
+              2406303501
+            ],
+            "7342ef3bf74f2a6a3ac5a3877ea79f388ec04b439814849bee42faaadeaa6c4c"
+          ],
+          [
+            [
+              64925,
+              1596395818
+            ],
+            "47b3c16318865a85da1e8ab13101ccfadedb9632e1169e2a370f5cb78d55b543"
+          ]
+        ]
+      }
+    }
+  },
+  "incomplete": {
+    "sampled": [
+      {
+        "seed": [
+          32130,
+          1596395818
+        ],
+        "speed": 3,
+        "open": false,
+        "cadence": 1,
+        "completed_measurement_steps": 78,
+        "animation_counts": {
+          "fight_enter": 1,
+          "fight_return": 1
+        },
+        "status": "EMULATOR_EXITED",
+        "host_exit_code": 3221226505,
+        "trace_sha256": "a7e51216d727686814593af24baa6e96f035815fb84330a81272cce09d53aec0"
+      },
+      {
+        "seed": [
+          23113,
+          326564885
+        ],
+        "speed": 2,
+        "open": false,
+        "cadence": 1,
+        "completed_measurement_steps": 319,
+        "animation_counts": {
+          "fight_enter": 1,
+          "fight_return": 1
+        },
+        "status": "EMULATOR_EXITED",
+        "host_exit_code": 3221226505,
+        "trace_sha256": "93061fb22804f856370b25a4fb6a8ea5e49918a951edd6abbe3cc469105566b8"
+      },
+      {
+        "seed": [
+          11528,
+          2007194682
+        ],
+        "speed": 2,
+        "open": true,
+        "cadence": 1,
+        "completed_measurement_steps": 129,
+        "animation_counts": {},
+        "status": "GUEST_FAULT_OBSERVED",
+        "host_exit_code": 0,
+        "trace_sha256": "608c3da7281951b8e40a6976ea30693175432552f9a370a12d0e0f046b8ad7ab"
+      }
+    ],
+    "sampled-stock": [
+      {
+        "seed": [
+          47881,
+          2406303501
+        ],
+        "speed": 2,
+        "open": true,
+        "cadence": 1,
+        "completed_measurement_steps": 278,
+        "animation_counts": {},
+        "status": "GUEST_FAULT_OBSERVED",
+        "host_exit_code": 0,
+        "trace_sha256": "4dda3dba8ee7e8660e098963a6fdba386520b739ca2bf41f18de6782ff9d9858"
+      },
+      {
+        "seed": [
+          47881,
+          2406303501
+        ],
+        "speed": 2,
+        "open": true,
+        "cadence": 4,
+        "completed_measurement_steps": 108,
+        "animation_counts": {
+          "fight_enter": 1,
+          "fight_return": 1
+        },
+        "status": "EMULATOR_EXITED",
+        "host_exit_code": 3221226505,
+        "trace_sha256": "ada3262c31a3d74200150163d5d2941366445dbfe14bed9538e53859dd08e441"
+      },
+      {
+        "seed": [
+          47881,
+          2406303501
+        ],
+        "speed": 3,
+        "open": true,
+        "cadence": 1,
+        "completed_measurement_steps": 277,
+        "animation_counts": {},
+        "status": "GUEST_FAULT_OBSERVED",
+        "host_exit_code": 0,
+        "trace_sha256": "2665b27da68c7b13487478c06cedab0bf46d83d174d4e4d0a427a6edf881661d"
+      },
+      {
+        "seed": [
+          514,
+          1598003724
+        ],
+        "speed": 1,
+        "open": true,
+        "cadence": 1,
+        "completed_measurement_steps": 96,
+        "animation_counts": {
+          "fight_enter": 1,
+          "fight_return": 1
+        },
+        "status": "EMULATOR_EXITED",
+        "host_exit_code": 3221226505,
+        "trace_sha256": "6ac660d0d414d294d5cb59bcbb034d3ae358dece3733518e731720ef90bd1cae"
+      },
+      {
+        "seed": [
+          50459,
+          1440489201
+        ],
+        "speed": 3,
+        "open": true,
+        "cadence": 4,
+        "completed_measurement_steps": 81,
+        "animation_counts": {
+          "fight_enter": 1,
+          "fight_return": 1
+        },
+        "status": "EMULATOR_EXITED",
+        "host_exit_code": 3221226505,
+        "trace_sha256": "471ed9e0bd6b08db144132ce336c4a3d16839aef4dcf0e74c9dfe5cb53eafa8b"
+      },
+      {
+        "seed": [
+          54652,
+          326564885
+        ],
+        "speed": 1,
+        "open": true,
+        "cadence": 1,
+        "completed_measurement_steps": 45,
+        "animation_counts": {},
+        "status": "GUEST_FAULT_OBSERVED",
+        "host_exit_code": 0,
+        "trace_sha256": "87d783d3f218876343536e1f7eb7c77d56a23d63c8293c3d77dd8be2ed7dc037"
+      },
+      {
+        "seed": [
+          54652,
+          326564885
+        ],
+        "speed": 1,
+        "open": true,
+        "cadence": 4,
+        "completed_measurement_steps": 45,
+        "animation_counts": {},
+        "status": "GUEST_FAULT_OBSERVED",
+        "host_exit_code": 0,
+        "trace_sha256": "549fd79d8c565226a583dab598ac97f6b7048d88da0b40c235d2aaba49d53ac6"
+      },
+      {
+        "seed": [
+          54652,
+          326564885
+        ],
+        "speed": 2,
+        "open": true,
+        "cadence": 1,
+        "completed_measurement_steps": 299,
+        "animation_counts": {},
+        "status": "GUEST_FAULT_OBSERVED",
+        "host_exit_code": 0,
+        "trace_sha256": "bcb45fb74c705b1a6db477eee5eb3b30fa308daca23ed8b579d3e90ba1652a8f"
+      },
+      {
+        "seed": [
+          54652,
+          326564885
+        ],
+        "speed": 2,
+        "open": true,
+        "cadence": 4,
+        "completed_measurement_steps": 209,
+        "animation_counts": {},
+        "status": "GUEST_FAULT_OBSERVED",
+        "host_exit_code": 0,
+        "trace_sha256": "9392f944ce6d79610d7e346d79a58cd44818284797d5a648bce0aa795931bf1f"
+      },
+      {
+        "seed": [
+          54652,
+          326564885
+        ],
+        "speed": 3,
+        "open": true,
+        "cadence": 4,
+        "completed_measurement_steps": 65,
+        "animation_counts": {},
+        "status": "GUEST_FAULT_OBSERVED",
+        "host_exit_code": 0,
+        "trace_sha256": "fe601c5c4ab59349365bcce4eec045c7bd60b92077aa7d15d01541854597094b"
+      }
+    ]
+  },
+  "clock_fixture": {
+    "0-1-closed": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 2680,
+      "elapsed_seconds": 146.034687189,
+      "trace_sha256": "d28968ecba2ff3346814bf1e60a046f632d583583a6a4a7ee8f84ef53f07a45d",
+      "counts": {
+        "redraw_pass": 384,
+        "yard_draw": 0,
+        "edit_draw": 384,
+        "cat_spawn_roll": 18,
+        "bird_poll": 18,
+        "bark_clock": 0,
+        "spider_speech": 4,
+        "spider_reset": 3,
+        "ant_black_fight": 34,
+        "ant_red_fight": 34,
+        "ant_egg": 14,
+        "ant_queen": 14,
+        "ant_rest": 18,
+        "human_clear_transition": 0,
+        "edit_ribbon_clear": 15,
+        "yard_ribbon_clear": 0,
+        "map_ribbon_clear": 8,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 2,
+        "bird_poll": 20,
+        "spider_speech": 1,
+        "spider_reset": 1,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "map_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 10,
+        "elapsed_software_ticks": 62
+      }
+    },
+    "0-1-open": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 2680,
+      "elapsed_seconds": 145.264526316,
+      "trace_sha256": "553eb7defed6a7c4c9cd45c3a38f47d9d710bf1d00824910bf44d5e6973c3915",
+      "counts": {
+        "redraw_pass": 384,
+        "yard_draw": 384,
+        "edit_draw": 384,
+        "cat_spawn_roll": 22,
+        "bird_poll": 18,
+        "bark_clock": 7,
+        "spider_speech": 0,
+        "spider_reset": 0,
+        "ant_black_fight": 33,
+        "ant_red_fight": 35,
+        "ant_egg": 15,
+        "ant_queen": 14,
+        "ant_rest": 17,
+        "human_clear_transition": 4,
+        "edit_ribbon_clear": 15,
+        "yard_ribbon_clear": 15,
+        "map_ribbon_clear": 0,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "yard_draw": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 2,
+        "bird_poll": 20,
+        "bark_clock": 2,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 10,
+        "elapsed_software_ticks": 62
+      }
+    },
+    "0-4-closed": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 2680,
+      "elapsed_seconds": 145.898427011,
+      "trace_sha256": "c97427c720efe30a94b53453499f1abac382b0c88c34c5159109cba83044fad7",
+      "counts": {
+        "redraw_pass": 97,
+        "yard_draw": 0,
+        "edit_draw": 97,
+        "cat_spawn_roll": 23,
+        "bird_poll": 18,
+        "bark_clock": 0,
+        "spider_speech": 9,
+        "spider_reset": 3,
+        "ant_black_fight": 30,
+        "ant_red_fight": 30,
+        "ant_egg": 14,
+        "ant_queen": 13,
+        "ant_rest": 16,
+        "human_clear_transition": 0,
+        "edit_ribbon_clear": 14,
+        "yard_ribbon_clear": 0,
+        "map_ribbon_clear": 7,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 2,
+        "bird_poll": 20,
+        "spider_speech": 1,
+        "spider_reset": 1,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "map_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 10,
+        "elapsed_software_ticks": 62
+      }
+    },
+    "0-4-open": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 2680,
+      "elapsed_seconds": 145.932427011,
+      "trace_sha256": "a393b3e9ba60b4729889f23a21d4ace786b7037fe8ca08d6c66ba892ee82d160",
+      "counts": {
+        "redraw_pass": 97,
+        "yard_draw": 97,
+        "edit_draw": 97,
+        "cat_spawn_roll": 29,
+        "bird_poll": 18,
+        "bark_clock": 5,
+        "spider_speech": 0,
+        "spider_reset": 0,
+        "ant_black_fight": 29,
+        "ant_red_fight": 31,
+        "ant_egg": 14,
+        "ant_queen": 14,
+        "ant_rest": 16,
+        "human_clear_transition": 1,
+        "edit_ribbon_clear": 14,
+        "yard_ribbon_clear": 14,
+        "map_ribbon_clear": 0,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "yard_draw": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 2,
+        "bird_poll": 20,
+        "bark_clock": 2,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 10,
+        "elapsed_software_ticks": 62
+      }
+    },
+    "1-1-closed": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 1152,
+      "elapsed_seconds": 62.80899701999999,
+      "trace_sha256": "a3345f01b85e0bd163d14702ca45521252b9f529f7f222d476b76f7e3c747224",
+      "counts": {
+        "redraw_pass": 384,
+        "yard_draw": 0,
+        "edit_draw": 384,
+        "cat_spawn_roll": 17,
+        "bird_poll": 18,
+        "bark_clock": 0,
+        "spider_speech": 5,
+        "spider_reset": 3,
+        "ant_black_fight": 15,
+        "ant_red_fight": 16,
+        "ant_egg": 6,
+        "ant_queen": 6,
+        "ant_rest": 7,
+        "human_clear_transition": 0,
+        "edit_ribbon_clear": 7,
+        "yard_ribbon_clear": 0,
+        "map_ribbon_clear": 7,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 4,
+        "bird_poll": 20,
+        "spider_speech": 1,
+        "spider_reset": 1,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "map_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 20,
+        "elapsed_software_ticks": 60
+      }
+    },
+    "1-1-open": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 1152,
+      "elapsed_seconds": 62.224034757000005,
+      "trace_sha256": "8dd8d684f60911fc54af24353799f045700220dfdf2ff0f28d1e4773ae388bfc",
+      "counts": {
+        "redraw_pass": 384,
+        "yard_draw": 384,
+        "edit_draw": 384,
+        "cat_spawn_roll": 16,
+        "bird_poll": 18,
+        "bark_clock": 6,
+        "spider_speech": 0,
+        "spider_reset": 0,
+        "ant_black_fight": 16,
+        "ant_red_fight": 15,
+        "ant_egg": 7,
+        "ant_queen": 6,
+        "ant_rest": 8,
+        "human_clear_transition": 3,
+        "edit_ribbon_clear": 7,
+        "yard_ribbon_clear": 7,
+        "map_ribbon_clear": 0,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "yard_draw": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 3,
+        "bird_poll": 20,
+        "bark_clock": 2,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 20,
+        "elapsed_software_ticks": 60
+      }
+    },
+    "1-4-closed": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 1152,
+      "elapsed_seconds": 62.640817279,
+      "trace_sha256": "8165d4c16d67285ea59ad28f5d2444906b4eb8a57c4a8cf7e8cfa3c7c9e448fe",
+      "counts": {
+        "redraw_pass": 97,
+        "yard_draw": 0,
+        "edit_draw": 97,
+        "cat_spawn_roll": 12,
+        "bird_poll": 18,
+        "bark_clock": 0,
+        "spider_speech": 7,
+        "spider_reset": 2,
+        "ant_black_fight": 14,
+        "ant_red_fight": 15,
+        "ant_egg": 7,
+        "ant_queen": 6,
+        "ant_rest": 8,
+        "human_clear_transition": 0,
+        "edit_ribbon_clear": 6,
+        "yard_ribbon_clear": 0,
+        "map_ribbon_clear": 6,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 4,
+        "bird_poll": 20,
+        "spider_speech": 1,
+        "spider_reset": 1,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "map_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 20,
+        "elapsed_software_ticks": 60
+      }
+    },
+    "1-4-open": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 1152,
+      "elapsed_seconds": 62.56703475700001,
+      "trace_sha256": "b339b7b7d88c0843f11969c1a70329f92c4ce8bd8e535840b2bc341d7305d33e",
+      "counts": {
+        "redraw_pass": 97,
+        "yard_draw": 97,
+        "edit_draw": 97,
+        "cat_spawn_roll": 17,
+        "bird_poll": 18,
+        "bark_clock": 5,
+        "spider_speech": 0,
+        "spider_reset": 0,
+        "ant_black_fight": 15,
+        "ant_red_fight": 14,
+        "ant_egg": 7,
+        "ant_queen": 6,
+        "ant_rest": 8,
+        "human_clear_transition": 3,
+        "edit_ribbon_clear": 6,
+        "yard_ribbon_clear": 6,
+        "map_ribbon_clear": 0,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "yard_draw": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 3,
+        "bird_poll": 20,
+        "bark_clock": 2,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 20,
+        "elapsed_software_ticks": 60
+      }
+    },
+    "2-1-closed": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 299,
+      "elapsed_seconds": 16.26960278,
+      "trace_sha256": "de44754edbc7bbc93eadd4756e7c56b69cf92d541a978304531530caf6c979f4",
+      "counts": {
+        "redraw_pass": 384,
+        "yard_draw": 0,
+        "edit_draw": 384,
+        "cat_spawn_roll": 5,
+        "bird_poll": 18,
+        "bark_clock": 0,
+        "spider_speech": 2,
+        "spider_reset": 72,
+        "ant_black_fight": 4,
+        "ant_red_fight": 4,
+        "ant_egg": 2,
+        "ant_queen": 2,
+        "ant_rest": 2,
+        "human_clear_transition": 0,
+        "edit_ribbon_clear": 2,
+        "yard_ribbon_clear": 0,
+        "map_ribbon_clear": 1,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 10,
+        "bird_poll": 20,
+        "spider_speech": 1,
+        "spider_reset": 1,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "map_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 72,
+        "elapsed_software_ticks": 60
+      }
+    },
+    "2-1-open": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 478,
+      "elapsed_seconds": 25.803987090000003,
+      "trace_sha256": "0888cf6e65d36ff8795f0d47fdb9c21773369b5158a6a482729fa2bb36271c0d",
+      "counts": {
+        "redraw_pass": 384,
+        "yard_draw": 384,
+        "edit_draw": 384,
+        "cat_spawn_roll": 7,
+        "bird_poll": 18,
+        "bark_clock": 14,
+        "spider_speech": 0,
+        "spider_reset": 0,
+        "ant_black_fight": 7,
+        "ant_red_fight": 6,
+        "ant_egg": 3,
+        "ant_queen": 3,
+        "ant_rest": 4,
+        "human_clear_transition": 2,
+        "edit_ribbon_clear": 3,
+        "yard_ribbon_clear": 3,
+        "map_ribbon_clear": 0,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "yard_draw": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 5,
+        "bird_poll": 20,
+        "bark_clock": 2,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 45,
+        "elapsed_software_ticks": 60
+      }
+    },
+    "2-4-closed": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 138,
+      "elapsed_seconds": 7.482863952,
+      "trace_sha256": "edbf7bb61d32a45319563c2bf0452833d3e90f0c54fcf766a6aa1bdc84cbef39",
+      "counts": {
+        "redraw_pass": 97,
+        "yard_draw": 0,
+        "edit_draw": 97,
+        "cat_spawn_roll": 2,
+        "bird_poll": 18,
+        "bark_clock": 0,
+        "spider_speech": 2,
+        "spider_reset": 2,
+        "ant_black_fight": 2,
+        "ant_red_fight": 2,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "human_clear_transition": 0,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 0,
+        "map_ribbon_clear": 1,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 21,
+        "bird_poll": 20,
+        "spider_speech": 1,
+        "spider_reset": 1,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "map_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 154,
+        "elapsed_software_ticks": 60
+      }
+    },
+    "2-4-open": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 193,
+      "elapsed_seconds": 9.861147964000004,
+      "trace_sha256": "1f4c6f00d9ec00bfb4d8451599abbf0db89e6f71d146cf4cfe74bf61cd023852",
+      "counts": {
+        "redraw_pass": 97,
+        "yard_draw": 97,
+        "edit_draw": 97,
+        "cat_spawn_roll": 1,
+        "bird_poll": 18,
+        "bark_clock": 15,
+        "spider_speech": 0,
+        "spider_reset": 0,
+        "ant_black_fight": 3,
+        "ant_red_fight": 3,
+        "ant_egg": 2,
+        "ant_queen": 1,
+        "ant_rest": 2,
+        "human_clear_transition": 2,
+        "edit_ribbon_clear": 2,
+        "yard_ribbon_clear": 1,
+        "map_ribbon_clear": 0,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "yard_draw": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 13,
+        "bird_poll": 20,
+        "bark_clock": 2,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 117,
+        "elapsed_software_ticks": 60
+      }
+    },
+    "3-1-closed": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 124,
+      "elapsed_seconds": 6.68875273,
+      "trace_sha256": "0f8c2739536dbe364e90a0e8c93cbad89cb46aa8c81ba02cb3c1dcfa36b8abc6",
+      "counts": {
+        "redraw_pass": 97,
+        "yard_draw": 0,
+        "edit_draw": 97,
+        "cat_spawn_roll": 2,
+        "bird_poll": 18,
+        "bark_clock": 0,
+        "spider_speech": 2,
+        "spider_reset": 2,
+        "ant_black_fight": 2,
+        "ant_red_fight": 2,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "human_clear_transition": 0,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 0,
+        "map_ribbon_clear": 1,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 21,
+        "bird_poll": 20,
+        "spider_speech": 1,
+        "spider_reset": 1,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "map_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 174,
+        "elapsed_software_ticks": 60
+      }
+    },
+    "3-1-open": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 186,
+      "elapsed_seconds": 8.281925521000005,
+      "trace_sha256": "35fa5fa34f72976f28790c666dc83fb872e792fd0d38b1b60114b4518549b262",
+      "counts": {
+        "redraw_pass": 97,
+        "yard_draw": 97,
+        "edit_draw": 97,
+        "cat_spawn_roll": 3,
+        "bird_poll": 18,
+        "bark_clock": 18,
+        "spider_speech": 0,
+        "spider_reset": 0,
+        "ant_black_fight": 3,
+        "ant_red_fight": 3,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 2,
+        "human_clear_transition": 2,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 1,
+        "map_ribbon_clear": 0,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "yard_draw": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 17,
+        "bird_poll": 20,
+        "bark_clock": 2,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 138,
+        "elapsed_software_ticks": 61
+      }
+    },
+    "3-4-closed": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 78,
+      "elapsed_seconds": 3.9729721939999982,
+      "trace_sha256": "b94e1b5d85473f4b3967eb5e36b1b0f6ef43ff0a2a07abb299e0f9cbe18a06e2",
+      "counts": {
+        "redraw_pass": 25,
+        "yard_draw": 0,
+        "edit_draw": 25,
+        "cat_spawn_roll": 1,
+        "bird_poll": 18,
+        "bark_clock": 0,
+        "spider_speech": 1,
+        "spider_reset": 3,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "human_clear_transition": 0,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 0,
+        "map_ribbon_clear": 1,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 40,
+        "bird_poll": 20,
+        "spider_speech": 1,
+        "spider_reset": 1,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "map_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 306,
+        "elapsed_software_ticks": 60
+      }
+    },
+    "3-4-open": {
+      "seed": [
+        47881,
+        2105660740
+      ],
+      "steps": 384,
+      "ticks": 87,
+      "elapsed_seconds": 4.648568024,
+      "trace_sha256": "45ec110654a9bbd6704f70407d3f93890764b8fa2b7bcf08563e274fce0ace9a",
+      "counts": {
+        "redraw_pass": 25,
+        "yard_draw": 25,
+        "edit_draw": 25,
+        "cat_spawn_roll": 2,
+        "bird_poll": 18,
+        "bark_clock": 10,
+        "spider_speech": 0,
+        "spider_reset": 0,
+        "ant_black_fight": 1,
+        "ant_red_fight": 2,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "human_clear_transition": 1,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 1,
+        "map_ribbon_clear": 0,
+        "theme_try": 0,
+        "theme_update": 0
+      },
+      "first_hits": {
+        "redraw_pass": 0,
+        "yard_draw": 0,
+        "edit_draw": 0,
+        "cat_spawn_roll": 32,
+        "bird_poll": 20,
+        "bark_clock": 2,
+        "ant_black_fight": 1,
+        "ant_red_fight": 1,
+        "ant_egg": 1,
+        "ant_queen": 1,
+        "ant_rest": 1,
+        "edit_ribbon_clear": 1,
+        "yard_ribbon_clear": 1
+      },
+      "directed_theme_at_sampled_times": {
+        "first_admitted_step": 254,
+        "elapsed_software_ticks": 60
+      }
+    }
+  },
+  "animations": {
+    "oracle_sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
+    "cases": {
+      "fight_combat_clear": {
+        "target": "AnimYellowFight",
+        "args": [
+          2,
+          20,
+          20,
+          2,
+          112,
+          0
+        ],
+        "dirt": false,
+        "music_done_at_first_check": true,
+        "modeled_elapsed_mac_ticks": 48,
+        "final_grid_changes": {
+          "MapA": [],
+          "MapB": [],
+          "LifeA": [],
+          "LifeB": []
+        },
+        "final_words": {
+          "MePlane": 2,
+          "MeLocX": 20,
+          "MeLocY": 20,
+          "MeType": 16,
+          "MeDir": 2,
+          "MeMode": 0,
+          "MeEgg": 0,
+          "MeNestStarted": 0,
+          "MeHealth": 37,
+          "BpopT": 2,
+          "BlkQueens": 0,
+          "ListIndexB": 0,
+          "TilesDugB": 0,
+          "LastThemeSong": 0
+        },
+        "counts": {
+          "SetLife": 14
+        },
+        "dig_coordinates": [],
+        "set_map_values": []
+      },
+      "fight_combat_dirt": {
+        "target": "AnimYellowFight",
+        "args": [
+          2,
+          20,
+          20,
+          2,
+          112,
+          0
+        ],
+        "dirt": true,
+        "music_done_at_first_check": true,
+        "modeled_elapsed_mac_ticks": 48,
+        "final_grid_changes": {
+          "MapA": [],
+          "MapB": [
+            [
+              19,
+              20,
+              32,
+              44
+            ],
+            [
+              20,
+              19,
+              32,
+              42
+            ],
+            [
+              20,
+              20,
+              32,
+              0
+            ],
+            [
+              20,
+              21,
+              32,
+              45
+            ],
+            [
+              21,
+              20,
+              32,
+              38
+            ]
+          ],
+          "LifeA": [],
+          "LifeB": []
+        },
+        "final_words": {
+          "MePlane": 2,
+          "MeLocX": 20,
+          "MeLocY": 20,
+          "MeType": 16,
+          "MeDir": 2,
+          "MeMode": 0,
+          "MeEgg": 0,
+          "MeNestStarted": 0,
+          "MeHealth": 37,
+          "BpopT": 2,
+          "BlkQueens": 0,
+          "ListIndexB": 0,
+          "TilesDugB": 1,
+          "LastThemeSong": 0
+        },
+        "counts": {
+          "SetLife": 14,
+          "DigMyTile": 1
+        },
+        "dig_coordinates": [
+          [
+            2,
+            20,
+            20
+          ]
+        ],
+        "set_map_values": []
+      },
+      "fight_kind2": {
+        "target": "AnimYellowFight",
+        "args": [
+          1,
+          20,
+          20,
+          2,
+          16,
+          2
+        ],
+        "dirt": false,
+        "music_done_at_first_check": false,
+        "modeled_elapsed_mac_ticks": 66,
+        "final_grid_changes": {
+          "MapA": [
+            [
+              20,
+              20,
+              80,
+              60
+            ]
+          ],
+          "MapB": [],
+          "LifeA": [],
+          "LifeB": []
+        },
+        "final_words": {
+          "MePlane": 1,
+          "MeLocX": 20,
+          "MeLocY": 20,
+          "MeType": 16,
+          "MeDir": 2,
+          "MeMode": 0,
+          "MeEgg": 0,
+          "MeNestStarted": 0,
+          "MeHealth": 37,
+          "BpopT": 2,
+          "BlkQueens": 0,
+          "ListIndexB": 0,
+          "TilesDugB": 0,
+          "LastThemeSong": 0
+        },
+        "counts": {
+          "SetLife": 18,
+          "SetMap": 8
+        },
+        "dig_coordinates": [],
+        "set_map_values": [
+          59,
+          60,
+          61,
+          60,
+          61,
+          60,
+          61,
+          60
+        ]
+      },
+      "fight_flicker": {
+        "target": "AnimYellowFight",
+        "args": [
+          1,
+          20,
+          20,
+          2,
+          16,
+          10
+        ],
+        "dirt": false,
+        "music_done_at_first_check": true,
+        "modeled_elapsed_mac_ticks": 282,
+        "final_grid_changes": {
+          "MapA": [],
+          "MapB": [],
+          "LifeA": [],
+          "LifeB": []
+        },
+        "final_words": {
+          "MePlane": 1,
+          "MeLocX": 20,
+          "MeLocY": 20,
+          "MeType": 16,
+          "MeDir": 2,
+          "MeMode": 0,
+          "MeEgg": 0,
+          "MeNestStarted": 0,
+          "MeHealth": 37,
+          "BpopT": 2,
+          "BlkQueens": 0,
+          "ListIndexB": 0,
+          "TilesDugB": 0,
+          "LastThemeSong": 0
+        },
+        "counts": {
+          "SetLife": 66
+        },
+        "dig_coordinates": [],
+        "set_map_values": []
+      },
+      "insanity_clear": {
+        "target": "AnimYellowInsane",
+        "args": [
+          2,
+          20,
+          20,
+          2,
+          16
+        ],
+        "dirt": false,
+        "music_done_at_first_check": true,
+        "modeled_elapsed_mac_ticks": 45,
+        "final_grid_changes": {
+          "MapA": [],
+          "MapB": [],
+          "LifeA": [],
+          "LifeB": []
+        },
+        "final_words": {
+          "MePlane": 2,
+          "MeLocX": 20,
+          "MeLocY": 20,
+          "MeType": 16,
+          "MeDir": 2,
+          "MeMode": 0,
+          "MeEgg": 0,
+          "MeNestStarted": 0,
+          "MeHealth": 37,
+          "BpopT": 2,
+          "BlkQueens": 0,
+          "ListIndexB": 0,
+          "TilesDugB": 0,
+          "LastThemeSong": 0
+        },
+        "counts": {
+          "SetLife": 18,
+          "RRand": 12
+        },
+        "dig_coordinates": [],
+        "set_map_values": []
+      },
+      "insanity_dirt": {
+        "target": "AnimYellowInsane",
+        "args": [
+          2,
+          20,
+          20,
+          2,
+          16
+        ],
+        "dirt": true,
+        "music_done_at_first_check": true,
+        "modeled_elapsed_mac_ticks": 45,
+        "final_grid_changes": {
+          "MapA": [],
+          "MapB": [
+            [
+              19,
+              20,
+              32,
+              44
+            ],
+            [
+              20,
+              19,
+              32,
+              42
+            ],
+            [
+              20,
+              20,
+              32,
+              0
+            ],
+            [
+              20,
+              21,
+              32,
+              45
+            ],
+            [
+              21,
+              20,
+              32,
+              38
+            ]
+          ],
+          "LifeA": [],
+          "LifeB": []
+        },
+        "final_words": {
+          "MePlane": 2,
+          "MeLocX": 20,
+          "MeLocY": 20,
+          "MeType": 16,
+          "MeDir": 2,
+          "MeMode": 0,
+          "MeEgg": 0,
+          "MeNestStarted": 0,
+          "MeHealth": 37,
+          "BpopT": 2,
+          "BlkQueens": 0,
+          "ListIndexB": 0,
+          "TilesDugB": 1,
+          "LastThemeSong": 0
+        },
+        "counts": {
+          "SetLife": 18,
+          "DigMyTile": 1,
+          "RRand": 14
+        },
+        "dig_coordinates": [
+          [
+            2,
+            20,
+            20
+          ]
+        ],
+        "set_map_values": []
+      },
+      "birth_respawn": {
+        "target": "YellowBirth",
+        "args": [
+          2,
+          20,
+          20,
+          16,
+          0
+        ],
+        "dirt": false,
+        "music_done_at_first_check": true,
+        "modeled_elapsed_mac_ticks": 207,
+        "final_grid_changes": {
+          "MapA": [],
+          "MapB": [],
+          "LifeA": [],
+          "LifeB": [
+            [
+              20,
+              20,
+              0,
+              255
+            ]
+          ]
+        },
+        "final_words": {
+          "MePlane": 2,
+          "MeLocX": 20,
+          "MeLocY": 20,
+          "MeType": 16,
+          "MeDir": 6,
+          "MeMode": 0,
+          "MeEgg": 7,
+          "MeNestStarted": 1,
+          "MeHealth": 100,
+          "BpopT": 2,
+          "BlkQueens": 0,
+          "ListIndexB": 0,
+          "TilesDugB": 0,
+          "LastThemeSong": 0
+        },
+        "counts": {
+          "SetLife": 8,
+          "myBeginSong": 1,
+          "YellowDialog": 1
+        },
+        "dig_coordinates": [],
+        "set_map_values": []
+      },
+      "birth_replacement": {
+        "target": "YellowBirth",
+        "args": [
+          2,
+          18,
+          20,
+          16,
+          1
+        ],
+        "dirt": true,
+        "music_done_at_first_check": true,
+        "modeled_elapsed_mac_ticks": 207,
+        "final_grid_changes": {
+          "MapA": [],
+          "MapB": [
+            [
+              17,
+              20,
+              32,
+              44
+            ],
+            [
+              18,
+              19,
+              32,
+              42
+            ],
+            [
+              18,
+              20,
+              32,
+              0
+            ],
+            [
+              18,
+              21,
+              32,
+              45
+            ],
+            [
+              19,
+              19,
+              32,
+              42
+            ],
+            [
+              19,
+              20,
+              32,
+              0
+            ],
+            [
+              19,
+              21,
+              32,
+              45
+            ],
+            [
+              20,
+              19,
+              32,
+              42
+            ],
+            [
+              20,
+              20,
+              32,
+              0
+            ],
+            [
+              20,
+              21,
+              32,
+              45
+            ],
+            [
+              21,
+              20,
+              32,
+              38
+            ]
+          ],
+          "LifeA": [],
+          "LifeB": [
+            [
+              18,
+              20,
+              0,
+              255
+            ],
+            [
+              19,
+              20,
+              0,
+              106
+            ],
+            [
+              20,
+              20,
+              0,
+              98
+            ]
+          ]
+        },
+        "final_words": {
+          "MePlane": 2,
+          "MeLocX": 18,
+          "MeLocY": 20,
+          "MeType": 16,
+          "MeDir": 6,
+          "MeMode": 0,
+          "MeEgg": 0,
+          "MeNestStarted": 1,
+          "MeHealth": 100,
+          "BpopT": 3,
+          "BlkQueens": 1,
+          "ListIndexB": 2,
+          "TilesDugB": 3,
+          "LastThemeSong": 0
+        },
+        "counts": {
+          "SetLife": 12,
+          "DigMyTile": 3,
+          "myBeginSong": 2,
+          "YellowDialog": 1
+        },
+        "dig_coordinates": [
+          [
+            2,
+            20,
+            20
+          ],
+          [
+            2,
+            19,
+            20
+          ],
+          [
+            2,
+            18,
+            20
+          ]
+        ],
+        "set_map_values": []
+      },
+      "fight_kind2_song_complete": {
+        "target": "AnimYellowFight",
+        "args": [
+          1,
+          20,
+          20,
+          2,
+          16,
+          2
+        ],
+        "dirt": false,
+        "music_done_at_first_check": true,
+        "modeled_elapsed_mac_ticks": 3,
+        "final_grid_changes": {
+          "MapA": [],
+          "MapB": [],
+          "LifeA": [],
+          "LifeB": []
+        },
+        "final_words": {
+          "MePlane": 1,
+          "MeLocX": 20,
+          "MeLocY": 20,
+          "MeType": 16,
+          "MeDir": 2,
+          "MeMode": 0,
+          "MeEgg": 0,
+          "MeNestStarted": 0,
+          "MeHealth": 37,
+          "BpopT": 2,
+          "BlkQueens": 0,
+          "ListIndexB": 0,
+          "TilesDugB": 0,
+          "LastThemeSong": 0
+        },
+        "counts": {
+          "SetLife": 2
+        },
+        "dig_coordinates": [],
+        "set_map_values": []
+      },
+      "insanity_queen_tail": {
+        "target": "AnimYellowInsane",
+        "args": [
+          2,
+          20,
+          20,
+          2,
+          96
+        ],
+        "dirt": true,
+        "music_done_at_first_check": true,
+        "modeled_elapsed_mac_ticks": 45,
+        "final_grid_changes": {
+          "MapA": [],
+          "MapB": [
+            [
+              18,
+              21,
+              32,
+              44
+            ],
+            [
+              19,
+              19,
+              32,
+              40
+            ],
+            [
+              19,
+              21,
+              32,
+              2
+            ],
+            [
+              19,
+              22,
+              32,
+              45
+            ],
+            [
+              20,
+              18,
+              32,
+              42
+            ],
+            [
+              20,
+              19,
+              32,
+              5
+            ],
+            [
+              20,
+              21,
+              32,
+              0
+            ],
+            [
+              20,
+              22,
+              32,
+              45
+            ],
+            [
+              21,
+              18,
+              32,
+              42
+            ],
+            [
+              21,
+              19,
+              32,
+              2
+            ],
+            [
+              21,
+              20,
+              32,
+              1
+            ],
+            [
+              21,
+              21,
+              32,
+              3
+            ],
+            [
+              21,
+              22,
+              32,
+              45
+            ],
+            [
+              22,
+              19,
+              32,
+              38
+            ],
+            [
+              22,
+              20,
+              32,
+              38
+            ],
+            [
+              22,
+              21,
+              32,
+              38
+            ]
+          ],
+          "LifeA": [],
+          "LifeB": []
+        },
+        "final_words": {
+          "MePlane": 2,
+          "MeLocX": 20,
+          "MeLocY": 20,
+          "MeType": 96,
+          "MeDir": 2,
+          "MeMode": 0,
+          "MeEgg": 0,
+          "MeNestStarted": 0,
+          "MeHealth": 37,
+          "BpopT": 2,
+          "BlkQueens": 0,
+          "ListIndexB": 0,
+          "TilesDugB": 6,
+          "LastThemeSong": 0
+        },
+        "counts": {
+          "SetLife": 36,
+          "RRand": 14,
+          "DigMyTile": 6
+        },
+        "dig_coordinates": [
+          [
+            2,
+            20,
+            21
+          ],
+          [
+            2,
+            21,
+            19
+          ],
+          [
+            2,
+            20,
+            19
+          ],
+          [
+            2,
+            21,
+            21
+          ],
+          [
+            2,
+            21,
+            20
+          ],
+          [
+            2,
+            19,
+            21
+          ]
+        ],
+        "set_map_values": []
+      },
+      "insanity_occupied_neighbor": {
+        "target": "AnimYellowInsane",
+        "args": [
+          2,
+          20,
+          20,
+          2,
+          16
+        ],
+        "dirt": true,
+        "music_done_at_first_check": true,
+        "modeled_elapsed_mac_ticks": 45,
+        "final_grid_changes": {
+          "MapA": [],
+          "MapB": [],
+          "LifeA": [],
+          "LifeB": [
+            [
+              21,
+              20,
+              18,
+              0
+            ]
+          ]
+        },
+        "final_words": {
+          "MePlane": 2,
+          "MeLocX": 20,
+          "MeLocY": 20,
+          "MeType": 16,
+          "MeDir": 2,
+          "MeMode": 0,
+          "MeEgg": 0,
+          "MeNestStarted": 0,
+          "MeHealth": 37,
+          "BpopT": 2,
+          "BlkQueens": 0,
+          "ListIndexB": 0,
+          "TilesDugB": 0,
+          "LastThemeSong": 0
+        },
+        "counts": {
+          "SetLife": 18,
+          "RRand": 12
+        },
+        "dig_coordinates": [],
+        "set_map_values": []
+      }
+    },
+    "theme_threshold": [
+      {
+        "now": 7299,
+        "initial_last_tick": 100,
+        "initial_variant": 2,
+        "last_tick": 100,
+        "variant": 2,
+        "song_requests": []
+      },
+      {
+        "now": 7300,
+        "initial_last_tick": 100,
+        "initial_variant": 2,
+        "last_tick": 7300,
+        "variant": 0,
+        "song_requests": [
+          [
+            10003,
+            126
+          ]
+        ]
+      },
+      {
+        "now": 7301,
+        "initial_last_tick": 100,
+        "initial_variant": 2,
+        "last_tick": 7301,
+        "variant": 0,
+        "song_requests": [
+          [
+            10003,
+            126
+          ]
+        ]
+      }
+    ],
+    "directed_trace_sha256": "f5bd50562d7d569c2950068f4a223c60d6d1fa3dced98a1fdd76d8ad6def5c9c"
+  }
+}

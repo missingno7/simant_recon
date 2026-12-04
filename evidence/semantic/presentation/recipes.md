@@ -92,6 +92,54 @@ reports retain summary counts and digests only. Other cut points and
 the phase 2 queen-focus measurement use the observer and recipes described
 in the oracle documentation. [Recorded results](measurements.json) · [Oracle](../../../oracle/README.md)
 
+## Paired ideal-clock and directed probes
+
+```powershell
+$work = 'build/workers/pres-effects-2'
+New-Item -ItemType Directory -Force $work | Out-Null
+python -m evidence.semantic.presentation.ideal_probe --out "$work/ideal-final"
+$observer = "$work/ideal-final/observer-build.json"
+python -m evidence.semantic.presentation.yard_cohort --out "$work/sampled" --observer $observer --steps 384 --seeds 20 --jobs 24
+python -m evidence.semantic.presentation.yard_cohort --out "$work/sampled-stock" --observer $observer --steps 384 --seeds 12 --jobs 10 --stocked --cadences 1 4
+python -m evidence.semantic.presentation.yard_cohort --out "$work/clocks" --observer $observer --steps 448 --seeds 1 --jobs 4 --clock-fixture --cadences 1 4
+python -m evidence.semantic.presentation.animation_probe --out "$work/animation.json"
+python -m evidence.semantic.presentation.summarize_probes $work --out "$work/probe-results.json"
+```
+
+The paired runs use a fresh Full Game per seed/view/speed combination.
+The observer sets S and R at the first DOS step. The open lane uses a named
+Yard-view command at step 48. Immediately before step 65 the observer sets
+the speed and turns off optional Events dialogs, except in the clock fixture.
+The stocked fixture seeds 32 airborne ants and 50 stored black queens, leaving
+the original stock consumption and replenishment rules active. The thin-redraw
+lanes keep one of every four naturally admitted outer-loop drawing blocks.
+They still execute the original wait and input pumps. The first interval
+includes the unmodified redraw following step 64. Lower `--jobs` to fit the host.
+
+The cohort runner verifies the named input dispatches, continuous step trace,
+speed and logical yard gate in each completed window. It exits nonzero after
+writing both successful outcomes and failures if any trial is incomplete.
+The summary excludes the corresponding partners within each speed/cadence
+group and separately reports animation events in incomplete prefixes. The
+recorded idle and stocked runs had three and ten failures respectively,
+including clock stalls in modal paths and guest faults. The 4,000 paired
+bootstrap resamples use the seed as the unit and retain each lane's emulated
+time exposure. The finite cat partition replays pre-gate S values through the
+same feedback and masks with both downstream prerequisites held true.
+
+The clock fixture uses the truthy value 2 for the Silly option so the
+simulation's equality-to-one reset leaves the injected speech candidates
+armed. It starts with expired ribbons and speech. Several expiry sites can
+clear the same ribbon, and it counts human flag transitions separately from
+stores of zero to an already clear flag. Theme timing is checked at the DOS
+routine entry both around the threshold and against the actual recorded clock
+samples. The latter starts 60 software ticks short of the deadline and supplies
+a hypothetical attempt at each step. The animation runner
+uses the same isolated original-code engine as the conditional oracle. It
+models waits and UI/audio callbacks, supplies the specified insanity R offsets
+and traces original Life, terrain and dig functions. Save the raw host logs and
+trace files in the work directory. [Published probe summary](probe-results.json)
+
 ## Macintosh and Windows static checks
 
 The documented Mac lift-plan location was absent from the reference project.

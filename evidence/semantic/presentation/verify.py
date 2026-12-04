@@ -44,6 +44,13 @@ def check_registry(doc):
     schedule = read(HERE.parent / "execution-model/schedule.json")
     windows_doc = read(HERE.parent / "windows/differences.json")
     measurements = read(HERE / "measurements.json")
+    if "probe_measurements" in doc["references"]:
+        probes = read(HERE / doc["references"]["probe_measurements"])
+        require(probes["schema"] == "simant-presentation-measurements-v2",
+                "Unknown presentation probe schema")
+        for key in ("ordinary", "stocked", "clock_fixture", "animations", "cat_conditional_partition"):
+            require(key in probes and key not in measurements, f"Missing or duplicate probe result {key}")
+            measurements[key] = probes[key]
     rng = read(HERE.parent / "execution-model/rng.json")
     rng_sites = {(row["caller"], row["citation"]["line"], row["callee"]): row["citation"]
                  for row in rng["consumers"]}
