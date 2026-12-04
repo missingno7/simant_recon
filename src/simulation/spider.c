@@ -1,3 +1,4 @@
+#include "yard_ids.h"
 /*
  * Initializes and advances the spider and scans for prey. It tracks targets, queen hunting and
  * spider death.
@@ -46,8 +47,8 @@ void far InitSpider(void)
         SpidOn = 0;
     SpidX = 0x400;
     SpidY = 0x200;
-    MeSMode = SMode = 0;
-    Starg = -2;
+    MeSMode = SMode = SPIDER_STATE_IDLE; /* Both state and command initialise to zero. */
+    Starg = SPIDER_TARGET_NONE;
     StargLife = -1;
     SuserY = SuserX = 64;
 }
@@ -102,21 +103,21 @@ void far MoveSpider(void)
     int d;
     int r;
 
-    Scycle2 = (Scycle2 + 1) & 0x3ff;
+    Scycle2 = (Scycle2 + 1) & SPIDER_PHASE_MASK;
     x = SpidX >> 4;
     y = SpidY >> 4;
-    if (MeMode == 1 && SMode != 2 && SMode != 3) {
-        if (MeSMode == 7) {
+    if (MeMode == 1 && SMode != SPIDER_STATE_PURSUE && SMode != SPIDER_STATE_FEED) {
+        if (MeSMode == SPIDER_COMMAND_LONG_HUNT) {
             Starg = SFoundAnt();
-            if (Starg != -2) {
-                SMode = 2;
+            if (Starg != SPIDER_TARGET_NONE) {
+                SMode = SPIDER_STATE_PURSUE;
                 if (Starg >= 0)
                     StargLife = AlistT[Starg];
                 else
                     StargLife = 0xff;
                 return;
             }
-        } else if (MeSMode == 8)
+        } else if (MeSMode == SPIDER_COMMAND_LASER)
             SpiderScan();
         d = (int)GetDis(MeLocX, MeLocY, SuserX, SuserY);
         if (d < 1) {
@@ -135,15 +136,15 @@ void far MoveSpider(void)
         if (MeCmd && d > 2) {
             SpidX += 5 * SpX[SpidDir];
             SpidY += 5 * SpY[SpidDir];
-            Scycle = (Scycle + 2) & 0x3ff;
+            Scycle = (Scycle + 2) & SPIDER_PHASE_MASK;
         } else {
             SpidX += SpX[SpidDir];
             SpidY += SpY[SpidDir];
-            Scycle = (Scycle + 1) & 0x3ff;
+            Scycle = (Scycle + 1) & SPIDER_PHASE_MASK;
         }
         MeLocX = SpidX >> 4;
         MeLocY = SpidY >> 4;
-        if (OptionStates[0])
+        if (OptionStates[OPTION_AUTOTRACK])
             GotoMyAnt();
         return;
     }
@@ -164,7 +165,7 @@ void far MoveSpider(void)
         }
         return;
     }
-    if (!(Scycle2 & 3) && SMode < 5) {
+    if (!(Scycle2 & 3) && SMode < SPIDER_STATE_DYING) {
         r = ScanForAnts();
         if (r > 8) {
             KillSpider();
@@ -175,12 +176,12 @@ void far MoveSpider(void)
                 if (SpidRevenge < 3)
                     return;
                 if (SpidRevenge >= 5)
-                    MeSMode = 8;
+                    MeSMode = SPIDER_COMMAND_LASER;
                 else
-                    MeSMode = 7;
+                    MeSMode = SPIDER_COMMAND_LONG_HUNT;
                 if (SpidRevenge >= 6 && !SRand2()) {
                     SpidRevenge = 0;
-                    MeSMode = 0;
+                    MeSMode = SPIDER_COMMAND_NORMAL;
                 }
                 return;
             }
@@ -189,17 +190,17 @@ void far MoveSpider(void)
             return;
         }
         if (r > 4)
-            SMode = 4;
+            SMode = SPIDER_STATE_EVADE;
     }
-    if (SMode < 4 && MeSMode == 8)
+    if (SMode < SPIDER_STATE_EVADE && MeSMode == SPIDER_COMMAND_LASER)
         SpiderScan();
     switch (SMode) {
-    case 0:
+    case SPIDER_STATE_IDLE:
         Scycle = 2;
         if (!SRand1(150))
-            SMode = 1;
+            SMode = SPIDER_STATE_WANDER;
         if ((Starg = SFoundAnt()) != -2) {
-            SMode = 2;
+            SMode = SPIDER_STATE_PURSUE;
             if (Starg >= 0)
                 StargLife = AlistT[Starg];
             else
@@ -208,23 +209,23 @@ void far MoveSpider(void)
         }
         if (!SRand1(30))
             SpidDir = TurnTab[SpidDir][SRand1(8)];
-        if (MeSMode == 8)
+        if (MeSMode == SPIDER_COMMAND_LASER)
             SpiderScan();
         break;
-    case 1:
+    case SPIDER_STATE_WANDER:
         if (RevSpider) {
             SpidX -= SpX[SpidDir];
             SpidY -= SpY[SpidDir];
-            Scycle = (Scycle - 1) & 0x3ff;
+            Scycle = (Scycle - 1) & SPIDER_PHASE_MASK;
         } else {
             SpidX += SpX[SpidDir];
             SpidY += SpY[SpidDir];
-            Scycle = (Scycle + 1) & 0x3ff;
+            Scycle = (Scycle + 1) & SPIDER_PHASE_MASK;
         }
         if (!SRand1(20))
             SpidDir = TurnTab[SpidDir][SRand1(8)];
         if ((Starg = SFoundAnt()) != -2) {
-            SMode = 2;
+            SMode = SPIDER_STATE_PURSUE;
             if (Starg >= 0)
                 StargLife = AlistT[Starg];
             else
@@ -232,15 +233,15 @@ void far MoveSpider(void)
             return;
         }
         if (!SRand1(50)) {
-            SMode = 0;
+            SMode = SPIDER_STATE_IDLE;
             Scycle = 2;
         }
         break;
-    case 2:
+    case SPIDER_STATE_PURSUE:
         if (Starg >= 0) {
-            if ((AlistT[Starg] ^ StargLife) & 0xf0) {
-                SMode = 0;
-                Starg = -2;
+            if ((AlistT[Starg] ^ StargLife) & SPIDER_PREY_IDENTITY_MASK) {
+                SMode = SPIDER_STATE_IDLE;
+                Starg = SPIDER_TARGET_NONE;
                 if (MeMode != 1)
                     return;
                 y = SpidY >> 4;
@@ -249,15 +250,15 @@ void far MoveSpider(void)
                 SuserX = x;
                 MeLocX = x;
                 MeLocY = y;
-                if (MeSMode == 6)
-                    MeSMode = 0;
-                if (OptionStates[0])
+                if (MeSMode == SPIDER_COMMAND_CLICKED_PREY)
+                    MeSMode = SPIDER_COMMAND_NORMAL;
+                if (OptionStates[OPTION_AUTOTRACK])
                     GotoMyAnt();
                 return;
             }
         } else if (MePlane > 1) {
-            SMode = 0;
-            Starg = -2;
+            SMode = SPIDER_STATE_IDLE;
+            Starg = SPIDER_TARGET_NONE;
             return;
         }
         if (Starg < 0)
@@ -265,12 +266,12 @@ void far MoveSpider(void)
         else
             d = SGetDis(x, y, AlistX[Starg], AlistY[Starg]);
         if (d > 64 && MeMode != 1) {
-            SMode = 0;
-            Starg = -2;
+            SMode = SPIDER_STATE_IDLE;
+            Starg = SPIDER_TARGET_NONE;
             return;
         }
         if (d < 2) {
-            SMode = 3;
+            SMode = SPIDER_STATE_FEED;
             SpidX = (SpidX & 0xfff0) + 8;
             SpidY = (SpidY & 0xfff0) + 8;
             goto eat;
@@ -287,32 +288,32 @@ void far MoveSpider(void)
         if (RevSpider) {
             SpidX -= 5 * SpX[SpidDir];
             SpidY -= 5 * SpY[SpidDir];
-            Scycle = (Scycle - 2) & 0x3ff;
+            Scycle = (Scycle - 2) & SPIDER_PHASE_MASK;
         } else {
             SpidX += 5 * SpX[SpidDir];
             SpidY += 5 * SpY[SpidDir];
-            Scycle = (Scycle + 2) & 0x3ff;
+            Scycle = (Scycle + 2) & SPIDER_PHASE_MASK;
         }
         if (MeMode == 1) {
             MeLocX = SpidX >> 4;
             MeLocY = SpidY >> 4;
-            if (OptionStates[0])
+            if (OptionStates[OPTION_AUTOTRACK])
                 GotoMyAnt();
         }
         break;
-    case 3:
+    case SPIDER_STATE_FEED:
     eat:
         if (MeMode == 1) {
             MeLocX = SpidX >> 4;
             MeLocY = SpidY >> 4;
-            if (MeSMode == 6)
-                MeSMode = 0;
-            if (OptionStates[0])
+            if (MeSMode == SPIDER_COMMAND_CLICKED_PREY)
+                MeSMode = SPIDER_COMMAND_NORMAL;
+            if (OptionStates[OPTION_AUTOTRACK])
                 GotoMyAnt();
         }
-        if (Starg != -2) {
+        if (Starg != SPIDER_TARGET_NONE) {
             if (Starg >= 0) {
-                if (!(((unsigned char)StargLife ^ AlistT[Starg]) & 0xf0)) {
+                if (!(((unsigned char)StargLife ^ AlistT[Starg]) & SPIDER_PREY_IDENTITY_MASK)) {
                     if (StargLife & 0x80) {
                         RAntsEaten++;
                         SCorpseBase = 4;
@@ -323,7 +324,7 @@ void far MoveSpider(void)
                     LifeA[AlistX[Starg]][AlistY[Starg]] = 0;
                     AlistT[Starg] = 0;
                 } else {
-                    Starg = -2;
+                    Starg = SPIDER_TARGET_NONE;
                     goto done;
                 }
             } else {
@@ -332,8 +333,8 @@ void far MoveSpider(void)
                 YellowDeath(1);
                 SCorpseBase = 0;
             }
-            Starg = -2;
-            EatCnt = MeSMode >= 7 ? 11 : 50;
+            Starg = SPIDER_TARGET_NONE;
+            EatCnt = MeSMode >= SPIDER_COMMAND_LONG_HUNT ? 11 : 50;
         }
         d = (SeatX[SpidDir] + x) & 0x7f;
         r = (SeatY[SpidDir] + y) & 0x3f;
@@ -347,36 +348,36 @@ void far MoveSpider(void)
         }
         if (--SpidBurpCnt == 0) {
             SpidBurpCnt = 10;
-            if (OptionStates[5] && !SRand2())
+            if (OptionStates[OPTION_SILLY_SOUNDS] && !SRand2())
                 myBeginSound(SND_FOOD_OR_WALL_ACTION, 0, 10);
         }
         DeadAntHere(d, r, SCorpseBase);
     done:
-        SMode = 0;
+        SMode = SPIDER_STATE_IDLE;
         if (MeMode == 1) {
-            if (MeSMode == 6)
-                MeSMode = 0;
+            if (MeSMode == SPIDER_COMMAND_CLICKED_PREY)
+                MeSMode = SPIDER_COMMAND_NORMAL;
             SuserX = x;
             SuserY = y;
         }
         break;
-    case 4:
+    case SPIDER_STATE_EVADE:
         SpidDir = TurnTab[SpidDir][SRand1(8)];
         if (RevSpider) {
             SpidX -= 5 * SpX[SpidDir];
             SpidY -= 5 * SpY[SpidDir];
-            Scycle = (Scycle - 2) & 0x3ff;
+            Scycle = (Scycle - 2) & SPIDER_PHASE_MASK;
         } else {
             SpidX += 5 * SpX[SpidDir];
             SpidY += 5 * SpY[SpidDir];
-            Scycle = (Scycle + 2) & 0x3ff;
+            Scycle = (Scycle + 2) & SPIDER_PHASE_MASK;
         }
         if (!SRand1(50)) {
-            SMode = 0;
+            SMode = SPIDER_STATE_IDLE;
             Scycle = 2;
         }
         break;
-    case 5:
+    case SPIDER_STATE_DYING:
         if (--DeathCnt == 0) {
             SMode = SpidOn = 0;
             DropFoodA(x, y);
@@ -428,7 +429,7 @@ int far ScanForAnts(void)
 
 void far KillSpider(void)
 {
-    SMode = 5;
+    SMode = SPIDER_STATE_DYING;
     DeathCnt = 500;
     Scycle = 0;
 }
@@ -455,30 +456,30 @@ int far SFoundAnt(void)
     sy = SpidY >> 4;
     x = sx;
     y = sy;
-    if (MeSMode == 7) {
+    if (MeSMode == SPIDER_COMMAND_LONG_HUNT) {
         for (i = ListIndexA - 1; i >= 0; i--)
             if (AlistT[i] && GetDis(sx, sy, AlistX[i], AlistY[i]) <= 800)
                 return i;
         if (MeMode == 0 && MePlane == 1 && GetDis(sx, sy, MeLocX, MeLocY) <= 800)
-            return -1;
-        return -2;
+            return SPIDER_TARGET_PLAYER;
+        return SPIDER_TARGET_NONE;
     }
     for (i = 0; i < 20; i++) {
         y += Dy8[SpidDir];
         x += Dx8[SpidDir];
         if (!IsValidA(x, y))
-            return -2;
+            return SPIDER_TARGET_NONE;
         if (GetDis(sx, sy, x, y) > 400)
-            return -2;
+            return SPIDER_TARGET_NONE;
         life = LifeA[x][y];
         if (life) {
             if (IsYellowAnt(life))
-                return -1;
+                return SPIDER_TARGET_PLAYER;
             if ((n = FindAntIndex(1, x, y, life)) >= 0)
                 return n;
         }
     }
-    return -2;
+    return SPIDER_TARGET_NONE;
 }
 
 extern int far fracCOS(int angle);
@@ -525,6 +526,7 @@ int far SpiderScan(void)
 }
 
 
+/* Manhattan tile distance; distinct from squared-distance GetDis used by scans. */
 int far SGetDis(int x1, int y1, int x2, int y2)
 {
     int dx = y2 - y1;

@@ -5,6 +5,10 @@
  * DOS: resident code; segment 205F; complete original translation unit.
  * Windows: none (DOS only), based on the platform-specific code or DOS release data.
  * Build profile: msc600ax; /AL /Os /Oe /Og /Gs /Zi.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * gfx_force_mono_modes: When nonzero driver selection remaps modes 0->5 and 6/8->7, and mode1
+ *   uses banked mono setup then records mode5.
  */
 
 #include "rect.h"
@@ -23,7 +27,7 @@ long g_6264[13] = {
     0x222e0L, 0x9c40L, 0xea60L, 0xea60L, 0xea60L, 0xea60L, 0x2e630L, 0xea60L,
     0L, 0L, 0x3a98L, 0x7530L, 0x7530L
 };
-int g_6298 = 0;
+int gfx_force_mono_modes = 0;
 /*
  * Display-mode indexed filename prefixes for graphics resources.
  */
@@ -44,27 +48,27 @@ extern void far Punt(char far *message);
 extern void far gfx_planar_init_640x350(void);
 extern void far gfx_mono_init_banked_640x400(void);
 extern void far gfx_load_fonts_mono_350_400(void);
-extern void far o20_39C7_0003(void);
+extern void far gfx_mono350_setup_noop(void);
 extern void far gfx_tandy_init_tandy(void);
 extern void far gfx_load_fonts_tandy(void);
-extern void far o20_39C7_0001(void);
+extern void far gfx_tandy_setup_noop(void);
 extern void far gfx_mono_init_hercules(void);
 extern void far gfx_load_fonts_hercules(void);
-extern void far o20_39C7_0000(void);
+extern void far gfx_hercules_setup_noop(void);
 extern void far gfx_planar_init_320x200(void);
 extern void far gfx_load_font_planar_320(void);
-extern void far o20_39C7_0004(void);
+extern void far gfx_planar320_setup_noop(void);
 extern void far gfx_mono_init_ega350_mono(void);
 extern void far gfx_vga8_init_vga256(void);
 extern void far gfx_load_fonts_vga256(void);
-extern void far o20_39C7_0006(void);
+extern void far gfx_vga256_setup_noop(void);
 extern void far gfx_mono_init_ega480_mono(void);
 extern void far gfx_load_fonts_mono_480(void);
-extern void far o20_39C7_0002(void);
+extern void far gfx_mono480_setup_noop(void);
 extern void far gfx_planar_init_640x480(void);
-extern void far o20_39C7_0211(void);
-extern void far o20_39C7_0005(void);
-extern void (far * near g_9130)(void);
+extern void far gfx_planar640_font_noop(void);
+extern void far gfx_planar640_setup_noop(void);
+extern void (far * near gfx_select_large_font_hook)(void);
 extern int near gfx_screen_width_pixels;
 extern struct Rect far gfx_screen_clip_list;
 extern int near gfx_screen_height_pixels;
@@ -144,7 +148,7 @@ void far gfx_select_driver_resources(char far *dbname)
         }
         gfx_display_mode = mode;
     }
-    if (g_6298) {
+    if (gfx_force_mono_modes) {
         switch (gfx_display_mode) {
         case 0:
             gfx_display_mode = 5;
@@ -164,57 +168,57 @@ void far gfx_select_driver_resources(char far *dbname)
     switch (gfx_display_mode) {
     case 0:
         gfx_planar_init_640x350();
-        o20_39C7_0211();
-        o20_39C7_0005();
+        gfx_planar640_font_noop();
+        gfx_planar640_setup_noop();
         break;
     case 1:
-        if (g_6298) {
+        if (gfx_force_mono_modes) {
             gfx_mono_init_banked_640x400();
             gfx_display_mode = 5;
         }
         gfx_load_fonts_mono_350_400();
-        o20_39C7_0003();
+        gfx_mono350_setup_noop();
         break;
     case 2:
         gfx_tandy_init_tandy();
         gfx_load_fonts_tandy();
-        o20_39C7_0001();
+        gfx_tandy_setup_noop();
         break;
     case 3:
         gfx_mono_init_hercules();
         gfx_load_fonts_hercules();
-        o20_39C7_0000();
+        gfx_hercules_setup_noop();
         break;
     case 4:
         gfx_planar_init_320x200();
         gfx_load_font_planar_320();
-        o20_39C7_0004();
+        gfx_planar320_setup_noop();
         break;
     case 5:
         gfx_mono_init_ega350_mono();
         gfx_load_fonts_mono_350_400();
-        o20_39C7_0003();
+        gfx_mono350_setup_noop();
         break;
     case 6:
         gfx_vga8_init_vga256();
         gfx_load_fonts_vga256();
-        o20_39C7_0006();
+        gfx_vga256_setup_noop();
         break;
     case 7:
         gfx_mono_init_ega480_mono();
         gfx_load_fonts_mono_480();
-        o20_39C7_0002();
+        gfx_mono480_setup_noop();
         break;
     case 8:
         gfx_planar_init_640x480();
-        o20_39C7_0211();
-        o20_39C7_0005();
+        gfx_planar640_font_noop();
+        gfx_planar640_setup_noop();
         break;
     default:
         Punt("Illegal graphics mode for this version of SimCity");
         break;
     }
-    (*g_9130)();
+    (*gfx_select_large_font_hook)();
     gfx_screen_clip_list.right = gfx_screen_width_pixels;
     gfx_screen_clip_list.bottom = gfx_screen_height_pixels;
     gfx_driver_initialized = 1;

@@ -10,5 +10,9 @@
  * The two caste vectors are saved independently.
  */
 
+/* Census groups: [0] eggs, [1] worker forms1/2/3/5, [2] soldier forms6/7/9, [3] caste4, [4]
+ * caste8, [5] queen heads12; excludes queen tails13 and fight14. */
 int far CastePopB[6];
+/* Census groups: [0] eggs, [1] worker forms1/2/3/5, [2] soldier forms6/7/9, [3] caste4, [4]
+ * caste8, [5] queen heads12; excludes queen tails13 and fight14. */
 int far CastePopR[6];

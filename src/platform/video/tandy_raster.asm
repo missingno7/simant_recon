@@ -13,6 +13,40 @@
 ; line buffer lives at offset 0 of the code segment (addressed as cs:[di]), and near
 ; subroutines return with retn inside far procs.
 ; The far pointers to the 25 entries live in the DGROUP dispatch table at 2276 (not reconstructed here).
+;
+; Descriptive symbol notes from DOS (names are ours):
+; gfx_tandy_dispatch_pointer: Far pointer initialized to DispatchS03; Tandy setup installs its
+;   raster callbacks through it.
+; gfx_tandy_line_step_y: Tandy Bresenham setup stores +1/-1 according to y2-y1 for diagonal
+;   steps.
+; gfx_tandy_line_step_x: Tandy Bresenham setup stores +1/-1 according to x2-x1 for diagonal
+;   steps.
+; gfx_tandy_line_major_step_y: Tandy line setup stores y direction, or zero when X is the major
+;   axis; used for negative-error iterations.
+; gfx_tandy_line_major_step_x: Tandy line setup stores x direction, or zero when Y is the major
+;   axis; used for negative-error iterations.
+; gfx_tandy_replicated_colours: Table has word k*1111h for colour index k=0..15.
+; gfx_tandy_mono_pair_colours: Four consecutive bytes encode two mono source bits as packed
+;   colour pairs: BB,BF,FB,FF (high nibble first).
+; gfx_tandy_pair_bg_fg: Second byte of the four-entry mono-pair colour table: background high
+;   nibble, foreground low nibble.
+; gfx_tandy_pair_fg_bg: Third byte of the four-entry mono-pair colour table: foreground high
+;   nibble, background low nibble, rotated from the preceding pair.
+; gfx_tandy_pair_fg_fg: Fourth byte of the four-entry mono-pair colour table, foreground
+;   replicated in both nibbles.
+; gfx_tandy_mono_row_bytes: Tandy raw mono-image setup stores (width+7)>>3; row expansion
+;   consumes that many packed one-bit source bytes into its code-segment line buffer.
+; gfx_tandy_row_left_skip: Tandy row preparation stores clip_left_pixels/2 here and advances
+;   source rows by this plus row-end skip.
+; gfx_tandy_pattern_nibble_masks: Repeated 0Fh/0Fh/F0h/F0h bytes selected by pattern row phase;
+;   Tandy patterned rectangles combine current fill colour and existing screen nibbles through
+;   them.
+; gfx_tandy_left_nibble_masks: Three-byte table FFh,0Fh,0; Tandy blit setup indexes the first
+;   two by left pixel parity to preserve pixels before the rectangle.
+; gfx_tandy_right_nibble_masks: Two bytes F0h,FFh indexed by right-end pixel parity during Tandy
+;   blit setup.
+; gfx_tandy_shift_row_and_mask: Zero-initialized four-byte object; shifted Tandy mono-row paths
+;   AND output bytes with its first byte.
 
 _DATA	segment word public 'DATA'
 	extrn	_gfx_clip_left_pixels:byte
@@ -23,7 +57,7 @@ _DATA	segment word public 'DATA'
 	extrn	_gfx_video_segment:byte
 	extrn	_gfx_screen_width_pixels:byte
 	extrn	_gfx_screen_height_pixels:byte
-	extrn	_g_3DD2:byte
+	extrn	_gfx_raster_operation:byte
 	extrn	_gfx_cursor_draw_lock:byte
 	extrn	_gfx_active_font_offset:byte
 	extrn	_gfx_active_font_segment:byte
@@ -31,14 +65,14 @@ _DATA	segment word public 'DATA'
 	extrn	_gfx_font_height_pixels:byte
 	extrn	_fontWidth:byte
 	extrn	__foreColor:byte
-	extrn	_g_3DE2:byte
-	extrn	_g_3DEA:byte
-	extrn	_g_3DEC:byte
-	extrn	_g_3DED:byte
-	extrn	_g_3DEE:byte
-	extrn	_g_3DEF:byte
-	extrn	_g_3DF2:byte
-	extrn	_g_3DFC:byte
+	extrn	_gfx_background_colour:byte
+	extrn	_gfx_blit_row_skip_bytes:byte
+	extrn	_gfx_blit_left_edge_mask:byte
+	extrn	_gfx_blit_right_edge_mask:byte
+	extrn	_gfx_blit_bit_shift:byte
+	extrn	_gfx_blit_leading_byte_carry:byte
+	extrn	_gfx_blit_source_row_bytes:byte
+	extrn	_gfx_screen_row_offsets:byte
 	extrn	_gfx_colour_translation:byte
 	extrn	_cursor_drawn_flag:byte
 	extrn	_cursor_update_lock:byte
@@ -47,23 +81,23 @@ _DATA	segment word public 'DATA'
 	extrn	_cursor_drawn_bottom:byte
 	extrn	_cursor_drawn_right:byte
 	extrn	_cursor_show_level:byte
-	extrn	_g_4366:byte
+	extrn	_kbd_pointer_suppressed:byte
 	extrn	_clip_active_list_segment:byte
 ; S03 private data (DGROUP:220E-2307): driver state, palette map (_gfx_tandy_colour_map), bank offsets,
 ; pixel masks, the dispatch table the game calls through and a far pointer to it, colour tables.
-_g_220E	db	0, 0
-_g_2210	db	0, 0
-_g_2212	db	0, 0
-_g_2214	db	0, 0
+_gfx_tandy_line_step_y	db	0, 0
+_gfx_tandy_line_step_x	db	0, 0
+_gfx_tandy_line_major_step_y	db	0, 0
+_gfx_tandy_line_major_step_x	db	0, 0
 _gfx_tandy_colour_map	db	00Fh, 00Eh, 00Ch, 4, 00Dh, 5, 1, 00Bh, 2, 00Ah, 6, 6
 	db	7, 7, 8, 0
-_g_2226	db	0
-_g_2227	db	0
-_g_2228	db	0
-_g_2229	db	0
-_g_222A	db	0, 0
-_g_222C	db	0, 0, 0, 0, 0, 020h, 0, 040h, 0, 060h
-_g_2236	db	00Fh, 00Fh, 0F0h, 0F0h, 00Fh, 00Fh, 0F0h, 0F0h, 00Fh, 00Fh, 0F0h, 0F0h
+_gfx_tandy_mono_pair_colours	db	0
+_gfx_tandy_pair_bg_fg	db	0
+_gfx_tandy_pair_fg_bg	db	0
+_gfx_tandy_pair_fg_fg	db	0
+_gfx_tandy_mono_row_bytes	db	0, 0
+_gfx_tandy_row_left_skip	db	0, 0, 0, 0, 0, 020h, 0, 040h, 0, 060h
+_gfx_tandy_pattern_nibble_masks	db	00Fh, 00Fh, 0F0h, 0F0h, 00Fh, 00Fh, 0F0h, 0F0h, 00Fh, 00Fh, 0F0h, 0F0h
 	db	00Fh, 00Fh, 0F0h, 0F0h, 0FFh, 0F0h, 00Fh, 0FFh, 0F0h, 0FFh, 0FFh, 00Fh
 	db	0FFh, 0F0h, 00Fh, 0FFh, 0F0h, 0FFh, 0FFh, 00Fh, 0FFh, 0FFh, 0FFh, 0FFh
 	db	0FFh, 0FFh, 0FFh, 0FFh, 0FFh, 0FFh, 0FFh, 0FFh, 0FFh, 0FFh, 0FFh, 0FFh
@@ -95,12 +129,12 @@ DispatchS03	label	dword
 	dd	_gfx_tandy_reserved_noop
 	dd	_gfx_tandy_set_raster_op
 	dd	_gfx_tandy_move_box
-_g_22DA	dd	DGROUP:DispatchS03
+_gfx_tandy_dispatch_pointer	dd	DGROUP:DispatchS03
 	db	0
-_g_22DF	db	0FFh, 00Fh, 0
-_g_22E2	db	0F0h, 0FFh
-_g_22E4	db	0, 0, 0, 0
-_g_22E8	db	0, 0, 011h, 011h, 022h, 022h, 033h, 033h, 044h, 044h, 055h, 055h
+_gfx_tandy_left_nibble_masks	db	0FFh, 00Fh, 0
+_gfx_tandy_right_nibble_masks	db	0F0h, 0FFh
+_gfx_tandy_shift_row_and_mask	db	0, 0, 0, 0
+_gfx_tandy_replicated_colours	db	0, 0, 011h, 011h, 022h, 022h, 033h, 033h, 044h, 044h, 055h, 055h
 	db	066h, 066h, 077h, 077h, 088h, 088h, 099h, 099h, 0AAh, 0AAh, 0BBh, 0BBh
 	db	0CCh, 0CCh, 0DDh, 0DDh, 0EEh, 0EEh, 0FFh, 0FFh
 _DATA	ends
@@ -167,7 +201,7 @@ _gfx_tandy_init_tandy	proc	far
 	mov byte ptr _gfx_font_height_pixels, 2
 	mov byte ptr _fontWidth, 8
 	xor ax, ax
-	mov di, OFFSET DGROUP:_g_3DFC
+	mov di, OFFSET DGROUP:_gfx_screen_row_offsets
 	mov es, word ptr _gfx_screen_bitmap_segment
 L016A:
 	stosw
@@ -176,7 +210,7 @@ L016A:
 	add ax, 80A0h
 L0173:
 	loop L016A
-	les si, dword ptr _g_22DA
+	les si, dword ptr _gfx_tandy_dispatch_pointer
 	call far ptr _gfx_install_driver_callbacks
 	mov ax, 9
 	push ax
@@ -203,7 +237,7 @@ _gfx_tandy_gsetattrib	proc	far
 	mov byte ptr __foreColor, al
 	mov ax, word ptr [bp+8]
 	and al, 0Fh
-	mov byte ptr _g_3DE2, al
+	mov byte ptr _gfx_background_colour, al
 	pop bp
 	retf
 _gfx_tandy_gsetattrib	endp
@@ -287,7 +321,7 @@ L0268:
 	xor bh, bh
 	mov bl, byte ptr __foreColor
 	shl bl, 1
-	mov ax, word ptr [bx+_g_22E8]
+	mov ax, word ptr [bx+_gfx_tandy_replicated_colours]
 	mov byte ptr [bp-4], al
 	mov es, word ptr _gfx_video_segment
 	mov bx, word ptr [bp+8]
@@ -305,7 +339,7 @@ L0268:
 	je L02C3
 	mov word ptr [bp+8], cx
 	add bx, bx
-	mov di, word ptr [bx+_g_3DFC]
+	mov di, word ptr [bx+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	mov bl, al
 	and bl, 1
@@ -332,7 +366,7 @@ L02C6:
 L02D1:
 	mov bx, di
 	mov ah, byte ptr es:[di]
-	mov al, byte ptr [si+_g_2236]
+	mov al, byte ptr [si+_gfx_tandy_pattern_nibble_masks]
 	mov dl, al
 	not dl
 	and al, byte ptr [bp-4]
@@ -370,7 +404,7 @@ L031A:
 L0320:
 	push di
 	mov cl, bh
-	mov ah, byte ptr [si+_g_2236]
+	mov ah, byte ptr [si+_gfx_tandy_pattern_nibble_masks]
 L0327:
 	mov al, ah
 	mov dl, al
@@ -400,7 +434,7 @@ L0353:
 L035C:
 	mov bx, di
 	mov ah, byte ptr es:[di]
-	mov al, byte ptr [si+_g_2236]
+	mov al, byte ptr [si+_gfx_tandy_pattern_nibble_masks]
 	mov dl, al
 	not dl
 	and al, byte ptr [bp-4]
@@ -428,7 +462,7 @@ L0390:
 	call far ptr _mouse_refresh_cursor
 	jmp short L03B8
 L03AC:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L03B8
 	call far ptr _mouse_show_cursor
 L03B8:
@@ -491,11 +525,11 @@ L0432:
 	xor bh, bh
 	mov bl, byte ptr __foreColor
 	shl bl, 1
-	mov ax, word ptr [bx+_g_22E8]
+	mov ax, word ptr [bx+_gfx_tandy_replicated_colours]
 	mov byte ptr [bp-4], al
-	mov bl, byte ptr _g_3DE2
+	mov bl, byte ptr _gfx_background_colour
 	shl bl, 1
-	mov ax, word ptr [bx+_g_22E8]
+	mov ax, word ptr [bx+_gfx_tandy_replicated_colours]
 	mov byte ptr [bp-6], al
 	mov es, word ptr _gfx_video_segment
 	mov bx, word ptr [bp+8]
@@ -513,7 +547,7 @@ L0432:
 	je L049A
 	mov word ptr [bp+8], cx
 	add bx, bx
-	mov di, word ptr [bx+_g_3DFC]
+	mov di, word ptr [bx+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	mov bl, al
 	and bl, 1
@@ -540,7 +574,7 @@ L049D:
 L04A8:
 	mov bx, di
 	mov ah, byte ptr es:[di]
-	mov al, byte ptr [si+_g_2236]
+	mov al, byte ptr [si+_gfx_tandy_pattern_nibble_masks]
 	mov dl, al
 	not dl
 	and al, byte ptr [bp-4]
@@ -578,7 +612,7 @@ L04F1:
 L04F7:
 	push di
 	mov cl, bh
-	mov ah, byte ptr [si+_g_2236]
+	mov ah, byte ptr [si+_gfx_tandy_pattern_nibble_masks]
 L04FE:
 	mov al, ah
 	mov dl, al
@@ -609,7 +643,7 @@ L052A:
 L0536:
 	mov bx, di
 	mov ah, byte ptr es:[di]
-	mov al, byte ptr [si+_g_2236]
+	mov al, byte ptr [si+_gfx_tandy_pattern_nibble_masks]
 	mov dl, al
 	not dl
 	and al, byte ptr [bp-4]
@@ -637,7 +671,7 @@ L056A:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0592
 L0586:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0592
 	call far ptr _mouse_show_cursor
 L0592:
@@ -697,7 +731,7 @@ L0609:
 	mov bx, word ptr [bp+0Eh]
 	and bx, 0Fh
 	shl bx, 1
-	mov dl, byte ptr [bx+_g_22E8]
+	mov dl, byte ptr [bx+_gfx_tandy_replicated_colours]
 	mov es, word ptr _gfx_video_segment
 	mov bx, word ptr [bp+8]
 	mov cx, word ptr [bp+0Ch]
@@ -705,7 +739,7 @@ L0609:
 	je L064B
 	mov word ptr [bp+8], cx
 	add bx, bx
-	mov di, word ptr [bx+_g_3DFC]
+	mov di, word ptr [bx+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	mov bl, al
 	and bl, 1
@@ -808,7 +842,7 @@ L06DA:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0702
 L06F6:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0702
 	call far ptr _mouse_show_cursor
 L0702:
@@ -882,7 +916,7 @@ L0788:
 	mov bx, 0A0h
 	mov si, word ptr [bp+8]
 	add si, si
-	mov si, word ptr [si+_g_3DFC]
+	mov si, word ptr [si+_gfx_screen_row_offsets]
 	mov dx, bx
 	mov ax, word ptr [bp+6]
 	sar ax, 1
@@ -926,7 +960,7 @@ L07D9:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0802
 L07F6:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0802
 	call far ptr _mouse_show_cursor
 L0802:
@@ -951,7 +985,7 @@ _gfx_tandy_set_xor	proc	far
 	mov word ptr cs:L0FAD, ax
 	mov word ptr cs:L0FCC, ax
 	mov word ptr cs:L0FDC, ax
-	mov byte ptr _g_3DD2, 18h
+	mov byte ptr _gfx_raster_operation, 18h
 	retf
 _gfx_tandy_set_xor	endp
 
@@ -969,7 +1003,7 @@ _gfx_tandy_set_copy	proc	far
 	mov word ptr cs:L0BD8, ax
 	mov word ptr cs:L0BF3, ax
 	mov word ptr cs:L0C01, ax
-	mov byte ptr _g_3DD2, 0
+	mov byte ptr _gfx_raster_operation, 0
 	retf
 _gfx_tandy_set_copy	endp
 
@@ -987,7 +1021,7 @@ _gfx_tandy_set_and	proc	far
 	mov word ptr cs:L0BD8, ax
 	mov word ptr cs:L0BF3, ax
 	mov word ptr cs:L0C01, ax
-	mov byte ptr _g_3DD2, 8
+	mov byte ptr _gfx_raster_operation, 8
 	retf
 _gfx_tandy_set_and	endp
 
@@ -1005,7 +1039,7 @@ _gfx_tandy_set_or	proc	far
 	mov word ptr cs:L0BD8, ax
 	mov word ptr cs:L0BF3, ax
 	mov word ptr cs:L0C01, ax
-	mov byte ptr _g_3DD2, 10h
+	mov byte ptr _gfx_raster_operation, 10h
 	retf
 _gfx_tandy_set_or	endp
 
@@ -1079,7 +1113,7 @@ _gfx_tandy_put_picture_raw	proc	far
 L0975:
 	mov bx, word ptr [bp+8]
 	add bx, bx
-	mov di, word ptr [bx+_g_3DFC]
+	mov di, word ptr [bx+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	test al, 1
 	je L0988
@@ -1102,7 +1136,7 @@ L09A8:
 	inc bx
 	inc bx
 	assume ss:DGROUP
-	mov di, word ptr ss:[bx+_g_3DFC]
+	mov di, word ptr ss:[bx+_gfx_screen_row_offsets]
 	assume ss:nothing
 	loop L09A8
 	jmp L09E1
@@ -1113,7 +1147,7 @@ L09B8:
 	mov dx, word ptr [bp+10h]
 	mov word ptr [bp-2], dx
 	assume ss:DGROUP
-	cmp byte ptr ss:_g_3DD2, 0
+	cmp byte ptr ss:_gfx_raster_operation, 0
 	assume ss:nothing
 	je L0A14
 L09CD:
@@ -1137,7 +1171,7 @@ L09E1:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0A0A
 L09FE:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0A0A
 	call far ptr _mouse_show_cursor
 L0A0A:
@@ -1185,26 +1219,26 @@ _gfx_tandy_prepare_bitmap_row	proc	far
 	and bh, 1
 	add bl, bh
 	sar bl, 1
-	mov byte ptr _g_3DEF, bl
+	mov byte ptr _gfx_blit_leading_byte_carry, bl
 	sar ax, 1
 	push ax
-	mov byte ptr _g_3DEA, al
+	mov byte ptr _gfx_blit_row_skip_bytes, al
 	mov bx, word ptr [bp+6]
 	and bx, 1
 	mov dx, bx
 	shl bl, 1
 	shl bl, 1
-	mov byte ptr _g_3DEE, bl
+	mov byte ptr _gfx_blit_bit_shift, bl
 	mov bx, dx
 	add bx, word ptr _gfx_clip_left_pixels
 	and bx, 1
-	mov ch, byte ptr [bx+_g_22DF]
-	mov byte ptr _g_3DEC, ch
+	mov ch, byte ptr [bx+_gfx_tandy_left_nibble_masks]
+	mov byte ptr _gfx_blit_left_edge_mask, ch
 	mov ax, word ptr [bp+0Eh]
 	mov bx, ax
 	inc bx
 	sar bx, 1
-	mov byte ptr _g_3DF2, bl
+	mov byte ptr _gfx_blit_source_row_bytes, bl
 	add ax, dx
 	mov bx, ax
 	inc ax
@@ -1214,20 +1248,20 @@ _gfx_tandy_prepare_bitmap_row	proc	far
 	mov ax, bx
 	dec bx
 	and bx, 1
-	mov ch, byte ptr [bx+_g_22E2]
-	mov byte ptr _g_3DED, ch
+	mov ch, byte ptr [bx+_gfx_tandy_right_nibble_masks]
+	mov byte ptr _gfx_blit_right_edge_mask, ch
 	add ax, 1
 	shr ax, 1
-	sub al, byte ptr _g_3DEA
+	sub al, byte ptr _gfx_blit_row_skip_bytes
 	mov bl, al
 	sub dl, al
-	mov byte ptr _g_3DEA, dl
+	mov byte ptr _gfx_blit_row_skip_bytes, dl
 	cmp bl, 1
 	jne L0AD7
-	mov bh, byte ptr _g_3DEC
-	and bh, byte ptr _g_3DED
-	mov byte ptr _g_3DEC, bh
-	mov byte ptr _g_3DED, bh
+	mov bh, byte ptr _gfx_blit_left_edge_mask
+	and bh, byte ptr _gfx_blit_right_edge_mask
+	mov byte ptr _gfx_blit_left_edge_mask, bh
+	mov byte ptr _gfx_blit_right_edge_mask, bh
 L0AD7:
 	assume ss:DGROUP
 	mov es, word ptr ss:_gfx_video_segment
@@ -1236,23 +1270,23 @@ L0AD7:
 	pop ax
 	add di, ax
 	assume ss:DGROUP
-	add di, word ptr ss:_g_3DEF
+	add di, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	add si, ax
 	assume ss:DGROUP
-	sub bl, byte ptr ss:_g_3DEF
+	sub bl, byte ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	retn
 _gfx_tandy_prepare_bitmap_row	endp
 
 _gfx_tandy_blit_row_rop	proc	far
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEF
+	add si, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	xor ch, ch
 	mov cl, bl
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DEC
+	mov bh, byte ptr ss:_gfx_blit_left_edge_mask
 	assume ss:nothing
 	and bh, bh
 	js L0B13
@@ -1268,7 +1302,7 @@ L0B05:
 	je L0B39
 L0B13:
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DED
+	mov bh, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	test bh, 0Fh
 	je L0B24
@@ -1292,19 +1326,19 @@ L0B2F:
 	stosb
 L0B39:
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEA
+	add si, word ptr ss:_gfx_blit_row_skip_bytes
 	assume ss:nothing
 	retn
 _gfx_tandy_blit_row_rop	endp
 
 _gfx_tandy_blit_row_copy	proc	far
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEF
+	add si, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	xor ch, ch
 	mov cl, bl
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DEC
+	mov bh, byte ptr ss:_gfx_blit_left_edge_mask
 	assume ss:nothing
 	and bh, bh
 	js L0B61
@@ -1318,7 +1352,7 @@ _gfx_tandy_blit_row_copy	proc	far
 	je L0B82
 L0B61:
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DED
+	mov bh, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	test bh, 0Fh
 	je L0B6F
@@ -1338,7 +1372,7 @@ L0B71:
 	stosb
 L0B82:
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEA
+	add si, word ptr ss:_gfx_blit_row_skip_bytes
 	assume ss:nothing
 	retn
 _gfx_tandy_blit_row_copy	endp
@@ -1351,7 +1385,7 @@ _gfx_tandy_shift_bitmap_row	proc	far
 	push bx
 	push ax
 	assume ss:DGROUP
-	mov ch, byte ptr ss:_g_3DF2
+	mov ch, byte ptr ss:_gfx_blit_source_row_bytes
 	assume ss:nothing
 	xor dh, dh
 	lea bx, [bp-0A2h]
@@ -1376,10 +1410,10 @@ L0B9D:
 	mov ds, ax
 	push si
 	lea si, [bp-0A2h]
-	add si, word ptr _g_3DEF
+	add si, word ptr _gfx_blit_leading_byte_carry
 	xor ch, ch
 	mov cl, bl
-	mov bh, byte ptr _g_3DEC
+	mov bh, byte ptr _gfx_blit_left_edge_mask
 	and bh, bh
 	js L0BE6
 	mov ah, byte ptr es:[di]
@@ -1393,7 +1427,7 @@ L0BD8:
 	dec cl
 	je L0C0B
 L0BE6:
-	mov bh, byte ptr _g_3DED
+	mov bh, byte ptr _gfx_blit_right_edge_mask
 	test bh, 1
 	je L0BF6
 L0BEF:
@@ -1461,27 +1495,27 @@ L0C67:
 	mov bl, byte ptr __foreColor
 	shl bl, 1
 	xor bh, bh
-	mov al, byte ptr [bx+_g_22E8]
-	mov byte ptr _g_2229, al
-	mov bl, byte ptr _g_3DE2
+	mov al, byte ptr [bx+_gfx_tandy_replicated_colours]
+	mov byte ptr _gfx_tandy_pair_fg_fg, al
+	mov bl, byte ptr _gfx_background_colour
 	shl bl, 1
 	xor bh, bh
-	mov ah, byte ptr [bx+_g_22E8]
-	mov byte ptr _g_2226, ah
+	mov ah, byte ptr [bx+_gfx_tandy_replicated_colours]
+	mov byte ptr _gfx_tandy_mono_pair_colours, ah
 	mov bl, ah
 	xor bl, al
 	and bl, 0F0h
 	xor bl, al
-	mov byte ptr _g_2227, bl
+	mov byte ptr _gfx_tandy_pair_bg_fg, bl
 	rol bl, 1
 	rol bl, 1
 	rol bl, 1
 	rol bl, 1
-	mov byte ptr _g_2228, bl
+	mov byte ptr _gfx_tandy_pair_fg_bg, bl
 	mov ax, word ptr [bp+8]
 	mov di, ax
 	add di, di
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	test ax, 1
 	jne L0D06
@@ -1511,7 +1545,7 @@ L0CD3:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0CFC
 L0CF0:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0CFC
 	call far ptr _mouse_show_cursor
 L0CFC:
@@ -1546,32 +1580,32 @@ L0D29:
 	and bh, 1
 	add bl, bh
 	sar bl, 1
-	mov byte ptr _g_3DEF, bl
+	mov byte ptr _gfx_blit_leading_byte_carry, bl
 	sar ax, 1
 	push ax
-	mov byte ptr _g_3DEA, al
+	mov byte ptr _gfx_blit_row_skip_bytes, al
 	mov bx, word ptr [bp+6]
 	and bx, 1
 	mov dx, bx
 	shl bl, 1
 	shl bl, 1
-	mov byte ptr _g_3DEE, bl
+	mov byte ptr _gfx_blit_bit_shift, bl
 	mov bx, dx
 	add bx, word ptr _gfx_clip_left_pixels
 	and bx, 1
-	mov ch, byte ptr [bx+_g_22DF]
-	mov byte ptr _g_3DEC, ch
+	mov ch, byte ptr [bx+_gfx_tandy_left_nibble_masks]
+	mov byte ptr _gfx_blit_left_edge_mask, ch
 	mov ax, word ptr [bp+0Eh]
 	mov bx, ax
 	add bx, 7
 	shr bx, 1
 	shr bx, 1
 	shr bx, 1
-	mov word ptr _g_222A, bx
+	mov word ptr _gfx_tandy_mono_row_bytes, bx
 	mov bx, ax
 	inc bx
 	sar bx, 1
-	mov byte ptr _g_3DF2, bl
+	mov byte ptr _gfx_blit_source_row_bytes, bl
 	add ax, dx
 	mov bx, ax
 	inc ax
@@ -1581,20 +1615,20 @@ L0D29:
 	mov ax, bx
 	dec bx
 	and bx, 1
-	mov ch, byte ptr [bx+_g_22E2]
-	mov byte ptr _g_3DED, ch
+	mov ch, byte ptr [bx+_gfx_tandy_right_nibble_masks]
+	mov byte ptr _gfx_blit_right_edge_mask, ch
 	add ax, 1
 	shr ax, 1
-	sub al, byte ptr _g_3DEA
+	sub al, byte ptr _gfx_blit_row_skip_bytes
 	mov bl, al
 	sub dl, al
-	mov byte ptr _g_3DEA, dl
+	mov byte ptr _gfx_blit_row_skip_bytes, dl
 	cmp bl, 1
 	jne L0DC2
-	mov bh, byte ptr _g_3DEC
-	and bh, byte ptr _g_3DED
-	mov byte ptr _g_3DEC, bh
-	mov byte ptr _g_3DED, bh
+	mov bh, byte ptr _gfx_blit_left_edge_mask
+	and bh, byte ptr _gfx_blit_right_edge_mask
+	mov byte ptr _gfx_blit_left_edge_mask, bh
+	mov byte ptr _gfx_blit_right_edge_mask, bh
 L0DC2:
 	assume ss:DGROUP
 	mov es, word ptr ss:_gfx_video_segment
@@ -1603,20 +1637,20 @@ L0DC2:
 	pop ax
 	add di, ax
 	assume ss:DGROUP
-	add di, word ptr ss:_g_3DEF
+	add di, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	assume ss:DGROUP
-	mov word ptr ss:_g_222C, ax
+	mov word ptr ss:_gfx_tandy_row_left_skip, ax
 	assume ss:nothing
 	assume ss:DGROUP
-	sub bl, byte ptr ss:_g_3DEF
+	sub bl, byte ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	retn
 L0DDC:
 	push bx
 	push di
 	assume ss:DGROUP
-	mov cx, word ptr ss:_g_222A
+	mov cx, word ptr ss:_gfx_tandy_mono_row_bytes
 	assume ss:nothing
 	lea di, linebuf
 L0DE7:
@@ -1628,7 +1662,7 @@ L0DE7:
 	mov dl, bh
 	xor bh, bh
 	assume ss:DGROUP
-	mov al, byte ptr ss:[bx+_g_2226]
+	mov al, byte ptr ss:[bx+_gfx_tandy_mono_pair_colours]
 	assume ss:nothing
 	mov byte ptr cs:[di], al
 	inc di
@@ -1639,7 +1673,7 @@ L0DE7:
 	mov dl, bh
 	xor bh, bh
 	assume ss:DGROUP
-	mov al, byte ptr ss:[bx+_g_2226]
+	mov al, byte ptr ss:[bx+_gfx_tandy_mono_pair_colours]
 	assume ss:nothing
 	mov byte ptr cs:[di], al
 	inc di
@@ -1650,7 +1684,7 @@ L0DE7:
 	mov dl, bh
 	xor bh, bh
 	assume ss:DGROUP
-	mov al, byte ptr ss:[bx+_g_2226]
+	mov al, byte ptr ss:[bx+_gfx_tandy_mono_pair_colours]
 	assume ss:nothing
 	mov byte ptr cs:[di], al
 	inc di
@@ -1661,7 +1695,7 @@ L0DE7:
 	mov dl, bh
 	xor bh, bh
 	assume ss:DGROUP
-	mov al, byte ptr ss:[bx+_g_2226]
+	mov al, byte ptr ss:[bx+_gfx_tandy_mono_pair_colours]
 	assume ss:nothing
 	mov byte ptr cs:[di], al
 	inc di
@@ -1671,17 +1705,17 @@ L0DE7:
 	push si
 	lea si, linebuf
 	assume ss:DGROUP
-	add si, word ptr ss:_g_222C
+	add si, word ptr ss:_gfx_tandy_row_left_skip
 	assume ss:nothing
 	xor ch, ch
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEF
+	add si, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	cmp bl, 1
 	je L0EA4
 	mov cl, bl
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DEC
+	mov bh, byte ptr ss:_gfx_blit_left_edge_mask
 	assume ss:nothing
 	and bh, bh
 	js L0E74
@@ -1698,7 +1732,7 @@ L0E68:
 L0E74:
 	xor ch, ch
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DED
+	mov bh, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	test bh, 0Fh
 	je L0E8A
@@ -1759,7 +1793,7 @@ L0EEF:
 	push bx
 	push di
 	assume ss:DGROUP
-	mov cx, word ptr ss:_g_222A
+	mov cx, word ptr ss:_gfx_tandy_mono_row_bytes
 	assume ss:nothing
 	lea di, linebuf
 L0EFA:
@@ -1771,7 +1805,7 @@ L0EFA:
 	mov dl, bh
 	xor bh, bh
 	assume ss:DGROUP
-	mov al, byte ptr ss:[bx+_g_2226]
+	mov al, byte ptr ss:[bx+_gfx_tandy_mono_pair_colours]
 	assume ss:nothing
 	mov byte ptr cs:[di], al
 	inc di
@@ -1782,7 +1816,7 @@ L0EFA:
 	mov dl, bh
 	xor bh, bh
 	assume ss:DGROUP
-	mov al, byte ptr ss:[bx+_g_2226]
+	mov al, byte ptr ss:[bx+_gfx_tandy_mono_pair_colours]
 	assume ss:nothing
 	mov byte ptr cs:[di], al
 	inc di
@@ -1793,7 +1827,7 @@ L0EFA:
 	mov dl, bh
 	xor bh, bh
 	assume ss:DGROUP
-	mov al, byte ptr ss:[bx+_g_2226]
+	mov al, byte ptr ss:[bx+_gfx_tandy_mono_pair_colours]
 	assume ss:nothing
 	mov byte ptr cs:[di], al
 	inc di
@@ -1804,7 +1838,7 @@ L0EFA:
 	mov dl, bh
 	xor bh, bh
 	assume ss:DGROUP
-	mov al, byte ptr ss:[bx+_g_2226]
+	mov al, byte ptr ss:[bx+_gfx_tandy_mono_pair_colours]
 	assume ss:nothing
 	mov byte ptr cs:[di], al
 	inc di
@@ -1814,7 +1848,7 @@ L0EFA:
 	push si
 	lea si, linebuf
 	assume ss:DGROUP
-	add si, word ptr ss:_g_222C
+	add si, word ptr ss:_gfx_tandy_row_left_skip
 	assume ss:nothing
 _gfx_tandy_put_image_raw	endp
 
@@ -1825,7 +1859,7 @@ _gfx_tandy_shift_mono_row	proc	far
 	push bx
 	push ax
 	assume ss:DGROUP
-	mov ch, byte ptr ss:_g_3DF2
+	mov ch, byte ptr ss:_gfx_blit_source_row_bytes
 	assume ss:nothing
 	xor dh, dh
 	lea bx, [bp-0A2h]
@@ -1849,11 +1883,11 @@ L0F71:
 	pop bx
 	lea si, [bp-0A2h]
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEF
+	add si, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	mov cl, bl
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DEC
+	mov bh, byte ptr ss:_gfx_blit_left_edge_mask
 	assume ss:nothing
 	and bh, bh
 	js L0FBB
@@ -1870,7 +1904,7 @@ L0FAD:
 	je L0FE7
 L0FBB:
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DED
+	mov bh, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	test bh, 1
 	je L0FCF
@@ -1902,7 +1936,7 @@ L0FE7:
 	cmp bl, 1
 	je L1032
 	assume ss:DGROUP
-	mov ah, byte ptr ss:_g_3DEC
+	mov ah, byte ptr ss:_gfx_blit_left_edge_mask
 	assume ss:nothing
 	and ah, ah
 	js L1013
@@ -1915,13 +1949,13 @@ L0FE7:
 	and al, bh
 	or al, ah
 	assume ss:DGROUP
-	and al, byte ptr ss:_g_22E4
+	and al, byte ptr ss:_gfx_tandy_shift_row_and_mask
 	assume ss:nothing
 	stosb
 	dec cl
 L1013:
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DED
+	mov bh, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	test bh, 1
 	jne L101F
@@ -1931,7 +1965,7 @@ L101F:
 	mov al, byte ptr [si]
 	mov ah, byte ptr es:[di]
 	assume ss:DGROUP
-	and al, byte ptr ss:_g_22E4
+	and al, byte ptr ss:_gfx_tandy_shift_row_and_mask
 	assume ss:nothing
 	rep stosb
 	test bh, 1
@@ -1945,12 +1979,12 @@ L1032:
 	and al, bh
 	or al, ah
 	assume ss:DGROUP
-	and al, byte ptr ss:_g_22E4
+	and al, byte ptr ss:_gfx_tandy_shift_row_and_mask
 	assume ss:nothing
 	stosb
 L1047:
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEA
+	add si, word ptr ss:_gfx_blit_row_skip_bytes
 	assume ss:nothing
 	retn
 _gfx_tandy_shift_mono_row	endp
@@ -1996,7 +2030,7 @@ L109D:
 	mov bx, word ptr [bp+0Eh]
 	and bx, 0Fh
 	add bx, bx
-	mov dx, word ptr [bx+_g_22E8]
+	mov dx, word ptr [bx+_gfx_tandy_replicated_colours]
 	push dx
 	mov ax, word ptr [bp+6]
 	mov bx, word ptr [bp+8]
@@ -2010,14 +2044,14 @@ L109D:
 	neg di
 	neg dx
 L10C6:
-	mov word ptr _g_220E, di
+	mov word ptr _gfx_tandy_line_step_y, di
 	mov cx, bp
 	sub cx, ax
 	jge L10D4
 	neg si
 	neg cx
 L10D4:
-	mov word ptr _g_2210, si
+	mov word ptr _gfx_tandy_line_step_x, si
 	cmp cx, dx
 	jge L10E3
 	xor si, si
@@ -2026,8 +2060,8 @@ L10D4:
 L10E3:
 	xor di, di
 L10E5:
-	mov word ptr _g_2214, si
-	mov word ptr _g_2212, di
+	mov word ptr _gfx_tandy_line_major_step_x, si
+	mov word ptr _gfx_tandy_line_major_step_y, di
 	mov si, ax
 	mov di, bx
 	mov ax, dx
@@ -2044,7 +2078,7 @@ L1104:
 	push ax
 	push di
 	shl di, 1
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	mov ax, si
 	sar ax, 1
 	add di, ax
@@ -2065,14 +2099,14 @@ L1128:
 	pop ax
 	cmp bx, 0
 	jge L1144
-	add si, word ptr _g_2214
-	add di, word ptr _g_2212
+	add si, word ptr _gfx_tandy_line_major_step_x
+	add di, word ptr _gfx_tandy_line_major_step_y
 	add bx, dx
 	loop L1104
 	jmp L1150
 L1144:
-	add si, word ptr _g_2210
-	add di, word ptr _g_220E
+	add si, word ptr _gfx_tandy_line_step_x
+	add di, word ptr _gfx_tandy_line_step_y
 	add bx, ax
 	loop L1104
 L1150:
@@ -2085,7 +2119,7 @@ L1150:
 	call far ptr _mouse_refresh_cursor
 	jmp short L1178
 L116C:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L1178
 	call far ptr _mouse_show_cursor
 L1178:
@@ -2172,10 +2206,10 @@ L1202:
 L1219:
 	mov si, ax
 	add si, si
-	mov si, word ptr [si+_g_3DFC]
+	mov si, word ptr [si+_gfx_screen_row_offsets]
 	mov di, cx
 	add di, di
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	sar ax, 1
 	add si, ax
@@ -2236,7 +2270,7 @@ L1285:
 	call far ptr _mouse_refresh_cursor
 	jmp short L12AF
 L12A3:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L12AF
 	call far ptr _mouse_show_cursor
 L12AF:

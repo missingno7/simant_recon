@@ -139,8 +139,8 @@ extern char far * far * far ModeStr;
    parameters: the declaration layout reproduces the original's symbol-table state
    (register choices in MagnifyMenu and AntMenu depend on it). */
 extern int far MeNestStarted;
-extern int far fd_50F6_10E0;
-extern int far fd_50F6_10DE;
+extern int far edit_view_columns_tiles;
+extern int far edit_view_rows_tiles;
 extern void far YellowCommand(int cmd);
 extern char far * far * far LoadStr;
 extern void far f_1FD2_057F(void);
@@ -231,10 +231,10 @@ int far AntMenu(struct Event far *ev)
     /* Dead menu-placement test (x, y unused).  MSC eliminates the arithmetic but keeps
        the ES segment loads, the first compare of the || and the n = 5/2 setup; only
        those survive in the original, so the exact expressions are a hypothesis. */
-    x = MapPnt[0] + fd_50F6_10E0;
+    x = MapPnt[0] + edit_view_columns_tiles;
     if (x < MeLocX)
         x = MeLocX;
-    if (MapPnt[1] + 2 > MeLocY || MeLocY - fd_50F6_10DE < n)
+    if (MapPnt[1] + 2 > MeLocY || MeLocY - edit_view_rows_tiles < n)
         y = x;
     WinPrintf("ANTMENU");
     if (MeMode == 0) {

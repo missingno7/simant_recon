@@ -138,7 +138,7 @@ void _fastcall win_update_proximity_event(struct Event far *ev)
     }
 }
 
-extern void far f_1B28_0069(void);
+extern void far ui_pre_event_hook_noop(void);
 extern void far snd_service_pending(void);
 extern int far input_event_count(void);
 extern void far input_pop_event(struct Event far *ev);
@@ -152,7 +152,7 @@ void _fastcall win_step_object_focus(int dir);
 
 void far win_translate_pending_event(void)
 {
-    f_1B28_0069();
+    ui_pre_event_hook_noop();
     snd_service_pending();
     if (g_8CEC != 0 || !input_event_count())
         return;

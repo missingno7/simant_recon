@@ -32,7 +32,7 @@ extern int far MeHealth;
 
 extern void far WinPrintf(char far *fmt, ...);
 extern void far myBeginSound(int sound, int a, int b);
-extern void far f_00DF_00E0(int a);
+extern void far snd_cheat_request_noop(int a);
 extern void far SetMyHealth(int health);
 extern void far o14_384C_0B6A(int a, int b, int c);
 extern void far UpdateEverything(void);
@@ -94,7 +94,7 @@ void far CheatKeys(int key)
         o14_384C_0B6A(0, STR_GLEN_CAMPBELL_RIDDLE, 0);
         UpdateEverything();
         SetSimCursor(6);
-        f_00DF_00E0(0);
+        snd_cheat_request_noop(0);
         SetSimCursor(0);
         o14_384C_0B6A(0, STR_ELVIS_MINUS_TWO, 0);
         break;

@@ -10,6 +10,9 @@
  * The object starts at 19A9:0008. Empty entries at 19A95-19A97 finish the
  * index module: WORD alignment excludes an object start at odd 19A95
  * (CODEALIGN-1). DOS add/delete/pack paths call Punt in this read-only build.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * db_default_recall_hook: root:19A9:0008 returns 0 without touching any of its four arguments.
  */
 
 typedef struct {
@@ -50,13 +53,13 @@ extern char far * far mem_Lock(char far *handle);
 extern void far mem_Unlock(char far *handle);
 extern void far UnpackInit(char far *packed, int length);
 extern unsigned int far Unpack(char far *dest, unsigned int length);
-extern char far * far f_2CFB_0002(unsigned long size, int flags, char far *name);
-extern void far f_2CFB_0007(char far *handle);
-extern void far f_2CFB_002F(char far *handle, int type);
+extern char far * far mem_hook_ralloc(unsigned long size, int flags, char far *name);
+extern void far mem_hook_rallocfree(char far *handle);
+extern void far mem_hook_rallocsettype(char far *handle, int type);
 
-int far f_19A9_0008(char far * far *handle, int far *size, int object, int type);
+int far db_default_recall_hook(char far * far *handle, int far *size, int object, int type);
 
-int (far *g_36F2)(char far * far *handle, int far *size, int object, int type) = f_19A9_0008;
+int (far *g_36F2)(char far * far *handle, int far *size, int object, int type) = db_default_recall_hook;
 char far *g_36F6[] = {
     "WIN", "WINLABEL", "BITMAP", "STR", "STRS", "PCM", "MENU", "CSRMASK",
     "CSRPIC", "HEXA", "TEXT", "FONT", "ANIM", "ANIMDLT", "SCREEN", "PALETTE",
@@ -64,7 +67,7 @@ char far *g_36F6[] = {
     "", "", "", "", "", ""
 };
 
-int far f_19A9_0008(char far * far *handle, int far *size, int object, int type)
+int far db_default_recall_hook(char far * far *handle, int far *size, int object, int type)
 {
     return 0;
 }
@@ -101,10 +104,10 @@ char far * far DBRecall(int db, int object, int type, int far *size)
     else
         sprintf(name, "%d:%d", type, object);
     if (length == 0) {
-        handle = f_2CFB_0002(2L, 0, name);
+        handle = mem_hook_ralloc(2L, 0, name);
     } else if (entry->flags & 1) {
         if (entry->flags & 4) {
-            handle = f_2CFB_0002((unsigned long)length + 2, 0, name);
+            handle = mem_hook_ralloc((unsigned long)length + 2, 0, name);
             p = mem_Lock(handle);
             if (!handle)
                 Punt("Couldn't allocate a buffer for DBRecall");
@@ -114,8 +117,8 @@ char far * far DBRecall(int db, int object, int type, int far *size)
             mem_Unlock(handle);
         } else {
             db_read_at_cursor(file, &unpacked, 2L);
-            destHandle = f_2CFB_0002((unsigned long)unpacked, 1, name);
-            handle = f_2CFB_0002((unsigned long)length + 2, 0, name);
+            destHandle = mem_hook_ralloc((unsigned long)unpacked, 1, name);
+            handle = mem_hook_ralloc((unsigned long)length + 2, 0, name);
             dest = mem_Lock(destHandle);
             db_read_at_cursor(file, p = mem_Lock(handle), (unsigned long)length - 2);
             UnpackInit(p, length - 2);
@@ -125,13 +128,13 @@ char far * far DBRecall(int db, int object, int type, int far *size)
             }
             mem_Unlock(handle);
             mem_Unlock(destHandle);
-            f_2CFB_0007(handle);
-            f_2CFB_002F(destHandle, 0);
+            mem_hook_rallocfree(handle);
+            mem_hook_rallocsettype(destHandle, 0);
             handle = destHandle;
             length = unpacked;
         }
     } else {
-        handle = f_2CFB_0002((unsigned long)length, 0, name);
+        handle = mem_hook_ralloc((unsigned long)length, 0, name);
         if (!handle)
             Punt("Couldn't allocate a buffer for DBRecall");
         db_read_at_cursor(file, mem_Lock(handle), (unsigned long)length);

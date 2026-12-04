@@ -197,6 +197,10 @@ void far SetYardMode(int newMode)
             win_Swap(WIN_MAP, WIN_YARD);
         clip_Push();
         clip_SetWin(WIN_YARD);
+        /* Source-produced YardMode is 0..3; mode 4 bypasses this lookup. A direct
+         * mode-5 control reads 5241h from following data as an object ID; malformed
+         * save reachability is unproved.
+         */
         win_MakeObjSelected(g_1984[YardMode]);
         clip_Pop();
         DrawYard();
@@ -213,7 +217,7 @@ extern void far InvalEuMap(int left, int top, int right, int bottom);
 extern int far hScrollMax;
 extern void far CenterEdit(int x, int y);
 extern void far UpdateEdit(void);
-extern void far f_0250_0ED2(void);
+extern void far edit_post_update_noop(void);
 extern Point far CurYardPnt;
 extern Point far YMapPnt;
 extern void far clip_Off(void);
@@ -234,7 +238,7 @@ void far SetMapPlaneLocation(int plane, int x, int y)
     if (MapPlane != 0) {
         CenterEdit(x, y);
         UpdateEdit();
-        f_0250_0ED2();
+        edit_post_update_noop();
     } else {
         YMapPnt = CurYardPnt;
     }
@@ -270,13 +274,13 @@ void far SetMapPlaneLocation(int plane, int x, int y)
     }
 }
 
-extern int far fd_50F6_0AA6;
+extern int far map_background_redraw_phase;
 
 void far GotoMapPoint(int plane, int x, int y)
 {
     if (MapPlane == plane && plane > 0) {
         CenterEdit(x, y);
-        fd_50F6_0AA6 = 0;
+        map_background_redraw_phase = 0;
     } else {
         SetMapPlaneLocation(plane, x, y);
     }
@@ -573,7 +577,7 @@ out:
 extern int far RRand(int limit);
 extern void far AddFood(int count, int sound);
 extern void far myBeginSoundReverse(int a, int b, int c);
-extern void far f_00DF_00E0(int a);
+extern void far snd_cheat_request_noop(int a);
 extern void far MakeNewHoleR(int x);
 extern void far MakeNewHoleB(int x);
 extern int far AlwaysHealthy;
@@ -612,7 +616,7 @@ void far MysteryButton(void)
         SubtractFood();
         break;
     case 7:
-        f_00DF_00E0(0);
+        snd_cheat_request_noop(0);
         break;
     case 8:
         for (i = 0; i < 0x20; i++)
@@ -638,7 +642,7 @@ void far MysteryButton(void)
         break;
     case 13:
         PictStrnDialog(PIC_NONE, STR_GLEN_CAMPBELL_RIDDLE, 0);
-        f_00DF_00E0(1);
+        snd_cheat_request_noop(1);
         PictStrnDialog(PIC_NONE, STR_ELVIS_MINUS_TWO, 0);
         break;
     case 14:

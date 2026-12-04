@@ -4,7 +4,12 @@
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS: overlay section 9 (S09); segment 35F5; complete original translation unit.
  * Windows: ANTEDIT, from recorded function pairs in the Windows symbol inventory.
- * Steered functions: o09_35F5_03C6.
+ * Steered functions: FileSelect.
+ *
+ * Symbol evidence notes (descriptive unless marked recovered):
+ * FileSelect (recovered; prior confirmed registry): Apply the already registered FileSelect
+ *   identity (CONFIRMED S09:35F5:03C6 in evidence/cross_version/decisions.json) to stale
+ *   source/claim spelling.
  */
 
 #include "events_ids.h"
@@ -80,7 +85,7 @@ extern void far f_0250_0FC4(int x, int y);
 extern void far SetDefaultWindPrompt(int mode);
 
 int far SaveGame(int useLast);
-int far o09_35F5_03C6(char far *name, char far *title, char far *verb, int save);
+int far FileSelect(char far *name, char far *title, char far *verb, int save);
 void far DoPreLoadInits(void);
 void far DoLoadInitializations(void);
 void far save_normalize_basename(char far *name);
@@ -114,7 +119,7 @@ int far LoadGame(void)
                 return 0;
         } while (r == 1 && SaveGame(0) == 0);
     }
-    if (o09_35F5_03C6(name, "Load Game", "LOAD", 0) != 0) {
+    if (FileSelect(name, "Load Game", "LOAD", 0) != 0) {
         _fstrcpy(save_last_filename, name);
         gGameNeedsSaving = 0;
         fd = open(name, O_RDONLY | O_BINARY);
@@ -164,7 +169,7 @@ int far SaveGame(int useLast)
         goto tryit;
     }
 select:
-    if (o09_35F5_03C6(name, "Save Game", "SAVE", 1) == 0)
+    if (FileSelect(name, "Save Game", "SAVE", 1) == 0)
         goto done;
     _fstrcpy(save_last_filename, name);
     WinPrintf("\nlastFileName==%s", save_last_filename);
@@ -261,7 +266,7 @@ static char lastDir[67];
 static char oneFloppy;
 
 /* file selector: returns 1 with the chosen path in name, 0 when cancelled */
-int far o09_35F5_03C6(char far *name, char far *title, char far *verb, int save)
+int far FileSelect(char far *name, char far *title, char far *verb, int save)
 {
     char buf[80];
     char far *list;
@@ -594,6 +599,9 @@ void far DoLoadInitializations(void)
 /* Saved-game schema: each record gives an element size, an element count and a
  * symbolic pointer to game state. LoadGame/SaveGame use all three fields in fread/
  * fwrite, then stop at count == 0. 307 records and one null terminator.
+ * Record 28 is one 192-byte span: 32 bytes at 3D57:0164, then 160 at
+ * 3D57:0184. Record 100 is a 12-byte option span crossing five owners;
+ * both spans are part of the save-file contract.
  * Target-only extern declarations below do not assert the targets' C types or
  * allocation extents. The saved byte sizes/counts are part of this file format.
  * The one interior pointer selects 20 bytes into the existing 72-byte table.

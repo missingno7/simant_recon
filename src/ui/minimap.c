@@ -74,7 +74,7 @@ extern void far Windows_MakeTable1x1(char far *src, char far *dst, int mult);
 extern void far WindowsMono_MakeTable2x2b(char far *src, char far *dst, int y);
 extern void far WindowsMono_MakeTable2x2a(char far *src, char far *dst, int y);
 extern struct Rect far miniMapRect;
-extern int far fd_50F6_3852;
+extern int far minimap_side_margin_pixels;
 extern int far mapMem;
 extern char far * far mem_Alloc(long size, int flag, char far *name);
 extern char far * far map_scanline_image_handle;
@@ -102,8 +102,8 @@ extern void far OpenMapYard(void);
 extern int _fastcall win_GetEvent(struct Event far *);
 extern void far win_FlushEvents(void);
 extern struct Rect far miniMapCursorRect;
-extern int far fd_50F6_10DE;
-extern int far fd_50F6_10E0;
+extern int far edit_view_rows_tiles;
+extern int far edit_view_columns_tiles;
 extern void far f_1CE2_0410(struct Rect far *r, int width);
 
 void far MapToolsMenu(void);
@@ -251,7 +251,7 @@ void far Mini_DrawMapI(void)
 
     win_GetObjRect(OBJ_MINIMAP_VIEWPORT, &miniMapRect);
     multiplier = 0x80;
-    fd_50F6_3852 = 0;
+    minimap_side_margin_pixels = 0;
     if (mapMem == 0) {
         map_scanline_image_handle = mem_Alloc(0x400L, 1, "Map window image");
         map_generated_image_handle = mem_Alloc(0x2000L, 1, "Generated map window");
@@ -261,7 +261,7 @@ void far Mini_DrawMapI(void)
     if (fd_50F6_032E > 1 && fd_50F6_032E < 4) {
         map_generate_nest_colours();
         multiplier = 0x40;
-        fd_50F6_3852 = minimap_x_scale << 5;
+        minimap_side_margin_pixels = minimap_x_scale << 5;
     }
     switch (MapMode) {
     case 4:
@@ -280,9 +280,9 @@ void far Mini_DrawMapI(void)
         map_expand_scent_colours(PherMapA);
         break;
     }
-    (*gfx_fill_rect_hook)(miniMapRect.left, miniMapRect.top, miniMapRect.left + fd_50F6_3852,
+    (*gfx_fill_rect_hook)(miniMapRect.left, miniMapRect.top, miniMapRect.left + minimap_side_margin_pixels,
               miniMapRect.bottom, ConvColor(15));
-    (*gfx_fill_rect_hook)(miniMapRect.right - fd_50F6_3852 - 1, miniMapRect.top, miniMapRect.right,
+    (*gfx_fill_rect_hook)(miniMapRect.right - minimap_side_margin_pixels - 1, miniMapRect.top, miniMapRect.right,
               miniMapRect.bottom, ConvColor(15));
     table = mem_Lock(map_generated_image_handle);
     line = mem_Lock(map_scanline_image_handle);
@@ -290,7 +290,7 @@ void far Mini_DrawMapI(void)
     y = miniMapRect.top;
     for (i = 0; i < n; i++, y += minimap_y_scale) {
         Mini_MakeTable(table + multiplier * i, line, y);
-        (*gfx_put_picture_hook)(miniMapRect.left + fd_50F6_3852, y, line, multiplier * minimap_x_scale, minimap_y_scale);
+        (*gfx_put_picture_hook)(miniMapRect.left + minimap_side_margin_pixels, y, line, multiplier * minimap_x_scale, minimap_y_scale);
     }
     mem_Unlock(map_scanline_image_handle);
     mem_Unlock(map_generated_image_handle);
@@ -355,10 +355,10 @@ void far OpenMiniMapWin(void)
 
 void far DrawMiniMapCursor(void)
 {
-    miniMapCursorRect.left = MapPnt[0] * minimap_x_scale + miniMapRect.left + fd_50F6_3852;
+    miniMapCursorRect.left = MapPnt[0] * minimap_x_scale + miniMapRect.left + minimap_side_margin_pixels;
     miniMapCursorRect.top = MapPnt[1] * minimap_y_scale + miniMapRect.top;
-    miniMapCursorRect.bottom = miniMapCursorRect.top + fd_50F6_10DE * minimap_y_scale;
-    miniMapCursorRect.right = miniMapCursorRect.left + fd_50F6_10E0 * minimap_x_scale;
+    miniMapCursorRect.bottom = miniMapCursorRect.top + edit_view_rows_tiles * minimap_y_scale;
+    miniMapCursorRect.right = miniMapCursorRect.left + edit_view_columns_tiles * minimap_x_scale;
     f_1CE2_0410(&miniMapCursorRect, 1);
     miniCursorOn = 1;
 }

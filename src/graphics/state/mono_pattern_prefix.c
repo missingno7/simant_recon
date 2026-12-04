@@ -6,6 +6,10 @@
  * storage; original placement, owning file and completeness are unproven.
  * Windows: unknown; this storage file has no functions to pair.
  * Build profile: msc600ax; /AL /Os /Gs.
+ *
+ * Symbol evidence notes (descriptive unless marked recovered):
+ * mono_pattern_inverted_prefix: LoadMonoPats copies/inverts exactly 24 bytes after the first
+ *   pattern resource header into this 24-byte near buffer.
  */
 
-unsigned char near g_8EC0[24];
+unsigned char near mono_pattern_inverted_prefix[24];

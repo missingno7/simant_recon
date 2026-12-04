@@ -17,8 +17,9 @@ typedef struct SpiderImage {
     unsigned char pixels[6272];
 } SpiderImage;
 
-/*
- * Bitmap header and pixel workspace for the seven-tile spider area.
+/* Width and height are the four-byte prefix; supported VGA8 HCEGANT
+ * accesses fit the 6,276-byte owner. Synthetic oversized dimensions do
+ * not establish a larger original allocation.
  */
 SpiderImage far spider_composite_bitmap;
 

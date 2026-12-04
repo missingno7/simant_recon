@@ -315,8 +315,8 @@ def clip_empty_case(label):
     # any current clip handles. Seed the handles to null so no allocator calls
     # are needed and compare the full window stack plus clip globals.
     g5702 = behavior.symbol_address("clip_window_z_order")
-    g5742 = behavior.symbol_address("g_5742")
-    g5746 = behavior.symbol_address("g_5746")
+    g5742 = behavior.symbol_address("clip_temporary_region_handle")
+    g5746 = behavior.symbol_address("clip_selected_window_handle")
     g574a = behavior.symbol_address("clip_outside_windows_handle")
     g5aac = behavior.symbol_address("clip_active_list_offset")
     g574e = behavior.symbol_address("clip_screen_list_pointer")
@@ -377,8 +377,8 @@ def clip_live_case(label, rects, seed=0x1E57038E, win_ids=None, cache_pressure=F
     stack_data = w(*wins, 0x8000, *([0xA55A] * (31 - len(wins))))
     g5702 = behavior.symbol_address("clip_window_z_order")
     g5a9c = behavior.symbol_address("gfx_screen_clip_list")
-    g5742 = behavior.symbol_address("g_5742")
-    g5746 = behavior.symbol_address("g_5746")
+    g5742 = behavior.symbol_address("clip_temporary_region_handle")
+    g5746 = behavior.symbol_address("clip_selected_window_handle")
     g574a = behavior.symbol_address("clip_outside_windows_handle")
     g5aac = behavior.symbol_address("clip_active_list_offset")
     clip_handles = behavior.symbol_address("clip_window_list_handles")

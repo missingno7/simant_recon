@@ -131,7 +131,7 @@ extern void far font_SetFont(int font);
 extern int far font_FontHeight(void);
 extern void (far * near gfx_copy_screen_rect_hook)(int, int, int, int, int, int);
 extern void _fastcall gr_JustifyStrInRect(int mode, struct Rect far *rect, char far *text);
-extern int near g_3DE2;
+extern int near gfx_background_colour;
 extern int far gfx_text_pen_x;
 extern void (far * near gfx_fill_rect_hook)(int, int, int, int, int);
 extern void far clip_Off(void);
@@ -204,9 +204,9 @@ void far AboutDialog(void)
                     box.left = rect.left;
                     box.right = rect.right;
                     gr_JustifyStrInRect(3, &box, list[idx]);
-                    (*gfx_fill_rect_hook)(gfx_text_pen_x, y, rect.right, height + y, g_3DE2);
+                    (*gfx_fill_rect_hook)(gfx_text_pen_x, y, rect.right, height + y, gfx_background_colour);
                 } else {
-                    (*gfx_fill_rect_hook)(rect.left, y, rect.right, height + y, g_3DE2);
+                    (*gfx_fill_rect_hook)(rect.left, y, rect.right, height + y, gfx_background_colour);
                 }
             }
             if (++pix == height) {
@@ -228,9 +228,9 @@ out:
 
 extern Handle far startup_info_block_handle[];
 extern Handle far mem_Alloc(long size, int flags, char far *name);
-extern Handle far fd_50F6_3836;
-extern Handle far fd_50F6_3938;
-extern Handle far fd_50F6_3934;
+extern Handle far customer_line1_handle;
+extern Handle far customer_line2_handle;
+extern Handle far customer_id_text_handle;
 extern char far * far mem_Lock(Handle h);
 extern void far * far _fmemcpy(void far *dest, void far *src, unsigned n);
 extern Handle far mem_Unlock(Handle h);
@@ -248,15 +248,15 @@ void far ShowIntro(void)
     myBeginSong(SONG_INTRO, 0x7e);
     DialogWaitInit(0x28);
     if (startup_info_block_handle[0] != 0) {
-        fd_50F6_3836 = mem_Alloc(0x28L, 1, "Malloc");
-        fd_50F6_3938 = mem_Alloc(0x32L, 1, "Malloc");
-        fd_50F6_3934 = mem_Alloc(0x1eL, 1, "Malloc");
+        customer_line1_handle = mem_Alloc(0x28L, 1, "Malloc");
+        customer_line2_handle = mem_Alloc(0x32L, 1, "Malloc");
+        customer_id_text_handle = mem_Alloc(0x1eL, 1, "Malloc");
         p = mem_Lock(startup_info_block_handle[0]);
-        a = mem_Lock(fd_50F6_3836);
-        b = mem_Lock(fd_50F6_3938);
+        a = mem_Lock(customer_line1_handle);
+        b = mem_Lock(customer_line2_handle);
         _fmemcpy(a, p + 0x80, 0x1e);
         _fmemcpy(b, p + 0x9e, 0x1e);
-        p = mem_Lock(fd_50F6_3934);
+        p = mem_Lock(customer_id_text_handle);
         for (i = 0; i < 0x100; i++) {
             a[i % 30] ^= (char)(i + 0x55);
             p[i % 8] = (a[i % 30] + p[i % 8] + i) % 10 + '0';
@@ -266,9 +266,9 @@ void far ShowIntro(void)
         mem_Unlock(startup_info_block_handle[0]);
         mem_Free(startup_info_block_handle[0]);
         startup_info_block_handle[0] = 0;
-        mem_Unlock(fd_50F6_3934);
-        mem_Unlock(fd_50F6_3938);
-        mem_Unlock(fd_50F6_3836);
+        mem_Unlock(customer_id_text_handle);
+        mem_Unlock(customer_line2_handle);
+        mem_Unlock(customer_line1_handle);
     }
     while (win_IsWinOpen(WIN_INTRO)) {
         if (win_Events() || DialogAbortOrCont())

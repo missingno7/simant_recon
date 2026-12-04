@@ -128,17 +128,23 @@ def normalized_sha(s):
     No C expression is folded or masked. A changed operator/branch/literal/type
     fails, even when the cited symbol and a few anchor strings still exist.
     """
-    header = ROOT / 'include/world_ids.h'
-    if not header.exists(): header = ROOT / 'build/workers/world-model/world_ids.h'
-    constants = dict(re.findall(r'^#define\s+(WORLD_\w+)\s+(\S+)', header.read_text(), re.M)) if header.exists() else {}
+    constants = {}
+    for family in ('ant','world','yard'):
+        header = ROOT / ('include/'+family+'_ids.h')
+        if header.exists():
+            constants.update(re.findall(r'^#define\s+(\w+)\s+(-?(?:0[xX][0-9a-fA-F]+|\d+))\s*$',
+                                        header.read_text(), re.M))
     tokens = []
     for t in csrc.tokenize(s):
         if t.kind in ('ws','nl','cmt'): continue
-        value = constants.get(t.text,t.text) if t.kind == 'id' else t.text
-        if t.kind == 'num' or t.kind == 'id' and t.text in constants:
-            try: value = str(int(value,0))
-            except ValueError: pass
-        tokens.append(value)
+        expanded = csrc.tokenize(constants[t.text]) if t.kind == 'id' and t.text in constants else [t]
+        for token in expanded:
+            if token.kind in ('ws','nl','cmt'): continue
+            value = token.text
+            if token.kind == 'num':
+                try: value = str(int(value,0))
+                except ValueError: pass
+            tokens.append(value)
     return hashlib.sha256(' '.join(tokens).encode('utf-8')).hexdigest()
 
 

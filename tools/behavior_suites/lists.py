@@ -13,7 +13,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'layout/function
 import behavior as b
 from behavior_ledger import CaseLedger
 
-FUNCTION = 'f_23E6_0000'
+FUNCTION = 'list_find_line_record'
 SUITE_SOURCE=Path(__file__).read_bytes()
 EFFECTS=['far pointer return','list cache','text','lock count and block age',
          'global age','ordered actual lock/unlock/strlen calls','all nonstack writes','caller ABI']

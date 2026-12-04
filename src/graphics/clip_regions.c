@@ -7,6 +7,16 @@
  * Windows: ANTEDIT, from recorded function pairs in the Windows symbol inventory. Some pairs are
  * HIGH confidence, not confirmed.
  * Build profile: msc600ax; /AL /Os /Oe /Og /Gs /Zi.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * clip_list_count_hook_noop: root:1E57:0006 is one RETF; callers supply rectangle count n and
+ *   kind 0 (window clips) or 1 (region operations).
+ * clip_rebuild_end_noop: root:1E57:0007 is one RETF; win_rebuild_visible_clips calls it after
+ *   freeing its temporary rectangle list.
+ * clip_temporary_region_handle: Region operations and clip_Pop install temporary allocation
+ *   handle here; clip_reset_temporary_state frees it, clears it and active-list offset.
+ * clip_selected_window_handle: clip_SetWin/clip_set_desktop_region select an existing
+ *   window/outside clip handle here to lock/copy/unlock.
  */
 
 typedef char far * far *Handle;
@@ -17,8 +27,8 @@ typedef char far * far *Handle;
  * Window ids in front-to-back clipping order, terminated by 0x8000.
  */
 int clip_window_z_order[32] = { (int)0x8000 };
-Handle g_5742 = 0;
-Handle g_5746 = 0;
+Handle clip_temporary_region_handle = 0;
+Handle clip_selected_window_handle = 0;
 /*
  * Handle for regions outside windows, or the screen-list sentinel handle.
  */
@@ -39,11 +49,11 @@ int clip_saved_state_depth = 0;
 int clip_saved_rectangle_total = 0;
 int g_575A[12] = { 0 };
 
-void far f_1E57_0006(int n, int kind)
+void far clip_list_count_hook_noop(int n, int kind)
 {
 }
 
-void far f_1E57_0007(void)
+void far clip_rebuild_end_noop(void)
 {
 }
 
@@ -58,12 +68,12 @@ extern struct Rect far * near clip_active_list_offset;
 
 void far clip_reset_temporary_state(void)
 {
-    if (g_5742) {
-        mem_Free(g_5742);
-        g_5742 = 0;
+    if (clip_temporary_region_handle) {
+        mem_Free(clip_temporary_region_handle);
+        clip_temporary_region_handle = 0;
     }
-    if (g_5746)
-        g_5746 = 0;
+    if (clip_selected_window_handle)
+        clip_selected_window_handle = 0;
     clip_active_list_offset = 0;
 }
 
@@ -156,15 +166,15 @@ void far clip_SetWin(int win)
     clip_reset_temporary_state();
     win &= 0xff00;
     if (win_IsWinOpen(win)) {
-        g_5746 = clip_window_list_handles[win >> 8];
-        if (!g_5746)
+        clip_selected_window_handle = clip_window_list_handles[win >> 8];
+        if (!clip_selected_window_handle)
             Punt("SetWin: Window open but clip is NULL");
-        p = (struct Rect far *)mem_Lock(g_5746);
+        p = (struct Rect far *)mem_Lock(clip_selected_window_handle);
         clip_active_list_offset = p;
         for (size = 8; clip_active_list_offset->top != (int)0x8000; size += 8, clip_active_list_offset++)
             ;
         _fmemcpy(clip_rectangle_workspace, p, size);
-        mem_Unlock(g_5746);
+        mem_Unlock(clip_selected_window_handle);
         clip_active_list_offset = clip_rectangle_workspace;
     } else
         clip_active_list_offset = 0;
@@ -202,16 +212,16 @@ void far clip_set_desktop_region(void)
         clip_active_list_offset = &gfx_screen_clip_list;
         return;
     }
-    g_5746 = clip_outside_windows_handle;
-    if (!g_5746)
+    clip_selected_window_handle = clip_outside_windows_handle;
+    if (!clip_selected_window_handle)
         Punt("\n\aERROR MEMNULL winClipHandle");
-    p = (struct Rect far *)mem_Lock(g_5746);
+    p = (struct Rect far *)mem_Lock(clip_selected_window_handle);
     if (p) {
         for (size = 8, clip_active_list_offset = p; clip_active_list_offset->top != (int)0x8000; size += 8, clip_active_list_offset++)
             ;
         _fmemcpy(clip_rectangle_workspace, p, size);
         clip_active_list_offset = clip_rectangle_workspace;
-        mem_Unlock(g_5746);
+        mem_Unlock(clip_selected_window_handle);
     }
 }
 
@@ -305,7 +315,7 @@ void far win_rebuild_visible_clips(void)
         end = clip_split_rect_list(&r, list, tmp, 0L);
         if ((n = end - tmp) >= 256)
             Punt("C098: Clip overflow %d", (end - tmp));
-        f_1E57_0006(n, 0);
+        clip_list_count_hook_noop(n, 0);
         clip_window_list_handles[next >> 8] = mem_Alloc(n = (n + 1) * sizeof(struct Rect), 1, "winClipList");
         _fmemcpy(mem_Lock(clip_window_list_handles[next >> 8]), tmp, n);
         mem_Unlock(clip_window_list_handles[next >> 8]);
@@ -315,14 +325,14 @@ void far win_rebuild_visible_clips(void)
     end = clip_split_rect_list(&r, list, 0L, tmp);
     n = end - tmp;
     if (n >= 256) Punt("C099: Clip overflow %d", n);
-    f_1E57_0006(n, 0);
+    clip_list_count_hook_noop(n, 0);
     n = (n + 1) * sizeof(struct Rect);
     _fmemcpy(list, tmp, n);
     mem_Unlock(clip_outside_windows_handle);
     clip_outside_windows_handle = mem_Realloc(clip_outside_windows_handle, n, 1);
     mem_Unlock(tmpH);
     mem_Free(tmpH);
-    f_1E57_0007();
+    clip_rebuild_end_noop();
 }
 
 
@@ -359,8 +369,8 @@ void far clip_SubInclude(struct Rect far *r)
     clip_active_list_offset = clip_rectangle_workspace;
     _fmemcpy(clip_active_list_offset, mem_Lock(h), (n + 1) << 3);
     mem_Unlock(h);
-    g_5742 = h;
-    f_1E57_0006(n, 1);
+    clip_temporary_region_handle = h;
+    clip_list_count_hook_noop(n, 1);
 }
 
 /*
@@ -402,7 +412,7 @@ void far clip_intersect_rect_list(struct Rect far *r)
     _fmemcpy(clip_active_list_offset, mem_Lock(h), (n + 1) << 3);
     mem_Unlock(h);
     mem_Free(h);
-    f_1E57_0006(n, 1);
+    clip_list_count_hook_noop(n, 1);
 }
 
 void far clip_restrict_rect(struct Rect far *r)
@@ -428,7 +438,7 @@ void far clip_SubExclude(struct Rect far *r)
             Punt("CL074:Temp clip overflow in SubExclude");
     } else
         Punt("Sub exclude NULL rect!!");
-    f_1E57_0006(n, 1);
+    clip_list_count_hook_noop(n, 1);
     buf[n].top = 0x8000;
     mem_Unlock(h);
     if (!(h = mem_Realloc(h, (long)(n + 1) << 3, 1)))
@@ -437,7 +447,7 @@ void far clip_SubExclude(struct Rect far *r)
     clip_active_list_offset = clip_rectangle_workspace;
     _fmemcpy(clip_active_list_offset, mem_Lock(h), (n + 1) << 3);
     mem_Unlock(h);
-    g_5742 = h;
+    clip_temporary_region_handle = h;
 }
 
 /*
@@ -480,7 +490,7 @@ void far clip_append_rect_remainders(struct Rect far *r)
         }
     } else
         Punt("include NULL rect!!");
-    f_1E57_0006(n, 1);
+    clip_list_count_hook_noop(n, 1);
     buf[n].top = 0x8000;
     clip_reset_temporary_state();
     clip_active_list_offset = clip_rectangle_workspace;
@@ -546,8 +556,8 @@ void far clip_Pop(void)
     if (!clip_saved_state_depth)
         Punt("Clip_Pop w/ nothing on the stack: E9073");
     clip_reset_temporary_state();
-    g_5742 = clip_saved_state_stack;
-    node = (Handle far *)mem_Lock(g_5742);
+    clip_temporary_region_handle = clip_saved_state_stack;
+    node = (Handle far *)mem_Lock(clip_temporary_region_handle);
     clip_saved_state_stack = node[0];
     if (!((struct Rect far * far *)node)[1])
         clip_active_list_offset = 0;
@@ -559,7 +569,7 @@ void far clip_Pop(void)
         clip_active_list_offset = clip_rectangle_workspace;
     }
     clip_saved_state_depth--;
-    mem_Unlock(g_5742);
+    mem_Unlock(clip_temporary_region_handle);
 }
 
 /*

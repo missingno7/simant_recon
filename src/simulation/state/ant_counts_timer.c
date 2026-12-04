@@ -7,8 +7,15 @@
  * Build profile: msc600ax; /AL /Os /Gs.
  */
 
+/* Ant losses attributed to creature feeding in current source; full attribution/lifetime not
+ * reviewed. */
 long far BAntsEaten;
+/* Ant losses attributed to creature feeding in current source; full attribution/lifetime not
+ * reviewed. */
 long far RAntsEaten;
+/* Next TickCount deadline for queen balloon selection. DrawCurBalloons resets0 on a newly
+ * active queen balloon, then schedules TickCount()+SRand32()+180 when unpaused and
+ * deadline<TickCount(). */
 long far QueenBalloonTicks;
 
 typedef union { long signed_view; unsigned long unsigned_view; } CountViews;

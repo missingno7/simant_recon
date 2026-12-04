@@ -6,6 +6,12 @@
  * Windows: GR, from recorded function pairs in the Windows symbol inventory.
  * Build profile: msc600ax; /AL /Os /Oe /Og /Gs /Zi.
  * Functions not yet exact: snd_song_read_be16.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * snd_song_finished_noop: root:284A:0324 is one RETF; snd_song_schedule_next_track calls it
+ *   after setting playback state 2 when no non-ended finite-time track remains.
+ * midi_song_data_segment: Based-pointer segment for MIDI track bytes: set from the handle
+ *   pointer segment word by song load and due-event processing.
  */
 
 struct Song {
@@ -48,7 +54,7 @@ int midi_note_transpose = 0;
  */
 int midi_loaded_song_number = 0;
 
-#define SONGP(off) ((unsigned char _based(g_8DFC) *)(off))
+#define SONGP(off) ((unsigned char _based(midi_song_data_segment) *)(off))
 #define SONG(off) (*SONGP(off))
 
 extern void far snd_service_pending(void);
@@ -69,7 +75,7 @@ extern char far * far * far midi_song_data_handle;
  * Per-track byte offsets advanced by the MIDI event parser.
  */
 static int midi_track_offsets[18];
-static _segment g_8DFC;
+static _segment midi_song_data_segment;
 extern int far midi_song_data_bytes;
 extern int far mem_Size(char far * far *handle);
 void far snd_song_initialize_tracks(void);
@@ -91,8 +97,8 @@ void far snd_load_and_start_song(int number)
     snd_control_interrupts_disable();
     g_7572 = 0;
     midi_song_data_handle = snd_active_song_record->data;
-    g_8DFC = ((_segment far *)midi_song_data_handle)[1];
-    WinPrintf("Seg=%x, buf=%p, handle=%p", g_8DFC, *midi_song_data_handle, midi_song_data_handle);
+    midi_song_data_segment = ((_segment far *)midi_song_data_handle)[1];
+    WinPrintf("Seg=%x, buf=%p, handle=%p", midi_song_data_segment, *midi_song_data_handle, midi_song_data_handle);
     midi_song_data_bytes = mem_Size(midi_song_data_handle);
     snd_song_initialize_tracks();
     snd_song_reset_clock();
@@ -237,7 +243,7 @@ void far snd_song_reset_clock(void)
     midi_service_countdown = 99;
 }
 
-void far f_284A_0324(void)
+void far snd_song_finished_noop(void)
 {
 }
 
@@ -287,7 +293,7 @@ int far snd_song_schedule_next_track(void)
         }
     }
     midi_playback_state = 2;
-    f_284A_0324();
+    snd_song_finished_noop();
     return 0;
 }
 
@@ -384,7 +390,7 @@ int far snd_song_process_due_events(void)
     if (midi_playback_state != 1)
         return -1;
     midi_service_active = 1;
-    g_8DFC = ((_segment far *)midi_song_data_handle)[1];
+    midi_song_data_segment = ((_segment far *)midi_song_data_handle)[1];
     do {
         if (SONG(*midi_active_offset_pointer) & 0x80) {
             *midi_active_status_pointer = SONG(*midi_active_offset_pointer);

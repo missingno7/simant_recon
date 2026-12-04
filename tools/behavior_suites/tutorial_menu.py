@@ -359,7 +359,7 @@ def menu_case(label, keys, *, curmenu=-1, events=(), points=(), down=(), items=N
               (DG * 16 + 0x608A, w(curmenu)),
               (DG * 16 + 0x3DDC, bytes([line_height & 255])),
               (DG * 16 + 0x3DDE, bytes([char_width & 255])),
-              (addr("fd_55B3_5AA0"), w(width, height)),
+              (addr("menu_screen_right_bottom"), w(width, height)),
               (addr("menu_title_char_counts"), w(*([max(12, len(items) + 1)] * 100))),
               (addr("menu_title_x_pixels"), w(*[30 + 4 * i for i in range(100)])),
               (addr("menu_bar_title_count"), w(4))]
@@ -421,7 +421,7 @@ def question_case(label, message, set_id, keys=(), events=(), flush_keys=(), lin
     data=bytes(message)+b"\0"
     writes=[(lin(msg_off),data),(addr("gfx_font_height_pixels"),bytes([line_height&255])),
             (addr("fontWidth"),bytes([char_width&255])),
-            (addr("fd_55B3_5AA0"),w(*screen))]
+            (addr("menu_screen_right_bottom"),w(*screen))]
     # gfx_set_attributes_hook is an unset BSS host video-function pointer in this isolated DOS
     # startup state. Route it to a separate three-word callback adapter; the
     # real zero-argument kbd_drain_bios_chars queue-flush helper remains original DOS.

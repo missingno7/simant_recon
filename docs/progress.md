@@ -52,7 +52,7 @@ Validation: **PASS** (2026-12-04)
 | data_bytes_opaque_unmarked | 6,273 |
 | runtime_oracle_derived_words | 244 |
 
-Manifest: `3938508cc27a3664a5d826184d290e54b6e9d15dc6e74b0564df940e432ff8f1`
+Manifest: `3378f5a48135a482c21b60908a19d4f9d4cdcbcbd95df36c13479b9ec284754d`
 
 Complete TUs with cross-function relocation order pending (record breaks between functions differ; see docs/codegen-rules.md ZI-1): S00:31AD, root:1B73
 

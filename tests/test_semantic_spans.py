@@ -101,7 +101,7 @@ class SemanticSpansTests(unittest.TestCase):
 #include <string.h>
 extern int16_t OptionStates[];
 extern unsigned char YMapPopR[32],fd_3D57_0184[160];
-extern unsigned char fd_3D57_07AA[4],fd_3D57_07AE[2],fd_3D57_07B0[2],fd_3D57_07B2[4];
+extern unsigned char fd_3D57_07AA[4],fd_3D57_07AE[2],AdviceFeedbackEnabled[2],fd_3D57_07B2[4];
 struct SaveRec { int16_t size,count; void *data; };
 int main(int argc,char **argv) {
  const int16_t dos_options[6]={0,1,1,1,1,0};
@@ -111,7 +111,7 @@ int main(int argc,char **argv) {
  if (memcmp(OptionStates,dos_options,12)) return 10;
  CHECKS
  for (i=0;i<6;i++) { OptionStates[i]=(int16_t)(0x1200+i); }
- if (fd_3D57_07AA[0]!=1 || fd_3D57_07AA[2]!=2 || fd_3D57_07AE[0]!=3 || fd_3D57_07B0[0]!=4 || fd_3D57_07B2[0]!=5) return 11;
+ if (fd_3D57_07AA[0]!=1 || fd_3D57_07AA[2]!=2 || fd_3D57_07AE[0]!=3 || AdviceFeedbackEnabled[0]!=4 || fd_3D57_07B2[0]!=5) return 11;
  fd_3D57_07B2[2]=0x5a;fd_3D57_07B2[3]=0xa5;
  for (i=0;i<192;i++) bytes[i]=(unsigned char)(i*37+11);
  memcpy(YMapPopR,bytes,32);memcpy(fd_3D57_0184,bytes+32,160);

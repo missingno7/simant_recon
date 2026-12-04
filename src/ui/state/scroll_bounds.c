@@ -5,6 +5,14 @@
  * Per-object evidence: evidence/canonical/storage.json.
  * Upper vertical scroll bound; no DOS writer is established.
  * Windows: unknown; no historical storage-TU pairing is claimed.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * edit_view_rows_tiles: DOS win_EditChanged computes (editTileRect.bottom-
+ *   top)/tile_height+1; edit rendering, clamping, TileIsVisible and minimap cursor use it as
+ *   the viewport row count in tiles.
+ * edit_view_columns_tiles: DOS win_EditChanged computes (editTileRect.right-
+ *   left)/tile_width; edit rendering, clamping, TileIsVisible and minimap cursor use it as
+ *   the viewport column count in tiles.
  */
 
 int far vScrollMax;
@@ -14,6 +22,6 @@ int far EditColumns;
 /* Used in invalidation and view centring; no DOS writer is established. */
 int far EditRows;
 /* Editor row span: pixel height divided by tile height, plus one. */
-int far fd_50F6_10DE;
+int far edit_view_rows_tiles;
 /* Editor column span: pixel width divided by tile width. */
-int far fd_50F6_10E0;
+int far edit_view_columns_tiles;

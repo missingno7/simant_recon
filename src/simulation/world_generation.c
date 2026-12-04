@@ -1,3 +1,4 @@
+#include "world_ids.h"
 /*
  * Initializes simulation variables and generates the yard, maps, nests and starting ants. It
  * also constructs the tutorial starting world.
@@ -18,20 +19,20 @@ int far SwarmCntB;
 int far QueenStorageR;
 int far QueenStorageB;
 
-extern unsigned char far MapA[128][64];
-extern unsigned char far MapB[64][64];
-extern unsigned char far MapR[64][64];
-extern unsigned char far ExitMapB[64][64];
-extern unsigned char far ExitMapR[64][64];
-extern unsigned char far LifeA[128][64];
-extern unsigned char far LifeB[64][64];
-extern unsigned char far LifeR[64][64];
-extern unsigned char far PherMapA[64][32];
-extern unsigned char far PherMapF[64][32];
-extern unsigned char far PherMapBN[64][32];
-extern unsigned char far PherMapBT[64][32];
-extern unsigned char far PherMapRN[64][32];
-extern unsigned char far PherMapRT[64][32];
+extern unsigned char far MapA[WORLD_SURFACE_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far MapB[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far MapR[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far ExitMapB[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far ExitMapR[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far LifeA[WORLD_SURFACE_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far LifeB[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far LifeR[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far PherMapA[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
+extern unsigned char far PherMapF[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
+extern unsigned char far PherMapBN[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
+extern unsigned char far PherMapBT[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
+extern unsigned char far PherMapRN[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
+extern unsigned char far PherMapRT[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
 extern unsigned char far HoleMapB[64];
 extern unsigned char far HoleMapR[64];
 extern int far TERRAINset;
@@ -51,7 +52,11 @@ extern int far BlkQueens;
 extern int far RedQueens;
 extern int far LastBlackEgg[2];
 extern int far LastRedEgg[2];
+/* Incremental black-nest food-unit count, not food-cell count. RandWorld
+ * zeroes it; nest pickup/eating/drop paths update it; SaveRec stores one DOS word. */
 int far FoodB;
+/* Incremental red-nest food-unit count; same units/lifetime as FoodB.
+ * No global no-overflow or exact tile-census invariant is claimed. */
 int far FoodR;
 extern int far FoodA;
 int far HealthB;
@@ -151,7 +156,10 @@ extern int far RebornY;
 extern int far RebornX;
 extern int far MeType;
 extern void far SetMyHealth(int health);
-extern int far * far fd_50F6_0B22;
+/* Startup resource 1000/kind9 after FlipHandleWords (initStuff). fracSIN reads
+ * signed sample words0..63; it synthesizes endpoint32767. Resource extent/lifetime
+ * beyond that observed use remain unproven; proposed name: sine_quadrant_resource. */
+extern int far * far sine_quadrant_resource;
 extern int far LastFoodDrop[2];
 extern int far ListIndexA;
 extern unsigned char far AlistT[1000];
@@ -199,6 +207,9 @@ void far InitSimVars(void)
  * roll; the Macintosh build keeps that zero in the register it later uses for the roll
  * (C08:36BC).  A literal zero in the stores compiles to different code.  y is never
  * used here, but the frame has its word; what the original kept in it is unknown. */
+/* Build surface first, clear life/scents, create entrances, then reset dig accounting
+ * before expanding nests. Initial entrance digs therefore precede the counted generation.
+ * Seed and dimensions are DOS values; exact order is part of the world contract. */
 void far RandWorld(unsigned seed, int blackSize, int redSize, int mapWidth, int mapKind)
 {
     int count, roll, tries, lim1, lim2, x, n;
@@ -214,8 +225,8 @@ void far RandWorld(unsigned seed, int blackSize, int redSize, int mapWidth, int 
     roll = 0;
     for (count = 0; count < 64; count++) {
         for (x = 0; x < 64; x++) {
-            MapB[count][x] = 0x2e;
-            MapR[count][x] = 0x2e;
+            MapB[count][x] = WORLD_NEST_DIRT_LAST;
+            MapR[count][x] = WORLD_NEST_DIRT_LAST;
             ExitMapB[count][x] = roll;
             ExitMapR[count][x] = roll;
             LifeB[count][x] = roll;
@@ -436,7 +447,7 @@ void far DigOutBNest(int count)
 {
     int dir, y, x, newX, newY;
 
-    dir = 4;
+    dir = WORLD_DIR_S;
     y = 1;
     x = 0x20;
     DigTileB(x, y);
@@ -446,17 +457,17 @@ void far DigOutBNest(int count)
         newY = y + Dy8[dir];
         if (newX < 1) {
             newX = 1;
-            dir = 2;
+            dir = WORLD_DIR_E;
         } else if (newX > 0x3e) {
             newX = 0x3e;
-            dir = 6;
+            dir = WORLD_DIR_W;
         }
         if (newY < 2) {
             newY = 1;
-            dir = 4;
+            dir = WORLD_DIR_S;
         } else if (newY > 0x3e) {
             newY = 0x3e;
-            dir = 0;
+            dir = WORLD_DIR_N;
         }
         if (DigTileThemB(newX, newY) == 1) {
             x = newX;
@@ -471,7 +482,7 @@ void far DigOutRNest(int count)
 {
     int dir, y, x, newX, newY;
 
-    dir = 4;
+    dir = WORLD_DIR_S;
     y = 1;
     x = 0x20;
     DigTileR(x, y);
@@ -481,17 +492,17 @@ void far DigOutRNest(int count)
         newY = y + Dy8[dir];
         if (newX < 1) {
             newX = 1;
-            dir = 2;
+            dir = WORLD_DIR_E;
         } else if (newX > 0x3e) {
             newX = 0x3e;
-            dir = 6;
+            dir = WORLD_DIR_W;
         }
         if (newY < 2) {
             newY = 1;
-            dir = 4;
+            dir = WORLD_DIR_S;
         } else if (newY > 0x3e) {
             newY = 0x3e;
-            dir = 0;
+            dir = WORLD_DIR_N;
         }
         if (DigTileThemR(newX, newY) == 1) {
             x = newX;
@@ -639,7 +650,7 @@ int far fracSIN(int angle)
         value = 0x7fff;
     else {
         index &= 0x3f;
-        value = fd_50F6_0B22[index];
+        value = sine_quadrant_resource[index];
     }
     if ((angle & 0xff) > 0x7f)
         value = -value;
@@ -652,6 +663,9 @@ int far fracCOS(int angle)
     return fracSIN(angle + 0x40);
 }
 
+/* Count is placement attempts, not guaranteed food units. Negative count requests
+ * 200 attempts centered at (64,8..55). Preserve the distinct house mapping formulas
+ * here and in DropFoodA; both are established from the DOS bodies, not unified. */
 void far AddFood(int count, int sound)
 {
     int x, y, angle, r, i, radius, cx, cy;

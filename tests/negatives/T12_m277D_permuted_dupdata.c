@@ -23,7 +23,7 @@ void far f_277D_000C(void)
 {
 }
 
-void far f_277D_000B(void)
+void far debug_message_noop(void)
 {
 }
 

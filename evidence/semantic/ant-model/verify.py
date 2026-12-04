@@ -143,6 +143,14 @@ def check_citations(obj):
     return count
 
 
+def dispatch_values(code):
+    """Resolve every case label, including the published literal ant constants."""
+    header = ROOT / 'include/ant_ids.h'
+    constants = dict(re.findall(r'^#define\s+(ANT_\w+)\s+(\S+)', header.read_text(), re.M))
+    return [int(constants.get(value.strip(), value.strip()), 0)
+            for value in re.findall(r'\bcase\s+([^:]+):', code)]
+
+
 def main():
     fields=json.loads((HERE/'fields.json').read_text())
     states=json.loads((HERE/'state-machines.json').read_text())
@@ -177,8 +185,8 @@ def main():
     modes={r['value'] for r in fields['records'] if r.get('domain')=='ant_mode'}
     for file, function in [('surface_ants','DoAntSimA'),('black_nest','DoNestAntB'),('red_nest','DoNestAntR')]:
         fun=next(f for f in functions(ROOT/f'src/simulation/{file}.c') if f['function']==function)
-        for value in re.findall(r'case\s+(0x[0-9a-f]+|\d+)\s*:',fun['code']):
-            assert int(value,0) in modes, (function,value)
+        for value in dispatch_values(fun['code']):
+            assert value in modes, (function,value)
     if '--original' in sys.argv:
         lock=json.loads((ROOT/'layout/oracle.lock.json').read_text())['inputs']['SIMANT.EXE']
         assert fields['oracle_sha256']==lock['sha256']

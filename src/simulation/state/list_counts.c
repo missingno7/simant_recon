@@ -8,6 +8,12 @@
  * Build profile: msc600ax; /AL /Os /Gs.
  */
 
+/* Exclusive upper iteration bound for surface list, including tombstones until compaction;
+ * not a live population count. */
 int far ListIndexA;
+/* Exclusive upper iteration bound for black nest list, including tombstones until
+ * compaction; not a live population count. */
 int far ListIndexB;
+/* Exclusive upper iteration bound for red nest list, including tombstones until compaction;
+ * not a live population count. */
 int far ListIndexR;

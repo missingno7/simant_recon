@@ -14,6 +14,32 @@
  * 31-byte 0000/290D view, word-aligned with one pad byte. OPL2 reads octave
  * shift at +0B and volume at +0D; MIDI uses key/program, volume, transpose
  * int[3]. Kinds select 1 DAC, 2 FM, 3/4/5 PSG, 6 MIDI melodic, 7 percussion.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * snd_speaker_instruments: DGROUP:0C42 has 56 six-byte {kind,far info pointer} descriptors;
+ *   snd_copy_instrument_table copies these into the live instrument descriptors for speaker
+ *   initialization.
+ * snd_opl_instruments: DGROUP:0D92 has 56 six-byte {kind,far info pointer} descriptors;
+ *   snd_copy_instrument_table copies these into the live instrument descriptors for AdLib, Sound
+ *   Blaster and OPL-capable register-chip initialization.
+ * snd_lpt_instruments: DGROUP:0EE2 has 56 six-byte {kind,far info pointer} descriptors;
+ *   snd_copy_instrument_table copies these into the live instrument descriptors for LPT DAC
+ *   initialization.
+ * snd_tandy_speaker_instruments: DGROUP:1032 has 56 six-byte {kind,far info pointer}
+ *   descriptors; snd_copy_instrument_table copies these into the live instrument descriptors for
+ *   Tandy initialization using PC speaker sample output.
+ * snd_tandy_dac_instruments: DGROUP:1182 has 56 six-byte {kind,far info pointer} descriptors;
+ *   snd_copy_instrument_table copies these into the live instrument descriptors for Tandy
+ *   initialization in the DAC-enabled branch (flag is cleared in shipped DOS code).
+ * snd_midi_speaker_instruments: DGROUP:12D2 has 56 six-byte {kind,far info pointer} descriptors;
+ *   snd_copy_instrument_table copies these into the live instrument descriptors for MIDI
+ *   initialization without a detected Sound Blaster.
+ * snd_midi_blaster_instruments: DGROUP:1422 has 56 six-byte {kind,far info pointer} descriptors;
+ *   snd_copy_instrument_table copies these into the live instrument descriptors for MIDI
+ *   initialization with a detected Sound Blaster.
+ * snd_regchip_instruments: DGROUP:1572 has 56 six-byte {kind,far info pointer} descriptors;
+ *   snd_copy_instrument_table copies these into the live instrument descriptors for
+ *   register-chip initialization when the OPL probe fails.
  */
 
 typedef char far * far *Handle;
@@ -139,7 +165,7 @@ struct EffectNote snd_effect_note_table[56] = {
     { 60, 3, 54, 127 }, { 100, 4, 10, 127 }
 };
 
-struct Instr fd_55B3_0C42[56] = {
+struct Instr snd_speaker_instruments[56] = {
     { SND_DAC, &s_kick }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_DAC, &s_square3 },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
     { SND_DAC, &s_brasssyn }, { SND_DAC, &s_bugspray }, { SND_DAC, &s_burp }, { SND_DAC, &s_buzzing },
@@ -156,7 +182,7 @@ struct Instr fd_55B3_0C42[56] = {
     { SND_DAC, &s_whistle }, { SND_DAC, &s_square4 }, { SND_DAC, &s_square3 }
 };
 
-struct Instr fd_55B3_0D92[56] = {
+struct Instr snd_opl_instruments[56] = {
     { SND_FM, &fm09 }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_FM, &fm07 },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
     { SND_DAC, &s_brasssyn }, { SND_FM, &fm19 }, { SND_DAC, &s_burp }, { SND_DAC, &s_buzzing },
@@ -173,7 +199,7 @@ struct Instr fd_55B3_0D92[56] = {
     { SND_DAC, &s_beep2 }, { SND_FM, &fm10 }, { SND_FM, &fm10 }
 };
 
-struct Instr fd_55B3_0EE2[56] = {
+struct Instr snd_lpt_instruments[56] = {
     { SND_DAC, &s_agogo }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_DAC, &s_bassass },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
     { SND_DAC, &s_brasssyn }, { SND_DAC, &s_bugspray }, { SND_DAC, &s_burp }, { SND_DAC, &s_buzzing },
@@ -190,7 +216,7 @@ struct Instr fd_55B3_0EE2[56] = {
     { SND_DAC, &s_whistle }, { SND_DAC, &s_keys }, { SND_DAC, &s_ooohs }
 };
 
-struct Instr fd_55B3_1032[56] = {
+struct Instr snd_tandy_speaker_instruments[56] = {
     { SND_DAC, &s_kick }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_PSG5, 0 },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
     { SND_DAC, &s_brasssyn }, { SND_DAC, &s_bugspray }, { SND_DAC, &s_burp }, { SND_DAC, &s_buzzing },
@@ -207,7 +233,7 @@ struct Instr fd_55B3_1032[56] = {
     { SND_DAC, &s_whistle }, { SND_PSG5, 0 }, { SND_PSG5, 0 }
 };
 
-struct Instr fd_55B3_1182[56] = {
+struct Instr snd_tandy_dac_instruments[56] = {
     { SND_DAC, &s_agogo }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_PSG5, 0 },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
     { SND_DAC, &s_brasssyn }, { SND_DAC, &s_bugspray }, { SND_DAC, &s_burp }, { SND_DAC, &s_buzzing },
@@ -224,7 +250,7 @@ struct Instr fd_55B3_1182[56] = {
     { SND_DAC, &s_whistle }, { SND_PSG5, 0 }, { SND_PSG5, 0 }
 };
 
-struct Instr fd_55B3_12D2[56] = {
+struct Instr snd_midi_speaker_instruments[56] = {
     { SND_MIDI, midiMap[0] }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_MIDI, midiMap[3] },
     { SND_MIDI, midiMap[4] }, { SND_MIDI, midiMap[5] }, { SND_MIDI, midiMap[6] }, { SND_MIDI, midiMap[7] },
     { SND_DAC, &s_brasssyn }, { SND_DAC, &s_bugspray }, { SND_DAC, &s_burp }, { SND_DAC, &s_buzzing },
@@ -241,7 +267,7 @@ struct Instr fd_55B3_12D2[56] = {
     { SND_MIDI, midiMap[52] }, { SND_MIDI, midiMap[53] }, { SND_MIDI, midiMap[53] }
 };
 
-struct Instr fd_55B3_1422[56] = {
+struct Instr snd_midi_blaster_instruments[56] = {
     { SND_MIDI, midiMap[0] }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_MIDI, midiMap[3] },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
     { SND_DAC, &s_brasssyn }, { SND_DAC, &s_bugspray }, { SND_DAC, &s_burp }, { SND_DAC, &s_buzzing },
@@ -258,7 +284,7 @@ struct Instr fd_55B3_1422[56] = {
     { SND_MIDI, midiMap[52] }, { SND_MIDI, midiMap[53] }, { SND_MIDI, midiMap[53] }
 };
 
-struct Instr fd_55B3_1572[56] = {
+struct Instr snd_regchip_instruments[56] = {
     { SND_DAC, &s_agogo }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_PSG4, 0 },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
     { SND_DAC, &s_brasssyn }, { SND_DAC, &s_bugspray }, { SND_DAC, &s_burp }, { SND_DAC, &s_buzzing },

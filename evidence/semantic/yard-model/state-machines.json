@@ -36,7 +36,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 33,
+              "line": 34,
               "anchor": "void far InitSpider(void)",
               "function": "InitSpider"
             }
@@ -50,8 +50,8 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 109,
-              "anchor": "if (MeSMode == 7)",
+              "line": 110,
+              "anchor": "if (MeSMode == SPIDER_COMMAND_LONG_HUNT)",
               "function": "MoveSpider"
             }
           ]
@@ -64,7 +64,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 121,
+              "line": 122,
               "anchor": "d = (int)GetDis(MeLocX, MeLocY, SuserX, SuserY);",
               "function": "MoveSpider"
             }
@@ -78,7 +78,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 150,
+              "line": 151,
               "anchor": "if (!SpidOn)",
               "function": "MoveSpider"
             }
@@ -92,7 +92,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 169,
+              "line": 170,
               "anchor": "if (r > 8)",
               "function": "MoveSpider"
             }
@@ -106,7 +106,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 191,
+              "line": 192,
               "anchor": "if (r > 4)",
               "function": "MoveSpider"
             }
@@ -120,7 +120,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 199,
+              "line": 200,
               "anchor": "if (!SRand1(150))",
               "function": "MoveSpider"
             }
@@ -134,7 +134,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 201,
+              "line": 202,
               "anchor": "if ((Starg = SFoundAnt()) != -2)",
               "function": "MoveSpider"
             }
@@ -148,7 +148,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 209,
+              "line": 210,
               "anchor": "if (!SRand1(30))",
               "function": "MoveSpider"
             }
@@ -162,7 +162,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 234,
+              "line": 235,
               "anchor": "if (!SRand1(50))",
               "function": "MoveSpider"
             }
@@ -176,8 +176,8 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 241,
-              "anchor": "if ((AlistT[Starg] ^ StargLife) & 0xf0)",
+              "line": 242,
+              "anchor": "if ((AlistT[Starg] ^ StargLife) & SPIDER_PREY_IDENTITY_MASK)",
               "function": "MoveSpider"
             }
           ]
@@ -190,7 +190,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 258,
+              "line": 259,
               "anchor": "} else if (MePlane > 1)",
               "function": "MoveSpider"
             }
@@ -204,7 +204,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 267,
+              "line": 268,
               "anchor": "if (d > 64 && MeMode != 1)",
               "function": "MoveSpider"
             }
@@ -218,7 +218,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 272,
+              "line": 273,
               "anchor": "if (d < 2)",
               "function": "MoveSpider"
             }
@@ -232,7 +232,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 281,
+              "line": 282,
               "anchor": "d = GetDir(x, y, AlistX[Starg], AlistY[Starg]);",
               "function": "MoveSpider"
             }
@@ -246,8 +246,8 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 111,
-              "anchor": "if (Starg != -2)",
+              "line": 112,
+              "anchor": "if (Starg != SPIDER_TARGET_NONE)",
               "function": "MoveSpider"
             }
           ]
@@ -260,8 +260,8 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 326,
-              "anchor": "Starg = -2;\n                    goto done;",
+              "line": 327,
+              "anchor": "Starg = SPIDER_TARGET_NONE;\n                    goto done;",
               "function": "MoveSpider"
             }
           ]
@@ -274,7 +274,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 342,
+              "line": 343,
               "anchor": "if (EatCnt > 0)",
               "function": "MoveSpider"
             }
@@ -288,7 +288,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 348,
+              "line": 349,
               "anchor": "if (--SpidBurpCnt == 0)",
               "function": "MoveSpider"
             }
@@ -302,8 +302,8 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 363,
-              "anchor": "case 4:",
+              "line": 364,
+              "anchor": "case SPIDER_STATE_EVADE:",
               "function": "MoveSpider"
             }
           ]
@@ -316,7 +316,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 380,
+              "line": 381,
               "anchor": "if (--DeathCnt == 0)",
               "function": "MoveSpider"
             }
@@ -330,7 +330,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 387,
+              "line": 388,
               "anchor": "if (SRand1(1000) < DeathCnt)",
               "function": "MoveSpider"
             }
@@ -344,7 +344,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 395,
+              "line": 396,
               "anchor": "if (!IsValidA(SpidX >> 4, SpidY >> 4))",
               "function": "MoveSpider"
             }
@@ -358,7 +358,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 402,
+              "line": 403,
               "anchor": "if (TERRAINset && MapA[SpidX >> 4][SpidY >> 4] > 0x90)",
               "function": "MoveSpider"
             }
@@ -393,7 +393,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 459,
+              "line": 460,
               "anchor": "for (i = ListIndexA - 1; i >= 0; i--)",
               "function": "SFoundAnt"
             }
@@ -407,7 +407,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 462,
+              "line": 463,
               "anchor": "if (MeMode == 0 && MePlane == 1",
               "function": "SFoundAnt"
             }
@@ -421,7 +421,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 466,
+              "line": 467,
               "anchor": "for (i = 0; i < 20; i++)",
               "function": "SFoundAnt"
             }
@@ -435,7 +435,7 @@
           "citations": [
             {
               "path": "src/simulation/spider.c",
-              "line": 506,
+              "line": 507,
               "anchor": "for (pass = 0; pass < 2; pass++)",
               "function": "SpiderScan"
             }
@@ -469,8 +469,8 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 178,
-              "anchor": "LionListM[LionIndex] = 0;",
+              "line": 181,
+              "anchor": "LionListM[LionIndex] = LION_STATE_WAIT;",
               "function": "AddAntLion"
             }
           ]
@@ -483,8 +483,8 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 220,
-              "anchor": "LionListS[i] = 0x19;",
+              "line": 223,
+              "anchor": "LionListS[i] = LION_OBSTACLE_HOLD;",
               "function": "DoAntLions"
             }
           ]
@@ -497,7 +497,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 227,
+              "line": 230,
               "anchor": "for (count = 0, dir = 0; count < 2; )",
               "function": "DoAntLions"
             }
@@ -511,7 +511,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 261,
+              "line": 264,
               "anchor": "if (count >= 7)",
               "function": "DoAntLions"
             }
@@ -525,7 +525,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 266,
+              "line": 269,
               "anchor": "if (LionListT[i] < 4)",
               "function": "DoAntLions"
             }
@@ -539,7 +539,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 268,
+              "line": 271,
               "anchor": "else if (LionListS[i] != 0)",
               "function": "DoAntLions"
             }
@@ -553,8 +553,8 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 273,
-              "anchor": "LionListM[i] = 2;",
+              "line": 276,
+              "anchor": "LionListM[i] = LION_STATE_RETRACT;",
               "function": "DoAntLions"
             }
           ]
@@ -567,7 +567,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 279,
+              "line": 282,
               "anchor": "if (LionListT[i] != 0)",
               "function": "DoAntLions"
             }
@@ -581,7 +581,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 283,
+              "line": 286,
               "anchor": "AntsEatenByLions++;",
               "function": "DoAntLions"
             }
@@ -615,7 +615,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 349,
+              "line": 352,
               "anchor": "if (PillarState == 0)",
               "function": "DoPillar"
             }
@@ -629,7 +629,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 370,
+              "line": 373,
               "anchor": "if (IsPillDead() == 1)",
               "function": "DoPillar"
             }
@@ -643,7 +643,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 369,
+              "line": 372,
               "anchor": "if (life)",
               "function": "DoPillar"
             }
@@ -657,7 +657,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 376,
+              "line": 379,
               "anchor": "if (--PillarSeg == 4)",
               "function": "DoPillar"
             }
@@ -671,7 +671,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 421,
+              "line": 424,
               "anchor": "if (PillarSeg != 0)",
               "function": "DoPillar"
             }
@@ -685,7 +685,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 437,
+              "line": 440,
               "anchor": "if (PillarX < -6 || PillarX > 0x86 || PillarY < -6 || PillarY > 0x45)",
               "function": "DoPillar"
             }
@@ -699,7 +699,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 441,
+              "line": 444,
               "anchor": "StorePillarMap(PillarX, PillarY);",
               "function": "DoPillar"
             }
@@ -731,7 +731,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 111,
+              "line": 114,
               "anchor": "if (SRand4() == 0)",
               "function": "DoSow"
             }
@@ -745,7 +745,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 114,
+              "line": 117,
               "anchor": "SowDir[i] = (SowDir[i] + SRand1(3) - 1) & 7;",
               "function": "DoSow"
             }
@@ -759,7 +759,7 @@
           "citations": [
             {
               "path": "src/simulation/yard_creatures.c",
-              "line": 125,
+              "line": 128,
               "anchor": "MapA[SowX[i]][SowY[i]] = SowSave[i];",
               "function": "DoSow"
             }
@@ -789,7 +789,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 256,
+              "line": 259,
               "anchor": "if (GlobalKey != 0xa8)",
               "function": "SimRain"
             }
@@ -803,7 +803,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 270,
+              "line": 273,
               "anchor": "if (RainCnt < 1)",
               "function": "SimRain"
             }
@@ -835,7 +835,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 811,
+              "line": 814,
               "anchor": "if (main_iteration_count > BirdDelay)",
               "function": "SimBird"
             }
@@ -849,7 +849,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 792,
+              "line": 795,
               "anchor": "if (BirdX < BirdGoalX || BirdY < BirdGoalY - 4 ||",
               "function": "SimBird"
             }
@@ -863,7 +863,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 785,
+              "line": 788,
               "anchor": "if (BirdX < 0 || BirdX > 0x1ff || BirdY < 0 || BirdY > 0xff)",
               "function": "SimBird"
             }
@@ -899,7 +899,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 900,
+              "line": 903,
               "anchor": "if (SRand16() == 0 || GlobalKey == 0x8d)",
               "function": "SimCat"
             }
@@ -913,7 +913,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 867,
+              "line": 870,
               "anchor": "if (SRand16() == 0 && CatCycle > 100 && DogDir == 2 && BoyHere == 0)",
               "function": "SimCat"
             }
@@ -927,7 +927,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 874,
+              "line": 877,
               "anchor": "if (f_0BE8_0B83(CatX, CatY, DogX, DogY) <= 0x960)",
               "function": "SimCat"
             }
@@ -941,7 +941,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 885,
+              "line": 888,
               "anchor": "if (++CatCycle > 30)",
               "function": "SimCat"
             }
@@ -955,7 +955,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 891,
+              "line": 894,
               "anchor": "if (++CatFrame >= 30)",
               "function": "SimCat"
             }
@@ -991,7 +991,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 294,
+              "line": 297,
               "anchor": "if (SRand1(900) == 0)",
               "function": "SimKidOutside"
             }
@@ -1005,8 +1005,8 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 298,
-              "anchor": "if (SRand1(600) == 0 || CurGameType == 3 || CurGameType == 0)",
+              "line": 301,
+              "anchor": "if (SRand1(600) == 0 || CurGameType == GAME_TYPE_EXPERIMENT || CurGameType == GAME_TYPE_TUTORIAL)",
               "function": "SimKidOutside"
             }
           ]
@@ -1019,7 +1019,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 304,
+              "line": 307,
               "anchor": "if (RainOn != 0)",
               "function": "SimKidOutside"
             }
@@ -1033,7 +1033,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 318,
+              "line": 321,
               "anchor": "BoyHere = 3;",
               "function": "SimKidOutside"
             }
@@ -1047,7 +1047,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 333,
+              "line": 336,
               "anchor": "BoyHere = 4;",
               "function": "SimKidOutside"
             }
@@ -1061,7 +1061,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 470,
+              "line": 473,
               "anchor": "if (y < 1)",
               "function": "GetMowDir"
             }
@@ -1075,7 +1075,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 349,
+              "line": 352,
               "anchor": "BoyHere = 5;\n                    BoyIsMowing = 0;",
               "function": "SimKidOutside"
             }
@@ -1089,7 +1089,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 365,
+              "line": 368,
               "anchor": "BoyHere = 1;",
               "function": "SimKidOutside"
             }
@@ -1103,7 +1103,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 412,
+              "line": 415,
               "anchor": "NodeNum = 21;",
               "function": "SimKidOutside"
             }
@@ -1139,7 +1139,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 547,
+              "line": 550,
               "anchor": "if (NodeNum < 30 && nodeLen[NodeNum] < ++NodeCnt)",
               "function": "SimKidInside"
             }
@@ -1153,7 +1153,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 678,
+              "line": 681,
               "anchor": "if (SRand1(outChance[i]) == 0)",
               "function": "SimKidInside"
             }
@@ -1192,7 +1192,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 23,
+              "line": 24,
               "anchor": "nodeLen[22] = { 3, 3, 18, 18, 3, 3, 10, 10, 5, 5, 3, 3, 4, 4, 3, 3, 0, 0, 0, 0, 7, 4 }"
             }
           ]
@@ -1225,7 +1225,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 78,
+              "line": 79,
               "anchor": "nodeNext0[22] = { 10, 30, 6, 1, 3, 31, 32, 5, 14, 2, 33, 1, 34, 33, 34, 20, 0, 0, 0, 0, 38, 14 }"
             }
           ]
@@ -1258,7 +1258,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 79,
+              "line": 80,
               "anchor": "nodeNext1[22] = { 8, 30, 6, 10, 3, 31, 32, 3, 14, 1, 33, 2, 34, 11, 34, 20, 0, 0, 0, 0, 38, 14 }"
             }
           ]
@@ -1291,7 +1291,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 80,
+              "line": 81,
               "anchor": "nodeNext2[22] = { 2, 30, 5, 8, 6, 31, 32, 3, 20, 10, 12, 8, 15, 12, 13, 9, 0, 0, 0, 0, 38, 14 }"
             }
           ]
@@ -1311,7 +1311,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 81,
+              "line": 82,
               "anchor": "outF[9] = { -1, -1, 200, 20, 201, -1, 0, 0, 7 }"
             }
           ]
@@ -1332,7 +1332,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 82,
+              "line": 83,
               "anchor": "outX[10] = { 0, 0, 45, 176, 207, 0, 0, 0, 176, 0 }"
             }
           ]
@@ -1353,7 +1353,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 83,
+              "line": 84,
               "anchor": "outY[10] = { 0, 0, 166, 44, 47, 0, 0, 0, 104, 0 }"
             }
           ]
@@ -1374,7 +1374,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 84,
+              "line": 85,
               "anchor": "outChance[10] = { 40, 40, 35, 8, 8, 6, 0, 0, 10, 0 }"
             }
           ]
@@ -1395,7 +1395,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 85,
+              "line": 86,
               "anchor": "outNext[10] = { 0, 4, 7, 12, 15, 14, 0, 0, 38, 0 }"
             }
           ]
@@ -1429,7 +1429,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 921,
+              "line": 924,
               "anchor": "if (--DogTurnCnt < 0)",
               "function": "SimDog"
             }
@@ -1443,7 +1443,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 931,
+              "line": 934,
               "anchor": "if (DogDir == 1 && SRand1(10) == 0)",
               "function": "SimDog"
             }
@@ -1483,8 +1483,8 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 1235,
-              "anchor": "if (ForSaleState == 0 && HouseColonies > 24)",
+              "line": 1239,
+              "anchor": "if (ForSaleState == 0 && HouseColonies > YARD_HOUSE_EVICTION_THRESHOLD)",
               "function": "SimColonies"
             }
           ]
@@ -1497,7 +1497,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 1245,
+              "line": 1249,
               "anchor": "if (ForSaleState != 0 && ColonyTotalRed == 0)",
               "function": "SimColonies"
             }
@@ -1511,7 +1511,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 1253,
+              "line": 1257,
               "anchor": "if (ColonyTotalBlack < 2 && CastePopB[5] == 0 && CastePopB[0] == 0 &&",
               "function": "SimColonies"
             }
@@ -1541,18 +1541,18 @@
         "citations": [
           {
             "path": "src/simulation/yard.c",
-            "line": 1268,
+            "line": 1273,
             "anchor": "px = PatchX[i] + x;",
             "function": "GetNearbyPatches"
           },
           {
             "path": "src/simulation/yard.c",
-            "line": 93,
+            "line": 96,
             "anchor": "static unsigned char PatchX[6]"
           },
           {
             "path": "src/simulation/yard.c",
-            "line": 94,
+            "line": 97,
             "anchor": "static unsigned char PatchY[6]"
           }
         ]
@@ -1586,7 +1586,7 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 79,
+              "line": 82,
               "anchor": "if (TutGiven == 0)",
               "function": "RunTutor"
             }
@@ -1600,7 +1600,7 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 83,
+              "line": 86,
               "anchor": "} else if (LessonDone(TutLesson)) {",
               "function": "RunTutor"
             }
@@ -1614,8 +1614,8 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 86,
-              "anchor": "} else if (TutHowLong > 15 && MacTickCount() > TimeTemp) {",
+              "line": 89,
+              "anchor": "} else if (TutHowLong > TUTOR_REISSUE_POLLS && MacTickCount() > TimeTemp) {",
               "function": "RunTutor"
             }
           ]
@@ -1631,14 +1631,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 106,
-              "anchor": "case 1:",
+              "line": 109,
+              "anchor": "case LESSON_WELCOME:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 322,
-              "anchor": "case 1:",
+              "line": 325,
+              "anchor": "case LESSON_WELCOME:",
               "function": "LessonDone"
             }
           ]
@@ -1652,14 +1652,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 109,
-              "anchor": "case 2:",
+              "line": 112,
+              "anchor": "case LESSON_YOU_ARE_YELLOW_ANT:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 323,
-              "anchor": "case 2:",
+              "line": 326,
+              "anchor": "case LESSON_YOU_ARE_YELLOW_ANT:",
               "function": "LessonDone"
             }
           ]
@@ -1673,14 +1673,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 112,
-              "anchor": "case 3:",
+              "line": 115,
+              "anchor": "case LESSON_TRY_DIGGING:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 324,
-              "anchor": "case 3:",
+              "line": 327,
+              "anchor": "case LESSON_TRY_DIGGING:",
               "function": "LessonDone"
             }
           ]
@@ -1694,14 +1694,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 116,
-              "anchor": "case 4:",
+              "line": 119,
+              "anchor": "case LESSON_LEARNED_DIGGING:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 327,
-              "anchor": "case 4:",
+              "line": 330,
+              "anchor": "case LESSON_LEARNED_DIGGING:",
               "function": "LessonDone"
             }
           ]
@@ -1715,14 +1715,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 120,
-              "anchor": "case 5:",
+              "line": 123,
+              "anchor": "case LESSON_GO_OUTSIDE:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 330,
-              "anchor": "case 5:",
+              "line": 333,
+              "anchor": "case LESSON_GO_OUTSIDE:",
               "function": "LessonDone"
             }
           ]
@@ -1736,14 +1736,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 123,
-              "anchor": "case 6:",
+              "line": 126,
+              "anchor": "case LESSON_SURFACE_VIEW:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 333,
-              "anchor": "case 6:",
+              "line": 336,
+              "anchor": "case LESSON_SURFACE_VIEW:",
               "function": "LessonDone"
             }
           ]
@@ -1757,14 +1757,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 126,
-              "anchor": "case 7:",
+              "line": 129,
+              "anchor": "case LESSON_MOVE_ON_SURFACE:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 334,
-              "anchor": "case 7:",
+              "line": 337,
+              "anchor": "case LESSON_MOVE_ON_SURFACE:",
               "function": "LessonDone"
             }
           ]
@@ -1778,14 +1778,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 131,
-              "anchor": "case 8:",
+              "line": 134,
+              "anchor": "case LESSON_RECENTER_ON_ANT:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 388,
-              "anchor": "case 8:",
+              "line": 391,
+              "anchor": "case LESSON_RECENTER_ON_ANT:",
               "function": "LessonDone"
             }
           ]
@@ -1799,14 +1799,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 135,
-              "anchor": "case 9:",
+              "line": 138,
+              "anchor": "case LESSON_SCROLL_SCREEN:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 337,
-              "anchor": "case 9:",
+              "line": 340,
+              "anchor": "case LESSON_SCROLL_SCREEN:",
               "function": "LessonDone"
             }
           ]
@@ -1820,14 +1820,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 140,
-              "anchor": "case 10:",
+              "line": 143,
+              "anchor": "case LESSON_OPEN_MAP:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 340,
-              "anchor": "case 10:",
+              "line": 343,
+              "anchor": "case LESSON_OPEN_MAP:",
               "function": "LessonDone"
             }
           ]
@@ -1841,14 +1841,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 143,
-              "anchor": "case 11:",
+              "line": 146,
+              "anchor": "case LESSON_MAP_OVERVIEW:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 343,
-              "anchor": "case 11:",
+              "line": 346,
+              "anchor": "case LESSON_MAP_OVERVIEW:",
               "function": "LessonDone"
             }
           ]
@@ -1862,14 +1862,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 146,
-              "anchor": "case 12:",
+              "line": 149,
+              "anchor": "case LESSON_RETURN_TO_EDIT:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 344,
-              "anchor": "case 12:",
+              "line": 347,
+              "anchor": "case LESSON_RETURN_TO_EDIT:",
               "function": "LessonDone"
             }
           ]
@@ -1883,14 +1883,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 149,
-              "anchor": "case 13:",
+              "line": 152,
+              "anchor": "case LESSON_REACH_FOOD:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 347,
-              "anchor": "case 13:",
+              "line": 350,
+              "anchor": "case LESSON_REACH_FOOD:",
               "function": "LessonDone"
             }
           ]
@@ -1904,14 +1904,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 152,
-              "anchor": "case 14:",
+              "line": 155,
+              "anchor": "case LESSON_EAT_FOOD:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 350,
-              "anchor": "case 14:",
+              "line": 353,
+              "anchor": "case LESSON_EAT_FOOD:",
               "function": "LessonDone"
             }
           ]
@@ -1925,14 +1925,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 156,
-              "anchor": "case 15:",
+              "line": 159,
+              "anchor": "case LESSON_HEALTH_RESTORED:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 353,
-              "anchor": "case 15:",
+              "line": 356,
+              "anchor": "case LESSON_HEALTH_RESTORED:",
               "function": "LessonDone"
             }
           ]
@@ -1946,14 +1946,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 159,
-              "anchor": "case 16:",
+              "line": 162,
+              "anchor": "case LESSON_PICK_UP_FOOD:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 354,
-              "anchor": "case 16:",
+              "line": 357,
+              "anchor": "case LESSON_PICK_UP_FOOD:",
               "function": "LessonDone"
             }
           ]
@@ -1967,14 +1967,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 162,
-              "anchor": "case 17:",
+              "line": 165,
+              "anchor": "case LESSON_FOOD_HEALTH_SETPOINT:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 357,
-              "anchor": "case 17:",
+              "line": 360,
+              "anchor": "case LESSON_FOOD_HEALTH_SETPOINT:",
               "function": "LessonDone"
             }
           ]
@@ -1988,14 +1988,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 165,
-              "anchor": "case 18:",
+              "line": 168,
+              "anchor": "case LESSON_RETURN_TO_NEST:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 358,
-              "anchor": "case 18:",
+              "line": 361,
+              "anchor": "case LESSON_RETURN_TO_NEST:",
               "function": "LessonDone"
             }
           ]
@@ -2009,14 +2009,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 168,
-              "anchor": "case 19:",
+              "line": 171,
+              "anchor": "case LESSON_DROP_FOOD:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 361,
-              "anchor": "case 19:",
+              "line": 364,
+              "anchor": "case LESSON_DROP_FOOD:",
               "function": "LessonDone"
             }
           ]
@@ -2030,14 +2030,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 171,
-              "anchor": "case 20:",
+              "line": 174,
+              "anchor": "case LESSON_RETURN_TO_SURFACE:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 364,
-              "anchor": "case 20:",
+              "line": 367,
+              "anchor": "case LESSON_RETURN_TO_SURFACE:",
               "function": "LessonDone"
             }
           ]
@@ -2051,14 +2051,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 174,
-              "anchor": "case 21:",
+              "line": 177,
+              "anchor": "case LESSON_PICK_UP_ROCK:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 367,
-              "anchor": "case 21:",
+              "line": 370,
+              "anchor": "case LESSON_PICK_UP_ROCK:",
               "function": "LessonDone"
             }
           ]
@@ -2072,14 +2072,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 177,
-              "anchor": "case 22:",
+              "line": 180,
+              "anchor": "case LESSON_DROP_ROCK:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 370,
-              "anchor": "case 22:",
+              "line": 373,
+              "anchor": "case LESSON_DROP_ROCK:",
               "function": "LessonDone"
             }
           ]
@@ -2093,14 +2093,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 180,
-              "anchor": "case 23:",
+              "line": 183,
+              "anchor": "case LESSON_PEBBLE_WALLS:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 373,
-              "anchor": "case 23:",
+              "line": 376,
+              "anchor": "case LESSON_PEBBLE_WALLS:",
               "function": "LessonDone"
             }
           ]
@@ -2114,14 +2114,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 184,
-              "anchor": "case 24:",
+              "line": 187,
+              "anchor": "case LESSON_RECRUIT_TEN:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 374,
-              "anchor": "case 24:",
+              "line": 377,
+              "anchor": "case LESSON_RECRUIT_TEN:",
               "function": "LessonDone"
             }
           ]
@@ -2135,14 +2135,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 187,
-              "anchor": "case 25:",
+              "line": 190,
+              "anchor": "case LESSON_RECRUITED_ANTS:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 377,
-              "anchor": "case 25:",
+              "line": 380,
+              "anchor": "case LESSON_RECRUITED_ANTS:",
               "function": "LessonDone"
             }
           ]
@@ -2156,14 +2156,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 190,
-              "anchor": "case 26:",
+              "line": 193,
+              "anchor": "case LESSON_FOLLOWERS:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 378,
-              "anchor": "case 26:",
+              "line": 381,
+              "anchor": "case LESSON_FOLLOWERS:",
               "function": "LessonDone"
             }
           ]
@@ -2177,14 +2177,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 195,
-              "anchor": "case 27:",
+              "line": 198,
+              "anchor": "case LESSON_MOVE_WITH_ALARM:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 381,
-              "anchor": "case 27:",
+              "line": 384,
+              "anchor": "case LESSON_MOVE_WITH_ALARM:",
               "function": "LessonDone"
             }
           ]
@@ -2198,14 +2198,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 199,
-              "anchor": "case 28:",
+              "line": 202,
+              "anchor": "case LESSON_ALARM_SCENT:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 384,
-              "anchor": "case 28:",
+              "line": 387,
+              "anchor": "case LESSON_ALARM_SCENT:",
               "function": "LessonDone"
             }
           ]
@@ -2219,14 +2219,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 202,
-              "anchor": "case 29:",
+              "line": 205,
+              "anchor": "case LESSON_EXCHANGE_INTRO:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 385,
-              "anchor": "case 29:",
+              "line": 388,
+              "anchor": "case LESSON_EXCHANGE_INTRO:",
               "function": "LessonDone"
             }
           ]
@@ -2240,14 +2240,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 205,
-              "anchor": "case 30:",
+              "line": 208,
+              "anchor": "case LESSON_SELECT_EXCHANGE:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 386,
-              "anchor": "case 30:",
+              "line": 389,
+              "anchor": "case LESSON_SELECT_EXCHANGE:",
               "function": "LessonDone"
             }
           ]
@@ -2261,14 +2261,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 209,
-              "anchor": "case 31:",
+              "line": 212,
+              "anchor": "case LESSON_NOW_CONTROL_OTHER_ANT:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 391,
-              "anchor": "case 31:",
+              "line": 394,
+              "anchor": "case LESSON_NOW_CONTROL_OTHER_ANT:",
               "function": "LessonDone"
             }
           ]
@@ -2282,14 +2282,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 212,
-              "anchor": "case 32:",
+              "line": 215,
+              "anchor": "case LESSON_RETURN_TO_MAP:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 392,
-              "anchor": "case 32:",
+              "line": 395,
+              "anchor": "case LESSON_RETURN_TO_MAP:",
               "function": "LessonDone"
             }
           ]
@@ -2303,14 +2303,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 215,
-              "anchor": "case 33:",
+              "line": 218,
+              "anchor": "case LESSON_OPEN_YARD:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 395,
-              "anchor": "case 33:",
+              "line": 398,
+              "anchor": "case LESSON_OPEN_YARD:",
               "function": "LessonDone"
             }
           ]
@@ -2324,14 +2324,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 218,
-              "anchor": "case 34:",
+              "line": 221,
+              "anchor": "case LESSON_CURRENT_PATCH:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 398,
-              "anchor": "case 34:",
+              "line": 401,
+              "anchor": "case LESSON_CURRENT_PATCH:",
               "function": "LessonDone"
             }
           ]
@@ -2345,14 +2345,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 221,
-              "anchor": "case 35:",
+              "line": 224,
+              "anchor": "case LESSON_YARD_REPRODUCTION:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 399,
-              "anchor": "case 35:",
+              "line": 402,
+              "anchor": "case LESSON_YARD_REPRODUCTION:",
               "function": "LessonDone"
             }
           ]
@@ -2366,14 +2366,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 224,
-              "anchor": "case 36:",
+              "line": 227,
+              "anchor": "case LESSON_OPEN_HOUSE:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 400,
-              "anchor": "case 36:",
+              "line": 403,
+              "anchor": "case LESSON_OPEN_HOUSE:",
               "function": "LessonDone"
             }
           ]
@@ -2387,14 +2387,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 227,
-              "anchor": "case 37:",
+              "line": 230,
+              "anchor": "case LESSON_HOUSE_OBJECTIVE:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 403,
-              "anchor": "case 37:",
+              "line": 406,
+              "anchor": "case LESSON_HOUSE_OBJECTIVE:",
               "function": "LessonDone"
             }
           ]
@@ -2408,14 +2408,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 230,
-              "anchor": "case 38:",
+              "line": 233,
+              "anchor": "case LESSON_RETURN_TO_PATCH:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 404,
-              "anchor": "case 38:",
+              "line": 407,
+              "anchor": "case LESSON_RETURN_TO_PATCH:",
               "function": "LessonDone"
             }
           ]
@@ -2429,14 +2429,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 233,
-              "anchor": "case 39:",
+              "line": 236,
+              "anchor": "case LESSON_OPEN_BEHAVIOR:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 407,
-              "anchor": "case 39:",
+              "line": 410,
+              "anchor": "case LESSON_OPEN_BEHAVIOR:",
               "function": "LessonDone"
             }
           ]
@@ -2450,14 +2450,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 236,
-              "anchor": "case 40:",
+              "line": 239,
+              "anchor": "case LESSON_BEHAVIOR_WINDOW:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 410,
-              "anchor": "case 40:",
+              "line": 413,
+              "anchor": "case LESSON_BEHAVIOR_WINDOW:",
               "function": "LessonDone"
             }
           ]
@@ -2471,14 +2471,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 239,
-              "anchor": "case 41:",
+              "line": 242,
+              "anchor": "case LESSON_DRAG_BEHAVIOR_KNOB:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 411,
-              "anchor": "case 41:",
+              "line": 414,
+              "anchor": "case LESSON_DRAG_BEHAVIOR_KNOB:",
               "function": "LessonDone"
             }
           ]
@@ -2492,14 +2492,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 243,
-              "anchor": "case 42:",
+              "line": 246,
+              "anchor": "case LESSON_RETURN_TO_MAP_AGAIN:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 414,
-              "anchor": "case 42:",
+              "line": 417,
+              "anchor": "case LESSON_RETURN_TO_MAP_AGAIN:",
               "function": "LessonDone"
             }
           ]
@@ -2513,14 +2513,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 246,
-              "anchor": "case 43:",
+              "line": 249,
+              "anchor": "case LESSON_OPEN_HELP:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 388,
-              "anchor": "case 43:",
+              "line": 391,
+              "anchor": "case LESSON_OPEN_HELP:",
               "function": "LessonDone"
             }
           ]
@@ -2534,14 +2534,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 250,
-              "anchor": "case 44:",
+              "line": 253,
+              "anchor": "case LESSON_HELP_BUTTONS:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 417,
-              "anchor": "case 44:",
+              "line": 420,
+              "anchor": "case LESSON_HELP_BUTTONS:",
               "function": "LessonDone"
             }
           ]
@@ -2555,14 +2555,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 253,
-              "anchor": "case 45:",
+              "line": 256,
+              "anchor": "case LESSON_COLONY_BARS:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 418,
-              "anchor": "case 45:",
+              "line": 421,
+              "anchor": "case LESSON_COLONY_BARS:",
               "function": "LessonDone"
             }
           ]
@@ -2576,14 +2576,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 256,
-              "anchor": "case 46:",
+              "line": 259,
+              "anchor": "case LESSON_POPULATION_BREAKDOWN:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 388,
-              "anchor": "case 46:",
+              "line": 391,
+              "anchor": "case LESSON_POPULATION_BREAKDOWN:",
               "function": "LessonDone"
             }
           ]
@@ -2597,14 +2597,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 260,
-              "anchor": "case 47:",
+              "line": 263,
+              "anchor": "case LESSON_OPEN_CASTE:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 419,
-              "anchor": "case 47:",
+              "line": 422,
+              "anchor": "case LESSON_OPEN_CASTE:",
               "function": "LessonDone"
             }
           ]
@@ -2618,14 +2618,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 263,
-              "anchor": "case 48:",
+              "line": 266,
+              "anchor": "case LESSON_CASTE_WINDOW:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 422,
-              "anchor": "case 48:",
+              "line": 425,
+              "anchor": "case LESSON_CASTE_WINDOW:",
               "function": "LessonDone"
             }
           ]
@@ -2639,14 +2639,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 266,
-              "anchor": "case 49:",
+              "line": 269,
+              "anchor": "case LESSON_RETURN_TO_EDIT_AGAIN:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 423,
-              "anchor": "case 49:",
+              "line": 426,
+              "anchor": "case LESSON_RETURN_TO_EDIT_AGAIN:",
               "function": "LessonDone"
             }
           ]
@@ -2660,14 +2660,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 273,
-              "anchor": "case 50:",
+              "line": 276,
+              "anchor": "case LESSON_CENTER_ON_YELLOW_ANT:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 388,
-              "anchor": "case 50:",
+              "line": 391,
+              "anchor": "case LESSON_CENTER_ON_YELLOW_ANT:",
               "function": "LessonDone"
             }
           ]
@@ -2681,14 +2681,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 277,
-              "anchor": "case 51:",
+              "line": 280,
+              "anchor": "case LESSON_ATTACK_RED_COLONY:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 426,
-              "anchor": "case 51:",
+              "line": 429,
+              "anchor": "case LESSON_ATTACK_RED_COLONY:",
               "function": "LessonDone"
             }
           ]
@@ -2702,14 +2702,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 280,
-              "anchor": "case 52:",
+              "line": 283,
+              "anchor": "case LESSON_RECRUIT_FIFTY:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 427,
-              "anchor": "case 52:",
+              "line": 430,
+              "anchor": "case LESSON_RECRUIT_FIFTY:",
               "function": "LessonDone"
             }
           ]
@@ -2723,14 +2723,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 283,
-              "anchor": "case 53:",
+              "line": 286,
+              "anchor": "case LESSON_READY_TO_ATTACK:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 430,
-              "anchor": "case 53:",
+              "line": 433,
+              "anchor": "case LESSON_READY_TO_ATTACK:",
               "function": "LessonDone"
             }
           ]
@@ -2744,14 +2744,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 286,
-              "anchor": "case 54:",
+              "line": 289,
+              "anchor": "case LESSON_FIND_RED_NEST:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 431,
-              "anchor": "case 54:",
+              "line": 434,
+              "anchor": "case LESSON_FIND_RED_NEST:",
               "function": "LessonDone"
             }
           ]
@@ -2765,14 +2765,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 289,
-              "anchor": "case 55:",
+              "line": 292,
+              "anchor": "case LESSON_ENTERED_RED_NEST:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 440,
-              "anchor": "case 55:",
+              "line": 443,
+              "anchor": "case LESSON_ENTERED_RED_NEST:",
               "function": "LessonDone"
             }
           ]
@@ -2786,14 +2786,14 @@
           "citations": [
             {
               "path": "src/simulation/tutorial.c",
-              "line": 295,
-              "anchor": "case 56:",
+              "line": 298,
+              "anchor": "case LESSON_END:",
               "function": "GiveLesson"
             },
             {
               "path": "src/simulation/tutorial.c",
-              "line": 441,
-              "anchor": "case 56:",
+              "line": 444,
+              "anchor": "case LESSON_END:",
               "function": "LessonDone"
             }
           ]
@@ -2829,7 +2829,7 @@
           "citations": [
             {
               "path": "src/simulation/strategy.c",
-              "line": 97,
+              "line": 98,
               "anchor": "void far GetStrategy(void)\n{\n    int dis;\n\n    ChaseSpid = 0;\n    if (MePlane == 1) {\n        FuzLocX = SRand1(5) + MeLocX - 2;\n        FuzLocY = SRand1(5) + MeLocY - 2;\n        if (FuzLocX < 0)\n            FuzLocX = 0;\n        if (FuzLocX > 127)\n            FuzLocX = 127;\n        if (FuzLocY < 0)\n            FuzLocY = 0;\n        if (FuzLocY > 63)\n            FuzLocY = 63;\n        if (SpidOn) {\n            dis = (int)GetDis(SpidX >> 4, SpidY >> 4, MeLocX, MeLocY);\n            if (dis < 100)\n                ChaseSpid = 1;\n        }\n    }\n    FuzLocX = MeLocX;\n    StrategicModeB = GstrB();\n    StrategicModeR = GstrR();\n    SetCasteProd();\n    SetModeProd();\n}",
               "function": "GetStrategy"
             }
@@ -2841,8 +2841,8 @@
           "citations": [
             {
               "path": "src/simulation/strategy.c",
-              "line": 126,
-              "anchor": "int far GstrB(void)\n{\n    if (HealthB < 10 && (BpopT >> 1) > RpopT && RpopT > 0 && RedQueens > 0)\n        return 0;\n    if (HealthB < 30)\n        return 5;\n    if (HealthB < 50)\n        return 4;\n    if (TilesDugB < BpopT)\n        return 3;\n    if (TilesDugB < BpopT * 2)\n        return 2;\n    if (BpopT > 100 && RpopT > 0 && RedQueens > 0 && BpopT / 3 > RpopT)\n        return 0;\n    return 1;\n}",
+              "line": 127,
+              "anchor": "int far GstrB(void)\n{\n    if (HealthB < 10 && (BpopT >> 1) > RpopT && RpopT > 0 && RedQueens > 0)\n        return STRATEGY_ATTACK;\n    if (HealthB < 30)\n        return STRATEGY_HEALTH_BELOW_30;\n    if (HealthB < 50)\n        return STRATEGY_HEALTH_BELOW_50;\n    if (TilesDugB < BpopT)\n        return STRATEGY_NEST_BELOW_POP;\n    if (TilesDugB < BpopT * 2)\n        return STRATEGY_NEST_BELOW_DOUBLE_POP;\n    if (BpopT > 100 && RpopT > 0 && RedQueens > 0 && BpopT / 3 > RpopT)\n        return STRATEGY_ATTACK;\n    return STRATEGY_DEFAULT;\n}",
               "function": "GstrB"
             }
           ]
@@ -2853,8 +2853,8 @@
           "citations": [
             {
               "path": "src/simulation/strategy.c",
-              "line": 215,
-              "anchor": "int far GstrR(void)\n{\n    if (FlyAwayR == 0 && CastePopR[3] + CastePopR[4] > 20)\n        FlyAwayR = 200;\n    if (JustToBeMean) {\n        JustToBeMean--;\n        return 0;\n    }\n    if (HealthR < 10 && (RpopT >> 1) > BpopT && BpopT > 0 && BlkQueens > 0) {\n        StartAttack();\n        return 0;\n    }\n    if (HealthR < 30)\n        return 5;\n    if (HealthR < 50)\n        return 4;\n    if (TilesDugR < RpopT)\n        return 3;\n    if (TilesDugR < RpopT * 2)\n        return 2;\n    if (RpopT > 100 && BpopT > 0 && BlkQueens > 0 && RpopT / 3 > BpopT) {\n        StartAttack();\n        return 0;\n    }\n    if (SRand32() == 0 && RpopT > 20 && RpopT > BpopT && SRand128() == 0) {\n        StartAttack();\n        return 0;\n    }\n    return 1;\n}",
+              "line": 216,
+              "anchor": "int far GstrR(void)\n{\n    if (FlyAwayR == 0 && CastePopR[3] + CastePopR[4] > 20)\n        FlyAwayR = 200;\n    if (JustToBeMean) {\n        JustToBeMean--;\n        return STRATEGY_ATTACK;\n    }\n    if (HealthR < 10 && (RpopT >> 1) > BpopT && BpopT > 0 && BlkQueens > 0) {\n        StartAttack();\n        return STRATEGY_ATTACK;\n    }\n    if (HealthR < 30)\n        return STRATEGY_HEALTH_BELOW_30;\n    if (HealthR < 50)\n        return STRATEGY_HEALTH_BELOW_50;\n    if (TilesDugR < RpopT)\n        return STRATEGY_NEST_BELOW_POP;\n    if (TilesDugR < RpopT * 2)\n        return STRATEGY_NEST_BELOW_DOUBLE_POP;\n    if (RpopT > 100 && BpopT > 0 && BlkQueens > 0 && RpopT / 3 > BpopT) {\n        StartAttack();\n        return STRATEGY_ATTACK;\n    }\n    if (SRand32() == 0 && RpopT > 20 && RpopT > BpopT && SRand128() == 0) {\n        StartAttack();\n        return STRATEGY_ATTACK;\n    }\n    return STRATEGY_DEFAULT;\n}",
               "function": "GstrR"
             }
           ]
@@ -2865,7 +2865,7 @@
           "citations": [
             {
               "path": "src/simulation/strategy.c",
-              "line": 246,
+              "line": 247,
               "anchor": "void far StartAttack(void)\n{\n    JustToBeMean = SRand1(100) + 30;\n    myBeginSong(SONG_START_ATTACK, 0x3f);\n    EditMessage(AdviceStrs[5], 120L, 0);\n}",
               "function": "StartAttack"
             }
@@ -2877,7 +2877,7 @@
           "citations": [
             {
               "path": "src/simulation/strategy.c",
-              "line": 143,
+              "line": 144,
               "anchor": "void far SetCasteProd(void)\n{\n    int i;\n    int diff;\n    int pct[5];\n    int want[5];\n\n    {\n        int total;\n        int ideal;\n\n        total = 0;\n        ideal = 0;\n        for (i = 0; i < 4; i++) {\n            total += CastePopB[i + 1];\n            ideal += IdealCaste[i];\n        }\n        for (i = 0; i < 4; i++) {\n            if (total <= 0)\n                pct[i] = 0;\n            else\n                pct[i] = 100L * CastePopB[i + 1] / total;\n            if (ideal <= 0)\n                want[i] = 0;\n            else\n                want[i] = 100L * IdealCaste[i] / ideal;\n        }\n    }\n    {\n        int best;\n        int chosen;\n\n        best = 0;\n        chosen = best;\n        for (i = 0; i < 4; i++) {\n            diff = pct[i] - want[i];\n            if (diff < best) {\n                best = diff;\n                chosen = i;\n            }\n        }\n        MakeMe = CasteTabB[chosen];\n    }\n}",
               "function": "SetCasteProd"
             }
@@ -2889,7 +2889,7 @@
           "citations": [
             {
               "path": "src/simulation/strategy.c",
-              "line": 188,
+              "line": 189,
               "anchor": "void far SetModeProd(void)\n{\n    int scaled[6];\n    int diff[6];\n    int total;\n    int i;\n    int best;\n    int max;\n\n    total = 0;\n    for (i = 0; i < 3; i++)\n        total += ModePopB[i];\n    for (i = 0; i < 3; i++)\n        scaled[i] = (unsigned long)modeLevels[i] * (long)total / 65535UL;\n    for (i = 0; i < 3; i++)\n        diff[i] = scaled[i] - ModePopB[i];\n    max = 0;\n    best = 0;\n    for (i = 0; i < 3; i++) {\n        if (diff[i] > max) {\n            max = diff[i];\n            best = i;\n        }\n    }\n    ModeMe = ModeTabB[best];\n}",
               "function": "SetModeProd"
             }
@@ -3054,7 +3054,7 @@
           "citations": [
             {
               "path": "src/ui/view_commands.c",
-              "line": 645,
+              "line": 649,
               "anchor": "MeSMode = 8;",
               "function": "MysteryButton"
             }
@@ -3082,7 +3082,7 @@
           "citations": [
             {
               "path": "src/simulation/life_tiles.c",
-              "line": 630,
+              "line": 633,
               "anchor": "Starg = -2;",
               "function": "DoLifeExchange"
             }
@@ -3096,7 +3096,7 @@
           "citations": [
             {
               "path": "src/simulation/life_tiles.c",
-              "line": 731,
+              "line": 734,
               "anchor": "MeMode = 0;\n    MeSMode = 0;",
               "function": "DoLifeExchange"
             }
@@ -3132,7 +3132,7 @@
           "citations": [
             {
               "path": "src/simulation/food_water_counts.c",
-              "line": 138,
+              "line": 142,
               "anchor": "if (CastePopB[5] && TemCensus[12] == 0 && JustXfered == 0)",
               "function": "CountAnts"
             }
@@ -3146,7 +3146,7 @@
           "citations": [
             {
               "path": "src/simulation/food_water_counts.c",
-              "line": 153,
+              "line": 157,
               "anchor": "if (CastePopR[5] && TemCensus[28] == 0 && JustXfered == 0)",
               "function": "CountAnts"
             }
@@ -3188,8 +3188,8 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 1225,
-              "anchor": "if (CurGameType != 2)",
+              "line": 1229,
+              "anchor": "if (CurGameType != GAME_TYPE_FULL)",
               "function": "SimColonies"
             }
           ]
@@ -3220,7 +3220,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 1033,
+              "line": 1036,
               "anchor": "if (i >= 0 && i <= 127 && j >= 0 && j <= 127)",
               "function": "FootFall"
             }
@@ -3234,7 +3234,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 1047,
+              "line": 1050,
               "anchor": "if (SuserX >= x && SuserX < x2 && SuserY >= y && SuserY < y2)",
               "function": "FootFall"
             }
@@ -3248,8 +3248,8 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 1064,
-              "anchor": "if (CurGameType == 0)",
+              "line": 1067,
+              "anchor": "if (CurGameType == GAME_TYPE_TUTORIAL)",
               "function": "MowerFall"
             }
           ]
@@ -3284,7 +3284,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 1290,
+              "line": 1295,
               "anchor": "nx = SGSRand(4) + x;",
               "function": "Reproduce"
             }
@@ -3298,7 +3298,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 1319,
+              "line": 1325,
               "anchor": "MigrateY = (y - 0x42) / 10;",
               "function": "StartMigrate"
             }
@@ -3312,7 +3312,7 @@
           "citations": [
             {
               "path": "src/simulation/yard.c",
-              "line": 1340,
+              "line": 1346,
               "anchor": "half = YMapPopB[MigrateX][MigrateY] >> 1;",
               "function": "EndMigrate"
             }
@@ -3326,7 +3326,7 @@
           "citations": [
             {
               "path": "src/ui/view_commands.c",
-              "line": 426,
+              "line": 430,
               "anchor": "CurYardPnt.x = x;",
               "function": "XferPatch"
             }
@@ -3340,7 +3340,7 @@
           "citations": [
             {
               "path": "src/ui/view_commands.c",
-              "line": 552,
+              "line": 556,
               "anchor": "QueenStorageB--;",
               "function": "PlaceQueenInYard"
             }

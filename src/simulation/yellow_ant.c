@@ -27,6 +27,7 @@
 #include "audio_ids.h"
 #include "windows_ids.h"
 
+#include "ant_ids.h"
 extern int far MeCrazyCnt;
 extern int far MeCrazyDir;
 
@@ -119,6 +120,7 @@ void far DoAntMoveY(void)
     if (MeMoveMe == 0)
         return;
     result = 0;
+    /* Target validation retains colony/class bits 4..7, not a stable ant ID. */
     if (MeCmd >= 3) {
         if (GetAntIndex(MeTargLifePlane, MeTargIndex, &tx, &ty, &tattr, &tstate, &tdir) == 0
             || ((MeTargLife ^ tattr) & 0xf0) != 0) {
@@ -253,7 +255,7 @@ done:
     } else if (MeCmd == 4) {
         d = GetDir(tx, ty, MeLocX, MeLocY) - 1;
         if (d >= 0 && (tattr & 0x70) != 0x60) {
-            tattr = (tattr & 0xf8) | d;
+            tattr = (tattr & ANT_TYPE_WITHOUT_DIRECTION_MASK) | d;
             SetAntIndex(MePlane, MeTargIndex, tx, ty, tattr, tstate, tdir);
             SetLife(MePlane, tx, ty, tattr);
             DoEditUpdateDraw();
@@ -329,7 +331,7 @@ void far DoAntSimY(void)
 extern int _fastcall win_IsWinInFront(int v);
 extern long far MacTickCount(void);
 extern void far myDelay(long);
-extern void far f_00DF_015C(void);
+extern void far snd_yellow_ant_hook_noop(void);
 extern int far SRand2(void);
 extern int far mySongIsDone(void);
 extern void far SetMap(int plane, int x, int y, int value);
@@ -372,7 +374,7 @@ void far AnimYellowFight(int plane, int x, int y, int dir, int type, int kind)
         while (MacTickCount() <= t)
             myDelay(1L);
         t = MacTickCount() + 6;
-        f_00DF_015C();
+        snd_yellow_ant_hook_noop();
         if (kind == 0 && SRand2())
             myBeginSound(SND_FIGHT, 0x32c8, 0x7e);
         if (kind == 10) {
@@ -432,7 +434,7 @@ void far AnimYellowInsane(int plane, int x, int y, int dir, int type)
         while (MacTickCount() <= t)
             myDelay(1L);
         t = MacTickCount() + 3;
-        f_00DF_015C();
+        snd_yellow_ant_hook_noop();
         if ((int)GetDis(x, y, svX, svY) == 0 && count - i - 1 != 0)
             d = GetBestDir(plane, x, y, RRand(7) + x - 3, RRand(7) + y - 3);
         else
@@ -496,7 +498,7 @@ void far YellowFight(int list, int index)
     if (MeType == type) {
         SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 0xff);
         if (list <= 1)
-            DeadAntHere(px[index], py[index], pl[index] & 0x80);
+            DeadAntHere(px[index], py[index], pl[index] & ANT_COLONY_RED_BIT);
         pl[index] = 0;
         if (MeCmd == 3)
         if (MePlane == MeTargLifePlane)
@@ -806,6 +808,8 @@ int far GetMyNextRandDirs(int plane, int x, int y, int a, int b)
     return dir;
 }
 
+/* The original epilogue preserves AX from GetMyRandDirs; GetMyBestDir
+ * consumes that direction result. The current C has no explicit return. */
 int far GetMyInitialRandDir(int far *rot, int far *dir, int plane, int x, int y, int a, int b)
 {
     MeCrazyDir = GetDir(x, y, a, b) - 1;

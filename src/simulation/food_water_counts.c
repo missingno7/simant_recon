@@ -11,6 +11,7 @@
 #include "audio_ids.h"
 #include "strings_ids.h"
 
+#include "ant_ids.h"
 extern int far SRand1(int range);
 extern int far SRand2(void);
 extern int far RRand(int range);
@@ -49,7 +50,9 @@ extern int far LastThemeSong;
 extern int far WaterTable;
 unsigned char far RxTab[100];
 unsigned char far RyTab[100];
+/* Adult census groups 1..5, excluding eggs, queen tails and fight markers. */
 int far BpopT;
+/* Same census reduction as BpopT for red colony entries. */
 int far RpopT;
 extern int far RainOn;
 extern int far JustXfered;
@@ -66,6 +69,7 @@ extern int far ListIndexA;
 extern int far ListIndexB;
 extern int far ListIndexR;
 extern int far CurGameType;
+/* Index T>>3: black classes 0..15, red classes 16..31; age/dir dropped. */
 extern int far TemCensus[32];
 extern int far TERRAINset;
 extern int far fd_50F6_0F3A;
@@ -435,7 +439,7 @@ void far PickupFoodR(int x, int y)
 
 void far PlaceEggB(int x, int y, int life)
 {
-    if (ListIndexB < 500 && InNestBounds(x, y)) {
+    if (ListIndexB < ANT_NEST_LIMIT && InNestBounds(x, y)) {
         DigTileB(x, y);
         AddAntToBList(x, y, life, 8, 0);
         LifeB[x][y] = life;
@@ -444,7 +448,7 @@ void far PlaceEggB(int x, int y, int life)
 
 void far PlaceEggR(int x, int y, int life)
 {
-    if (ListIndexR < 500 && InNestBounds(x, y)) {
+    if (ListIndexR < ANT_NEST_LIMIT && InNestBounds(x, y)) {
         DigTileR(x, y);
         AddAntToRList(x, y, life, 8, 0);
         LifeR[x][y] = life;

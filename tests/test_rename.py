@@ -646,6 +646,25 @@ class TransactionControls(unittest.TestCase):
         self.assertEqual(report['unit_tests']['selected'], ['test_external_ref.References.test_selected'])
         self.assertTrue(report['unit_tests']['passed'])
 
+    def test_pascal_binding_fixture_keeps_registry_and_omf_spellings_together(self):
+        self.syms['code']['old']['convention'] = 'pascal'
+        self.persist()
+        self.write('tests/test_binding.py',
+                   'REGISTRY = {"_old": {"convention": "pascal"}}\n'
+                   'OMF = "OLD"\nC = "old"\nFASTCALL = "@old"\n'
+                   'UNRELATED = "old_suffix"\n'
+                   'class Binding:\n    def test_normalize(self):\n        pass\n')
+        with tempfile.TemporaryDirectory(dir=self.root) as scratch:
+            session = r.Session(Path(scratch))
+            changes, selected, _ = session.external_changes([row()], {'old': 'fresh'})
+        text = changes['tests/test_binding.py'].decode()
+        self.assertIn('"_fresh":', text)
+        self.assertIn('OMF = "FRESH"', text)
+        self.assertIn('C = "fresh"', text)
+        self.assertIn('FASTCALL = "@fresh"', text)
+        self.assertIn('UNRELATED = "old_suffix"', text)
+        self.assertEqual(selected, ['test_binding'])
+
     def test_failed_affected_unit_test_refuses_sources_and_external_files(self):
         self.external_fixture(succeeds=False)
         before = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
@@ -654,6 +673,54 @@ class TransactionControls(unittest.TestCase):
         self.assertIn('affected unit tests failed', output)
         for path, raw in before.items():
             self.assertEqual((self.root / path).read_bytes(), raw)
+
+    def test_existing_code_alias_converges_to_primary_with_fresh_proof(self):
+        self.syms['code']['fresh'] = dict(self.syms['code']['old'],
+                                         history=[{'was': 'earlier', 'why': 'prior proof'}],
+                                         name_kind='recovered')
+        self.syms['code']['old']['alias_of'] = 'fresh'
+        self.persist()
+        code, output = self.run_batch()
+        self.assertEqual(code, 0, output)
+        self.assertIn('int fresh(void)', (self.root / self.source).read_text())
+        self.assertEqual(self.read('layout/manifest.json')['modules'][self.key]['claims'][0]['name'], 'fresh')
+        registry = self.read('layout/symbols.json')['code']
+        self.assertEqual(registry['old']['alias_of'], 'fresh')
+        self.assertEqual(registry['fresh']['name_kind'], 'recovered')
+        self.assertEqual(registry['fresh']['history'][0]['was'], 'earlier')
+        self.assertEqual(self.verifier.call_count, 2)
+
+    def test_duplicate_primary_convergence_preserves_existing_source_uses(self):
+        self.syms['code']['fresh'] = dict(self.syms['code']['old'])
+        self.revise_source(self.text + 'int caller(void) { return fresh(); }\n')
+        code, output = self.run_batch()
+        self.assertEqual(code, 0, output)
+        self.assertEqual(self.read('layout/symbols.json')['code']['old']['alias_of'], 'fresh')
+        self.assertIn('return fresh();', (self.root / self.source).read_text())
+
+    def test_convergence_refuses_different_address_abi_data_and_chains(self):
+        registry = {'code': {'old': {'unit': 'root', 'seg': 1, 'off': 0},
+                             'fresh': {'unit': 'root', 'seg': 1, 'off': 0}}, 'data': {}}
+        self.assertTrue(r.code_name_convergence(registry, 'old', 'fresh'))
+        for field, value in [('unit', 'S01'), ('seg', 2), ('off', 1), ('convention', 'pascal'),
+                             ('alias_of', 'other')]:
+            bad = copy.deepcopy(registry)
+            bad['code']['fresh'][field] = value
+            self.assertFalse(r.code_name_convergence(bad, 'old', 'fresh'))
+        bad = copy.deepcopy(registry)
+        bad['code']['old']['alias_of'] = 'other'
+        self.assertFalse(r.code_name_convergence(bad, 'old', 'fresh'))
+        bad = {'code': {}, 'data': registry['code']}
+        self.assertFalse(r.code_name_convergence(bad, 'old', 'fresh'))
+
+    def test_convergence_still_refuses_a_compiler_regression(self):
+        self.syms['code']['fresh'] = dict(self.syms['code']['old'])
+        self.persist()
+        self.fail_when = lambda text: 'int fresh(' in text
+        before = self.snapshot()
+        code, output = self.run_batch()
+        self.assertEqual(code, 1, output)
+        self.assertEqual(before, self.snapshot())
 
     def test_underscore_twins_keep_both_c_and_object_names_distinct(self):
         self.syms['code']['_fresh'] = {'unit': 'root', 'seg': 1, 'off': 8}

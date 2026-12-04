@@ -7,4 +7,4 @@
  * Windows: unknown; no historical storage-TU pairing is claimed.
  */
 
-char far * far fd_50F6_0B22;
+char far * far sine_quadrant_resource;

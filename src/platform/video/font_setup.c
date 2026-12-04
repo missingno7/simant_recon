@@ -5,33 +5,52 @@
  * DOS: overlay section 20 (S20); segment 39C7; complete original translation unit.
  * Windows: none (DOS only), based on the platform-specific code or DOS release data.
  * Build profile: msc600ax; /AL /Os /Og /Oe /Gs /Zi.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * gfx_hercules_setup_noop: S20:39C7:0000 is one RETF; gfx_select_driver_resources calls it after
+ *   the hercules driver/font setup branch.
+ * gfx_tandy_setup_noop: S20:39C7:0001 is one RETF; gfx_select_driver_resources calls it after
+ *   the tandy driver/font setup branch.
+ * gfx_mono480_setup_noop: S20:39C7:0002 is one RETF; gfx_select_driver_resources calls it after
+ *   the mono480 driver/font setup branch.
+ * gfx_mono350_setup_noop: S20:39C7:0003 is one RETF; gfx_select_driver_resources calls it after
+ *   the mono350 driver/font setup branch.
+ * gfx_planar320_setup_noop: S20:39C7:0004 is one RETF; gfx_select_driver_resources calls it
+ *   after the planar320 driver/font setup branch.
+ * gfx_planar640_setup_noop: S20:39C7:0005 is one RETF; gfx_select_driver_resources calls it
+ *   after the planar640 driver/font setup branch.
+ * gfx_vga256_setup_noop: S20:39C7:0006 is one RETF; gfx_select_driver_resources calls it after
+ *   the vga256 driver/font setup branch.
+ * gfx_planar640_font_noop: S20:39C7:0211 is one RETF; gfx_select_driver_resources calls it in
+ *   modes 0 and 8 between planar init and the empty setup hook, where other modes load font
+ *   resources.
  */
 
-void far o20_39C7_0000(void)
+void far gfx_hercules_setup_noop(void)
 {
 }
 
-void far o20_39C7_0001(void)
+void far gfx_tandy_setup_noop(void)
 {
 }
 
-void far o20_39C7_0002(void)
+void far gfx_mono480_setup_noop(void)
 {
 }
 
-void far o20_39C7_0003(void)
+void far gfx_mono350_setup_noop(void)
 {
 }
 
-void far o20_39C7_0004(void)
+void far gfx_planar320_setup_noop(void)
 {
 }
 
-void far o20_39C7_0005(void)
+void far gfx_planar640_setup_noop(void)
 {
 }
 
-void far o20_39C7_0006(void)
+void far gfx_vga256_setup_noop(void)
 {
 }
 
@@ -117,7 +136,7 @@ void far gfx_load_font_planar_320(void)
     }
 }
 
-void far o20_39C7_0211(void)
+void far gfx_planar640_font_noop(void)
 {
 }
 

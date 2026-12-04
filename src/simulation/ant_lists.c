@@ -6,7 +6,10 @@
  * Windows: SIMONE, from recorded function pairs in the Windows symbol inventory.
  */
 
+#include "ant_ids.h"
 extern int far ListIndexA;
+/* Parallel list slots: T==0 is removed; M is behaviour; S is mode-dependent.
+ * X/Y are tile coordinates. Compaction copies all five arrays, leaving stale tails. */
 extern unsigned char far AlistT[];
 extern unsigned char far AlistX[];
 extern unsigned char far AlistY[];
@@ -171,10 +174,10 @@ void far DrownBList(int y)
             continue;
         if (BlistT[i] == 0)
             continue;
-        caste = (BlistT[i] & 0x78) >> 3;
-        if (caste <= 0 || caste >= 12)
+        caste = (BlistT[i] & ANT_CASTE_MASK) >> 3;
+        if (caste <= ANT_CASTE_EGG || caste >= ANT_CASTE_QUEEN_HEAD)
             continue;
-        BlistM[i] = 0x11;
+        BlistM[i] = ANT_MODE_DROWN;
     }
 }
 
@@ -190,10 +193,10 @@ void far DrownRList(int y)
             continue;
         if (RlistT[i] == 0)
             continue;
-        caste = (RlistT[i] & 0x78) >> 3;
-        if (caste <= 0 || caste >= 12)
+        caste = (RlistT[i] & ANT_CASTE_MASK) >> 3;
+        if (caste <= ANT_CASTE_EGG || caste >= ANT_CASTE_QUEEN_HEAD)
             continue;
-        RlistM[i] = 0x11;
+        RlistM[i] = ANT_MODE_DROWN;
     }
 }
 
@@ -219,7 +222,7 @@ int far ExitHole(int x, int y, int type, int mode, int stat)
     else {
         AlistS[ListIndexA] = 0;
         if (mode != 3 && mode != 7) {
-            if (type & 0x80) {
+            if (type & ANT_COLONY_RED_BIT) {
                 if (x > 0x40)
                     AlistS[ListIndexA] = 0x78;
             } else {
@@ -228,9 +231,10 @@ int far ExitHole(int x, int y, int type, int mode, int stat)
             }
         }
     }
-    if (ListIndexA >= 1000) {
+    /* Slot 1000 is written before this capacity check; it is not saved by S09. */
+    if (ListIndexA >= ANT_SURFACE_LIMIT) {
         CompactListA();
-        if (ListIndexA >= 1000)
+        if (ListIndexA >= ANT_SURFACE_LIMIT)
             return 1;
     }
     ListIndexA++;
@@ -241,7 +245,7 @@ void far AddAntToAList(int x, int y, int type, int mode, int stat)
 {
     int n;
 
-    if (ListIndexA >= 1000)
+    if (ListIndexA >= ANT_SURFACE_LIMIT)
         return;
     n = ListIndexA;
     AlistX[n] = x;
@@ -257,7 +261,7 @@ void far AddAntToBList(int x, int y, int type, int mode, int stat)
 {
     int n;
 
-    if (ListIndexB >= 500)
+    if (ListIndexB >= ANT_NEST_LIMIT)
         return;
     n = ListIndexB;
     BlistX[n] = x;
@@ -273,7 +277,7 @@ void far AddAntToRList(int x, int y, int type, int mode, int stat)
 {
     int n;
 
-    if (ListIndexR >= 500)
+    if (ListIndexR >= ANT_NEST_LIMIT)
         return;
     n = ListIndexR;
     RlistX[n] = x;
@@ -299,6 +303,7 @@ int far GetFromAlist(int colony)
         if ((t >> 7) == colony)
             break;
     }
+    /* DOS tests the index itself: a match at slot zero is not removed. */
     if (i) {
         RemoveFromAList(i);
         return 1;
@@ -319,10 +324,10 @@ void far BuildAntListA(void)
             if (ant && IsYellowAnt(ant) != 1) {
                 AlistX[ListIndexA] = x;
                 AlistY[ListIndexA] = y;
-                AlistM[ListIndexA] = 2;
+                AlistM[ListIndexA] = ANT_MODE_FORAGE;
                 AlistT[ListIndexA] = ant;
                 AlistS[ListIndexA] = 0;
-                if (ListIndexA < 997)
+                if (ListIndexA < ANT_SURFACE_REBUILD_LIMIT)
                     ListIndexA++;
             }
         }

@@ -18,47 +18,120 @@
 ; after unconditional jumps (081D, 089A) and a NOP-aligned entry label (0D4B).
 ; The module owns DGROUP 432A-54D0 (mouse state, cursor save-under buffer, handler
 ; stacks, key tables, queue descriptors) and the far queue segment at 5071.
+;
+; Descriptive symbol notes from DOS (names are ours):
+; timer_wait_countdown_units: root:1B73 code-state tmr_countdown word.
+;   timer_start_countdown/timer_wait_countdown store supplied units; INT08h subtracts 5, floors
+;   at zero; timer_countdown_done tests zero. Thus units are fifths of a BIOS tick, not BIOS
+;   ticks.
+; mouse_force_mickey_mode: IBMInitStuff sets /b or BUG=MSMOUSE; mouse_initialize_driver enters
+;   the mickey-mode branch when nonzero, even if INT33 driver version is not 0700h.
+; kbd_pointer_suppressed: text_entry sets 1 during text editing and clears it on exit; INT08h
+;   tests this byte before showing the keyboard-driven pointer.
+; kbd_clear_numlock_on_poll: kbd_enable/disable_mouse_emulation set this flag; kbd_poll_bios_key
+;   clears BIOS NumLockState when nonzero.
+; mouse_callback_stack_top: platform/input_timer.asm: mouse_event_callback switches SS to DGROUP
+;   and SP to this label before refreshing cursor/callback processing.
+; input_timer_stack_top: platform/input_timer.asm: INT08 handler saves interrupted SS:SP,
+;   switches to DGROUP:this label and restores the saved pair on exit.
+; kbd_scan_hook_stack_top: platform/input_timer.asm: INT09/INT15 scan hooks switch to
+;   DGROUP:this label; the preceding allocation is their shared private stack.
+; mouse_callback_saved_ss: platform/input_timer.asm: mouse_event_callback saves/restores SS here
+;   while using its private stack.
+; mouse_callback_saved_sp: platform/input_timer.asm: mouse_event_callback saves/restores SP here
+;   while using its private stack.
+; input_timer_saved_ss: platform/input_timer.asm: INT08 saves/restores interrupted SS here while
+;   using its private stack.
+; input_timer_saved_sp: platform/input_timer.asm: INT08 saves/restores interrupted SP here while
+;   using its private stack.
+; input_proximity_regions: input_register/remove_proximity_rect use this hotbox queue with event
+;   callback input_enqueue_event_args.
+; input_object_hit_regions: input_register/remove_object_rect, input_get_object_hit_rect and
+;   button tracking use this hotbox queue.
+; input_cursor_regions: cursor-region prepend/append/remove and screen-capture wrappers use this
+;   hotbox queue; cursor drawing tests its identity when hiding/showing.
+; kbd_int09_seen_flag: INT09 hook stores 1; INT15 hook loads it then XORs DL,DL before
+;   conditional jump, so its branch cannot test the loaded value. Legacy ineffective test
+;   retained; fallback intent unknown.
+; kbd_saved_bios_bit_20: input_install_hooks saves BIOS keyboard-flags bit 20h;
+;   input_remove_hooks restores that bit while preserving the other current bits.
+; mouse_hide_transition_count: mouse_hide_cursor increments this 32-bit counter only on the
+;   accepted positive-show-level hide path, carrying low-word overflow.
+; mouse_show_call_count: mouse_show_cursor increments this 32-bit counter at entry, with carry
+;   into the high word.
+; mouse_refresh_call_count: mouse_refresh_cursor increments this 32-bit counter at entry, with
+;   carry into the high word.
+; mouse_cursor_initialized: mouse_initialize_driver stores 1; mouse_set_cursor_bitmaps tests it
+;   before setting cursor_drawn_flag.
+; kbd_pointer_dx: Scan handlers store signed horizontal step byte; input timer adds optional dx
+;   bias, applies acceleration shift and clamps new pixel x to screen.
+; kbd_pointer_dy: Scan handlers store signed vertical step byte; input timer adds optional dy
+;   bias, applies acceleration shift and clamps new pixel y to screen.
+; kbd_pointer_accel_shift: Input timer increments at tick_phase 4,10,28 then uses it as SHL
+;   count for x/y movement; scan processing resets it to zero.
+; kbd_pointer_dx_bias: Input timer adds this byte to keyboard x step before scaling;
+;   disable_mouse_emulation clears it.
+; kbd_pointer_dy_bias: Input timer adds this byte to keyboard y step before scaling;
+;   disable_mouse_emulation clears it.
+; mouse_driver_type: mouse_initialize_driver stores zero for absent driver, else INT33h/24h CH
+;   or fallback 2; mouse_update_position_regs issues INT33h/4 only when this byte is nonzero.
+; input_hook_install_depth: input_install_hooks increments this byte; input_remove_hooks
+;   decrements a nonzero value before restoring vectors.
+; input_hotbox_dispatch_table: Far queue pointer/event-mask records, six-byte stride,
+;   initialized with Queue0, proximity, object-hit, null and cursor queues.
+; cursor_region_queue_pointer: Last far pointer of input hotbox dispatch table, initially
+;   cursor-region queue; mouse_show_cursor and mouse_refresh_cursor load it for cursor
+;   shape/callback hit testing.
+; input_event_write_index: Word at ring-state+2, advanced with modulus before event write.
+; input_event_read_index: Word at ring-state+4, advanced with modulus before event dequeue;
+;   enqueue tests next-write against it for full ring.
+; mouse_event_callback_mask: hotbox_initialize_dispatch writes 1Fh; mouse_event_callback tests
+;   its event-mask AH against this byte before the near callback.
+; mouse_event_near_callback: hotbox_initialize_dispatch stores OFFSET hotbox_dispatch_event;
+;   mouse_event_callback invokes this near pointer when its mask matches.
+; input_event_buffer_offset: Near buffer offset at ring-state+12; enqueue/dequeue add index*16
+;   and copy the event.
 
 _DATA	segment word public 'DATA'
 	extrn	_gfx_clip_left_pixels:byte
 	extrn	_gfx_clip_right_pixels:byte
-	extrn	_g_21A4:byte
+	extrn	_gfx_saved_rect_transfer_active:byte
 	extrn	_cursor_custom_image_handle:byte
 	extrn	_cursor_custom_mask_handle:byte
 	extrn	_cursor_alternate_image_handle:byte
 	extrn	_cursor_alternate_mask_handle:byte
 	extrn	_gfx_screen_width_pixels:byte
 	extrn	_gfx_screen_height_pixels:byte
-	extrn	_g_3DD2:byte
+	extrn	_gfx_raster_operation:byte
 	extrn	_gfx_cursor_draw_lock:byte
 	extrn	__foreColor:byte
-	extrn	_g_3DE2:byte
-	extrn	_g_3DE4:byte
+	extrn	_gfx_background_colour:byte
+	extrn	_gfx_fill_pattern:byte
 	extrn	_clip_active_list_offset:byte
 	extrn	_clip_active_list_segment:byte
-	extrn	_g_5FF0:byte
-	extrn	_g_5FF2:byte
-	extrn	_g_5FF4:byte
-	extrn	_g_5FF6:byte
+	extrn	_input_event_ring_modulus:byte
+	extrn	_input_event_ring_state:byte
+	extrn	_input_event_write_index:byte
+	extrn	_input_event_read_index:byte
 	extrn	_g_5FF8:byte
-	extrn	_g_5FF9:byte
-	extrn	_g_5FFA:byte
-	extrn	_g_5FFE:byte
+	extrn	_mouse_event_callback_mask:byte
+	extrn	_mouse_event_near_callback:byte
+	extrn	_input_event_buffer_offset:byte
 	extrn	_mouse_button_state:byte
 	extrn	_mouse_x_pixels:byte
 	extrn	_mouse_y_pixels:byte
 	extrn	_gfx_set_attributes_hook:byte
 	extrn	_gfx_capture_rect_hook:byte
-	extrn	_g_9160:byte
-	extrn	_g_9164:byte
-	extrn	_g_9168:byte
-	extrn	_g_9184:byte
+	extrn	_gfx_set_xor_hook:byte
+	extrn	_gfx_set_and_hook:byte
+	extrn	_gfx_set_copy_hook:byte
+	extrn	_gfx_set_raster_op_hook:byte
 	extrn	_gfx_screen_clip_list:byte
 ; ---- the module's DGROUP data (DGROUP 432A-54D0) -----------------------------------
-	public	_g_432A, _cursor_drawn_flag, _cursor_update_lock, _cursor_drawn_left, _cursor_drawn_top, _cursor_drawn_bottom, _cursor_drawn_right
-	public	_cursor_show_level, _g_4366, _g_53BD
-_g_432A		db	0		; set by IBMInitStuff (/b option or BUG=MSMOUSE)
-_g_432B		db	0
+	public	_mouse_force_mickey_mode, _cursor_drawn_flag, _cursor_update_lock, _cursor_drawn_left, _cursor_drawn_top, _cursor_drawn_bottom, _cursor_drawn_right
+	public	_cursor_show_level, _kbd_pointer_suppressed, _kbd_clear_numlock_on_poll
+_mouse_force_mickey_mode		db	0		; set by IBMInitStuff (/b option or BUG=MSMOUSE)
+_kbd_int09_seen_flag		db	0
 _mouse_last_half_mickeys_x		dw	0		; last mickey count x
 _mouse_last_half_mickeys_y		dw	0		; last mickey count y
 		db	0
@@ -70,7 +143,7 @@ _cursor_alternate_rect_left		dw	0		; hide rectangle left, top, right, bottom
 _cursor_alternate_rect_top		dw	0
 _cursor_alternate_rect_right		dw	0
 _cursor_alternate_rect_bottom		dw	0
-_g_433E		db	0		; button state
+_kbd_saved_bios_bit_20		db	0		; saved BIOS keyboard flags bit 20h
 		db	0
 _cursor_drawn_left		dw	0		; cursor x, y (display drivers)
 _cursor_drawn_top		dw	0
@@ -79,19 +152,19 @@ _cursor_drawn_right		dw	0
 _cursor_bitmap_width		dw	16h		; cursor image width, height
 _cursor_bitmap_height		dw	16h
 		dw	32h
-_g_434E		dd	0		; event counters
-_g_4352		dd	0
-_g_4356		dd	0
-_g_435A		dw	0
+_mouse_hide_transition_count		dd	0		; event counters
+_mouse_show_call_count		dd	0
+_mouse_refresh_call_count		dd	0
+_mouse_cursor_initialized		dw	0
 		dw	3 dup (0)
-_g_4362		db	0		; keyboard cursor step x, y
-_g_4363		db	0
-_g_4364		db	0
+_kbd_pointer_dx		db	0		; keyboard cursor step x, y
+_kbd_pointer_dy		db	0
+_kbd_pointer_accel_shift		db	0
 _cursor_show_level		db	0		; cursor show level (display drivers)
-_g_4366		db	0
+_kbd_pointer_suppressed		db	0
 		db	0
-_g_4368		db	0
-_g_4369		db	0
+_kbd_pointer_dx_bias		db	0
+_kbd_pointer_dy_bias		db	0
 SaveUnder	db	2596 dup (0)	; screen bytes under the cursor
 _cursor_putimg_bitmap_pointer		dd	0		; cursor image
 _cursor_putpic_bitmap_pointer		dd	0		; cursor mask
@@ -100,25 +173,25 @@ _cursor_selected_putpic_pointer		dd	0
 _cursor_selected_height		dw	0
 _cursor_selected_width		dw	0
 _cursor_save_under_offset		dw	DGROUP:SaveUnder
-_g_4DA4		db	0
+_mouse_driver_type		db	0
 _cursor_current_hotbox_offset		dw	0		; current hot-box record
 		db	0
 ; private stacks of the interrupt handlers (sp is loaded with the label above each one)
 		dw	80h
 		db	512 dup (0)
-_g_4FAA		dw	80h
+_mouse_callback_stack_top		dw	80h
 		db	512 dup (0)
-_g_51AC		dw	80h
+_input_timer_stack_top		dw	80h
 		db	512 dup (0)
-_g_53AE		dw	80h
+_kbd_scan_hook_stack_top		dw	80h
 _input_callback_saved_sp		dw	0		; saved sp, ss
 _input_callback_saved_ss		dw	0
-_g_53B4		dw	0
-_g_53B6		dw	0
-_g_53B8		dw	0
-_g_53BA		dw	0
-_g_53BC		db	0
-_g_53BD		db	1
+_mouse_callback_saved_ss		dw	0
+_mouse_callback_saved_sp		dw	0
+_input_timer_saved_ss		dw	0
+_input_timer_saved_sp		dw	0
+_input_hook_install_depth		db	0
+_kbd_clear_numlock_on_poll		db	1
 _cursor_hide_underflow_message		db	10h, 'MouseHide < 0', 0
 _kbd_scan_code_state		db	128 dup (80h)	; key state per scan code
 _kbd_keypad_scan_codes		db	48h, 50h, 4Bh, 4Dh, 47h, 4Fh, 49h, 51h, 4Ch, 52h	; cursor keypad scan codes
@@ -126,14 +199,14 @@ _kbd_keypad_scan_codes		db	48h, 50h, 4Bh, 4Dh, 47h, 4Fh, 49h, 51h, 4Ch, 52h	; cu
 _kbd_keypad_handler_table		dw	L08AB, L08C0, L08FA, L08DF, L0946, L095E, L0979, L0990	; their handlers
 		dw	L092F, L09AF, L09C2, L09AF, L0803, L0821, L0834, L084B
 		dw	L0862, L0877
-_g_5484		dd	Queue0		; event queues: count word, capacity at -2, 18-byte entries
+_input_hotbox_dispatch_table		dd	Queue0		; event queues: count word, capacity at -2, 18-byte entries
 		dw	0FFh
-		dd	_fd_5071_0060
+		dd	_input_proximity_regions
 		dw	0FFh
-		dd	_fd_5071_03C4
+		dd	_input_object_hit_regions
 		dw	1Eh
 		dd	0
-_g_549A		dd	_fd_5071_0728
+_cursor_region_queue_pointer		dd	_input_cursor_regions
 		dw	1Fh
 _input_hotbox_overflow_message		db	'HotBox overflow', 0
 _cursor_error_message		db	'MouseError**********************', 0
@@ -142,18 +215,18 @@ DGROUP	group	_DATA
 
 ; ---- event and hot-box queues (far data) ---------------------------------------------
 QUEUE_DATA	segment para public 'FAR_DATA'
-	public	_fd_5071_0060, _fd_5071_03C4, _fd_5071_0728
+	public	_input_proximity_regions, _input_object_hit_regions, _input_cursor_regions
 		dw	4
 Queue0		dw	0
 		db	5 * 18 dup (0)
 		dw	47
-_fd_5071_0060	dw	0
+_input_proximity_regions	dw	0
 		db	48 * 18 dup (0)
 		dw	47
-_fd_5071_03C4	dw	0
+_input_object_hit_regions	dw	0
 		db	48 * 18 dup (0)
 		dw	9
-_fd_5071_0728	dw	0
+_input_cursor_regions	dw	0
 		db	10 * 18 dup (0)
 		dw	5
 QUEUE_DATA	ends
@@ -161,7 +234,7 @@ QUEUE_DATA	ends
 	extrn	_Punt:far
 	extrn	_GPutPic:far
 	extrn	_GPutImg:far
-	extrn	_f_277D_000B:far
+	extrn	_debug_message_noop:far
 	extrn	_puts:far
 
 MOUSE_TEXT	segment word public 'CODE'
@@ -220,8 +293,8 @@ MOUSE_TEXT	segment word public 'CODE'
 	public	_kbd_scroll_lock_state
 
 ; code-segment variables (addressed cs:, shared with the interrupt handlers)
-	public _fd_1B73_0006
-_fd_1B73_0006 label word
+	public _timer_wait_countdown_units
+_timer_wait_countdown_units label word
 tmr_countdown	dw	0		; INT 08h: decremented by 5 per tick, floor 0
 mickey_mode	db	0		; set when the driver reports version 7.00: handler works in mickeys
 		db	0
@@ -266,7 +339,7 @@ _mouse_initialize_driver	proc	far
 	int 33h
 	cmp bx, 700h
 	je L005A
-	test byte ptr _g_432A, 0FFh
+	test byte ptr _mouse_force_mickey_mode, 0FFh
 	je L006A
 L005A:
 	mov byte ptr cs:mickey_mode, 1
@@ -306,7 +379,7 @@ L0087:
 	je L00BA
 	mov al, ch
 L00BA:
-	mov byte ptr _g_4DA4, al
+	mov byte ptr _mouse_driver_type, al
 	push ax
 	mov ax, word ptr _gfx_screen_height_pixels
 	shr ax, 1
@@ -316,15 +389,15 @@ L00BA:
 	mov word ptr _mouse_y_pixels, ax
 	call near ptr _mouse_refresh_position
 	pop ax
-	mov word ptr _g_435A, 1
+	mov word ptr _mouse_cursor_initialized, 1
 	retf
 _mouse_initialize_driver	endp
 
 _mouse_show_cursor	proc	far
 	push di
-	inc word ptr _g_4352
+	inc word ptr _mouse_show_call_count
 	jne L00E4
-	inc word ptr _g_4352+2
+	inc word ptr _mouse_show_call_count+2
 L00E4:
 	mov byte ptr _g_4332, 0
 	mov al, byte ptr _cursor_show_level
@@ -333,7 +406,7 @@ L00E4:
 	mov cx, word ptr _mouse_x_pixels
 	mov dx, word ptr _mouse_y_pixels
 	push ds
-	lds di, dword ptr _g_549A
+	lds di, dword ptr _cursor_region_queue_pointer
 	mov ax, 0FFFFh
 	xor bh, bh
 	call near ptr _hotbox_hit_and_callback
@@ -367,12 +440,12 @@ _mouse_cursor_action	proc	near
 	mov word ptr [di+2], cx
 	mov cx, offset DGROUP:_gfx_screen_clip_list
 	mov word ptr [di], cx
-	push word ptr _g_3DD2
-	push word ptr _g_3DE4
-	push word ptr _g_3DE2
+	push word ptr _gfx_raster_operation
+	push word ptr _gfx_fill_pattern
+	push word ptr _gfx_background_colour
 	push word ptr __foreColor
 	push ax
-	call dword ptr _g_9168
+	call dword ptr _gfx_set_copy_hook
 	pop ax
 	mov bx, word ptr _cursor_current_hotbox_offset
 	and bx, bx
@@ -381,7 +454,7 @@ _mouse_cursor_action	proc	near
 	call far ptr _mouse_default_cursor_action
 	jmp short L0173
 L0169:
-	mov dx, seg _fd_5071_0728
+	mov dx, seg _input_cursor_regions
 	mov es, dx
 	push ax
 	call dword ptr es:[bx+8]
@@ -389,7 +462,7 @@ L0173:
 	pop ax
 	call dword ptr _gfx_set_attributes_hook
 	add sp, 6
-	call dword ptr _g_9184
+	call dword ptr _gfx_set_raster_op_hook
 	pop ax
 	pop word ptr _gfx_clip_right_pixels
 	pop word ptr _gfx_clip_left_pixels
@@ -412,9 +485,9 @@ _mouse_hide_cursor	proc	far
 	call far ptr _puts
 	call far ptr _Punt
 L01B3:
-	inc word ptr _g_434E
+	inc word ptr _mouse_hide_transition_count
 	jne L01BD
-	inc word ptr _g_434E+2
+	inc word ptr _mouse_hide_transition_count+2
 L01BD:
 	pushf
 	cli
@@ -455,7 +528,7 @@ _mouse_set_cursor_bitmaps	proc	far
 	les bx, dword ptr [bp+6]
 	mov word ptr _cursor_putpic_bitmap_pointer, bx
 	mov word ptr _cursor_putpic_bitmap_pointer+2, es
-	mov ax, word ptr _g_435A
+	mov ax, word ptr _mouse_cursor_initialized
 	and ax, ax
 	je L0215
 	mov byte ptr _cursor_drawn_flag, 1
@@ -492,7 +565,7 @@ _input_install_hooks	proc	far
 	mov es, ax
 	mov al, byte ptr es:[417h]
 	and al, 20h
-	mov byte ptr _g_433E, al
+	mov byte ptr _kbd_saved_bios_bit_20, al
 	mov ax, 1Ch
 	mov bx, 2
 	int 33h
@@ -527,7 +600,7 @@ _input_install_hooks	proc	far
 	lea dx, _timer_input_interrupt
 	int 21h
 	pop ds
-	inc byte ptr _g_53BC
+	inc byte ptr _input_hook_install_depth
 	retf
 _input_install_hooks	endp
 
@@ -537,11 +610,11 @@ _input_remove_hooks	proc	far
 	mov es, ax
 	mov al, byte ptr es:[417h]
 	and al, 0DFh
-	or al, byte ptr _g_433E
+	or al, byte ptr _kbd_saved_bios_bit_20
 	mov byte ptr es:[417h], al
-	cmp byte ptr _g_53BC, 0
+	cmp byte ptr _input_hook_install_depth, 0
 	je L0301
-	dec byte ptr _g_53BC
+	dec byte ptr _input_hook_install_depth
 	push ds
 	mov dx, word ptr cs:old_int15
 	mov ds, word ptr cs:old_int15+2
@@ -568,7 +641,7 @@ L0301:
 	mov ax, 0Ch
 	xor cx, cx
 	int 33h
-	mov word ptr _g_435A, 0
+	mov word ptr _mouse_cursor_initialized, 0
 	retf
 _input_remove_hooks	endp
 
@@ -587,7 +660,7 @@ _input_enqueue_event_args	proc	far
 _input_enqueue_event_args	endp
 
 _input_event_count	proc	far
-	mov ax, word ptr _g_5FF2
+	mov ax, word ptr _input_event_ring_state
 	retf
 _input_event_count	endp
 
@@ -597,22 +670,22 @@ _input_pop_event	proc	far
 	mov bp, sp
 	push si
 	push di
-	mov ax, word ptr _g_5FF2
+	mov ax, word ptr _input_event_ring_state
 	dec ax
 	js L036A
-	mov word ptr _g_5FF2, ax
-	mov bx, word ptr _g_5FF6
+	mov word ptr _input_event_ring_state, ax
+	mov bx, word ptr _input_event_read_index
 	mov si, bx
 	inc bx
-	cmp word ptr _g_5FF0, bx
+	cmp word ptr _input_event_ring_modulus, bx
 	jg L034B
 	xor bx, bx
 L034B:
 	pushf
 	cli
-	mov word ptr _g_5FF6, bx
+	mov word ptr _input_event_read_index, bx
 	mov bx, si
-	mov si, word ptr _g_5FFE
+	mov si, word ptr _input_event_buffer_offset
 	shl bx, 1
 	shl bx, 1
 	shl bx, 1
@@ -638,19 +711,19 @@ _input_enqueue_event	proc	far
 	push bx
 	mov bx, DGROUP
 	mov ds, bx
-	mov bx, word ptr _g_5FF4
+	mov bx, word ptr _input_event_write_index
 	mov si, bx
 	inc bx
-	cmp word ptr _g_5FF0, bx
+	cmp word ptr _input_event_ring_modulus, bx
 	jg L0387
 	xor bx, bx
 L0387:
-	cmp word ptr _g_5FF6, bx
+	cmp word ptr _input_event_read_index, bx
 	je L03E7
-	mov word ptr _g_5FF4, bx
+	mov word ptr _input_event_write_index, bx
 	mov bx, si
-	inc word ptr _g_5FF2
-	mov si, word ptr _g_5FFE
+	inc word ptr _input_event_ring_state
+	mov si, word ptr _input_event_buffer_offset
 	shl bx, 1
 	shl bx, 1
 	shl bx, 1
@@ -757,10 +830,10 @@ _mouse_event_callback	proc	far
 	mov word ptr _mouse_button_state, ax
 	mov word ptr _mouse_x_pixels, cx
 	mov word ptr _mouse_y_pixels, dx
-	mov word ptr _g_53B4, ss
-	mov word ptr _g_53B6, sp
+	mov word ptr _mouse_callback_saved_ss, ss
+	mov word ptr _mouse_callback_saved_sp, sp
 	mov ss, bx
-	mov sp, offset DGROUP:_g_4FAA
+	mov sp, offset DGROUP:_mouse_callback_stack_top
 	cld
 	mov al, byte ptr _cursor_show_level
 	and al, al
@@ -779,12 +852,12 @@ L0488:
 	pop es
 L049D:
 	mov ax, word ptr _mouse_button_state
-	test byte ptr _g_5FF9, ah
+	test byte ptr _mouse_event_callback_mask, ah
 	je L04AA
-	call word ptr _g_5FFA
+	call word ptr _mouse_event_near_callback
 L04AA:
-	mov ss, word ptr _g_53B4
-	mov sp, word ptr _g_53B6
+	mov ss, word ptr _mouse_callback_saved_ss
+	mov sp, word ptr _mouse_callback_saved_sp
 	pop ds
 	pop di
 	pop si
@@ -794,9 +867,9 @@ _mouse_event_callback	endp
 
 _mouse_refresh_cursor	proc	far
 	push di
-	inc word ptr _g_4356
+	inc word ptr _mouse_refresh_call_count
 	jne L04C6
-	inc word ptr _g_4356+2
+	inc word ptr _mouse_refresh_call_count+2
 L04C6:
 	test byte ptr _cursor_show_level, 0FFh
 	jle L0502
@@ -808,7 +881,7 @@ L04C6:
 	mov ax, word ptr _mouse_button_state
 	mov cx, word ptr _mouse_x_pixels
 	mov dx, word ptr _mouse_y_pixels
-	lds di, dword ptr _g_549A
+	lds di, dword ptr _cursor_region_queue_pointer
 	xor bh, bh
 	call near ptr _hotbox_hit_and_callback
 	pop ds
@@ -878,10 +951,10 @@ L0558:
 	push ds
 	mov bx, DGROUP
 	mov ds, bx
-	mov word ptr _g_53B8, ss
-	mov word ptr _g_53BA, sp
+	mov word ptr _input_timer_saved_ss, ss
+	mov word ptr _input_timer_saved_sp, sp
 	mov ss, bx
-	mov sp, offset DGROUP:_g_51AC
+	mov sp, offset DGROUP:_input_timer_stack_top
 	pushf
 	sti
 	push ax
@@ -908,7 +981,7 @@ L059F:
 	mov byte ptr _g_4332, 1
 	test byte ptr _cursor_drawn_flag, 0FFh
 	jne L05B8
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L05CB
 L05B8:
 	test byte ptr _gfx_cursor_draw_lock, 0FFh
@@ -917,10 +990,10 @@ L05B8:
 	jne L05CB
 	call far ptr _mouse_show_cursor
 L05CB:
-	mov bl, byte ptr _g_4362
-	add bl, byte ptr _g_4368
-	mov bh, byte ptr _g_4363
-	add bh, byte ptr _g_4369
+	mov bl, byte ptr _kbd_pointer_dx
+	add bl, byte ptr _kbd_pointer_dx_bias
+	mov bh, byte ptr _kbd_pointer_dy
+	add bh, byte ptr _kbd_pointer_dy_bias
 	and bx, bx
 	je L063B
 	jb L0600
@@ -932,9 +1005,9 @@ L05CB:
 	cmp ax, 1Ch
 	jne L05F8
 L05F4:
-	inc byte ptr _g_4364
+	inc byte ptr _kbd_pointer_accel_shift
 L05F8:
-	mov cl, byte ptr _g_4364
+	mov cl, byte ptr _kbd_pointer_accel_shift
 	shl bh, cl
 	shl bl, cl
 L0600:
@@ -973,8 +1046,8 @@ L063B:
 	pop es
 	pop ax
 	popf
-	mov ss, word ptr _g_53B8
-	mov sp, word ptr _g_53BA
+	mov ss, word ptr _input_timer_saved_ss
+	mov sp, word ptr _input_timer_saved_sp
 	pop ds
 	pop bx
 L064A:
@@ -1009,8 +1082,8 @@ _kbd_int15_scan_hook	proc	far
 	mov word ptr _input_callback_saved_ss, ss
 	mov word ptr _input_callback_saved_sp, sp
 	mov ss, dx
-	mov sp, offset DGROUP:_g_53AE
-	mov dl, byte ptr _g_432B
+	mov sp, offset DGROUP:_kbd_scan_hook_stack_top
+	mov dl, byte ptr _kbd_int09_seen_flag
 	xor dl, dl
 	jne L06B1
 	call near ptr _kbd_process_scan
@@ -1026,7 +1099,7 @@ L069B:
 L06B1:
 	push es
 	xor dx, dx
-	mov byte ptr _g_432B, dl
+	mov byte ptr _kbd_int09_seen_flag, dl
 	mov es, dx
 	mov dx, word ptr cs:old_int09
 	mov word ptr es:[24h], dx
@@ -1063,8 +1136,8 @@ _kbd_int09_hook	proc	far
 	mov word ptr _input_callback_saved_ss, ss
 	mov word ptr _input_callback_saved_sp, sp
 	mov ss, dx
-	mov sp, offset DGROUP:_g_53AE
-	mov byte ptr _g_432B, 1
+	mov sp, offset DGROUP:_kbd_scan_hook_stack_top
+	mov byte ptr _kbd_int09_seen_flag, 1
 	call near ptr _kbd_process_scan
 	mov ss, word ptr _input_callback_saved_ss
 	mov sp, word ptr _input_callback_saved_sp
@@ -1288,10 +1361,10 @@ L08C0:
 	xor bl, bl
 	jmp short L0915
 L08D3:
-	mov byte ptr _g_4363, ah
+	mov byte ptr _kbd_pointer_dy, ah
 	jmp short L0929
 L08D9:
-	mov byte ptr _g_4362, ah
+	mov byte ptr _kbd_pointer_dx, ah
 	jmp short L0929
 L08DF:
 	and ah, ah
@@ -1324,13 +1397,13 @@ L0915:
 	and al, al
 	je L091F
 	cbw
-	mov byte ptr _g_4362, al
+	mov byte ptr _kbd_pointer_dx, al
 L091F:
 	mov al, bh
 	and al, al
 	je L0929
 	cbw
-	mov byte ptr _g_4363, al
+	mov byte ptr _kbd_pointer_dy, al
 L0929:
 	call near ptr L09D9
 	jmp L07F3
@@ -1417,7 +1490,7 @@ L09C2:
 L09D9:
 	xor ax, ax
 	mov word ptr cs:tick_phase, ax
-	mov byte ptr _g_4364, al
+	mov byte ptr _kbd_pointer_accel_shift, al
 	retn
 L09E3:
 	call near ptr _mouse_refresh_position
@@ -1442,7 +1515,7 @@ _mouse_refresh_position	endp
 _mouse_update_position_regs	proc	near
 	mov bl, byte ptr _mouse_button_state
 	mov al, 1
-	mov ah, byte ptr _g_4DA4
+	mov ah, byte ptr _mouse_driver_type
 	and ah, ah
 	je L0A16
 	push ax
@@ -1484,16 +1557,16 @@ _kbd_disable_mouse_emulation	proc	far
 	call far ptr _kbd_enable_mouse_emulation
 	xor bx, bx
 	mov byte ptr cs:kbd_hook_on, bl
-	mov byte ptr _g_53BD, bl
+	mov byte ptr _kbd_clear_numlock_on_poll, bl
 	mov ax, 3
 	int 33h
 	mov word ptr _mouse_button_state, bx
 	xor al, al
 	mov byte ptr cs:shift_state, al
-	mov byte ptr _g_4362, al
-	mov byte ptr _g_4363, al
-	mov byte ptr _g_4368, al
-	mov byte ptr _g_4369, al
+	mov byte ptr _kbd_pointer_dx, al
+	mov byte ptr _kbd_pointer_dy, al
+	mov byte ptr _kbd_pointer_dx_bias, al
+	mov byte ptr _kbd_pointer_dy_bias, al
 	retf
 _kbd_disable_mouse_emulation	endp
 
@@ -1506,7 +1579,7 @@ _kbd_enable_mouse_emulation	proc	far
 	mov cx, 40h
 	rep stosw
 	mov byte ptr cs:kbd_hook_on, 1
-	mov byte ptr _g_53BD, 1
+	mov byte ptr _kbd_clear_numlock_on_poll, 1
 	pop di
 	retf
 _kbd_enable_mouse_emulation	endp
@@ -1531,16 +1604,16 @@ L0AA1:
 _hotbox_find_id	endp
 
 _hotbox_initialize_dispatch	proc	far
-	les bx, dword ptr _g_5484
+	les bx, dword ptr _input_hotbox_dispatch_table
 	xor ax, ax
 	mov word ptr es:[bx], ax
-	les bx, dword ptr _g_5484+6
+	les bx, dword ptr _input_hotbox_dispatch_table+6
 	mov word ptr es:[bx], ax
 	mov byte ptr _g_5FF8, al
 	lea ax, _hotbox_dispatch_event
-	mov word ptr _g_5FFA, ax
+	mov word ptr _mouse_event_near_callback, ax
 	mov al, 1Fh
-	mov byte ptr _g_5FF9, al
+	mov byte ptr _mouse_event_callback_mask, al
 	retf
 _hotbox_initialize_dispatch	endp
 
@@ -1585,7 +1658,7 @@ _hotbox_prepend	proc	far
 	push di
 	push ds
 	les di, dword ptr [bp+0Ah]
-	cmp di, offset _fd_5071_0728
+	cmp di, offset _input_cursor_regions
 	jne L0B17
 	call far ptr _mouse_hide_cursor
 	les di, dword ptr [bp+0Ah]
@@ -1636,7 +1709,7 @@ _hotbox_remove_id	proc	far
 	push ds
 	mov word ptr [bp-2], 0
 	les di, dword ptr [bp+8]
-	cmp di, offset _fd_5071_0728
+	cmp di, offset _input_cursor_regions
 	jne L0B84
 	test byte ptr _cursor_show_level, 0FFh
 	jle L0B84
@@ -1715,7 +1788,7 @@ _hotbox_pointer_hit_id	proc	far
 	push si
 	push di
 	push ds
-	les di, dword ptr _g_5484+12
+	les di, dword ptr _input_hotbox_dispatch_table+12
 	mov cx, word ptr _mouse_x_pixels
 	mov dx, word ptr _mouse_y_pixels
 	mov bl, byte ptr es:[di]
@@ -1784,7 +1857,7 @@ _hotbox_center_pointer	proc	far
 	push di
 	push si
 	mov ax, word ptr [bp+6]
-	les di, dword ptr _g_5484+12
+	les di, dword ptr _input_hotbox_dispatch_table+12
 	mov si, di
 	call near ptr _hotbox_find_id
 	jb L0CAF
@@ -1813,7 +1886,7 @@ _hotbox_dispatch_event	proc	near
 	push di
 	mov si, DGROUP
 	mov es, si
-	mov si, offset DGROUP:_g_5484
+	mov si, offset DGROUP:_input_hotbox_dispatch_table
 	assume es:DGROUP
 	mov ax, word ptr es:_mouse_button_state
 	mov cx, word ptr es:_mouse_x_pixels
@@ -1912,15 +1985,15 @@ L0D58:
 L0D6C:
 	dec al
 	jne L0D93
-	push word ptr _g_21A4
-	mov word ptr _g_21A4, 1
+	push word ptr _gfx_saved_rect_transfer_active
+	mov word ptr _gfx_saved_rect_transfer_active, 1
 	push ds
 	push word ptr _cursor_save_under_offset
 	push word ptr _cursor_drawn_top
 	push word ptr _cursor_drawn_left
 	call far ptr _GPutPic
 	add sp, 8
-	pop word ptr _g_21A4
+	pop word ptr _gfx_saved_rect_transfer_active
 L0D93:
 	pop bp
 	retf
@@ -1928,7 +2001,7 @@ L0D95:
 	push ds
 	mov ax, offset DGROUP:_cursor_error_message
 	push ax
-	call far ptr _f_277D_000B
+	call far ptr _debug_message_noop
 	add sp, 4
 	jmp L0D93
 _mouse_default_cursor_action	endp
@@ -1993,8 +2066,8 @@ L0E29:
 	mov word ptr _cursor_selected_putpic_pointer, bx
 	mov word ptr _cursor_selected_putpic_pointer+2, es
 L0E62:
-	push word ptr _g_21A4
-	mov word ptr _g_21A4, 1
+	push word ptr _gfx_saved_rect_transfer_active
+	mov word ptr _gfx_saved_rect_transfer_active, 1
 	push si
 	push di
 	mov di, word ptr _mouse_x_pixels
@@ -2026,9 +2099,9 @@ L0E62:
 	push ax
 	call dword ptr _gfx_set_attributes_hook
 	add sp, 6
-	call dword ptr _g_9164
+	call dword ptr _gfx_set_and_hook
 	xor ax, ax
-	mov word ptr _g_21A4, ax
+	mov word ptr _gfx_saved_rect_transfer_active, ax
 	les ax, dword ptr _cursor_selected_putimg_pointer
 	push es
 	push ax
@@ -2036,7 +2109,7 @@ L0E62:
 	push di
 	call far ptr _GPutImg
 	add sp, 8
-	call dword ptr _g_9160
+	call dword ptr _gfx_set_xor_hook
 	les ax, dword ptr _cursor_selected_putpic_pointer
 	push es
 	push ax
@@ -2046,7 +2119,7 @@ L0E62:
 	add sp, 8
 	pop di
 	pop si
-	pop word ptr _g_21A4
+	pop word ptr _gfx_saved_rect_transfer_active
 	xor ax, ax
 	retn
 _mouse_draw_default_cursor	endp

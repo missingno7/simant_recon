@@ -8,14 +8,20 @@
  * Build profile: msc600ax; /AL /Os /Gs.
  *
  * Historical COMDEF identity remains unknown.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * snd_regchip_base_plus_two: snd_init_regchip_channels stores snd_device_io_base+2; no
+ *   registered-source read is found.
+ * snd_tandy_dac_enabled: snd_init_tandy_channels clears it twice then tests it to choose based
+ *   DAC vs speaker output and instrument table.
  */
 
-int far fd_50F6_4A46;
+int far snd_regchip_base_plus_two;
 /*
  * Number of sample channels configured before other voice types.
  */
 int far snd_sample_channel_count;
-int far fd_50F6_4A4A;
+int far snd_tandy_dac_enabled;
 /*
  * Next voice-table slot while configuring driver channels.
  */

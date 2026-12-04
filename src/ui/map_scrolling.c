@@ -25,7 +25,7 @@ void far FinishVertStep(void);
 
 extern int far hScrollMax;
 extern Point far MapPnt;
-extern void far f_00F8_0385(void);
+extern void far ui_right_step_noop(void);
 
 int far goStepRight(int n)
 {
@@ -37,14 +37,14 @@ int far goStepRight(int n)
         MapPnt.x = hScrollMax;
     } else {
         if (n == 1)
-            f_00F8_0385();
+            ui_right_step_noop();
         moved = 1;
     }
     FinishHorzStep();
     return moved;
 }
 
-extern void far f_00F8_039D(void);
+extern void far ui_left_step_noop(void);
 
 int far goStepLeft(int n)
 {
@@ -56,7 +56,7 @@ int far goStepLeft(int n)
         MapPnt.x = 0;
     } else {
         if (n == 1)
-            f_00F8_039D();
+            ui_left_step_noop();
         moved = 1;
     }
     FinishHorzStep();
@@ -64,7 +64,7 @@ int far goStepLeft(int n)
 }
 
 extern int far vScrollMax;
-extern void far f_00F8_037D(void);
+extern void far ui_down_step_noop(void);
 
 int far goStepDown(int n)
 {
@@ -76,14 +76,14 @@ int far goStepDown(int n)
         MapPnt.y = vScrollMax;
     } else {
         if (n == 1)
-            f_00F8_037D();
+            ui_down_step_noop();
         moved = 1;
     }
     FinishVertStep();
     return moved;
 }
 
-extern void far f_00F8_0375(void);
+extern void far ui_up_step_noop(void);
 
 int far goStepUp(int n)
 {
@@ -95,15 +95,15 @@ int far goStepUp(int n)
         MapPnt.y = 0;
     } else {
         if (n == 1)
-            f_00F8_0375();
+            ui_up_step_noop();
         moved = 1;
     }
     FinishVertStep();
     return moved;
 }
 
-extern void far f_00F8_036D(void);
-extern void far f_00F8_038D(void);
+extern void far ui_ne_y_step_noop(void);
+extern void far ui_diag_x_step_noop(void);
 
 int far goStepNE(int step)
 {
@@ -114,7 +114,7 @@ int far goStepNE(int step)
         MapPnt.y = 0;
     } else {
         if (step == 1)
-            f_00F8_036D();
+            ui_ne_y_step_noop();
         moved = 1;
     }
     MapPnt.x++;
@@ -122,14 +122,14 @@ int far goStepNE(int step)
         MapPnt.x = hScrollMax;
     } else {
         if (step == 1)
-            f_00F8_038D();
+            ui_diag_x_step_noop();
         moved = 1;
     }
     FinishDiagStep();
     return moved;
 }
 
-extern void far f_00F8_0365(void);
+extern void far ui_diag_y_step_noop(void);
 
 int far goStepSE(int step)
 {
@@ -141,7 +141,7 @@ int far goStepSE(int step)
         MapPnt.y = vScrollMax;
     } else {
         if (step == 1)
-            f_00F8_0365();
+            ui_diag_y_step_noop();
         moved = 1;
     }
     MapPnt.x++;
@@ -149,7 +149,7 @@ int far goStepSE(int step)
         MapPnt.x = hScrollMax;
     } else {
         if (step == 1)
-            f_00F8_038D();
+            ui_diag_x_step_noop();
         moved = 1;
     }
     FinishDiagStep();
@@ -166,14 +166,14 @@ int far goStepSW(int step)
         MapPnt.y = vScrollMax;
     } else {
         if (step == 1)
-            f_00F8_0365();
+            ui_diag_y_step_noop();
         moved = 1;
     }
     if (--MapPnt.x < 0) {
         MapPnt.x = 0;
     } else {
         if (step == 1)
-            f_00F8_038D();
+            ui_diag_x_step_noop();
         moved = 1;
     }
     FinishDiagStep();
@@ -189,14 +189,14 @@ int far goStepNW(int step)
         MapPnt.y = 0;
     } else {
         if (step == 1)
-            f_00F8_0365();
+            ui_diag_y_step_noop();
         moved = 1;
     }
     if (--MapPnt.x < 0) {
         MapPnt.x = 0;
     } else {
         if (step == 1)
-            f_00F8_038D();
+            ui_diag_x_step_noop();
         moved = 1;
     }
     FinishDiagStep();
@@ -210,7 +210,7 @@ extern int far EditRows;
 extern Point far BMapPnt;
 extern Point far RMapPnt;
 extern void far UpdateEdit(void);
-extern void far f_0250_0ED2(void);
+extern void far edit_post_update_noop(void);
 
 void far FinishDiagStep(void)
 {
@@ -229,7 +229,7 @@ void far FinishDiagStep(void)
         break;
     }
     UpdateEdit();
-    f_0250_0ED2();
+    edit_post_update_noop();
 }
 
 void far FinishHorzStep(void)
@@ -246,7 +246,7 @@ void far FinishHorzStep(void)
         break;
     }
     UpdateEdit();
-    f_0250_0ED2();
+    edit_post_update_noop();
 }
 
 void far FinishVertStep(void)
@@ -263,7 +263,7 @@ void far FinishVertStep(void)
         break;
     }
     UpdateEdit();
-    f_0250_0ED2();
+    edit_post_update_noop();
 }
 
 int (far *g_1832[8])(int step) = {

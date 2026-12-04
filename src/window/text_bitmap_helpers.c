@@ -8,6 +8,10 @@
  *
  * Built without /Zi: the cross-function relocation order forbids per-function record
  *    breaks (e.g. none between 0x0074 and 0x0245); /Zd is equally consistent.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * dos_critical_error_return_3: root:208F:058B is MOV AX,3; RETF; IBMInitStuff installs it with
+ *   _harderr.
  */
 
 #include "rect.h"
@@ -80,7 +84,7 @@ void far gr_CenterStrInRect(struct Rect far *rect, char far *text)
     font_PrintStr(r.left, r.top, text);
 }
 
-extern int near g_3DE2;
+extern int near gfx_background_colour;
 extern void (far * near gfx_fill_rect_hook)(int left, int top, int right, int bottom, int color);
 
 void far gr_CenterStrInRectClear(struct Rect far *rect, char far *text)
@@ -100,9 +104,9 @@ void far gr_CenterStrInRectClear(struct Rect far *rect, char far *text)
     r.bottom = font_FontHeight() + r.top;
     font_PrintStr(r.left, r.top, text);
     if (rect->left < r.left)
-        gfx_fill_rect_hook(rect->left, r.top, r.left, r.bottom, g_3DE2);
+        gfx_fill_rect_hook(rect->left, r.top, r.left, r.bottom, gfx_background_colour);
     if (rect->right > r.right)
-        gfx_fill_rect_hook(r.right, r.top, rect->right, r.bottom, g_3DE2);
+        gfx_fill_rect_hook(r.right, r.top, rect->right, r.bottom, gfx_background_colour);
 }
 
 /*
@@ -145,7 +149,7 @@ void far win_outline_obj_rect(int obj, int color, int width)
 }
 
 extern unsigned char near gfx_display_mode;
-extern void (far * near g_917C)(int x, int y, int offset);
+extern void (far * near gfx_put_cached_tile_hook)(int x, int y, int offset);
 extern char far * far * far ui_icon_bitmap_handle;
 extern void (far * near gfx_put_picture_hook)(int x, int y, char far *p, int w, int h);
 
@@ -161,7 +165,7 @@ void far gfx_draw_tile_at_obj(int obj, int n)
         if (gfx_display_mode & 2)
             gfx_put_picture_hook(r.left, r.top, *ui_icon_bitmap_handle + (n << 5), 8, 8);
         else
-            g_917C(r.left, r.top, (n << g_62C0) + g_62BE);
+            gfx_put_cached_tile_hook(r.left, r.top, (n << g_62C0) + g_62BE);
     } else
         gfx_put_picture_hook(r.left, r.top, *ui_icon_bitmap_handle + (n << 5), 16, 16);
 }
@@ -179,7 +183,7 @@ void far gfx_draw_tile_at(int x, int y, int n)
         else if (gfx_display_mode == 2)
             gfx_put_picture_hook(x, y, *ui_icon_bitmap_handle + (n << 5), 8, 8);
         else
-            g_917C(x, y, (n << g_62C0) + g_62BE);
+            gfx_put_cached_tile_hook(x, y, (n << g_62C0) + g_62BE);
     } else
         gfx_put_picture_hook(x, y, *ui_icon_bitmap_handle + (n << 5), 16, 16);
 }
@@ -310,15 +314,15 @@ int far ui_poll_dismiss_timer(void)
     return WaitedEnough(&g_8CE8, dialog_wait_delay) || key;
 }
 
-extern int far fd_1B73_0006;
+extern int far timer_wait_countdown_units;
 
 /*
  * Start the interrupt countdown and busy-wait for zero.
  */
 void far timer_wait_countdown(int ticks)
 {
-    fd_1B73_0006 = ticks;
-    while (fd_1B73_0006 != 0)
+    timer_wait_countdown_units = ticks;
+    while (timer_wait_countdown_units != 0)
         ;
 }
 
@@ -327,7 +331,7 @@ void far timer_wait_countdown(int ticks)
  */
 void far timer_start_countdown(int ticks)
 {
-    fd_1B73_0006 = ticks;
+    timer_wait_countdown_units = ticks;
 }
 
 /*
@@ -335,7 +339,7 @@ void far timer_start_countdown(int ticks)
  */
 int far timer_countdown_done(void)
 {
-    return !fd_1B73_0006;
+    return !timer_wait_countdown_units;
 }
 
 /*
@@ -349,7 +353,7 @@ int far kbd_poll_escape_key(void)
     return 0;
 }
 
-int far f_208F_058B(void)
+int far dos_critical_error_return_3(void)
 {
     return 3;
 }

@@ -9,6 +9,7 @@
 #include "audio_ids.h"
 #include "strings_ids.h"
 
+#include "ant_ids.h"
 extern int far Tindex;
 extern int far ListIndexR;
 extern unsigned char far RlistX[];
@@ -137,8 +138,8 @@ void far DoNestAntR(int x, int y, int attr)
     int i;
     int t;
 
-    caste = (attr & 0x78) >> 3;
-    if (attr & 0x80) {
+    caste = (attr & ANT_CASTE_MASK) >> 3;
+    if (attr & ANT_COLONY_RED_BIT) {
         t = RlistM[Tindex];
         TemRModePop[t]++;
         if (SRand256() == 0 && t != 9 && SRand32() > HealthR) {
@@ -148,54 +149,54 @@ void far DoNestAntR(int x, int y, int attr)
             return;
         }
         switch (t) {
-        case 0:
+        case ANT_MODE_RANDOM:
             DoRandR(x, y, attr, caste);
             break;
-        case 1:
+        case ANT_MODE_NEST:
             DoNestingR(x, y, attr, caste);
             break;
-        case 2:
+        case ANT_MODE_FORAGE:
             DoDigOutR(x, y, attr);
             break;
-        case 3:
+        case ANT_MODE_RETURN_FOOD:
             DoFoodInR(x, y, attr);
             break;
-        case 4:
+        case ANT_MODE_DIG_IN:
             DoDigInR(x, y, attr, caste);
             break;
-        case 5:
-        case 6:
-        case 7:
+        case ANT_MODE_DIG_OUT:
+        case ANT_MODE_RECRUIT:
+        case ANT_MODE_ATTACK:
             DoDigOutR(x, y, attr);
             break;
-        case 8:
+        case ANT_MODE_EGG:
             SimEggR(x, y);
             break;
-        case 9:
+        case ANT_MODE_QUEEN:
             SimQueenR(x, y, caste, attr);
             break;
-        case 10:
+        case ANT_MODE_FIGHT:
             DoNestFightR(x, y);
             break;
-        case 11:
-        case 12:
+        case ANT_MODE_ALARM:
+        case ANT_MODE_DEFEND:
             DoDigOutR(x, y, attr);
             break;
-        case 13:
+        case ANT_MODE_REST:
             DoRestR(x, y, attr);
             break;
-        case 14:
+        case ANT_MODE_REPRODUCTIVE_LOITER:
             DoRandR(x, y, attr, caste);
             if (FlyAwayR > 100)
-                RlistM[Tindex] = 0xf;
+                RlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;
             break;
-        case 15:
+        case ANT_MODE_REPRODUCTIVE_EXIT:
             DoDigOutR(x, y, attr);
             break;
-        case 16:
+        case ANT_MODE_REPRODUCTIVE_FLY:
             DoDigOutR(x, y, attr);
             break;
-        case 17:
+        case ANT_MODE_DROWN:
             DoDrownR(x, y, attr);
             break;
         default:
@@ -219,7 +220,7 @@ void far DoNestAntR(int x, int y, int attr)
             if (caste > 0xdf)
                 KillTailR(i);
             if (caste < 0x88) {
-                RlistM[Tindex] = 3;
+                RlistM[Tindex] = ANT_MODE_RETURN_FOOD;
                 RlistT[Tindex] |= 8;
                 LifeR[x][y] = RlistT[Tindex];
                 RlistT[i] = 0;
@@ -227,19 +228,19 @@ void far DoNestAntR(int x, int y, int attr)
                 t = GetWinner(RlistT[i], attr);
                 RlistT[Tindex] = 0;
                 RlistS[i] = t;
-                LifeR[x][y] = RlistT[i] = (t & 0x80) + 0x70;
-                RlistM[i] = 0xa;
+                LifeR[x][y] = RlistT[i] = (t & ANT_COLONY_RED_BIT) + 0x70;
+                RlistM[i] = ANT_MODE_FIGHT;
             }
             return;
         }
         switch (task) {
-        case 6:
+        case ANT_MODE_RECRUIT:
             if (MePlane == 3)
                 StayInR(x, y, attr);
             else
                 RaidOutR(x, y, attr);
             break;
-        case 7:
+        case ANT_MODE_ATTACK:
             RaidInR(x, y, attr);
             break;
         default:
@@ -255,19 +256,19 @@ void far RaidInR(int x, int y, int dirHint)
 
     if (MapR[x][y] >= 0x10 && MapR[x][y] <= 0x13) {
         StealFoodR(x, y);
-        RlistM[Tindex] = 3;
+        RlistM[Tindex] = ANT_MODE_RETURN_FOOD;
         RlistT[Tindex] |= 8;
         LifeR[x][y] = RlistT[Tindex];
         return;
     }
     if (TryMoveDirR(x, y, (SRand1(3) + dirHint - 2) & 7))
         return;
-    dir = GetEnterDirR(x, y, dirHint & 7);
+    dir = GetEnterDirR(x, y, dirHint & ANT_DIRECTION_MASK);
     if (dir < 0)
         dir = SRand1(8);
     if (TryMoveDirR(x, y, dir))
         return;
-    RlistM[Tindex] = 1;
+    RlistM[Tindex] = ANT_MODE_NEST;
     LifeR[x][y] = RlistT[Tindex];
 }
 
@@ -277,16 +278,16 @@ void far StayInR(int x, int y, int dirHint)
 
     if (MapR[x][y] >= 0x10 && MapR[x][y] <= 0x13) {
         StealFoodR(x, y);
-        RlistM[Tindex] = 3;
+        RlistM[Tindex] = ANT_MODE_RETURN_FOOD;
         RlistT[Tindex] |= 8;
         LifeR[x][y] = RlistT[Tindex];
         return;
     }
     dir = (SRand1(3) + dirHint - 2) & 7;
-    RlistT[Tindex] = (RlistT[Tindex] & 0xf8) | dir;
+    RlistT[Tindex] = (RlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
     if (TryMoveDirR(x, y, dir))
         return;
-    dir = GetEnterDirR(x, y, dirHint & 7);
+    dir = GetEnterDirR(x, y, dirHint & ANT_DIRECTION_MASK);
     if (dir < 0)
         dir = SRand1(8);
     if (TryMoveDirR(x, y, dir))
@@ -318,7 +319,7 @@ void far DoRestR(int x, int y, int attacker)
     LifeR[x][y] = RlistT[Tindex];
     if (SRand1(20) == 0) {
         type = RlistT[Tindex];
-        RlistM[Tindex] = f_1383_0976((type & 0x78) >> 3, type);
+        RlistM[Tindex] = f_1383_0976((type & ANT_CASTE_MASK) >> 3, type);
         return;
     }
     if (fd_3D57_07B2 != 0)
@@ -328,15 +329,15 @@ void far DoRestR(int x, int y, int attacker)
 void far DoDrownR(int x, int y, int attr)
 {
     if (MapR[x][y] < 0x14) {
-        RlistM[Tindex] = f_1383_0A30((attr & 0x78) >> 3);
+        RlistM[Tindex] = f_1383_0A30((attr & ANT_CASTE_MASK) >> 3);
         return;
     }
-    attr = ((SRand1(3) + attr - 1) & 7) | (attr & 0xf8);
+    attr = ((SRand1(3) + attr - 1) & 7) | (attr & ANT_TYPE_WITHOUT_DIRECTION_MASK);
     RlistT[Tindex] = attr;
     LifeR[x][y] = attr;
     if (SRand1(100) == 0) {
         RlistT[Tindex] = LifeR[x][y] = 0;
-        if (attr & 0x80)
+        if (attr & ANT_COLONY_RED_BIT)
             RAntsExpired++;
         else
             BAntsExpired++;
@@ -349,7 +350,7 @@ void far DoRandR(int x, int y, int attr, int modeArg)
         RlistM[Tindex] = f_1383_0A30(modeArg);
     if (CheckNestFightR(x, y, attr))
         return;
-    if (TryMoveDirR(x, y, attr & 7))
+    if (TryMoveDirR(x, y, attr & ANT_DIRECTION_MASK))
         return;
     TryMoveDirR(x, y, SRand8());
 }
@@ -360,16 +361,16 @@ static unsigned char near nestFightMode[16] = {
 
 void far DoNestFightR(int x, int y)
 {
-    RlistT[Tindex] = (RlistT[Tindex] & 0xf8) + SRand1(7);
+    RlistT[Tindex] = (RlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);
     LifeR[x][y] = RlistT[Tindex];
     if (SRand16() == 0) {
         RlistT[Tindex] = LifeR[x][y] = RlistS[Tindex];
-        if ((RlistT[Tindex] & 0x78) == 0x60)
+        if ((RlistT[Tindex] & ANT_CASTE_MASK) == 0x60)
             MakeNewTailR(Tindex);
-        if (!(RlistT[Tindex] & 0x80))
-            RlistM[Tindex] = 7;
+        if (!(RlistT[Tindex] & ANT_COLONY_RED_BIT))
+            RlistM[Tindex] = ANT_MODE_ATTACK;
         else
-            RlistM[Tindex] = nestFightMode[(RlistT[Tindex] & 0x78) >> 3];
+            RlistM[Tindex] = nestFightMode[(RlistT[Tindex] & ANT_CASTE_MASK) >> 3];
     } else if (fd_3D57_07B2 != 0)
         f_0250_4302(x, y, 3);
 }
@@ -386,9 +387,9 @@ int far CheckNestFightR(int x, int y, int attacker)
         if (index >= 0) {
             winner = GetWinner(ant, attacker);
             RlistS[index] = winner;
-            RlistT[index] = (winner & 0x80) + 0x70;
-            LifeR[x][y] = (winner & 0x80) + 0x70;
-            RlistM[index] = 0xa;
+            RlistT[index] = (winner & ANT_COLONY_RED_BIT) + 0x70;
+            LifeR[x][y] = (winner & ANT_COLONY_RED_BIT) + 0x70;
+            RlistM[index] = ANT_MODE_FIGHT;
             return 1;
         }
     } else if (IsYellowAnt(ant) && MeColor == 0) {
@@ -451,7 +452,7 @@ void far SimQueenR(int x, int y, int caste, int attr)
     int nx;
     int ny;
 
-    if (caste == 12) {
+    if (caste == ANT_CASTE_QUEEN_HEAD) {
         if (SRand64() == 0) {
             if (HealthR == 0) {
                 LifeR[x][y] = RlistT[Tindex] = 0;
@@ -470,7 +471,7 @@ void far SimQueenR(int x, int y, int caste, int attr)
         LifeR[x][y] = type;
         if (fd_3D57_07B2 != 0)
             f_0250_437A(x, y, 3);
-    } else if (caste == 13) {
+    } else if (caste == ANT_CASTE_QUEEN_TAIL) {
         type = RlistT[Tindex];
         LifeR[x][y] = type;
         if (RedQueens > 0 && LostHeadR(x, y, type)) {
@@ -512,7 +513,7 @@ int far QueenMoveR(int x, int y, int dirHint)
         newCol = x + Dx8[opp];
         newRow = y + Dy8[opp];
         LifeR[newCol][newRow] = 0;
-        index = f_0EC1_032C(newCol, newRow, (dirHint & 7) + 0xe8);
+        index = f_0EC1_032C(newCol, newRow, (dirHint & ANT_DIRECTION_MASK) + 0xe8);
         if (index >= 0 && RlistT[index] != 0) {
             RlistX[index] = x;
             RlistY[index] = y;
@@ -532,7 +533,7 @@ void far MakeNewTailR(int index)
     int column;
 
     type = RlistT[index];
-    direction = type & 7;
+    direction = type & ANT_DIRECTION_MASK;
     direction ^= 4;
     life = RlistX[index] + Dx8[direction];
     column = RlistY[index] + Dy8[direction];
@@ -553,7 +554,7 @@ int far LostHeadR(int x, int y, int attr)
     int newX;
     unsigned char cell;
 
-    dir = attr & 7;
+    dir = attr & ANT_DIRECTION_MASK;
     newY = Dy8[dir];
     newX = x + Dx8[dir];
     newY += y;
@@ -606,7 +607,7 @@ int far TryMoveDirR(int x, int y, int dir)
         return GetOutR(x);
     if (MapR[dx][dy] >= 0x1c)
         return 0;
-    LifeR[dx][dy] = RlistT[Tindex] & 0xf8 | dir;
+    LifeR[dx][dy] = RlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK | dir;
     LifeR[x][y] = 0;
     RlistX[Tindex] = dx;
     RlistY[Tindex] = dy;
@@ -620,8 +621,8 @@ void far DoNestingR(int x, int y, int attr, int caste)
     int ant;
     int index;
 
-    dir = attr & 7;
-    if (caste == 1) {
+    dir = attr & ANT_DIRECTION_MASK;
+    if (caste == ANT_CASTE_WORKER_WITH_EGG) {
         if (SRand4() == 0 && MapR[x][y] < 0x10) {
             RlistT[Tindex] += 8;
             LifeR[x][y] = RlistT[Tindex];
@@ -630,9 +631,9 @@ void far DoNestingR(int x, int y, int attr, int caste)
             RlistM[Tindex] = f_1383_0A30(caste);
             return;
         }
-        if (SRand4() == 0 || (dir = GetEnterDirR(x, y, attr & 7)) < 0)
+        if (SRand4() == 0 || (dir = GetEnterDirR(x, y, attr & ANT_DIRECTION_MASK)) < 0)
             dir = SRand8();
-    } else if (caste == 2) {
+    } else if (caste == ANT_CASTE_WORKER) {
         if (SRand4() == 0) {
             ant = LifeR[x][y];
             if (ant != 0 && (ant & 0x7f) < 8) {
@@ -647,7 +648,7 @@ void far DoNestingR(int x, int y, int attr, int caste)
                 RlistM[Tindex] = f_1383_0A30(caste);
         }
         if (SRand4() != 0)
-            dir = attr & 7;
+            dir = attr & ANT_DIRECTION_MASK;
         else
             dir = SRand8();
     } else
@@ -722,15 +723,15 @@ void far DoFoodInR(int x, int y, int attr)
     int nx;
     int ny;
 
-    dir = GetEnterDirR(x, y, attr & 7);
+    dir = GetEnterDirR(x, y, attr & ANT_DIRECTION_MASK);
     if (dir < 0 || SRand16() == 0) {
         DropFoodR(x, y);
         if (SRand1(100) > HealthR)
             EatFoodR(x, y);
-        RlistM[Tindex] = f_1383_0A30((attr & 0x78) >> 3);
+        RlistM[Tindex] = f_1383_0A30((attr & ANT_CASTE_MASK) >> 3);
         return;
     }
-    newattr = (attr & 0xf8) | dir;
+    newattr = (attr & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
     LifeR[x][y] = newattr;
     RlistT[Tindex] = newattr;
     nx = x + Dx8[dir];
@@ -746,7 +747,7 @@ void far DoFoodInR(int x, int y, int attr)
     LifeR[x][y] = 0;
     if (CheckNestFightR(nx, ny, newattr))
         return;
-    newattr = (RlistT[Tindex] & 0xf8) | dir;
+    newattr = (RlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
     RlistT[Tindex] = newattr;
     LifeR[nx][ny] = newattr;
     RlistX[Tindex] = nx;
@@ -760,14 +761,14 @@ void far DoDigInR(int x, int y, int attr, int caste)
     int nx;
     int ny;
 
-    if (caste != 2 && caste != 6) {
+    if (caste != ANT_CASTE_WORKER && caste != ANT_CASTE_SOLDIER) {
         RlistM[Tindex] = f_1383_0A30(caste);
         return;
     }
-    dir = GetEnterDirR(x, y, attr & 7);
+    dir = GetEnterDirR(x, y, attr & ANT_DIRECTION_MASK);
     if (dir < 0)
         dir = SRand8();
-    newattr = (attr & 0xf8) | dir;
+    newattr = (attr & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
     LifeR[x][y] = newattr;
     RlistT[Tindex] = newattr;
     if (y == 0x3f) {
@@ -787,17 +788,17 @@ void far DoDigInR(int x, int y, int attr, int caste)
     if (IsItDirt(MapR[nx][ny])) {
         if (DigTileThemR(nx, ny)) {
             RlistT[Tindex] += 0x18;
-            RlistM[Tindex] = 5;
+            RlistM[Tindex] = ANT_MODE_DIG_OUT;
             myBeginSound(SND_NEST_ENTRANCE, 0, 0);
         } else {
-            RlistM[Tindex] = 0;
+            RlistM[Tindex] = ANT_MODE_RANDOM;
             return;
         }
     }
     LifeR[x][y] = 0;
     if (CheckNestFightR(nx, ny, newattr))
         return;
-    newattr = (RlistT[Tindex] & 0xf8) | dir;
+    newattr = (RlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
     RlistT[Tindex] = newattr;
     LifeR[nx][ny] = newattr;
     RlistX[Tindex] = nx;
@@ -823,12 +824,12 @@ void far DoDigOutR(int x, int y, int attr)
     int ny;
     int caste;
 
-    dir = GetExitDirR(x, y, attr & 7);
+    dir = GetExitDirR(x, y, attr & ANT_DIRECTION_MASK);
     if (dir > 0)
         dir--;
     else
-        dir = RandTurn(attr & 7);
-    newattr = (attr & 0xf8) | dir;
+        dir = RandTurn(attr & ANT_DIRECTION_MASK);
+    newattr = (attr & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
     LifeR[x][y] = newattr;
     RlistT[Tindex] = newattr;
     nx = x + Dx8[dir];
@@ -842,13 +843,13 @@ void far DoDigOutR(int x, int y, int attr)
     if (MapR[nx][ny] >= 0x30) {
         if (ExitMapR[x][y] != 0)
             ExitMapR[x][y]--;
-        caste = (attr & 0x78) >> 3;
-        if (caste == 5 || caste == 9) {
+        caste = (attr & ANT_CASTE_MASK) >> 3;
+        if (caste == ANT_CASTE_WORKER_WITH_DIRT || caste == ANT_CASTE_SOLDIER_WITH_DIRT) {
             RlistT[Tindex] -= 0x18;
-            RlistM[Tindex] = 4;
+            RlistM[Tindex] = ANT_MODE_DIG_IN;
         }
-        if (caste == 2 || caste == 6)
-            RlistM[Tindex] = 4;
+        if (caste == ANT_CASTE_WORKER || caste == ANT_CASTE_SOLDIER)
+            RlistM[Tindex] = ANT_MODE_DIG_IN;
         return;
     }
     if (IsItDirt(MapR[nx][ny]))
@@ -856,7 +857,7 @@ void far DoDigOutR(int x, int y, int attr)
     LifeR[x][y] = 0;
     if (CheckNestFightR(nx, ny, newattr))
         return;
-    RlistT[Tindex] = LifeR[nx][ny] = (RlistT[Tindex] & 0xf8) | dir;
+    RlistT[Tindex] = LifeR[nx][ny] = (RlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
     RlistX[Tindex] = nx;
     RlistY[Tindex] = ny;
     if (SRand64() > HealthR)
@@ -872,13 +873,13 @@ int far GetOutR(int x)
         RlistT[Tindex] = 0;
         if (HoleMapR[x] == 0)
             MakeNewHoleR(x);
-        if (f_0EC1_0437(HoleMapR[x], x, SRand8() + (raw & 0xf8),
+        if (f_0EC1_0437(HoleMapR[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK),
                         RlistM[Tindex], RlistS[Tindex]) != 0) {
             LifeR[x][1] = 0;
             return 1;
         }
         RlistT[Tindex] = raw;
-        RlistM[Tindex] = 0;
+        RlistM[Tindex] = ANT_MODE_RANDOM;
         return 0;
     }
     if (ExitMapR[x][0] != 0)

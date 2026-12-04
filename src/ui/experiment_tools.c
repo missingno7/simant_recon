@@ -41,7 +41,7 @@ extern int far tileWidth;
 extern int far MapPnt[2];
 extern int far tileHeight;
 extern int far CurExpTool;
-extern unsigned char far fd_50F6_106C;
+extern unsigned char far experiment_repeat_phase;
 
 void far processExp(int x, int y, int shift)
 {
@@ -79,7 +79,7 @@ void far processExp(int x, int y, int shift)
             }
             if (CurExpTool >= 5 && IsValidLocation(MapPlane, nx, ny)) {
                 DoTool(nx, ny);
-                fd_50F6_106C ^= 1;
+                experiment_repeat_phase ^= 1;
             }
             count = (count + 1) & 0x3f;
             ReDrawMapEdit(count);
@@ -125,7 +125,7 @@ void far DoTool(int x, int y)
 }
 
 extern void far UpdateEdit(void);
-extern void far f_0250_0ED2(void);
+extern void far edit_post_update_noop(void);
 extern int _fastcall f_22BF_09B0(int win);
 extern void far MakeDMap(int mode);
 extern void far DrawMap(void);
@@ -134,7 +134,7 @@ void far ReDrawMapEdit(int flags)
 {
     if (win_IsWinInFront(WIN_EDIT)) {
         UpdateEdit();
-        f_0250_0ED2();
+        edit_post_update_noop();
         if (!f_22BF_09B0(WIN_MAP))
             return;
         if (flags & 3)
@@ -151,7 +151,7 @@ void far ReDrawMapEdit(int flags)
     if (flags & 3)
         return;
     UpdateEdit();
-    f_0250_0ED2();
+    edit_post_update_noop();
 }
 
 extern int far IsValidA(int x, int y);

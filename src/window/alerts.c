@@ -50,7 +50,7 @@ void far Punt(char far *format, ...)
 }
 
 extern int far gfx_driver_initialized;
-extern void (far * near g_9178)(void);
+extern void (far * near gfx_restore_text_mode_hook)(void);
 
 /*
  * Restore text video mode when the graphics driver is active.
@@ -58,7 +58,7 @@ extern void (far * near g_9178)(void);
 void far gfx_restore_text_mode(void)
 {
     if (gfx_driver_initialized)
-        g_9178();
+        gfx_restore_text_mode_hook();
 }
 
 extern void far input_remove_hooks(void);

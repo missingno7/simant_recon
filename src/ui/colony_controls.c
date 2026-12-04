@@ -360,7 +360,7 @@ void far win_ModeControlClosed(void)
 }
 
 extern Handle far casteAnimHandle;
-extern int far fd_50F6_37FA;
+extern int far caste_knob_anim_object_id;
 
 void far win_DrawCasteWindow(int flags)
 {
@@ -374,11 +374,11 @@ void far win_DrawCasteWindow(int flags)
     SetTriLatPoint(&casteLevels, &casteVerts, &caste_knob_center);
     if (!casteAnimHandle) {
         casteAnimHandle = hanim_MakeAnimSet();
-        fd_50F6_37FA = hanim_AddAnimObject(casteAnimHandle, caste_knob_center.x - knobSize.x / 2,
+        caste_knob_anim_object_id = hanim_AddAnimObject(casteAnimHandle, caste_knob_center.x - knobSize.x / 2,
                                    caste_knob_center.y - knobSize.y / 2, PIC_TRIANGLE_KNOB, 0);
     } else
         hanim_SetObjectPos(caste_knob_center.x - knobSize.x / 2, caste_knob_center.y - knobSize.y / 2,
-                    PIC_KEEP_CURRENT, casteAnimHandle, fd_50F6_37FA, 0x8000);
+                    PIC_KEEP_CURRENT, casteAnimHandle, caste_knob_anim_object_id, 0x8000);
     hanim_RenderAnimSet(casteAnimHandle);
 }
 

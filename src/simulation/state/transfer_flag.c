@@ -8,4 +8,6 @@
  * Build profile: msc600ax; /AL /Os /Gs.
  */
 
+/* One-census suppression latch for queen-death notification after patch transfer. It is not
+ * a permanent invulnerability or movement flag. */
 int far JustXfered;

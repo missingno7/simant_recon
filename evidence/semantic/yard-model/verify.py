@@ -10,6 +10,18 @@ import json, re, sys
 sys.dont_write_bytecode=True
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
+LITERAL_CONSTANTS={name:int(value,0)
+    for family in ('ant','world','yard')
+    for name,value in re.findall(r'^#define\s+(\w+)\s+(-?(?:0[xX][0-9a-fA-F]+|\d+))\s*$',
+        (ROOT / ('include/'+family+'_ids.h')).read_text(),re.M)}
+def dimensions(declaration):
+    """Keep named literal bounds in the same exhaustive definition census."""
+    result=[]
+    for value in re.findall(r'\[\s*(\w*)\s*\]',declaration):
+        if not value:result.append(None)
+        elif value in LITERAL_CONSTANTS:result.append(LITERAL_CONSTANTS[value])
+        else:result.append(int(value,0))
+    return result
 def clean(s):
     return re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', lambda m: ''.join('\n' if c=='\n' else ' ' for c in m[0]), s, flags=re.S)
 SYMS=json.loads((ROOT/'layout/symbols.json').read_text())
@@ -31,10 +43,10 @@ for p in sorted((ROOT/'src').rglob('*.c')):
     top=list(s)
     for a,b in spans: top[a:b]=['\n' if c=='\n' else ' ' for c in s[a:b]]
     top=''.join(top)
-    pat=r'(?m)^\s*((?:(?:static|unsigned|signed|char|short|int|long|far|near|const)\s+)+)(\w+)\s*((?:\[\s*\d*\s*\]\s*)*)(?:=\s*(\{[^}]*\}|[^;\n]+))?\s*;'
+    pat=r'(?m)^\s*((?:(?:static|unsigned|signed|char|short|int|long|far|near|const)\s+)+)(\w+)\s*((?:\[\s*\w*\s*\]\s*)*)(?:=\s*(\{[^}]*\}|[^;\n]+))?\s*;'
     for m in re.finditer(pat,top):
         if '(' in m[0]: continue
-        dims=[int(x) if x else None for x in re.findall(r'\[\s*(\d*)\s*\]',m[3])]
+        dims=dimensions(m[3])
         DEFS.append(dict(path=rel,name=m[2],canonical=canonical(m[2]),type=m[1].strip(),dimensions=dims,initializer=m[4],line=top.count('\n',0,m.start(1))+1,declaration=raw[m.start(1):m.end()].strip()))
     SOURCES[rel]=dict(raw=raw,clean=s)
 def cite(path,anchor,fn=None):

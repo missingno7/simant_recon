@@ -5,6 +5,14 @@
  * DOS: resident code; segment 1B28; complete original translation unit.
  * Windows: unknown; no confirmed function pair identifies a symbol group.
  * Build profile: msc600ax; /AL /Os /Oe /Og /Gs.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * res_cache_maintenance_noop: root:1B28:0068 is one RETF, called without arguments by
+ *   db_SetDataBase/db_LoadObject/db_SaveObject paths; no cache writes.
+ * ui_pre_event_hook_noop: root:1B28:0069 is one RETF; win_translate_pending_event invokes it
+ *   before sound servicing and event dequeue.
+ * mouse_load_alternate_cursor: root:1B28:01CB loads object kinds 8 and 7 (cursor image/mask),
+ *   unhooks both, returns 0 if either handle is null.
  */
 
 typedef char far * far *Handle;
@@ -61,11 +69,11 @@ void far mouse_load_builtin_cursor_pairs(void)
     }
 }
 
-void far f_1B28_0068(void)
+void far res_cache_maintenance_noop(void)
 {
 }
 
-void far f_1B28_0069(void)
+void far ui_pre_event_hook_noop(void)
 {
 }
 
@@ -131,7 +139,7 @@ int far mouse_load_cursor_resources(int object)
     return 1;
 }
 
-int far f_1B28_01CB(int object)
+int far mouse_load_alternate_cursor(int object)
 {
     Handle image;
     Handle mask;

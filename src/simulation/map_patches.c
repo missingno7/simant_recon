@@ -1,3 +1,4 @@
+#include "world_ids.h"
 /*
  * Builds house and yard patches from map cells. It lays out floors, household fixtures, rocks
  * and yard terrain.
@@ -15,7 +16,7 @@ extern void far OverlayTileSet(int a, int b);
 extern void far InitAntLions(int count);
 extern void far InitPillar(void);
 extern int far DROPdir;
-extern unsigned char far MapA[128][64];
+extern unsigned char far MapA[WORLD_SURFACE_WIDTH][WORLD_MAP_HEIGHT];
 extern int far SRand1(int range);
 extern int far SRand16(void);
 extern int far SRand4(void);
@@ -46,6 +47,8 @@ void far AddRocks(void);
 void far AddRock5(int x, int y, int shape);
 void far AddRock3(int x, int y, int shape);
 
+/* Patch selector uses (x<<4)+y, with house IDs through 0x25 and yard above.
+ * This selector is distinct from surface MapA[x][y] addressing (DOS MakeMap). */
 void far MakeMap(int x, int y)
 {
     register int n;
@@ -469,6 +472,8 @@ void far AddRocks(void)
 }
 
 
+/* RT5 is [shape*5+row][column]; zero is transparent. Check the
+ * entire stamp for destination >0x10 before any write, so rejection is atomic. */
 void far AddRock5(int x, int y, int shape)
 {
     int i, j, t, k;
@@ -485,6 +490,8 @@ void far AddRock5(int x, int y, int shape)
 }
 
 
+/* RT3 is [shape*3+row][column]; zero is transparent. Check the
+ * entire stamp for destination >0x10 before any write, so rejection is atomic. */
 void far AddRock3(int x, int y, int shape)
 {
     int i, j, t, k;

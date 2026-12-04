@@ -40,7 +40,7 @@ anchors; each rename records the evidence in its `history`.
 names (reviewed decisions plus the `apply-names` policy); the rest keep address names. Notable structure:
 
 * DOS module 0093 **is** Win16 unit `simone_1506` (SetSRandSeed…SRand256), plus three
-  DOS-only two-draw helpers and a BIOS tick reader.
+  DOS-only two-draw helpers and a dword reader at physical 0x46C0 (046Ch:0000h; contents and ownership unknown).
 * The DOS window system shares its API with the Win16 build's own `win_*` layer
   (`win_LoadWindow`, `win_GetObjRect`, `win_SetObjBitmap`, …) — the Windows port kept
   Maxis' window-object model on top of real HWNDs. This is the key to the future

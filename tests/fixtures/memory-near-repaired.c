@@ -299,7 +299,7 @@ void far f_171C_0674(void)
 {
 }
 
-void far f_171C_0676(void)
+void far mem_debug_option_noop(void)
 {
 }
 
@@ -987,7 +987,7 @@ void far mem_discard_soft_blocks(void)
     }
 }
 
-Handle far f_171C_1F52(char far *name)
+Handle far mem_find_handle_tag_legacy(char far *name)
 {
     Handle h;
     int n;

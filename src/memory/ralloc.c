@@ -11,6 +11,14 @@
  * Blocks are paragraph aligned with a 32-byte header; a handle is a far pointer
  * to a far master pointer (the block data, header segment + 2).  Handles may also
  * be passed as indexes encoded as 0F0F:index.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * mem_debug_option_noop: root:171C:0676 is a RETF with alignment NOP; IBMInitStuff passes the /!
+ *   option boolean and cleanup passes 0.
+ * mem_find_handle_tag_legacy: root:171C:1F52 scans downward from s_2F46-1, compares 13 tag
+ *   bytes, and returns matching handle or null when g_2F44 starts zero. Legacy faults preserved:
+ *   n never decrements, and comparison pointer is the sign-extended first byte of *name, not
+ *   name. No callers found; a safe general tag-search contract is not established.
  */
 
 #include "hardware_ids.h"
@@ -327,7 +335,7 @@ void far f_171C_0674(void)
 {
 }
 
-void far f_171C_0676(void)
+void far mem_debug_option_noop(void)
 {
 }
 
@@ -1082,7 +1090,7 @@ void far mem_discard_soft_blocks(void)
     }
 }
 
-Handle far f_171C_1F52(char far *name)
+Handle far mem_find_handle_tag_legacy(char far *name)
 {
     Handle h;
     int n;

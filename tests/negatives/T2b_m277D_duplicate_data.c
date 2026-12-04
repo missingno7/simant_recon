@@ -10,7 +10,7 @@ int far WinPrintf(char far *format, ...)
 {
 }
 
-void far f_277D_000B(void)
+void far debug_message_noop(void)
 {
 }
 

@@ -57,7 +57,7 @@ class SourceLint(unittest.TestCase):
 
     def test_c_data_in_code_segment_refused(self):
         self.assertTrue(lint('unsigned char _based(_segname("_CODE")) f[] = { 0xCB };\n')["refused"])
-        self.assertEqual(lint("#define P(o) ((unsigned char _based(g_8DFC) *)(o))\n")["refused"], [])
+        self.assertEqual(lint("#define P(o) ((unsigned char _based(midi_song_data_segment) *)(o))\n")["refused"], [])
 
     def test_asm_data_outside_proc_admitted(self):
         asm = "T segment word public 'CODE'\ntab db 1, 2, 3\nf proc far\n ret\nf endp\nT ends\n end\n"
@@ -132,7 +132,7 @@ class PascalBinding(unittest.TestCase):
         rec = {"kind": "code", "unit": "root", "seg": 0x15D9, "off": 0}
         if conv:
             rec["convention"] = conv
-        match.symbols = lambda: {"_TickCount": rec, "_f_00DE_000A": {"kind": "code", "unit": "root", "seg": 0xDE,
+        match.symbols = lambda: {"_TickCount": rec, "_app_exit_hook_noop": {"kind": "code", "unit": "root", "seg": 0xDE,
                                                                      "off": 0xA, "convention": "pascal"}}
 
     def test_cdecl_symbol_not_bound_by_pascal_name(self):
@@ -143,25 +143,25 @@ class PascalBinding(unittest.TestCase):
     def test_pascal_symbol_bound(self):
         self.fake("pascal")
         self.assertEqual(match.obj_name_lookup("TICKCOUNT")["seg"], 0x15D9)
-        self.assertEqual(match.c_name("F_00DE_000A"), "f_00DE_000A")
+        self.assertEqual(match.c_name("APP_EXIT_HOOK_NOOP"), "app_exit_hook_noop")
         self.assertEqual(match.c_name("_x"), "x")
         self.assertEqual(match.c_name("@x"), "x")
 
     def test_pascal_extent_and_search(self):
-        """root:00DE (one pascal function, public F_00DE_000A) verifies as a complete TU, and
+        """root:00DE (one pascal function, public APP_EXIT_HOOK_NOOP) verifies as a complete TU, and
         search.py binds the pascal public through the same normaliser."""
         m = modules.load_manifest()["modules"]["root:00DE"]
         rc, out = promote(ROOT / m["source"], "--module", "root:00DE", "--extent", "00DEA:00DF4")
         self.assertEqual(rc, 0, out[-1500:])
         env = dict(os.environ, MSYS_NO_PATHCONV="1", MSYS2_ARG_CONV_EXCL="*")
-        r = subprocess.run([sys.executable, str(ROOT / "tools" / "search.py"), "f_00DE_000A", str(ROOT / m["source"]),
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "search.py"), "app_exit_hook_noop", str(ROOT / m["source"]),
                             "--profile", m["profile"], "--flags", *m["flags"], "--quiet"],
                            capture_output=True, text=True, cwd=ROOT, env=env)
         self.assertIn("EXACT", r.stdout, r.stdout + r.stderr)
 
     def test_registry_records_pascal_function(self):
         import symbols
-        rec = symbols.load()["code"].get("f_00DE_000A")
+        rec = symbols.load()["code"].get("app_exit_hook_noop")
         self.assertIsNotNone(rec)
         self.assertEqual(rec.get("convention"), "pascal", "run the gatefix migration (symbols.py set-convention)")
 

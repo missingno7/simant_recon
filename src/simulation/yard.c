@@ -1,3 +1,4 @@
+#include "yard_ids.h"
 /*
  * Runs the back yard simulation, including the boy, bird, cat, dog, mower and rain. It also
  * advances yard colonies and swarms.
@@ -90,6 +91,8 @@ static int footDx[4] = { -10, 25, -10, -33 };  /* 26A2 */
 static int footDy[4] = { -33, -10, 25, -10 };  /* 26AA */
 static char kidDx[4] = { 0, 1, 0, -1 };  /* 26B2 */
 static char kidDy[4] = { -1, 0, 1, 0 };  /* 26B6 */
+/* Unsigned offsets: 255 is +255 and fails yard bounds; last two entries count self twice.
+ * DOS GetNearbyPatches 2328..2337 zero-extends, never sign-extends. */
 static unsigned char PatchX[6] = { 0, 1, 0, 255, 0, 0 };  /* 26BA */
 static unsigned char PatchY[6] = { 255, 0, 1, 0, 0, 0 };  /* 26C0 */
 
@@ -222,7 +225,7 @@ void far InitSimYard(void)
 void far DoSimYard(void)
 {
     YardCycle++;
-    if (YardCycle >= 0x400)
+    if (YardCycle >= YARD_CYCLE_LIMIT)
         YardCycle = 0;
     if (NodeNum < 0x26)
         SimKidInside();
@@ -295,7 +298,7 @@ void far SimKidOutside(void)
             SendBoyMsg(1);
             BoyHere = 2;
         } else
-            if (SRand1(600) == 0 || CurGameType == 3 || CurGameType == 0) {
+            if (SRand1(600) == 0 || CurGameType == GAME_TYPE_EXPERIMENT || CurGameType == GAME_TYPE_TUTORIAL) {
                 SendBoyMsg(2);
                 BoyHere = 5;
             } else {
@@ -741,7 +744,7 @@ void far SimKidInside(void)
         if ((SpidX >> 4) == i && (SpidY >> 4) == frame)
             f_0CDB_0DE0();
     }
-    if (CurGameType == 2 && fd_50F6_048C == 1 && SRand4() == 0)
+    if (CurGameType == GAME_TYPE_FULL && fd_50F6_048C == 1 && SRand4() == 0)
         o22_39C7_0D21(9);
 }
 
@@ -1061,7 +1064,7 @@ void far MowerFall(int x, int y)
 {
     register int i;
 
-    if (CurGameType == 0)
+    if (CurGameType == GAME_TYPE_TUTORIAL)
         return;
     i = fd_50F6_0D6A;
     while (i > 0) {
@@ -1123,7 +1126,8 @@ extern void far DrawSimPayoff(void);
 int far GetNearbyPatches(int x, int y);
 void far Reproduce(int x, int y, int colony);
 
-/* SimColonies (Win16 unit order): yard colony growth, swarms and the for-sale scenario */
+/* Yard growth updates in x-major/y-minor order, so earlier reproduction can affect later cells.
+ * HouseColonies counts either colour and uses x==3,y<5; CalcScore uses x==2,y<5 instead. */
 /* r also carries the two home-nest populations before the loops and b is read before r: both
  * decide the frame layout (r at [bp-8], b [bp-4], patches [bp-2]). */
 void far SimColonies(void)
@@ -1131,7 +1135,7 @@ void far SimColonies(void)
     int patches, b, y, r;
     int x;
 
-    if (YardCycle & 0x1f)
+    if (YardCycle & YARD_COLONY_PERIOD_MASK)
         return;
     ColonyUpdateFlag = 1;
     MaintainSwarm();
@@ -1143,22 +1147,22 @@ void far SimColonies(void)
     if (RpopT > 0)
         ColonyTotalRed = 1;
     r = BpopT & 0x3ff;
-    if (r > 250)
-        r = 250;
+    if (r > YARD_COLONY_LIMIT)
+        r = YARD_COLONY_LIMIT;
     YMapPopB[CurYardPnt[0]][CurYardPnt[1]] = r;
     r = RpopT & 0x3ff;
-    if (r > 250)
-        r = 250;
+    if (r > YARD_COLONY_LIMIT)
+        r = YARD_COLONY_LIMIT;
     YMapPopR[CurYardPnt[0]][CurYardPnt[1]] = r;
-    for (x = 0; x < 12; x++) {
-        for (y = 0; y < 16; y++) {
+    for (x = 0; x < YARD_COLUMNS; x++) {
+        for (y = 0; y < YARD_ROWS; y++) {
             if (CurYardPnt[0] == x && CurYardPnt[1] == y)
                 continue;
             b = YMapPopB[x][y];
             r = YMapPopR[x][y];
             if (b == 0 && r == 0)
                 continue;
-            if (CurGameType == 2)
+            if (CurGameType == GAME_TYPE_FULL)
                 if (x < 2 || (x == 3 && y < 5))
                     HouseColonies++;
             patches = GetNearbyPatches(x, y);
@@ -1172,10 +1176,10 @@ void far SimColonies(void)
                     BColoniesKilled++;
                     YMapPopB[x][y] = 0;
                 } else
-                    if (b < 250)
+                    if (b < YARD_COLONY_LIMIT)
                         YMapPopB[x][y] = b;
                     else {
-                        YMapPopB[x][y] = 250;
+                        YMapPopB[x][y] = YARD_COLONY_LIMIT;
                         if (SRand1(10) == 0)
                             Reproduce(x, y, 0);
                     }
@@ -1194,10 +1198,10 @@ void far SimColonies(void)
                         YMapPopR[SRand1(6) + 2][0] = 20;
                     }
                 } else
-                    if (r < 250)
+                    if (r < YARD_COLONY_LIMIT)
                         YMapPopR[x][y] = r;
                     else {
-                        YMapPopR[x][y] = 250;
+                        YMapPopR[x][y] = YARD_COLONY_LIMIT;
                         if (SRand1(10) == 0)
                             Reproduce(x, y, 1);
                     }
@@ -1222,7 +1226,7 @@ void far SimColonies(void)
             QueenStorageR--;
         }
     }
-    if (CurGameType != 2)
+    if (CurGameType != GAME_TYPE_FULL)
         return;
     if (ColonyTotalRed == 0 && LastColonyPopR != 0) {
         myBeginSong(SONG_REDS_ELIMINATED, 0x7e);
@@ -1232,7 +1236,7 @@ void far SimColonies(void)
     }
     LastColonyPopB = ColonyTotalBlack;
     LastColonyPopR = ColonyTotalRed;
-    if (ForSaleState == 0 && HouseColonies > 24) {
+    if (ForSaleState == 0 && HouseColonies > YARD_HOUSE_EVICTION_THRESHOLD) {
         ForSaleState = 1;
         NodeNum = 0;
         BoyHere = 0;
@@ -1258,7 +1262,8 @@ void far SimColonies(void)
     }
 }
 
-/* GetNearbyPatches (Win16 unit order) */
+/* Four accepted offsets on an interior cell are east, south, self, self.
+ * Result is 3*(black occupancies-red occupancies); same-colour self counts twice. */
 int far GetNearbyPatches(int x, int y)
 {
     int i, count, px, py;
@@ -1267,7 +1272,7 @@ int far GetNearbyPatches(int x, int y)
     for (i = 0; i < 6; i++) {
         px = PatchX[i] + x;
         py = PatchY[i] + y;
-        if (px >= 0 && py >= 0 && px < 12 && py < 16) {
+        if (px >= 0 && py >= 0 && px < YARD_COLUMNS && py < YARD_ROWS) {
             if (YMapPopB[px][py] != 0)
                 count += 3;
             if (YMapPopR[px][py] != 0)
@@ -1313,7 +1318,8 @@ void far Reproduce(int x, int y, int colony)
 extern int far MigrateY;
 extern int far MigrateX;
 
-/* picks the source colony cell under a yard position */
+/* Picks source patch. DOS still reads YMapPopB after invalid x becomes -1;
+ * the out-of-range access is retained, not an accepted bounds contract. */
 void far StartMigrate(int x, int y)
 {
     MigrateY = (y - 0x42) / 10;

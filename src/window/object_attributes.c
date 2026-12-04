@@ -6,6 +6,10 @@
  * Windows: SIMTWO, from recorded function pairs in the Windows symbol inventory. Some pairs are
  * HIGH confidence, not confirmed.
  * Build profile: msc600ax; /AL /Os /Oe /Og /Gs /Zi.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * win_test_flag_0040: root:22BF:0A34 locks the window resource, returns normalized (Win.flags &
+ *   40h)>>6, then unlocks.
  */
 
 #include "flags_ids.h"
@@ -66,7 +70,7 @@ extern struct Pt gfx_text_pen_x;
 extern void (far * near gfx_fill_rect_hook)(int left, int top, int right, int bottom, int color);
 extern void far GRectFill(struct Rect far *rect, int color);
 extern int near _foreColor;
-extern int near g_3DE2;
+extern int near gfx_background_colour;
 extern void _fastcall win_Recalc(int win);
 
 struct Pt _fastcall win_StringSize(char far *);
@@ -102,7 +106,7 @@ void _fastcall win_set_obj_colour_index(int, int);
 void _fastcall win_SetObjBitmap(int, int);
 int _fastcall win_IsWinOpen(int);
 int _fastcall win_IsWinInFront(int);
-int _fastcall f_22BF_0A34(int);
+int _fastcall win_test_flag_0040(int);
 int _fastcall win_is_zoomed(int);
 int _fastcall win_is_obj_selectable(int);
 int _fastcall win_object_count(int);
@@ -509,7 +513,7 @@ int _fastcall win_IsWinInFront(int win)
     return 0;
 }
 
-int _fastcall f_22BF_0A34(int win)
+int _fastcall win_test_flag_0040(int win)
 {
     int r;
 
@@ -691,7 +695,7 @@ rest:
     if (r.right < right) {
         r.left = r.right;
         r.right = right;
-        GRectFill(&r, g_3DE2);
+        GRectFill(&r, gfx_background_colour);
     }
 }
 
@@ -714,7 +718,7 @@ void far win_DrawVBar(int obj, long fraction)
     if (r.top > top) {
         r.bottom = r.top;
         r.top = top;
-        GRectFill(&r, g_3DE2);
+        GRectFill(&r, gfx_background_colour);
     }
 }
 

@@ -4,6 +4,10 @@
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS: overlay section 19 (S19); segment 384C; complete original translation unit.
  * Windows: SIMANT, from recorded function pairs in the Windows symbol inventory.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * ui_periodic_event_pump_active: ui_pump_events_periodically sets byte to 1 around
+ *   ui_pump_events_edge_scroll then clears it.
  */
 
 #include "events_ids.h"
@@ -16,7 +20,7 @@ struct KeyCmd {
     int cmd;
 };
 
-char fd_55B3_2CBA = 0;
+char ui_periodic_event_pump_active = 0;
 /*
  * Queued menu selection consumed and cleared by DoEvent.
  */
@@ -51,7 +55,7 @@ extern void far ProcCasteEvent(struct Event far *ev);
 void far input_translate_special_key(struct Event far *ev);
 extern void far ProcMenu(struct Event far *ev);
 extern void far input_capture_screen(void);
-extern void (far * near g_9130)(void);
+extern void (far * near gfx_select_large_font_hook)(void);
 extern int far menu_track_bar_selection(struct Event far *ev);
 extern void far font_SetFont(int font);
 extern void far input_release_screen_capture(void);
@@ -121,7 +125,7 @@ int far DoEvent(void)
             break;
         case EVENT_MENU_BAR_BASE:
             input_capture_screen();
-            (*g_9130)();
+            (*gfx_select_large_font_hook)();
             menu_track_bar_selection(&ev);
             font_SetFont(0);
             input_release_screen_capture();

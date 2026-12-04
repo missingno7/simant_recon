@@ -5,11 +5,15 @@
  * DOS: resident code; segment 00DF; complete original translation unit.
  * Windows: GR, from recorded function pairs in the Windows symbol inventory. Some pairs are HIGH
  * confidence, not confirmed.
+ * Guards one-time sound setup and later sound/music requests.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * snd_cheat_request_noop: root:00DF:00E0 is empty; CheatKeys and MysteryButton pass 0 or 1.
+ * snd_yellow_ant_hook_noop: root:00DF:015C is empty and called by
+ *   AnimYellowFight/AnimYellowInsane; no parameters consumed or sound state changed.
+ * snd_antlion_effect_noop: root:00DF:0164 is empty; DoAntLions calls it with 26h,0,0,0,6000L,10.
  */
 
-/*
- * Guards one-time sound setup and later sound/music requests.
- */
 int snd_interface_initialized = 0;
 
 extern int far snd_requested_driver_mode;
@@ -63,7 +67,7 @@ void far myBeginSong(int song)
     }
 }
 
-void far f_00DF_00E0(void)
+void far snd_cheat_request_noop(void)
 {
 }
 
@@ -94,11 +98,11 @@ int far mySongIsDone(void)
     return 1;
 }
 
-void far f_00DF_015C(void)
+void far snd_yellow_ant_hook_noop(void)
 {
 }
 
-void far f_00DF_0164(void)
+void far snd_antlion_effect_noop(void)
 {
 }
 

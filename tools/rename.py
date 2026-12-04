@@ -8,6 +8,8 @@
 Batches accept {old,new,kind,why}, {address:"SSSS:OOOO",new,kind,why}, or
 {module,path,kind,why}. An address row may give old (an unregistered source
 identifier), field_of (a registered containing object), and size (reviewed bytes).
+Code aliases or duplicate primary registrations may converge to an existing
+primary name only at exactly the same unit, segment, offset and calling convention.
 Absent old, an existing address-spelled fd_SSSS_OOOO / g_OOOO is recognized;
 otherwise registration adds only a name, never source storage or a guessed owner.
 Moves preserve file bytes, module order and the compiler's UNIT basename. The
@@ -94,6 +96,23 @@ MASM_RESERVED = set(('ax bx cx dx al ah bl bh cl ch dl dh si di sp bp cs ds es s
 
 def c_mapping(rows):
     return {r['old']: r['new'] for r in rows if 'old' in r}
+
+
+def code_name_convergence(registry, old, new):
+    """An existing primary code name at exactly the old entry and ABI.
+
+    This applies an already registered name to stale source aliases or duplicate
+    primary registrations. It does not merge data objects or nearby code entries.
+    Every affected module still receives the normal fresh compilation proof.
+    """
+    code = registry.get('code', {})
+    before, after = code.get(old), code.get(new)
+    if not before or not after or old == new or after.get('alias_of'):
+        return False
+    if before.get('alias_of') not in (None, new):
+        return False
+    return (all(before.get(k) == after.get(k) for k in ('unit', 'seg', 'off')) and
+            before.get('convention', 'cdecl') == after.get('convention', 'cdecl'))
 
 
 def comparison_after(result, mapping, objmap):
@@ -352,6 +371,14 @@ def registry_after(registry, rows, used):
         old = row['old']
         section = 'code' if old in result['code'] else 'data'
         record = result[section].pop(old)
+        if code_name_convergence(registry, old, new):
+            target = result['code'][new]
+            target.setdefault('history', []).append({'was': old, 'why': row['why']})
+            target.setdefault('name_kind', row['kind'])
+            # Keep the old binding for historical evidence and receipts, but no
+            # longer count a duplicate primary as a separate opaque symbol.
+            result['code'][old] = {k: v for k, v in record.items() if k != 'history'} | {'alias_of': new}
+            continue
         record.setdefault('history', []).append({'was': old, 'why': row['why']})
         record['name_kind'] = row['kind']
         result[section][new] = record
@@ -637,7 +664,8 @@ class Session:
                 record = {}
             else:
                 record = self.registry['code'].get(row['old']) or self.registry['data'].get(row['old'])
-                if record is None or (record.get('alias_of') and not record.get('field_of')):
+                if record is None or (record.get('alias_of') and not record.get('field_of')
+                                      and not code_name_convergence(self.registry, row['old'], new)):
                     raise RenameError(f'{row["old"]}: must be a registered primary game symbol')
             old = row.get('old')
             if 'address' in row and old in c_names:
@@ -652,11 +680,14 @@ class Session:
             if new in csrc.KEYWORDS | csrc.QUALIFIERS | csrc.ASM_WORDS:
                 raise RenameError('reserved identifier: ' + new)
             targets = set(self.object_mapping({old: new}).values()) if old else {'_' + new}
-            if new in c_names or targets & (obj_names | batch_objects):
+            converges = old is not None and code_name_convergence(self.registry, old, new)
+            if ((new in c_names or targets & obj_names) and not converges) or targets & batch_objects:
                 raise RenameError('registered name or runtime collision: ' + new)
             batch_objects.update(targets)
         mapping = c_mapping(rows)
         objmap = self.object_mapping(mapping)
+        converged_names = {new for old, new in mapping.items()
+                           if code_name_convergence(self.registry, old, new)}
         for row in rows:
             if ('module' not in row and 'old' in row and row['old'] not in present
                     and not self.registry['data'].get(row['old'], {}).get('field_of')
@@ -669,6 +700,8 @@ class Session:
             clash = ids & (set(actual.values()) - set(actual))
             if lang == 'asm':
                 clash |= {n for n in ids if n.upper() in {t.upper() for t in actual.values()} and n not in actual}
+            clash -= converged_names | set(self.object_mapping(
+                {old: new for old, new in mapping.items() if new in converged_names}).values())
             for kind, name, _, _ in self.lexed[rel]:
                 if name in actual and actual[name].lower() in MASM_RESERVED and (lang == 'asm' or kind == 'inline_id'):
                     raise RenameError(f'{rel}: MASM-reserved identifier: {actual[name]}')
@@ -757,7 +790,12 @@ class Session:
     def external_changes(self, rows, mapping):
         objmap = self.object_mapping(mapping)
         registered = set(self.registry['code']) | set(self.registry['data'])
-        references = {**{k: v for k, v in objmap.items() if k not in registered}, **mapping}
+        # Binding fixtures also use the registry's underscore spelling for Pascal
+        # and fastcall symbols, rather than only their actual OMF decoration.
+        # A registered underscore twin is still a distinct C identifier.
+        references = {**{k: v for k, v in spellings(mapping, self.registry).items()
+                         if k not in registered},
+                      **{k: v for k, v in objmap.items() if k not in registered}, **mapping}
         paths = {self.items[r['module']]['source']: r['path'] for r in rows if 'path' in r}
         changes, tests, port = {}, set(), []
         for rel in self.reference_files:

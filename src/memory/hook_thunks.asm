@@ -11,6 +11,11 @@
 ; a C function cannot consist of a bare "jmp far" (MSC always emits a
 ; prologue or at least retf after the body), and each entry is exactly the
 ; 5-byte EA instruction.
+;
+; Symbol evidence notes (descriptive unless marked recovered):
+; mem_hook_ralloc: Converge duplicate primary code registrations at root:2CFB:0002.
+; mem_hook_rallocfree: Converge duplicate primary code registrations at root:2CFB:0007.
+; mem_hook_rallocsettype: Converge duplicate primary code registrations at root:2CFB:002F.
 
 extrn   _Ralloc:far
                 extrn   _RallocFree:far

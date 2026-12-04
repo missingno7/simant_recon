@@ -93,6 +93,9 @@ int far DoExpMenu(int x, int y)
     if ((char)(openSub >> 8) == *(unsigned char *)&ev.code) {
         n = win_GetProxEvent() & 0xff;
         if (n >= 2)
+            /* The defined history extent is eight bytes. The modeled cur=253
+             * store reaches fd_3D57_087A[57]; no nominal producer history is proved.
+             */
             fd_3D57_07B6[cur] = n - 2;
         WinPrintf("\nLast sub state = %x", n);
     }

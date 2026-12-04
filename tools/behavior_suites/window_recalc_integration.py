@@ -126,7 +126,7 @@ def live_case(label, seed, *, count=None, target_index=None, forced_modes=None,
         (behavior.symbol_address("win_handles") + 4,
          far(master_slot, MASTER_SEG)),
         (behavior.symbol_address("win_numOfWindows"), w(45)),
-        (behavior.symbol_address("g_6300"), w(0)),
+        (behavior.symbol_address("win_bypass_lock_format_checks"), w(0)),
         (RECT_SEG * 16 + RECT_OFF, w(*forced_rect if label.endswith("positive") else _rect(rng))),
     ]
     window_rect = tuple(struct.unpack("<4h", writes[-1][1]))
@@ -139,7 +139,7 @@ def live_case(label, seed, *, count=None, target_index=None, forced_modes=None,
         behavior.Range("window_lock_state", dg + 0x8CF2, 45 * 4 + 45),
         behavior.Range("window_handles", behavior.symbol_address("win_handles"), 45 * 4),
         behavior.Range("window_count", behavior.symbol_address("win_numOfWindows"), 2),
-        behavior.Range("g_6300", behavior.symbol_address("g_6300"), 2),
+        behavior.Range("win_bypass_lock_format_checks", behavior.symbol_address("win_bypass_lock_format_checks"), 2),
         behavior.Range("requested_rectangle", RECT_SEG * 16 + RECT_OFF, 8),
     ]
     actual_helpers = {

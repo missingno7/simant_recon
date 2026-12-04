@@ -8,6 +8,11 @@
  *
  * The functional ownership and OMF/runtime probes do not establish an
  * original object boundary, address, segment order or initial bytes.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * caste_knob_anim_object_id: DOS win_DrawCasteWindow stores hanim_AddAnimObject result and
+ *   uses it to update the caste knob within casteAnimHandle. Animation-set-local id, not a
+ *   resource number.
  */
 
 struct TriLevel {
@@ -58,7 +63,7 @@ typedef char far * far *Handle;
 Handle far casteAnimHandle;
 Handle far modeAnimHandle;
 /* Caste knob animation object index returned by hanim_AddAnimObject. */
-int far fd_50F6_37FA;
+int far caste_knob_anim_object_id;
 /*
  * Animation object index used to move the mode triangle knob.
  */

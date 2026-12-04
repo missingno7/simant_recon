@@ -12,6 +12,22 @@
 ; (instruction templates such as "xor al,ah" are copied over loop instructions with
 ; "mov cs:[...],ax"), and short near subroutines return with retn inside far procs.
 ; The far pointers to the 25 entries live in the DGROUP dispatch table at 21A6 (not reconstructed here).
+;
+; Descriptive symbol notes from DOS (names are ours):
+; gfx_vga8_dispatch_pointer: Far pointer initialized to DispatchS02; VGA8 setup installs its
+;   raster callbacks through it.
+; gfx_vga8_line_step_x: VGA8 Bresenham setup stores +1/-1 according to x2-x1, used for diagonal
+;   raster steps.
+; gfx_vga8_line_step_y: VGA8 Bresenham setup stores +1/-1 according to y2-y1, used for diagonal
+;   raster steps.
+; gfx_vga8_line_major_step_y: VGA8 line setup stores y direction, or zero when X is the major
+;   axis; used on iterations with negative decision error.
+; gfx_vga8_line_major_step_x: VGA8 line setup stores x direction, or zero when Y is the major
+;   axis; used on iterations with negative decision error.
+; gfx_saved_rect_transfer_active: GSaveRect/restore mark 1 around pixel transfer then clear it;
+;   mouse_default_cursor_action saves and restores a word here around cursor save/restore.
+;   GSaveRect oversize early return leaves it 1. No reader of its value beyond save/restore
+;   found.
 
 _DATA	segment word public 'DATA'
 	extrn	_gfx_clip_left_pixels:byte
@@ -22,7 +38,7 @@ _DATA	segment word public 'DATA'
 	extrn	_gfx_video_segment:byte
 	extrn	_gfx_screen_width_pixels:byte
 	extrn	_gfx_screen_height_pixels:byte
-	extrn	_g_3DD2:byte
+	extrn	_gfx_raster_operation:byte
 	extrn	_gfx_cursor_draw_lock:byte
 	extrn	_gfx_active_font_offset:byte
 	extrn	_gfx_active_font_segment:byte
@@ -30,11 +46,11 @@ _DATA	segment word public 'DATA'
 	extrn	_gfx_font_height_pixels:byte
 	extrn	_fontWidth:byte
 	extrn	__foreColor:byte
-	extrn	_g_3DE1:byte
-	extrn	_g_3DE2:byte
-	extrn	_g_3DE3:byte
-	extrn	_g_3DEA:byte
-	extrn	_g_3DFC:byte
+	extrn	_gfx_foreground_high_byte:byte
+	extrn	_gfx_background_colour:byte
+	extrn	_gfx_background_high_byte:byte
+	extrn	_gfx_blit_row_skip_bytes:byte
+	extrn	_gfx_screen_row_offsets:byte
 	extrn	_cursor_drawn_flag:byte
 	extrn	_cursor_update_lock:byte
 	extrn	_cursor_drawn_left:byte
@@ -42,16 +58,16 @@ _DATA	segment word public 'DATA'
 	extrn	_cursor_drawn_bottom:byte
 	extrn	_cursor_drawn_right:byte
 	extrn	_cursor_show_level:byte
-	extrn	_g_4366:byte
+	extrn	_kbd_pointer_suppressed:byte
 	extrn	_clip_active_list_segment:byte
 ; S02 private data (DGROUP:219C-220D): blit scratch words, the dispatch table the game
 ; calls through, and a far pointer to that table.
-_g_219C	dw	0
-_g_219E	dw	0
-_g_21A0	dw	0
-_g_21A2	dw	0
-	public _g_21A4
-_g_21A4 label byte
+_gfx_vga8_line_step_x	dw	0
+_gfx_vga8_line_step_y	dw	0
+_gfx_vga8_line_major_step_y	dw	0
+_gfx_vga8_line_major_step_x	dw	0
+	public _gfx_saved_rect_transfer_active
+_gfx_saved_rect_transfer_active label byte
 	dw	0
 DispatchS02	label	dword
 	dd	_gfx_vga8_gsetattrib
@@ -79,7 +95,7 @@ DispatchS02	label	dword
 	dd	_gfx_vga8_reserved_noop
 	dd	_gfx_vga8_set_raster_op
 	dd	_gfx_vga8_move_box
-_g_220A	dd	DGROUP:DispatchS02
+_gfx_vga8_dispatch_pointer	dd	DGROUP:DispatchS02
 _DATA	ends
 DGROUP	group	_DATA
 
@@ -134,13 +150,13 @@ _gfx_vga8_init_vga256	proc	far
 	mov word ptr _gfx_screen_height_pixels, cx
 	mov word ptr _gfx_screen_width_pixels, 140h
 	xor ax, ax
-	mov di, OFFSET DGROUP:_g_3DFC
+	mov di, OFFSET DGROUP:_gfx_screen_row_offsets
 	mov es, word ptr _gfx_screen_bitmap_segment
 L0020:
 	stosw
 	add ax, 140h
 	loop L0020
-	les si, dword ptr _g_220A
+	les si, dword ptr _gfx_vga8_dispatch_pointer
 	call far ptr _gfx_install_driver_callbacks
 	mov ax, 13h
 	push ax
@@ -160,7 +176,7 @@ _gfx_vga8_gsetattrib	proc	far
 	mov ax, word ptr [bp+6]
 	mov word ptr __foreColor, ax
 	mov ax, word ptr [bp+8]
-	mov word ptr _g_3DE2, ax
+	mov word ptr _gfx_background_colour, ax
 	pop bp
 	retf
 _gfx_vga8_gsetattrib	endp
@@ -257,7 +273,7 @@ L0106:
 	xchg dl, dh
 L0129:
 	add bx, bx
-	mov di, word ptr [bx+_g_3DFC]
+	mov di, word ptr [bx+_gfx_screen_row_offsets]
 	mov bh, al
 	add di, cx
 	mov ax, word ptr [bp+0Ah]
@@ -285,7 +301,7 @@ L013F:
 	call far ptr _mouse_refresh_cursor
 	jmp short L017B
 L016F:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L017B
 	call far ptr _mouse_show_cursor
 L017B:
@@ -354,14 +370,14 @@ L01F5:
 	mov cx, word ptr [bp+6]
 	mov ax, cx
 	add ax, bx
-	mov dh, byte ptr _g_3DE1
-	mov dl, byte ptr _g_3DE3
+	mov dh, byte ptr _gfx_foreground_high_byte
+	mov dl, byte ptr _gfx_background_high_byte
 	and al, 1
 	je L021B
 	xchg dl, dh
 L021B:
 	add bx, bx
-	mov di, word ptr [bx+_g_3DFC]
+	mov di, word ptr [bx+_gfx_screen_row_offsets]
 	mov bh, al
 	add di, cx
 	mov ax, word ptr [bp+0Ah]
@@ -392,7 +408,7 @@ L0246:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0272
 L0266:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0272
 	call far ptr _mouse_show_cursor
 L0272:
@@ -422,7 +438,7 @@ L0294:
 	push di
 	mov bx, word ptr [bp+8]
 	add bx, bx
-	mov di, word ptr [bx+_g_3DFC]
+	mov di, word ptr [bx+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	cmp ax, word ptr [bp+0Ah]
 	jb L02B0
@@ -460,13 +476,13 @@ L02F2:
 	je L0381
 	mov dl, cl
 	add bx, bx
-	mov di, word ptr [bx+_g_3DFC]
+	mov di, word ptr [bx+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	add di, ax
 	mov bx, word ptr [bp+0Ah]
 	sub bx, ax
 	je L0381
-	test byte ptr _g_3DD2, 0FFh
+	test byte ptr _gfx_raster_operation, 0FFh
 	jne L0369
 	mov al, dh
 	mov ah, al
@@ -534,7 +550,7 @@ L0381:
 	call far ptr _mouse_refresh_cursor
 	jmp short L03A9
 L039D:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L03A9
 	call far ptr _mouse_show_cursor
 L03A9:
@@ -603,7 +619,7 @@ L0429:
 	les di, dword ptr [bp+0Eh]
 	mov si, word ptr [bp+8]
 	add si, si
-	mov si, word ptr [si+_g_3DFC]
+	mov si, word ptr [si+_gfx_screen_row_offsets]
 	mov bx, word ptr [bp+6]
 	add si, bx
 	mov ax, word ptr [bp+0Ah]
@@ -632,7 +648,7 @@ L0450:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0488
 L047C:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0488
 	call far ptr _mouse_show_cursor
 L0488:
@@ -647,7 +663,7 @@ _gfx_vga8_set_xor	proc	far
 	mov ax, word ptr cs:L0501
 	mov word ptr cs:L06D4, ax
 	mov word ptr cs:L05F2, ax
-	mov byte ptr _g_3DD2, 18h
+	mov byte ptr _gfx_raster_operation, 18h
 	retf
 _gfx_vga8_set_xor	endp
 
@@ -655,7 +671,7 @@ _gfx_vga8_set_copy	proc	far
 	mov ax, word ptr cs:L0736
 	mov word ptr cs:L06D4, ax
 	mov word ptr cs:L05F2, ax
-	mov byte ptr _g_3DD2, 0
+	mov byte ptr _gfx_raster_operation, 0
 	retf
 _gfx_vga8_set_copy	endp
 
@@ -663,7 +679,7 @@ _gfx_vga8_set_and	proc	far
 	mov ax, word ptr cs:L04FF
 	mov word ptr cs:L06D4, ax
 	mov word ptr cs:L05F2, ax
-	mov byte ptr _g_3DD2, 8
+	mov byte ptr _gfx_raster_operation, 8
 	retf
 _gfx_vga8_set_and	endp
 
@@ -671,7 +687,7 @@ _gfx_vga8_set_or	proc	far
 	mov ax, word ptr cs:L0503
 	mov word ptr cs:L06D4, ax
 	mov word ptr cs:L05F2, ax
-	mov byte ptr _g_3DD2, 10h
+	mov byte ptr _gfx_raster_operation, 10h
 	retf
 _gfx_vga8_set_or	endp
 
@@ -747,7 +763,7 @@ L055B:
 	mov es, word ptr _gfx_video_segment
 	mov di, ax
 	add di, di
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	add di, word ptr [bp+6]
 	mov ax, word ptr _gfx_clip_left_pixels
 	mov dx, word ptr _gfx_clip_right_pixels
@@ -758,7 +774,7 @@ L055B:
 	jne L05D2
 	cmp bx, 8
 	jne L05D2
-	cmp byte ptr _g_3DD2, 0
+	cmp byte ptr _gfx_raster_operation, 0
 	jne L05D2
 	mov bx, 4
 	mov ax, word ptr [bp+10h]
@@ -779,7 +795,7 @@ L0594:
 	call far ptr _mouse_refresh_cursor
 	jmp short L05C8
 L05BC:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L05C8
 	call far ptr _mouse_show_cursor
 L05C8:
@@ -798,7 +814,7 @@ L05D2:
 	test bx, 1
 	jne L05EB
 	assume ss:DGROUP
-	cmp byte ptr ss:_g_3DD2, 0
+	cmp byte ptr ss:_gfx_raster_operation, 0
 	assume ss:nothing
 	jne L05EB
 L05EB:
@@ -826,7 +842,7 @@ L05F2:
 	call far ptr _mouse_refresh_cursor
 	jmp short L062C
 L0620:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L062C
 	call far ptr _mouse_show_cursor
 L062C:
@@ -876,18 +892,18 @@ _gfx_vga8_put_image_raw	proc	far
 L068C:
 	mov di, word ptr [bp+8]
 	add di, di
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	mov es, word ptr _gfx_video_segment
 	add di, word ptr [bp+6]
 	mov ax, word ptr _gfx_clip_left_pixels
 	mov dx, word ptr _gfx_clip_right_pixels
 	add di, ax
 	add dx, ax
-	mov word ptr _g_3DEA, dx
+	mov word ptr _gfx_blit_row_skip_bytes, dx
 	mov bx, word ptr [bp+0Eh]
 	sub bx, dx
-	mov dh, byte ptr _g_3DE3
-	mov dl, byte ptr _g_3DE1
+	mov dh, byte ptr _gfx_background_high_byte
+	mov dl, byte ptr _gfx_foreground_high_byte
 	lds si, dword ptr [bp+0Ah]
 	add si, ax
 	mov ax, word ptr [bp+10h]
@@ -908,7 +924,7 @@ L06D4:
 	stosb
 	loop L06C6
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEA
+	add si, word ptr ss:_gfx_blit_row_skip_bytes
 	assume ss:nothing
 	pop di
 	add di, 140h
@@ -924,7 +940,7 @@ L06D4:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0711
 L0705:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0711
 	call far ptr _mouse_show_cursor
 L0711:
@@ -1003,14 +1019,14 @@ L078A:
 	neg di
 	neg dx
 L07AC:
-	mov word ptr _g_219E, di
+	mov word ptr _gfx_vga8_line_step_y, di
 	mov cx, bp
 	sub cx, ax
 	jge L07BA
 	neg si
 	neg cx
 L07BA:
-	mov word ptr _g_219C, si
+	mov word ptr _gfx_vga8_line_step_x, si
 	cmp cx, dx
 	jge L07C9
 	xor si, si
@@ -1019,8 +1035,8 @@ L07BA:
 L07C9:
 	xor di, di
 L07CB:
-	mov word ptr _g_21A2, si
-	mov word ptr _g_21A0, di
+	mov word ptr _gfx_vga8_line_major_step_x, si
+	mov word ptr _gfx_vga8_line_major_step_y, di
 	mov si, ax
 	mov di, bx
 	mov ax, dx
@@ -1037,7 +1053,7 @@ L07EB:
 	push ax
 	push di
 	shl di, 1
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	mov ax, si
 	add di, ax
 	mov ax, bp
@@ -1046,14 +1062,14 @@ L07EB:
 	pop ax
 	cmp bx, 0
 	jge L0812
-	add si, word ptr _g_21A2
-	add di, word ptr _g_21A0
+	add si, word ptr _gfx_vga8_line_major_step_x
+	add di, word ptr _gfx_vga8_line_major_step_y
 	add bx, dx
 	loop L07EB
 	jmp L081E
 L0812:
-	add si, word ptr _g_219C
-	add di, word ptr _g_219E
+	add si, word ptr _gfx_vga8_line_step_x
+	add di, word ptr _gfx_vga8_line_step_y
 	add bx, ax
 	loop L07EB
 L081E:
@@ -1066,7 +1082,7 @@ L081E:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0846
 L083A:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0846
 	call far ptr _mouse_show_cursor
 L0846:
@@ -1153,10 +1169,10 @@ L08D0:
 L08E7:
 	mov si, ax
 	add si, si
-	mov si, word ptr [si+_g_3DFC]
+	mov si, word ptr [si+_gfx_screen_row_offsets]
 	mov di, cx
 	add di, di
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	mov cx, ax
 	add si, ax
@@ -1202,7 +1218,7 @@ L092C:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0961
 L0955:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0961
 	call far ptr _mouse_show_cursor
 L0961:

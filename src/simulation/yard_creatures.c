@@ -1,3 +1,4 @@
+#include "yard_ids.h"
 /*
  * Updates the moving surface creatures tracked by the Sow arrays, ant lions and the pill bug. It
  * maintains creature lists, movement and the pill bug tile map.
@@ -23,6 +24,7 @@ extern char far Dx8[8];
 extern int far IsValidA(int x, int y);
 extern unsigned char far LifeA[128][64];
 extern int far LionIndex;
+/* Completed active cycles, including obstacle dislodging; not strictly ants eaten. */
 int far AntsEatenByLions;
 int far InitialLions;
 extern int far IsClear3x3(int plane, int x, int y);
@@ -44,7 +46,7 @@ extern int far MeType;
 extern void far MoveMyLife(int plane, int x, int y, int type, int dir);
 extern void far o22_39C7_0D21(int code);
 extern int far SRand8(void);
-extern void far f_00DF_0164(int, int, int, int, long, int);
+extern void far snd_antlion_effect_noop(int, int, int, int, long, int);
 extern int far FindInAList(int x, int y);
 extern void far RemoveFromAList(int index);
 extern long far BAntsEaten;
@@ -79,6 +81,7 @@ int far IsPillDead(void);
 void far MakePillFood(void);
 void far PillFoodTile(int x, int y);
 
+/* Deliberately matches DOS: fills slots 2 and 1; DoSow also updates slot 0. */
 void far InitSow(void)
 {
     int i;
@@ -136,8 +139,8 @@ void far InitAntLions(int count)
 
     LionIndex = 0;
     AntsEatenByLions = 0;
-    if (count > 10)
-        count = 10;
+    if (count > LION_STORAGE_SLOTS)
+        count = LION_STORAGE_SLOTS;
     for (i = 0; i < count; i++)
         AddRandAntLion();
     InitialLions = count;
@@ -175,10 +178,10 @@ void far AddAntLion(int x, int y)
     }
     LionListX[LionIndex] = x;
     LionListY[LionIndex] = y;
-    LionListM[LionIndex] = 0;
+    LionListM[LionIndex] = LION_STATE_WAIT;
     LionListS[LionIndex] = 0;
     LionListT[LionIndex] = 0;
-    if (LionIndex < 9)
+    if (LionIndex < LION_TRAVERSAL_LIMIT)
         LionIndex++;
 }
 
@@ -202,7 +205,7 @@ void far DoAntLions(void)
     }
     for (i = 0; i < LionIndex; i++) {
         switch (LionListM[i]) {
-        case 0:
+        case LION_STATE_WAIT:
             x = LionListX[i];
             tile = GetMap(1, x, y = LionListY[i]);
             if (IsThisPebble(1, tile) == 1 || IsThisFood(1, tile) == 1) {
@@ -216,9 +219,9 @@ void far DoAntLions(void)
                             break;
                         }
                     }
-                    f_00DF_0164(0x26, 0, 0, 0, 6000L, 10);
-                    LionListS[i] = 0x19;
-                    LionListM[i] = 1;
+                    snd_antlion_effect_noop(0x26, 0, 0, 0, 6000L, 10);
+                    LionListS[i] = LION_OBSTACLE_HOLD;
+                    LionListM[i] = LION_STATE_ACTIVE;
                     LionListT[i] = 1;
                     SetAntLion(i);
                 }
@@ -237,7 +240,7 @@ void far DoAntLions(void)
                     o22_39C7_0D21(2);
                 } else {
                     if (SRand8() == 0)
-                        f_00DF_0164(0x26, 0, 0, 0, 6000L, 10);
+                        snd_antlion_effect_noop(0x26, 0, 0, 0, 6000L, 10);
                     j = FindInAList(nx, ny);
                     if (j >= 0)
                         RemoveFromAList(j);
@@ -246,14 +249,14 @@ void far DoAntLions(void)
                     else
                         RAntsEaten++;
                 }
-                LionListS[i] = 0x32;
-                LionListM[i] = 1;
+                LionListS[i] = LION_PREY_HOLD;
+                LionListM[i] = LION_STATE_ACTIVE;
                 LionListT[i] = 1;
                 SetAntLion(i);
                 goto next;
             }
             continue;
-        case 1:
+        case LION_STATE_ACTIVE:
             count = 0;
             for (dir = 0; dir < 8; dir++)
                 if (LifeA[LionListX[i] + Dx8[dir]][LionListY[i] + Dy8[dir]] != 0)
@@ -270,18 +273,18 @@ void far DoAntLions(void)
                 if (LionListS[i] & 1)
                     LionListT[i] = SRand1(4) + 3;
             } else {
-                LionListM[i] = 2;
+                LionListM[i] = LION_STATE_RETRACT;
                 LionListT[i] = 4;
             }
             SetAntLion(i);
             break;
-        case 2:
+        case LION_STATE_RETRACT:
             if (LionListT[i] != 0)
                 LionListT[i]--;
             else {
-                LionListM[i] = 0;
+                LionListM[i] = LION_STATE_WAIT;
                 AntsEatenByLions++;
-                if (LionIndex < 9 && (AntsEatenByLions & 0xf) == 0xf)
+                if (LionIndex < LION_TRAVERSAL_LIMIT && (AntsEatenByLions & 0xf) == 0xf)
                     AddRandAntLion();
             }
             SetAntLion(i);
@@ -464,9 +467,9 @@ void far StorePillarMap(int x, int y)
 {
     if (IsValidA(x, y) == 1) {
         if (PillDir & 1)
-            PillarMap[x % 6] = MapA[x][y];
+            PillarMap[x % PILL_TERRAIN_RING_SIZE] = MapA[x][y];
         else
-            PillarMap[y % 6] = MapA[x][y];
+            PillarMap[y % PILL_TERRAIN_RING_SIZE] = MapA[x][y];
     }
 }
 
@@ -474,9 +477,9 @@ void far ReplacePillarMap(int x, int y)
 {
     if (IsValidA(x, y) == 1) {
         if (PillDir & 1)
-            MapA[x][y] = PillarMap[x % 6];
+            MapA[x][y] = PillarMap[x % PILL_TERRAIN_RING_SIZE];
         else
-            MapA[x][y] = PillarMap[y % 6];
+            MapA[x][y] = PillarMap[y % PILL_TERRAIN_RING_SIZE];
     }
 }
 

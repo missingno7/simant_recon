@@ -5,6 +5,14 @@
  * Per-object evidence: evidence/canonical/storage.json.
  * Simulation phase, wrapped to six bits by the main loop.
  * Windows: unknown; no historical storage-TU pairing is claimed.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * map_background_redraw_phase: DOS main initializes to 0, alternates low bit via XOR 1 for
+ *   background map drawing, resets after foreground redraw; GotoMapPoint also resets it.
+ *   Negative values bypass throttling.
+ * map_background_redraw_blocked: DOS main skips its alternating background-map DrawMap
+ *   branch when this word is nonzero. No direct canonical writer found; no reason for
+ *   inhibition or enum domain is claimed.
  */
 
 int far main_cycle_phase;
@@ -13,8 +21,8 @@ int far main_cycle_phase;
  */
 long far main_iteration_count;
 /* Main-loop background map redraw toggle; a negative value takes the full redraw path. */
-int far fd_50F6_0AA6;
+int far map_background_redraw_phase;
 /* Nonzero suppresses the background-map toggle path; no DOS writer is established. */
-int far fd_50F6_04C0;
+int far map_background_redraw_blocked;
 int far GamePaused;
 int far SaveGamePaused;

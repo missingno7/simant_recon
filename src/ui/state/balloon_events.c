@@ -4,6 +4,10 @@
  * and original allocation extents remain unproven. No initial values are added.
  * Per-object evidence: evidence/canonical/storage.json.
  * Windows: unknown; no historical storage-TU pairing is claimed.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * egg_message_index: DOS DrawCurBalloons preincrements this index, wraps to zero on the
+ *   EggMsgs null pointer sentinel and selects the egg balloon string.
  */
 
 struct Pnt { int x; int y; };
@@ -34,7 +38,7 @@ int far RFightBalloonIndex;
 int far RestBalloonIndex;
 int far QueenBalloonIndex;
 /* Egg message-list index, advanced until a null entry and then reset to zero. */
-int far fd_50F6_0F7A;
+int far egg_message_index;
 int far WantSpiderBalloon;
 int far LastSMode;
 int far WantBFightBalloon;

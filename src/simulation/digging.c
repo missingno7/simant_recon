@@ -1,3 +1,4 @@
+#include "world_ids.h"
 /*
  * Creates nest entrances and digs or smooths tunnels. It updates both colony maps and fixes
  * their exit maps after terrain changes.
@@ -12,15 +13,15 @@ extern int far IsClear3x3(int plane, int x, int y);
 extern int far IsItDigable(int colony, int x, int y);
 
 extern int far TERRAINset;
-extern unsigned char far MapA[128][64];
+extern unsigned char far MapA[WORLD_SURFACE_WIDTH][WORLD_MAP_HEIGHT];
 extern unsigned char far HoleMapB[];
 extern int far LastNewHoleB[2];
 extern int far LastNewExitB[2];
 extern unsigned char far HoleMapR[];
 extern int far LastNewHoleR[2];
 extern int far LastNewExitR[2];
-extern unsigned char far MapB[64][64];
-extern unsigned char far MapR[64][64];
+extern unsigned char far MapB[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far MapR[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
 extern char far Dy8[8];
 extern char far Dx8[8];
 /*
@@ -38,8 +39,8 @@ extern long far TileTotYR;
 extern int far TilesDugR;
 extern int far TileMassXR;
 extern int far TileMassYR;
-extern unsigned char far ExitMapB[64][64];
-extern unsigned char far ExitMapR[64][64];
+extern unsigned char far ExitMapB[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far ExitMapR[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
 
 void far CreateNewHole(int x, int y);
 void far MakeNewHoleB(int x);
@@ -72,6 +73,9 @@ int far DigMyNewHole(int x, int y)
     return result;
 }
 
+/* HoleMap[surfaceY] stores surfaceX; nest coordinates are (surfaceY,0).
+ * DOS 14EE:005C onward. House direct creation writes 0x59 even though IsItHole
+ * recognizes 0x80..0x8f there; the discrepancy is preserved, not interpreted away. */
 void far CreateNewHole(int x, int y)
 {
     if (x < 1 || x >= 0x7f || y < 1 || y >= 0x3f)
@@ -79,7 +83,7 @@ void far CreateNewHole(int x, int y)
     if (TERRAINset)
         MapA[x][y] = 0x59;
     else {
-        MapA[x][y] = 0x50;
+        MapA[x][y] = WORLD_YARD_HOLE;
         HoleBorder(x, y);
     }
     if (x < 0x40) {
@@ -104,7 +108,7 @@ void far DigMyTile(int colony, int x, int y)
     if (IsItDigable(colony, x, y)) {
         if (colony == 2) {
             if (y <= 1) {
-                MapB[x][0] = 0x18;
+                MapB[x][0] = WORLD_NEST_HOLE;
                 MakeNewHoleB(x);
                 if (y != 1)
                     return;
@@ -112,7 +116,7 @@ void far DigMyTile(int colony, int x, int y)
             DigTileB(x, y);
         } else {
             if (y <= 1) {
-                MapR[x][0] = 0x18;
+                MapR[x][0] = WORLD_NEST_HOLE;
                 MakeNewHoleR(x);
                 if (y != 1)
                     return;
@@ -149,7 +153,7 @@ void far MakeNewHoleB(int x)
         for (i = 0; i < 34; i++) {
             y = (i + start) % 32 + 2;
             if (IsClear3x3(1, y, x)) {
-                MapA[y][x] = 0x50;
+                MapA[y][x] = WORLD_YARD_HOLE;
                 LastNewHoleB[0] = y;
                 LastNewHoleB[1] = x;
                 LastNewExitB[0] = x;
@@ -211,7 +215,7 @@ void far MakeNewHoleR(int x)
         for (i = 0; i < 34; i++) {
             y = 0x7e - (i + start) % 32;
             if (IsClear3x3(1, y, x)) {
-                MapA[y][x] = 0x50;
+                MapA[y][x] = WORLD_YARD_HOLE;
                 LastNewHoleR[0] = y;
                 LastNewHoleR[1] = x;
                 LastNewExitR[0] = x;
@@ -238,7 +242,7 @@ void far HoleBorder(int x, int y)
         nx = Dx8[i] + x;
         if (nx < 0 || nx > 127 || ny < 0 || ny > 63)
             continue;
-        if (MapA[nx][ny] < 0x50)
+        if (MapA[nx][ny] < WORLD_YARD_HOLE)
             MapA[nx][ny] = hole_border_tile_ids[i];
     }
 }
@@ -295,7 +299,7 @@ int far DigTileThemB(int x, int y)
     if (x == 0 || x > 0x3e)
         return 0;
     if (y == 0) {
-        MapB[x][y] = 0x18;
+        MapB[x][y] = WORLD_NEST_HOLE;
         MakeNewHoleB(x);
     } else
         MapB[x][y] = SRand8();
@@ -329,7 +333,7 @@ int far DigTileThemR(int x, int y)
     if (x > 0x3e)
         return 0;
     if (y == 0) {
-        MapR[x][y] = 0x18;
+        MapR[x][y] = WORLD_NEST_HOLE;
         MakeNewHoleR(x);
     } else
         MapR[x][y] = SRand8();
@@ -348,6 +352,9 @@ int far DigTileThemR(int x, int y)
     return 1;
 }
 
+/* N/E/S/W solid-neighbor bits select the border tile; wet inputs add 0x2f.
+ * RIsItDirt differs from IsItDirt. There is no negative-y guard in the DOS body;
+ * callers must establish the usable domain (world-model/state-machines.json). */
 void far SmoothEdgesB(int x, int y)
 {
     int v;
@@ -357,38 +364,38 @@ void far SmoothEdgesB(int x, int y)
         return;
     if (y == 0) {
         if (MapB[x][y] < 0x30)
-            MapB[x][y] = 0x18;
+            MapB[x][y] = WORLD_NEST_HOLE;
         return;
     }
     v = MapB[x][y];
     if (v < 0x20)
         return;
-    if (v > 0x2f && v < 0x4f)
+    if (v > WORLD_NEST_SMOOTH_DRY_LAST && v < 0x4f)
         return;
-    v = v > 0x4d ? 0x2f : 0;
+    v = v > 0x4d ? WORLD_SMOOTH_WET_OFFSET : 0;
     bits = 0;
     if (y < 2)
-        bits = 1;
+        bits = WORLD_SOLID_N;
     else if (RIsItDirt(MapB[x][y - 1]))
-        bits = 1;
+        bits = WORLD_SOLID_N;
     if (x > 0x3e)
-        bits |= 2;
+        bits |= WORLD_SOLID_E;
     else if (RIsItDirt(MapB[x + 1][y]))
-        bits |= 2;
+        bits |= WORLD_SOLID_E;
     if (y > 0x3e)
-        bits |= 4;
+        bits |= WORLD_SOLID_S;
     else if (RIsItDirt(MapB[x][y + 1]))
-        bits |= 4;
+        bits |= WORLD_SOLID_S;
     if (x < 1)
-        bits |= 8;
+        bits |= WORLD_SOLID_W;
     else if (RIsItDirt(MapB[x - 1][y]))
-        bits |= 8;
+        bits |= WORLD_SOLID_W;
     if (bits)
-        MapB[x][y] = bits + v + 0x1f;
+        MapB[x][y] = bits + v + WORLD_SMOOTH_DIRT_BASE;
     else if (v == 0)
         MapB[x][y] = SRand8();
     else
-        MapB[x][y] = 0x4e;
+        MapB[x][y] = WORLD_NEST_WATER_OPEN;
 }
 
 
@@ -401,6 +408,9 @@ int far RIsItDirt(int v)
     return 1;
 }
 
+/* N/E/S/W solid-neighbor bits select the border tile; wet inputs add 0x2f.
+ * RIsItDirt differs from IsItDirt. There is no negative-y guard in the DOS body;
+ * callers must establish the usable domain (world-model/state-machines.json). */
 void far SmoothEdgesR(int x, int y)
 {
     int v;
@@ -410,42 +420,44 @@ void far SmoothEdgesR(int x, int y)
         return;
     if (y == 0) {
         if (MapR[x][y] < 0x30)
-            MapR[x][y] = 0x18;
+            MapR[x][y] = WORLD_NEST_HOLE;
         return;
     }
     v = MapR[x][y];
     if (v < 0x20)
         return;
-    if (v > 0x2f && v < 0x4f)
+    if (v > WORLD_NEST_SMOOTH_DRY_LAST && v < 0x4f)
         return;
-    v = v > 0x4d ? 0x2f : 0;
+    v = v > 0x4d ? WORLD_SMOOTH_WET_OFFSET : 0;
     bits = 0;
     if (y < 2)
-        bits = 1;
+        bits = WORLD_SOLID_N;
     else if (RIsItDirt(MapR[x][y - 1]))
-        bits = 1;
+        bits = WORLD_SOLID_N;
     if (x > 0x3e)
-        bits |= 2;
+        bits |= WORLD_SOLID_E;
     else if (RIsItDirt(MapR[x + 1][y]))
-        bits |= 2;
+        bits |= WORLD_SOLID_E;
     if (y > 0x3e)
-        bits |= 4;
+        bits |= WORLD_SOLID_S;
     else if (RIsItDirt(MapR[x][y + 1]))
-        bits |= 4;
+        bits |= WORLD_SOLID_S;
     if (x < 1)
-        bits |= 8;
+        bits |= WORLD_SOLID_W;
     else if (RIsItDirt(MapR[x - 1][y]))
-        bits |= 8;
+        bits |= WORLD_SOLID_W;
     if (bits)
-        MapR[x][y] = bits + v + 0x1f;
+        MapR[x][y] = bits + v + WORLD_SMOOTH_DIRT_BASE;
     else if (v == 0)
         MapR[x][y] = SRand8();
     else
-        MapR[x][y] = 0x4e;
+        MapR[x][y] = WORLD_NEST_WATER_OPEN;
 }
 
 
 /* autosearch: exact after rules CSE-INLINE, STMT-SWAP */
+/* Local exit potential, not a global shortest-path recomputation: near top seed
+ * 255 for hole/254 otherwise; deeper use max valid neighbor minus one, floored at zero. */
 void far FixExitMapB(int x, int y)
 {
     int i;
@@ -454,14 +466,14 @@ void far FixExitMapB(int x, int y)
     int best;
 
     if (y < 2) {
-        if (MapB[x][y] == 0x18)
-            ExitMapB[x][y] = 0xff;
+        if (MapB[x][y] == WORLD_NEST_HOLE)
+            ExitMapB[x][y] = WORLD_EXIT_HOLE_SEED;
         else
-            ExitMapB[x][y] = 0xfe;
+            ExitMapB[x][y] = WORLD_EXIT_TOP_SEED;
         return;
     }
     best = 0;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < WORLD_DIR_COUNT; i++) {
         nx = Dx8[i] + x;
         ny = Dy8[i] + y;
         if (nx < 0 || nx > 63 || ny < 0 || ny > 63)
@@ -476,6 +488,8 @@ void far FixExitMapB(int x, int y)
 }
 
 /* autosearch: exact after rules CSE-INLINE, STMT-SWAP */
+/* Local exit potential, not a global shortest-path recomputation: near top seed
+ * 255 for hole/254 otherwise; deeper use max valid neighbor minus one, floored at zero. */
 void far FixExitMapR(int x, int y)
 {
     int i;
@@ -484,14 +498,14 @@ void far FixExitMapR(int x, int y)
     int best;
 
     if (y < 2) {
-        if (MapR[x][y] == 0x18)
-            ExitMapR[x][y] = 0xff;
+        if (MapR[x][y] == WORLD_NEST_HOLE)
+            ExitMapR[x][y] = WORLD_EXIT_HOLE_SEED;
         else
-            ExitMapR[x][y] = 0xfe;
+            ExitMapR[x][y] = WORLD_EXIT_TOP_SEED;
         return;
     }
     best = 0;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < WORLD_DIR_COUNT; i++) {
         nx = Dx8[i] + x;
         ny = Dy8[i] + y;
         if (nx < 0 || nx > 63 || ny < 0 || ny > 63)
@@ -506,6 +520,8 @@ void far FixExitMapR(int x, int y)
 }
 
 
+/* This bulk flood uses +0x31 and open 0x50, unlike AddWater (+0x2f/open 0x4e).
+ * DOS 14EE:0E46. Only black nest rows 3..63 change; retain both transformations. */
 void far FloodNestB(void)
 {
     int x;

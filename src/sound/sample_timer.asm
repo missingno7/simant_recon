@@ -15,6 +15,15 @@
 ; stack pointer, a re-entry counter), the handlers end in iret, and the C
 ; entry points address their arguments through "add bp,6".  MSC 6.00 produces
 ; none of this (rule ASM-1).
+;
+; Descriptive symbol notes from DOS (names are ours):
+; snd_timer_code_state: root:28BC:0000 is DATA despite its historical code-registry entry: old
+;   INT8 pointer, saved SP/SS, ISR stack SP/SS, busy byte and alignment. The exact assembly
+;   reads/writes it with CS overrides; it is not callable code. Registry category is retained,
+;   no function-count claim added.
+; snd_sample_voice_status_views: Interior view two bytes into snd_sample_channel_records; MIDI
+;   voice reaping reads busy long at +0 and snd far pointer at +14, stride 20 bytes, clears snd
+;   after queueing release. This is not a separate allocation or the channel-record base.
 
 DGROUP          group   _DATA
 
@@ -50,8 +59,8 @@ g_6B48          dw      3               ; speaker output state (0, 1, 2)
 _snd_dac_io_base   dw      10h             ; DAC port base (out to port + 1)
 _snd_sample_channel_records label byte
 g_6B4C          db      CHAN_SIZE dup (0)
-_fd_55B3_6B4E equ g_6B4C+2
-                public _snd_sample_channel_records, _fd_55B3_6B4E
+_snd_sample_voice_status_views equ g_6B4C+2
+                public _snd_sample_channel_records, _snd_sample_voice_status_views
 g_6B60          db      CHAN_SIZE dup (0)
 g_6B74          db      CHAN_SIZE dup (0)
 g_6B88          db      CHAN_SIZE dup (0)
@@ -222,7 +231,7 @@ _DATA           ends
 TIMER_TEXT      segment word public 'CODE'
                 assume  cs:TIMER_TEXT, ds:DGROUP
 
-                public  _f_28BC_0000
+                public  _snd_timer_code_state
                 public  _snd_timer_reentrant_exit
                 public  _snd_timer_mix_two_channels
                 public  _snd_timer_mix_four_channels
@@ -235,7 +244,7 @@ TIMER_TEXT      segment word public 'CODE'
                 public  _snd_restore_bios_timer
 
 ; data in the code segment (reachable from the handlers without DS)
-_f_28BC_0000    label   byte
+_snd_timer_code_state    label   byte
 old_int8        dd      0               ; previous INT 8 handler
 save_sp         dw      0
 save_ss         dw      0

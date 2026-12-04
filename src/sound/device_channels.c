@@ -5,6 +5,10 @@
  * DOS: resident code; segment 277E; complete original translation unit.
  * Windows: none (DOS only), based on the platform-specific code or DOS release data.
  * Build profile: msc600ax; /AL /Os /Oe /Og /Gs.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * snd_disabled_init_success: root:277E:0179 is MOV AX,1; RETF, init table entry 0.
+ * snd_shutdown_noop: root:277E:0938 is one RETF.
  */
 
 #include "hardware_ids.h"
@@ -16,7 +20,7 @@ struct Voice {
     long b;
 };
 
-int far f_277E_0179(void);
+int far snd_disabled_init_success(void);
 int far snd_init_speaker_channels(void);
 int far snd_init_tandy_channels(void);
 int far snd_init_ps1_channels(void);
@@ -25,20 +29,20 @@ int far snd_init_blaster_channels(void);
 int far snd_init_regchip_channels(void);
 int far snd_init_lpt_sample_channels(void);
 int far snd_init_midi_channels(void);
-void far f_277E_0938(void);
+void far snd_shutdown_noop(void);
 void far snd_shutdown_blaster_output(void);
 void far snd_shutdown_opl_output(void);
 void far snd_disable_pc_speaker(void);
 void far snd_shutdown_regchip_output(void);
 
 int (far *snd_driver_init_table[])(void) = {
-    f_277E_0179, snd_init_speaker_channels, snd_init_tandy_channels, snd_init_ps1_channels, snd_init_adlib_channels,
+    snd_disabled_init_success, snd_init_speaker_channels, snd_init_tandy_channels, snd_init_ps1_channels, snd_init_adlib_channels,
     snd_init_regchip_channels, snd_init_blaster_channels, snd_init_lpt_sample_channels, snd_init_midi_channels
 };
 
 void (far *snd_driver_stop_table[])(void) = {
-    f_277E_0938, snd_disable_pc_speaker, f_277E_0938, f_277E_0938, f_277E_0938,
-    snd_shutdown_regchip_output, snd_shutdown_blaster_output, snd_shutdown_opl_output, f_277E_0938
+    snd_shutdown_noop, snd_disable_pc_speaker, snd_shutdown_noop, snd_shutdown_noop, snd_shutdown_noop,
+    snd_shutdown_regchip_output, snd_shutdown_blaster_output, snd_shutdown_opl_output, snd_shutdown_noop
 };
 
 extern char opl_modulator_indices[];
@@ -142,7 +146,7 @@ void far snd_shutdown_device_channels(void)
     snd_restore_bios_timer(0);
 }
 
-int far f_277E_0179(void)
+int far snd_disabled_init_success(void)
 {
     return 1;
 }
@@ -150,7 +154,7 @@ int far f_277E_0179(void)
 extern int far snd_speaker_output_pointer;
 extern int far snd_sample_output_routine;
 extern int far snd_sample_volume_bias;
-extern struct Voice far fd_55B3_0C42[];
+extern struct Voice far snd_speaker_instruments[];
 
 /*
  * Configure sample channels for PC speaker output and its instrument table.
@@ -166,18 +170,18 @@ int far snd_init_speaker_channels(void)
     }
     snd_sample_output_routine = snd_speaker_output_pointer;
     snd_sample_volume_bias = 0x40;
-    snd_copy_instrument_table(fd_55B3_0C42);
+    snd_copy_instrument_table(snd_speaker_instruments);
     return 1;
 }
 
-extern int far fd_50F6_4A4A;
+extern int far snd_tandy_dac_enabled;
 extern int far snd_device_io_base;
 extern int far snd_dac_io_base;
 extern void far snd_port_write_byte(int port, char value);
 extern int far snd_based_dac_output_pointer;
 
-extern struct Voice far fd_55B3_1032[];
-extern struct Voice far fd_55B3_1182[];
+extern struct Voice far snd_tandy_speaker_instruments[];
+extern struct Voice far snd_tandy_dac_instruments[];
 /*
  * Configure sampled output and three Tandy PSG voices from BIOS information.
  */
@@ -193,7 +197,7 @@ int far snd_init_tandy_channels(void)
         snd_voice_slots[snd_voice_build_index].num = i;
     }
     bios = (char far *)BIOS_MODEL_BYTE_FARPTR;
-    fd_50F6_4A4A = snd_sample_volume_bias = 0;
+    snd_tandy_dac_enabled = snd_sample_volume_bias = 0;
     base = 0xc4;
     _asm {
         mov ax, 8100h
@@ -202,7 +206,7 @@ int far snd_init_tandy_channels(void)
         jne notandy
         mov base, ax
     }
-    fd_50F6_4A4A = 0;
+    snd_tandy_dac_enabled = 0;
 notandy:
     for (i = 0; i < 3; i++, snd_voice_build_index++) {
         snd_voice_slots[snd_voice_build_index].type = 5;
@@ -213,13 +217,13 @@ notandy:
         snd_device_io_base = SND_TANDY_AT_IO_BASE;
     else
         snd_device_io_base = 0xc0;
-    if (fd_50F6_4A4A) {
+    if (snd_tandy_dac_enabled) {
         snd_port_write_byte(snd_dac_io_base = base, 3);
         snd_sample_output_routine = snd_based_dac_output_pointer;
-        snd_copy_instrument_table(fd_55B3_1182);
+        snd_copy_instrument_table(snd_tandy_dac_instruments);
     } else {
         snd_sample_output_routine = snd_speaker_output_pointer;
-        snd_copy_instrument_table(fd_55B3_1032);
+        snd_copy_instrument_table(snd_tandy_speaker_instruments);
     }
     return 1;
 }
@@ -254,7 +258,7 @@ extern void far snd_opl_probe_tone(void);
 extern int far snd_adlib_output_pointer;
 extern int far snd_opl_volume_bias;
 
-extern struct Voice far fd_55B3_0D92[];
+extern struct Voice far snd_opl_instruments[];
 /*
  * Configure AdLib sample output and seven OPL voices.
  */
@@ -276,7 +280,7 @@ int far snd_init_adlib_channels(void)
     snd_opl_probe_tone();
     snd_control_interrupts_disable();
     snd_sample_output_routine = snd_adlib_output_pointer;
-    snd_copy_instrument_table(fd_55B3_0D92);
+    snd_copy_instrument_table(snd_opl_instruments);
     snd_opl_volume_bias = -40;
     snd_sample_volume_bias = 0x60;
     return 1;
@@ -315,18 +319,18 @@ int far snd_init_blaster_channels(void)
     }
     snd_sb_dsp_write_port = snd_sb_io_base + 12;
     snd_sample_output_routine = snd_sb_output_pointer;
-    snd_copy_instrument_table(fd_55B3_0D92);
+    snd_copy_instrument_table(snd_opl_instruments);
     snd_port_write_byte(snd_sb_dsp_write_port, 0xd1);
     return 1;
 }
 
 extern void far snd_find_regchip_base(void);
-extern int far fd_50F6_4A46;
+extern int far snd_regchip_base_plus_two;
 extern int far snd_probe_opl_timer(void);
 extern int far snd_port222_output_pointer;
 extern void far snd_regchip_initialize(int port);
 
-extern struct Voice far fd_55B3_1572[];
+extern struct Voice far snd_regchip_instruments[];
 /*
  * Configure register-chip voices and add OPL voices when detected.
  */
@@ -348,9 +352,9 @@ int far snd_init_regchip_channels(void)
         snd_find_regchip_base();
     if (snd_device_io_base == 0)
         snd_device_io_base = SND_REGCHIP_DEFAULT_IO_BASE;
-    fd_50F6_4A46 = snd_device_io_base + 2;
+    snd_regchip_base_plus_two = snd_device_io_base + 2;
     if (snd_probe_opl_timer()) {
-        snd_copy_instrument_table(fd_55B3_0D92);
+        snd_copy_instrument_table(snd_opl_instruments);
         snd_opl_reset_voices();
         for (i = 0; i < 8; i++, snd_voice_build_index++) {
             snd_voice_slots[snd_voice_build_index].type = 2;
@@ -358,7 +362,7 @@ int far snd_init_regchip_channels(void)
         }
         snd_driver_capabilities[2] = 8;
     } else
-        snd_copy_instrument_table(fd_55B3_1572);
+        snd_copy_instrument_table(snd_regchip_instruments);
     snd_sample_output_routine = snd_port222_output_pointer;
     snd_regchip_initialize(snd_device_io_base);
     snd_sample_volume_bias = 0;
@@ -367,7 +371,7 @@ int far snd_init_regchip_channels(void)
 
 extern int far snd_lpt_output_pointer;
 
-extern struct Voice far fd_55B3_0EE2[];
+extern struct Voice far snd_lpt_instruments[];
 /*
  * Configure sampled output through the BIOS LPT1 port.
  */
@@ -396,7 +400,7 @@ int far snd_init_lpt_sample_channels(void)
         out dx, al
     }
     snd_sample_output_routine = snd_lpt_output_pointer;
-    snd_copy_instrument_table(fd_55B3_0EE2);
+    snd_copy_instrument_table(snd_lpt_instruments);
     snd_sample_volume_bias = 0;
     return 1;
 }
@@ -404,8 +408,8 @@ int far snd_init_lpt_sample_channels(void)
 extern void far snd_mpu_write_command(int c);
 extern void far snd_mpu_write_data(int c);
 
-extern struct Voice far fd_55B3_12D2[];
-extern struct Voice far fd_55B3_1422[];
+extern struct Voice far snd_midi_speaker_instruments[];
+extern struct Voice far snd_midi_blaster_instruments[];
 /*
  * Configure MIDI channels and reset their controllers through the MPU interface.
  */
@@ -416,10 +420,10 @@ int far snd_init_midi_channels(void)
     snd_driver_capabilities[6] = 8;
     if (snd_find_blaster_dsp_base()) {
         snd_init_blaster_channels();
-        snd_copy_instrument_table(fd_55B3_1422);
+        snd_copy_instrument_table(snd_midi_blaster_instruments);
     } else {
         snd_init_speaker_channels();
-        snd_copy_instrument_table(fd_55B3_12D2);
+        snd_copy_instrument_table(snd_midi_speaker_instruments);
     }
     snd_sample_volume_bias = 0;
     for (i = 0; i < 8; i++, snd_voice_build_index++) {
@@ -450,7 +454,7 @@ int far snd_init_midi_channels(void)
     return 1;
 }
 
-void far f_277E_0938(void)
+void far snd_shutdown_noop(void)
 {
 }
 

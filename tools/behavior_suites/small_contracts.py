@@ -211,8 +211,8 @@ def find_cases(random_count=30000, seed=0xF1D1):
 
 def midi_case(label, off, byte0, byte1):
     b = behavior
-    seg_global = b.symbol_address("g_8DFC")
-    # _based(g_8DFC) uses this word as a segment base.
+    seg_global = b.symbol_address("midi_song_data_segment")
+    # _based(midi_song_data_segment) uses this word as a segment base.
     base = 0xA000 * 16
     return b.Case(
         label=label, args=[off & 0xFFFF],

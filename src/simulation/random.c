@@ -8,7 +8,7 @@
  *
  * /Oe leaves unused BP homes for plain autos allocated to SI/DI in SGSRand,
  * SeedRRand and RRand. The Windows SetSRandSeed..SRand256 order supports
- * the grouping; the DOS unit adds three two-draw helpers and a BIOS tick reader.
+ * the grouping; the DOS unit adds three two-draw helpers and a dword reader at physical 0x46C0.
  * The LFSR uses feedback 0x1BF5 and a private seed; R uses C runtime rand().
  * SRand1..SRand256 have inline assembly, including dead mov dx,0 and flag
  * branches for which the C experiments did not produce the original form.
@@ -76,6 +76,7 @@ void far SetRRandSeed(void)
 {
 }
 
+/* Reads 046Ch:0000h (physical 0x46C0); contents and ownership are unknown. */
 unsigned long far GetRRandSeed(void)
 {
     return *(unsigned long far *)0x046C0000L;

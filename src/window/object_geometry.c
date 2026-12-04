@@ -28,13 +28,13 @@ extern void _fastcall win_UnlockWin(int win);
 extern struct Pt _fastcall win_StringSize(char far *text);
 extern void far gr_BitMapSize(struct Pt far *size, int id);
 
-extern int g_6300;
+extern int win_bypass_lock_format_checks;
 extern int clip_window_z_order;
 extern char far * far * near win_handles[];
 
 char far * far win_locked_resource_ptr(int win)
 {
-    if (g_6300 == 0 && !win_IsWinLocked(win))
+    if (win_bypass_lock_format_checks == 0 && !win_IsWinLocked(win))
         Punt("\nWINDOW %x NOT LOCKED DURING CALL TO GETWINPTR!!", win);
     return *win_handles[win >> 8];
 }

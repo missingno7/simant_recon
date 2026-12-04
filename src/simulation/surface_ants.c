@@ -9,6 +9,7 @@
  * order (for example tile ^ attribute); retain the verified declarations.
  */
 
+#include "ant_ids.h"
 extern int far SRand1(int range);
 extern int far SRand2(void);
 extern int far SRand4(void);
@@ -83,6 +84,8 @@ extern int far DdPtr;
 extern unsigned char far DeadX[100];
 extern unsigned char far DeadY[100];
 extern int far TERRAINset;
+/* Sixteen little-endian word predicates in 32 stored bytes (tables.c),
+ * true only for castes 1/3/5/7/9. UnCarryCaste is byte-indexed. */
 extern int far IsCarryCaste[16];
 extern signed char far UnCarryCaste[];
 
@@ -299,14 +302,15 @@ void far DoAntSimA(void)
         if (SRand256() == 0) {
             t = AlistT[Tindex];
             if (t) {
-                if (t & 0x80)
+                if (t & ANT_COLONY_RED_BIT)
                     t = HealthR;
                 else
                     t = HealthB;
                 if (SRand32() > t) {
                     DeadAntHere(AlistX[Tindex], AlistY[Tindex],
-                                AlistT[Tindex] & 0x80);
+                                AlistT[Tindex] & ANT_COLONY_RED_BIT);
                     AlistT[Tindex] = 0;
+                    /* DOS charges surface expiration to black even for a red ant. */
                     BAntsExpired++;
                 }
             }
@@ -315,61 +319,61 @@ void far DoAntSimA(void)
         if (t == 0)
             continue;
         mode = AlistM[Tindex];
-        if (t & 0x80)
+        if (t & ANT_COLONY_RED_BIT)
             TemRModePop[mode]++;
         else
             TemBModePop[mode]++;
         switch (mode) {
-        case 0:
+        case ANT_MODE_RANDOM:
             DoRandAntA(Tindex);
             break;
-        case 1:
-        case 4:
+        case ANT_MODE_NEST:
+        case ANT_MODE_DIG_IN:
             DoToNestAnt(Tindex);
             break;
-        case 2:
+        case ANT_MODE_FORAGE:
             DoForageAnt(Tindex);
             break;
-        case 3:
+        case ANT_MODE_RETURN_FOOD:
             DoReturnFoodAnt(Tindex);
             break;
-        case 5:
+        case ANT_MODE_DIG_OUT:
             DoDigOutAntA(Tindex);
             break;
-        case 6:
+        case ANT_MODE_RECRUIT:
             DoRecruitAnt(Tindex);
             break;
-        case 7:
+        case ANT_MODE_ATTACK:
             DoAttackAnt(Tindex);
             break;
-        case 8:
+        case ANT_MODE_EGG:
             SimEggA(Tindex);
             break;
-        case 9:
+        case ANT_MODE_QUEEN:
             SimQueenA(Tindex);
             break;
-        case 10:
+        case ANT_MODE_FIGHT:
             DoFightA(Tindex);
             break;
-        case 11:
+        case ANT_MODE_ALARM:
             DoToAlarm(Tindex);
             break;
-        case 12:
+        case ANT_MODE_DEFEND:
             DoDefendNest(Tindex);
             break;
-        case 13:
+        case ANT_MODE_REST:
             DoRestAnt(Tindex);
             break;
-        case 14:
+        case ANT_MODE_REPRODUCTIVE_LOITER:
             DoRepoLoit(Tindex);
             break;
-        case 15:
+        case ANT_MODE_REPRODUCTIVE_EXIT:
             DoRepoExit(Tindex);
             break;
-        case 16:
+        case ANT_MODE_REPRODUCTIVE_FLY:
             DoRepoFly(Tindex);
             break;
-        case 19:
+        case ANT_MODE_RED_INITIATOR:
             DoRedInitiator(Tindex);
             break;
         }
@@ -415,8 +419,8 @@ int far LostHeadA(int x, int y, int life)
     int row;
     int column;
 
-    row = x + Dx8[life & 7];
-    column = y + Dy8[life & 7];
+    row = x + Dx8[life & ANT_DIRECTION_MASK];
+    column = y + Dy8[life & ANT_DIRECTION_MASK];
     if (LifeA[row][column] - life == -8)
         return 0;
     if (f_0EC1_0291(row, column) >= 0)
@@ -434,7 +438,7 @@ void far DoRestAnt(int index)
     if (IsItHole(x, y) == 1)
         GoInNest(x, y, index);
     else if (SRand4() == 0)
-        AlistM[index] = 2;
+        AlistM[index] = ANT_MODE_FORAGE;
     else if (fd_3D57_07B2 == 1)
         f_0250_43F2(x, y, 1);
 }
@@ -445,12 +449,12 @@ void far DoRepoLoit(int index)
         DoRandAntAA(index);
     else
         DoToNestAnt(index);
-    if (AlistT[index] & 0x80) {
+    if (AlistT[index] & ANT_COLONY_RED_BIT) {
         if (FlyAwayR > 100)
-            AlistM[Tindex] = 0xf;
+            AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;
     } else {
         if (FlyAwayB > 100)
-            AlistM[Tindex] = 0xf;
+            AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;
     }
 }
 
@@ -458,7 +462,7 @@ void far DoRepoExit(int index)
 {
     int scent;
 
-    if (AlistT[index] & 0x80)
+    if (AlistT[index] & ANT_COLONY_RED_BIT)
         scent = PherMapRN[AlistX[index] >> 1][AlistY[index] >> 1];
     else
         scent = PherMapBN[AlistX[index] >> 1][AlistY[index] >> 1];
@@ -466,12 +470,12 @@ void far DoRepoExit(int index)
         DoToNestAnt(index);
     else
         DoRandAntAA(index);
-    if (AlistT[index] & 0x80) {
+    if (AlistT[index] & ANT_COLONY_RED_BIT) {
         if (FlyAwayR != 0 && (FlyAwayR == 1 || SRand1(FlyAwayR) == 0))
-            AlistM[Tindex] = 0x10;
+            AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_FLY;
     } else {
         if (FlyAwayB != 0 && (FlyAwayB == 1 || SRand1(FlyAwayB) == 0))
-            AlistM[Tindex] = 0x10;
+            AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_FLY;
     }
 }
 
@@ -479,9 +483,9 @@ void far DoRepoFly(int index)
 {
     int red;
 
-    red = AlistT[index] & 0x80;
+    red = AlistT[index] & ANT_COLONY_RED_BIT;
     if (SRand32() == 0) {
-        if ((red == 0 && SwarmCntB < 50) || (red != 0 && SwarmCntR < 50)) {
+        if ((red == 0 && SwarmCntB < ANT_SWARM_LIMIT) || (red != 0 && SwarmCntR < ANT_SWARM_LIMIT)) {
             AlistT[index] = 0;
             LifeA[AlistX[index]][AlistY[index]] = 0;
             if (CurGameType == 2) {
@@ -505,7 +509,7 @@ void far DoDefendNest(int index)
 {
     int scent;
 
-    if (AlistT[index] & 0x80)
+    if (AlistT[index] & ANT_COLONY_RED_BIT)
         scent = PherMapRN[AlistX[index] >> 1][AlistY[index] >> 1];
     else
         scent = PherMapBN[AlistX[index] >> 1][AlistY[index] >> 1];
@@ -535,23 +539,23 @@ void far DoRandAntA(int index)
         GoInNest(x, y, index);
         return;
     }
-    flags = attribute & 0xf8;
-    caste = (attribute & 0x78) >> 3;
-    dir = f_1383_0E89(x, y, attribute & 7);
+    flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
+    caste = (attribute & ANT_CASTE_MASK) >> 3;
+    dir = f_1383_0E89(x, y, attribute & ANT_DIRECTION_MASK);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     tile = MapA[nx][ny];
     if (IsItFood(tile) == 1) {
-        if (caste == 6 || caste == 2) {
+        if (caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER) {
             AlistT[index] = dir | flags | 8;
             LifeA[x][y] = AlistT[index];
-            AlistM[index] = 3;
+            AlistM[index] = ANT_MODE_RETURN_FOOD;
             PickupFoodA(nx, ny);
             AlistS[index] = 200;
             return;
         }
     } else if (tile > Barrier) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -563,18 +567,18 @@ void far DoRandAntA(int index)
         AlistY[index] = ny;
         if (AlistS[index] != 0) {
             AlistS[index]--;
-            if (attribute & 0x80)
+            if (attribute & ANT_COLONY_RED_BIT)
                 f_1496_0404(nx, ny, AlistS[index]);
             else
                 f_1496_03CC(nx, ny, AlistS[index]);
         }
-        f_1496_04AC(nx, ny, attribute & 0x80);
-        if (SRand8() == 0 && (caste == 6 || caste == 2))
-            AlistM[index] = 2;
+        f_1496_04AC(nx, ny, attribute & ANT_COLONY_RED_BIT);
+        if (SRand8() == 0 && (caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER))
+            AlistM[index] = ANT_MODE_FORAGE;
         return;
     }
     if (IsYellowAnt(tile) == 1) {
-        if ((MeColor ^ attribute) & 0x80) {
+        if ((MeColor ^ attribute) & ANT_COLONY_RED_BIT) {
             YellowFight(1, index);
             return;
         }
@@ -583,12 +587,12 @@ void far DoRandAntA(int index)
             LifeA[x][y] = AlistT[index];
             o22_39C7_19E5(x, y, dir);
         }
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
-    if (((tile ^ attribute) & 0x80) == 0) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+    if (((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0) {
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         AlistM[index] = f_1383_0976(caste, attribute);
         return;
@@ -616,12 +620,12 @@ void far DoRandAntAA(int index)
         GoInNest(x, y, index);
         return;
     }
-    flags = attribute & 0xf8;
-    dir = f_1383_0E89(x, y, attribute & 7);
+    flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
+    dir = f_1383_0E89(x, y, attribute & ANT_DIRECTION_MASK);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     if (MapA[nx][ny] > Barrier) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -634,16 +638,16 @@ void far DoRandAntAA(int index)
         return;
     }
     if (IsYellowAnt(tile) == 1) {
-        if ((MeColor ^ attribute) & 0x80) {
+        if ((MeColor ^ attribute) & ANT_COLONY_RED_BIT) {
             YellowFight(1, index);
             return;
         }
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
-    if (((attribute ^ tile) & 0x80) == 0) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+    if (((attribute ^ tile) & ANT_COLONY_RED_BIT) == 0) {
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -666,9 +670,9 @@ void far DoDigOutAntA(int index)
     x = AlistX[index];
     y = AlistY[index];
     attribute = AlistT[index];
-    flags = attribute & 0xf8;
-    digmode = (attribute & 0x78) >> 3;
-    dirindex = TurnTab[attribute & 7][SRand8()];
+    flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
+    digmode = (attribute & ANT_CASTE_MASK) >> 3;
+    dirindex = TurnTab[attribute & ANT_DIRECTION_MASK][SRand8()];
     bdir = f_1383_10A8(x, y);
     if (bdir != 0)
         dirindex = (bdir - 1) & 7;
@@ -687,7 +691,7 @@ void far DoDigOutAntA(int index)
         return;
     }
     if (MapA[nx][ny] > Barrier) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -697,13 +701,13 @@ void far DoDigOutAntA(int index)
         AlistX[index] = nx;
         AlistY[index] = ny;
     } else {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
     if (AlistS[index] != 0) {
         AlistS[index]--;
-        if (attribute & 0x80)
+        if (attribute & ANT_COLONY_RED_BIT)
             f_1496_0404(nx, ny, AlistS[index]);
         else
             f_1496_03CC(nx, ny, AlistS[index]);
@@ -730,23 +734,23 @@ void far DoToNestAnt(int index)
         GoInNest(x, y, index);
         return;
     }
-    flags = attribute & 0xf8;
-    caste = (attribute & 0x78) >> 3;
-    dir = f_1383_0C2A(x, y, attribute & 7, attribute);
+    flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
+    caste = (attribute & ANT_CASTE_MASK) >> 3;
+    dir = f_1383_0C2A(x, y, attribute & ANT_DIRECTION_MASK, attribute);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     tile = MapA[nx][ny];
     if (IsItFood(tile) == 1) {
-        if (caste == 6 || caste == 2) {
+        if (caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER) {
             AlistT[index] = dir | flags | 8;
             LifeA[x][y] = AlistT[index];
-            AlistM[index] = 3;
+            AlistM[index] = ANT_MODE_RETURN_FOOD;
             PickupFoodA(nx, ny);
             AlistS[index] = 200;
             return;
         }
     } else if (tile > Barrier) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -758,7 +762,7 @@ void far DoToNestAnt(int index)
         AlistY[index] = ny;
         if (AlistS[index] != 0) {
             AlistS[index]--;
-            if (attribute & 0x80)
+            if (attribute & ANT_COLONY_RED_BIT)
                 f_1496_0404(nx, ny, AlistS[index]);
             else
                 f_1496_03CC(nx, ny, AlistS[index]);
@@ -766,7 +770,7 @@ void far DoToNestAnt(int index)
         return;
     }
     if (IsYellowAnt(tile) == 1) {
-        if ((MeColor ^ attribute) & 0x80) {
+        if ((MeColor ^ attribute) & ANT_COLONY_RED_BIT) {
             YellowFight(1, index);
             return;
         }
@@ -775,12 +779,12 @@ void far DoToNestAnt(int index)
             LifeA[x][y] = AlistT[index];
             o22_39C7_19E5(x, y, dir);
         }
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
-    if (((tile ^ attribute) & 0x80) == 0) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+    if (((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0) {
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -806,17 +810,17 @@ void far DoToAlarm(int index)
         GoInNest(x, y, index);
         return;
     }
-    flags = attribute & 0xf8;
+    flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
     if (PherMapA[x >> 1][y >> 1] == 0 && SRand4() == 0) {
         LifeA[x][y] = AlistT[index];
-        AlistM[index] = f_1383_0976((attribute & 0x78) >> 3, attribute);
+        AlistM[index] = f_1383_0976((attribute & ANT_CASTE_MASK) >> 3, attribute);
         return;
     }
-    dir = f_1383_0DCC(x, y, attribute & 7);
+    dir = f_1383_0DCC(x, y, attribute & ANT_DIRECTION_MASK);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     if (MapA[nx][ny] > Barrier) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -829,16 +833,16 @@ void far DoToAlarm(int index)
         return;
     }
     if (IsYellowAnt(tile) == 1) {
-        if ((MeColor ^ attribute) & 0x80) {
+        if ((MeColor ^ attribute) & ANT_COLONY_RED_BIT) {
             YellowFight(1, index);
             return;
         }
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
-    if (((tile ^ attribute) & 0x80) == 0) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+    if (((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0) {
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -866,12 +870,12 @@ void far DoReturnFoodAnt(int index)
         GoInNest(x, y, index);
         return;
     }
-    flags = attribute & 0xf8;
-    ndir = f_1383_0C2A(x, y, attribute & 7, attribute);
+    flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
+    ndir = f_1383_0C2A(x, y, attribute & ANT_DIRECTION_MASK, attribute);
     nx = x + Dx8[ndir];
     ny = y + Dy8[ndir];
     if (MapA[nx][ny] > Barrier) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -881,7 +885,7 @@ void far DoReturnFoodAnt(int index)
     AlistY[index] = ny;
     if (AlistS[index] != 0) {
         AlistS[index]--;
-        if (attribute & 0x80)
+        if (attribute & ANT_COLONY_RED_BIT)
             f_1496_0474(nx, ny, AlistS[index]);
         else
             f_1496_043C(nx, ny, AlistS[index]);
@@ -908,28 +912,28 @@ void far DoForageAnt(int index)
         return;
     }
     if (SRand32() == 0) {
-        AlistM[index] = 0xd;
+        AlistM[index] = ANT_MODE_REST;
         return;
     }
-    flags = attribute & 0xf8;
-    caste = (attribute & 0x78) >> 3;
+    flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
+    caste = (attribute & ANT_CASTE_MASK) >> 3;
     if (PherMapA[x >> 1][y >> 1] != 0) {
-        AlistM[index] = 0xb;
+        AlistM[index] = ANT_MODE_ALARM;
         return;
     }
-    if (caste != 6 && caste != 2) {
+    if (caste != ANT_CASTE_SOLDIER && caste != ANT_CASTE_WORKER) {
         AlistM[index] = f_1383_0976(caste, attribute);
         AlistS[index] = 0;
         return;
     }
-    dir = f_1383_0A95(x, y, attribute & 7, attribute);
+    dir = f_1383_0A95(x, y, attribute & ANT_DIRECTION_MASK, attribute);
     if (dir < 0) {
         if (SRand8())
-            AlistM[index] = 0;
+            AlistM[index] = ANT_MODE_RANDOM;
         else
             AlistM[index] = f_1383_0976(caste, attribute);
         AlistS[index] = 0;
-        f_1496_04AC(x >> 1, y >> 1, attribute & 0x80);
+        f_1496_04AC(x >> 1, y >> 1, attribute & ANT_COLONY_RED_BIT);
         return;
     }
     nx = x + Dx8[dir];
@@ -938,13 +942,13 @@ void far DoForageAnt(int index)
     if (IsItFood(tile) == 1) {
         AlistT[index] = dir | flags | 8;
         LifeA[x][y] = AlistT[index];
-        AlistM[index] = 3;
+        AlistM[index] = ANT_MODE_RETURN_FOOD;
         PickupFoodA(nx, ny);
         AlistS[index] = 200;
         return;
     }
     if (tile > Barrier) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         if (SRand16() == 0) {
             AlistM[index] = f_1383_0976(caste, attribute);
@@ -960,16 +964,16 @@ void far DoForageAnt(int index)
         AlistY[index] = ny;
         if (AlistS[index] != 0) {
             AlistS[index]--;
-            if (attribute & 0x80)
+            if (attribute & ANT_COLONY_RED_BIT)
                 f_1496_0404(nx, ny, AlistS[index]);
             else
                 f_1496_03CC(nx, ny, AlistS[index]);
         }
-        f_1496_04AC(nx, ny, attribute & 0x80);
+        f_1496_04AC(nx, ny, attribute & ANT_COLONY_RED_BIT);
         return;
     }
     if (IsYellowAnt(tile) == 1) {
-        if ((MeColor ^ attribute) & 0x80) {
+        if ((MeColor ^ attribute) & ANT_COLONY_RED_BIT) {
             YellowFight(1, index);
             return;
         }
@@ -978,12 +982,12 @@ void far DoForageAnt(int index)
             LifeA[x][y] = AlistT[index];
             o22_39C7_19E5(x, y, dir);
         }
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
-    if (((tile ^ attribute) & 0x80) == 0) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+    if (((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0) {
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -1008,13 +1012,13 @@ void far DoRecruitAnt(int index)
         GoInNest(x, y, index);
         return;
     }
-    flags = attribute & 0xf8;
+    flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
     if (PherMapA[x >> 1][y >> 1] != 0)
-        dir = f_1383_0DCC(x, y, attribute & 7);
+        dir = f_1383_0DCC(x, y, attribute & ANT_DIRECTION_MASK);
     else if (attribute > 0x7f)
-        dir = f_1383_0FCE(x, y, attribute & 7);
+        dir = f_1383_0FCE(x, y, attribute & ANT_DIRECTION_MASK);
     else
-        dir = f_1383_0ECC(x, y, attribute & 7);
+        dir = f_1383_0ECC(x, y, attribute & ANT_DIRECTION_MASK);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     if (MapA[nx][ny] > Barrier) {
@@ -1031,7 +1035,7 @@ void far DoRecruitAnt(int index)
         return;
     }
     if (IsYellowAnt(tile)) {
-        if ((MeColor ^ attribute) & 0x80) {
+        if ((MeColor ^ attribute) & ANT_COLONY_RED_BIT) {
             YellowFight(1, index);
             return;
         }
@@ -1040,12 +1044,12 @@ void far DoRecruitAnt(int index)
             LifeA[x][y] = AlistT[index];
             o22_39C7_19E5(x, y, dir);
         }
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
-    if (((tile ^ attribute) & 0x80) == 0) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+    if (((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0) {
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -1055,19 +1059,19 @@ void far DoRecruitAnt(int index)
 void far GoInNest(int x, int y, int index)
 {
     if (x < 0x40) {
-        if (ListIndexB >= 500)
+        if (ListIndexB >= ANT_NEST_LIMIT)
             f_0EC1_0081();
-        if (ListIndexB >= 500)
+        if (ListIndexB >= ANT_NEST_LIMIT)
             return;
-        AddAntToBList(y, 1, (AlistT[index] & 0xf8) + 4, AlistM[index], AlistS[index]);
+        AddAntToBList(y, 1, (AlistT[index] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + 4, AlistM[index], AlistS[index]);
         if (HoleMapB[y] != 0)
             DigTileB(y, 1);
     } else {
-        if (ListIndexR >= 500)
+        if (ListIndexR >= ANT_NEST_LIMIT)
             f_0EC1_0100();
-        if (ListIndexR >= 500)
+        if (ListIndexR >= ANT_NEST_LIMIT)
             return;
-        AddAntToRList(y, 1, (AlistT[index] & 0xf8) + 4, AlistM[index], AlistS[index]);
+        AddAntToRList(y, 1, (AlistT[index] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + 4, AlistM[index], AlistS[index]);
         if (HoleMapR[y] != 0)
             DigTileR(y, 1);
     }
@@ -1087,9 +1091,9 @@ void far StartFightA(int ant, int x, int y, int nx, int ny)
     loser = f_0EC1_0291(nx, ny);
     if (loser >= 0) {
         winner = GetWinner(AlistT[loser], type);
-        AlistT[loser] = (winner & 0x80) + 0x70;
-        LifeA[nx][ny] = (winner & 0x80) + 0x70;
-        AlistM[loser] = 0xa;
+        AlistT[loser] = (winner & ANT_COLONY_RED_BIT) + 0x70;
+        LifeA[nx][ny] = (winner & ANT_COLONY_RED_BIT) + 0x70;
+        AlistM[loser] = ANT_MODE_FIGHT;
         AlistS[loser] = winner;
         f_1496_0395(nx, ny, 0x28);
     }
@@ -1110,15 +1114,15 @@ int far GetWinner(int a, int b)
 
     if (Invincible == 1) {
         RAntsKilled++;
-        if (a & 0x80)
+        if (a & ANT_COLONY_RED_BIT)
             return b;
         return a;
     }
-    levelA = combatLevel[(a & 0x78) >> 3];
-    levelB = combatLevel[(b & 0x78) >> 3];
+    levelA = combatLevel[(a & ANT_CASTE_MASK) >> 3];
+    levelB = combatLevel[(b & ANT_CASTE_MASK) >> 3];
     threshold = combatOdds[(levelA << 2) + levelB];
     if (RRand(10) < threshold) {
-        if (a & 0x80) {
+        if (a & ANT_COLONY_RED_BIT) {
             BlackLost++;
             BAntsKilled++;
         } else {
@@ -1127,7 +1131,7 @@ int far GetWinner(int a, int b)
         }
         return a;
     }
-    if (b & 0x80) {
+    if (b & ANT_COLONY_RED_BIT) {
         BlackLost++;
         BAntsKilled++;
     } else {
@@ -1144,14 +1148,14 @@ void far DoFightA(int index)
 
     x = AlistX[index];
     y = AlistY[index];
-    AlistT[index] = (AlistT[index] & 0xf8) + SRand1(7);
+    AlistT[index] = (AlistT[index] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);
     LifeA[x][y] = AlistT[index];
     if (SRand16() == 0) {
         LifeA[x][y] = AlistS[index];
         AlistT[index] = LifeA[x][y];
-        AlistM[Tindex] = f_1383_0976((AlistT[index] & 0x78) >> 3, AlistT[index]);
+        AlistM[Tindex] = f_1383_0976((AlistT[index] & ANT_CASTE_MASK) >> 3, AlistT[index]);
         AlistS[index] = 0;
-        DeadAntHere(x, y, AlistT[index] & 0x80);
+        DeadAntHere(x, y, AlistT[index] & ANT_COLONY_RED_BIT);
     } else if (fd_3D57_07B2 == 1)
         f_0250_4302(x, y, 1);
 }
@@ -1162,7 +1166,7 @@ void far DeadAntHere(int x, int y, int type)
     int oldY;
     int otile;
 
-    if (++DdPtr >= 100)
+    if (++DdPtr >= ANT_DEAD_RING_SIZE)
         DdPtr = 0;
     oldX = DeadX[DdPtr];
     oldY = DeadY[DdPtr];
@@ -1218,15 +1222,15 @@ void far DoAttackAnt(int index)
         GoInNest(x, y, index);
         return;
     }
-    caste = (attribute & 0x78) >> 3;
+    caste = (attribute & ANT_CASTE_MASK) >> 3;
     if (IsCarryCaste[caste] == 1)
-        attribute = (UnCarryCaste[caste] << 3) | (attribute & 0x87);
-    flags = attribute & 0xf8;
-    dir = f_1383_0C2A(x, y, attribute & 7, attribute ^ 0x80);
+        attribute = (UnCarryCaste[caste] << 3) | (attribute & ANT_COLONY_AND_DIRECTION_MASK);
+    flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
+    dir = f_1383_0C2A(x, y, attribute & ANT_DIRECTION_MASK, attribute ^ 0x80);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     if (MapA[nx][ny] > Barrier) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
@@ -1239,16 +1243,16 @@ void far DoAttackAnt(int index)
         return;
     }
     if (IsYellowAnt(tile) == 1) {
-        if ((MeColor ^ attribute) & 0x80) {
+        if ((MeColor ^ attribute) & ANT_COLONY_RED_BIT) {
             YellowFight(1, index);
             return;
         }
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }
-    if (((tile ^ attribute) & 0x80) == 0) {
-        AlistT[index] = RandTurn(attribute & 7) | flags;
+    if (((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0) {
+        AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         return;
     }

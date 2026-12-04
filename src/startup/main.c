@@ -5,6 +5,10 @@
  * DOS: resident code; segment 15F8; complete original translation unit.
  * Windows: SIMANT, from recorded function pairs in the Windows symbol inventory.
  * Build profile: msc600ax; /AL /Os /Oe /Og.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * app_iteration_hook_noop: root:15F8:0313 is empty; main calls it once per loop after
+ *   incrementing main_iteration_count and before testing pause/simulation.
  */
 
 #include "windows_ids.h"
@@ -51,13 +55,13 @@ extern void far CustomerIDDialog(void);
 extern int far NewGame(int a);
 extern void far app_cleanup_and_exit(char far *message, int code);
 extern int far main_cycle_phase;
-extern int far fd_50F6_0AA6;
+extern int far map_background_redraw_phase;
 extern long far MacTickCount(void);
 extern int far GameSpeed;
 extern void far win_NoWindowsShouldBeLocked(void);
 extern void far snd_service_pending(void);
 extern long far main_iteration_count;
-void far f_15F8_0313(void);
+void far app_iteration_hook_noop(void);
 extern int far GamePaused;
 extern int far MeMoveMe;
 extern int far CurGameTool;
@@ -65,7 +69,7 @@ extern int far game_speed_delay_table[];
 extern void far DoAntSim(void);
 extern int _fastcall win_IsWinOpen(int win);
 extern int _fastcall win_IsWinInFront(int win);
-extern int far fd_50F6_04C0;
+extern int far map_background_redraw_blocked;
 extern void far DrawMap(void);
 extern void far MakeDMap(int a);
 extern int far WaitedEnough(long *stamp, int delay);
@@ -73,7 +77,7 @@ extern int far YardMode;
 extern void far yard_refresh_message_area(void);
 extern void far UpdateYard(void);
 extern void far UpdateEdit(void);
-extern void far f_0250_0ED2(void);
+extern void far edit_post_update_noop(void);
 extern void far ui_pump_events_edge_scroll(void);
 
 void main(int argc, char far * far *argv)
@@ -114,7 +118,7 @@ void main(int argc, char far * far *argv)
     if (NewGame(1) < 0)
         app_cleanup_and_exit("SimAnt cancelled.", 0);
     main_cycle_phase = 0;
-    fd_50F6_0AA6 = 0;
+    map_background_redraw_phase = 0;
     frames = 0;
     MacTickCount();
     GameSpeed = 1;
@@ -123,7 +127,7 @@ void main(int argc, char far * far *argv)
         frames++;
         snd_service_pending();
         main_iteration_count++;
-        f_15F8_0313();
+        app_iteration_hook_noop();
         i = MacTickCount();
         if (GamePaused == 0 || (MeMoveMe != 0 && CurGameTool < 10)) {
             i += game_speed_delay_table[GameSpeed];
@@ -131,16 +135,16 @@ void main(int argc, char far * far *argv)
         }
         if (GameSpeed != 3 || (main_cycle_phase & 3) == 0) {
             if (win_IsWinOpen(WIN_MAP)) {
-                if (fd_50F6_0AA6 >= 0 && !win_IsWinInFront(WIN_MAP) && GameSpeed != 3) {
-                    if (fd_50F6_04C0 == 0) {
-                        if (fd_50F6_0AA6 & 1)
+                if (map_background_redraw_phase >= 0 && !win_IsWinInFront(WIN_MAP) && GameSpeed != 3) {
+                    if (map_background_redraw_blocked == 0) {
+                        if (map_background_redraw_phase & 1)
                             DrawMap();
-                        fd_50F6_0AA6 ^= 1;
+                        map_background_redraw_phase ^= 1;
                     }
                 } else {
                     MakeDMap(0);
                     DrawMap();
-                    fd_50F6_0AA6 = 0;
+                    map_background_redraw_phase = 0;
                 }
             }
             if (win_IsWinOpen(WIN_YARD)) {
@@ -151,7 +155,7 @@ void main(int argc, char far * far *argv)
             }
             if (win_IsWinOpen(WIN_EDIT)) {
                 UpdateEdit();
-                f_0250_0ED2();
+                edit_post_update_noop();
             }
             last = frames;
             do
@@ -163,6 +167,6 @@ void main(int argc, char far * far *argv)
     }
 }
 
-void far f_15F8_0313(void)
+void far app_iteration_hook_noop(void)
 {
 }

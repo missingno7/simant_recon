@@ -14,7 +14,7 @@ extern int far access(char far *path, int mode);
 extern void far Punt(char far *format, ...);
 extern int far WinPrintf(char far *format, ...);
 extern int far OpenDB(char far *name);
-extern void far f_1B28_0068(void);
+extern void far res_cache_maintenance_noop(void);
 extern void far * far ch_CreateTable(int size);
 extern char far * far ch_LookUpId(int object, int kind, void far *table);
 extern int far ch_AddEntry(int object, int kind, void far *table, char far *handle);
@@ -50,7 +50,7 @@ int far db_SetDataBase(char far *name)
 
     db_closed = 0;
     if (db_numOfHandles)
-        f_1B28_0068();
+        res_cache_maintenance_noop();
     if (db_cacheTable == 0L)
         db_cacheTable = ch_CreateTable(0);
     db_handles[db_numOfHandles] = OpenDB(name);
@@ -95,7 +95,7 @@ char far * far db_LoadObject(int object, int kind)
         Punt("Load attempt with database closed");
     handle = ch_LookUpId(object, kind, db_cacheTable);
     if (!handle) {
-        f_1B28_0068();
+        res_cache_maintenance_noop();
         for (i = 0; i < db_numOfHandles; i++) {
             if ((handle = DBRecall(db_handles[i], object, kind, &size)) != 0L) {
                 if (!ch_AddEntry(object, kind, db_cacheTable, handle))
@@ -176,7 +176,7 @@ void far db_CloseDataBase(void)
 
 void far db_ReplaceObject(int object, int kind, int a3, int a4, int a5, int a6)
 {
-    f_1B28_0068();
+    res_cache_maintenance_noop();
     DBDelete(db_handles[0], object, kind);
     db_UnhookObject(object, kind);
     DBAdd(db_handles[0], a4, a5, a6, object, kind, a3);
@@ -184,7 +184,7 @@ void far db_ReplaceObject(int object, int kind, int a3, int a4, int a5, int a6)
 
 void far db_SaveObject(int object, int kind, int a3, int a4, int a5, int a6)
 {
-    f_1B28_0068();
+    res_cache_maintenance_noop();
     db_UnhookObject(object, kind);
     DBAdd(db_handles[0], a4, a5, a6, object, kind, a3);
 }

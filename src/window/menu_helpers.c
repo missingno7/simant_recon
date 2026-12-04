@@ -6,6 +6,16 @@
  * Windows: GR, from recorded function pairs in the Windows symbol inventory. Some pairs are HIGH
  * confidence, not confirmed.
  * Build profile: msc600ax; /AL /Os /Oe /Og /Gs /Zi.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * menu_set_prefix_10: root:1FD2:0077 selects title[id>>4] when low nibble is zero, else
+ *   item[id>>4][(id-1)&15], then replaces its prefix byte with (old&80h)+10h.
+ * menu_set_prefix_20: root:1FD2:00D6 selects title[id>>4] when low nibble is zero, else
+ *   item[id>>4][(id-1)&15], then replaces its prefix byte with (old&80h)+20h.
+ * input_event_ring_modulus: Input enqueue/dequeue wrap indexes at this word (initialized 7).
+ * input_event_ring_state: Source spells this 18-byte state as Timer, but assembly uses +0 count,
+ *   +2 write index, +4 read index, +12 buffer offset for the 16-byte input_event ring. The
+ *   reused structure layout is not a timer semantic claim.
  */
 
 #include "rect.h"
@@ -54,8 +64,8 @@ int menu_normal_text_colour = 0xb0b;
  */
 int menu_disabled_text_colour = 0xf0f;
 struct Event near input_queue[7];
-int g_5FF0 = 7;
-struct Timer g_5FF2 = { { 0, 0, 0, 0xff }, 0, (int)(struct Event near *)input_queue, 5, 0, 10, 0 };
+int input_event_ring_modulus = 7;
+struct Timer input_event_ring_state = { { 0, 0, 0, 0xff }, 0, (int)(struct Event near *)input_queue, 5, 0, 10, 0 };
 struct Timer g_6004 = { { 0, 0, 100, 100 }, input_enqueue_event_args, 1, 1, 1, 0, 10 };
 struct Timer g_6016 = { { 0, 0, 100, 100 }, mouse_default_cursor_thunk, 1, 1, 1, 0, -1 };
 struct Timer g_6028 = { { 0, 0, 100, 100 }, mouse_default_cursor_thunk, 1, 1, 1, 0, -1 };
@@ -101,7 +111,7 @@ void far menu_set_enabled(int id, int on)
         menu_disable(id);
 }
 
-void far f_1FD2_0077(int id)
+void far menu_set_prefix_10(int id)
 {
     char far *p;
 
@@ -112,7 +122,7 @@ void far f_1FD2_0077(int id)
     *p = (*p & 0x80) + 0x10;
 }
 
-void far f_1FD2_00D6(int id)
+void far menu_set_prefix_20(int id)
 {
     char far *p;
 
@@ -207,12 +217,12 @@ void far input_capture_screen(void)
     input_prepend_cursor_region(gfx_screen_rect(), mouse_default_cursor_thunk, 100);
 }
 
-extern char far fd_5071_0728[];
+extern char far input_cursor_regions[];
 extern void far hotbox_remove_id(int ticks, char far *slot);
 
 void far input_release_screen_capture(void)
 {
-    hotbox_remove_id(100, fd_5071_0728);
+    hotbox_remove_id(100, input_cursor_regions);
 }
 
 extern void far hotbox_prepend(struct Timer far *t, char far *slot);
@@ -228,7 +238,7 @@ void far input_prepend_cursor_region(struct Rect far *r, void (far *fn)(), int t
     g_6016.r.bottom = r->bottom;
     g_6016.ticks = ticks;
     g_6016.fn = fn;
-    hotbox_prepend(&g_6016, fd_5071_0728);
+    hotbox_prepend(&g_6016, input_cursor_regions);
 }
 
 /*
@@ -236,7 +246,7 @@ void far input_prepend_cursor_region(struct Rect far *r, void (far *fn)(), int t
  */
 void far input_remove_cursor_region(int ticks)
 {
-    hotbox_remove_id(ticks, fd_5071_0728);
+    hotbox_remove_id(ticks, input_cursor_regions);
 }
 
 extern void far hotbox_append(struct Timer far *t, char far *slot);
@@ -252,11 +262,11 @@ void far input_append_cursor_region(struct Rect far *r, void (far *fn)(), int ti
     g_6016.r.bottom = r->bottom;
     g_6016.ticks = ticks;
     g_6016.fn = fn;
-    hotbox_remove_id(ticks, fd_5071_0728);
-    hotbox_append(&g_6016, fd_5071_0728);
+    hotbox_remove_id(ticks, input_cursor_regions);
+    hotbox_append(&g_6016, input_cursor_regions);
 }
 
-extern char far fd_5071_03C4[];
+extern char far input_object_hit_regions[];
 
 void far input_register_object_rect(struct Rect far *r, int ticks)
 {
@@ -265,16 +275,16 @@ void far input_register_object_rect(struct Rect far *r, int ticks)
     g_6004.r.right = r->right;
     g_6004.r.bottom = r->bottom;
     g_6004.ticks = ticks;
-    hotbox_remove_id(ticks, fd_5071_03C4);
-    hotbox_prepend(&g_6004, fd_5071_03C4);
+    hotbox_remove_id(ticks, input_object_hit_regions);
+    hotbox_prepend(&g_6004, input_object_hit_regions);
 }
 
 void far input_remove_object_rect(int ticks)
 {
-    hotbox_remove_id(ticks, fd_5071_03C4);
+    hotbox_remove_id(ticks, input_object_hit_regions);
 }
 
-extern char far fd_5071_0060[];
+extern char far input_proximity_regions[];
 
 /*
  * Register a window proximity rectangle in the proximity-region chain.
@@ -286,8 +296,8 @@ void far input_register_proximity_rect(struct Rect far *r, int ticks)
     g_603A.r.right = r->right;
     g_603A.r.bottom = r->bottom;
     g_603A.ticks = ticks;
-    hotbox_remove_id(ticks, fd_5071_0060);
-    hotbox_prepend(&g_603A, fd_5071_0060);
+    hotbox_remove_id(ticks, input_proximity_regions);
+    hotbox_prepend(&g_603A, input_proximity_regions);
 }
 
 /*
@@ -295,7 +305,7 @@ void far input_register_proximity_rect(struct Rect far *r, int ticks)
  */
 void far input_remove_proximity_rect(int ticks)
 {
-    hotbox_remove_id(ticks, fd_5071_0060);
+    hotbox_remove_id(ticks, input_proximity_regions);
 }
 
 extern int far hotbox_get_rect(int id, char far *slot, struct Rect far *out);
@@ -305,7 +315,7 @@ extern int far hotbox_get_rect(int id, char far *slot, struct Rect far *out);
  */
 int far input_get_object_hit_rect(int id, struct Rect far *out)
 {
-    return hotbox_get_rect(id, fd_5071_03C4, out);
+    return hotbox_get_rect(id, input_object_hit_regions, out);
 }
 
 extern int near mouse_x_pixels;
@@ -331,7 +341,7 @@ extern void far hotbox_contains_pointer(int ticks, char far *slot);
  */
 void far input_probe_object_hit_rect(int ticks)
 {
-    hotbox_contains_pointer(ticks, fd_5071_03C4);
+    hotbox_contains_pointer(ticks, input_object_hit_regions);
 }
 
 extern unsigned char near mouse_button_state;
@@ -406,11 +416,11 @@ void far SetMenuItemState(int id, char state)
     *g_6054->items[id >> 4][id & 15] = state;
 }
 
-extern void (far * near g_9130)(void);
+extern void (far * near gfx_select_large_font_hook)(void);
 extern struct Rect far menu_bar_rect;
 extern char near gfx_font_height_pixels;
-extern int near g_3DE4;
-extern int near g_3DE2;
+extern int near gfx_fill_pattern;
+extern int near gfx_background_colour;
 extern void far GRectFill(struct Rect far *rect, int color);
 extern unsigned far _fstrlen(char far *s);
 extern int far menu_title_char_counts[];
@@ -429,12 +439,12 @@ int far menu_layout_bar(int draw)
 
     if (!g_6054)
         return 0;
-    g_9130();
+    gfx_select_large_font_hook();
     menu_bar_rect = *gfx_screen_rect();
     menu_bar_rect.bottom = gfx_font_height_pixels + menu_bar_rect.top + 3;
     menu_set_draw_colours(1);
     if (draw)
-        GRectFill(&menu_bar_rect, g_3DE2 | g_3DE4);
+        GRectFill(&menu_bar_rect, gfx_background_colour | gfx_fill_pattern);
     i = 0;
     total = 0;
     for (t = g_6054->titles; *t; t++) {

@@ -45,7 +45,7 @@ void far ui_edit_text_at_cells(int col, int row, char far *text, int maxLen, int
 #include "event.h"
 
 extern int clip_window_z_order;
-extern char g_4366;
+extern char kbd_pointer_suppressed;
 extern int _fastcall win_GetEvent(struct Event far *ev);
 extern int far f_1FD2_0542(void);
 extern void far kbd_disable_mouse_emulation(void);
@@ -95,7 +95,7 @@ int far ui_edit_text_field(int x, int y, char far *text, int maxLen, int flags)
     if (maxLen <= 0)
         maxLen = 200;
     maxLen--;
-    g_4366 = 1;
+    kbd_pointer_suppressed = 1;
     pos = 0;
     editing = 1;
     while (editing) {
@@ -223,7 +223,7 @@ done:
 cancel:
     len = -1;
 out:
-    g_4366 = 0;
+    kbd_pointer_suppressed = 0;
     kbd_enable_mouse_emulation();
     text_entry_pending_key = 0;
     return len + 1;

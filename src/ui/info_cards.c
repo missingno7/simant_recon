@@ -349,7 +349,7 @@ extern void far * far _fmemcpy(void far *, void far *, unsigned int);
 extern int _fastcall win_DrawBitMap(int x, int y, int id);
 extern void far * far _fmemchr(void far *, int, unsigned int);
 extern void far * far _fmemmove(void far *, void far *, unsigned int);
-extern void far f_277D_000B(char far *text);
+extern void far debug_message_noop(char far *text);
 
 struct PicRec {
     int id;
@@ -494,7 +494,7 @@ void far DisplayCard(int card)
                     tlen += nul - q;
                 }
                 WinPrintf("\nINFO TEXT REC: %d\n", rez);
-                f_277D_000B(text);
+                debug_message_noop(text);
                 tr.r.left += r.left;
                 tr.r.top += r.top;
                 tr.r.right += r.left;

@@ -37,9 +37,9 @@ void far app_exit_demo_expired(void)
 
 extern Handle far db_LoadObject(int object, int kind);
 extern void far Punt(char far *format, ...);
-extern unsigned char near g_8EC0[];
+extern unsigned char near mono_pattern_inverted_prefix[];
 extern void far db_PurgeObject(int object, int kind);
-extern unsigned char near g_8ED8[];
+extern unsigned char near mono_minimap_pattern_data[];
 
 void far LoadMonoPats(void)
 {
@@ -53,7 +53,7 @@ void far LoadMonoPats(void)
     if (h == 0 || **(int far * far *)h != 0x300)
         Punt("Cannot load monochrome patterns.");
     src = (unsigned char far *)*h + 2;
-    dst = g_8EC0;
+    dst = mono_pattern_inverted_prefix;
     n = 0x18;
     for (i = 0; i < n; i++)
         *dst++ = ~*src++;
@@ -61,9 +61,12 @@ void far LoadMonoPats(void)
     h = db_LoadObject(0x271a, 0x16);
     if (h == 0)
         Punt("Cannot load monochrome patterns.");
+    /* The original signed-header path writes 0..1016 bytes for header
+     * values 0..127 and zero for 128..255; the DOS tail extent is unproven.
+     */
     n = (*h)[1] << 3;
     src = (unsigned char far *)*h + 2;
-    dst = g_8ED8;
+    dst = mono_minimap_pattern_data;
     for (i = 0; i < n; i++)
         *dst++ = ~*src++;
     db_PurgeObject(0x271a, 0x16);
@@ -89,24 +92,24 @@ void far bios_probe_reset_disks(void)
 
 static int g_2BD4 = 1;
 
-extern void far f_171C_0676(int flag);
-extern void far f_277D_000B(char far *msg);
+extern void far mem_debug_option_noop(int flag);
+extern void far debug_message_noop(char far *msg);
 extern void far mem_dump_heap(char far *msg);
 extern int far snd_requested_driver_mode;
 extern void far snd_shutdown_device_channels(void);
 extern void far input_shutdown_hooks(void);
 extern void far gfx_restore_text_mode(void);
 extern int far puts(char far *s);
-extern void far pascal f_00DE_000A(int code);
+extern void far pascal app_exit_hook_noop(int code);
 extern void far exit(int code);
 
 void far app_cleanup_and_exit(char far *msg, int flag)
 {
-    f_171C_0676(0);
+    mem_debug_option_noop(0);
     switch (g_2BD4++) {
     case 0:
         g_2BD4 = 1;
-        f_277D_000B(msg);
+        debug_message_noop(msg);
     case 1:
         g_2BD4 = 2;
         if (flag)
@@ -120,7 +123,7 @@ void far app_cleanup_and_exit(char far *msg, int flag)
         puts(msg);
     }
     if (flag)
-        f_00DE_000A(1);
+        app_exit_hook_noop(1);
     exit(0);
 }
 

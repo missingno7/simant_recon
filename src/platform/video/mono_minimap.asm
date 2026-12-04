@@ -7,7 +7,7 @@
 ; Build profile: masm510; /Mx.
 
 _DATA	segment word public 'DATA'
-	extrn	_g_8ED8:byte
+	extrn	_mono_minimap_pattern_data:byte
 _DATA	ends
 DGROUP	group	_DATA
 
@@ -19,6 +19,8 @@ S01B_TEXT	segment word public 'CODE'
 	public	_WindowsMono_MakeTable2x2a
 	public	_WindowsMono_MakeTable2x2b
 
+; Reads use _mono_minimap_pattern_data + 8*row + (selector & 7) + lane.
+; The 584-byte Win16 payload does not establish a DOS tail extent.
 _WindowsMono_MakeTable4x4a	proc	far
 	push bp
 	mov bp, sp
@@ -27,7 +29,7 @@ _WindowsMono_MakeTable4x4a	proc	far
 	push ds
 	mov bx, word ptr [bp+0Eh]
 	and bx, 7
-	add bx, offset DGROUP:_g_8ED8
+	add bx, offset DGROUP:_mono_minimap_pattern_data
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
 	mov cx, 40h
@@ -87,7 +89,7 @@ _WindowsMono_MakeTable4x4b	proc	far
 	push ds
 	mov bx, word ptr [bp+10h]
 	and bx, 7
-	add bx, offset DGROUP:_g_8ED8
+	add bx, offset DGROUP:_mono_minimap_pattern_data
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
 	mov cx, 20h
@@ -147,7 +149,7 @@ _WindowsMono_MakeTable2x2a	proc	far
 	push ds
 	mov bx, word ptr [bp+0Eh]
 	and bx, 7
-	add bx, offset DGROUP:_g_8ED8
+	add bx, offset DGROUP:_mono_minimap_pattern_data
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
 	mov cx, 20h
@@ -224,7 +226,7 @@ _WindowsMono_MakeTable2x2b	proc	far
 	push ds
 	mov bx, word ptr [bp+0Eh]
 	and bx, 7
-	add bx, offset DGROUP:_g_8ED8
+	add bx, offset DGROUP:_mono_minimap_pattern_data
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
 	mov cx, 10h

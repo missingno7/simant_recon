@@ -5,6 +5,33 @@
  * DOS: resident code; segment 00F8; complete original translation unit.
  * Windows: SIMANT, from recorded function pairs in the Windows symbol inventory. Some pairs are
  * HIGH confidence, not confirmed.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * ui_diag_y_step_noop: root:00F8:0365 is an empty far hook called by goStepSE, goStepSW and
+ *   goStepNW after the Y component when step==1.
+ * ui_ne_y_step_noop: root:00F8:036D is an empty far hook called by goStepNE after the Y
+ *   component when step==1.
+ * ui_up_step_noop: root:00F8:0375 is an empty far hook called by goStepUp after an unclamped
+ *   unit step.
+ * ui_down_step_noop: root:00F8:037D is an empty far hook called by goStepDown after an unclamped
+ *   unit step.
+ * ui_right_step_noop: root:00F8:0385 is an empty far hook called by goStepRight after an
+ *   unclamped unit step.
+ * ui_diag_x_step_noop: root:00F8:038D is an empty far hook called by all four diagonal step
+ *   helpers after an unclamped X component when step==1.
+ * ui_left_step_noop: root:00F8:039D is an empty far hook called by goStepLeft after an unclamped
+ *   unit step.
+ * kbd_escape_test_legacy: root:00F8:040F polls key availability; if available, consumes key and
+ *   assigns boolean (key==27) to k. Returns 1 for that boolean or k==12, else 0. With no key, k
+ *   is uninitialized stack residue; no caller found. Not a reliable Escape/form-feed predicate.
+ * ui_startup_hook_noop: root:00F8:02E7 has only zero-sized stack check and return; initStuff
+ *   calls it before OverlayOutsideTiles.
+ * ui_startup_query_empty_hook: root:00F8:02EF has only zero-sized stack check and return;
+ *   initStuff tests AX against zero before InitSimVars/SeedSRand/SeedRRand. Source body declares
+ *   void; no explicit query result is defined. The caller dependence on returned AX is retained,
+ *   no recovered identity claimed.
+ * yard_message_bitmap_pointer: res_lookup_dynamic_balloon returns this pointer for type
+ *   2/resource 30001 (PIC_YARD_MESSAGE_BUFFER), else other/null branches.
  */
 
 #include "pictures_ids.h"
@@ -85,7 +112,7 @@ void far SetMapTitle(void)
 static long g_8BA4;
 extern int far WaitedEnough(long far *, int);
 extern int far ui_pending_menu_item;
-extern char far fd_55B3_2CBA;
+extern char far ui_periodic_event_pump_active;
 void far ui_pump_events_edge_scroll(void);
 
 /*
@@ -94,9 +121,9 @@ void far ui_pump_events_edge_scroll(void);
 void far ui_pump_events_periodically(void)
 {
     if (WaitedEnough(&g_8BA4, 2) && ui_pending_menu_item == 0) {
-        fd_55B3_2CBA = 1;
+        ui_periodic_event_pump_active = 1;
         ui_pump_events_edge_scroll();
-        fd_55B3_2CBA = 0;
+        ui_periodic_event_pump_active = 0;
     }
 }
 
@@ -175,11 +202,11 @@ void far SetSimCursor(void)
 {
 }
 
-void far f_00F8_02E7(void)
+void far ui_startup_hook_noop(void)
 {
 }
 
-void far f_00F8_02EF(void)
+void far ui_startup_query_empty_hook(void)
 {
 }
 
@@ -210,27 +237,27 @@ void far f_00F8_035D(void)
 {
 }
 
-void far f_00F8_0365(void)
+void far ui_diag_y_step_noop(void)
 {
 }
 
-void far f_00F8_036D(void)
+void far ui_ne_y_step_noop(void)
 {
 }
 
-void far f_00F8_0375(void)
+void far ui_up_step_noop(void)
 {
 }
 
-void far f_00F8_037D(void)
+void far ui_down_step_noop(void)
 {
 }
 
-void far f_00F8_0385(void)
+void far ui_right_step_noop(void)
 {
 }
 
-void far f_00F8_038D(void)
+void far ui_diag_x_step_noop(void)
 {
 }
 
@@ -238,7 +265,7 @@ void far InvalQueenStorageDisp(void)
 {
 }
 
-void far f_00F8_039D(void)
+void far ui_left_step_noop(void)
 {
 }
 
@@ -248,21 +275,21 @@ void far MakeDMap(void)
 
 extern int far MapPlane;
 extern Point far MapPnt;
-extern int far fd_50F6_10E0;
-extern int far fd_50F6_10DE;
+extern int far edit_view_columns_tiles;
+extern int far edit_view_rows_tiles;
 
 int far TileIsVisible(int plane, int x, int y)
 {
     int r;
 
-    r = MapPlane == plane && MapPnt.x <= x && MapPnt.x + fd_50F6_10E0 > x
-        && MapPnt.y <= y && MapPnt.y + fd_50F6_10DE > y;
+    r = MapPlane == plane && MapPnt.x <= x && MapPnt.x + edit_view_columns_tiles > x
+        && MapPnt.y <= y && MapPnt.y + edit_view_rows_tiles > y;
     return r;
 }
 
 extern int far kbd_read_key_code(void);
 
-int far f_00F8_040F(void)
+int far kbd_escape_test_legacy(void)
 {
     int k;
 
@@ -332,7 +359,7 @@ void far OpenMapYard(int unused)
 }
 
 extern char far *far yardBalloon;
-extern char far *far fd_55B3_2A3A;
+extern char far *far yard_message_bitmap_pointer;
 
 /*
  * Resolve dynamic type-2 objects 30000/30001; other requests return null.
@@ -344,7 +371,7 @@ char far * far res_lookup_dynamic_balloon(int object, int type)
         case PIC_HUMAN_BALLOON_BUFFER:
             return yardBalloon;
         case PIC_YARD_MESSAGE_BUFFER:
-            return fd_55B3_2A3A;
+            return yard_message_bitmap_pointer;
         }
     }
     return 0;

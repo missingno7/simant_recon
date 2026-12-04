@@ -32,9 +32,9 @@ extern void far font_PrintStr(int x, int y, char far *text);
 extern char far * far _fstrncpy(char far *dst, char far *src, unsigned int n);
 
 extern int near _foreColor;
-extern char near g_3DE4;
+extern char near gfx_fill_pattern;
 extern char near gfx_display_mode;
-extern unsigned int (far * near g_9140)(int x0, int y0, int x1, int y1);
+extern unsigned int (far * near gfx_picture_size_hook)(int x0, int y0, int x1, int y1);
 extern void (far * near gfx_capture_rect_hook)(int x0, int y0, int x1, int y1, char far *buffer);
 
 int _fastcall win_DrawBitMap(int x, int y, int id);
@@ -71,14 +71,14 @@ int _fastcall win_DrawBitMap(int x, int y, int id)
             if (gfx_display_mode == 2) {
                 x1 = ((x & ~1) + pic->width + 3) & ~1;
                 y1 = pic->height + y;
-                h = malloc((*g_9140)(x & ~1, y, x1, y1));
+                h = malloc((*gfx_picture_size_hook)(x & ~1, y, x1, y1));
                 (*gfx_capture_rect_hook)(x & ~1, y, x1, y1, h);
                 gfx_tandy_mask_to_buffer((char far *)pic + 8, h, x & 1, 0);
                 GPutPic(x & ~1, y, h);
             } else {
                 x1 = ((x & ~7) + pic->width + 15) & ~7;
                 y1 = pic->height + y;
-                n = (*g_9140)(x & ~7, y, x1, y1);
+                n = (*gfx_picture_size_hook)(x & ~7, y, x1, y1);
                 WinPrintf("\nGGetPic - trans @ %d, %d (%d, %d), bytes=%u", x & ~7, y, x1, y1, n);
                 h = malloc(n + 1);
                 h[n] = 0xf3;
@@ -104,7 +104,7 @@ int _fastcall win_DrawBitMap(int x, int y, int id)
 void _fastcall win_DrawBitMapAtObj(int id, struct Rect far *rect)
 {
     if (!win_DrawBitMap(rect->left, rect->top, id))
-        GRectFill(rect, g_3DE4 | _foreColor);
+        GRectFill(rect, gfx_fill_pattern | _foreColor);
 }
 
 void _fastcall win_DrawBitMapAtObjNum(int obj, int id)
@@ -114,7 +114,7 @@ void _fastcall win_DrawBitMapAtObjNum(int obj, int id)
     win_LockWin(obj);
     rect = (struct Rect far *)win_ObjAddr(obj);
     if (!win_DrawBitMap(rect->left, rect->top, id))
-        GRectFill(rect, g_3DE4 | _foreColor);
+        GRectFill(rect, gfx_fill_pattern | _foreColor);
     win_UnlockWin(obj);
 }
 

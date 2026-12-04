@@ -1,3 +1,4 @@
+#include "world_ids.h"
 /*
  * Updates colony scent and alarm maps. It fills nest holes in the scent representation, smooths
  * alarms and decays pheromone levels.
@@ -8,14 +9,14 @@
  */
 
 extern unsigned char far HoleMapB[];
-extern unsigned char far MapA[128][64];
-extern unsigned char far PherMapBN[64][32];
+extern unsigned char far MapA[WORLD_SURFACE_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far PherMapBN[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
 extern unsigned char far HoleMapR[];
-extern unsigned char far PherMapRN[64][32];
-extern unsigned char far PherMapBT[64][32];
-extern unsigned char far PherMapRT[64][32];
-extern unsigned char far PherMapA[64][32];
-extern unsigned char far pheromone_diffusion_snapshot[64][32];
+extern unsigned char far PherMapRN[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
+extern unsigned char far PherMapBT[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
+extern unsigned char far PherMapRT[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
+extern unsigned char far PherMapA[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
+extern unsigned char far pheromone_diffusion_snapshot[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];
 extern char far Dy8[8];
 extern char far Dx8[8];
 
@@ -25,8 +26,8 @@ void far FillHolesBN(void)
 
     for (y = 0; y < 64; y++) {
         if (HoleMapB[y]) {
-            if ((MapA[HoleMapB[y]][y] == 0x51) == 0)
-                PherMapBN[HoleMapB[y] >> 1][y >> 1] = 0xff;
+            if ((MapA[HoleMapB[y]][y] == WORLD_SURFACE_PEBBLE_BLOCKED) == 0)
+                PherMapBN[HoleMapB[y] >> 1][y >> 1] = WORLD_SCENT_HOLE_LEVEL;
             else
                 PherMapBN[HoleMapB[y] >> 1][y >> 1] = 0;
         }
@@ -39,8 +40,8 @@ void far FillHolesRN(void)
 
     for (y = 0; y < 64; y++) {
         if (HoleMapR[y]) {
-            if ((MapA[HoleMapR[y]][y] == 0x51) == 0)
-                PherMapRN[HoleMapR[y] >> 1][y >> 1] = 0xff;
+            if ((MapA[HoleMapR[y]][y] == WORLD_SURFACE_PEBBLE_BLOCKED) == 0)
+                PherMapRN[HoleMapR[y] >> 1][y >> 1] = WORLD_SCENT_HOLE_LEVEL;
             else
                 PherMapRN[HoleMapR[y] >> 1][y >> 1] = 0;
         }
@@ -52,8 +53,8 @@ void far ColonySmellBN(void)
     int x;
     int y;
 
-    for (x = 0; x < 64; x++) {
-        for (y = 0; y < 32; y++) {
+    for (x = 0; x < WORLD_SCENT_WIDTH; x++) {
+        for (y = 0; y < WORLD_SCENT_HEIGHT; y++) {
             if (PherMapBN[x][y] != 0)
                 PherMapBN[x][y]--;
         }
@@ -65,8 +66,8 @@ void far ColonySmellRN(void)
     int x;
     int y;
 
-    for (x = 0; x < 64; x++) {
-        for (y = 0; y < 32; y++) {
+    for (x = 0; x < WORLD_SCENT_WIDTH; x++) {
+        for (y = 0; y < WORLD_SCENT_HEIGHT; y++) {
             if (PherMapRN[x][y] != 0)
                 PherMapRN[x][y]--;
         }
@@ -79,10 +80,10 @@ void far ColonySmellBT(void)
     int y;
     int smell;
 
-    for (x = 0; x < 64; x++) {
-        for (y = 0; y < 32; y++) {
+    for (x = 0; x < WORLD_SCENT_WIDTH; x++) {
+        for (y = 0; y < WORLD_SCENT_HEIGHT; y++) {
             smell = PherMapBT[x][y];
-            if (smell < 8)
+            if (smell < WORLD_TRAIL_DECAY_CUTOFF)
                 PherMapBT[x][y] = 0;
             else
                 PherMapBT[x][y] = smell - (smell >> 1);
@@ -96,12 +97,12 @@ void far ColonySmellRT(void)
     int y;
     int smell;
 
-    for (x = 0; x < 64; x++) {
-        for (y = 0; y < 32; y++) {
+    for (x = 0; x < WORLD_SCENT_WIDTH; x++) {
+        for (y = 0; y < WORLD_SCENT_HEIGHT; y++) {
             smell = PherMapRT[x][y];
             if (smell <= 0)
                 continue;
-            if (smell < 8)
+            if (smell < WORLD_TRAIL_DECAY_CUTOFF)
                 PherMapRT[x][y] = 0;
             else
                 PherMapRT[x][y] -= smell >> 1;
@@ -109,6 +110,9 @@ void far ColonySmellRT(void)
     }
 }
 
+/* Read all neighbors from the snapshot. Missing edge neighbors contribute zero;
+ * the neighbor sum is still divided by four, then averaged with self. Keep only >8.
+ * DOS 1496:025E; no edge renormalization or diagonal diffusion. */
 void far SmoothAlarm(void)
 {
     int x;
@@ -116,11 +120,11 @@ void far SmoothAlarm(void)
     int sum;
     int v;
 
-    for (x = 0; x < 64; x++)
-        for (y = 0; y < 32; y++)
+    for (x = 0; x < WORLD_SCENT_WIDTH; x++)
+        for (y = 0; y < WORLD_SCENT_HEIGHT; y++)
             pheromone_diffusion_snapshot[x][y] = PherMapA[x][y];
-    for (x = 0; x < 64; x++) {
-        for (y = 0; y < 32; y++) {
+    for (x = 0; x < WORLD_SCENT_WIDTH; x++) {
+        for (y = 0; y < WORLD_SCENT_HEIGHT; y++) {
             sum = 0;
             if (x > 0)
                 sum += pheromone_diffusion_snapshot[x - 1][y];
@@ -131,7 +135,7 @@ void far SmoothAlarm(void)
             if (y < 31)
                 sum += pheromone_diffusion_snapshot[x][y + 1];
             v = (pheromone_diffusion_snapshot[x][y] + (sum >> 2)) >> 1;
-            if (v > 8)
+            if (v > WORLD_ALARM_KEEP_THRESHOLD)
                 PherMapA[x][y] = v;
             else
                 PherMapA[x][y] = 0;
@@ -146,8 +150,8 @@ void far AlarmHere(int x, int y, int level)
     x >>= 1;
     y >>= 1;
     v = PherMapA[x][y] + level;
-    if (v > 200)
-        v = 200;
+    if (v > WORLD_ALARM_ADD_CAP)
+        v = WORLD_ALARM_ADD_CAP;
     PherMapA[x][y] = v;
 }
 
@@ -215,6 +219,8 @@ void far DecTSmell(int x, int y, int red)
     }
 }
 
+/* Arguments x,y are already half-resolution scent coordinates, unlike JamScent
+ * and AlarmHere surface coordinates. Out-of-grid neighbors return zero (DOS GetSmellT). */
 int far GetSmellT(int x, int y, int dir, int red)
 {
     int nx;

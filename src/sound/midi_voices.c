@@ -6,6 +6,10 @@
  * Windows: none (DOS only), based on the platform-specific code or DOS release data.
  * Build profile: msc600ax; /AL /Os /Oe /Og /Gs /Zi.
  * Steered functions: snd_stop_assigned_voices.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * snd_program_change_noop: root:295C:0577 is one RETF, selected by instrument-program dispatch
+ *   entries 1,3,4,5,7.
  */
 
 #include "hardware_ids.h"
@@ -44,7 +48,7 @@ void far snd_midi_note_on(int dev, int a, int b, int c);
 void far snd_midi_percussion_on(int dev, int a, int b);
 void far snd_midi_note_off(int a, int b, int dev);
 void far snd_midi_percussion_off(int a, int b, int dev);
-void far f_295C_0577(void);
+void far snd_program_change_noop(void);
 void far snd_midi_select_program(int dev, int a);
 extern void far snd_start_sample_note();
 extern void far snd_opl_set_note_level();
@@ -66,7 +70,7 @@ void (far *g_7524[8])() = {
     0, snd_stop_sample_voice, snd_opl_clear_voice_pitch, snd_ps1_silence_voice, snd_regchip_silence_voice, snd_tandy_silence_voice, snd_midi_note_off, snd_midi_percussion_off
 };
 void (far *g_7544[8])() = {
-    0, f_295C_0577, snd_opl_select_instrument, f_295C_0577, f_295C_0577, f_295C_0577, snd_midi_select_program, f_295C_0577
+    0, snd_program_change_noop, snd_opl_select_instrument, snd_program_change_noop, snd_program_change_noop, snd_program_change_noop, snd_midi_select_program, snd_program_change_noop
 };
 
 /*
@@ -78,7 +82,7 @@ void far snd_set_voice_volume_scale(int volume)
 }
 
 extern struct Chan far snd_voice_slots[];
-extern struct Slot far fd_55B3_6B4E[];
+extern struct Slot far snd_sample_voice_status_views[];
 extern void far snd_queue_sample_release(struct Snd far *snd);
 int far snd_choose_voice_by_priority(int type, int prio);
 
@@ -92,12 +96,12 @@ void far snd_reap_finished_sample_voices(void)
     struct Snd far *s;
 
     for (i = 0; (c = &snd_voice_slots[i])->type; i++) {
-        if (c->type == 1 && fd_55B3_6B4E[c->num].busy == 0) {
+        if (c->type == 1 && snd_sample_voice_status_views[c->num].busy == 0) {
             c->priority = 0;
-            s = fd_55B3_6B4E[c->num].snd;
+            s = snd_sample_voice_status_views[c->num].snd;
             if (s && s->state == 1)
                 snd_queue_sample_release(s);
-            fd_55B3_6B4E[c->num].snd = 0;
+            snd_sample_voice_status_views[c->num].snd = 0;
         }
     }
 }
@@ -119,12 +123,12 @@ int far snd_choose_voice_by_priority(int type, int prio)
     if (prio < 1)
         return -1;
     for (c = snd_voice_slots; c->type; c = &snd_voice_slots[++i]) {
-        if (c->type == 1 && fd_55B3_6B4E[c->num].busy == 0) {
+        if (c->type == 1 && snd_sample_voice_status_views[c->num].busy == 0) {
             c->priority = 0;
-            s = fd_55B3_6B4E[c->num].snd;
+            s = snd_sample_voice_status_views[c->num].snd;
             if (s && s->state == 1)
                 snd_queue_sample_release(s);
-            fd_55B3_6B4E[c->num].snd = 0;
+            snd_sample_voice_status_views[c->num].snd = 0;
         }
         if (c->type == type) {
             if (c->priority < best || (c->priority == best && c->age > bestAge)) {
@@ -278,7 +282,7 @@ void far snd_midi_percussion_off(int a, int b, int dev)
     snd_mpu_write_data(0);
 }
 
-void far f_295C_0577(void)
+void far snd_program_change_noop(void)
 {
 }
 

@@ -36,7 +36,7 @@ extern int near gfx_screen_width_pixels;
 extern struct Rect far * _fastcall win_WinRectAddr(int win);
 extern void _fastcall win_Recalc(int win);
 extern void far win_rebuild_visible_clips(void);
-extern void (far * far g_62EC)(int win);
+extern void (far * far win_layout_change_hook)(int win);
 extern void far clip_SetWin(int win);
 extern void far clip_expand_by_rect(struct Rect far *r);
 extern void far clip_set_screen_intersection(struct Rect far *r);
@@ -91,7 +91,7 @@ void _fastcall win_toggle_zoom(int win)
     }
     win_Recalc(win);
     win_rebuild_visible_clips();
-    (*g_62EC)(win);
+    (*win_layout_change_hook)(win);
     if (w->flags & WIN_FLAG_ZOOMED) {
         clip_SetWin(win);
         clip_expand_by_rect(&saved);
@@ -256,7 +256,7 @@ void _fastcall win_track_move(struct Event far *ev)
     win_Recalc(win);
     win_UnlockWin(win);
     win_rebuild_visible_clips();
-    (*g_62EC)(win);
+    (*win_layout_change_hook)(win);
     win_redraw_exposed_windows(&orig);
     win_deactivate_pointer_regions(win);
     win_activate_pointer_regions(win);
@@ -333,7 +333,7 @@ void _fastcall win_track_resize(struct Event far *ev)
     win_Recalc(win);
     win_UnlockWin(win);
     win_rebuild_visible_clips();
-    (*g_62EC)(win);
+    (*win_layout_change_hook)(win);
     win_redraw_exposed_windows(&orig);
     win_deactivate_pointer_regions(win);
     win_activate_pointer_regions(win);

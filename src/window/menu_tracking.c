@@ -5,6 +5,10 @@
  * DOS: overlay section 10 (S10); segment 35F5; complete original translation unit.
  * Windows: unknown; no confirmed function pair identifies a symbol group.
  * Build profile: msc600ax; /AL /Os /Og /Oe /Gs /Zi.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * menu_screen_right_bottom: Menu tracking reads this two-word view to clamp right and bottom
+ *   edges; these addresses are gfx_screen_clip_list+4/+6, updated by driver selection.
  */
 
 #include "events_ids.h"
@@ -25,9 +29,9 @@ static int curMenu = -1;
 extern char near fontWidth;
 extern char near gfx_font_height_pixels;
 extern void far GRectOutline(struct Rect far *r, int width);
-extern int near g_3DE4;
+extern int near gfx_fill_pattern;
 extern int near _foreColor;
-extern int near g_3DE2;
+extern int near gfx_background_colour;
 extern void (far * near gfx_set_attributes_hook)(int a, int b, int c);
 extern void far GPutStr(int x, int y, char far *s);
 extern void far input_register_object_rect(struct Rect far *r, int v);
@@ -46,9 +50,9 @@ void far ui_draw_horizontal_button(int x, int y, char far *s, int v)
     r.top = y = gfx_font_height_pixels * (y & 0xff) + (char)(y >> 8) * gfx_font_height_pixels / 14;
     r.bottom = y + gfx_font_height_pixels - 1;
     GRectOutline(&r, -3);
-    (*gfx_set_attributes_hook)(g_3DE2, _foreColor, g_3DE4);
+    (*gfx_set_attributes_hook)(gfx_background_colour, _foreColor, gfx_fill_pattern);
     GRectOutline(&r, -2);
-    (*gfx_set_attributes_hook)(g_3DE2, _foreColor, g_3DE4);
+    (*gfx_set_attributes_hook)(gfx_background_colour, _foreColor, gfx_fill_pattern);
     GPutStr(x, y, s);
     input_register_object_rect(&r, v);
 }
@@ -69,9 +73,9 @@ void far ui_draw_vertical_button(int x, int y, char far *s, int v)
     r.top = y = gfx_font_height_pixels * (y & 0xff) + (char)(y >> 8) * gfx_font_height_pixels / 14;
     r.bottom = y + gfx_font_height_pixels * len - 1;
     GRectOutline(&r, -5);
-    (*gfx_set_attributes_hook)(g_3DE2, _foreColor, g_3DE4);
+    (*gfx_set_attributes_hook)(gfx_background_colour, _foreColor, gfx_fill_pattern);
     GRectOutline(&r, -2);
-    (*gfx_set_attributes_hook)(g_3DE2, _foreColor, g_3DE4);
+    (*gfx_set_attributes_hook)(gfx_background_colour, _foreColor, gfx_fill_pattern);
     while (*s) {
         gfx_put_fixed_font_char(x, y, *s);
         s++;
@@ -80,7 +84,7 @@ void far ui_draw_vertical_button(int x, int y, char far *s, int v)
     input_register_object_rect(&r, v);
 }
 
-extern void (far * near g_9130)(void);
+extern void (far * near gfx_select_large_font_hook)(void);
 extern char far * far * far * far menu_resource_tables;
 extern int far StillDown(void);
 extern int far menu_title_x_pixels[];
@@ -99,7 +103,7 @@ int far menu_track_bar_selection(struct Event far *ev)
     char sel;
     char c;
 
-    (*g_9130)();
+    (*gfx_select_large_font_hook)();
     m = ev->code & OBJ_INDEX_MASK;
     if (menu_resource_tables[0][m][0] & 0x80)
         return 0;
@@ -151,7 +155,7 @@ extern void far timer_wait_double_ticks(int a);
 extern void far kbd_disable_mouse_emulation(void);
 extern void far GetMousePos(struct Pt far *pt);
 extern int far menu_title_char_counts[];
-extern int far fd_55B3_5AA0[2];
+extern int far menu_screen_right_bottom[2];
 extern char far * far GSaveRect(struct Rect far *r);
 extern void far menu_set_draw_colours(int a);
 extern void far Punt(char far *fmt, ...);
@@ -223,16 +227,16 @@ int far menu_track_popup(char far *sel, char far * far *items)
         r.top = gfx_font_height_pixels + 1;
     }
     r.right = fontWidth * maxLen + r.left + 16;
-    if (r.right > fd_55B3_5AA0[0]) {
-        d = r.right - fd_55B3_5AA0[0];
+    if (r.right > menu_screen_right_bottom[0]) {
+        d = r.right - menu_screen_right_bottom[0];
         r.right -= d;
         r.left -= d;
     }
     if (gfx_font_height_pixels + 5 > r.top)
         r.top = gfx_font_height_pixels + 5;
     r.bottom = gfx_font_height_pixels * i + r.top + 6;
-    if (r.bottom > fd_55B3_5AA0[1] - 5) {
-        d = r.bottom - fd_55B3_5AA0[1] + 5;
+    if (r.bottom > menu_screen_right_bottom[1] - 5) {
+        d = r.bottom - menu_screen_right_bottom[1] + 5;
         r.top -= d;
         r.bottom -= d;
     }

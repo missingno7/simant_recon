@@ -5,8 +5,12 @@
  * DOS: resident code; segment 00DE; complete original translation unit.
  * Windows: unknown; no confirmed function pair identifies a symbol group.
  * Build profile: msc600ax; /AL /Os /Zi.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * app_exit_hook_noop: root:00DE:000A ignores its Pascal integer argument and returns with RETF 2
+ *   after the stack check; app_cleanup_and_exit passes 1 before exit.
  */
 
-void far pascal f_00DE_000A(int code)
+void far pascal app_exit_hook_noop(int code)
 {
 }

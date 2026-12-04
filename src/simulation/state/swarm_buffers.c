@@ -10,7 +10,15 @@
  * No game code or inferred padding is defined here.
  */
 
+/* Signed pixel displacement of a drawn swarm sprite from SwarmCentX. Storage is unsigned
+ * bytes; DrawSwarm deliberately accesses signed-char views. Only indices0..15 are drawn. */
 unsigned char far SwarmXB[50];
+/* Signed pixel displacement of a drawn swarm sprite from SwarmCentY. Storage is unsigned
+ * bytes; DrawSwarm deliberately accesses signed-char views. Only indices0..15 are drawn. */
 unsigned char far SwarmYB[50];
+/* Signed pixel displacement of a drawn swarm sprite from SwarmCentX. Storage is unsigned
+ * bytes; DrawSwarm deliberately accesses signed-char views. Only indices0..15 are drawn. */
 unsigned char far SwarmXR[50];
+/* Signed pixel displacement of a drawn swarm sprite from SwarmCentY. Storage is unsigned
+ * bytes; DrawSwarm deliberately accesses signed-char views. Only indices0..15 are drawn. */
 unsigned char far SwarmYR[50];

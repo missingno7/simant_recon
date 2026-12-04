@@ -5,6 +5,10 @@
  * DOS: resident code; segment 075B; complete original translation unit.
  * Windows: SIMONE, from recorded function pairs in the Windows symbol inventory. Some pairs are
  * HIGH confidence, not confirmed.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * res_post_sine_load_noop: root:075B:00A6 is empty; initStuff calls it immediately after
+ *   installing the word-flipped type-9 resource 1000 pointer.
  */
 
 #include "strings_ids.h"
@@ -17,11 +21,11 @@ extern Handle far db_LoadObject(int object, int kind);
 extern void far WinPrintf(char far *format, ...);
 extern void far app_cleanup_and_exit(char far *message, int code);
 extern void far FlipHandleWords(Handle h);
-extern char far * far fd_50F6_0B22;
-void far f_075B_00A6(void);
-extern void far f_00F8_02E7(void);
+extern char far * far sine_quadrant_resource;
+void far res_post_sine_load_noop(void);
+extern void far ui_startup_hook_noop(void);
 extern void far OverlayOutsideTiles(void);
-extern int far f_00F8_02EF(void);
+extern int far ui_startup_query_empty_hook(void);
 extern void far InitSimVars(void);
 extern void far SeedSRand(void);
 extern void far SeedRRand(void);
@@ -39,11 +43,14 @@ void far initStuff(void)
         app_cleanup_and_exit("MemDeath", 0);
     }
     FlipHandleWords(handle);
-    fd_50F6_0B22 = *handle;
-    f_075B_00A6();
-    f_00F8_02E7();
+    sine_quadrant_resource = *handle;
+    res_post_sine_load_noop();
+    ui_startup_hook_noop();
     OverlayOutsideTiles();
-    if (f_00F8_02EF() == 0) {
+    /* The original successful call returns AX=0; this gates simulation
+     * initialization and both RNG seeds.
+     */
+    if (ui_startup_query_empty_hook() == 0) {
         InitSimVars();
         SeedSRand();
         SeedRRand();
@@ -51,7 +58,7 @@ void far initStuff(void)
     SetSimCursor(0);
 }
 
-void far f_075B_00A6(void)
+void far res_post_sine_load_noop(void)
 {
 }
 

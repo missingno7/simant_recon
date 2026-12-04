@@ -14,8 +14,8 @@ int g_610A = -1;
 static int g_610C[9] = { 0x6d60, 0, 0x6d61, 0x6d62, 0x6d61, 0x6d62, 0, 0x6d62, 0x6d63 };
 
 void far ReadConfig(void);
-extern void far f_171C_0676();
-extern char near g_432A;
+extern void far mem_debug_option_noop();
+extern char near mouse_force_mickey_mode;
 extern char near gfx_display_mode;
 extern char far * far startup_bad_switch_message;
 extern int far printf(char far *fmt, ...);
@@ -39,7 +39,7 @@ extern void far gfx_select_driver_resources(char far *s);
 extern int _fastcall win_SetPalette(int id);
 extern void far gfx_set_border_colour(int color);
 extern void far input_init_desktop_region(void);
-extern int far f_208F_058B();
+extern int far dos_critical_error_return_3();
 extern void far _harderr(int (far *handler)());
 extern int near gfx_screen_width_pixels;
 extern void far menu_set_state_colours(int a, int b, int c);
@@ -78,10 +78,10 @@ void far IBMInitStuff(int argc, char far * far *argv)
         switch (argv[i][1]) {
         case '!':
             g_6108 = v != '-';
-            f_171C_0676(g_6108);
+            mem_debug_option_noop(g_6108);
             break;
         case 'b':
-            g_432A = 1;
+            mouse_force_mickey_mode = 1;
             break;
         case 'd':
             switch (v) {
@@ -124,7 +124,7 @@ void far IBMInitStuff(int argc, char far * far *argv)
         }
     }
     if (getenv("BUG") && stricmp(getenv("BUG"), "MSMOUSE") == 0)
-        g_432A = 1;
+        mouse_force_mickey_mode = 1;
     startup_free_memory_bytes = RallocMemoryFree();
     if (!g_6108 && startup_free_memory_bytes < 0x1fbd0L) {
         printf(startup_low_memory_message);
@@ -155,7 +155,7 @@ void far IBMInitStuff(int argc, char far * far *argv)
         gfx_set_border_colour(15);
     }
     input_init_desktop_region();
-    _harderr(f_208F_058B);
+    _harderr(dos_critical_error_return_3);
     if (gfx_screen_width_pixels == 320) {
         menu_set_state_colours(8, 11, 0);
         win_set_desktop_colours(0, 0);

@@ -10,12 +10,22 @@
 ; Genuine assembly: 'add bp,6' argument frames, DS loaded with DGROUP inside the procs,
 ; push es; push ds; push si; push di saves (MSC saves DI first, rule ASM-2) and pop bp without
 ; mov sp,bp (ASM-1).
+;
+; Descriptive symbol notes from DOS (names are ours):
+; balloon_bitmap_row_bytes: balloon_masks.asm: balloon mask copy helpers load bitmap header
+;   width, divide by eight and multiply row coordinates by its low byte; scratch word reused per
+;   call.
+; balloon_mask_width_bytes: balloon_masks.asm: gfx balloon-mask construction derives width in
+;   bytes, stores AL here and uses it for row copying and mask generation; per-call byte
+;   scratch.
+; balloon_mask_height_rows: balloon_masks.asm: gfx balloon-mask construction stores derived row
+;   count in AL here and uses it as DH for the row loop; per-call byte scratch.
 
 _DATA	segment word public 'DATA'
-_g_1DE2		dw	0
+_balloon_bitmap_row_bytes		dw	0
 		dw	0		; not referenced
-_g_1DE6		db	0
-_g_1DE7		db	0
+_balloon_mask_width_bytes		db	0
+_balloon_mask_height_rows		db	0
 _DATA	ends
 DGROUP	group	_DATA
 
@@ -44,16 +54,16 @@ _CopyChar	proc	far
 	shr ax, 1
 	shr ax, 1
 	shr ax, 1
-	mov word ptr _g_1DE2, ax
+	mov word ptr _balloon_bitmap_row_bytes, ax
 	add di, 2
 	mov ax, word ptr [bp+4]
 	add di, ax
 	mov ax, word ptr [bp+6]
-	mov dx, word ptr _g_1DE2
+	mov dx, word ptr _balloon_bitmap_row_bytes
 	shl ax, 1
 	mul dl
 	add di, ax
-	mov dx, word ptr _g_1DE2
+	mov dx, word ptr _balloon_bitmap_row_bytes
 	sub dx, 1
 	lds si, dword ptr [bp]
 	mov bx, 10h
@@ -87,16 +97,16 @@ _CopyCharRep	proc	far
 	shr ax, 1
 	shr ax, 1
 	shr ax, 1
-	mov word ptr _g_1DE2, ax
+	mov word ptr _balloon_bitmap_row_bytes, ax
 	add di, 2
 	mov ax, word ptr [bp+4]
 	add di, ax
 	mov ax, word ptr [bp+6]
-	mov dx, word ptr _g_1DE2
+	mov dx, word ptr _balloon_bitmap_row_bytes
 	shl ax, 1
 	mul dl
 	add di, ax
-	mov dx, word ptr _g_1DE2
+	mov dx, word ptr _balloon_bitmap_row_bytes
 	mov cx, word ptr [bp+0Ch]
 	sub dx, cx
 	lds si, dword ptr [bp]
@@ -134,16 +144,16 @@ _MoveTextToBalloon	proc	far
 	shr ax, 1
 	shr ax, 1
 	shr ax, 1
-	mov word ptr _g_1DE2, ax
+	mov word ptr _balloon_bitmap_row_bytes, ax
 	add di, 2
 	mov ax, word ptr [bp+8]
 	add di, ax
 	mov ax, word ptr [bp+0Ah]
-	mov dx, word ptr _g_1DE2
+	mov dx, word ptr _balloon_bitmap_row_bytes
 	shl ax, 1
 	mul dl
 	add di, ax
-	mov dx, word ptr _g_1DE2
+	mov dx, word ptr _balloon_bitmap_row_bytes
 	lds si, dword ptr [bp]
 	mov cx, word ptr [si]
 	add cx, 7
@@ -191,12 +201,12 @@ _MaskMono2Tandy	proc	far
 	shr ax, 1
 	shr ax, 1
 	shr ax, 1
-	mov byte ptr _g_1DE6, al
+	mov byte ptr _balloon_mask_width_bytes, al
 	mov ax, word ptr es:[di]
 	add di, 2
-	mov byte ptr _g_1DE7, al
+	mov byte ptr _balloon_mask_height_rows, al
 	push di
-	mov bl, byte ptr _g_1DE6
+	mov bl, byte ptr _balloon_mask_width_bytes
 	shl bl, 1
 	shl bl, 1
 	mul bl
@@ -204,13 +214,13 @@ _MaskMono2Tandy	proc	far
 	mov ax, 0
 	rep stosb
 	pop di
-	mov bl, byte ptr _g_1DE6
+	mov bl, byte ptr _balloon_mask_width_bytes
 	xor bh, bh
 	dec di
 	mov cl, 7
-	mov dh, byte ptr _g_1DE7
-	mov ch, byte ptr _g_1DE6
-	mov ah, byte ptr _g_1DE6
+	mov dh, byte ptr _balloon_mask_height_rows
+	mov ch, byte ptr _balloon_mask_width_bytes
+	mov ah, byte ptr _balloon_mask_width_bytes
 	lds si, dword ptr [bp]
 	add si, 4
 L0166:

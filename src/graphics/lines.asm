@@ -11,27 +11,58 @@
 ; carry flag, pushf/cld/popf around the indirect call, push es; push ds; push si; push di saves
 ; (MSC saves DI first, rule ASM-2) and pop bp without mov sp,bp (rule ASM-1).  The dispatch
 ; tables at DGROUP 1E00/1F98 hold near offsets of this segment (defined below with the module's _DATA).
+;
+; Descriptive symbol notes from DOS (names are ours):
+; line_bitmap_width_pixels: graphics/lines.asm: target setup copies bitmap header word 0; init
+;   routines derive storage stride from it.
+; line_bitmap_height_pixels: graphics/lines.asm: target setup copies bitmap header word 1; init
+;   fills one row-offset entry per row.
+; line_clip_max_x: graphics/lines.asm: target setup stores width-1; clipper rejects/clips x
+;   beyond this inclusive pixel bound.
+; line_clip_max_y: graphics/lines.asm: target setup stores height-1; clipper rejects/clips y
+;   beyond this inclusive pixel bound.
+; line_bitmap_bits_segment: graphics/lines.asm: target setup saves ES of the bitmap; line
+;   rasterizers load ES from it before pixel writes.
+; line_bitmap_bits_offset: graphics/lines.asm: target setup stores bitmap offset+4, after
+;   width/height header; row-offset initialization starts here.
+; line_abs_dx_work: graphics/lines.asm: rasterizers store absolute endpoint x difference and
+;   sometimes increment it for equal slopes; mutable span scratch, not always the raw distance.
+; line_abs_dy_work: graphics/lines.asm: rasterizers store absolute endpoint y difference; used
+;   in slope/iteration calculations.
+; line_negative_dx: graphics/lines.asm: rasterizers store 1 iff original x2-x1 is negative, else
+;   0; controls endpoint swaps and iteration direction.
+; line_negative_dy: graphics/lines.asm: rasterizers store 1 iff original y2-y1 is negative, else
+;   0; controls iteration direction.
+; line_endpoints_swapped: graphics/lines.asm: clipper clears this word then XORs 1 for each
+;   endpoint exchange and restores the original endpoint order on success. It is not an outcode
+;   despite the older registry grounding.
+; line_colour_work: graphics/lines.asm: line rasterizers save input AX after clipping, then
+;   mask/replicate it for pixel writes; per-call colour scratch.
+; line_bitmap_row_offsets: graphics/lines.asm: init fills word entries with the bits offset plus
+;   cumulative row stride, one entry per header height; line paths index by doubled y.
+; line_rowbytes_div_four: line initialization takes its derived row-byte count, shifts right
+;   twice, stores it here; rasterizers add it while advancing bitmap data.
 
 _DATA	segment word public 'DATA'
 ; 16B5 private data (DGROUP:1DE8-1F9D): line state (end points, deltas, error terms, the far
 ; destination at 1DF0/1DF2, step bytes), the per-mode init dispatch table (1E00: near offsets of
 ; this segment), a 200-word row-offset table filled at run time (1E06), the current plot
 ; procedure (1F96) and the per-mode plot dispatch table (1F98).
-_g_1DE8	dw	0
-_g_1DEA	dw	0
-_g_1DEC	dw	0
-_g_1DEE	dw	0
-_g_1DF0	dw	0
-_g_1DF2	dw	0
-_g_1DF4	dw	0
-_g_1DF6	dw	0
-_g_1DF8	db	0
-_g_1DF9	db	0
-_g_1DFA	dw	0
-_g_1DFC	dw	0
-_g_1DFE	dw	0
+_line_bitmap_width_pixels	dw	0
+_line_bitmap_height_pixels	dw	0
+_line_clip_max_x	dw	0
+_line_clip_max_y	dw	0
+_line_bitmap_bits_segment	dw	0
+_line_bitmap_bits_offset	dw	0
+_line_abs_dx_work	dw	0
+_line_abs_dy_work	dw	0
+_line_negative_dx	db	0
+_line_negative_dy	db	0
+_line_endpoints_swapped	dw	0
+_line_colour_work	dw	0
+_line_rowbytes_div_four	dw	0
 _gfx_buffer_line_init_table	dw	_gfx_buffer_line_init_mono, _gfx_buffer_line_init_packed4, _gfx_buffer_line_init_planar
-_g_1E06	dw	200 dup (0)
+_line_bitmap_row_offsets	dw	200 dup (0)
 _gfx_buffer_line_draw_pointer	dw	0
 _gfx_buffer_line_draw_table	dw	_gfx_buffer_line_mono, _gfx_buffer_line_packed4, _gfx_buffer_line_planar4
 _DATA	ends
@@ -89,17 +120,17 @@ _gfx_buffer_line_target	proc	far
 	mov ds, ax
 	les bx, dword ptr [bp]
 	mov ax, word ptr es:[bx]
-	mov word ptr _g_1DE8, ax
+	mov word ptr _line_bitmap_width_pixels, ax
 	dec ax
-	mov word ptr _g_1DEC, ax
+	mov word ptr _line_clip_max_x, ax
 	add bx, 2
 	mov ax, word ptr es:[bx]
-	mov word ptr _g_1DEA, ax
+	mov word ptr _line_bitmap_height_pixels, ax
 	dec ax
-	mov word ptr _g_1DEE, ax
+	mov word ptr _line_clip_max_y, ax
 	add bx, 2
-	mov word ptr _g_1DF2, bx
-	mov word ptr _g_1DF0, es
+	mov word ptr _line_bitmap_bits_offset, bx
+	mov word ptr _line_bitmap_bits_segment, es
 	mov bx, word ptr [bp+4]
 	shl bx, 1
 	push bx
@@ -116,33 +147,33 @@ _gfx_buffer_line_target	proc	far
 _gfx_buffer_line_target	endp
 
 _gfx_buffer_line_init_mono	proc	near
-	mov bx, word ptr _g_1DE8
+	mov bx, word ptr _line_bitmap_width_pixels
 	shr bx, 1
 	shr bx, 1
 L0087:
 	shr bx, 1
-	mov di, offset DGROUP:_g_1E06
+	mov di, offset DGROUP:_line_bitmap_row_offsets
 	mov ax, ds
 	mov es, ax
-	mov ax, word ptr _g_1DF2
-	mov cx, word ptr _g_1DEA
+	mov ax, word ptr _line_bitmap_bits_offset
+	mov cx, word ptr _line_bitmap_height_pixels
 L0097:
 	stosw
 	add ax, bx
 	loop L0097
 	shr bx, 1
 	shr bx, 1
-	mov word ptr _g_1DFE, bx
+	mov word ptr _line_rowbytes_div_four, bx
 	retn
 _gfx_buffer_line_init_mono	endp
 
 _gfx_buffer_line_init_planar	proc	near
-	mov bx, word ptr _g_1DE8
+	mov bx, word ptr _line_bitmap_width_pixels
 	jmp L0087
 _gfx_buffer_line_init_planar	endp
 
 _gfx_buffer_line_init_packed4	proc	near
-	mov bx, word ptr _g_1DE8
+	mov bx, word ptr _line_bitmap_width_pixels
 	jmp L0087
 _gfx_buffer_line_init_packed4	endp
 
@@ -151,8 +182,8 @@ _gfx_buffer_line_mono	proc	near
 	jae L00B7
 	retn
 L00B7:
-	mov es, word ptr _g_1DF0
-	mov word ptr _g_1DFC, ax
+	mov es, word ptr _line_bitmap_bits_segment
+	mov word ptr _line_colour_work, ax
 	xor ax, ax
 	mov cx, dx
 	sub cx, si
@@ -160,8 +191,8 @@ L00B7:
 	inc ax
 	neg cx
 L00C9:
-	mov word ptr _g_1DF6, cx
-	mov byte ptr _g_1DF9, al
+	mov word ptr _line_abs_dy_work, cx
+	mov byte ptr _line_negative_dy, al
 	xor ax, ax
 	mov cx, bx
 	sub cx, di
@@ -169,37 +200,37 @@ L00C9:
 	inc ax
 	neg cx
 L00DB:
-	mov word ptr _g_1DF4, cx
-	mov byte ptr _g_1DF8, al
+	mov word ptr _line_abs_dx_work, cx
+	mov byte ptr _line_negative_dx, al
 	xor ax, ax
-	cmp cx, word ptr _g_1DF6
+	cmp cx, word ptr _line_abs_dy_work
 	je L00EE
 	jbe L0165
 	jmp short L00F3
 L00EE:
-	inc word ptr _g_1DF4
+	inc word ptr _line_abs_dx_work
 	dec ax
 L00F3:
 	mov bp, 1
-	cmp byte ptr _g_1DF9, 0
+	cmp byte ptr _line_negative_dy, 0
 	je L00FF
 	neg bp
 L00FF:
-	cmp byte ptr _g_1DF8, 0
+	cmp byte ptr _line_negative_dx, 0
 	je L010C
 	xchg di, bx
 	xchg si, dx
 	neg bp
 L010C:
 	xor ax, ax
-	mov dx, word ptr _g_1DF6
-	mov cx, word ptr _g_1DF4
+	mov dx, word ptr _line_abs_dy_work
+	mov cx, word ptr _line_abs_dx_work
 	div cx
 	mov dx, ax
-	mov cx, word ptr _g_1DF4
+	mov cx, word ptr _line_abs_dx_work
 	or cx, cx
 	je L0164
-	mov ax, word ptr _g_1DFC
+	mov ax, word ptr _line_colour_work
 	and ax, 1
 	mov bx, 0FFFFh
 L012B:
@@ -208,7 +239,7 @@ L012B:
 	push cx
 	mov bx, si
 	shl bx, 1
-	mov bx, word ptr [bx+_g_1E06]
+	mov bx, word ptr [bx+_line_bitmap_row_offsets]
 	mov cx, di
 	shr di, 1
 	shr di, 1
@@ -237,24 +268,24 @@ L0164:
 	retn
 L0165:
 	mov bp, 1
-	cmp byte ptr _g_1DF8, 0
+	cmp byte ptr _line_negative_dx, 0
 	je L0171
 	neg bp
 L0171:
-	cmp byte ptr _g_1DF9, 0
+	cmp byte ptr _line_negative_dy, 0
 	je L017E
 	xchg di, bx
 	xchg si, dx
 	neg bp
 L017E:
 	xor ax, ax
-	mov dx, word ptr _g_1DF4
-	mov cx, word ptr _g_1DF6
+	mov dx, word ptr _line_abs_dx_work
+	mov cx, word ptr _line_abs_dy_work
 	div cx
 	mov dx, ax
-	mov cx, word ptr _g_1DF6
+	mov cx, word ptr _line_abs_dy_work
 	inc cx
-	mov ax, word ptr _g_1DFC
+	mov ax, word ptr _line_colour_work
 	and ax, 1
 	mov bx, 0FFFFh
 L019A:
@@ -263,7 +294,7 @@ L019A:
 	push cx
 	mov bx, si
 	shl bx, 1
-	mov bx, word ptr [bx+_g_1E06]
+	mov bx, word ptr [bx+_line_bitmap_row_offsets]
 	mov cx, di
 	shr di, 1
 	shr di, 1
@@ -296,8 +327,8 @@ _gfx_buffer_line_planar4	proc	near
 	jae L01DA
 	retn
 L01DA:
-	mov es, word ptr _g_1DF0
-	mov word ptr _g_1DFC, ax
+	mov es, word ptr _line_bitmap_bits_segment
+	mov word ptr _line_colour_work, ax
 	xor ax, ax
 	mov cx, dx
 	sub cx, si
@@ -305,8 +336,8 @@ L01DA:
 	inc ax
 	neg cx
 L01EC:
-	mov word ptr _g_1DF6, cx
-	mov byte ptr _g_1DF9, al
+	mov word ptr _line_abs_dy_work, cx
+	mov byte ptr _line_negative_dy, al
 	xor ax, ax
 	mov cx, bx
 	sub cx, di
@@ -314,35 +345,35 @@ L01EC:
 	inc ax
 	neg cx
 L01FE:
-	mov word ptr _g_1DF4, cx
-	mov byte ptr _g_1DF8, al
+	mov word ptr _line_abs_dx_work, cx
+	mov byte ptr _line_negative_dx, al
 	xor ax, ax
-	cmp cx, word ptr _g_1DF6
+	cmp cx, word ptr _line_abs_dy_work
 	je L0212
 	ja L0217
 	jmp near ptr L02E8
 L0212:
-	inc word ptr _g_1DF4
+	inc word ptr _line_abs_dx_work
 	dec ax
 L0217:
 	mov bp, 1
-	cmp byte ptr _g_1DF9, 0
+	cmp byte ptr _line_negative_dy, 0
 	je L0223
 	neg bp
 L0223:
-	cmp byte ptr _g_1DF8, 0
+	cmp byte ptr _line_negative_dx, 0
 	je L0230
 	xchg di, bx
 	xchg si, dx
 	neg bp
 L0230:
 	xor ax, ax
-	mov dx, word ptr _g_1DF6
-	mov cx, word ptr _g_1DF4
+	mov dx, word ptr _line_abs_dy_work
+	mov cx, word ptr _line_abs_dx_work
 	div cx
 	mov dx, ax
-	mov cx, word ptr _g_1DF4
-	mov ax, word ptr _g_1DFC
+	mov cx, word ptr _line_abs_dx_work
+	mov ax, word ptr _line_colour_work
 	mov bx, 0FFFFh
 	or cx, cx
 	jne L024D
@@ -360,7 +391,7 @@ L024D:
 	xor cx, 7
 	mov bx, si
 	shl bx, 1
-	mov bx, word ptr [bx+_g_1E06]
+	mov bx, word ptr [bx+_line_bitmap_row_offsets]
 	add bx, di
 	mov ah, al
 	mov ch, byte ptr es:[bx]
@@ -370,7 +401,7 @@ L024D:
 	or ch, al
 	rol ch, cl
 	mov byte ptr es:[bx], ch
-	add bx, word ptr _g_1DFE
+	add bx, word ptr _line_rowbytes_div_four
 	mov al, ah
 	shr al, 1
 	mov ch, byte ptr es:[bx]
@@ -380,7 +411,7 @@ L024D:
 	or ch, al
 	rol ch, cl
 	mov byte ptr es:[bx], ch
-	add bx, word ptr _g_1DFE
+	add bx, word ptr _line_rowbytes_div_four
 	mov al, ah
 	shr al, 1
 	shr al, 1
@@ -391,7 +422,7 @@ L024D:
 	or ch, al
 	rol ch, cl
 	mov byte ptr es:[bx], ch
-	add bx, word ptr _g_1DFE
+	add bx, word ptr _line_rowbytes_div_four
 	mov al, ah
 	shr al, 1
 	shr al, 1
@@ -422,24 +453,24 @@ L02E7:
 	retn
 L02E8:
 	mov bp, 1
-	cmp byte ptr _g_1DF8, 0
+	cmp byte ptr _line_negative_dx, 0
 	je L02F4
 	neg bp
 L02F4:
-	cmp byte ptr _g_1DF9, 0
+	cmp byte ptr _line_negative_dy, 0
 	je L0301
 	xchg di, bx
 	xchg si, dx
 	neg bp
 L0301:
 	xor ax, ax
-	mov dx, word ptr _g_1DF4
-	mov cx, word ptr _g_1DF6
+	mov dx, word ptr _line_abs_dx_work
+	mov cx, word ptr _line_abs_dy_work
 	div cx
 	mov dx, ax
-	mov cx, word ptr _g_1DF6
+	mov cx, word ptr _line_abs_dy_work
 	inc cx
-	mov ax, word ptr _g_1DFC
+	mov ax, word ptr _line_colour_work
 	mov bx, 0FFFFh
 L031A:
 	push di
@@ -454,7 +485,7 @@ L031A:
 	xor cx, 7
 	mov bx, si
 	shl bx, 1
-	mov bx, word ptr [bx+_g_1E06]
+	mov bx, word ptr [bx+_line_bitmap_row_offsets]
 	add bx, di
 	mov ah, al
 	mov ch, byte ptr es:[bx]
@@ -464,7 +495,7 @@ L031A:
 	or ch, al
 	rol ch, cl
 	mov byte ptr es:[bx], ch
-	add bx, word ptr _g_1DFE
+	add bx, word ptr _line_rowbytes_div_four
 	mov al, ah
 	shr al, 1
 	mov ch, byte ptr es:[bx]
@@ -474,7 +505,7 @@ L031A:
 	or ch, al
 	rol ch, cl
 	mov byte ptr es:[bx], ch
-	add bx, word ptr _g_1DFE
+	add bx, word ptr _line_rowbytes_div_four
 	mov al, ah
 	shr al, 1
 	shr al, 1
@@ -485,7 +516,7 @@ L031A:
 	or ch, al
 	rol ch, cl
 	mov byte ptr es:[bx], ch
-	add bx, word ptr _g_1DFE
+	add bx, word ptr _line_rowbytes_div_four
 	mov al, ah
 	shr al, 1
 	shr al, 1
@@ -521,8 +552,8 @@ _gfx_buffer_line_packed4	proc	near
 	jae L03BB
 	retn
 L03BB:
-	mov es, word ptr _g_1DF0
-	mov word ptr _g_1DFC, ax
+	mov es, word ptr _line_bitmap_bits_segment
+	mov word ptr _line_colour_work, ax
 	xor ax, ax
 	mov cx, dx
 	sub cx, si
@@ -530,8 +561,8 @@ L03BB:
 	inc ax
 	neg cx
 L03CD:
-	mov word ptr _g_1DF6, cx
-	mov byte ptr _g_1DF9, al
+	mov word ptr _line_abs_dy_work, cx
+	mov byte ptr _line_negative_dy, al
 	xor ax, ax
 	mov cx, bx
 	sub cx, di
@@ -539,37 +570,37 @@ L03CD:
 	inc ax
 	neg cx
 L03DF:
-	mov word ptr _g_1DF4, cx
-	mov byte ptr _g_1DF8, al
+	mov word ptr _line_abs_dx_work, cx
+	mov byte ptr _line_negative_dx, al
 	xor ax, ax
-	cmp cx, word ptr _g_1DF6
+	cmp cx, word ptr _line_abs_dy_work
 	je L03F2
 	jbe L0469
 	jmp short L03F7
 L03F2:
-	inc word ptr _g_1DF4
+	inc word ptr _line_abs_dx_work
 	dec ax
 L03F7:
 	mov bp, 1
-	cmp byte ptr _g_1DF9, 0
+	cmp byte ptr _line_negative_dy, 0
 	je L0403
 	neg bp
 L0403:
-	cmp byte ptr _g_1DF8, 0
+	cmp byte ptr _line_negative_dx, 0
 	je L0410
 	xchg di, bx
 	xchg si, dx
 	neg bp
 L0410:
 	xor ax, ax
-	mov dx, word ptr _g_1DF6
-	mov cx, word ptr _g_1DF4
+	mov dx, word ptr _line_abs_dy_work
+	mov cx, word ptr _line_abs_dx_work
 	div cx
 	mov dx, ax
-	mov cx, word ptr _g_1DF4
+	mov cx, word ptr _line_abs_dx_work
 	or cx, cx
 	je L0468
-	mov ax, word ptr _g_1DFC
+	mov ax, word ptr _line_colour_work
 	mov bx, 0FFFFh
 	and ax, 0Fh
 L042F:
@@ -578,7 +609,7 @@ L042F:
 	push cx
 	mov bx, si
 	shl bx, 1
-	mov bx, word ptr [bx+_g_1E06]
+	mov bx, word ptr [bx+_line_bitmap_row_offsets]
 	mov cx, di
 	shr di, 1
 	and cx, 1
@@ -607,24 +638,24 @@ L0468:
 	retn
 L0469:
 	mov bp, 1
-	cmp byte ptr _g_1DF8, 0
+	cmp byte ptr _line_negative_dx, 0
 	je L0475
 	neg bp
 L0475:
-	cmp byte ptr _g_1DF9, 0
+	cmp byte ptr _line_negative_dy, 0
 	je L0482
 	xchg di, bx
 	xchg si, dx
 	neg bp
 L0482:
 	xor ax, ax
-	mov dx, word ptr _g_1DF4
-	mov cx, word ptr _g_1DF6
+	mov dx, word ptr _line_abs_dx_work
+	mov cx, word ptr _line_abs_dy_work
 	div cx
 	mov dx, ax
-	mov cx, word ptr _g_1DF6
+	mov cx, word ptr _line_abs_dy_work
 	inc cx
-	mov ax, word ptr _g_1DFC
+	mov ax, word ptr _line_colour_work
 	and ax, 0Fh
 	mov bx, 0FFFFh
 L049E:
@@ -633,7 +664,7 @@ L049E:
 	push cx
 	mov bx, si
 	shl bx, 1
-	mov bx, word ptr [bx+_g_1E06]
+	mov bx, word ptr [bx+_line_bitmap_row_offsets]
 	mov cx, di
 	shr di, 1
 	and cx, 1
@@ -664,30 +695,30 @@ _gfx_buffer_line_packed4	endp
 ; clip the segment (SI,DI)-(x2,y2) against the bitmap (Cohen-Sutherland outcodes); CF = rejected
 _gfx_buffer_clip_line	proc	near
 	push ax
-	mov word ptr _g_1DFA, 0
+	mov word ptr _line_endpoints_swapped, 0
 L04DF:
 	xor al, al
 	cmp si, 0
 	jl L04F9
-	cmp si, word ptr _g_1DEE
+	cmp si, word ptr _line_clip_max_y
 	jg L0508
 	cmp di, 0
 	jl L0517
-	cmp di, word ptr _g_1DEC
+	cmp di, word ptr _line_clip_max_x
 	jg L051B
 	jmp short L051D
 L04F9:
 	or al, 8
 	cmp di, 0
 	jl L0517
-	cmp di, word ptr _g_1DEC
+	cmp di, word ptr _line_clip_max_x
 	jg L051B
 	jmp short L051D
 L0508:
 	or al, 4
 	cmp di, 0
 	jl L0517
-	cmp di, word ptr _g_1DEC
+	cmp di, word ptr _line_clip_max_x
 	jg L051B
 	jmp short L051D
 L0517:
@@ -702,25 +733,25 @@ L051D:
 	xor al, al
 	cmp si, 0
 	jl L053D
-	cmp si, word ptr _g_1DEE
+	cmp si, word ptr _line_clip_max_y
 	jg L054C
 	cmp di, 0
 	jl L055B
-	cmp di, word ptr _g_1DEC
+	cmp di, word ptr _line_clip_max_x
 	jg L055F
 	jmp short L0561
 L053D:
 	or al, 8
 	cmp di, 0
 	jl L055B
-	cmp di, word ptr _g_1DEC
+	cmp di, word ptr _line_clip_max_x
 	jg L055F
 	jmp short L0561
 L054C:
 	or al, 4
 	cmp di, 0
 	jl L055B
-	cmp di, word ptr _g_1DEC
+	cmp di, word ptr _line_clip_max_x
 	jg L055F
 	jmp short L0561
 L055B:
@@ -740,7 +771,7 @@ L0561:
 	xchg si, dx
 	xchg di, bx
 	xchg ah, al
-	xor word ptr _g_1DFA, 1
+	xor word ptr _line_endpoints_swapped, 1
 L057C:
 	test ah, 1
 	jne L05B4
@@ -751,7 +782,7 @@ L057C:
 	xchg si, dx
 	xchg di, bx
 	xchg ah, al
-	xor word ptr _g_1DFA, 1
+	xor word ptr _line_endpoints_swapped, 1
 L0594:
 	test ah, 8
 	jne L0613
@@ -761,7 +792,7 @@ L0594:
 L05A0:
 	jmp L04DF
 L05A3:
-	cmp word ptr _g_1DFA, 0
+	cmp word ptr _line_endpoints_swapped, 0
 	je L05AE
 	xchg si, dx
 	xchg di, bx
@@ -816,7 +847,7 @@ L05E7:
 	add cx, bx
 	sar ax, 1
 	sar cx, 1
-	cmp cx, word ptr _g_1DEC
+	cmp cx, word ptr _line_clip_max_x
 	je L0608
 	jg L0602
 	mov si, ax
@@ -878,7 +909,7 @@ L0646:
 	add cx, bx
 	sar ax, 1
 	sar cx, 1
-	cmp ax, word ptr _g_1DEE
+	cmp ax, word ptr _line_clip_max_y
 	je L0667
 	jg L0661
 	mov si, ax

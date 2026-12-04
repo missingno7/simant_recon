@@ -19,13 +19,13 @@ char far * far gfx_screen_rect(void)
     return gfx_screen_clip_list;
 }
 
-extern int near g_3DE2;
+extern int near gfx_background_colour;
 extern void (far * near gfx_fill_rect_hook)(int left, int top, int right, int bottom, int color);
 void far GBoxOutline(int left, int top, int right, int bottom, int width);
 
 void far GBoxFillOutline(int left, int top, int right, int bottom, int width)
 {
-    gfx_fill_rect_hook(left, top, right, bottom, g_3DE2);
+    gfx_fill_rect_hook(left, top, right, bottom, gfx_background_colour);
     GBoxOutline(left, top, right, bottom, width);
 }
 
@@ -58,27 +58,27 @@ void far gfx_outline_cell_box(int left, int top, int right, int bottom, int widt
     GBoxOutline(left << 3, gfx_font_height_pixels * top, right << 3, gfx_font_height_pixels * (bottom + 1), width);
 }
 
-extern void (far * near g_9174)(int left, int top, int right, int bottom, int mode);
+extern void (far * near gfx_dither_rect_hook)(int left, int top, int right, int bottom, int mode);
 
 /*
  * Draw the driver-specific color/pattern overlay over a rectangle.
  */
 void far gfx_draw_rect_overlay(struct Rect far *r, int mode)
 {
-    g_9174(r->left, r->top, r->right, r->bottom, mode);
+    gfx_dither_rect_hook(r->left, r->top, r->right, r->bottom, mode);
 }
 
 extern int near _foreColor;
-extern void (far * near g_9138)(int left, int top, int right, int bottom, int mode);
+extern void (far * near gfx_pattern_rect_hook)(int left, int top, int right, int bottom, int mode);
 
 void far GRectChecker(struct Rect far *r)
 {
-    g_9138(r->left, r->top, r->right, r->bottom, (char)((_foreColor >> 8) + 0x10) << 8 | 0x20);
+    gfx_pattern_rect_hook(r->left, r->top, r->right, r->bottom, (char)((_foreColor >> 8) + 0x10) << 8 | 0x20);
 }
 
 void far GCheckerBox(int left, int top, int right, int bottom)
 {
-    g_9138(left, top, right, bottom, (char)((_foreColor >> 8) + 0x10) << 8 | 0x20);
+    gfx_pattern_rect_hook(left, top, right, bottom, (char)((_foreColor >> 8) + 0x10) << 8 | 0x20);
 }
 
 extern int far vsprintf(char far *buffer, char far *format, char far *args);
@@ -127,15 +127,15 @@ void far GRectPartialOutline(struct Rect far *r, int width, char sides, int colo
         gfx_fill_rect_hook(r->right, r->top, r->right - width, r->bottom, color);
 }
 
-extern void (far * near g_913C)(int left, int top, int right, int bottom);
+extern void (far * near gfx_invert_rect_hook)(int left, int top, int right, int bottom);
 
 void far GInvOutline(int left, int top, int right, int bottom, int width)
 {
     if (width) {
-        g_913C(left + width, top + width, right - width, top);
-        g_913C(left + width, bottom - width, right - width, bottom);
-        g_913C(left + width, top, left, bottom);
-        g_913C(right, top, right - width, bottom);
+        gfx_invert_rect_hook(left + width, top + width, right - width, top);
+        gfx_invert_rect_hook(left + width, bottom - width, right - width, bottom);
+        gfx_invert_rect_hook(left + width, top, left, bottom);
+        gfx_invert_rect_hook(right, top, right - width, bottom);
     }
 }
 
@@ -160,7 +160,7 @@ void far GRectInvOutline(struct Rect far *r, int width)
 
 void far GRectInv(struct Rect far *r)
 {
-    g_913C(r->left, r->top, r->right, r->bottom);
+    gfx_invert_rect_hook(r->left, r->top, r->right, r->bottom);
 }
 
 void far GRectOutline(struct Rect far *r, int width)
@@ -175,12 +175,12 @@ void far GRectFill(struct Rect far *r, int color)
 
 void far GRectFillOutline(struct Rect far *r, int width)
 {
-    gfx_fill_rect_hook(r->left, r->top, r->right, r->bottom, g_3DE2);
+    gfx_fill_rect_hook(r->left, r->top, r->right, r->bottom, gfx_background_colour);
     GBoxOutline(r->left, r->top, r->right, r->bottom, width);
 }
 
-extern char near g_21A4;
-extern int (far * near g_9140)(int left, int top, int right, int bottom);
+extern char near gfx_saved_rect_transfer_active;
+extern int (far * near gfx_picture_size_hook)(int left, int top, int right, int bottom);
 extern char far * far mem_malloc(int size, char far *name);
 extern void (far * near gfx_capture_rect_hook)(int left, int top, int right, int bottom, char far *buffer);
 
@@ -190,15 +190,15 @@ char far * far GSaveRect(struct Rect far *r)
     long size;
     char far *p;
 
-    g_21A4 = 1;
+    gfx_saved_rect_transfer_active = 1;
     x = r->left & ~7;
-    size = g_9140(x, r->top, r->right, r->bottom);
+    size = gfx_picture_size_hook(x, r->top, r->right, r->bottom);
     if (size > 0xffdc)
         return 0;
     p = mem_malloc(size, "GSaveRect");
     if (p)
         gfx_capture_rect_hook(x, r->top, r->right, r->bottom, p);
-    g_21A4 = 0;
+    gfx_saved_rect_transfer_active = 0;
     return p;
 }
 
@@ -231,9 +231,9 @@ void far gfx_restore_rect_with_release(struct Rect far *r, char far *buf, int re
 
     x = r->left & ~7;
     if (buf) {
-        g_21A4 = 1;
+        gfx_saved_rect_transfer_active = 1;
         GPutPic(x, r->top, buf);
-        g_21A4 = 0;
+        gfx_saved_rect_transfer_active = 0;
         if (release)
             free(buf);
     } else
@@ -264,7 +264,7 @@ extern unsigned int far Unpack(char far *dest, unsigned int length);
 extern char near gfx_display_mode;
 extern void (far * near gfx_put_picture_hook)();
 extern void (far * near gfx_put_image_hook)();
-extern int (far * near g_9144)(int, int, int, int);
+extern int (far * near gfx_image_size_hook)(int, int, int, int);
 extern void far Punt(char far *format, ...);
 extern char far * far * far mem_Alloc(long size, int flags, char far *name);
 extern char far * far mem_Lock(char far * far *handle);
@@ -293,12 +293,12 @@ void far GPutPacked(int x, int y, char far *pic)
     row = 0;
     if (hdr.depth != 4 && hdr.depth != 8) {
         blit = (gfx_display_mode & 1) ? gfx_put_picture_hook : gfx_put_image_hook;
-        size = g_9144;
+        size = gfx_image_size_hook;
     } else {
         if (gfx_display_mode & 1)
             Punt("Color picture in mono file");
         blit = gfx_put_picture_hook;
-        size = g_9140;
+        size = gfx_picture_size_hook;
     }
     len = size(0, 0, hdr.width, 1) - 4;
     if (hdr.type == 3) {

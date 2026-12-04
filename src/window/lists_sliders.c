@@ -5,7 +5,10 @@
  * DOS: resident code; segment 23E6; partial original translation unit.
  * Windows: unknown; no confirmed function pair identifies a symbol group.
  * Build profile: msc600ax; /AL /Os /Oe /Og /Gs /Zi.
- * Functions not yet exact: f_23E6_0000.
+ * Functions not yet exact: list_find_line_record.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * list_find_line_record: root:23E6:0000 takes line in AX and far List pointer on stack (RETF 4).
  */
 
 #include "flags_ids.h"
@@ -26,7 +29,7 @@ extern void far mem_Unlock(char far * far *handle);
 extern unsigned int far _fstrlen(char far *s);
 
 
-char far * _fastcall f_23E6_0000(int line, struct List far *list)
+char far * _fastcall list_find_line_record(int line, struct List far *list)
 {
     int n;
     int off;
@@ -66,7 +69,7 @@ int _fastcall list_is_line_selected(int obj, int line)
     win_LockWin(obj);
     list = (struct List far *)(win_ObjAddr(obj) + 0x2a);
     mem_Lock(list->text);
-    sel = *f_23E6_0000(line, list) & 1;
+    sel = *list_find_line_record(line, list) & 1;
     mem_Unlock(list->text);
     win_UnlockWin(obj);
     return sel;
@@ -87,7 +90,7 @@ char far * _fastcall list_line_record(int obj, int line)
     char far *s;
 
     win_LockWin(obj);
-    s = f_23E6_0000(line, (struct List far *)(win_ObjAddr(obj) + 0x2a));
+    s = list_find_line_record(line, (struct List far *)(win_ObjAddr(obj) + 0x2a));
     win_UnlockWin(obj);
     return s;
 }
@@ -122,7 +125,7 @@ void _fastcall list_set_line_selected(int obj, int line, int sel)
     if (list->text) {
         mem_Lock(list->text);
         if (list->count > line) {
-            s = f_23E6_0000(line, list);
+            s = list_find_line_record(line, list);
             if (sel)
                 *s |= 1;
             else
@@ -177,7 +180,7 @@ extern void far clip_SubInclude(struct Rect far *rect);
 extern int far font_FontHeight(void);
 extern void _fastcall win_SetColorNum(int color);
 extern void far font_print_and_clear_row(struct Rect far *rect, int y, char far *text);
-extern int near g_3DE2;
+extern int near gfx_background_colour;
 extern void (far * near gfx_fill_rect_hook)(int left, int top, int right, int bottom, int color);
 extern void far clip_Pop(void);
 
@@ -222,7 +225,7 @@ void _fastcall list_draw_visible_rows(char far *o)
         } else {
             if (cur)
                 win_SetColorNum(color0);
-            gfx_fill_rect_hook(r->left, y, r->right, y + h, g_3DE2);
+            gfx_fill_rect_hook(r->left, y, r->right, y + h, gfx_background_colour);
         }
         y += h;
     }
@@ -274,11 +277,11 @@ void _fastcall win_DrawElevator(char far *o)
         eleHeight = 10;
     eleTop = list->top * (height - eleHeight) / (list->count - list->visible);
     if (eleTop > 0)
-        gfx_fill_rect_hook(r.left, r.top, r.right, r.top + eleTop, g_3DE2);
+        gfx_fill_rect_hook(r.left, r.top, r.right, r.top + eleTop, gfx_background_colour);
     WinPrintf(" eleTop= %d", eleTop);
     gfx_fill_rect_hook(r.left, r.top + eleTop, r.right, eleTop + eleHeight + r.top, _foreColor);
     if (eleTop + eleHeight < height)
-        gfx_fill_rect_hook(r.left, eleTop + eleHeight + r.top, r.right, r.bottom, g_3DE2);
+        gfx_fill_rect_hook(r.left, eleTop + eleHeight + r.top, r.right, r.bottom, gfx_background_colour);
 }
 
 extern int _fastcall win_DrawBitMap(int x, int y, int id);
@@ -291,7 +294,7 @@ void _fastcall win_draw_vertical_slider(char far *o)
     if (o[0x21] == 8) {
         win_DrawBitMap(r.left, r.top, 0x6d);
         win_DrawBitMap(r.left, r.bottom - window_scroll_arrow_size.y, 0x6f);
-        gfx_fill_rect_hook(r.left, window_scroll_arrow_size.y + r.top, r.right, r.bottom - window_scroll_arrow_size.y, g_3DE2);
+        gfx_fill_rect_hook(r.left, window_scroll_arrow_size.y + r.top, r.right, r.bottom - window_scroll_arrow_size.y, gfx_background_colour);
         win_DrawElevator(o);
     }
 }

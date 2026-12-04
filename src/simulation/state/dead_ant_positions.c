@@ -7,7 +7,11 @@
  * Build profile: msc600ax; /AL /Os /Gs.
  */
 
+/* Surface corpse eviction ring coordinate indexed by shared DdPtr. Values remain registered
+ * even when terrain prevented a corpse from being drawn. */
 unsigned char far DeadX[100];
+/* Surface corpse eviction ring coordinate indexed by shared DdPtr. Values remain registered
+ * even when terrain prevented a corpse from being drawn. */
 unsigned char far DeadY[100];
 
 

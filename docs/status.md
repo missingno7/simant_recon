@@ -18,7 +18,7 @@ Last gate result: **PASS** (2026-12-04).
 | 4. Layout assumptions explained | 81 dependencies on neighbouring data, residue or undeclared results are catalogued in [data-adjacency.md](data-adjacency.md) | none is yet confirmed by a reproduced layout; 30 unattributed bytes in 5 ranges |
 | 5. Layout reproduced | not reproduced: the working DOS build orders data its own way | relocation order inside a group unproven for 2 functions |
 | 6. Whole executable | not built | the linker release is not in hand (bracketed to RTLink/Plus 5.00 or 4.15, see [toolchain](toolchain-fingerprint.md)); its 17,001-byte overlay manager is not reproduced |
-| 7. Names and comments | functions: 1204 C and 366 assembly named; data: 792 named | 67 C and 1 assembly functions and 186 data objects keep address-based identifiers; 0 confirmed Windows names not applied yet |
+| 7. Names and comments | functions: 1249 C and 367 assembly named; data: 946 named | 22 C and 0 assembly functions and 32 data objects keep address-based identifiers; 0 confirmed Windows names not applied yet |
 | 8. Reproducibility | `python tools/validate.py` re-proves every claim from the current source and prints separate verdicts for code, data, layout and whole executable | no image is built, so the layout and whole-executable verdicts have nothing to compare yet |
 
 ## What each number proves
@@ -43,7 +43,7 @@ Last gate result: **PASS** (2026-12-04).
 | `S15:384C` | `ui_prompt_save_discard_cancel` | 326 |
 | `root:0250` | `DoCalcTile` | 646 |
 | `root:0250` | `DrawBalloons` | 1060 |
-| `root:23E6` | `f_23E6_0000` | 159 |
+| `root:23E6` | `list_find_line_record` | 159 |
 | `root:284A` | `snd_song_read_be16` | 25 |
 
 ## Exact only with a steering construct
@@ -53,7 +53,7 @@ They stay here until a natural spelling replaces it.
 
 | Module | Function | Bytes | Construct |
 | --- | --- | ---: | --- |
-| `S09:35F5` | `o09_35F5_03C6` | 2405 | USE-2: folded unsigned path/save/index reads; original eliminated expressions unknown. |
+| `S09:35F5` | `FileSelect` | 2405 | USE-2: folded unsigned path/save/index reads; original eliminated expressions unknown. |
 | `S13:384C` | `InvertPatch` | 261 | InvertPatch=BLOCK-1: a test with an unused assignment starts the basic block the original has between the first stores and the raw offsets; the statement it stands for is unknown |
 | `S24:39C7` | `drawHistGraph` | 732 | drawHistGraph=a local record grouping count, start and the label buffer keeps the frame homes, and three prototypes lose their parameter names for the identifier count; the original declarations are unknown |
 | `root:0250` | `edit_redraw_changed_tile` | 264 | edit_redraw_changed_tile=a point local of which only y is read keeps two frame words, and copying y through the later index variable selects the early DI load; the original locals are unknown |

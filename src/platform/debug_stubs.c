@@ -8,14 +8,17 @@
  * Build profile: msc600ax; /AL /Os /Gs /Zi.
  *
  * Each stub is one RETF. Only WinPrintf has a named counterpart (HIGH);
- * the siblings keep address names. Without /Gs each stub would be eight bytes.
+ * the other stubs retain uncertain identities. Without /Gs each stub would be eight bytes.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * debug_message_noop: root:277D:000B is one RETF.
  */
 
 int far WinPrintf(char far *format, ...)
 {
 }
 
-void far f_277D_000B(void)
+void far debug_message_noop(void)
 {
 }
 

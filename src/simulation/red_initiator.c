@@ -6,6 +6,9 @@
  * Windows: SIMANT1, from recorded function pairs in the Windows symbol inventory.
  */
 
+/* Signed-word view of initialized NextFeed byte storage at offset +2;
+ * no separate original allocation is established (program.json aliases). */
+#include "ant_ids.h"
 extern int far RedInitOn;
 extern int far BpopT;
 extern int far ListIndexA;
@@ -23,9 +26,10 @@ void far MakeRedInitiator(void)
         index = ListIndexA;
         while (index > 0) {
             --index;
+            /* DOS filters only colony here, not caste or current behaviour. */
             if (AlistT[index] > 0x7f) {
                 AlistT[index] = 0xb0;
-                AlistM[index] = 0x13;
+                AlistM[index] = ANT_MODE_RED_INITIATOR;
                 AlistS[index] = 0;
                 RedTask = 0;
                 RedInitOn = 1;
@@ -69,7 +73,7 @@ void far DoRedInitiator(register int i)
     x = AlistX[i];
     y = AlistY[i];
     t = AlistT[i];
-    caste = t & 0xf8;
+    caste = t & ANT_TYPE_WITHOUT_DIRECTION_MASK;
     RedLocX = x;
     RedLocY = y;
     RedPlane = 1;
@@ -100,7 +104,7 @@ void far DoRedInitiator(register int i)
         } else if (IsYellowAnt(life) == 1) {
             YellowFight(1, i);
         } else if (life > 0x7f) {
-            AlistT[i] = RandTurn(t & 7) | caste;
+            AlistT[i] = RandTurn(t & ANT_DIRECTION_MASK) | caste;
             LifeA[x][y] = AlistT[i];
         }
     }

@@ -15,9 +15,9 @@
 
 extern char near gfx_display_mode;
 extern void (far * near gfx_set_attributes_hook)(int a, int b, int c);
-extern void (far * near g_913C)(int left, int top, int right, int bottom);
+extern void (far * near gfx_invert_rect_hook)(int left, int top, int right, int bottom);
 extern void (far * near gfx_fill_rect_hook)(int x0, int y0, int x1, int y1, int color);
-extern void (far * near g_9138)(int x0, int y0, int x1, int y1, int color);
+extern void (far * near gfx_pattern_rect_hook)(int x0, int y0, int x1, int y1, int color);
 
 void far TrapFill(struct Pt far *q, int fore, int back)
 {
@@ -47,11 +47,11 @@ void far TrapFill(struct Pt far *q, int fore, int back)
     (*gfx_set_attributes_hook)(fore, back, fore);
     for (; top < bottom; top++) {
         if (fore == -1)
-            (*g_913C)(x0, top, x1, top + 1);
+            (*gfx_invert_rect_hook)(x0, top, x1, top + 1);
         else if (back == fore)
             (*gfx_fill_rect_hook)(x0, top, x1, top + 1, fore);
         else
-            (*g_9138)(x0, top, x1, top + 1, 0x20);
+            (*gfx_pattern_rect_hook)(x0, top, x1, top + 1, 0x20);
         fl -= sl;
         x0 = fl >> 16;
         fr -= sr;

@@ -10,5 +10,9 @@
  * Both definitions are uninitialized; no initial value is inferred.
  */
 
+/* Movement tile threshold: OverlayTileSet sets yard 0x50 or house 0x90;
+ * some movement predicates have separate thresholds. DOS int; saved as 2 bytes. */
 int far Barrier;
+/* Surface tile encoding/resource selector: 0 yard, 1 house (OverlayTileSet).
+ * Source has no initializer; saved as 2 bytes. Nonzero tests do not validate arbitrary values. */
 int far TERRAINset;

@@ -4,6 +4,10 @@
 ; DOS: overlay section 0 (S00); segment 3126; complete original translation unit.
 ; Windows: none (DOS only), based on the platform-specific code or DOS release data.
 ; Build profile: masm510; /Mx.
+;
+; Descriptive symbol notes from DOS (names are ours):
+; gfx_planar_dispatch_pointer: Far pointer initialized to DispatchS00, consumed by
+;   gfx_planar_install_dispatch to install 25 raster callbacks.
 
 _DATA	segment word public 'DATA'
 	extrn	_gfx_screen_width_pixels:byte
@@ -30,7 +34,7 @@ _g_2002	db	0FFh, 0FFh, 0FFh, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0, 0, 0FFh, 0FFh
 	db	0FFh, 0, 0FFh, 0FFh
 D2066	db	0, 1, 010h, 030h, 4, 5, 014h, 7, 038h, 9, 2, 00Bh, 024h, 02Dh, 036h, 03Fh	; EGA attribute-controller palette registers 0-15
 	db	0, 0
-	public _g_2078, _g_20FC
+	public _g_2078, _gfx_planar_dispatch_pointer
 _g_2078	dd	004000h, 008000h, 00C000h, 010000h, 020000h, 020000h, 020000h, 020000h
 DispatchS00	label	dword
 	dd	_gfx_planar_gsetattrib
@@ -58,7 +62,7 @@ DispatchS00	label	dword
 	dd	_gfx_planar_upload_tiles
 	dd	_gfx_planar_set_raster_op
 	dd	_gfx_planar_move_box
-_g_20FC	dd	DGROUP:DispatchS00
+_gfx_planar_dispatch_pointer	dd	DGROUP:DispatchS00
 _DATA	ends
 DGROUP	group	_DATA
 

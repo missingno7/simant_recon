@@ -8,6 +8,11 @@
  * Build profile: msc600ax; /AL /Os /Gs.
  *
  * Minimal linkage owner; the supported VGA8 domain performs no data access.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * mono_minimap_pattern_data: LoadMonoPats copies/inverts second pattern object 271Ah here;
+ *   mono_minimap indexes it by resource colour. Current source owner declares only a one-byte
+ *   linkage object, not proven full historical extent.
  */
 
-unsigned char near g_8ED8[1];
+unsigned char near mono_minimap_pattern_data[1];

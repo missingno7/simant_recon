@@ -176,7 +176,7 @@ def _frac_sin_value(machine, angle: int) -> int:
     if index == 0x40:
         value = 0x7FFF
     else:
-        ptr = _behavior().symbol_address("fd_50F6_0B22")
+        ptr = _behavior().symbol_address("sine_quadrant_resource")
         offset, segment = machine.word(ptr), machine.word(ptr + 2)
         value = machine.word(segment * 16 + offset + 2 * (index & 0x3F))
     if (angle & 0xFF) > 0x7F:

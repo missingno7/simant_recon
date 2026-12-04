@@ -82,8 +82,8 @@ Handle far font_make_display_bitmap(char far *text)
     return h;
 }
 
-extern void (far * near g_9130)(void);
-extern void (far * near g_912C)(void);
+extern void (far * near gfx_select_large_font_hook)(void);
+extern void (far * near gfx_select_small_font_hook)(void);
 extern void far *font_loaded_font_pointers[];
 
 void far font_SetFont(int font)
@@ -91,16 +91,16 @@ void far font_SetFont(int font)
     switch (font) {
     case 0:
         if (gfx_screen_width_pixels == 320)
-            (*g_912C)();
+            (*gfx_select_small_font_hook)();
         else
-            (*g_9130)();
+            (*gfx_select_large_font_hook)();
         curFontPtr = 0;
         break;
     case 1:
         if (gfx_screen_width_pixels == 320)
-            (*g_9130)();
+            (*gfx_select_large_font_hook)();
         else
-            (*g_912C)();
+            (*gfx_select_small_font_hook)();
         curFontPtr = 0;
         break;
     default:
@@ -170,7 +170,7 @@ void far font_print_at_pen(char far *text)
     font_PrintStr(gfx_text_pen_x.x, gfx_text_pen_x.y, text);
 }
 
-extern int near g_3DE2;
+extern int near gfx_background_colour;
 extern void (far * near gfx_fill_rect_hook)(int left, int top, int right, int bottom, int color);
 
 void far font_print_and_clear_row(struct Rect far *r, int y, char far *text)
@@ -181,7 +181,7 @@ void far font_print_and_clear_row(struct Rect far *r, int y, char far *text)
     font_PrintStr(r->left, y, text);
     x = gfx_text_pen_x.x;
     if ((right = r->right) > x)
-        (*gfx_fill_rect_hook)(x, y, right, font_FontHeight() + y, g_3DE2);
+        (*gfx_fill_rect_hook)(x, y, right, font_FontHeight() + y, gfx_background_colour);
 }
 
 extern char far text_bitmap_pixels[];

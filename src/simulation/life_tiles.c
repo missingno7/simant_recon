@@ -1,3 +1,4 @@
+#include "world_ids.h"
 /*
  * Queries and updates life and terrain at map locations. It also implements the yellow ant
  * interactions for carrying, eating, dropping, targeting and exchanging objects or lives.
@@ -13,12 +14,12 @@
 
 extern signed char far Dx8[];
 extern signed char far Dy8[];
-extern unsigned char far LifeA[128][64];
-extern unsigned char far LifeB[64][64];
-extern unsigned char far LifeR[64][64];
-extern unsigned char far MapA[128][64];
-extern unsigned char far MapB[64][64];
-extern unsigned char far MapR[64][64];
+extern unsigned char far LifeA[WORLD_SURFACE_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far LifeB[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far LifeR[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far MapA[WORLD_SURFACE_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far MapB[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
+extern unsigned char far MapR[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];
 extern int far MeLocX;
 extern int far MeLocY;
 extern int far MeDir;
@@ -370,7 +371,7 @@ int far IsThisGrass(int category, int tile)
 {
     if (category < 2)
         return 0;
-    if (tile < 0x1c || tile > 0x1f)
+    if (tile < WORLD_NEST_GRASS_FIRST || tile > WORLD_NEST_GRASS_LAST)
         return 0;
     return 1;
 }
@@ -389,14 +390,14 @@ int far IsThisPebble(int plane, int tile)
             return 1;
         return 0;
     }
-    if (tile >= 0x30 && tile <= 0x31)
+    if (tile >= WORLD_NEST_PEBBLE && tile <= WORLD_NEST_PEBBLE_HOLE)
         return 1;
     return 0;
 }
 
 int far IsItNFood(int value)
 {
-    if (value < 0x10 || value > 0x13) return 0;
+    if (value < WORLD_NEST_FOOD_FIRST || value > WORLD_NEST_FOOD_LAST) return 0;
     return 1;
 }
 
@@ -412,6 +413,8 @@ int far IsItFoodAt(int plane, int x, int y)
     return IsItNFood(tile);
 }
 
+/* Zero is the stored empty value; this accessor returns -1 for empty or invalid.
+ * DOS GetLife 10F7:07C7; world-model/fields.json. Player markers are separate from list attributes. */
 int far GetLife(int plane, int x, int y)
 {
     int result;
@@ -810,6 +813,8 @@ int far DropMyFood(int plane, int x, int y, int tx, int ty)
     return done;
 }
 
+/* A blocked entrance keeps its HoleMap correspondence: surface 0x51, nest row-zero 0x31.
+ * DOS DropPebble; FillHolesBN/RN test exactly surface 0x51, including house terrain. */
 void far DropPebble(int plane, int x, int y)
 {
     int tile;
@@ -1387,7 +1392,7 @@ int far IsItAHole(int plane, int x, int y)
         return IsItHole(x, y);
     if (y > 0)
         return 0;
-    if (GetMap(plane, x, y) == 0x18)
+    if (GetMap(plane, x, y) == WORLD_NEST_HOLE)
         return 1;
     return 0;
 }

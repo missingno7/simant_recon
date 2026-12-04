@@ -74,8 +74,8 @@ def _map_cursor_case(label, xorigin, yorigin, width, height, sx, sy,
         (b.symbol_address("mapXsize"), _w(sx)),
         (b.symbol_address("mapYsize"), _w(sy)),
         (b.symbol_address("map_side_margin_pixels"), _w(offset)),
-        (b.symbol_address("fd_50F6_10E0"), _w(width)),
-        (b.symbol_address("fd_50F6_10DE"), _w(height)),
+        (b.symbol_address("edit_view_columns_tiles"), _w(width)),
+        (b.symbol_address("edit_view_rows_tiles"), _w(height)),
     ]
     callbacks = {
         "f_22BF_09B0": _callback(handler=_window, regs=("cx",)),
@@ -149,7 +149,7 @@ def _project_map_draw_intent(machine, args):
             "tile_buffer_pointers": machine.read(behavior.symbol_address("edit_life_tiles_handle"), 8).hex(),
             "tile_source_pointer": machine.read(behavior.symbol_address("edit_terrain_tiles_handle"), 4).hex(),
             "draw_functions": {"gfx_put_picture_hook": machine.read(behavior.symbol_address("gfx_put_picture_hook"), 4).hex(),
-                               "g_917C": machine.read(behavior.symbol_address("g_917C"), 4).hex()}}
+                               "gfx_put_cached_tile_hook": machine.read(behavior.symbol_address("gfx_put_cached_tile_hook"), 4).hex()}}
 
 
 def _mapdata_case(label, target, x, y, plane, view, tile, life, cache=-1, tilecache=0, topflag=0, pher=0x20):
@@ -181,7 +181,7 @@ def _mapdata_case(label, target, x, y, plane, view, tile, life, cache=-1, tileca
             (b.symbol_address("edit_terrain_tiles_handle"), _w(0) + _w(safe_base)),
             (b.symbol_address("editTileRect"), _w(0) + _w(0) + _w(640) + _w(480)),
             (b.symbol_address("gfx_put_picture_hook"), b"\0" * 4),
-            (b.symbol_address("g_917C"), b"\0" * 4),
+            (b.symbol_address("gfx_put_cached_tile_hook"), b"\0" * 4),
             (safe_base * 16, bytes(0x2000)),
         ]
     # Set a single selected tile/life cell and make every nearby pheromone
@@ -209,7 +209,7 @@ def _mapdata_case(label, target, x, y, plane, view, tile, life, cache=-1, tileca
                _range("edit_tile_renderer_kind", 2), _range("gfx_display_mode", 1),
                b.Range("g_19D0", memory_suite.dga(0x19D0), 2),
                _range("edit_life_tiles_handle", 8), _range("edit_terrain_tiles_handle", 4),
-               _range("editTileRect", 8), _range("gfx_put_picture_hook", 4), _range("g_917C", 4),
+               _range("editTileRect", 8), _range("gfx_put_picture_hook", 4), _range("gfx_put_cached_tile_hook", 4),
                _range("edit_cached_life_tiles", 2400), _range("edit_cached_terrain_tiles", 1200)]
     return b.Case(label, args=[x, y], writes=writes, observe=observe, callbacks=callbacks,
         return_kind="void", metadata={"suite": SUITE,
@@ -460,7 +460,7 @@ def _balloon_case(label, *, mode=1, plane=0, x=80, y=80, picw=8, pich=8,
         (b.symbol_address("CurBalloonMsgs"), struct.pack("<HH", *BALLOON_TEXT)),
         (b.symbol_address("MapPlane"), _w(plane)),
         (b.symbol_address("MapPnt"), _w(0) + _w(0)),
-        (b.symbol_address("fd_50F6_10E0"), _w(40)), (b.symbol_address("fd_50F6_10DE"), _w(30)),
+        (b.symbol_address("edit_view_columns_tiles"), _w(40)), (b.symbol_address("edit_view_rows_tiles"), _w(30)),
         (b.symbol_address("editTileRect"), _w(0) + _w(0) + _w(640) + _w(480)),
         (b.symbol_address("edit_tile_renderer_kind"), _w(mode)),
         (b.symbol_address("fd_50F6_37D2"), _w(0 if spider_clip else 500)),
@@ -588,7 +588,7 @@ def _pic_case(label, pic_type, mode, x, y, width, height, *, available=True, dis
     writes = list(arena.writes) + [
         (pic_seg * 16 + pic_off, picture + bytes(224 - len(picture))),
         (b.symbol_address("gfx_display_mode"), bytes([display & 255])),
-        (b.symbol_address("g_9140"), struct.pack("<HH", b.symbol("edit_draw_life_and_ground_tile")["off"], b.symbol("edit_draw_life_and_ground_tile")["seg"])),
+        (b.symbol_address("gfx_picture_size_hook"), struct.pack("<HH", b.symbol("edit_draw_life_and_ground_tile")["off"], b.symbol("edit_draw_life_and_ground_tile")["seg"])),
         (b.symbol_address("gfx_capture_rect_hook"), struct.pack("<HH", b.symbol("edit_scroll_and_redraw")["off"], b.symbol("edit_scroll_and_redraw")["seg"])),
     ]
     callbacks = {
@@ -597,7 +597,7 @@ def _pic_case(label, pic_type, mode, x, y, width, height, *, available=True, dis
         "GPutPacked": b.Callback(4, _noop, project=lambda m, a: _pic_transfer_project(m, a, header=True)),
         "GPutPic": b.Callback(4, _noop, project=lambda m, a: _pic_transfer_project(m, a, header=False)),
         "GPutImg": b.Callback(4, _noop, project=lambda m, a: _pic_transfer_project(m, a, header=False)),
-        # These callbacks are used as the documented g_9140/gfx_capture_rect_hook function
+        # These callbacks are used as the documented gfx_picture_size_hook/gfx_capture_rect_hook function
         # pointer services only in type-3 contracts added below.
         "edit_draw_life_and_ground_tile": b.Callback(4, _screen_size),
         "edit_scroll_and_redraw": b.Callback(6, _screen_copy, project=_screen_copy_project),
@@ -612,7 +612,7 @@ def _pic_case(label, pic_type, mode, x, y, width, height, *, available=True, dis
             b.Range("heap", memory_suite.HEAP_SEG * 16, 0x100 * 16),
             b.Range("handle_table", memory_suite.HANDLE_SEG * 16 + memory_suite.MASTER_START,
                     memory_suite.MASTER_CAPACITY * 4),
-            _range("gfx_display_mode", 1), b.Range("screen_size_callback", b.symbol_address("g_9140"), 4),
+            _range("gfx_display_mode", 1), b.Range("screen_size_callback", b.symbol_address("gfx_picture_size_hook"), 4),
             b.Range("screen_copy_callback", b.symbol_address("gfx_capture_rect_hook"), 4)],
         callbacks=callbacks, return_kind="s16",
         state={"resource_handle": handle, "resource_available": available, "display": display,

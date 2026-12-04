@@ -5,12 +5,18 @@
 ; Windows: _TEXT, from recorded function pairs in the Windows symbol inventory. This is outside
 ; the six named application groups.
 ; Build profile: masm510; /Mx.
+;
+; Descriptive symbol notes from DOS (names are ours):
+; gfx_tandy_minimap_byte_colours: Sixteen-byte colour mapping used by map_duplicate_rows XLAT to
+;   produce a byte containing the same four-bit colour twice.
+; gfx_tandy_minimap_high_colours: Sixteen-byte mapping used by Windows_MakeTable1x1 first XLAT
+;   for the high nibble, then BX+10h for the next low-nibble table.
 
 _DATA	segment word public 'DATA'
 ; S03B mini-map xlat tables: byte colours, high nibbles, low nibbles.
-_g_2308	db	0FFh, 0EEh, 0CCh, 044h, 0DDh, 055h, 011h, 0BBh, 0AAh, 022h, 066h, 066h
+_gfx_tandy_minimap_byte_colours	db	0FFh, 0EEh, 0CCh, 044h, 0DDh, 055h, 011h, 0BBh, 0AAh, 022h, 066h, 066h
 	db	0FFh, 077h, 088h, 0
-_g_2318	db	0F0h, 0E0h, 0C0h, 040h, 0D0h, 050h, 010h, 0B0h, 0A0h, 020h, 060h, 060h
+_gfx_tandy_minimap_high_colours	db	0F0h, 0E0h, 0C0h, 040h, 0D0h, 050h, 010h, 0B0h, 0A0h, 020h, 060h, 060h
 	db	0F0h, 070h, 080h, 0
 ; Windows_MakeTable1x1 adds 10h to BX after translating the first pixel.
 ; Its second xlat therefore uses the following low-nibble colour table.
@@ -33,7 +39,7 @@ _gfx_tandy_map_duplicate_rows	proc	far
 	push ds
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
-	lea bx, _g_2308
+	lea bx, _gfx_tandy_minimap_byte_colours
 	mov cx, word ptr [bp+0Eh]
 	mov dx, cx
 L001D:
@@ -59,7 +65,7 @@ _Windows_MakeTable1x1	proc	far
 	push ds
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
-	lea bx, _g_2318
+	lea bx, _gfx_tandy_minimap_high_colours
 	mov cx, word ptr [bp+0Eh]
 	shr cx, 1
 L0044:

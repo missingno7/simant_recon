@@ -1,3 +1,4 @@
+#include "yard_ids.h"
 /*
  * Selects colony strategy, caste production and ant activity modes. It recruits ants and chooses
  * movement directions for foraging, defence, alarms and nest return.
@@ -126,18 +127,18 @@ void far GetStrategy(void)
 int far GstrB(void)
 {
     if (HealthB < 10 && (BpopT >> 1) > RpopT && RpopT > 0 && RedQueens > 0)
-        return 0;
+        return STRATEGY_ATTACK;
     if (HealthB < 30)
-        return 5;
+        return STRATEGY_HEALTH_BELOW_30;
     if (HealthB < 50)
-        return 4;
+        return STRATEGY_HEALTH_BELOW_50;
     if (TilesDugB < BpopT)
-        return 3;
+        return STRATEGY_NEST_BELOW_POP;
     if (TilesDugB < BpopT * 2)
-        return 2;
+        return STRATEGY_NEST_BELOW_DOUBLE_POP;
     if (BpopT > 100 && RpopT > 0 && RedQueens > 0 && BpopT / 3 > RpopT)
-        return 0;
-    return 1;
+        return STRATEGY_ATTACK;
+    return STRATEGY_DEFAULT;
 }
 
 void far SetCasteProd(void)
@@ -218,29 +219,29 @@ int far GstrR(void)
         FlyAwayR = 200;
     if (JustToBeMean) {
         JustToBeMean--;
-        return 0;
+        return STRATEGY_ATTACK;
     }
     if (HealthR < 10 && (RpopT >> 1) > BpopT && BpopT > 0 && BlkQueens > 0) {
         StartAttack();
-        return 0;
+        return STRATEGY_ATTACK;
     }
     if (HealthR < 30)
-        return 5;
+        return STRATEGY_HEALTH_BELOW_30;
     if (HealthR < 50)
-        return 4;
+        return STRATEGY_HEALTH_BELOW_50;
     if (TilesDugR < RpopT)
-        return 3;
+        return STRATEGY_NEST_BELOW_POP;
     if (TilesDugR < RpopT * 2)
-        return 2;
+        return STRATEGY_NEST_BELOW_DOUBLE_POP;
     if (RpopT > 100 && BpopT > 0 && BlkQueens > 0 && RpopT / 3 > BpopT) {
         StartAttack();
-        return 0;
+        return STRATEGY_ATTACK;
     }
     if (SRand32() == 0 && RpopT > 20 && RpopT > BpopT && SRand128() == 0) {
         StartAttack();
-        return 0;
+        return STRATEGY_ATTACK;
     }
-    return 1;
+    return STRATEGY_DEFAULT;
 }
 
 void far StartAttack(void)

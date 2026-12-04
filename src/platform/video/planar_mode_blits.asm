@@ -15,7 +15,7 @@
 _DATA	segment word public 'DATA'
 	extrn	_gfx_row_scratch:byte
 	extrn	_gfx_screen_bitmap_segment:byte
-	extrn	_g_3DFC:byte
+	extrn	_gfx_screen_row_offsets:byte
 	extrn	_gfx_video_segment:byte
 	extrn	_gfx_screen_height_pixels:byte
 	extrn	_gfx_cursor_draw_lock:byte
@@ -44,7 +44,7 @@ _gfx_planar_init_640x350	proc	far
 	push di
 	mov cx, 15Eh
 	xor ax, ax
-	mov di, OFFSET DGROUP:_g_3DFC
+	mov di, OFFSET DGROUP:_gfx_screen_row_offsets
 	mov es, word ptr _gfx_screen_bitmap_segment
 L2AC8:
 	stosw
@@ -72,7 +72,7 @@ _gfx_planar_init_640x480	proc	far
 	mov cx, 1E0h
 	mov word ptr _gfx_screen_height_pixels, cx
 	xor ax, ax
-	mov di, OFFSET DGROUP:_g_3DFC
+	mov di, OFFSET DGROUP:_gfx_screen_row_offsets
 	mov es, word ptr _gfx_screen_bitmap_segment
 L2AFD:
 	stosw

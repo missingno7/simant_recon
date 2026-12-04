@@ -59,9 +59,9 @@ extern void far mem_Unlock(char far * far *handle);
 extern char near gfx_display_mode;
 extern int near _foreColor;
 extern char near gfx_font_height_pixels;
-extern int near g_3DE2;
+extern int near gfx_background_colour;
 extern int gfx_text_pen_x;
-extern int g_6300;
+extern int win_bypass_lock_format_checks;
 extern int clip_window_z_order[];
 extern int near gfx_screen_width_pixels;
 extern int far * near clip_active_list_offset;
@@ -69,7 +69,7 @@ extern void (far * far win_drawHooks[])(int phase);
 extern char far win_colors[][6];
 extern void (far * near gfx_set_attributes_hook)(int fore, int back, int pattern);
 extern void (far * near gfx_fill_rect_hook)(int x0, int y0, int x1, int y1, int color);
-extern void (far * near g_9138)(int left, int top, int right, int bottom, int mode);
+extern void (far * near gfx_pattern_rect_hook)(int left, int top, int right, int bottom, int mode);
 
 static char far *colorEntry;
 
@@ -96,8 +96,8 @@ void _fastcall gr_JustifyStrInRect(int mode, struct Rect far *rect, char far *te
     r.top = (r.bottom + (r.top - font_FontHeight())) / 2;
     font_PrintStr(x, r.top, text);
     if (mode == 3) {
-        (*gfx_fill_rect_hook)(gfx_text_pen_x, r.top, rect->right, r.top + gfx_font_height_pixels, g_3DE2);
-        (*gfx_fill_rect_hook)(rect->left, r.top, x, r.top + gfx_font_height_pixels, g_3DE2);
+        (*gfx_fill_rect_hook)(gfx_text_pen_x, r.top, rect->right, r.top + gfx_font_height_pixels, gfx_background_colour);
+        (*gfx_fill_rect_hook)(rect->left, r.top, x, r.top + gfx_font_height_pixels, gfx_background_colour);
     }
 }
 
@@ -133,7 +133,7 @@ void _fastcall win_RectFill(struct Rect far *rect)
 {
     if (colorEntry[2] != colorEntry[3] && (gfx_display_mode & 1) == 0) {
         (*gfx_set_attributes_hook)(colorEntry[3] * 0x101, colorEntry[2] * 0x101, colorEntry[0] * 0x101);
-        (*g_9138)(rect->left, rect->top, rect->right, rect->bottom, 0);
+        (*gfx_pattern_rect_hook)(rect->left, rect->top, rect->right, rect->bottom, 0);
         (*gfx_set_attributes_hook)(colorEntry[0] * 0x101, colorEntry[2] * 0x101, colorEntry[0] * 0x101);
     } else
         GRectFill(rect, colorEntry[2] * 0x101);
@@ -274,7 +274,7 @@ void _fastcall win_DrawObjectI(struct Obj far *obj)
         font_SetFont(*(char far *)&obj->payload28);
         if (obj->text_handle == 0) {
             text = (char far *)obj + 0x2e;
-            if (g_6300 != 0 || _fstrchr(text, '%') == 0) {
+            if (win_bypass_lock_format_checks != 0 || _fstrchr(text, '%') == 0) {
         drawText:
                 font_SetFont(*(char far *)&obj->payload28);
                 gr_JustifyStrInRect(((unsigned)obj->flags & OBJ_FLAG_JUSTIFY_MASK) >> 7, rect, text);

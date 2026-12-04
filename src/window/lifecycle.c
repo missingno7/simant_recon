@@ -6,6 +6,17 @@
  * Windows: SIMTWO, from recorded function pairs in the Windows symbol inventory. Some pairs are
  * HIGH confidence, not confirmed.
  * Build profile: msc600ax; /AL /Os /Oe /Og /Gs /Zi.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * win_default_hook_noop: root:20E8:0000 is one RETF.
+ * win_set_auxiliary_hook: root:20E8:08EF stores its far callback into the 62F0 slot and returns.
+ * win_state_change_hook: win_set_state_change_hook stores it; open/close/stack changes and help
+ *   transitions invoke it with window id.
+ * win_layout_change_hook: win_set_layout_change_hook stores it; move/resize calls it with the
+ *   affected window id although its definition uses a void argument list.
+ * win_bypass_lock_format_checks: Nonzero bypasses the unlocked-window diagnostic in
+ *   win_locked_resource_ptr and bypasses percent-format substitution in text drawing.
+ *   Initialized zero; no canonical writer beyond initialization found.
  */
 
 #include "flags_ids.h"
@@ -13,21 +24,21 @@
 
 #include "rect.h"
 
-void far f_20E8_0000(void);
+void far win_default_hook_noop(void);
 
-void (far *g_62E0)(int win) = f_20E8_0000;
-void (far *g_62E4)(void) = f_20E8_0000;
-void (far *g_62E8)(void) = f_20E8_0000;
-void (far *g_62EC)(void) = f_20E8_0000;
-void (far *g_62F0)(void) = f_20E8_0000;
-void (far *g_62F4)(int win) = f_20E8_0000;
+void (far *win_state_change_hook)(int win) = win_default_hook_noop;
+void (far *g_62E4)(void) = win_default_hook_noop;
+void (far *g_62E8)(void) = win_default_hook_noop;
+void (far *win_layout_change_hook)(void) = win_default_hook_noop;
+void (far *g_62F0)(void) = win_default_hook_noop;
+void (far *g_62F4)(int win) = win_default_hook_noop;
 int g_62F8 = 0;
 int g_62FA = -1;
 int g_62FC = 0;
 int g_62FE = 0;
-int g_6300 = 0;
+int win_bypass_lock_format_checks = 0;
 
-void far f_20E8_0000(void)
+void far win_default_hook_noop(void)
 {
 }
 
@@ -172,7 +183,7 @@ void far win_Swap(int from, int to, int unused, int p0, int p1, int p2, int p3)
         (*g_62F4)(from);
         clip_KillWin(from);
         *(int far *)(w + 0x1c) &= ~WIN_FLAG_OPEN; /* Known Win.flags; earlier shared tag changes exact code or original declaration context is unresolved. */
-        (*g_62E0)(from);
+        (*win_state_change_hook)(from);
     }
     win_UnlockWin(from);
     win_LockWin(to);
@@ -187,7 +198,7 @@ void far win_Swap(int from, int to, int unused, int p0, int p1, int p2, int p3)
     ((int far *)(w + 0x10))[2] = p2;
     ((int far *)(w + 0x10))[3] = p3;
     win_Recalc(to);
-    (*g_62E0)(to);
+    (*win_state_change_hook)(to);
     *(int far *)(win_locked_resource_ptr(to) + 0x1c) |= WIN_FLAG_OPEN; /* Known Win.flags; earlier shared tag changes exact code or original declaration context is unresolved. */
     if (clip_window_z_order[0] != (int)0x8000)
         win_deactivate_pointer_regions(clip_window_z_order[0]);
@@ -242,7 +253,7 @@ void far win_Open(int win, ...)
             origin[1] += dy;
             win_Recalc(win);
         }
-        (*g_62E0)(win);
+        (*win_state_change_hook)(win);
         *(int far *)(win_locked_resource_ptr(win) + 0x1c) |= WIN_FLAG_OPEN; /* Known Win.flags; earlier shared tag changes exact code or original declaration context is unresolved. */
         if (clip_window_z_order[0] != (int)0x8000)
             win_deactivate_pointer_regions(clip_window_z_order[0]);
@@ -280,7 +291,7 @@ void _fastcall win_Close(int win)
         *(int far *)(w + 0x1c) &= ~WIN_FLAG_OPEN; /* Known Win.flags; earlier shared tag changes exact code or original declaration context is unresolved. */
         if (*(int far *)(w + 0x1c) & WIN_FLAG_KEEP_ON_SCREEN) /* Known Win.flags; earlier shared tag changes exact code or original declaration context is unresolved. */
             *(struct Rect far *)(((char far * far *)(w + 0x2c))[0] + 8) = win_offsets[(char)(win >> 8)]; /* Known Win.objs and/or Obj layout overlay; earlier shared tag changes exact code or original declaration context is unresolved. */
-        (*g_62E0)(win);
+        (*win_state_change_hook)(win);
         r = *(struct Rect far *)w;
         win_UnlockWin(win);
         win_redraw_exposed_windows(&r);
@@ -348,7 +359,7 @@ void _fastcall win_lower_or_dismiss(int win)
     *(int far *)(w + 0x1c) |= WIN_FLAG_OPEN; /* Known Win.flags; earlier shared tag changes exact code or original declaration context is unresolved. */
     r = *(struct Rect far *)w;
     win_UnlockWin(win);
-    (*g_62E0)(win);
+    (*win_state_change_hook)(win);
     win_redraw_rect(&r);
     (*g_62E8)();
     clip_Off();
@@ -361,7 +372,7 @@ void _fastcall win_SetWinDrawHook(int win, void (far *hook)(int))
 
 void _fastcall win_set_state_change_hook(void (far *hook)(int))
 {
-    g_62E0 = hook;
+    win_state_change_hook = hook;
 }
 
 void _fastcall win_set_before_close_hook(void (far *hook)(int))
@@ -387,10 +398,10 @@ void _fastcall win_set_after_update_hook(void (far *hook)(void))
 
 void _fastcall win_set_layout_change_hook(void (far *hook)(void))
 {
-    g_62EC = hook;
+    win_layout_change_hook = hook;
 }
 
-void _fastcall f_20E8_08EF(void (far *hook)(void))
+void _fastcall win_set_auxiliary_hook(void (far *hook)(void))
 {
     g_62F0 = hook;
 }

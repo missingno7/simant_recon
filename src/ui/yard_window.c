@@ -33,6 +33,10 @@ static int g_2A40 = -1;
 int g_2A42[8] = { 0xa9, 0x43, 0xc1, 0x43, 0xba, 0x4a, 0xa2, 0x4a };
 static int g_2A52 = 0;
 static int g_2A54 = -1;
+/* Original signed-byte indexing reads these as one contiguous 116-byte
+ * block. Supported human/dog frames cross declared bounds; keep this
+ * order without padding.
+ */
 static signed char kidX[12] = { 3, 3, 1, 0, 3, 0, 1, 4, 4, 3, 7, 2 };
 static signed char kidY[44] = {
     2, 0, 2, 3, 2, 3, 2, 0, 2, 3, 2, 3, 4, 5, 4, 6, 0, 2, 0, 2, 0, 3,
@@ -738,6 +742,9 @@ void far InvertPatch(int x, int y)
 
     clip_Push();
     clip_SetWin(WIN_YARD);
+    /* These origin writes occupy BP-6/-4, then both branches overwrite them
+     * before the loops read pts; the original local declaration is unknown.
+     */
     pts[4].x = x * 28 - y * 10 + map_viewport_rect.left;
     pts[4].y = y * 10 + map_viewport_rect.top;
     if (gfx_screen_width_pixels == 320)

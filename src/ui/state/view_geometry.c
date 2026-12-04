@@ -9,6 +9,10 @@
  *
  * No runtime initializer, fixed address or placement is supplied. The old
  * UIGEO scratch basename is not a recovered historical file name.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * edit_object15_rect: edit rendering copies win_GetObjRect(15h) here before copying it into its
+ *   redraw-rectangle pair.
  */
 
 #include "rect.h"
@@ -24,5 +28,5 @@ struct Bitmap {
  */
 struct Rect far map_viewport_rect;
 struct Rect far editTileRect;
-struct Rect far fd_50F6_1104;
+struct Rect far edit_object15_rect;
 struct Bitmap far out_buffer;

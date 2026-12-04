@@ -17,7 +17,7 @@ census=importlib.util.module_from_spec(spec); spec.loader.exec_module(census)
 class RegisterReturns(unittest.TestCase):
     def test_each_proven_definition_has_an_explicit_result(self):
         contracts=json.loads(register_returns.CONTRACT_PATH.read_text())['repairs']
-        self.assertEqual({r['function'] for r in contracts},{'f_00F8_02EF','myButton','GetMyInitialRandDir'})
+        self.assertEqual({r['function'] for r in contracts},{'ui_startup_query_empty_hook','myButton','GetMyInitialRandDir'})
         for path in {r['source'] for r in contracts}:
             original=scalar.convert((ROOT/path).read_text(encoding='latin1'))
             converted,receipt=register_returns.adapt(original,path)
@@ -33,7 +33,7 @@ class RegisterReturns(unittest.TestCase):
                 self.assertFalse(d['fallthrough'] or d['bare_return'])
                 returns=[n for n in census.nodes(tree) if isinstance(n,census.C.Return)]
                 self.assertEqual(len(returns),1)
-                if row['function']=='f_00F8_02EF':
+                if row['function']=='ui_startup_query_empty_hook':
                     self.assertEqual(census.constant(returns[0].expr),0)
                 else:
                     expected={'myButton':'StillDown','GetMyInitialRandDir':'GetMyRandDirs'}[row['function']]

@@ -32,7 +32,7 @@ extern void far ems_map_page(int handle, int logical, int physical);
 extern void far ems_free_handle(int handle);
 extern void far ems_set_handle_name(int handle, char far *name);
 extern int far ems_initialize(void);
-extern EmsSlot far * far * far f_2CFB_0002(long size, int flags, char far *name);
+extern EmsSlot far * far * far mem_hook_ralloc(long size, int flags, char far *name);
 
 void far db_report_read_error(void);
 
@@ -76,7 +76,7 @@ int far db_init_ems_cache(long size)
     g_389C = ems_allocate_pages(g_389E);
     ems_set_handle_name(g_389C, "DBEMSXXX");
     db_ems_page_buffer = ems_page_frame_pointer - 0x4000;
-    db_ems_slot_list_handle = f_2CFB_0002((long)g_389E * 6, 0, "DBEMSLIST");
+    db_ems_slot_list_handle = mem_hook_ralloc((long)g_389E * 6, 0, "DBEMSLIST");
     slot = *db_ems_slot_list_handle;
     for (i = 0; i < g_389E; i++) {
         slot->age = 0;

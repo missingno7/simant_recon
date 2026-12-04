@@ -14,12 +14,12 @@
 #include "pt.h"
 
 extern struct Rect far * near clip_active_list_offset;
-extern void (far * near g_9170)(int, int, int, int, int);
+extern void (far * near gfx_draw_line_raw_hook)(int, int, int, int, int);
 extern int far gfx_clip_right_pixels;
 extern int far gfx_clip_left_pixels;
-extern void (far * near g_9158)(int, int, char far *, int, int);
+extern void (far * near gfx_put_image_raw_hook)(int, int, char far *, int, int);
 extern char near gfx_display_mode;
-extern void (far * near g_9150)(int, int, char far *, int, int);
+extern void (far * near gfx_put_picture_raw_hook)(int, int, char far *, int, int);
 
 /*
  * Return the half-open rectangle outcode: top/bottom 0x80/0x40, left/right 0x20/0x10.
@@ -218,7 +218,7 @@ void far clip_draw_line(char far *port, int x1, int y1, int x2, int y2, int colo
         if (code[0] & code[1])
             continue;
         if (code[1] == 0 && code[0] == 0) {
-            g_9170(x1, y1, x2, y2, color);
+            gfx_draw_line_raw_hook(x1, y1, x2, y2, color);
             return;
         }
         for (i = 0; i < 2; i++) {
@@ -252,7 +252,7 @@ void far clip_draw_line(char far *port, int x1, int y1, int x2, int y2, int colo
                 }
             }
         }
-        g_9170(p[0].x, p[0].y, p[1].x, p[1].y, color);
+        gfx_draw_line_raw_hook(p[0].x, p[0].y, p[1].x, p[1].y, color);
     }
 }
 
@@ -278,7 +278,7 @@ void far clip_blit_mono_indexed(char far *port, int x, int y, char far *bits, in
         for (i = 0; pieces[i].top != RECT_END; i++) {
             gfx_clip_right_pixels = r.right - pieces[i].right;
             gfx_clip_left_pixels = pieces[i].left - r.left;
-            g_9158(x, pieces[i].top, bits + (pieces[i].top - y) * rowbytes, width,
+            gfx_put_image_raw_hook(x, pieces[i].top, bits + (pieces[i].top - y) * rowbytes, width,
                    pieces[i].bottom - pieces[i].top);
         }
     }
@@ -311,7 +311,7 @@ void far clip_blit_planar(char far *port, int x, int y, char far *bits, int widt
         for (i = 0; pieces[i].top != RECT_END; i++) {
             gfx_clip_right_pixels = r.right - pieces[i].right;
             gfx_clip_left_pixels = pieces[i].left - r.left;
-            g_9150(x, pieces[i].top, bits + (pieces[i].top - y) * rowbytes, width,
+            gfx_put_picture_raw_hook(x, pieces[i].top, bits + (pieces[i].top - y) * rowbytes, width,
                    pieces[i].bottom - pieces[i].top);
         }
     }
@@ -342,7 +342,7 @@ void far clip_blit_mono(char far *port, int x, int y, char far *bits, int width,
         for (p = pieces; p->top != RECT_END; p++) {
             gfx_clip_right_pixels = r.right - p->right;
             gfx_clip_left_pixels = p->left - r.left;
-            g_9158(x, p->top, bits + (p->top - y) * rowbytes, width, p->bottom - p->top);
+            gfx_put_image_raw_hook(x, p->top, bits + (p->top - y) * rowbytes, width, p->bottom - p->top);
         }
     }
     gfx_clip_left_pixels = 0;
@@ -372,7 +372,7 @@ void far clip_blit_packed4(char far *port, int x, int y, char far *bits, int wid
         for (p = pieces; p->top != RECT_END; p++) {
             gfx_clip_right_pixels = r.right - p->right;
             gfx_clip_left_pixels = p->left - r.left;
-            g_9150(x, p->top, bits + (p->top - y) * rowbytes, width, p->bottom - p->top);
+            gfx_put_picture_raw_hook(x, p->top, bits + (p->top - y) * rowbytes, width, p->bottom - p->top);
         }
     }
     gfx_clip_left_pixels = 0;
@@ -402,7 +402,7 @@ void far clip_blit_bytes(char far *port, int x, int y, char far *bits, int width
         for (p = pieces; p->top != RECT_END; p++) {
             gfx_clip_right_pixels = r.right - p->right;
             gfx_clip_left_pixels = p->left - r.left;
-            g_9150(x, p->top, bits + (p->top - y) * rowbytes, width, p->bottom - p->top);
+            gfx_put_picture_raw_hook(x, p->top, bits + (p->top - y) * rowbytes, width, p->bottom - p->top);
         }
     }
     gfx_clip_left_pixels = 0;
@@ -432,7 +432,7 @@ void far clip_blit_mono_byte_stride(char far *port, int x, int y, char far *bits
         for (p = pieces; p->top != RECT_END; p++) {
             gfx_clip_right_pixels = r.right - p->right;
             gfx_clip_left_pixels = p->left - r.left;
-            g_9158(x, p->top, bits + (p->top - y) * rowbytes, width, p->bottom - p->top);
+            gfx_put_image_raw_hook(x, p->top, bits + (p->top - y) * rowbytes, width, p->bottom - p->top);
         }
     }
     gfx_clip_left_pixels = 0;

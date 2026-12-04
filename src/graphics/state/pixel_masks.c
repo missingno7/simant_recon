@@ -13,12 +13,16 @@
  * eight horizontal phases, eight one-bit tail residues, two nibble parities.
  * Indirect writes and aliases remain open; probes establish functional
  * OMF layout, fixups and DOS semantics, not original storage.
+ *
+ * Descriptive symbol notes from DOS (names are ours):
+ * gfx_pixel_bit_masks: Eight bytes 80h>>phase (phase 0..7), consumed by mono/planar raster bit
+ *   indexing.
  */
 
 #define PLANE_BIT(phase) \
     ((unsigned char)(0x80u >> (phase)))
 
-unsigned char near g_2100[8] = {
+unsigned char near gfx_pixel_bit_masks[8] = {
     PLANE_BIT(0), PLANE_BIT(1), PLANE_BIT(2), PLANE_BIT(3),
     PLANE_BIT(4), PLANE_BIT(5), PLANE_BIT(6), PLANE_BIT(7)
 };

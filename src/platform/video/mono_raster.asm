@@ -11,13 +11,25 @@
 ; work/ovlA/probe), raster operations are selected by self-modifying code
 ; (instruction templates copied over loop instructions with "mov cs:[...],ax"), and near
 ; subroutines return with retn inside far procs.  gfx_mono_set_mda_text reprograms the 6845 CRTC
-; from the DGROUP table g_2190 and sets BIOS video mode 7 (Hercules/MDA text) directly.
+; from the DGROUP table gfx_mda_text_crtc_values and sets BIOS video mode 7 (Hercules/MDA text) directly.
 ; The far pointers to the 25 entries live in the DGROUP dispatch table at 211A (not reconstructed here).
+;
+; Descriptive symbol notes from DOS (names are ours):
+; gfx_mono_dispatch_pointer: Far pointer initialized to DispatchS01; mono mode setup copies the
+;   25-entry driver dispatch through it.
+; gfx_mda_text_crtc_values: Twelve bytes passed by gfx_mono_set_mda_text to the 6845
+;   register-programming loop before setting BIOS mode 7.
+; gfx_mono_bios_mode: mono mode setup stores 40h/11h/0Fh/10h then passes this word to
+;   gfx_video_bios_ax (INT10h).
+; gfx_hercules_crtc_values: gfx_mono_set_hercules_graphics passes these 12 bytes to the 6845
+;   register-programming loop before setting BIOS mode storage to 6.
+; gfx_mono_row_pattern_scratch: mono fill saves the selected row-pattern byte before its row
+;   helper and reloads BH afterwards.
 
 _DATA	segment word public 'DATA'
 	extrn	_gfx_clip_left_pixels:byte
 	extrn	_gfx_clip_right_pixels:byte
-	extrn	_g_2100:byte
+	extrn	_gfx_pixel_bit_masks:byte
 	extrn	_gfx_row_scratch:byte
 	extrn	_gfx_secondary_font:byte
 	extrn	_gfx_primary_font_offset:byte
@@ -29,25 +41,25 @@ _DATA	segment word public 'DATA'
 	extrn	_gfx_screen_row_bytes:byte
 	extrn	_gfx_left_edge_masks:byte
 	extrn	_gfx_right_edge_masks:byte
-	extrn	_g_3DD2:byte
+	extrn	_gfx_raster_operation:byte
 	extrn	_gfx_cursor_draw_lock:byte
 	extrn	_gfx_active_font_offset:byte
 	extrn	_gfx_active_font_segment:byte
 	extrn	_gfx_font_glyph_stride:byte
 	extrn	_gfx_font_height_pixels:byte
 	extrn	__foreColor:byte
-	extrn	_g_3DE2:byte
-	extrn	_g_3DE4:byte
-	extrn	_g_3DE5:byte
-	extrn	_g_3DEA:byte
-	extrn	_g_3DEC:byte
-	extrn	_g_3DED:byte
-	extrn	_g_3DEE:byte
-	extrn	_g_3DEF:byte
-	extrn	_g_3DF1:byte
-	extrn	_g_3DF2:byte
-	extrn	_g_3DFC:byte
-	extrn	_g_4220:byte
+	extrn	_gfx_background_colour:byte
+	extrn	_gfx_fill_pattern:byte
+	extrn	_gfx_fill_pattern_offset:byte
+	extrn	_gfx_blit_row_skip_bytes:byte
+	extrn	_gfx_blit_left_edge_mask:byte
+	extrn	_gfx_blit_right_edge_mask:byte
+	extrn	_gfx_blit_bit_shift:byte
+	extrn	_gfx_blit_leading_byte_carry:byte
+	extrn	_gfx_mono_blit_span_bytes:byte
+	extrn	_gfx_blit_source_row_bytes:byte
+	extrn	_gfx_screen_row_offsets:byte
+	extrn	_gfx_mono_fill_patterns:byte
 	extrn	_cursor_drawn_flag:byte
 	extrn	_cursor_update_lock:byte
 	extrn	_cursor_drawn_left:byte
@@ -55,13 +67,13 @@ _DATA	segment word public 'DATA'
 	extrn	_cursor_drawn_bottom:byte
 	extrn	_cursor_drawn_right:byte
 	extrn	_cursor_show_level:byte
-	extrn	_g_4366:byte
+	extrn	_kbd_pointer_suppressed:byte
 	extrn	_clip_active_list_segment:byte
 	extrn	_gfx_copy_screen_rect_hook:byte
 ; S01 private data (DGROUP:2118-219B): raster scratch byte, the dispatch table the game
 ; calls through, a far pointer to it, the text-mode page word and the 6845 CRTC tables
-; (gfx_mono_set_mda_text programs the CRTC from _g_2190).
-_g_2118	db	0
+; (gfx_mono_set_mda_text programs the CRTC from _gfx_mda_text_crtc_values).
+_gfx_mono_row_pattern_scratch	db	0
 	db	0
 DispatchS01	label	dword
 	dd	_gfx_mono_gsetattrib
@@ -89,10 +101,10 @@ DispatchS01	label	dword
 	dd	_gfx_mono_reserved_noop
 	dd	_gfx_mono_set_raster_op
 	dd	_gfx_mono_move_box
-_g_217E	dd	DGROUP:DispatchS01
-_g_2182	dw	0010h
-_g_2184	db	035h, 02Dh, 02Eh, 7, 05Bh, 2, 057h, 057h, 2, 3, 0, 0
-_g_2190	db	061h, 050h, 052h, 00Fh, 019h, 6, 019h, 019h, 2, 00Dh, 00Bh, 00Ch
+_gfx_mono_dispatch_pointer	dd	DGROUP:DispatchS01
+_gfx_mono_bios_mode	dw	0010h
+_gfx_hercules_crtc_values	db	035h, 02Dh, 02Eh, 7, 05Bh, 2, 057h, 057h, 2, 3, 0, 0
+_gfx_mda_text_crtc_values	db	061h, 050h, 052h, 00Fh, 019h, 6, 019h, 019h, 2, 00Dh, 00Bh, 00Ch
 _DATA	ends
 DGROUP	group	_DATA
 
@@ -163,7 +175,7 @@ _gfx_mono_init_banked_640x400	proc	far
 	mov word ptr _gfx_screen_height_pixels, cx
 	mov word ptr _gfx_screen_width_pixels, 280h
 	xor ax, ax
-	mov di, OFFSET DGROUP:_g_3DFC
+	mov di, OFFSET DGROUP:_gfx_screen_row_offsets
 	mov es, word ptr _gfx_screen_bitmap_segment
 L0026:
 	stosw
@@ -172,7 +184,7 @@ L0026:
 	add ax, 8050h
 L002F:
 	loop L0026
-	les si, dword ptr _g_217E
+	les si, dword ptr _gfx_mono_dispatch_pointer
 	call far ptr _gfx_install_driver_callbacks
 	lea bx, _gfx_copy_screen_rect_hook
 	mov ax, 11F0h
@@ -181,8 +193,8 @@ L002F:
 	mov es, ax
 	mov al, byte ptr es:[449h]
 	mov word ptr _gfx_screen_bitmap_offset, ax
-	mov word ptr _g_2182, 40h
-	push word ptr _g_2182
+	mov word ptr _gfx_mono_bios_mode, 40h
+	push word ptr _gfx_mono_bios_mode
 	call far ptr _gfx_video_bios_ax
 	pop ax
 	xor ax, ax
@@ -204,7 +216,7 @@ _gfx_mono_init_ega480_mono	proc	far
 	push si
 	push di
 	mov cx, 1E0h
-	mov word ptr _g_2182, 11h
+	mov word ptr _gfx_mono_bios_mode, 11h
 	jmp short L00A1
 _gfx_mono_init_ega480_mono	endp
 
@@ -225,19 +237,19 @@ _gfx_mono_init_ega350_mono	proc	far
 L0098:
 	mov ax, 10h
 L009B:
-	mov word ptr _g_2182, ax
+	mov word ptr _gfx_mono_bios_mode, ax
 	mov cx, 15Eh
 L00A1:
 	mov word ptr _gfx_screen_height_pixels, cx
 	mov word ptr _gfx_screen_width_pixels, 280h
 	xor ax, ax
-	mov di, OFFSET DGROUP:_g_3DFC
+	mov di, OFFSET DGROUP:_gfx_screen_row_offsets
 	mov es, word ptr _gfx_screen_bitmap_segment
 L00B4:
 	stosw
 	add ax, 50h
 	loop L00B4
-	les si, dword ptr _g_217E
+	les si, dword ptr _gfx_mono_dispatch_pointer
 	call far ptr _gfx_install_driver_callbacks
 	lea bx, _gfx_copy_screen_rect_hook
 	mov ax, 0F83h
@@ -246,7 +258,7 @@ L00B4:
 	mov es, ax
 	mov al, byte ptr es:[449h]
 	mov word ptr _gfx_screen_bitmap_offset, ax
-	push word ptr _g_2182
+	push word ptr _gfx_mono_bios_mode
 	call far ptr _gfx_video_bios_ax
 	pop ax
 	call near ptr _gfx_mono_reset_gc
@@ -290,7 +302,7 @@ _gfx_mono_init_hercules	proc	far
 	mov word ptr _gfx_screen_height_pixels, cx
 	mov word ptr _gfx_screen_width_pixels, 2D0h
 	xor ax, ax
-	mov di, OFFSET DGROUP:_g_3DFC
+	mov di, OFFSET DGROUP:_gfx_screen_row_offsets
 	mov es, word ptr _gfx_screen_bitmap_segment
 L0130:
 	stosw
@@ -299,7 +311,7 @@ L0130:
 	add ax, 805Ah
 L0139:
 	loop L0130
-	les si, dword ptr _g_217E
+	les si, dword ptr _gfx_mono_dispatch_pointer
 	call far ptr _gfx_install_driver_callbacks
 	lea bx, _gfx_copy_screen_rect_hook
 	mov ax, 109Dh
@@ -324,12 +336,12 @@ _gfx_mono_gsetattrib	proc	far
 	mov bp, sp
 	mov ax, word ptr [bp+0Ah]
 	mov ah, al
-	mov bx, word ptr _g_3DE4
+	mov bx, word ptr _gfx_fill_pattern
 	and ax, 70F0h
-	mov word ptr _g_3DE4, ax
+	mov word ptr _gfx_fill_pattern, ax
 	mov word ptr __foreColor, ax
 	mov cx, word ptr [bp+8]
-	mov word ptr _g_3DE2, cx
+	mov word ptr _gfx_background_colour, cx
 	xor bx, ax
 	test bx, 80h
 	je L0198
@@ -400,7 +412,7 @@ L0201:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0246
 L023A:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0246
 	call far ptr _mouse_show_cursor
 L0246:
@@ -512,10 +524,10 @@ L032E:
 	mov si, word ptr [bp-2]
 L0339:
 	push di
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	add di, word ptr [bp-8]
 	mov ah, byte ptr es:[di]
-	mov al, byte ptr [si+_g_4220]
+	mov al, byte ptr [si+_gfx_mono_fill_patterns]
 L0348:
 	and al, al
 	and ah, dh
@@ -545,11 +557,11 @@ L036E:
 L037A:
 	push di
 	assume ss:DGROUP
-	mov di, word ptr ss:[di+_g_3DFC]
+	mov di, word ptr ss:[di+_gfx_screen_row_offsets]
 	assume ss:nothing
 	add di, word ptr [bp-8]
 	mov cl, bh
-	mov dl, byte ptr [si+_g_4220]
+	mov dl, byte ptr [si+_gfx_mono_fill_patterns]
 L0389:
 	mov al, dl
 	mov ah, byte ptr es:[di]
@@ -580,10 +592,10 @@ L03B3:
 	mov si, word ptr [bp-2]
 L03BD:
 	push di
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	add di, word ptr [bp-8]
 	mov ah, byte ptr es:[di]
-	mov al, byte ptr [si+_g_4220]
+	mov al, byte ptr [si+_gfx_mono_fill_patterns]
 L03CC:
 	and al, al
 	and ah, dh
@@ -606,7 +618,7 @@ L03E2:
 	call far ptr _mouse_refresh_cursor
 	jmp short L040A
 L03FE:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L040A
 	call far ptr _mouse_show_cursor
 L040A:
@@ -709,7 +721,7 @@ L049A:
 	mov bx, si
 L04D2:
 	assume ss:DGROUP
-	mov si, word ptr ss:[bx+_g_3DFC]
+	mov si, word ptr ss:[bx+_gfx_screen_row_offsets]
 	assume ss:nothing
 	add si, word ptr [bp-2]
 	mov cl, al
@@ -728,7 +740,7 @@ L04D2:
 	call far ptr _mouse_refresh_cursor
 	jmp short L050C
 L0500:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L050C
 	call far ptr _mouse_show_cursor
 L050C:
@@ -792,7 +804,7 @@ L0580:
 	and bx, 3
 	shl bx, 1
 	assume ss:DGROUP
-	add bl, byte ptr ss:_g_3DE5
+	add bl, byte ptr ss:_gfx_fill_pattern_offset
 	assume ss:nothing
 	mov dx, word ptr [bp+10h]
 	mov word ptr [bp-2], dx
@@ -800,14 +812,14 @@ L059B:
 	push di
 	push bx
 	assume ss:DGROUP
-	mov di, word ptr ss:[di+_g_3DFC]
+	mov di, word ptr ss:[di+_gfx_screen_row_offsets]
 	assume ss:nothing
 	add di, word ptr [bp-4]
 	assume ss:DGROUP
-	mov bh, byte ptr ss:[bx+_g_4220]
+	mov bh, byte ptr ss:[bx+_gfx_mono_fill_patterns]
 	assume ss:nothing
 	assume ss:DGROUP
-	mov byte ptr ss:_g_2118, bh
+	mov byte ptr ss:_gfx_mono_row_pattern_scratch, bh
 	assume ss:nothing
 	call near ptr L062E
 	pop bx
@@ -830,7 +842,7 @@ L05C1:
 	call far ptr _mouse_refresh_cursor
 	jmp short L05EA
 L05DE:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L05EA
 	call far ptr _mouse_show_cursor
 L05EA:
@@ -848,7 +860,7 @@ L05F4:
 	and bx, 3
 	shl bx, 1
 	assume ss:DGROUP
-	add bl, byte ptr ss:_g_3DE5
+	add bl, byte ptr ss:_gfx_fill_pattern_offset
 	assume ss:nothing
 	mov dx, word ptr [bp+10h]
 	mov word ptr [bp-2], dx
@@ -856,7 +868,7 @@ L060F:
 	push di
 	push bx
 	assume ss:DGROUP
-	mov di, word ptr ss:[di+_g_3DFC]
+	mov di, word ptr ss:[di+_gfx_screen_row_offsets]
 	assume ss:nothing
 	add di, word ptr [bp-4]
 	call near ptr _gfx_mono_shift_mono_image_row
@@ -871,19 +883,19 @@ L060F:
 	jmp L05C1
 L062E:
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEF
+	add si, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	assume ss:DGROUP
-	mov bl, byte ptr ss:_g_3DF1
+	mov bl, byte ptr ss:_gfx_mono_blit_span_bytes
 	assume ss:nothing
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_2118
+	mov bh, byte ptr ss:_gfx_mono_row_pattern_scratch
 	assume ss:nothing
 	cmp bl, 1
 	je L067E
 	mov cl, bl
 	assume ss:DGROUP
-	mov ch, byte ptr ss:_g_3DEC
+	mov ch, byte ptr ss:_gfx_blit_left_edge_mask
 	assume ss:nothing
 	and ch, ch
 	js L0662
@@ -903,7 +915,7 @@ L0653:
 L0662:
 	xor ch, ch
 	assume ss:DGROUP
-	mov bl, byte ptr ss:_g_3DED
+	mov bl, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	test bl, 1
 	je L0677
@@ -921,7 +933,7 @@ L0677:
 	jne L0696
 L067E:
 	assume ss:DGROUP
-	mov bl, byte ptr ss:_g_3DED
+	mov bl, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	lodsb
 L0684:
@@ -937,7 +949,7 @@ L0689:
 	stosb
 L0696:
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEA
+	add si, word ptr ss:_gfx_blit_row_skip_bytes
 	assume ss:nothing
 	retn
 _gfx_mono_put_image_raw	endp
@@ -948,10 +960,10 @@ _gfx_mono_shift_mono_image_row	proc	far
 	sub sp, 5Ch
 	push ax
 	assume ss:DGROUP
-	mov cl, byte ptr ss:_g_3DEE
+	mov cl, byte ptr ss:_gfx_blit_bit_shift
 	assume ss:nothing
 	assume ss:DGROUP
-	mov ch, byte ptr ss:_g_3DF2
+	mov ch, byte ptr ss:_gfx_blit_source_row_bytes
 	assume ss:nothing
 	xor dh, dh
 	lea bx, [bp-5Ch]
@@ -971,16 +983,16 @@ L06B2:
 	push si
 	lea si, [bp-5Ch]
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEF
+	add si, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	assume ss:DGROUP
-	mov cl, byte ptr ss:_g_3DF1
+	mov cl, byte ptr ss:_gfx_mono_blit_span_bytes
 	assume ss:nothing
 	cmp cl, 1
 	je L071C
 	xor ch, ch
 	assume ss:DGROUP
-	mov bl, byte ptr ss:_g_3DEC
+	mov bl, byte ptr ss:_gfx_blit_left_edge_mask
 	assume ss:nothing
 	and bl, bl
 	js L06FF
@@ -1000,7 +1012,7 @@ L06F0:
 	dec cl
 L06FF:
 	assume ss:DGROUP
-	mov bl, byte ptr ss:_g_3DED
+	mov bl, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	test bl, 1
 	je L0715
@@ -1019,7 +1031,7 @@ L0715:
 	jne L0737
 L071C:
 	assume ss:DGROUP
-	mov bl, byte ptr ss:_g_3DED
+	mov bl, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	mov al, byte ptr ss:[si]
 	inc si
@@ -1092,13 +1104,13 @@ L07A6:
 	mov dx, word ptr [bp+10h]
 	mov word ptr [bp-2], dx
 	assume ss:DGROUP
-	cmp byte ptr ss:_g_3DD2, 0
+	cmp byte ptr ss:_gfx_raster_operation, 0
 	assume ss:nothing
 	je L0803
 L07BC:
 	push di
 	assume ss:DGROUP
-	mov di, word ptr ss:[di+_g_3DFC]
+	mov di, word ptr ss:[di+_gfx_screen_row_offsets]
 	assume ss:nothing
 	add di, word ptr [bp-4]
 	call near ptr _gfx_mono_blit_row_rop
@@ -1118,7 +1130,7 @@ L07D0:
 	call far ptr _mouse_refresh_cursor
 	jmp short L07F9
 L07ED:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L07F9
 	call far ptr _mouse_show_cursor
 L07F9:
@@ -1131,7 +1143,7 @@ L07F9:
 L0803:
 	push di
 	assume ss:DGROUP
-	mov di, word ptr ss:[di+_g_3DFC]
+	mov di, word ptr ss:[di+_gfx_screen_row_offsets]
 	assume ss:nothing
 	add di, word ptr [bp-4]
 	call near ptr _gfx_mono_blit_row_copy
@@ -1150,7 +1162,7 @@ L0819:
 L0827:
 	push di
 	assume ss:DGROUP
-	mov di, word ptr ss:[di+_g_3DFC]
+	mov di, word ptr ss:[di+_gfx_screen_row_offsets]
 	assume ss:nothing
 	add di, word ptr [bp-4]
 	call near ptr _gfx_mono_shift_bitmap_row
@@ -1171,23 +1183,23 @@ _gfx_mono_prepare_bitmap_row	proc	far
 	and bh, 7
 	add bh, bl
 	sar bh, cl
-	mov byte ptr _g_3DEF, bh
+	mov byte ptr _gfx_blit_leading_byte_carry, bh
 	sar ax, cl
 	push ax
-	mov byte ptr _g_3DEA, al
+	mov byte ptr _gfx_blit_row_skip_bytes, al
 	mov bx, word ptr [bp+6]
 	and bx, 7
 	mov dx, bx
-	mov byte ptr _g_3DEE, bl
+	mov byte ptr _gfx_blit_bit_shift, bl
 	add bx, word ptr _gfx_clip_left_pixels
 	and bx, 7
 	mov ch, byte ptr [bx+_gfx_left_edge_masks]
-	mov byte ptr _g_3DEC, ch
+	mov byte ptr _gfx_blit_left_edge_mask, ch
 	mov ax, word ptr [bp+0Eh]
 	mov bx, ax
 	add bx, 7
 	sar bx, cl
-	mov byte ptr _g_3DF2, bl
+	mov byte ptr _gfx_blit_source_row_bytes, bl
 	add ax, dx
 	mov bx, ax
 	add ax, 7
@@ -1198,48 +1210,48 @@ _gfx_mono_prepare_bitmap_row	proc	far
 	dec bx
 	and bx, 7
 	mov ch, byte ptr [bx+_gfx_right_edge_masks]
-	mov byte ptr _g_3DED, ch
+	mov byte ptr _gfx_blit_right_edge_mask, ch
 	add ax, 7
 	shr ax, cl
-	sub al, byte ptr _g_3DEA
+	sub al, byte ptr _gfx_blit_row_skip_bytes
 	mov bl, al
 	sub dl, al
-	mov byte ptr _g_3DEA, dl
+	mov byte ptr _gfx_blit_row_skip_bytes, dl
 	assume ss:DGROUP
-	sub bl, byte ptr ss:_g_3DEF
+	sub bl, byte ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	cmp bl, 1
 	jne L08C8
-	mov bh, byte ptr _g_3DEC
-	and bh, byte ptr _g_3DED
-	mov byte ptr _g_3DED, bh
+	mov bh, byte ptr _gfx_blit_left_edge_mask
+	and bh, byte ptr _gfx_blit_right_edge_mask
+	mov byte ptr _gfx_blit_right_edge_mask, bh
 L08C8:
 	assume ss:DGROUP
 	mov es, word ptr ss:_gfx_video_segment
 	assume ss:nothing
 	lds si, dword ptr [bp+0Ah]
 	assume ss:DGROUP
-	mov ax, word ptr ss:_g_3DEF
+	mov ax, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	add word ptr [bp-4], ax
 	pop ax
 	add word ptr [bp-4], ax
 	add si, ax
 	assume ss:DGROUP
-	mov byte ptr ss:_g_3DF1, bl
+	mov byte ptr ss:_gfx_mono_blit_span_bytes, bl
 	assume ss:nothing
 	retn
 _gfx_mono_prepare_bitmap_row	endp
 
 _gfx_mono_blit_row_rop	proc	far
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEF
+	add si, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	cmp bl, 1
 	je L0925
 	mov cl, bl
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DEC
+	mov bh, byte ptr ss:_gfx_blit_left_edge_mask
 	assume ss:nothing
 	and bh, bh
 	js L090B
@@ -1257,7 +1269,7 @@ L08FC:
 L090B:
 	xor ch, ch
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DED
+	mov bh, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	test bh, 1
 	je L091E
@@ -1284,20 +1296,20 @@ L0929:
 	stosb
 L0936:
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEA
+	add si, word ptr ss:_gfx_blit_row_skip_bytes
 	assume ss:nothing
 	retn
 _gfx_mono_blit_row_rop	endp
 
 _gfx_mono_blit_row_copy	proc	far
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEF
+	add si, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	cmp bl, 1
 	je L0979
 	mov cl, bl
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DEC
+	mov bh, byte ptr ss:_gfx_blit_left_edge_mask
 	assume ss:nothing
 	and bh, bh
 	js L0962
@@ -1313,7 +1325,7 @@ _gfx_mono_blit_row_copy	proc	far
 L0962:
 	xor ch, ch
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DED
+	mov bh, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	test bh, 1
 	je L0972
@@ -1336,7 +1348,7 @@ L0979:
 	stosb
 L0988:
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEA
+	add si, word ptr ss:_gfx_blit_row_skip_bytes
 	assume ss:nothing
 	retn
 _gfx_mono_blit_row_copy	endp
@@ -1348,10 +1360,10 @@ _gfx_mono_shift_bitmap_row	proc	far
 	push bx
 	push ax
 	assume ss:DGROUP
-	mov cl, byte ptr ss:_g_3DEE
+	mov cl, byte ptr ss:_gfx_blit_bit_shift
 	assume ss:nothing
 	assume ss:DGROUP
-	mov ch, byte ptr ss:_g_3DF2
+	mov ch, byte ptr ss:_gfx_blit_source_row_bytes
 	assume ss:nothing
 	xor dh, dh
 	lea bx, [bp-5Ch]
@@ -1372,13 +1384,13 @@ L09A5:
 	push si
 	lea si, [bp-5Ch]
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEF
+	add si, word ptr ss:_gfx_blit_leading_byte_carry
 	assume ss:nothing
 	cmp bl, 1
 	je L0A07
 	mov cl, bl
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DEC
+	mov bh, byte ptr ss:_gfx_blit_left_edge_mask
 	assume ss:nothing
 	and bh, bh
 	js L09EC
@@ -1396,7 +1408,7 @@ L09DD:
 	dec cl
 L09EC:
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DED
+	mov bh, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	test bh, 1
 	je L0A00
@@ -1452,7 +1464,7 @@ _gfx_mono_set_xor	proc	far
 	mov word ptr cs:L0E39, ax
 	mov word ptr cs:L0EA7, ax
 	mov word ptr cs:L0F03, ax
-	mov byte ptr _g_3DD2, 18h
+	mov byte ptr _gfx_raster_operation, 18h
 	retf
 _gfx_mono_set_xor	endp
 
@@ -1476,7 +1488,7 @@ _gfx_mono_set_copy	proc	far
 	mov word ptr cs:L0EA7, ax
 	mov word ptr cs:L0F03, ax
 	mov word ptr cs:L0D54, ax
-	mov byte ptr _g_3DD2, 0
+	mov byte ptr _gfx_raster_operation, 0
 	retf
 _gfx_mono_set_copy	endp
 
@@ -1502,7 +1514,7 @@ _gfx_mono_set_and	proc	far
 	mov word ptr cs:L0E39, ax
 	mov word ptr cs:L0EA7, ax
 	mov word ptr cs:L0F03, ax
-	mov byte ptr _g_3DD2, 8
+	mov byte ptr _gfx_raster_operation, 8
 	retf
 _gfx_mono_set_and	endp
 
@@ -1528,7 +1540,7 @@ _gfx_mono_set_or	proc	far
 	mov word ptr cs:L0E39, ax
 	mov word ptr cs:L0EA7, ax
 	mov word ptr cs:L0F03, ax
-	mov byte ptr _g_3DD2, 10h
+	mov byte ptr _gfx_raster_operation, 10h
 	retf
 L0B80:
 	mov ax, word ptr cs:L0BEF
@@ -1591,7 +1603,7 @@ L0C01:
 	cmp bl, 1
 	je L0C3D
 	assume ss:DGROUP
-	mov ah, byte ptr ss:_g_3DEC
+	mov ah, byte ptr ss:_gfx_blit_left_edge_mask
 	assume ss:nothing
 	and ah, ah
 	js L0C25
@@ -1607,7 +1619,7 @@ L0C01:
 	dec cl
 L0C25:
 	assume ss:DGROUP
-	mov bh, byte ptr ss:_g_3DED
+	mov bh, byte ptr ss:_gfx_blit_right_edge_mask
 	assume ss:nothing
 	test bh, 1
 	jne L0C31
@@ -1631,7 +1643,7 @@ L0C3D:
 	stosb
 L0C4D:
 	assume ss:DGROUP
-	add si, word ptr ss:_g_3DEA
+	add si, word ptr ss:_gfx_blit_row_skip_bytes
 	assume ss:nothing
 	retn
 _gfx_mono_set_or	endp
@@ -1714,10 +1726,10 @@ L0CE3:
 	and cx, 3
 	shr cx, 1
 	add bx, cx
-	mov dx, word ptr [bx+_g_4220]
+	mov dx, word ptr [bx+_gfx_mono_fill_patterns]
 	mov word ptr [bp-0Ah], dx
 	add di, di
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	mov bx, word ptr [bp+6]
 	mov cx, word ptr [bp+0Ah]
 	cmp bx, cx
@@ -1806,7 +1818,7 @@ L0DA2:
 	mov word ptr [bp+0Ch], dx
 	mov si, bx
 	and bx, 7
-	mov al, byte ptr [bx+_g_2100]
+	mov al, byte ptr [bx+_gfx_pixel_bit_masks]
 	sar si, 1
 	sar si, 1
 	sar si, 1
@@ -1815,11 +1827,11 @@ L0DA2:
 	shl cx, 1
 	mov bx, word ptr [bp+0Eh]
 	add bx, cx
-	mov bl, byte ptr [bx+_g_4220]
+	mov bl, byte ptr [bx+_gfx_mono_fill_patterns]
 	mov byte ptr [bp-0Ch], bl
 	mov bx, word ptr [bp-2]
 	add bx, bx
-	mov bx, word ptr [bx+_g_3DFC]
+	mov bx, word ptr [bx+_gfx_screen_row_offsets]
 	mov cx, 0
 	mov dx, word ptr [bp+8]
 	cmp dx, word ptr [bp+0Ch]
@@ -1838,7 +1850,7 @@ L0DE5:
 	call far ptr _mouse_refresh_cursor
 	jmp short L0E0D
 L0E01:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L0E0D
 	call far ptr _mouse_show_cursor
 L0E0D:
@@ -1887,11 +1899,11 @@ L0E50:
 	and bx, 3
 	add bx, bx
 	add bx, word ptr [bp+0Eh]
-	mov bl, byte ptr [bx+_g_4220]
+	mov bl, byte ptr [bx+_gfx_mono_fill_patterns]
 	mov byte ptr [bp-0Ch], bl
 	mov bx, word ptr [bp-2]
 	add bx, bx
-	mov bx, word ptr [bx+_g_3DFC]
+	mov bx, word ptr [bx+_gfx_screen_row_offsets]
 L0E7B:
 	dec word ptr [bp-4]
 	jge L0E33
@@ -1927,11 +1939,11 @@ L0EB2:
 	add bx, bx
 	and bx, 6
 	add bx, word ptr [bp+0Eh]
-	mov bl, byte ptr [bx+_g_4220]
+	mov bl, byte ptr [bx+_gfx_mono_fill_patterns]
 	mov byte ptr [bp-0Ch], bl
 	mov bx, word ptr [bp-2]
 	add bx, bx
-	mov bx, word ptr [bx+_g_3DFC]
+	mov bx, word ptr [bx+_gfx_screen_row_offsets]
 	add cx, di
 	cmp cx, word ptr [bp-6]
 	jle L0EE9
@@ -1969,11 +1981,11 @@ L0F03:
 	and bx, 3
 	add bx, bx
 	add bx, word ptr [bp+0Eh]
-	mov bl, byte ptr [bx+_g_4220]
+	mov bl, byte ptr [bx+_gfx_mono_fill_patterns]
 	mov byte ptr [bp-0Ch], bl
 	mov bx, word ptr [bp-2]
 	add bx, bx
-	mov bx, word ptr [bx+_g_3DFC]
+	mov bx, word ptr [bx+_gfx_screen_row_offsets]
 	dec cx
 	jge L0EFB
 	retn
@@ -2096,10 +2108,10 @@ L0FF3:
 L100B:
 	mov si, ax
 	add si, si
-	mov si, word ptr [si+_g_3DFC]
+	mov si, word ptr [si+_gfx_screen_row_offsets]
 	mov di, cx
 	add di, di
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	sar ax, 1
 	sar ax, 1
@@ -2153,7 +2165,7 @@ L1060:
 	call far ptr _mouse_refresh_cursor
 	jmp short L1095
 L1089:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L1095
 	call far ptr _mouse_show_cursor
 L1095:
@@ -2218,10 +2230,10 @@ L110D:
 L1125:
 	mov si, ax
 	add si, si
-	mov si, word ptr [si+_g_3DFC]
+	mov si, word ptr [si+_gfx_screen_row_offsets]
 	mov di, cx
 	add di, di
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	sar ax, 1
 	sar ax, 1
@@ -2288,7 +2300,7 @@ L119D:
 	call far ptr _mouse_refresh_cursor
 	jmp short L11C7
 L11BB:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L11C7
 	call far ptr _mouse_show_cursor
 L11C7:
@@ -2371,10 +2383,10 @@ L1260:
 L1278:
 	mov si, ax
 	add si, si
-	mov si, word ptr [si+_g_3DFC]
+	mov si, word ptr [si+_gfx_screen_row_offsets]
 	mov di, cx
 	add di, di
-	mov di, word ptr [di+_g_3DFC]
+	mov di, word ptr [di+_gfx_screen_row_offsets]
 	mov ax, word ptr [bp+6]
 	sar ax, 1
 	sar ax, 1
@@ -2441,7 +2453,7 @@ L12F0:
 	call far ptr _mouse_refresh_cursor
 	jmp short L131A
 L130E:
-	test byte ptr _g_4366, 0FFh
+	test byte ptr _kbd_pointer_suppressed, 0FFh
 	jne L131A
 	call far ptr _mouse_show_cursor
 L131A:
@@ -2779,7 +2791,7 @@ _gfx_mono_set_hercules_graphics	proc	far
 	mov al, 1
 	out dx, al
 	mov al, 2
-	lea si, _g_2184
+	lea si, _gfx_hercules_crtc_values
 	mov bx, 0
 	mov cx, 4000h
 	call near ptr _gfx_mono_program_mono_crtc
@@ -2792,7 +2804,7 @@ _gfx_mono_set_hercules_graphics	endp
 
 _gfx_mono_set_mda_text	proc	far
 	mov al, 20h
-	lea si, _g_2190
+	lea si, _gfx_mda_text_crtc_values
 	mov bx, 720h
 	mov cx, 7D0h
 	call near ptr _gfx_mono_program_mono_crtc

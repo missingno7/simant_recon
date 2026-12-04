@@ -209,7 +209,7 @@ extern int far f_1FD2_0598(void);
 extern void _fastcall f_22BF_04A0(int obj);
 extern void _fastcall win_activate_pointer_regions(int win);
 extern void far clip_SubInclude(struct Rect far *rect);
-extern void (far * far g_62E0)(int win);
+extern void (far * far win_state_change_hook)(int win);
 extern void _fastcall f_21FA_08E2(int win);
 extern int _fastcall win_clear_flag_0040(int win);
 extern void far f_1E57_0362(void);
@@ -238,7 +238,7 @@ void far DoWinHelp(int win)
     if (f_22BF_09B0(win)) {
         win_activate_pointer_regions(win);
         clip_SubInclude(&r);
-        (*g_62E0)(win);
+        (*win_state_change_hook)(win);
         f_21FA_08E2(win);
     }
     if (!shown)
@@ -607,9 +607,9 @@ void far SpiderDialog(void)
 
 extern char far * far * far db_LoadObject(int object, int kind);
 extern char far * far mem_Lock(char far * far *handle);
-extern char far * far * far fd_50F6_3836;
-extern char far * far * far fd_50F6_3938;
-extern char far * far * far fd_50F6_3934;
+extern char far * far * far customer_line1_handle;
+extern char far * far * far customer_line2_handle;
+extern char far * far * far customer_id_text_handle;
 extern int far kbd_poll_bios_key(void);
 extern void far kbd_read_key_code(void);
 extern void far mem_Unlock(char far * far *handle);
@@ -624,19 +624,19 @@ void far CustomerIDDialog(void)
     h83 = db_LoadObject(TEXT_REGISTERED_TO, 10);
     h84 = db_LoadObject(TEXT_CUSTOMER_ID, 10);
     strings[0] = mem_Lock(h83);
-    strings[1] = mem_Lock(fd_50F6_3836);
-    strings[2] = mem_Lock(fd_50F6_3938);
+    strings[1] = mem_Lock(customer_line1_handle);
+    strings[2] = mem_Lock(customer_line2_handle);
     strings[3] = " ";
     strings[4] = mem_Lock(h84);
-    strings[5] = mem_Lock(fd_50F6_3934);
+    strings[5] = mem_Lock(customer_id_text_handle);
     f_218D_042B();
     while (kbd_poll_bios_key())
         kbd_read_key_code();
     PictureDialog(strings, 6, PIC_NONE, 1);
     mem_Unlock(h83);
     mem_Unlock(h84);
-    mem_Unlock(fd_50F6_3836);
-    mem_Unlock(fd_50F6_3934);
+    mem_Unlock(customer_line1_handle);
+    mem_Unlock(customer_id_text_handle);
     db_ReleaseHandle(h83);
     db_ReleaseHandle(h84);
 }

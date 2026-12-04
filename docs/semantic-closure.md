@@ -174,3 +174,18 @@ offline (12 checks); `SIMANT_ORACLE_E2E=1` adds the live replay. Open (phase 2):
 admission at named game events (pause, load, redraws), a native SDL3 lane, a directed
 scenario that forces draw-time RNG consumers, smaller captures for long runs. Save files
 lack Life grids, live RNG state and outer-loop clocks; memory captures supply them.
+
+### First integration: constants, model drafts, names (2026-12-04)
+
+Published through `promote.py` and `rename.py`, every exact function kept:
+`include/ant_ids.h` (46), `include/world_ids.h` (43) and `include/yard_ids.h` (104)
+descriptive constants with evidence comments, replacing literals in 40 ant, world and yard
+modules (token streams proven equal after macro expansion); the eleven adjacency comments
+and the `GetRRandSeed` correction (it reads physical 0x46C0, not the BIOS tick); 202
+descriptive names for opaque functions and data plus `sine_quadrant_resource` and
+`AdviceFeedbackEnabled`. Opaque identifiers fell from 68 functions and 186 data objects to
+22 and 32; each remaining one is recorded with what would decide it
+(`build/workers/names/unchanged.json` in the working tree that produced it, summarised on
+the status page). Registry citations were carried over by token proof, never by guessing;
+`tests/test_semantic_constants.py` checks that the verifiers still reject changed
+literals.

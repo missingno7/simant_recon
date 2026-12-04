@@ -188,14 +188,14 @@ def _actual_window_state(fixture,text,previous_window=0x0200):
     window_data_seg=lists.DATA[1]+text_paras
     window_slot=lists.HANDLE[0]-4
     fixture.writes += arena.writes
-    noop=b.symbol('f_20E8_0000')
+    noop=b.symbol('win_default_hook_noop')
     noop_pointer=b.words(noop['off'],noop['seg'])
     fixture.writes += [(window_data_seg*16,payload),
         (b.symbol_address('win_handles')+0x21*4,b.words(window_slot,lists.HANDLE[1])),
         (b.symbol_address('win_numOfWindows'),b.words(45)),
-        (b.symbol_address('g_6300'),b.words(0)),
+        (b.symbol_address('win_bypass_lock_format_checks'),b.words(0)),
         (b.symbol_address('clip_window_z_order'),b.words(*([0x8000]*32))),
-        (b.symbol_address('g_62E0'),noop_pointer*6)]
+        (b.symbol_address('win_state_change_hook'),noop_pointer*6)]
     fixture.observe=[r for r in fixture.observe if r.name!='dialog_resource_heap']
     fixture.observe += [r for r in arena.observe if r.name not in ('heap','handle_table')]
     fixture.observe += [b.Range('actual_2100_payload',window_data_seg*16,len(payload)),

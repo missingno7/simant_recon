@@ -11,4 +11,6 @@
  * state or adjacency is established by this functional scratch allocation.
  */
 
+/* Temporary histogram indexed (packed type>>3), including colony in bit4: slots0..15
+ * black,16..31 red; low egg age/direction bits are discarded. */
 int far TemCensus[32];

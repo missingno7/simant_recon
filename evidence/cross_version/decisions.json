@@ -5061,7 +5061,7 @@
    "confidence": "CONFIRMED",
    "reviewed": "2026-09-30",
    "evidence": [
-    "(e) body reads the BIOS tick dword at 0x046C:0000 (mov bx,0x46c; mov es,bx; ax=es:[0]; dx=es:[2]) -- instruction-identical to Win16 _GetRRandSeed card apart from DOS __aFchkstk prologue; constant 0x46c unique",
+    "(e) body reads a dword at 046Ch:0000h (physical 0x46C0; contents and ownership unknown) (mov bx,0x46c; mov es,bx; ax=es:[0]; dx=es:[2]) -- instruction-identical to Win16 _GetRRandSeed card apart from DOS __aFchkstk prologue; constant 0x46c unique",
     "(d) index 6 of the RNG unit run, between anchored SetRRandSeed! (5) and SeedSRand! (7) in both builds"
    ],
    "reviewer": "worker names5, supervisor spot-checked 2026-09-30",

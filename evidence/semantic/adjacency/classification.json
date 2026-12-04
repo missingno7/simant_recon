@@ -1,2385 +1,2385 @@
 {
- "schema": "simant-adjacency-classification-v1",
- "source": "docs/data-adjacency.md",
- "scope_note": "Synthetic controls are not promoted to ordinary-play witnesses; conclusions follow only the retained evidence in this worktree.",
- "findings": [
-  {
-   "id": "W01",
-   "title": "### W01 — Menu widths reach the drawing delay and icon slot",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Shipped menus have five titles; indices 10 and above require replacement or invalid state."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      11,
-      14
-     ],
-     "anchor": "W01",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/menu-title-owner/review.md",
-    "evidence/canonical/menu-title-owner/facts.json",
-    "evidence/canonical/blockers.json"
-   ],
-   "effect": "The title writer can overwrite drawing-delay and icon bytes only outside the shipped five-title domain.",
-   "reimplementation_need": "Use the shipped five-title domain; replacement-menu corruption is not semantic play."
-  },
-  {
-   "id": "W02",
-   "title": "### W02 — Menu positions run into the width view and its neighbours",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Shipped title and event indices are 0..4; fabricated FE events are read before the later exit check."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      15,
-      18
-     ],
-     "anchor": "W02",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/menu-title-owner/review.md",
-    "evidence/canonical/shipped-resource-domain/review.md",
-    "evidence/canonical/blockers.json"
-   ],
-   "effect": "An unchecked position index can alias width, delay and icon words, but no shipped event takes that index.",
-   "reimplementation_need": "Preserve the shipped index behavior; do not treat neighbors as extra position capacity."
-  },
-  {
-   "id": "W03",
-   "title": "### W03 — A callback beyond the table becomes a saved rectangle",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Shipped callers use window IDs 0..33; indices -1 and 45 are fabricated controls."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      19,
-      22
-     ],
-     "anchor": "W03",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/array-gate-facts.json",
-    "evidence/canonical/window-domain/array-gate-review.md",
-    "evidence/canonical/blockers.json"
-   ],
-   "effect": "Out-of-domain callback stores alias saved rectangles or preceding bytes.",
-   "reimplementation_need": "No extra callback entries are part of shipped play; invalid IDs need no adjacency emulation."
-  },
-  {
-   "id": "W04",
-   "title": "### W04 — A saved rectangle beyond the table becomes event state",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Shipped IDs are 0..33; initialization and resource copy stay within the 45-rectangle region."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      23,
-      26
-     ],
-     "anchor": "W04",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/array-gate-review.md",
-    "evidence/canonical/blockers.json"
-   ],
-   "effect": "Rectangle 45 would alias the first event record, but no ordinary caller uses it.",
-   "reimplementation_need": "Keep valid IDs bounded to 0..33 and preserve the actual 45-rectangle initialization."
-  },
-  {
-   "id": "W05",
-   "title": "### W05 — Selected palette row 63 reads callback words",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The shipped help object's selected row is 63, but its A003 flags and reviewed callers do not select the callback field."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      27,
-      30
-     ],
-     "anchor": "W05",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/palette-review.md",
-    "evidence/canonical/window-domain/palette-facts.json",
-    "evidence/canonical/shipped-resource-domain/facts.json"
-   ],
-   "effect": "Forced selection reads callback words as a palette row; ordinary palette selection does not.",
-   "reimplementation_need": "Implement shipped 16-row palette selection; no callback-as-color behavior is needed."
-  },
-  {
-   "id": "W06",
-   "title": "### W06 — Window 34 is read before a missing-resource diagnostic",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The reviewed shipped ID domain is 0..33; index 34 is an isolated instruction control."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      31,
-      34
-     ],
-     "anchor": "W06",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/handle-owner-facts.json",
-    "evidence/canonical/window-domain/handle_owner_probe.py",
-    "evidence/canonical/window-domain/handle-review.md"
-   ],
-   "effect": "A nonzero following cell would be consumed as a handle before a later diagnostic.",
-   "reimplementation_need": "Retain the valid handle domain; do not infer a 35th handle from neighboring bytes."
-  },
-  {
-   "id": "W07",
-   "title": "### W07 — Loading writes a handle before the locking checks",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The caller audit bounds ordinary high-byte window IDs to 0..33."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      35,
-      38
-     ],
-     "anchor": "W07",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/review.md",
-    "evidence/canonical/window-domain/array-gate-review.md"
-   ],
-   "effect": "An invalid index stores a handle beyond the reviewed 34-cell footprint before lock validation.",
-   "reimplementation_need": "No ordinary behavior depends on this invalid-index store; validate IDs in a modern implementation."
-  },
-  {
-   "id": "W08",
-   "title": "### W08 — A negative cached-window index covers the critical-error selector",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Ordinary window IDs are 0..33, so the negative cache index is outside the shipped call domain."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      39,
-      44
-     ],
-     "anchor": "W08",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/error-continuation/selector-review.md",
-    "evidence/canonical/error-continuation/selector-facts.json"
-   ],
-   "effect": "A returning Punt could let a negative store overwrite the critical-error selector byte.",
-   "reimplementation_need": "Do not emulate negative-index corruption; keep valid cache indices nonnegative."
-  },
-  {
-   "id": "W09",
-   "title": "### W09 — Starting FileSelect on K: selects past its object-pointer table",
-   "category": "original_bug",
-   "secondary": [
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "conditional",
-    "basis": "Launching from K: selects object 21 in a shipped resource with objects 0..20; the normal fatal-error route exits, while a returning-error control reads the next pointer slot."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      45,
-      48
-     ],
-     "anchor": "W09",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/review.md",
-    "evidence/canonical/window-domain/facts.json"
-   ],
-   "effect": "On K: with a returning diagnostic, a non-object pointer is returned from beyond the object table and can feed later UI work.",
-   "reimplementation_need": "Do not reproduce the invalid pointer continuation; report the missing object safely.",
-   "original_bug_decision": {
-    "recommendation": "Do not reproduce the invalid pointer continuation; report the missing object safely.",
-    "tradeoff": "A K:-launched run with a returning error will not repeat the original pointer-derived behavior."
-   }
-  },
-  {
-   "id": "W10",
-   "title": "### W10 — Tool proxies use an unchecked object-pointer lookup",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "A conservative modeled history reaches an unchecked object lookup, but the complete ordinary producer history and real heap neighbor are not established."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      49,
-      52
-     ],
-     "anchor": "W10",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/application-ids.md",
-    "evidence/canonical/window-domain/application-ids.json"
-   ],
-   "effect": "The out-of-table value is treated as a rectangle pointer and may alter inverted tool selection.",
-   "reimplementation_need": "Need a complete original nominal event-history trace through proxy dispatch and a concrete pointer/observer result before deciding whether ordinary tool behavior depends on it."
-  },
-  {
-   "id": "W11",
-   "title": "### W11 — Open reads parameters its caller may not have supplied",
-   "category": "historical_artifact",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Ordinary calls supply zero, two or four optional words; shipped mode-5 geometry observes only caller-supplied slots."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      53,
-      56
-     ],
-     "anchor": "W11",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-window-boundary/review.md",
-    "evidence/canonical/native-window-boundary/receipt.json",
-    "evidence/canonical/native-window-boundary/win_Open.txt"
-   ],
-   "effect": "Caller-frame residue enters two window-header words but has no shipped geometry observer.",
-   "reimplementation_need": "Model observer-visible supplied geometry fields; omitted stored words need no fixed semantic value unless another observer is proven."
-  },
-  {
-   "id": "W12",
-   "title": "### W12 — Swap stores four words from its caller's frame",
-   "category": "historical_artifact",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "All three reviewed game calls supply only from/to; their frame layouts determine copied words."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      57,
-      60
-     ],
-     "anchor": "W12",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-window-boundary/review.md",
-    "evidence/canonical/native-window-boundary/win_Swap.txt",
-    "evidence/canonical/native-window-boundary/receipt.json"
-   ],
-   "effect": "win_Swap stores caller return/pointer/frame residue in header slots, but shipped destinations have no parameter-dependent geometry observer.",
-   "reimplementation_need": "Keep only window fields that affect shipped geometry; do not assign meaning or zero semantics to copied residue."
-  },
-  {
-   "id": "W13",
-   "title": "### W13 — Proxy-menu forwarding passes missing stack words onward",
-   "category": "historical_artifact",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "The shipped AntMenu call forwards omitted caller words and Open reads the resulting frame slots; the observer audit finds no use of them."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      61,
-      64
-     ],
-     "anchor": "W13",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-window-boundary/review.md",
-    "evidence/canonical/native-window-boundary/win_DoProxMenu.txt"
-   ],
-   "effect": "Forwarded stack residue changes raw header state without a shipped observer.",
-   "reimplementation_need": "Ignore omitted fields until an observer is found; do not invent optional arguments."
-  },
-  {
-   "id": "W14",
-   "title": "### W14 — NewGame inherits its window argument in AX",
-   "category": "essential_behavior",
-   "secondary": [
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Original branch controls show AX=0 at the NewGame call and zero is forwarded into zoom."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      65,
-      68
-     ],
-     "anchor": "W14",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-window-boundary/review.md",
-    "evidence/canonical/native-window-boundary/NewGame.txt",
-    "evidence/canonical/window-domain/stack-review.md"
-   ],
-   "effect": "NewGame's window helper and zoom receive selector zero, so the operation applies to the root view.",
-   "reimplementation_need": "Pass the proven zero in the corresponding window/view transition."
-  },
-  {
-   "id": "W15",
-   "title": "### W15 — Zoom has a separate uninitialized rectangle concern",
-   "category": "unresolved",
-   "secondary": [
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "The first-zoom saved rectangle is an uninitialized local, but no retained residue value or concrete clip-list observer is supplied."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      69,
-      72
-     ],
-     "anchor": "W15",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-window-boundary/review.md",
-    "evidence/canonical/viewport-layout/review.md"
-   ],
-   "effect": "If read before replacement, stack residue can change first-zoom clipping.",
-   "reimplementation_need": "Need an original first-zoom stack-residue and clip-list observer trace to determine whether ordinary output depends on it."
-  },
-  {
-   "id": "W16",
-   "title": "### W16 — Moving a window forward copies an uninitialized stack tail",
-   "category": "historical_artifact",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Ordinary forward movement copies a 64-byte local list whose bytes after the sentinel were not initialized."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      73,
-      76
-     ],
-     "anchor": "W16",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/behavior-attribution/ledger.json",
-    "evidence/canonical/window-domain/stack-review.md"
-   ],
-   "effect": "Readers stop at the copied sentinel, so tail residue has no established effect on live window order.",
-   "reimplementation_need": "Represent the stack list only through its sentinel; ignore the copied tail unless a reader beyond it is demonstrated."
-  },
-  {
-   "id": "W17",
-   "title": "### W17 — Sending a window back can put the sentinel beyond 32 words",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Excluded entry histories write the sentinel at index 32; nominal callers supply a top with at least two entries and the lifetime audit excludes overflow at capacity."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      77,
-      80
-     ],
-     "anchor": "W17",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/stack-review.md",
-    "evidence/canonical/window-domain/stack-facts.json",
-    "evidence/canonical/window-domain/stack_probe.py"
-   ],
-   "effect": "An invalid history can write the sentinel one word past the 32-word stack.",
-   "reimplementation_need": "Keep valid window-stack operations within reviewed capacity; no ordinary result depends on the invalid state."
-  },
-  {
-   "id": "W18",
-   "title": "### W18 — The locked-window diagnostic prints saved SI as its number",
-   "category": "original_bug",
-   "secondary": [
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "conditional",
-    "basis": "The lock-failure diagnostic is reachable on repeated-selection runtime failures, and original controls show its number comes from saved SI."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      81,
-      84
-     ],
-     "anchor": "W18",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/diagnostic-link/load-lock.json"
-   ],
-   "effect": "The error message prints caller SI instead of the window whose lock count failed.",
-   "reimplementation_need": "print the actual failing window.",
-   "original_bug_decision": {
-    "recommendation": "print the actual failing window.",
-    "tradeoff": "diagnostic transcripts differ from the original faulty number."
-   }
-  },
-  {
-   "id": "W19",
-   "title": "### W19 — Removing a history graph reads the next variable",
-   "category": "historical_artifact",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Original removal controls exercise all four slots; adjacent freeColors is copied transiently then overwritten before any ID use."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      85,
-      88
-     ],
-     "anchor": "W19",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/local-ids.md",
-    "evidence/canonical/window-domain/local-ids.json"
-   ],
-   "effect": "Removing the final history graph has no lasting selector effect despite one adjacent word read.",
-   "reimplementation_need": "Preserve the resulting selections and sentinel; no semantic value is needed from the transient word."
-  },
-  {
-   "id": "W20",
-   "title": "### W20 — Icon drawing requires a pointer cell and a byte payload",
-   "category": "unresolved",
-   "secondary": [
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "Mode-2 instruction controls take both indirections, but the original slot begins as unrelocated zero and no producer or lifetime is established."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      89,
-      92
-     ],
-     "anchor": "W20",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/icon-handle-view/review.md",
-    "evidence/canonical/icon-handle-view/receipt.json",
-    "evidence/canonical/icon-handle-view/vga-review.md",
-    "evidence/canonical/icon-handle-view/vga-facts.json"
-   ],
-   "effect": "With a populated slot, drawing dereferences a far-pointer cell and reads byte payload at stride n<<5.",
-   "reimplementation_need": "Need the original slot producer, pointer-cell lifetime and supported-mode runtime path before deciding required payload semantics or extent."
-  },
-  {
-   "id": "W21",
-   "title": "### W21 — The purge loop's bound comes from a different resource",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The shipped control resource count is 34 and all 34 windows exist; exceeding the separate 40-byte purge copy requires a replacement resource."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      93,
-      96
-     ],
-     "anchor": "W21",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/shipped-resource-domain/review.md",
-    "evidence/canonical/shipped-resource-domain/facts.json",
-    "evidence/canonical/window-domain/array-gate-review.md"
-   ],
-   "effect": "A larger replacement count reads past local purge bytes and may drive extra table writes.",
-   "reimplementation_need": "Use the shipped count and do not infer a 45-cell handle table from this loop."
-  },
-  {
-   "id": "W22",
-   "title": "### W22 — Palette copying relies on the resource's count and length",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The shipped palette declares 16 rows and the successful copy is 96 bytes, exactly its shipped footprint."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      97,
-      100
-     ],
-     "anchor": "W22",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/palette-review.md",
-    "evidence/canonical/window-domain/palette-facts.json",
-    "evidence/canonical/shipped-resource-domain/facts.json"
-   ],
-   "effect": "Only malformed counts, signed lengths or returning load failures reach following storage.",
-   "reimplementation_need": "Implement the 16-row six-byte palette; malformed replacement-resource overwrite behavior is outside shipped play."
-  },
-  {
-   "id": "W23",
-   "title": "### W23 — An invalid display selector can index back into the hot-box range",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Mode 8 excludes the alias, while index -46 requires an invalid display selector; normal configuration writes a valid selector or exits."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      101,
-      104
-     ],
-     "anchor": "W23",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/historical-layout/review.md",
-    "docs/dos-closure.md"
-   ],
-   "effect": "A negative table index can interpret hot-box-shaped bytes as a bitmap selector.",
-   "reimplementation_need": "Validate display modes; no normal mode depends on this alias."
-  },
-  {
-   "id": "C01",
-   "title": "### C01 — Window clipping writes past a temporary before reporting overflow",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "An original synthetic 31-window geometry control generates 256 rectangles and writes at temporary+2050 before the error call; ordinary bound is 172 rectangles."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      107,
-      110
-     ],
-     "anchor": "C01",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/clip-domain/review.md",
-    "evidence/canonical/clip-domain/facts.json"
-   ],
-   "effect": "The clipping temporary receives writes beyond its 2,048-byte capacity before reporting overflow.",
-   "reimplementation_need": "check capacity before each write and return the normal overflow error.",
-   "original_bug_decision": {
-    "recommendation": "check capacity before each write and return the normal overflow error.",
-    "tradeoff": "over-capacity geometry no longer corrupts heap neighbors."
-   }
-  },
-  {
-   "id": "C02",
-   "title": "### C02 — Including a list can generate twice the temporary capacity",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "The static bound reaches 510 output rectangles for a current list of 255, but no original execution reaches that bound and ordinary overflow is not reported."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      111,
-      114
-     ],
-     "anchor": "C02",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/clip-generation/review.md",
-    "evidence/canonical/clip-generation/facts.json"
-   ],
-   "effect": "Generation may overrun its 2,048-byte temporary before the output-count check.",
-   "reimplementation_need": "Need an original reachable current-list/geometry trace at the capacity boundary to establish whether ordinary clipping depends on this write envelope."
-  },
-  {
-   "id": "C03",
-   "title": "### C03 — Excluding a rectangle can overwrite neighbouring heap storage",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "conditional",
-    "basis": "Original synthetic animation reaches 256 rectangles and crosses the temporary; the ordinary RNG/state history leading to that fixture is unknown."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      115,
-      118
-     ],
-     "anchor": "C03",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/clip-generation/review.md",
-    "evidence/canonical/clip-generation/facts.json",
-    "evidence/canonical/clip-generation/animation-fixture.json"
-   ],
-   "effect": "The producer writes adjacent heap state before CL074 checks the output count.",
-   "reimplementation_need": "reject or safely grow the temporary before writes.",
-   "original_bug_decision": {
-    "recommendation": "reject or safely grow the temporary before writes.",
-    "tradeoff": "over-capacity synthetic animation follows a safe path rather than mutating heap neighbors."
-   }
-  },
-  {
-   "id": "C04",
-   "title": "### C04 — The other exclusion producer has a 10,204-byte write envelope",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "The 1,275-rectangle, 10,204-byte envelope is arithmetic only; the maximum was not executed and no ordinary maximum history is established."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      119,
-      122
-     ],
-     "anchor": "C04",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/clip-generation/review.md",
-    "evidence/canonical/clip-generation/facts.json"
-   ],
-   "effect": "A sufficiently large exclusion generation can reach +10,203 beyond the temporary.",
-   "reimplementation_need": "Need an original ordinary-state trace establishing reachable rectangle counts and heap ownership across the full envelope."
-  },
-  {
-   "id": "C05",
-   "title": "### C05 — A returning overflow error allows an oversized destination copy",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "A synthetic original control with returning Punt and 256 records copies 2,056 bytes; with guard clear it stops before the copy."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      123,
-      126
-     ],
-     "anchor": "C05",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/clip-owner/review.md",
-    "evidence/canonical/clip-owner/facts.json"
-   ],
-   "effect": "A returning overflow diagnostic allows an eight-byte destination overrun beyond the earlier build's 256-record footprint.",
-   "reimplementation_need": "stop the copy when overflow is reported.",
-   "original_bug_decision": {
-    "recommendation": "stop the copy when overflow is reported.",
-    "tradeoff": "returning-error behavior differs; normal 255-record copies remain identical."
-   }
-  },
-  {
-   "id": "D01",
-   "title": "### D01 — Exhaustion copies a database name into record -1",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The original returning-error control with four occupied records writes the name to record -1; successful shipped acquisitions use only slots 0..2."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      129,
-      132
-     ],
-     "anchor": "D01",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/error-continuation/review.md",
-    "evidence/canonical/error-continuation/receipt.json",
-    "evidence/canonical/database-domain/receipt.json"
-   ],
-   "effect": "Database exhaustion followed by returning Punt corrupts the preceding record and reaches yard-animation storage.",
-   "reimplementation_need": "return a safe open failure without writing record -1.",
-   "original_bug_decision": {
-    "recommendation": "return a safe open failure without writing record -1.",
-    "tradeoff": "diagnostics that continue after exhaustion cannot reproduce original corruption."
-   }
-  },
-  {
-   "id": "D02",
-   "title": "### D02 — The fifth front-end handle overwrites another object",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The fifth-handle control stores before testing failure; earlier shipped setup makes three acquisitions and does not reach this state."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      133,
-      136
-     ],
-     "anchor": "D02",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/database-domain/review.md",
-    "evidence/canonical/database-domain/receipt.json",
-    "evidence/canonical/blockers.json"
-   ],
-   "effect": "A fifth front-end handle store overwrites fd_50F6_3B58, including when OpenDB returns -1.",
-   "reimplementation_need": "check capacity before storing.",
-   "original_bug_decision": {
-    "recommendation": "check capacity before storing.",
-    "tradeoff": "fifth-open failure continuation differs from the original overwrite."
-   }
-  },
-  {
-   "id": "D03",
-   "title": "### D03 — Index lookup treats allocation padding or a block header as a row",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "The original allocator control makes a synthetic lookup match ID 0/kind 22 from the next block header; a real HCEGANT lookup can reach the last row, but no ordinary false-hit caller is shown."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      137,
-      140
-     ],
-     "anchor": "D03",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-findindex-boundary/static-reachability.json",
-    "evidence/canonical/native-findindex-boundary/README.md",
-    "evidence/canonical/native-findindex-boundary/allocator-neighbor-probe.json"
-   ],
-   "effect": "A candidate equal to count is read as row data from padding or the next allocation header and can produce a false hit.",
-   "reimplementation_need": "bounds-check candidate<count and report not found.",
-   "original_bug_decision": {
-    "recommendation": "bounds-check candidate<count and report not found.",
-    "tradeoff": "corrupt indexes that formerly false-hit are rejected."
-   }
-  },
-  {
-   "id": "S01",
-   "title": "### S01 — Sound selector 9 calls a saved-state pointer as code",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The alias requires out-of-range command-line selector /s9; default configuration uses selector 6."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      143,
-      146
-     ],
-     "anchor": "S01",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/audio-track-owner/selector-review.md",
-    "evidence/canonical/audio-track-owner/selector-facts.json"
-   ],
-   "effect": "Selector 9 reads a saved-state pointer as detector callback and would transfer to data.",
-   "reimplementation_need": "Validate sound selectors and model only valid devices; no shipped song depends on /s9."
-  },
-  {
-   "id": "S02",
-   "title": "### S02 — An invalid setup selector reaches the cleanup table",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The setup-table alias is conditional on /s9 continuing past S01's earlier data-as-code transfer; ordinary setup selects 1 or 6."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      147,
-      150
-     ],
-     "anchor": "S02",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/audio-track-owner/selector-facts.json",
-    "evidence/canonical/audio-track-owner/selector-review.md",
-    "evidence/canonical/blockers.json"
-   ],
-   "effect": "Invalid setup index 9 would read cleanup entry zero as setup callback data.",
-   "reimplementation_need": "No ordinary setup depends on this invalid continuation."
-  },
-  {
-   "id": "S03",
-   "title": "### S03 — An invalid cleanup selector fetches following data as a callback",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Only invalid saved selector 9 reaches the following object, and original controls cover valid selectors 0, 1 and 6."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      151,
-      154
-     ],
-     "anchor": "S03",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/audio-track-owner/selector-review.md",
-    "evidence/canonical/audio-track-owner/selector-facts.json",
-    "evidence/canonical/blockers.json"
-   ],
-   "effect": "Cleanup index 9 fetches following data as a callback pointer.",
-   "reimplementation_need": "Keep cleanup selectors in the valid device domain; do not emulate invalid callback transfer."
-  },
-  {
-   "id": "S04",
-   "title": "### S04 — Returning from the free-list error permits pointer 39",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Counts 0 and 38 store normally; first-error count 39 stops before the store unless Punt returns."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      155,
-      158
-     ],
-     "anchor": "S04",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/sample-free-list/review.md",
-    "evidence/canonical/sample-free-list/facts.json"
-   ],
-   "effect": "At count 39 a returning diagnostic stores a far pointer four bytes beyond the 39-pointer free list.",
-   "reimplementation_need": "stop at capacity and return the allocation-list error.",
-   "original_bug_decision": {
-    "recommendation": "stop at capacity and return the allocation-list error.",
-    "tradeoff": "reentrant error continuation no longer writes following memory."
-   }
-  },
-  {
-   "id": "S05",
-   "title": "### S05 — Scheduler status and time views are separated by only 18 bytes",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Shipped songs have 2..10 tracks, below index 18; the 19-track parser control is synthetic and not a scheduler execution."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      159,
-      162
-     ],
-     "anchor": "S05",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/shipped-resource-domain/review.md",
-    "evidence/canonical/shipped-resource-domain/facts.json",
-    "evidence/canonical/audio-track-owner/review.md"
-   ],
-   "effect": "A larger track count makes status/time views alias each other or the next time long.",
-   "reimplementation_need": "Reproduce shipped track counts; replacement-resource overflow is outside ordinary play."
-  },
-  {
-   "id": "S06",
-   "title": "### S06 — Track-offset generation can walk into its adjacent pointer state",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Shipped track counts are at most ten, below the 18-word offset table; crossing follows an oversized resource count."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      163,
-      166
-     ],
-     "anchor": "S06",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/error-continuation/selector-review.md",
-    "evidence/canonical/error-continuation/selector-facts.json",
-    "evidence/canonical/shipped-resource-domain/review.md"
-   ],
-   "effect": "Index 18 writes the song segment word and later indices overwrite current-offset pointer state.",
-   "reimplementation_need": "Keep the shipped ten-track bound; no extra offset capacity or corrupting writes are semantic requirements."
-  },
-  {
-   "id": "S07",
-   "title": "### S07 — A much larger track count wraps around to the error selector",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The selector alias requires synthetic count 32,634 and does not arise from a loaded shipped song."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      167,
-      170
-     ],
-     "anchor": "S07",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/error-continuation/selector-review.md",
-    "evidence/canonical/error-continuation/selector-facts.json"
-   ],
-   "effect": "A 16-bit offset wrap at index 32,633 overwrites the error selector byte.",
-   "reimplementation_need": "Reject unreasonable track counts; no ordinary sound result depends on this wrap."
-  },
-  {
-   "id": "S08",
-   "title": "### S08 — Sound options are read through the preceding option word",
-   "category": "essential_behavior",
-   "secondary": [
-    "presentation",
-    "serialization"
-   ],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Original and canonical loaded option vectors match, and sound interface consumers index adjacent music/effect words during shipped play."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      171,
-      174
-     ],
-     "anchor": "S08",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-audio-device/review.md",
-    "evidence/canonical/native-semantic-spans/review.md",
-    "evidence/canonical/native-semantic-spans/proof.json",
-    "portable/semantic-spans.json"
-   ],
-   "effect": "Music and sound enable state is read through the contiguous two-word option view, affecting whether tracks and effects start or finish.",
-   "reimplementation_need": "Preserve the contiguous word view and the two option meanings; serialize their exact owning state as record 100 requires."
-  },
-  {
-   "id": "T01",
-   "title": "### T01 — The save alert really reads before the CRT character table",
-   "category": "historical_artifact",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "conditional",
-    "basis": "The signed negative character path reads preceding CRT bytes, but classification switch labels cannot match c or c-32 for negative c."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      177,
-      182
-     ],
-     "anchor": "T01",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/ctype-domain/facts.json",
-    "evidence/canonical/ctype-domain/review.md",
-    "evidence/canonical/blockers.json"
-   ],
-   "effect": "The prefix is read during classification but does not change the alert result for negative values.",
-   "reimplementation_need": "Reproduce the observed classification result; no prefix allocation or contents need be modeled here."
-  },
-  {
-   "id": "T02",
-   "title": "### T02 — The sound command-line digit test can read the same prefix",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The prefix read requires an unusual high-bit command-tail byte in /s; the retained Alt+209 recipe is reasoned, not a normal shipped launch."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      183,
-      186
-     ],
-     "anchor": "T02",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/ctype-domain/facts.json",
-    "evidence/canonical/ctype-domain/review.md"
-   ],
-   "effect": "A negative signed byte can make _isdigit read preceding CRT data and alter the sound selector.",
-   "reimplementation_need": "Reject invalid command-line selector bytes; no normal startup result depends on this input."
-  },
-  {
-   "id": "T03",
-   "title": "### T03 — Menu character classification has signed-prefix paths",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Reviewed keyboard guards prevent negative input and shipped menu mnemonics are ASCII."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      187,
-      190
-     ],
-     "anchor": "T03",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/ctype-domain/facts.json",
-    "evidence/canonical/menu-title-owner/review.md"
-   ],
-   "effect": "Only a negative unguarded mnemonic reads preceding CRT data and changes case/letter classification.",
-   "reimplementation_need": "Use the guarded ASCII shipped input domain."
-  },
-  {
-   "id": "T04",
-   "title": "### T04 — Styled-text classification can depend on preceding CRT data",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Shipped face-0100 candidate text has no high bytes, so the signed-prefix path is not observed."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      191,
-      194
-     ],
-     "anchor": "T04",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/ctype-domain/facts.json",
-    "evidence/canonical/ctype-domain/review.md",
-    "evidence/canonical/shipped-resource-domain/review.md"
-   ],
-   "effect": "Non-ASCII text could read preceding CRT bytes and alter styled-text conversion.",
-   "reimplementation_need": "Render shipped text inputs; custom high-byte text remains outside the demonstrated domain."
-  },
-  {
-   "id": "T05",
-   "title": "### T05 — Configuration classification would also use the prefix",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The pinned shipped configuration excludes negative bytes; arbitrary replacement files are not covered."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      195,
-      198
-     ],
-     "anchor": "T05",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/ctype-domain/facts.json",
-    "evidence/canonical/ctype-domain/review.md"
-   ],
-   "effect": "A negative config byte could classify using the CRT prefix.",
-   "reimplementation_need": "Implement shipped configuration inputs; reject malformed high-byte values rather than emulate CRT adjacency."
-  },
-  {
-   "id": "T06",
-   "title": "### T06 — Two keyboard sites are guarded candidates, not observed prefix reads",
-   "category": "irrelevant",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Both keyboard sites are guarded against negative values in reviewed original flow."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      199,
-      202
-     ],
-     "anchor": "T06",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/ctype-domain/facts.json",
-    "evidence/canonical/ctype-domain/review.md"
-   ],
-   "effect": "No additional signed-prefix table access occurs on the observed key paths.",
-   "reimplementation_need": "Preserve key guards; no prefix behavior is needed."
-  },
-  {
-   "id": "T07",
-   "title": "### T07 — Small-font folding indexes far beyond its 40-byte table",
-   "category": "unresolved",
-   "secondary": [
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "Static indexing proves high bytes 80..FF address beyond the 40-byte table, but no original glyph witness or complete shipped high-byte input/text domain is retained."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      203,
-      206
-     ],
-     "anchor": "T07",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/historical-layout/review.md",
-    "evidence/canonical/behavior-attribution/ledger.json",
-    "src/graphics/bitmap_text.asm"
-   ],
-   "effect": "A high-byte character can select following data, including hot-box-shaped bytes, as small-font fold values.",
-   "reimplementation_need": "Need enumerate ordinary small-font strings and keyboard inputs and capture an original glyph/output before deciding whether to reproduce this presentation effect."
-  },
-  {
-   "id": "T08",
-   "title": "### T08 — Zero-height error text traverses all of DGROUP",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "A bounded original execution after graphics reset and failed OpenIndex reaches the zero-height loop; full startup and later error continuation were not run."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      207,
-      210
-     ],
-     "anchor": "T08",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/graphics-index-failure/review.md",
-    "evidence/canonical/graphics-index-failure/receipt.json"
-   ],
-   "effect": "The error renderer performs 65,536 byte stores with stride 79 and visits every DGROUP offset before cleanup is shown.",
-   "reimplementation_need": "stop rendering on zero font height and preserve a safe error exit.",
-   "original_bug_decision": {
-    "recommendation": "stop rendering on zero font height and preserve a safe error exit.",
-    "tradeoff": "the memory-corrupting failure path is not reproduced."
-   }
-  },
-  {
-   "id": "T09",
-   "title": "### T09 — Frozen Map FF reads relocated dispatch data",
-   "category": "original_bug",
-   "secondary": [
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Ordinary original Full/Experimental frozen redraw replays, relocation sites, runtime read watches and guest video confirm the band at paragraph 0824."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      211,
-      232
-     ],
-     "anchor": "T09",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/enhanced-mode/map-frozen-dirty-cells.md"
-   ],
-   "effect": "Frozen Map FF reads relocated dispatch words and draws a persistent striped band; a different link paragraph changes it.",
-   "reimplementation_need": "reproduce the recorded band in strict DOS-compatibility mode.",
-   "original_bug_decision": {
-    "recommendation": "reproduce the recorded band in strict DOS-compatibility mode.",
-    "tradeoff": "the compatible renderer retains a visible original defect; a corrected mode may differ visually."
-   }
-  },
-  {
-   "id": "E01",
-   "title": "### E01 — Four-word enqueue calls inherit Event.v from the stack",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Ordinary menu and keyboard callers use four-word enqueue; original controls change only ambient stack words to change Event.v, but no interactive observer history is proved."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      235,
-      238
-     ],
-     "anchor": "E01",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/event-omitted-word/review.md",
-    "evidence/canonical/event-omitted-word/probe.py"
-   ],
-   "effect": "The caller's next stack word becomes queued vertical/event data and can affect downstream coordinate consumers.",
-   "reimplementation_need": "Need an original end-to-end event trace from a normal caller through the first observer to decide which game result depends on Event.v."
-  },
-  {
-   "id": "E02",
-   "title": "### E02 — Keyboard make events retain interrupted registers",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Keyboard make interrupts run in the input path; original code takes h/v from interrupted registers, while retained register matrix is reconstructed-DOS evidence and observer completeness is unknown."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      239,
-      242
-     ],
-     "anchor": "E02",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-input-irq/README.md"
-   ],
-   "effect": "Keyboard make records can encode CH/DX segment context into event coordinates and modifiers.",
-   "reimplementation_need": "Need original-interleaving input execution through event consumption to determine whether these register values alter ordinary key behavior."
-  },
-  {
-   "id": "E03",
-   "title": "### E03 — Keyboard command events also retain DX",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "conditional",
-    "basis": "Original command-event path is conditional on keyboard commands; register analysis shows v equals incoming DX, but the full original observer history is absent."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      243,
-      246
-     ],
-     "anchor": "E03",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-input-irq/README.md"
-   ],
-   "effect": "F081..F087 events carry DX residue as their v coordinate field.",
-   "reimplementation_need": "Need an original command-key event and consumer trace to decide whether residue affects a game command or only event representation."
-  },
-  {
-   "id": "E04",
-   "title": "### E04 — Enqueue leaves the first event word from the previous slot contents",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Every enqueue leaves Event.what untouched and dequeue copies all words; no proof establishes its initialized value or all downstream uses."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      247,
-      250
-     ],
-     "anchor": "E04",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-input-irq/README.md",
-    "src/platform/input_timer.asm"
-   ],
-   "effect": "On ring-slot reuse, the dequeued first word can be prior contents of that slot.",
-   "reimplementation_need": "Need an original queue-reuse trace through event dispatch that records Event.what before and after slot reuse."
-  },
-  {
-   "id": "E05",
-   "title": "### E05 — Event modifiers deliberately include the neighbouring BIOS byte",
-   "category": "essential_behavior",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Enqueue reads BIOS memory as a word at 0040:0017 and may OR a source latch bit; the second byte participates in the read."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      251,
-      254
-     ],
-     "anchor": "E05",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-input-irq/README.md"
-   ],
-   "effect": "The event modifier word includes both adjacent BIOS flag bytes, preserving keyboard modifier state.",
-   "reimplementation_need": "Read and combine the full 16-bit BIOS flag word for event modifiers."
-  },
-  {
-   "id": "E06",
-   "title": "### E06 — Hot-box dispatch requires five words and consumes callback AX",
-   "category": "essential_behavior",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Original hot-box dispatch calls each descriptor callback with its five-word ABI and tests callback AX; reviewed menu/event paths use it."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      255,
-      258
-     ],
-     "anchor": "E06",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/hotbox-owner/review.md",
-    "evidence/canonical/hotbox-owner/receipt.json",
-    "evidence/canonical/menu-title-owner/review.md"
-   ],
-   "effect": "The callback result controls whether hot-box dispatch consumes or continues the event, with code, extra, mouse and x/y payloads.",
-   "reimplementation_need": "Preserve callback argument order and AX success/handled result in the event contract."
-  },
-  {
-   "id": "E07",
-   "title": "### E07 — Descriptor append's exceptional epilogue restores flags from DS",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "The exceptional full-count 47 path is an original bounded control that reaches INT01 before diagnostics; ordinary successful appends use at most 46."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      259,
-      262
-     ],
-     "anchor": "E07",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/event-ids.md",
-    "evidence/canonical/window-domain/event-ids.json"
-   ],
-   "effect": "The shared epilogue restores DS as FLAGS and enters the debug interrupt instead of returning a clean full-queue error.",
-   "reimplementation_need": "report queue capacity safely and do not reproduce the flags-as-INT1 path.",
-   "original_bug_decision": {
-    "recommendation": "report queue capacity safely and do not reproduce the flags-as-INT1 path.",
-    "tradeoff": "full-queue debugging behavior differs."
-   }
-  },
-  {
-   "id": "E08",
-   "title": "### E08 — Queue lookup has a real success result despite the older declaration",
-   "category": "essential_behavior",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Original analysis shows AX=1 after writing a rectangle and AX=0 on miss; S26 resize tests that return value."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      263,
-      266
-     ],
-     "anchor": "E08",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/queue-result-abi/review.md",
-    "evidence/canonical/queue-result-abi/receipt.json"
-   ],
-   "effect": "A caller must use the output rectangle only when queue lookup reports success.",
-   "reimplementation_need": "Preserve the success result and leave the output rectangle unused on a miss."
-  },
-  {
-   "id": "E09",
-   "title": "### E09 — The button wrapper returns StillDown's AX",
-   "category": "essential_behavior",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Original call-tail analysis shows myButton returns StillDown's AX unchanged and callers consume it."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      267,
-      270
-     ],
-     "anchor": "E09",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-register-returns/contracts.json",
-    "evidence/canonical/native-register-returns/README.md"
-   ],
-   "effect": "The wrapper returns the current button-down state used by its callers.",
-   "reimplementation_need": "Propagate StillDown's result from the wrapper rather than treating it as void."
-  },
-  {
-   "id": "F01",
-   "title": "### F01 — FileSelect initially reads an uninitialized caller string",
-   "category": "historical_artifact",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "The supported-domain review captures 0..15-byte stack strings and finds they feed a discarded concatenation; visible behavior and saved games matched, while no all-history terminator bound is proved."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      273,
-      276
-     ],
-     "anchor": "F01",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/filename-domain/residue-review.md",
-    "evidence/canonical/filename-domain/residue-receipt.json"
-   ],
-   "effect": "Within the supported domain, prior stack contents change raw temporary text but not observed visible behavior or saved state.",
-   "reimplementation_need": "Keep the length-at-most-46 premise explicit; no stack-residue value is needed for the observed result, and arbitrary longer histories remain outside scope."
-  },
-  {
-   "id": "F02",
-   "title": "### F02 — Initial concatenation can overwrite FileSelect's local pointer and path",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "conditional",
-    "basis": "An 80-byte concatenation buffer is exceeded by directory length 32 plus incoming name length 47; a long ordinary residue/retry history was not observed."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      277,
-      280
-     ],
-     "anchor": "F02",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/filename-domain/residue-review.md",
-    "evidence/canonical/filename-domain/residue-receipt.json",
-    "evidence/canonical/filename-domain/domain-facts.json"
-   ],
-   "effect": "Initial sprintf overwrites the following list pointer and path locals once its concatenated string exceeds 80 bytes.",
-   "reimplementation_need": "use bounded path construction and fail cleanly if it cannot fit.",
-   "original_bug_decision": {
-    "recommendation": "use bounded path construction and fail cleanly if it cannot fit.",
-    "tradeoff": "long-path corruption no longer matches the original."
-   }
-  },
-  {
-   "id": "F03",
-   "title": "### F03 — Copying the concatenation back can overwrite the caller's control state",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "conditional",
-    "basis": "Frame arithmetic shows a 71-character incoming name with directory length 32 can overwrite LoadGame's ok byte and caller control words; this is derived, not observed."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      281,
-      284
-     ],
-     "anchor": "F03",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/filename-domain/residue-review.md",
-    "evidence/canonical/filename-domain/residue-receipt.json"
-   ],
-   "effect": "Copying the concatenated buffer back can change the caller's success flag, saved BP and return address.",
-   "reimplementation_need": "bound the copy to declared name capacity and preserve caller state.",
-   "original_bug_decision": {
-    "recommendation": "bound the copy to declared name capacity and preserve caller state.",
-    "tradeoff": "overlong input is rejected rather than corrupting the caller frame."
-   }
-  },
-  {
-   "id": "F04",
-   "title": "### F04 — A declined overwrite concatenates a path twice",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "conditional",
-    "basis": "A short declined-overwrite retry is observed; arithmetic shows repeated full path exceeds buf[80] at L=33 and name[100] at L=43, with no overflow retry execution retained."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      285,
-      288
-     ],
-     "anchor": "F04",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/filename-domain/residue-review.md",
-    "evidence/canonical/filename-domain/domain-facts.json"
-   ],
-   "effect": "The retry reuses a full path as the next name and concatenates the directory a second time, potentially corrupting FileSelect locals.",
-   "reimplementation_need": "retry with the leaf name or canonical path once and check capacity.",
-   "original_bug_decision": {
-    "recommendation": "retry with the leaf name or canonical path once and check capacity.",
-    "tradeoff": "long-path retry behavior differs."
-   }
-  },
-  {
-   "id": "F05",
-   "title": "### F05 — A successful directory service can overflow path and then lastDir",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "The service writes a drive prefix and AH47 path into path[67] then appends and copies it, but the cited 66-character DOS bound lacks primary documentation or an original real-DOS trace."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      289,
-      292
-     ],
-     "anchor": "F05",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/filename-domain/review.md",
-    "evidence/canonical/filename-domain/receipt.json",
-    "evidence/canonical/filename-domain/residue-review.md"
-   ],
-   "effect": "A sufficiently long successful path can overrun local path and lastDir; the following owner and exact reachable length are unknown.",
-   "reimplementation_need": "Need authoritative DOS path limits and an original FileSelect execution at maximum returned path length before assigning an ordinary bug result."
-  },
-  {
-   "id": "F06",
-   "title": "### F06 — Directory entry 200 puts the list terminator outside its allocation",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "conditional",
-    "basis": "At 200 directory entries the terminator is written at list+3200, one byte beyond the 3,200-byte allocation; this is a source-capacity result without an original 200-entry run."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      293,
-      296
-     ],
-     "anchor": "F06",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/filename-domain/residue-review.md",
-    "evidence/canonical/filename-domain/domain-facts.json"
-   ],
-   "effect": "A full 200-entry directory writes its terminator into the following heap byte or metadata.",
-   "reimplementation_need": "reserve 3,201 bytes for the terminator while retaining all 200 entries.",
-   "original_bug_decision": {
-    "recommendation": "reserve 3,201 bytes for the terminator while retaining all 200 entries.",
-    "tradeoff": "internal allocation differs, but valid full directories remain available without corruption."
-   }
-  },
-  {
-   "id": "F07",
-   "title": "### F07 — The last-filename allocation does not recover its historical boundary",
-   "category": "unresolved",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Ordinary fitting-path copies are bounded to at most 79 bytes including NUL, but the original global's next startup-directory pointer begins 80 bytes after its base and historical extent is not recovered."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      297,
-      300
-     ],
-     "anchor": "F07",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/last-filename/review.md",
-    "evidence/canonical/last-filename/facts.json"
-   ],
-   "effect": "The working 100-byte filename declaration may include bytes belonging to a neighboring object, although no supported copy crosses them.",
-   "reimplementation_need": "Need original ownership/extent evidence to decide exact capacity; preserve the proven fitting-path result without claiming a 100-byte historical object."
-  },
-  {
-   "id": "M01",
-   "title": "### M01 — Discarded handles share one header/template rather than private metadata",
-   "category": "essential_behavior",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Original allocator startup/query/resize controls show discarded handles share one header/template with size-zero/type-5 state and payload distance 32."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      303,
-      306
-     ],
-     "anchor": "M01",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/allocator-fixtures/README.md",
-    "evidence/canonical/allocator-fixtures/receipt.json",
-    "evidence/canonical/allocator-fixtures/native-discrepancy-before.json"
-   ],
-   "effect": "Queries and resize observe shared discarded-handle state rather than private stale metadata.",
-   "reimplementation_need": "Model the shared header alias, size/type values and 32-byte header-to-payload distance; leave age/name/attribute effects open."
-  },
-  {
-   "id": "M02",
-   "title": "### M02 — Failed allocation can return register residue after a returning error",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "Static original return/caller analysis finds a failed path after returning Punt with no produced DX:AX pointer; no matched original failure observer run exists."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      307,
-      310
-     ],
-     "anchor": "M02",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-register-returns/README.md",
-    "evidence/canonical/native-register-returns/census.json"
-   ],
-   "effect": "Consumers may use register residue as the returned pointer after failed allocation.",
-   "reimplementation_need": "Need a matched original reentrant allocation failure through the consuming caller before assigning a failure value or ordinary behavior."
-  },
-  {
-   "id": "M03",
-   "title": "### M03 — The second allocation helper has the same unresolved failure-result issue",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "The second helper has the same fallthrough shape but distinct caller and no observed failure result."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      311,
-      314
-     ],
-     "anchor": "M03",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-register-returns/README.md",
-    "evidence/canonical/native-register-returns/census.json"
-   ],
-   "effect": "Its consumers may use a different DX:AX residue after returning Punt.",
-   "reimplementation_need": "Need a separate original failure execution with the M03 caller and pointer observer; do not borrow M02's result."
-  },
-  {
-   "id": "M04",
-   "title": "### M04 — Reentering EMS setup returns the incoming AX",
-   "category": "essential_behavior",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "Original analysis shows the already-active EMS branch preserves incoming AX; enabled/reentered branch and caller value are outside native no-EMS controls."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      315,
-      318
-     ],
-     "anchor": "M04",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-register-returns/README.md",
-    "evidence/canonical/native-register-returns/census.json"
-   ],
-   "effect": "A caller receives incoming AX rather than a newly computed EMS status on reentry.",
-   "reimplementation_need": "Preserve the incoming-register result if supported EMS reentry is implemented; do not assign a universal zero return."
-  },
-  {
-   "id": "G01",
-   "title": "### G01 — An oversized viewport invalidates the spider image header",
-   "category": "original_bug",
-   "secondary": [
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "conditional",
-    "basis": "The profile-8 domain review bounds flat index to 1,155 only under its fresh-control and mouse-driver premises; Mickey arithmetic exceeds the cache, but is not an ordinary runtime witness and the broader domain remains open."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      321,
-      324
-     ],
-     "anchor": "G01",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/viewport-layout/review.md",
-    "evidence/canonical/viewport-layout/resize-receipt-current.json",
-    "evidence/canonical/viewport-layout/domain-review.md"
-   ],
-   "effect": "An oversized viewport write changes the separate spider-image width word to FFFF, so later image consumers see a corrupted header.",
-   "reimplementation_need": "preserve the 30x40 cache boundary and prevent the alias.",
-   "original_bug_decision": {
-    "recommendation": "preserve the 30x40 cache boundary and prevent the alias.",
-    "tradeoff": "out-of-domain viewport inputs no longer reproduce the original header corruption."
-   }
-  },
-  {
-   "id": "G02",
-   "title": "### G02 — Spider image writes depend on resource dimensions and zero initialization",
-   "category": "irrelevant",
-   "secondary": [
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Supported shipped VGA8 resources fit the 6,276-byte header-plus-pixel owner; the 112x112 spill is synthetic and alternate resource sets are excluded."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      325,
-      328
-     ],
-     "anchor": "G02",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/spider-storage/review.md",
-    "evidence/canonical/spider-storage/probe.py",
-    "evidence/canonical/spider-storage/publication.json",
-    "src/ui/state/spider_image.c"
-   ],
-   "effect": "An oversized resource can write at offsets 6276..6278 beyond the supported image owner; first-use zero alignment avoids image access.",
-   "reimplementation_need": "Use the supported header and pixel layout with required zero initialization; do not add semantic pixels for an unshipped synthetic image."
-  },
-  {
-   "id": "G03",
-   "title": "### G03 — Monochrome conversion can read a byte after the proposed pattern payload",
-   "category": "unresolved",
-   "secondary": [
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "Original controls prove miniature y=7 reads displacement 584 and changes output, but DOS MONONT resources and complete odd-mode caller parity are absent."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      329,
-      332
-     ],
-     "anchor": "G03",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/monochrome-owner/report.md",
-    "evidence/canonical/monochrome-owner/asm-witness.json",
-    "src/platform/video/mono_minimap.asm"
-   ],
-   "effect": "A pattern lookup can consume mouse-state byte 55B3:9120 as pattern data and change monochrome pixels.",
-   "reimplementation_need": "Need DOS MONONT resources and an ordinary odd-mode caller/read trace before deciding whether this is supported presentation behavior or a constructed boundary case."
-  },
-  {
-   "id": "G04",
-   "title": "### G04 — Tool-menu history index 253 reaches an unrelated saved-state array",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "Source induction allows conservative cur=253, but it comes from modeled event delivery and no complete nominal producer history is established."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      333,
-      336
-     ],
-     "anchor": "G04",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/application-ids.md",
-    "evidence/canonical/window-domain/application-ids.json",
-    "src/ui/experiment_menu.c"
-   ],
-   "effect": "The history store writes byte 57 of fd_3D57_087A, outside the eight-byte history array and its saved 20-byte subspan.",
-   "reimplementation_need": "Need a complete original menu/event history producing cur=253 and trace its affected state consumers; do not assume the target byte is dead."
-  },
-  {
-   "id": "G05",
-   "title": "### G05 — Invalid YardMode reads diagnostic-string bytes as an object ID",
-   "category": "original_bug",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "no",
-    "basis": "Source-pinned ordinary YardMode writers produce 0..3 and mode 4 bypasses the table; mode 5 is only an invalid saved-state control."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      337,
-      340
-     ],
-     "anchor": "G05",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/window-domain/local-ids.md",
-    "evidence/canonical/window-domain/local-ids.json",
-    "src/ui/view_commands.c"
-   ],
-   "effect": "Mode 5 reads string word 5241h as an object ID with window high byte 82.",
-   "reimplementation_need": "validate foreign YardMode values and reject or normalize unsupported modes.",
-   "original_bug_decision": {
-    "recommendation": "validate foreign YardMode values and reject or normalize unsupported modes.",
-    "tradeoff": "malformed saves that formerly entered foreign-window behavior will differ."
-   }
-  },
-  {
-   "id": "G06",
-   "title": "### G06 — Startup consumes a result absent from the old native definition",
-   "category": "essential_behavior",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Original code clears AX before the successful stack check, and canonical/native observations show initStuff consumes zero to initialize simulation variables and seed both RNGs."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      341,
-      344
-     ],
-     "anchor": "G06",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-register-returns/contracts.json",
-    "evidence/canonical/native-register-returns/README.md",
-    "evidence/canonical/native-register-returns/regression.json"
-   ],
-   "effect": "Startup with AX=0 runs InitSimVars, SeedSRand and SeedRRand; omitting the result leaves simulation state uninitialized.",
-   "reimplementation_need": "Preserve the constant-zero return and conditional initialization/seeding sequence."
-  },
-  {
-   "id": "G07",
-   "title": "### G07 — A simulation wrapper returns the last callee's AX",
-   "category": "essential_behavior",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Original wrapper calls GetMyRandDirs and preserves AX through its epilogue; the return-ABI census records consumed callers."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      345,
-      348
-     ],
-     "anchor": "G07",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-register-returns/contracts.json",
-    "evidence/canonical/native-register-returns/census.json"
-   ],
-   "effect": "The simulation wrapper returns the direction result produced by its final callee, which callers use.",
-   "reimplementation_need": "Propagate the final callee's return value through the wrapper."
-  },
-  {
-   "id": "G08",
-   "title": "### G08 — Option indexing and save I/O cross several separately named objects",
-   "category": "serialization",
-   "secondary": [
-    "essential_behavior",
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Original/canonical loaded option values and record-100 saves agree; dynamic readers use one contiguous word view over five separately named owners."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      349,
-      352
-     ],
-     "anchor": "G08",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-semantic-spans/review.md",
-    "evidence/canonical/native-semantic-spans/proof.json",
-    "portable/semantic-spans.json"
-   ],
-   "effect": "The 12-byte record 100 preserves six option words across adjacent objects, including music/effect settings used during play.",
-   "reimplementation_need": "Serialize and load the exact 12-byte span and reproduce the contiguous option-word view and its meanings."
-  },
-  {
-   "id": "G09",
-   "title": "### G09 — Save record 28 spans two simulation arrays",
-   "category": "serialization",
-   "secondary": [
-    "essential_behavior"
-   ],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Original SaveRec record 28 and source attribution establish an intentional 192-byte block from 32 bytes at 0164 followed by 160 bytes at 0184."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      353,
-      356
-     ],
-     "anchor": "G09",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-semantic-spans/review.md",
-    "evidence/canonical/native-semantic-spans/proof.json",
-    "evidence/canonical/database-domain/receipt.json",
-    "portable/semantic-spans.json"
-   ],
-   "effect": "Saving/loading record 28 preserves two adjacent simulation arrays as one 192-byte record.",
-   "reimplementation_need": "Keep record 28's exact 192-byte file span and restore both arrays across their boundary."
-  },
-  {
-   "id": "G10",
-   "title": "### G10 — Yard-animation boundary overreads remain suspicions",
-   "category": "unresolved",
-   "secondary": [
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "The ledger labels four yard-animation bases as overread leads, but retained evidence has no instruction-index or victim trace."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      357,
-      360
-     ],
-     "anchor": "G10",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/behavior-attribution/ledger.json",
-    "evidence/canonical/storage.json"
-   ],
-   "effect": "No confirmed animation table is shown to read a neighboring value; only working allocation sizes are known.",
-   "reimplementation_need": "Need per-loop original index bounds, target address and returned-byte/output trace before assigning adjacency semantics."
-  },
-  {
-   "id": "G11",
-   "title": "### G11 — The monochrome loader's copy length can reach input/window state",
-   "category": "unresolved",
-   "secondary": [
-    "essential_behavior",
-    "presentation"
-   ],
-   "reached_in_play": {
-    "status": "unknown",
-    "basis": "Plain-char header arithmetic allows 0..1,016 copied bytes, but DOS MONONT resources and a maximum-copy execution are absent."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      361,
-      364
-     ],
-     "anchor": "G11",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/monochrome-owner/report.md",
-    "evidence/canonical/monochrome-owner/resource-facts.json",
-    "src/startup/game_session.c"
-   ],
-   "effect": "A long resource copy can reach mouse state at 9120 and the window-handle base at 9230 after starting at 8ED8.",
-   "reimplementation_need": "Need the DOS resource and ordinary loader count/domain plus an original write trace before deciding which later state is semantically affected."
-  },
-  {
-   "id": "G12",
-   "title": "### G12 — InvertPatch stores the full-scale origin on the words of its two offset variables",
-   "category": "historical_artifact",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "Exact whole-module compilation and negative control show the two words after pts[4] are overwritten in both mode branches before loops read them."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      365,
-      368
-     ],
-     "anchor": "G12",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "src/ui/yard_window.c"
-   ],
-   "effect": "Initial full-scale origin stores are dead frame writes; whether the original declared more points is unknown.",
-   "reimplementation_need": "Retain the proven final outline and recomputed origin; do not infer a separate semantic origin record from the dead stores."
-  },
-  {
-   "id": "G13",
-   "title": "### G13 — Yard sprite offsets read across five adjacent position tables",
-   "category": "presentation",
-   "secondary": [],
-   "reached_in_play": {
-    "status": "yes",
-    "basis": "The 116 canonical initializer bytes match original and canonical DOS captures; ordinary human, balloon and dog frame domains read across all five adjacent tables."
-   },
-   "evidence": [
-    {
-     "path": "docs/data-adjacency.md",
-     "lines": [
-      369,
-      372
-     ],
-     "anchor": "G13",
-     "note": "Catalogue finding and its linked primary evidence."
-    }
-   ],
-   "related_artifacts": [
-    "evidence/canonical/native-yard-offsets/README.md",
-    "evidence/canonical/native-yard-offsets/proof.json",
-    "src/ui/yard_window.c"
-   ],
-   "effect": "Signed position offsets from the contiguous table block shift the drawn human, balloon and dog positions by observed values.",
-   "reimplementation_need": "Preserve the 116-byte order and signed flat-block reads for supported animation frames; this affects presentation, not simulation state."
-  }
- ]
+  "schema": "simant-adjacency-classification-v1",
+  "source": "docs/data-adjacency.md",
+  "scope_note": "Synthetic controls are not promoted to ordinary-play witnesses; conclusions follow only the retained evidence in this worktree.",
+  "findings": [
+    {
+      "id": "W01",
+      "title": "### W01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Menu widths reach the drawing delay and icon slot",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Shipped menus have five titles; indices 10 and above require replacement or invalid state."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            11,
+            14
+          ],
+          "anchor": "W01",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/menu-title-owner/review.md",
+        "evidence/canonical/menu-title-owner/facts.json",
+        "evidence/canonical/blockers.json"
+      ],
+      "effect": "The title writer can overwrite drawing-delay and icon bytes only outside the shipped five-title domain.",
+      "reimplementation_need": "Use the shipped five-title domain; replacement-menu corruption is not semantic play."
+    },
+    {
+      "id": "W02",
+      "title": "### W02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Menu positions run into the width view and its neighbours",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Shipped title and event indices are 0..4; fabricated FE events are read before the later exit check."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            15,
+            18
+          ],
+          "anchor": "W02",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/menu-title-owner/review.md",
+        "evidence/canonical/shipped-resource-domain/review.md",
+        "evidence/canonical/blockers.json"
+      ],
+      "effect": "An unchecked position index can alias width, delay and icon words, but no shipped event takes that index.",
+      "reimplementation_need": "Preserve the shipped index behavior; do not treat neighbors as extra position capacity."
+    },
+    {
+      "id": "W03",
+      "title": "### W03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A callback beyond the table becomes a saved rectangle",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Shipped callers use window IDs 0..33; indices -1 and 45 are fabricated controls."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            19,
+            22
+          ],
+          "anchor": "W03",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/array-gate-facts.json",
+        "evidence/canonical/window-domain/array-gate-review.md",
+        "evidence/canonical/blockers.json"
+      ],
+      "effect": "Out-of-domain callback stores alias saved rectangles or preceding bytes.",
+      "reimplementation_need": "No extra callback entries are part of shipped play; invalid IDs need no adjacency emulation."
+    },
+    {
+      "id": "W04",
+      "title": "### W04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A saved rectangle beyond the table becomes event state",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Shipped IDs are 0..33; initialization and resource copy stay within the 45-rectangle region."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            23,
+            26
+          ],
+          "anchor": "W04",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/array-gate-review.md",
+        "evidence/canonical/blockers.json"
+      ],
+      "effect": "Rectangle 45 would alias the first event record, but no ordinary caller uses it.",
+      "reimplementation_need": "Keep valid IDs bounded to 0..33 and preserve the actual 45-rectangle initialization."
+    },
+    {
+      "id": "W05",
+      "title": "### W05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Selected palette row 63 reads callback words",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The shipped help object's selected row is 63, but its A003 flags and reviewed callers do not select the callback field."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            27,
+            30
+          ],
+          "anchor": "W05",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/palette-review.md",
+        "evidence/canonical/window-domain/palette-facts.json",
+        "evidence/canonical/shipped-resource-domain/facts.json"
+      ],
+      "effect": "Forced selection reads callback words as a palette row; ordinary palette selection does not.",
+      "reimplementation_need": "Implement shipped 16-row palette selection; no callback-as-color behavior is needed."
+    },
+    {
+      "id": "W06",
+      "title": "### W06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Window 34 is read before a missing-resource diagnostic",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The reviewed shipped ID domain is 0..33; index 34 is an isolated instruction control."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            31,
+            34
+          ],
+          "anchor": "W06",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/handle-owner-facts.json",
+        "evidence/canonical/window-domain/handle_owner_probe.py",
+        "evidence/canonical/window-domain/handle-review.md"
+      ],
+      "effect": "A nonzero following cell would be consumed as a handle before a later diagnostic.",
+      "reimplementation_need": "Retain the valid handle domain; do not infer a 35th handle from neighboring bytes."
+    },
+    {
+      "id": "W07",
+      "title": "### W07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Loading writes a handle before the locking checks",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The caller audit bounds ordinary high-byte window IDs to 0..33."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            35,
+            38
+          ],
+          "anchor": "W07",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/review.md",
+        "evidence/canonical/window-domain/array-gate-review.md"
+      ],
+      "effect": "An invalid index stores a handle beyond the reviewed 34-cell footprint before lock validation.",
+      "reimplementation_need": "No ordinary behavior depends on this invalid-index store; validate IDs in a modern implementation."
+    },
+    {
+      "id": "W08",
+      "title": "### W08 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A negative cached-window index covers the critical-error selector",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Ordinary window IDs are 0..33, so the negative cache index is outside the shipped call domain."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            39,
+            44
+          ],
+          "anchor": "W08",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/error-continuation/selector-review.md",
+        "evidence/canonical/error-continuation/selector-facts.json"
+      ],
+      "effect": "A returning Punt could let a negative store overwrite the critical-error selector byte.",
+      "reimplementation_need": "Do not emulate negative-index corruption; keep valid cache indices nonnegative."
+    },
+    {
+      "id": "W09",
+      "title": "### W09 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Starting FileSelect on K: selects past its object-pointer table",
+      "category": "original_bug",
+      "secondary": [
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "conditional",
+        "basis": "Launching from K: selects object 21 in a shipped resource with objects 0..20; the normal fatal-error route exits, while a returning-error control reads the next pointer slot."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            45,
+            48
+          ],
+          "anchor": "W09",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/review.md",
+        "evidence/canonical/window-domain/facts.json"
+      ],
+      "effect": "On K: with a returning diagnostic, a non-object pointer is returned from beyond the object table and can feed later UI work.",
+      "reimplementation_need": "Do not reproduce the invalid pointer continuation; report the missing object safely.",
+      "original_bug_decision": {
+        "recommendation": "Do not reproduce the invalid pointer continuation; report the missing object safely.",
+        "tradeoff": "A K:-launched run with a returning error will not repeat the original pointer-derived behavior."
+      }
+    },
+    {
+      "id": "W10",
+      "title": "### W10 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Tool proxies use an unchecked object-pointer lookup",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "A conservative modeled history reaches an unchecked object lookup, but the complete ordinary producer history and real heap neighbor are not established."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            49,
+            52
+          ],
+          "anchor": "W10",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/application-ids.md",
+        "evidence/canonical/window-domain/application-ids.json"
+      ],
+      "effect": "The out-of-table value is treated as a rectangle pointer and may alter inverted tool selection.",
+      "reimplementation_need": "Need a complete original nominal event-history trace through proxy dispatch and a concrete pointer/observer result before deciding whether ordinary tool behavior depends on it."
+    },
+    {
+      "id": "W11",
+      "title": "### W11 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Open reads parameters its caller may not have supplied",
+      "category": "historical_artifact",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Ordinary calls supply zero, two or four optional words; shipped mode-5 geometry observes only caller-supplied slots."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            53,
+            56
+          ],
+          "anchor": "W11",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-window-boundary/review.md",
+        "evidence/canonical/native-window-boundary/receipt.json",
+        "evidence/canonical/native-window-boundary/win_Open.txt"
+      ],
+      "effect": "Caller-frame residue enters two window-header words but has no shipped geometry observer.",
+      "reimplementation_need": "Model observer-visible supplied geometry fields; omitted stored words need no fixed semantic value unless another observer is proven."
+    },
+    {
+      "id": "W12",
+      "title": "### W12 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Swap stores four words from its caller's frame",
+      "category": "historical_artifact",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "All three reviewed game calls supply only from/to; their frame layouts determine copied words."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            57,
+            60
+          ],
+          "anchor": "W12",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-window-boundary/review.md",
+        "evidence/canonical/native-window-boundary/win_Swap.txt",
+        "evidence/canonical/native-window-boundary/receipt.json"
+      ],
+      "effect": "win_Swap stores caller return/pointer/frame residue in header slots, but shipped destinations have no parameter-dependent geometry observer.",
+      "reimplementation_need": "Keep only window fields that affect shipped geometry; do not assign meaning or zero semantics to copied residue."
+    },
+    {
+      "id": "W13",
+      "title": "### W13 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Proxy-menu forwarding passes missing stack words onward",
+      "category": "historical_artifact",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "The shipped AntMenu call forwards omitted caller words and Open reads the resulting frame slots; the observer audit finds no use of them."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            61,
+            64
+          ],
+          "anchor": "W13",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-window-boundary/review.md",
+        "evidence/canonical/native-window-boundary/win_DoProxMenu.txt"
+      ],
+      "effect": "Forwarded stack residue changes raw header state without a shipped observer.",
+      "reimplementation_need": "Ignore omitted fields until an observer is found; do not invent optional arguments."
+    },
+    {
+      "id": "W14",
+      "title": "### W14 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 NewGame inherits its window argument in AX",
+      "category": "essential_behavior",
+      "secondary": [
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Original branch controls show AX=0 at the NewGame call and zero is forwarded into zoom."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            65,
+            68
+          ],
+          "anchor": "W14",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-window-boundary/review.md",
+        "evidence/canonical/native-window-boundary/NewGame.txt",
+        "evidence/canonical/window-domain/stack-review.md"
+      ],
+      "effect": "NewGame's window helper and zoom receive selector zero, so the operation applies to the root view.",
+      "reimplementation_need": "Pass the proven zero in the corresponding window/view transition."
+    },
+    {
+      "id": "W15",
+      "title": "### W15 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Zoom has a separate uninitialized rectangle concern",
+      "category": "unresolved",
+      "secondary": [
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "The first-zoom saved rectangle is an uninitialized local, but no retained residue value or concrete clip-list observer is supplied."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            69,
+            72
+          ],
+          "anchor": "W15",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-window-boundary/review.md",
+        "evidence/canonical/viewport-layout/review.md"
+      ],
+      "effect": "If read before replacement, stack residue can change first-zoom clipping.",
+      "reimplementation_need": "Need an original first-zoom stack-residue and clip-list observer trace to determine whether ordinary output depends on it."
+    },
+    {
+      "id": "W16",
+      "title": "### W16 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Moving a window forward copies an uninitialized stack tail",
+      "category": "historical_artifact",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Ordinary forward movement copies a 64-byte local list whose bytes after the sentinel were not initialized."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            73,
+            76
+          ],
+          "anchor": "W16",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/behavior-attribution/ledger.json",
+        "evidence/canonical/window-domain/stack-review.md"
+      ],
+      "effect": "Readers stop at the copied sentinel, so tail residue has no established effect on live window order.",
+      "reimplementation_need": "Represent the stack list only through its sentinel; ignore the copied tail unless a reader beyond it is demonstrated."
+    },
+    {
+      "id": "W17",
+      "title": "### W17 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Sending a window back can put the sentinel beyond 32 words",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Excluded entry histories write the sentinel at index 32; nominal callers supply a top with at least two entries and the lifetime audit excludes overflow at capacity."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            77,
+            80
+          ],
+          "anchor": "W17",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/stack-review.md",
+        "evidence/canonical/window-domain/stack-facts.json",
+        "evidence/canonical/window-domain/stack_probe.py"
+      ],
+      "effect": "An invalid history can write the sentinel one word past the 32-word stack.",
+      "reimplementation_need": "Keep valid window-stack operations within reviewed capacity; no ordinary result depends on the invalid state."
+    },
+    {
+      "id": "W18",
+      "title": "### W18 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The locked-window diagnostic prints saved SI as its number",
+      "category": "original_bug",
+      "secondary": [
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "conditional",
+        "basis": "The lock-failure diagnostic is reachable on repeated-selection runtime failures, and original controls show its number comes from saved SI."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            81,
+            84
+          ],
+          "anchor": "W18",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/diagnostic-link/load-lock.json"
+      ],
+      "effect": "The error message prints caller SI instead of the window whose lock count failed.",
+      "reimplementation_need": "print the actual failing window.",
+      "original_bug_decision": {
+        "recommendation": "print the actual failing window.",
+        "tradeoff": "diagnostic transcripts differ from the original faulty number."
+      }
+    },
+    {
+      "id": "W19",
+      "title": "### W19 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Removing a history graph reads the next variable",
+      "category": "historical_artifact",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Original removal controls exercise all four slots; adjacent freeColors is copied transiently then overwritten before any ID use."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            85,
+            88
+          ],
+          "anchor": "W19",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/local-ids.md",
+        "evidence/canonical/window-domain/local-ids.json"
+      ],
+      "effect": "Removing the final history graph has no lasting selector effect despite one adjacent word read.",
+      "reimplementation_need": "Preserve the resulting selections and sentinel; no semantic value is needed from the transient word."
+    },
+    {
+      "id": "W20",
+      "title": "### W20 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Icon drawing requires a pointer cell and a byte payload",
+      "category": "unresolved",
+      "secondary": [
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "Mode-2 instruction controls take both indirections, but the original slot begins as unrelocated zero and no producer or lifetime is established."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            89,
+            92
+          ],
+          "anchor": "W20",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/icon-handle-view/review.md",
+        "evidence/canonical/icon-handle-view/receipt.json",
+        "evidence/canonical/icon-handle-view/vga-review.md",
+        "evidence/canonical/icon-handle-view/vga-facts.json"
+      ],
+      "effect": "With a populated slot, drawing dereferences a far-pointer cell and reads byte payload at stride n<<5.",
+      "reimplementation_need": "Need the original slot producer, pointer-cell lifetime and supported-mode runtime path before deciding required payload semantics or extent."
+    },
+    {
+      "id": "W21",
+      "title": "### W21 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The purge loop's bound comes from a different resource",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The shipped control resource count is 34 and all 34 windows exist; exceeding the separate 40-byte purge copy requires a replacement resource."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            93,
+            96
+          ],
+          "anchor": "W21",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/shipped-resource-domain/review.md",
+        "evidence/canonical/shipped-resource-domain/facts.json",
+        "evidence/canonical/window-domain/array-gate-review.md"
+      ],
+      "effect": "A larger replacement count reads past local purge bytes and may drive extra table writes.",
+      "reimplementation_need": "Use the shipped count and do not infer a 45-cell handle table from this loop."
+    },
+    {
+      "id": "W22",
+      "title": "### W22 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Palette copying relies on the resource's count and length",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The shipped palette declares 16 rows and the successful copy is 96 bytes, exactly its shipped footprint."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            97,
+            100
+          ],
+          "anchor": "W22",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/palette-review.md",
+        "evidence/canonical/window-domain/palette-facts.json",
+        "evidence/canonical/shipped-resource-domain/facts.json"
+      ],
+      "effect": "Only malformed counts, signed lengths or returning load failures reach following storage.",
+      "reimplementation_need": "Implement the 16-row six-byte palette; malformed replacement-resource overwrite behavior is outside shipped play."
+    },
+    {
+      "id": "W23",
+      "title": "### W23 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 An invalid display selector can index back into the hot-box range",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Mode 8 excludes the alias, while index -46 requires an invalid display selector; normal configuration writes a valid selector or exits."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            101,
+            104
+          ],
+          "anchor": "W23",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/historical-layout/review.md",
+        "docs/dos-closure.md"
+      ],
+      "effect": "A negative table index can interpret hot-box-shaped bytes as a bitmap selector.",
+      "reimplementation_need": "Validate display modes; no normal mode depends on this alias."
+    },
+    {
+      "id": "C01",
+      "title": "### C01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Window clipping writes past a temporary before reporting overflow",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "An original synthetic 31-window geometry control generates 256 rectangles and writes at temporary+2050 before the error call; ordinary bound is 172 rectangles."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            107,
+            110
+          ],
+          "anchor": "C01",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/clip-domain/review.md",
+        "evidence/canonical/clip-domain/facts.json"
+      ],
+      "effect": "The clipping temporary receives writes beyond its 2,048-byte capacity before reporting overflow.",
+      "reimplementation_need": "check capacity before each write and return the normal overflow error.",
+      "original_bug_decision": {
+        "recommendation": "check capacity before each write and return the normal overflow error.",
+        "tradeoff": "over-capacity geometry no longer corrupts heap neighbors."
+      }
+    },
+    {
+      "id": "C02",
+      "title": "### C02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Including a list can generate twice the temporary capacity",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "The static bound reaches 510 output rectangles for a current list of 255, but no original execution reaches that bound and ordinary overflow is not reported."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            111,
+            114
+          ],
+          "anchor": "C02",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/clip-generation/review.md",
+        "evidence/canonical/clip-generation/facts.json"
+      ],
+      "effect": "Generation may overrun its 2,048-byte temporary before the output-count check.",
+      "reimplementation_need": "Need an original reachable current-list/geometry trace at the capacity boundary to establish whether ordinary clipping depends on this write envelope."
+    },
+    {
+      "id": "C03",
+      "title": "### C03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Excluding a rectangle can overwrite neighbouring heap storage",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "conditional",
+        "basis": "Original synthetic animation reaches 256 rectangles and crosses the temporary; the ordinary RNG/state history leading to that fixture is unknown."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            115,
+            118
+          ],
+          "anchor": "C03",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/clip-generation/review.md",
+        "evidence/canonical/clip-generation/facts.json",
+        "evidence/canonical/clip-generation/animation-fixture.json"
+      ],
+      "effect": "The producer writes adjacent heap state before CL074 checks the output count.",
+      "reimplementation_need": "reject or safely grow the temporary before writes.",
+      "original_bug_decision": {
+        "recommendation": "reject or safely grow the temporary before writes.",
+        "tradeoff": "over-capacity synthetic animation follows a safe path rather than mutating heap neighbors."
+      }
+    },
+    {
+      "id": "C04",
+      "title": "### C04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The other exclusion producer has a 10,204-byte write envelope",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "The 1,275-rectangle, 10,204-byte envelope is arithmetic only; the maximum was not executed and no ordinary maximum history is established."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            119,
+            122
+          ],
+          "anchor": "C04",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/clip-generation/review.md",
+        "evidence/canonical/clip-generation/facts.json"
+      ],
+      "effect": "A sufficiently large exclusion generation can reach +10,203 beyond the temporary.",
+      "reimplementation_need": "Need an original ordinary-state trace establishing reachable rectangle counts and heap ownership across the full envelope."
+    },
+    {
+      "id": "C05",
+      "title": "### C05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A returning overflow error allows an oversized destination copy",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "A synthetic original control with returning Punt and 256 records copies 2,056 bytes; with guard clear it stops before the copy."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            123,
+            126
+          ],
+          "anchor": "C05",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/clip-owner/review.md",
+        "evidence/canonical/clip-owner/facts.json"
+      ],
+      "effect": "A returning overflow diagnostic allows an eight-byte destination overrun beyond the earlier build's 256-record footprint.",
+      "reimplementation_need": "stop the copy when overflow is reported.",
+      "original_bug_decision": {
+        "recommendation": "stop the copy when overflow is reported.",
+        "tradeoff": "returning-error behavior differs; normal 255-record copies remain identical."
+      }
+    },
+    {
+      "id": "D01",
+      "title": "### D01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Exhaustion copies a database name into record -1",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The original returning-error control with four occupied records writes the name to record -1; successful shipped acquisitions use only slots 0..2."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            129,
+            132
+          ],
+          "anchor": "D01",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/error-continuation/review.md",
+        "evidence/canonical/error-continuation/receipt.json",
+        "evidence/canonical/database-domain/receipt.json"
+      ],
+      "effect": "Database exhaustion followed by returning Punt corrupts the preceding record and reaches yard-animation storage.",
+      "reimplementation_need": "return a safe open failure without writing record -1.",
+      "original_bug_decision": {
+        "recommendation": "return a safe open failure without writing record -1.",
+        "tradeoff": "diagnostics that continue after exhaustion cannot reproduce original corruption."
+      }
+    },
+    {
+      "id": "D02",
+      "title": "### D02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The fifth front-end handle overwrites another object",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The fifth-handle control stores before testing failure; earlier shipped setup makes three acquisitions and does not reach this state."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            133,
+            136
+          ],
+          "anchor": "D02",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/database-domain/review.md",
+        "evidence/canonical/database-domain/receipt.json",
+        "evidence/canonical/blockers.json"
+      ],
+      "effect": "A fifth front-end handle store overwrites fd_50F6_3B58, including when OpenDB returns -1.",
+      "reimplementation_need": "check capacity before storing.",
+      "original_bug_decision": {
+        "recommendation": "check capacity before storing.",
+        "tradeoff": "fifth-open failure continuation differs from the original overwrite."
+      }
+    },
+    {
+      "id": "D03",
+      "title": "### D03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Index lookup treats allocation padding or a block header as a row",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "The original allocator control makes a synthetic lookup match ID 0/kind 22 from the next block header; a real HCEGANT lookup can reach the last row, but no ordinary false-hit caller is shown."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            137,
+            140
+          ],
+          "anchor": "D03",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-findindex-boundary/static-reachability.json",
+        "evidence/canonical/native-findindex-boundary/README.md",
+        "evidence/canonical/native-findindex-boundary/allocator-neighbor-probe.json"
+      ],
+      "effect": "A candidate equal to count is read as row data from padding or the next allocation header and can produce a false hit.",
+      "reimplementation_need": "bounds-check candidate<count and report not found.",
+      "original_bug_decision": {
+        "recommendation": "bounds-check candidate<count and report not found.",
+        "tradeoff": "corrupt indexes that formerly false-hit are rejected."
+      }
+    },
+    {
+      "id": "S01",
+      "title": "### S01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Sound selector 9 calls a saved-state pointer as code",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The alias requires out-of-range command-line selector /s9; default configuration uses selector 6."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            143,
+            146
+          ],
+          "anchor": "S01",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/audio-track-owner/selector-review.md",
+        "evidence/canonical/audio-track-owner/selector-facts.json"
+      ],
+      "effect": "Selector 9 reads a saved-state pointer as detector callback and would transfer to data.",
+      "reimplementation_need": "Validate sound selectors and model only valid devices; no shipped song depends on /s9."
+    },
+    {
+      "id": "S02",
+      "title": "### S02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 An invalid setup selector reaches the cleanup table",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The setup-table alias is conditional on /s9 continuing past S01's earlier data-as-code transfer; ordinary setup selects 1 or 6."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            147,
+            150
+          ],
+          "anchor": "S02",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/audio-track-owner/selector-facts.json",
+        "evidence/canonical/audio-track-owner/selector-review.md",
+        "evidence/canonical/blockers.json"
+      ],
+      "effect": "Invalid setup index 9 would read cleanup entry zero as setup callback data.",
+      "reimplementation_need": "No ordinary setup depends on this invalid continuation."
+    },
+    {
+      "id": "S03",
+      "title": "### S03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 An invalid cleanup selector fetches following data as a callback",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Only invalid saved selector 9 reaches the following object, and original controls cover valid selectors 0, 1 and 6."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            151,
+            154
+          ],
+          "anchor": "S03",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/audio-track-owner/selector-review.md",
+        "evidence/canonical/audio-track-owner/selector-facts.json",
+        "evidence/canonical/blockers.json"
+      ],
+      "effect": "Cleanup index 9 fetches following data as a callback pointer.",
+      "reimplementation_need": "Keep cleanup selectors in the valid device domain; do not emulate invalid callback transfer."
+    },
+    {
+      "id": "S04",
+      "title": "### S04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Returning from the free-list error permits pointer 39",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Counts 0 and 38 store normally; first-error count 39 stops before the store unless Punt returns."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            155,
+            158
+          ],
+          "anchor": "S04",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/sample-free-list/review.md",
+        "evidence/canonical/sample-free-list/facts.json"
+      ],
+      "effect": "At count 39 a returning diagnostic stores a far pointer four bytes beyond the 39-pointer free list.",
+      "reimplementation_need": "stop at capacity and return the allocation-list error.",
+      "original_bug_decision": {
+        "recommendation": "stop at capacity and return the allocation-list error.",
+        "tradeoff": "reentrant error continuation no longer writes following memory."
+      }
+    },
+    {
+      "id": "S05",
+      "title": "### S05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Scheduler status and time views are separated by only 18 bytes",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Shipped songs have 2..10 tracks, below index 18; the 19-track parser control is synthetic and not a scheduler execution."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            159,
+            162
+          ],
+          "anchor": "S05",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/shipped-resource-domain/review.md",
+        "evidence/canonical/shipped-resource-domain/facts.json",
+        "evidence/canonical/audio-track-owner/review.md"
+      ],
+      "effect": "A larger track count makes status/time views alias each other or the next time long.",
+      "reimplementation_need": "Reproduce shipped track counts; replacement-resource overflow is outside ordinary play."
+    },
+    {
+      "id": "S06",
+      "title": "### S06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Track-offset generation can walk into its adjacent pointer state",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Shipped track counts are at most ten, below the 18-word offset table; crossing follows an oversized resource count."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            163,
+            166
+          ],
+          "anchor": "S06",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/error-continuation/selector-review.md",
+        "evidence/canonical/error-continuation/selector-facts.json",
+        "evidence/canonical/shipped-resource-domain/review.md"
+      ],
+      "effect": "Index 18 writes the song segment word and later indices overwrite current-offset pointer state.",
+      "reimplementation_need": "Keep the shipped ten-track bound; no extra offset capacity or corrupting writes are semantic requirements."
+    },
+    {
+      "id": "S07",
+      "title": "### S07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A much larger track count wraps around to the error selector",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The selector alias requires synthetic count 32,634 and does not arise from a loaded shipped song."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            167,
+            170
+          ],
+          "anchor": "S07",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/error-continuation/selector-review.md",
+        "evidence/canonical/error-continuation/selector-facts.json"
+      ],
+      "effect": "A 16-bit offset wrap at index 32,633 overwrites the error selector byte.",
+      "reimplementation_need": "Reject unreasonable track counts; no ordinary sound result depends on this wrap."
+    },
+    {
+      "id": "S08",
+      "title": "### S08 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Sound options are read through the preceding option word",
+      "category": "essential_behavior",
+      "secondary": [
+        "presentation",
+        "serialization"
+      ],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Original and canonical loaded option vectors match, and sound interface consumers index adjacent music/effect words during shipped play."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            171,
+            174
+          ],
+          "anchor": "S08",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-audio-device/review.md",
+        "evidence/canonical/native-semantic-spans/review.md",
+        "evidence/canonical/native-semantic-spans/proof.json",
+        "portable/semantic-spans.json"
+      ],
+      "effect": "Music and sound enable state is read through the contiguous two-word option view, affecting whether tracks and effects start or finish.",
+      "reimplementation_need": "Preserve the contiguous word view and the two option meanings; serialize their exact owning state as record 100 requires."
+    },
+    {
+      "id": "T01",
+      "title": "### T01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The save alert really reads before the CRT character table",
+      "category": "historical_artifact",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "conditional",
+        "basis": "The signed negative character path reads preceding CRT bytes, but classification switch labels cannot match c or c-32 for negative c."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            177,
+            182
+          ],
+          "anchor": "T01",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/ctype-domain/facts.json",
+        "evidence/canonical/ctype-domain/review.md",
+        "evidence/canonical/blockers.json"
+      ],
+      "effect": "The prefix is read during classification but does not change the alert result for negative values.",
+      "reimplementation_need": "Reproduce the observed classification result; no prefix allocation or contents need be modeled here."
+    },
+    {
+      "id": "T02",
+      "title": "### T02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The sound command-line digit test can read the same prefix",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The prefix read requires an unusual high-bit command-tail byte in /s; the retained Alt+209 recipe is reasoned, not a normal shipped launch."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            183,
+            186
+          ],
+          "anchor": "T02",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/ctype-domain/facts.json",
+        "evidence/canonical/ctype-domain/review.md"
+      ],
+      "effect": "A negative signed byte can make _isdigit read preceding CRT data and alter the sound selector.",
+      "reimplementation_need": "Reject invalid command-line selector bytes; no normal startup result depends on this input."
+    },
+    {
+      "id": "T03",
+      "title": "### T03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Menu character classification has signed-prefix paths",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Reviewed keyboard guards prevent negative input and shipped menu mnemonics are ASCII."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            187,
+            190
+          ],
+          "anchor": "T03",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/ctype-domain/facts.json",
+        "evidence/canonical/menu-title-owner/review.md"
+      ],
+      "effect": "Only a negative unguarded mnemonic reads preceding CRT data and changes case/letter classification.",
+      "reimplementation_need": "Use the guarded ASCII shipped input domain."
+    },
+    {
+      "id": "T04",
+      "title": "### T04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Styled-text classification can depend on preceding CRT data",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Shipped face-0100 candidate text has no high bytes, so the signed-prefix path is not observed."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            191,
+            194
+          ],
+          "anchor": "T04",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/ctype-domain/facts.json",
+        "evidence/canonical/ctype-domain/review.md",
+        "evidence/canonical/shipped-resource-domain/review.md"
+      ],
+      "effect": "Non-ASCII text could read preceding CRT bytes and alter styled-text conversion.",
+      "reimplementation_need": "Render shipped text inputs; custom high-byte text remains outside the demonstrated domain."
+    },
+    {
+      "id": "T05",
+      "title": "### T05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Configuration classification would also use the prefix",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The pinned shipped configuration excludes negative bytes; arbitrary replacement files are not covered."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            195,
+            198
+          ],
+          "anchor": "T05",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/ctype-domain/facts.json",
+        "evidence/canonical/ctype-domain/review.md"
+      ],
+      "effect": "A negative config byte could classify using the CRT prefix.",
+      "reimplementation_need": "Implement shipped configuration inputs; reject malformed high-byte values rather than emulate CRT adjacency."
+    },
+    {
+      "id": "T06",
+      "title": "### T06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Two keyboard sites are guarded candidates, not observed prefix reads",
+      "category": "irrelevant",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Both keyboard sites are guarded against negative values in reviewed original flow."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            199,
+            202
+          ],
+          "anchor": "T06",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/ctype-domain/facts.json",
+        "evidence/canonical/ctype-domain/review.md"
+      ],
+      "effect": "No additional signed-prefix table access occurs on the observed key paths.",
+      "reimplementation_need": "Preserve key guards; no prefix behavior is needed."
+    },
+    {
+      "id": "T07",
+      "title": "### T07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Small-font folding indexes far beyond its 40-byte table",
+      "category": "unresolved",
+      "secondary": [
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "Static indexing proves high bytes 80..FF address beyond the 40-byte table, but no original glyph witness or complete shipped high-byte input/text domain is retained."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            203,
+            206
+          ],
+          "anchor": "T07",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/historical-layout/review.md",
+        "evidence/canonical/behavior-attribution/ledger.json",
+        "src/graphics/bitmap_text.asm"
+      ],
+      "effect": "A high-byte character can select following data, including hot-box-shaped bytes, as small-font fold values.",
+      "reimplementation_need": "Need enumerate ordinary small-font strings and keyboard inputs and capture an original glyph/output before deciding whether to reproduce this presentation effect."
+    },
+    {
+      "id": "T08",
+      "title": "### T08 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Zero-height error text traverses all of DGROUP",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "A bounded original execution after graphics reset and failed OpenIndex reaches the zero-height loop; full startup and later error continuation were not run."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            207,
+            210
+          ],
+          "anchor": "T08",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/graphics-index-failure/review.md",
+        "evidence/canonical/graphics-index-failure/receipt.json"
+      ],
+      "effect": "The error renderer performs 65,536 byte stores with stride 79 and visits every DGROUP offset before cleanup is shown.",
+      "reimplementation_need": "stop rendering on zero font height and preserve a safe error exit.",
+      "original_bug_decision": {
+        "recommendation": "stop rendering on zero font height and preserve a safe error exit.",
+        "tradeoff": "the memory-corrupting failure path is not reproduced."
+      }
+    },
+    {
+      "id": "T09",
+      "title": "### T09 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Frozen Map FF reads relocated dispatch data",
+      "category": "original_bug",
+      "secondary": [
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Ordinary original Full/Experimental frozen redraw replays, relocation sites, runtime read watches and guest video confirm the band at paragraph 0824."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            211,
+            232
+          ],
+          "anchor": "T09",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/enhanced-mode/map-frozen-dirty-cells.md"
+      ],
+      "effect": "Frozen Map FF reads relocated dispatch words and draws a persistent striped band; a different link paragraph changes it.",
+      "reimplementation_need": "reproduce the recorded band in strict DOS-compatibility mode.",
+      "original_bug_decision": {
+        "recommendation": "reproduce the recorded band in strict DOS-compatibility mode.",
+        "tradeoff": "the compatible renderer retains a visible original defect; a corrected mode may differ visually."
+      }
+    },
+    {
+      "id": "E01",
+      "title": "### E01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Four-word enqueue calls inherit Event.v from the stack",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Ordinary menu and keyboard callers use four-word enqueue; original controls change only ambient stack words to change Event.v, but no interactive observer history is proved."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            235,
+            238
+          ],
+          "anchor": "E01",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/event-omitted-word/review.md",
+        "evidence/canonical/event-omitted-word/probe.py"
+      ],
+      "effect": "The caller's next stack word becomes queued vertical/event data and can affect downstream coordinate consumers.",
+      "reimplementation_need": "Need an original end-to-end event trace from a normal caller through the first observer to decide which game result depends on Event.v."
+    },
+    {
+      "id": "E02",
+      "title": "### E02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Keyboard make events retain interrupted registers",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Keyboard make interrupts run in the input path; original code takes h/v from interrupted registers, while retained register matrix is reconstructed-DOS evidence and observer completeness is unknown."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            239,
+            242
+          ],
+          "anchor": "E02",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-input-irq/README.md"
+      ],
+      "effect": "Keyboard make records can encode CH/DX segment context into event coordinates and modifiers.",
+      "reimplementation_need": "Need original-interleaving input execution through event consumption to determine whether these register values alter ordinary key behavior."
+    },
+    {
+      "id": "E03",
+      "title": "### E03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Keyboard command events also retain DX",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "conditional",
+        "basis": "Original command-event path is conditional on keyboard commands; register analysis shows v equals incoming DX, but the full original observer history is absent."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            243,
+            246
+          ],
+          "anchor": "E03",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-input-irq/README.md"
+      ],
+      "effect": "F081..F087 events carry DX residue as their v coordinate field.",
+      "reimplementation_need": "Need an original command-key event and consumer trace to decide whether residue affects a game command or only event representation."
+    },
+    {
+      "id": "E04",
+      "title": "### E04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Enqueue leaves the first event word from the previous slot contents",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Every enqueue leaves Event.what untouched and dequeue copies all words; no proof establishes its initialized value or all downstream uses."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            247,
+            250
+          ],
+          "anchor": "E04",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-input-irq/README.md",
+        "src/platform/input_timer.asm"
+      ],
+      "effect": "On ring-slot reuse, the dequeued first word can be prior contents of that slot.",
+      "reimplementation_need": "Need an original queue-reuse trace through event dispatch that records Event.what before and after slot reuse."
+    },
+    {
+      "id": "E05",
+      "title": "### E05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Event modifiers deliberately include the neighbouring BIOS byte",
+      "category": "essential_behavior",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Enqueue reads BIOS memory as a word at 0040:0017 and may OR a source latch bit; the second byte participates in the read."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            251,
+            254
+          ],
+          "anchor": "E05",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-input-irq/README.md"
+      ],
+      "effect": "The event modifier word includes both adjacent BIOS flag bytes, preserving keyboard modifier state.",
+      "reimplementation_need": "Read and combine the full 16-bit BIOS flag word for event modifiers."
+    },
+    {
+      "id": "E06",
+      "title": "### E06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Hot-box dispatch requires five words and consumes callback AX",
+      "category": "essential_behavior",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Original hot-box dispatch calls each descriptor callback with its five-word ABI and tests callback AX; reviewed menu/event paths use it."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            255,
+            258
+          ],
+          "anchor": "E06",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/hotbox-owner/review.md",
+        "evidence/canonical/hotbox-owner/receipt.json",
+        "evidence/canonical/menu-title-owner/review.md"
+      ],
+      "effect": "The callback result controls whether hot-box dispatch consumes or continues the event, with code, extra, mouse and x/y payloads.",
+      "reimplementation_need": "Preserve callback argument order and AX success/handled result in the event contract."
+    },
+    {
+      "id": "E07",
+      "title": "### E07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Descriptor append's exceptional epilogue restores flags from DS",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "The exceptional full-count 47 path is an original bounded control that reaches INT01 before diagnostics; ordinary successful appends use at most 46."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            259,
+            262
+          ],
+          "anchor": "E07",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/event-ids.md",
+        "evidence/canonical/window-domain/event-ids.json"
+      ],
+      "effect": "The shared epilogue restores DS as FLAGS and enters the debug interrupt instead of returning a clean full-queue error.",
+      "reimplementation_need": "report queue capacity safely and do not reproduce the flags-as-INT1 path.",
+      "original_bug_decision": {
+        "recommendation": "report queue capacity safely and do not reproduce the flags-as-INT1 path.",
+        "tradeoff": "full-queue debugging behavior differs."
+      }
+    },
+    {
+      "id": "E08",
+      "title": "### E08 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Queue lookup has a real success result despite the older declaration",
+      "category": "essential_behavior",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Original analysis shows AX=1 after writing a rectangle and AX=0 on miss; S26 resize tests that return value."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            263,
+            266
+          ],
+          "anchor": "E08",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/queue-result-abi/review.md",
+        "evidence/canonical/queue-result-abi/receipt.json"
+      ],
+      "effect": "A caller must use the output rectangle only when queue lookup reports success.",
+      "reimplementation_need": "Preserve the success result and leave the output rectangle unused on a miss."
+    },
+    {
+      "id": "E09",
+      "title": "### E09 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The button wrapper returns StillDown's AX",
+      "category": "essential_behavior",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Original call-tail analysis shows myButton returns StillDown's AX unchanged and callers consume it."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            267,
+            270
+          ],
+          "anchor": "E09",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-register-returns/contracts.json",
+        "evidence/canonical/native-register-returns/README.md"
+      ],
+      "effect": "The wrapper returns the current button-down state used by its callers.",
+      "reimplementation_need": "Propagate StillDown's result from the wrapper rather than treating it as void."
+    },
+    {
+      "id": "F01",
+      "title": "### F01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 FileSelect initially reads an uninitialized caller string",
+      "category": "historical_artifact",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "The supported-domain review captures 0..15-byte stack strings and finds they feed a discarded concatenation; visible behavior and saved games matched, while no all-history terminator bound is proved."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            273,
+            276
+          ],
+          "anchor": "F01",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/filename-domain/residue-review.md",
+        "evidence/canonical/filename-domain/residue-receipt.json"
+      ],
+      "effect": "Within the supported domain, prior stack contents change raw temporary text but not observed visible behavior or saved state.",
+      "reimplementation_need": "Keep the length-at-most-46 premise explicit; no stack-residue value is needed for the observed result, and arbitrary longer histories remain outside scope."
+    },
+    {
+      "id": "F02",
+      "title": "### F02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Initial concatenation can overwrite FileSelect's local pointer and path",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "conditional",
+        "basis": "An 80-byte concatenation buffer is exceeded by directory length 32 plus incoming name length 47; a long ordinary residue/retry history was not observed."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            277,
+            280
+          ],
+          "anchor": "F02",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/filename-domain/residue-review.md",
+        "evidence/canonical/filename-domain/residue-receipt.json",
+        "evidence/canonical/filename-domain/domain-facts.json"
+      ],
+      "effect": "Initial sprintf overwrites the following list pointer and path locals once its concatenated string exceeds 80 bytes.",
+      "reimplementation_need": "use bounded path construction and fail cleanly if it cannot fit.",
+      "original_bug_decision": {
+        "recommendation": "use bounded path construction and fail cleanly if it cannot fit.",
+        "tradeoff": "long-path corruption no longer matches the original."
+      }
+    },
+    {
+      "id": "F03",
+      "title": "### F03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Copying the concatenation back can overwrite the caller's control state",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "conditional",
+        "basis": "Frame arithmetic shows a 71-character incoming name with directory length 32 can overwrite LoadGame's ok byte and caller control words; this is derived, not observed."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            281,
+            284
+          ],
+          "anchor": "F03",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/filename-domain/residue-review.md",
+        "evidence/canonical/filename-domain/residue-receipt.json"
+      ],
+      "effect": "Copying the concatenated buffer back can change the caller's success flag, saved BP and return address.",
+      "reimplementation_need": "bound the copy to declared name capacity and preserve caller state.",
+      "original_bug_decision": {
+        "recommendation": "bound the copy to declared name capacity and preserve caller state.",
+        "tradeoff": "overlong input is rejected rather than corrupting the caller frame."
+      }
+    },
+    {
+      "id": "F04",
+      "title": "### F04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A declined overwrite concatenates a path twice",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "conditional",
+        "basis": "A short declined-overwrite retry is observed; arithmetic shows repeated full path exceeds buf[80] at L=33 and name[100] at L=43, with no overflow retry execution retained."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            285,
+            288
+          ],
+          "anchor": "F04",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/filename-domain/residue-review.md",
+        "evidence/canonical/filename-domain/domain-facts.json"
+      ],
+      "effect": "The retry reuses a full path as the next name and concatenates the directory a second time, potentially corrupting FileSelect locals.",
+      "reimplementation_need": "retry with the leaf name or canonical path once and check capacity.",
+      "original_bug_decision": {
+        "recommendation": "retry with the leaf name or canonical path once and check capacity.",
+        "tradeoff": "long-path retry behavior differs."
+      }
+    },
+    {
+      "id": "F05",
+      "title": "### F05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A successful directory service can overflow path and then lastDir",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "The service writes a drive prefix and AH47 path into path[67] then appends and copies it, but the cited 66-character DOS bound lacks primary documentation or an original real-DOS trace."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            289,
+            292
+          ],
+          "anchor": "F05",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/filename-domain/review.md",
+        "evidence/canonical/filename-domain/receipt.json",
+        "evidence/canonical/filename-domain/residue-review.md"
+      ],
+      "effect": "A sufficiently long successful path can overrun local path and lastDir; the following owner and exact reachable length are unknown.",
+      "reimplementation_need": "Need authoritative DOS path limits and an original FileSelect execution at maximum returned path length before assigning an ordinary bug result."
+    },
+    {
+      "id": "F06",
+      "title": "### F06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Directory entry 200 puts the list terminator outside its allocation",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "conditional",
+        "basis": "At 200 directory entries the terminator is written at list+3200, one byte beyond the 3,200-byte allocation; this is a source-capacity result without an original 200-entry run."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            293,
+            296
+          ],
+          "anchor": "F06",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/filename-domain/residue-review.md",
+        "evidence/canonical/filename-domain/domain-facts.json"
+      ],
+      "effect": "A full 200-entry directory writes its terminator into the following heap byte or metadata.",
+      "reimplementation_need": "reserve 3,201 bytes for the terminator while retaining all 200 entries.",
+      "original_bug_decision": {
+        "recommendation": "reserve 3,201 bytes for the terminator while retaining all 200 entries.",
+        "tradeoff": "internal allocation differs, but valid full directories remain available without corruption."
+      }
+    },
+    {
+      "id": "F07",
+      "title": "### F07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The last-filename allocation does not recover its historical boundary",
+      "category": "unresolved",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Ordinary fitting-path copies are bounded to at most 79 bytes including NUL, but the original global's next startup-directory pointer begins 80 bytes after its base and historical extent is not recovered."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            297,
+            300
+          ],
+          "anchor": "F07",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/last-filename/review.md",
+        "evidence/canonical/last-filename/facts.json"
+      ],
+      "effect": "The working 100-byte filename declaration may include bytes belonging to a neighboring object, although no supported copy crosses them.",
+      "reimplementation_need": "Need original ownership/extent evidence to decide exact capacity; preserve the proven fitting-path result without claiming a 100-byte historical object."
+    },
+    {
+      "id": "M01",
+      "title": "### M01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Discarded handles share one header/template rather than private metadata",
+      "category": "essential_behavior",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Original allocator startup/query/resize controls show discarded handles share one header/template with size-zero/type-5 state and payload distance 32."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            303,
+            306
+          ],
+          "anchor": "M01",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/allocator-fixtures/README.md",
+        "evidence/canonical/allocator-fixtures/receipt.json",
+        "evidence/canonical/allocator-fixtures/native-discrepancy-before.json"
+      ],
+      "effect": "Queries and resize observe shared discarded-handle state rather than private stale metadata.",
+      "reimplementation_need": "Model the shared header alias, size/type values and 32-byte header-to-payload distance; leave age/name/attribute effects open."
+    },
+    {
+      "id": "M02",
+      "title": "### M02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Failed allocation can return register residue after a returning error",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "Static original return/caller analysis finds a failed path after returning Punt with no produced DX:AX pointer; no matched original failure observer run exists."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            307,
+            310
+          ],
+          "anchor": "M02",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-register-returns/README.md",
+        "evidence/canonical/native-register-returns/census.json"
+      ],
+      "effect": "Consumers may use register residue as the returned pointer after failed allocation.",
+      "reimplementation_need": "Need a matched original reentrant allocation failure through the consuming caller before assigning a failure value or ordinary behavior."
+    },
+    {
+      "id": "M03",
+      "title": "### M03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The second allocation helper has the same unresolved failure-result issue",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "The second helper has the same fallthrough shape but distinct caller and no observed failure result."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            311,
+            314
+          ],
+          "anchor": "M03",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-register-returns/README.md",
+        "evidence/canonical/native-register-returns/census.json"
+      ],
+      "effect": "Its consumers may use a different DX:AX residue after returning Punt.",
+      "reimplementation_need": "Need a separate original failure execution with the M03 caller and pointer observer; do not borrow M02's result."
+    },
+    {
+      "id": "M04",
+      "title": "### M04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Reentering EMS setup returns the incoming AX",
+      "category": "essential_behavior",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "Original analysis shows the already-active EMS branch preserves incoming AX; enabled/reentered branch and caller value are outside native no-EMS controls."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            315,
+            318
+          ],
+          "anchor": "M04",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-register-returns/README.md",
+        "evidence/canonical/native-register-returns/census.json"
+      ],
+      "effect": "A caller receives incoming AX rather than a newly computed EMS status on reentry.",
+      "reimplementation_need": "Preserve the incoming-register result if supported EMS reentry is implemented; do not assign a universal zero return."
+    },
+    {
+      "id": "G01",
+      "title": "### G01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 An oversized viewport invalidates the spider image header",
+      "category": "original_bug",
+      "secondary": [
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "conditional",
+        "basis": "The profile-8 domain review bounds flat index to 1,155 only under its fresh-control and mouse-driver premises; Mickey arithmetic exceeds the cache, but is not an ordinary runtime witness and the broader domain remains open."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            321,
+            324
+          ],
+          "anchor": "G01",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/viewport-layout/review.md",
+        "evidence/canonical/viewport-layout/resize-receipt-current.json",
+        "evidence/canonical/viewport-layout/domain-review.md"
+      ],
+      "effect": "An oversized viewport write changes the separate spider-image width word to FFFF, so later image consumers see a corrupted header.",
+      "reimplementation_need": "preserve the 30x40 cache boundary and prevent the alias.",
+      "original_bug_decision": {
+        "recommendation": "preserve the 30x40 cache boundary and prevent the alias.",
+        "tradeoff": "out-of-domain viewport inputs no longer reproduce the original header corruption."
+      }
+    },
+    {
+      "id": "G02",
+      "title": "### G02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Spider image writes depend on resource dimensions and zero initialization",
+      "category": "irrelevant",
+      "secondary": [
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Supported shipped VGA8 resources fit the 6,276-byte header-plus-pixel owner; the 112x112 spill is synthetic and alternate resource sets are excluded."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            325,
+            328
+          ],
+          "anchor": "G02",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/spider-storage/review.md",
+        "evidence/canonical/spider-storage/probe.py",
+        "evidence/canonical/spider-storage/publication.json",
+        "src/ui/state/spider_image.c"
+      ],
+      "effect": "An oversized resource can write at offsets 6276..6278 beyond the supported image owner; first-use zero alignment avoids image access.",
+      "reimplementation_need": "Use the supported header and pixel layout with required zero initialization; do not add semantic pixels for an unshipped synthetic image."
+    },
+    {
+      "id": "G03",
+      "title": "### G03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Monochrome conversion can read a byte after the proposed pattern payload",
+      "category": "unresolved",
+      "secondary": [
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "Original controls prove miniature y=7 reads displacement 584 and changes output, but DOS MONONT resources and complete odd-mode caller parity are absent."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            329,
+            332
+          ],
+          "anchor": "G03",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/monochrome-owner/report.md",
+        "evidence/canonical/monochrome-owner/asm-witness.json",
+        "src/platform/video/mono_minimap.asm"
+      ],
+      "effect": "A pattern lookup can consume mouse-state byte 55B3:9120 as pattern data and change monochrome pixels.",
+      "reimplementation_need": "Need DOS MONONT resources and an ordinary odd-mode caller/read trace before deciding whether this is supported presentation behavior or a constructed boundary case."
+    },
+    {
+      "id": "G04",
+      "title": "### G04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Tool-menu history index 253 reaches an unrelated saved-state array",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "Source induction allows conservative cur=253, but it comes from modeled event delivery and no complete nominal producer history is established."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            333,
+            336
+          ],
+          "anchor": "G04",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/application-ids.md",
+        "evidence/canonical/window-domain/application-ids.json",
+        "src/ui/experiment_menu.c"
+      ],
+      "effect": "The history store writes byte 57 of fd_3D57_087A, outside the eight-byte history array and its saved 20-byte subspan.",
+      "reimplementation_need": "Need a complete original menu/event history producing cur=253 and trace its affected state consumers; do not assume the target byte is dead."
+    },
+    {
+      "id": "G05",
+      "title": "### G05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Invalid YardMode reads diagnostic-string bytes as an object ID",
+      "category": "original_bug",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "no",
+        "basis": "Source-pinned ordinary YardMode writers produce 0..3 and mode 4 bypasses the table; mode 5 is only an invalid saved-state control."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            337,
+            340
+          ],
+          "anchor": "G05",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/window-domain/local-ids.md",
+        "evidence/canonical/window-domain/local-ids.json",
+        "src/ui/view_commands.c"
+      ],
+      "effect": "Mode 5 reads string word 5241h as an object ID with window high byte 82.",
+      "reimplementation_need": "validate foreign YardMode values and reject or normalize unsupported modes.",
+      "original_bug_decision": {
+        "recommendation": "validate foreign YardMode values and reject or normalize unsupported modes.",
+        "tradeoff": "malformed saves that formerly entered foreign-window behavior will differ."
+      }
+    },
+    {
+      "id": "G06",
+      "title": "### G06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Startup consumes a result absent from the old native definition",
+      "category": "essential_behavior",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Original code clears AX before the successful stack check, and canonical/native observations show initStuff consumes zero to initialize simulation variables and seed both RNGs."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            341,
+            344
+          ],
+          "anchor": "G06",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-register-returns/contracts.json",
+        "evidence/canonical/native-register-returns/README.md",
+        "evidence/canonical/native-register-returns/regression.json"
+      ],
+      "effect": "Startup with AX=0 runs InitSimVars, SeedSRand and SeedRRand; omitting the result leaves simulation state uninitialized.",
+      "reimplementation_need": "Preserve the constant-zero return and conditional initialization/seeding sequence."
+    },
+    {
+      "id": "G07",
+      "title": "### G07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A simulation wrapper returns the last callee's AX",
+      "category": "essential_behavior",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Original wrapper calls GetMyRandDirs and preserves AX through its epilogue; the return-ABI census records consumed callers."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            345,
+            348
+          ],
+          "anchor": "G07",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-register-returns/contracts.json",
+        "evidence/canonical/native-register-returns/census.json"
+      ],
+      "effect": "The simulation wrapper returns the direction result produced by its final callee, which callers use.",
+      "reimplementation_need": "Propagate the final callee's return value through the wrapper."
+    },
+    {
+      "id": "G08",
+      "title": "### G08 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Option indexing and save I/O cross several separately named objects",
+      "category": "serialization",
+      "secondary": [
+        "essential_behavior",
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Original/canonical loaded option values and record-100 saves agree; dynamic readers use one contiguous word view over five separately named owners."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            349,
+            352
+          ],
+          "anchor": "G08",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-semantic-spans/review.md",
+        "evidence/canonical/native-semantic-spans/proof.json",
+        "portable/semantic-spans.json"
+      ],
+      "effect": "The 12-byte record 100 preserves six option words across adjacent objects, including music/effect settings used during play.",
+      "reimplementation_need": "Serialize and load the exact 12-byte span and reproduce the contiguous option-word view and its meanings."
+    },
+    {
+      "id": "G09",
+      "title": "### G09 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Save record 28 spans two simulation arrays",
+      "category": "serialization",
+      "secondary": [
+        "essential_behavior"
+      ],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Original SaveRec record 28 and source attribution establish an intentional 192-byte block from 32 bytes at 0164 followed by 160 bytes at 0184."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            353,
+            356
+          ],
+          "anchor": "G09",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-semantic-spans/review.md",
+        "evidence/canonical/native-semantic-spans/proof.json",
+        "evidence/canonical/database-domain/receipt.json",
+        "portable/semantic-spans.json"
+      ],
+      "effect": "Saving/loading record 28 preserves two adjacent simulation arrays as one 192-byte record.",
+      "reimplementation_need": "Keep record 28's exact 192-byte file span and restore both arrays across their boundary."
+    },
+    {
+      "id": "G10",
+      "title": "### G10 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Yard-animation boundary overreads remain suspicions",
+      "category": "unresolved",
+      "secondary": [
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "The ledger labels four yard-animation bases as overread leads, but retained evidence has no instruction-index or victim trace."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            357,
+            360
+          ],
+          "anchor": "G10",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/behavior-attribution/ledger.json",
+        "evidence/canonical/storage.json"
+      ],
+      "effect": "No confirmed animation table is shown to read a neighboring value; only working allocation sizes are known.",
+      "reimplementation_need": "Need per-loop original index bounds, target address and returned-byte/output trace before assigning adjacency semantics."
+    },
+    {
+      "id": "G11",
+      "title": "### G11 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The monochrome loader's copy length can reach input/window state",
+      "category": "unresolved",
+      "secondary": [
+        "essential_behavior",
+        "presentation"
+      ],
+      "reached_in_play": {
+        "status": "unknown",
+        "basis": "Plain-char header arithmetic allows 0..1,016 copied bytes, but DOS MONONT resources and a maximum-copy execution are absent."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            361,
+            364
+          ],
+          "anchor": "G11",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/monochrome-owner/report.md",
+        "evidence/canonical/monochrome-owner/resource-facts.json",
+        "src/startup/game_session.c"
+      ],
+      "effect": "A long resource copy can reach mouse state at 9120 and the window-handle base at 9230 after starting at 8ED8.",
+      "reimplementation_need": "Need the DOS resource and ordinary loader count/domain plus an original write trace before deciding which later state is semantically affected."
+    },
+    {
+      "id": "G12",
+      "title": "### G12 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 InvertPatch stores the full-scale origin on the words of its two offset variables",
+      "category": "historical_artifact",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "Exact whole-module compilation and negative control show the two words after pts[4] are overwritten in both mode branches before loops read them."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            365,
+            368
+          ],
+          "anchor": "G12",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "src/ui/yard_window.c"
+      ],
+      "effect": "Initial full-scale origin stores are dead frame writes; whether the original declared more points is unknown.",
+      "reimplementation_need": "Retain the proven final outline and recomputed origin; do not infer a separate semantic origin record from the dead stores."
+    },
+    {
+      "id": "G13",
+      "title": "### G13 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Yard sprite offsets read across five adjacent position tables",
+      "category": "presentation",
+      "secondary": [],
+      "reached_in_play": {
+        "status": "yes",
+        "basis": "The 116 canonical initializer bytes match original and canonical DOS captures; ordinary human, balloon and dog frame domains read across all five adjacent tables."
+      },
+      "evidence": [
+        {
+          "path": "docs/data-adjacency.md",
+          "lines": [
+            369,
+            372
+          ],
+          "anchor": "G13",
+          "note": "Catalogue finding and its linked primary evidence."
+        }
+      ],
+      "related_artifacts": [
+        "evidence/canonical/native-yard-offsets/README.md",
+        "evidence/canonical/native-yard-offsets/proof.json",
+        "src/ui/yard_window.c"
+      ],
+      "effect": "Signed position offsets from the contiguous table block shift the drawn human, balloon and dog positions by observed values.",
+      "reimplementation_need": "Preserve the 116-byte order and signed flat-block reads for supported animation frames; this affects presentation, not simulation state."
+    }
+  ]
 }

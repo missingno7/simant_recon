@@ -10,9 +10,21 @@
  * These are six registered signed game words.
  */
 
+/* Player yellow ant map location. Nest lists and surface use distinct coordinate systems;
+ * plane disambiguates. */
 int far MeLocX;
+/* Player yellow ant map location. Nest lists and surface use distinct coordinate systems;
+ * plane disambiguates. */
 int far MeLocY;
+/* Map/list selector:1 surface,2 black nest,3 red nest. Generic accessors also accept<=1 as
+ * surface and >2 as red; that permissiveness is not a new game plane. */
 int far MePlane;
+/* Red initiator map location. Nest lists and surface use distinct coordinate systems; plane
+ * disambiguates. */
 int far RedLocX;
+/* Red initiator map location. Nest lists and surface use distinct coordinate systems; plane
+ * disambiguates. */
 int far RedLocY;
+/* Map/list selector:1 surface,2 black nest,3 red nest. Generic accessors also accept<=1 as
+ * surface and >2 as red; that permissiveness is not a new game plane. */
 int far RedPlane;

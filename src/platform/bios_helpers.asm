@@ -10,7 +10,7 @@
 ; cli/sti around the vector swap, xchg with memory, frameless procs (rules ASM-1, ASM-2).
 
 _DATA	segment word public 'DATA'
-	extrn	_g_53BD:byte
+	extrn	_kbd_clear_numlock_on_poll:byte
 _kbd_pending_key		dw	0		; pending key (scan code in AH, 80h = pushed back)
 _kbd_second_pending_key		dw	0		; second pending key
 _dos_saved_int23_offset		dw	0		; saved INT 23h vector (offset, segment)
@@ -80,7 +80,7 @@ _kbd_poll_bios_key	proc	far
 	jne L0047
 	xor ax, ax
 L0047:
-	cmp byte ptr _g_53BD, 0
+	cmp byte ptr _kbd_clear_numlock_on_poll, 0
 	je L0059
 	xor bx, bx
 	mov es, bx

@@ -8,7 +8,15 @@
  * Build profile: msc600ax; /AL /Os /Gs.
  */
 
+/* [0]=modes2+3 (forage/return-food);[1]=4+5 (dig);[2]=1 (nest);[3]=7 (attack);[4]=12
+ * (defend);[5]=6 (recruited). These are six summary buckets, not indexed by raw ant mode. */
 int far ModePopB[6];
+/* [0]=modes2+3 (forage/return-food);[1]=4+5 (dig);[2]=1 (nest);[3]=7 (attack);[4]=12
+ * (defend);[5]=6 (recruited). These are six summary buckets, not indexed by raw ant mode. */
 int far ModePopR[6];
+/* Per-raw-mode counter across all three lists, selected by ant colony bit rather than nest.
+ * Nest simulation tallies before its starvation check; surface tallies after it. */
 int far TemBModePop[20];
+/* Per-raw-mode counter across all three lists, selected by ant colony bit rather than nest.
+ * Nest simulation tallies before its starvation check; surface tallies after it. */
 int far TemRModePop[20];
