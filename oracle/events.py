@@ -83,16 +83,21 @@ def schedule(document):
     return sorted(events, key=lambda row: row[1].ms), conditions
 
 
-def read_trace(path, commands, transitions, conditions):
+def read_trace(path, commands, transitions, conditions, *, seeds=None):
     steps, boundaries, admitted, dispatched, draws = [], [], {}, [], []
     expected = dict(enumerate(transitions))
     exit_step = None
     last_boundary = None
+    seeded = False
     for line in path.read_text().splitlines():
         kind, *fields = line.split()
         if exit_step is not None:
             raise ValueError("Unexpected event after replay exit")
-        if kind == "S":
+        if kind == "Z":
+            if seeded or steps or seeds is None or tuple(map(int, fields)) != tuple(seeds):
+                raise ValueError("Unexpected RNG initialization record")
+            seeded = True
+        elif kind == "S":
             tick, ms, simulation, runtime = fields
             if int(tick) != len(steps) + 1:
                 raise ValueError("Missing or repeated simulation frame")
@@ -131,6 +136,8 @@ def read_trace(path, commands, transitions, conditions):
             exit_step, = map(int, fields)
         else:
             raise ValueError(f"Unknown observer record {kind}")
+    if seeded != (seeds is not None):
+        raise ValueError("Missing RNG initialization record")
     if expected or exit_step != len(steps) or not steps or len(admitted) != len(commands):
         raise ValueError("Incomplete semantic replay or missing command boundary")
     return steps, boundaries, list(admitted.values()), dispatched, draws

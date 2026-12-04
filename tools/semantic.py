@@ -17,6 +17,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import hashlib
 
 import csrc
 import dataref
@@ -62,6 +63,7 @@ SIMULATION = {"core_simulation", "world_generation", "ant_ai", "colony_managemen
               "strategic_yard", "player_control", "game_orchestration",
               "statistics_scoring", "tutorial_help"}
 OPAQUE = re.compile(r"^(?:f|o\d\d)_[0-9A-F]{4}_[0-9A-F]{4}$", re.I)
+CODE_EDGES = {"call", "tail_call", "code_address", "callback"}
 
 # Rules match descriptions of behaviour in the canonical module summaries. In mixed
 # units this is only a seed. Writes, calls and reviewed exceptions are applied below.
@@ -358,6 +360,7 @@ def global_pointers(src, data_names):
 
 
 def scan_source(graph, program, rows, by_name, data_names):
+    parsed_units = []
     typedefs = set()
     for path in (ROOT / "include").rglob("*.h"):
         try:
@@ -378,6 +381,7 @@ def scan_source(graph, program, rows, by_name, data_names):
             parsed = {fn.name: fn for fn in src.functions()}
         except csrc.ParseError:
             parsed = {}
+        bodies = {}
         for row in group:
             ident = row["id"]
             try:
@@ -387,7 +391,170 @@ def scan_source(graph, program, rows, by_name, data_names):
                 continue
             row["source_line"] = raw.count("\n", 0, fn.body.s) + 1
             row["source_empty"] = not fn.body.items
+            bodies[ident] = fn
             source_body(graph, ident, src, fn, by_name, data_names, pointers)
+        parsed_units.append((module["source"], src, bodies))
+    return parsed_units
+
+
+def scan_callbacks(graph, parsed_units, program, rows, by_name, data_names, data):
+    """Union of established callback bindings, not a feasible runtime call trace.
+
+    Follow C initializers, function-address stores and callback parameters passed
+    at direct call sites (including setter forwarding). Do not infer a target
+    just because a function address escaped. Keep computed-transfer gaps: these
+    sets are evidence of possible targets, not proof of pointer-alias closure.
+    """
+    bindings = defaultdict(lambda: defaultdict(set))
+    flows, invocations = [], []
+    all_bodies = {key: fn for _, _, bodies in parsed_units for key, fn in bodies.items()}
+    # csrc's ordinary parameter-name heuristic sees the last identifier in a
+    # nested function-pointer prototype. Recover the declarator's *hook name,
+    # not the callback's final argument (e.g. "type" in db_set_recall_hook).
+    parameters = {key: [(m[1] if (m := re.search(r"\(\s*(?:\w+\s+)*\*\s*(\w+)\s*\)", typ)) else name)
+                        for typ, name in fn.params] for key, fn in all_bodies.items()}
+
+    def base(node):
+        node = csrc.strip_paren(node)
+        if isinstance(node, csrc.Id):
+            return node.name
+        if isinstance(node, (csrc.Cast, csrc.Unary)):
+            return base(node.x) if not isinstance(node, csrc.Unary) or node.op in {"*", "&"} else None
+        if isinstance(node, csrc.Index):
+            return base(node.a)
+        return None
+
+    def bind(slot, target, site):
+        bindings[slot][target].add(site)
+
+    for path, src, bodies in parsed_units:
+        # Parse only top-level declarations; strings/comments and function-local
+        # initializers cannot supply a binding for a global with the same name.
+        depth, starts = 0, True
+        globals_ = {}
+        for index, token in enumerate(src.sig):
+            if starts and depth == 0 and token.kind == "id" and token.text != "typedef":
+                parser = csrc.Parser(src, src.sig)
+                parser.i = index
+                try:
+                    declaration = parser.declaration()
+                except csrc.ParseError:
+                    pass
+                else:
+                    for d in declaration.decls:
+                        if d.is_func and d.init is None:
+                            continue
+                        globals_[d.name] = data_names.get(d.name, (path if declaration.storage == "static" else "global", d.name))
+                        if d.init is None:
+                            continue
+                        # InitList is intentionally opaque in csrc. Inspect its
+                        # significant tokens, never strings or comment text.
+                        for token_ in src.sig:
+                            if d.init.s <= token_.s < d.init.e and token_.kind == "id" and token_.text in by_name:
+                                bind(globals_[d.name], by_name[token_.text],
+                                     f"{path}:{src.text.count(chr(10), 0, token_.s) + 1}")
+            if token.kind == "op":
+                depth += int(token.text == "{") - int(token.text == "}")
+            starts = depth == 0 and token.kind == "op" and token.text in {";", "}"}
+        for key, fn in bodies.items():
+            params = set(parameters[key])
+            locals_ = params | {d.name for node in csrc.walk(fn.body) if isinstance(node, csrc.Decl)
+                                and node.storage != "extern" for d in node.decls}
+
+            def slot(node):
+                name = base(node)
+                if name is None:
+                    return None
+                return (key, name) if name in locals_ else globals_.get(name, data_names.get(name))
+
+            def transfer(dest, value, site):
+                candidate = csrc.strip_paren(value)
+                while isinstance(candidate, csrc.Cast) or isinstance(candidate, csrc.Unary) and candidate.op == "&":
+                    candidate = csrc.strip_paren(candidate.x)
+                name = direct_id(candidate)
+                if name in by_name and name not in locals_:
+                    bind(dest, by_name[name], site)
+                elif slot(value) is not None:
+                    flows.append((dest, slot(value), site))
+
+            for node in csrc.walk(fn.body):
+                site = f"{path}:{src.text.count(chr(10), 0, node.s) + 1}"
+                if isinstance(node, csrc.Assign) and node.op == "=" and slot(node.l) is not None:
+                    transfer(slot(node.l), node.r, site)
+                elif isinstance(node, csrc.Call):
+                    name = direct_id(node.f)
+                    if name in by_name and name not in locals_:
+                        for index, arg in enumerate(node.args):
+                            callee = all_bodies.get(by_name[name])
+                            if callee is not None and index < len(parameters[by_name[name]]):
+                                transfer((by_name[name], parameters[by_name[name]][index]), arg, site)
+                    elif slot(node.f) is not None:
+                        invocations.append((key, slot(node.f), site))
+
+    # The four DOS raster tables have the same proven 25-far-pointer ABI.
+    # gfx_install_driver_callbacks copies 50 words to the slot array beginning
+    # at gfx_set_attributes_hook. Resolve its entries from symbolic assembly,
+    # rather than duplicating a second list of backend functions here.
+    start = data["gfx_set_attributes_hook"]
+    slots = {r["off"] - start["off"]: name for name, r in data.items()
+             if r["seg"] == start["seg"] and 0 <= r["off"] - start["off"] < 100}
+    asm_units = []
+    copier_path = "src/platform/video/bios_bitmap.asm"
+    copier = (ROOT / copier_path).read_text(encoding="latin1")
+    copier_match = re.search(r"^_gfx_install_driver_callbacks\s+proc\s+far\s*\n\s*push ds\s*\n\s*push di\s*\n\s*mov ax, es\s*\n\s*les di, dword ptr _gfx_callback_table_pointer\s*\n\s*mov ds, ax\s*\n\s*mov cx, 32h\s*\n\s*rep movsw", copier, re.M | re.I)
+    table_base = re.search(r"^_gfx_callback_table_pointer\s+dd\s+_gfx_set_attributes_hook\b", copier, re.M)
+    if program and (copier_match is None or table_base is None):
+        raise ValueError("raster callback copy ABI changed; review its source/destination and 25-entry extent")
+    for module in program.values():
+        if module["lang"] != "asm":
+            continue
+        path = module["source"]
+        raw = (ROOT / path).read_text(encoding="latin1")
+        asm_units.append((path, raw))
+        for table in re.finditer(r"^DispatchS\d+\s+label\s+dword\s*\n((?:\s*dd\s+_\w+\s*\n){25})", raw, re.M | re.I):
+            targets = re.findall(r"\bdd\s+_(\w+)", table[1], re.I)
+            for index, target in enumerate(targets):
+                if target not in by_name:
+                    raise ValueError(f"unbound raster callback in {path}: {index}: {target}")
+                if index * 4 in slots:
+                    bind(slots[index * 4], by_name[target], f"{path}:{raw.count(chr(10), 0, table.start()) + index + 2}")
+                    bind(slots[index * 4], by_name[target], f"{copier_path}:{copier.count(chr(10), 0, copier_match.start()) + 1}")
+        # Named near/far callback tables (line driver and sample output pointers).
+        for table in re.finditer(r"^_(\w+)\s+d[dw]\s+([^;\n]+)", raw, re.M | re.I):
+            name = data_names.get(table[1])
+            if name is not None:
+                for target in re.findall(r"_(\w+)", table[2]):
+                    if target in by_name:
+                        bind(name, by_name[target], f"{path}:{raw.count(chr(10), 0, table.start()) + 1}")
+        # Known pointer-to-pointer copies are an explicit assembly dataflow rule.
+        if path == "src/graphics/lines.asm":
+            copy = re.search(r"mov ax, word ptr \[bx\+_gfx_buffer_line_draw_table\]\s*\n\s*mov word ptr _gfx_buffer_line_draw_pointer, ax", raw)
+            if copy is None:
+                raise ValueError("line callback table-to-pointer copy changed")
+            flows.append(("gfx_buffer_line_draw_pointer", "gfx_buffer_line_draw_table",
+                          f"{path}:{raw.count(chr(10), 0, copy.start()) + 1}"))
+    changed = True
+    while changed:
+        changed = False
+        for dest, source, site in flows:
+            for target, sites in list(bindings[source].items()):
+                before = len(bindings[dest][target])
+                bindings[dest][target].update(sites | {site})
+                changed |= len(bindings[dest][target]) != before
+    for path, raw in asm_units:
+        for proc in re.finditer(r"^_(\w+)\s+proc\b.*?^_\1\s+endp", raw, re.M | re.S | re.I):
+            if proc[1] not in by_name:
+                continue
+            for call in re.finditer(r"^\s*(?:call|jmp)\s+(?:dword|word)\s+ptr\s+([^;\n]+)", proc[0], re.M | re.I):
+                for name in re.findall(r"_(\w+)", call[1]):
+                    if name in data_names:
+                        invocations.append((by_name[proc[1]], data_names[name],
+                                            f"{path}:{raw.count(chr(10), 0, proc.start() + call.start()) + 1}"))
+    for caller, slot, site in invocations:
+        for target, registrations in sorted(bindings[slot].items()):
+            graph.add(caller, target, "callback", "callback_invocation", site)
+            for registration in registrations:
+                graph.add(caller, target, "callback", "callback_binding", registration)
 
 
 def scan_save_records(graph, data, data_names, code_names):
@@ -636,10 +803,10 @@ def verified_fixups(graph, instructions, rows, data_names, code_names, at, progr
                     else:
                         graph.add(key, name, "address", "bound_fixup", site)
 
-def outgoing(graph):
+def outgoing(graph, *, include_callbacks=False):
     calls, reads, writes, users = (defaultdict(set) for _ in range(4))
     for source, target, kind in graph.edges:
-        if kind in {"call", "tail_call"}:
+        if kind in {"call", "tail_call"} or include_callbacks and kind == "callback":
             calls[source].add(target)
         if kind in {"read", "write", "address"}:
             users[target].add(source)
@@ -651,15 +818,27 @@ def outgoing(graph):
 
 
 def apply_overrides(records, overrides, *, data=False):
+    source_hashes = {}
     for key, override in overrides.items():
         if key not in records:
             raise ValueError(f"override names an absent entry: {key}")
-        if set(override) - {"category", "disposition", "reason", "evidence", "resolve"}:
+        if set(override) - {"category", "disposition", "reason", "evidence", "resolve", "review_source"}:
             raise ValueError(f"invalid override fields for {key}")
         row = records[key]
+        if "review_source" in override:
+            review = override["review_source"]
+            path = ROOT / review["path"]
+            if not path.resolve().is_relative_to(ROOT.resolve()):
+                raise ValueError(f"classification review outside repository: {key}")
+            if path not in source_hashes:
+                source_hashes[path] = hashlib.sha256(path.read_bytes()).hexdigest()
+            if source_hashes[path] != review["sha256"]:
+                raise ValueError(f"stale classification review for {key}: {review['path']}")
+            row["review_source"] = review
         row.update(classification(override["category"], override["reason"], *override["evidence"],
                                   disposition=override.get("disposition"), data=data))
         row["classification_basis"] = "reviewed_override"
+        row.pop("unknown_resolution", None)
         if override.get("resolve"):
             row["unknown_resolution"] = override["resolve"]
 
@@ -847,6 +1026,19 @@ def apply_presentation_effects(rows, data, calls, reads, writes):
                        classification_basis="function_dependencies")
 
 
+def review_counts(records):
+    return {status: sum(row["category_status"] == status for row in records)
+            for status in ("unknown", "provisional", "reviewed")}
+
+
+def record_review_status(records):
+    for row in records.values():
+        row["category_status"] = ("unknown" if row["category"] == "unknown" else
+                                  "reviewed" if row["classification_basis"] in
+                                  {"reviewed_override", "runtime_member", "function_behaviour"}
+                                  else "provisional")
+
+
 def validate_classifications(records, *, data=False):
     for key, row in records.items():
         try:
@@ -864,7 +1056,7 @@ def category_boundaries(rows, data, edges):
         source, target = edge["source"], edge["target"]
         kind = edge["kind"]
         start = rows[source]["category"]
-        end = (rows if kind in {"call", "tail_call", "code_address"} else data)[target]["category"]
+        end = (rows if kind in CODE_EDGES else data)[target]["category"]
         if start != end:
             boundaries[(start, end, kind)].append([source, target])
     return [
@@ -886,7 +1078,8 @@ def build(verify_fixups=False, overrides_path=OVERRIDES, jobs=4):
     data_names = {**{name: name for name in data}, **aliases}
     graph = Graph()
     module_rows = {row["key"]: row for row in program["modules"]}
-    scan_source(graph, module_rows, rows, code_names, data_names)
+    parsed_units = scan_source(graph, module_rows, rows, code_names, data_names)
+    scan_callbacks(graph, parsed_units, module_rows, rows, code_names, data_names, data)
     scan_save_records(graph, data, data_names, code_names)
     instructions = scan_dos(graph, rows, entries, at)
     if verify_fixups:
@@ -895,6 +1088,15 @@ def build(verify_fixups=False, overrides_path=OVERRIDES, jobs=4):
     classify_functions(rows, module_rows, calls, reads, writes, overrides["functions"])
     classify_data(data, rows, reads, writes, users, overrides["data"], manifest, module_rows)
     apply_presentation_effects(rows, data, calls, reads, writes)
+    callback_calls, _, _, _ = outgoing(graph, include_callbacks=True)
+    rng_roots = {key for key, row in rows.items() if rng_draw.fullmatch(row["name"])}
+    paths = reverse_paths(callback_calls, rng_roots, {key for key, row in rows.items() if "member" not in row})
+    for key, path in paths.items():
+        if any((a, b, "callback") in graph.edges for a, b in zip(path, path[1:])):
+            rows[key]["callback_rng"] = {"path": path,
+                "scope": "Possible callback target union; window id, backend, guards and registration lifetime are not filtered. This witness alone does not change the behavioural category."}
+    record_review_status(rows)
+    record_review_status(data)
     validate_classifications(rows)
     validate_classifications(data, data=True)
     edges = graph.records()
@@ -917,6 +1119,8 @@ def build(verify_fixups=False, overrides_path=OVERRIDES, jobs=4):
         "data": list(data.values()),
         "data_aliases": aliases,
         "counts": counts,
+        "review_counts": {group: review_counts(list(records.values()))
+                          for group, records in (("functions", rows), ("data", data))},
         "edges": edges,
         "unresolved_dependencies": [
             dict(function=key, reason=reason, sites=sorted(sites))
@@ -929,8 +1133,9 @@ def build(verify_fixups=False, overrides_path=OVERRIDES, jobs=4):
             "dos_operand": "Fixed-address operands at a unique registry address with a known segment.",
             "bound_fixup": "Exact OMF fixups rebuilt and bound through the canonical manifest when enabled.",
             "save_record": "Read or write through the canonical SaveRec pointer table. Sites are record indices.",
+            "callback": "Possible indirect targets from C initializers/stores/parameter forwarding and symbolic DOS driver tables. Union across slots/guards; invocation and binding citations are file:line. Not a complete alias analysis; computed-transfer gaps remain.",
             "sites": "C source line numbers for source evidence; DOS code-frame offsets for disassembly and fixups.",
-            "classification": "Module summaries are provisional seeds. Explicit unknown is a classification.",
+            "classification": "category_status separates unknown, provisional inference and reviewed categories. Module and storage summaries and dependency heuristics remain provisional without an explicit review. Source-proof and category review are separate claims.",
             "transitive_paths": "Static witnesses only. Guards, scheduling, and indirect targets need separate proof."
         },
     }, {"schema": "simant-semantic-category-boundaries-v1", "categories": list(categories),

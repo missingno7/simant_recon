@@ -21,6 +21,20 @@ Last gate result: **PASS** (2026-12-04).
 | 7. Names and comments | functions: 1249 C and 367 assembly named; data: 969 named | 22 C and 0 assembly functions and 9 data objects keep address-based identifiers; 0 confirmed Windows names not applied yet |
 | 8. Reproducibility | `python tools/validate.py` re-proves every claim from the current source and prints separate verdicts for code, data, layout and whole executable | no image is built, so the layout and whole-executable verdicts have nothing to compare yet |
 
+## Behavioural classification
+
+Generated from the current source, registries and reviewed overrides by `tools/semantic.py`.
+These are category-review counts, separate from byte-exact source proof. Unknown entries
+retain a resolution question; provisional entries are summary/dependency inferences, not reviews.
+
+| Entries | Unknown | Provisional | Reviewed |
+| --- | ---: | ---: | ---: |
+| Functions | 20 | 0 | 1,714 |
+| Data | 3 | 482 | 493 |
+
+Callback edges report possible registered targets, including window drawing and sound/raster
+dispatch. Their unions do not prove that a particular window, device or guarded path runs.
+
 ## What each number proves
 
 * **Exact** means the pinned compiler or assembler built the whole module from the current

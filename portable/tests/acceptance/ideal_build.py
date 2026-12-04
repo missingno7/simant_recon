@@ -31,7 +31,7 @@ def apply_patch(source,patch):
         result+=original[position:start]+new;position=start+len(old)
     return ''.join(result+original[position:])
 
-def build(out):
+def build(out, *, extension=None):
     out=out.resolve();out.mkdir(parents=True,exist_ok=False);(out/'include').mkdir();(out/'ideal').mkdir()
     patches=HERE/'ideal';pins=json.loads((patches/'source-pins.json').read_text())
     own_inputs={str(p.resolve()):sha(p) for p in [Path(__file__),HERE/'compact_observer.inc',HERE/'event_context_rule.h',HERE/'animation_identity.h',HERE/'build_observer.py',*patches.glob('*')] if p.is_file()}
@@ -46,6 +46,8 @@ def build(out):
     (out/'compact_observer.inc').write_bytes((HERE/'compact_observer.inc').read_bytes())
     (out/'event_context_rule.h').write_bytes((HERE/'event_context_rule.h').read_bytes())
     (out/'animation_identity.h').write_bytes((HERE/'animation_identity.h').read_bytes())
+    if extension:
+        own_inputs.update(extension(out))
     obj=SOURCE/'obj/dosbox-x/x64/Release SDL2';logs=obj/'dosbox-x.tlog'
     clines=(logs/'CL.command.1.tlog').read_text(encoding='utf-16').splitlines()
     # Compiler include dependency logs identify every consumer of the changed
@@ -102,5 +104,7 @@ def build(out):
     receipt=dict(schema='simant-ideal-observer-build-v1',contract='ideal-v1',clock_revision='native-clock-v1-display-v4',executable=str(out/'dosbox-x.exe'),sha256=sha(out/'dosbox-x.exe'),inputs=inputs,
         compiled_units=sorted(jobs),seconds=time.perf_counter()-started,
         scope='ideal-v1 program-read clock, real guest instructions/PIC/IRQs, tick-script input, observation-only state/frame/audio outputs')
+    if extension:
+        receipt['semantic_events'] = 2
     (out/'observer-build.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(json.dumps({k:v for k,v in receipt.items() if k not in ('inputs','compiled_units')},indent=2),flush=True)

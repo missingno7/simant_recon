@@ -32,8 +32,17 @@ static std::vector<int> semantic_previous_windows;
 static int semantic_previous_pause = 0;
 static constexpr uint64_t semantic_template_start = 100000000, semantic_template_stride = 1000000;
 
+static bool semantic_ideal = false;
+static uint32_t semantic_seed_pc = 0, semantic_seed_s = 0, semantic_seed_r = 0;
+static std::multimap<uint64_t, Bitu> semantic_due;
+static uint32_t SemanticBiosTick() { return mem_readd(0x46c) - 0x1800b0u / 2u; }
+static uint64_t SemanticTicks(uint64_t ms) {
+    constexpr uint64_t denominator = 12ull * 65536 * 1000;
+    return (ms * 14318180 + denominator - 1) / denominator;
+}
+
 static void AcceptanceRunEvent(Bitu);
-static void SemanticDispatch(Bitu index) {
+static void SemanticLogDispatch(Bitu index) {
     const auto &event = acceptance_events[index];
     const auto id = event.at_ms < semantic_template_start ? semantic_timed.at(index)
         : (event.at_ms - semantic_template_start) / semantic_template_stride;
@@ -43,8 +52,22 @@ static void SemanticDispatch(Bitu index) {
         if (fclose(semantic_frames) || fclose(semantic_log)) abort();
         semantic_log = nullptr;
     }
+}
+static void SemanticDispatch(Bitu index) {
+    SemanticLogDispatch(index);
     AcceptanceRunEvent(index);
 }
+#ifdef SIMANT_IDEAL_BUILD
+static bool SemanticIdealDue() {
+    if (!semantic_ideal) return false;
+    while (!semantic_due.empty() && semantic_due.begin()->first <= SemanticBiosTick()) {
+        const auto index = semantic_due.begin()->second;
+        semantic_due.erase(semantic_due.begin());
+        compact_due.push_back(index);
+    }
+    return true;
+}
+#endif
 static void SemanticBoundary(const std::string &kind, int value) {
     const unsigned occurrence = ++semantic_occurrences[{kind, value}];
     fprintf(semantic_log, "B %s %d %u %u\n", kind.c_str(), value, occurrence, semantic_step);
@@ -55,18 +78,30 @@ static void SemanticBoundary(const std::string &kind, int value) {
         fprintf(semantic_log, "A %u %u\n", command.id, semantic_step);
         for (auto index : semantic_templates) {
             const uint64_t slot = acceptance_events[index].at_ms - semantic_template_start;
-            if (slot / semantic_template_stride == command.id)
-                PIC_AddEvent(SemanticDispatch, (pic_tickindex_t)(slot % semantic_template_stride), index);
+            if (slot / semantic_template_stride != command.id) continue;
+            const auto delay = slot % semantic_template_stride;
+            if (semantic_ideal) {
+                if (acceptance_events[index].action == ACCEPT_EXIT) {
+                    if (delay || !semantic_due.empty()) abort();
+                    AcceptanceRunEvent(index);
+                    return;
+                }
+                semantic_due.emplace(SemanticBiosTick() + SemanticTicks(delay), index);
+            } else PIC_AddEvent(SemanticDispatch, (pic_tickindex_t)delay, index);
         }
     }
 }
 
-static bool SemanticStart() {
+static bool SemanticStart(bool ideal = false) {
     const char *path = getenv("SIMANT_CAPTURE_OBSERVER");
     if (!path) return false;
     std::ifstream config(path);
     std::string tag;
-    if (!(config >> tag) || tag != "SIMANT_SEMANTIC_ORACLE_2") abort();
+    if (ideal) {
+        while (std::getline(config, tag) && tag != "SIMANT_SEMANTIC_ORACLE_2") {}
+        if (!config) return false;
+    } else if (!(config >> tag) || tag != "SIMANT_SEMANTIC_ORACLE_2") abort();
+    semantic_ideal = ideal;
     // Files are relative to the runner's fresh guest working directory.
     semantic_log = fopen("semantic-events.log", "wb");
     semantic_frames = fopen("semantic-spans.bin", "wb");
@@ -89,6 +124,9 @@ static bool SemanticStart() {
             unsigned index, id;
             config >> std::dec >> index >> id;
             if (!semantic_timed.emplace(index, id).second) abort();
+        } else if (tag == "SEED" && ideal) {
+            config >> std::hex >> semantic_seed_pc >> semantic_seed_s >> semantic_seed_r;
+            if (!semantic_seed_pc || semantic_seed_s > 65535) abort();
         } else if (tag == "RNG") {
             uint32_t pc;
             char stream;
@@ -104,6 +142,7 @@ static bool SemanticStart() {
     if (semantic_spans.empty()) abort();
     for (Bitu i = 0; i < acceptance_events.size(); ++i) {
         if (acceptance_events[i].at_ms >= semantic_template_start) semantic_templates.push_back(i);
+        else if (ideal) semantic_due.emplace(SemanticTicks(acceptance_events[i].at_ms), i);
         else PIC_AddEvent(SemanticDispatch, (pic_tickindex_t)acceptance_events[i].at_ms, i);
     }
     DOSBOX_AcceptanceExecArmed = true;
@@ -118,6 +157,12 @@ static void SemanticWrite(FILE *file, uint32_t at, uint32_t length) {
 }
 
 static void SemanticObserve(uint32_t pc) {
+    if (pc == semantic_seed_pc && SegPhys(ds) == semantic_ds) {
+        mem_writew(semantic_s, semantic_seed_s);
+        mem_writed(semantic_r, semantic_seed_r);
+        fprintf(semantic_log, "Z %u %u\n", semantic_seed_s, semantic_seed_r);
+        semantic_seed_pc = 0;
+    }
     if (pc == semantic_return) {
         if (SegPhys(ds) != semantic_ds || mem_readb(pc) != 0xcb || ++semantic_step >= semantic_limit) abort();
         for (const auto &span : semantic_spans) SemanticWrite(semantic_frames, span.address, span.length);

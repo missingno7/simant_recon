@@ -1,0 +1,115 @@
+"""Compose semantic V2 event admission with the existing ideal-v1 observer."""
+import argparse
+import json
+from pathlib import Path
+
+from dos.run import observation_path
+from portable.tests.acceptance import ideal_build
+from portable.tests.acceptance.audio_bindings import timer_binding
+from portable.tests.acceptance.capture_dos_steps import countdown_points, seed_returns
+from portable.tests.acceptance.modifier_reads import bind as bind_modifiers
+
+from .build_observer import OBSERVER, replace_once
+from .decode import ROOT
+
+
+def extension(out):
+    """Apply the composition to the scratch emulator sources before compilation."""
+    dosbox = out / "dosbox.cpp"
+    clock = out / "ideal/ideal_clock.inc"
+    compact = out / "compact_observer.inc"
+    text = dosbox.read_text(encoding="utf-8")
+    text = replace_once(text, '#include "ideal/ideal_clock.inc"',
+                        '#include <map>\n#include "semantic_observer.inc"\n#include "ideal/ideal_clock.inc"')
+    text = replace_once(text, '    if (!CompactHeld()) CompactInstruction(SegPhys(cs)+reg_eip);',
+                        '    if (!CompactHeld()) {\n'
+                        '        CompactInstruction(SegPhys(cs)+reg_eip);\n'
+                        '        if (semantic_log && IdealActive) SemanticObserve(SegPhys(cs)+reg_eip);\n'
+                        '    }')
+    text = replace_once(text, 'if (!compact_initialized) { compact_initialized=true; CompactInit(); }',
+                        'if (!compact_initialized) { compact_initialized=true; if (!semantic_ideal) CompactInit(); }')
+    text = replace_once(text, '    if (CompactDefer(event_index)) return;',
+                        '    if (CompactDefer(event_index)) return;\n'
+                        '    if (semantic_log) SemanticLogDispatch(event_index);')
+    text = replace_once(text, '    acceptance_pending = acceptance_events.size();',
+                        '    acceptance_pending = acceptance_events.size();\n'
+                        '    if (SemanticStart(true)) { CompactInit(); return; }')
+    dosbox.write_text(text, encoding="utf-8")
+    text = clock.read_text(encoding="utf-8")
+    text = replace_once(text, 'static void IdealAdmitInputs() {',
+                        'static void IdealAdmitInputs() {\n    if (SemanticIdealDue()) return;')
+    clock.write_text(text, encoding="utf-8")
+    text = compact.read_text(encoding="utf-8")
+    text = replace_once(text, '    while (fgets(line,sizeof(line),spec)) {',
+                        '    bool semantic_config=false;\n'
+                        '    while (fgets(line,sizeof(line),spec)) {\n'
+                        '        if (!strncmp(line,"SIMANT_SEMANTIC_ORACLE_2",24)) {\n'
+                        '            semantic_config=true;break;\n        }')
+    text = replace_once(text, 'if(getenv("SIMANT_IDEAL") && (!compact_context_fingerprints',
+                        'if(getenv("SIMANT_IDEAL") && !semantic_config && (!compact_context_fingerprints')
+    compact.write_text(text, encoding="utf-8")
+    (out / OBSERVER.name).write_bytes(OBSERVER.read_bytes())
+    return {str(path): ideal_build.sha(path) for path in (Path(__file__), OBSERVER)}
+
+
+def bind(memory, base, addresses, build_report):
+    """Bind the same ideal services for each executable's independently located image."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+    from capstone.x86 import X86_OP_MEM, X86_OP_REG, X86_REG_BL, X86_REG_CS
+
+    def pc(name):
+        return base + addresses[name]
+
+    seeds = seed_returns(memory, base, addresses)
+    sound = timer_binding(memory, base, {**addresses,
+                                          "f_28BC_0000": addresses["snd_timer_code_state"]})
+    spec = ["semantic-clock.log", f'K {pc("kbd_process_scan"):X} 0',
+            f'M {pc("mouse_event_callback"):X} 0', f'Y {pc("kbd_int15_scan_hook"):X} 0']
+    spec.extend(f"{kind} {address:X} 0" for kind, address in sound["entries"])
+    spec.extend(f'x {address:X} {int(address == sound["reentrant_iret"]):X}' for address in sound["completions"])
+    start = pc("kbd_disable_mouse_emulation")
+    decoder = Cs(CS_ARCH_X86, CS_MODE_16)
+    decoder.detail = True
+    flags = [ins.operands[0].mem.disp for ins in decoder.disasm(memory[start:start + 32], start)
+             if ins.mnemonic == "mov" and len(ins.operands) > 1
+             and ins.operands[0].type == X86_OP_MEM and ins.operands[0].mem.segment == X86_REG_CS
+             and ins.operands[1].type == X86_OP_REG and ins.operands[1].reg == X86_REG_BL]
+    if len(flags) != 1:
+        raise ValueError("Keyboard-hook flag is ambiguous")
+    tick_segment = int.from_bytes(memory[seeds["SeedSRand"] - 2:seeds["SeedSRand"]], "little")
+    spec.append(f"O {16 * tick_segment + flags[0]:X} 0")
+    clock = ["1000000", f'A {pc("main"):X} attach',
+             "QUEUE " + " ".join(f"{pc(name):X}" for name in ("input_event_ring_modulus",
+                         "input_event_write_index", "input_event_read_index"))]
+    for name, service in (("TickCount", "TickCount"), ("timer_bios_tick_count", "host_ticks"),
+                          ("input_event_count", "input_event_count"), ("kbd_scan_state", "kbd_scan_state"),
+                          ("kbd_scroll_lock_state", "kbd_scroll_lock_state"),
+                          ("mouse_refresh_cursor", "mouse_refresh_cursor")):
+        clock.append(f"R {pc(name):X} {service}")
+    clock += [f'M {pc("mouse_initialize_driver"):X} portable_input_time_host_get_input_state',
+              f'E {pc("input_enqueue_event"):X} host_ticks',
+              f'I {pc("mouse_event_callback"):X} internal_mouse_callback']
+    bios = int.from_bytes(memory[0x58:0x5a], "little") + 16 * int.from_bytes(memory[0x5a:0x5c], "little")
+    if bios < 0xf0000 or memory[bios:bios + 3] != b"\xfb\xfe\x38":
+        raise ValueError("Unbound BIOS INT16 callback")
+    clock.append(f"F {bios + 1:X} bios")
+    original = build_report is None
+    executable = ROOT / ("assets/SIMANT.EXE" if original else json.loads(
+        build_report.read_text())["link"]["candidate_executable"]["path"])
+    for read in bind_modifiers(original, executable, base):
+        clock.append("B {pc:X} {segment} {base} {index} {displacement:X} {signature}".format(**read))
+    for kind, address in countdown_points(memory, base, addresses, seeds):
+        if kind == "C":
+            clock.append(f"R {address:X} portable_m1b73_source_countdown_get")
+    return "\n".join(spec) + "\n", "\n".join(clock) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    ideal_build.build(observation_path(args.out), extension=extension)
+
+
+if __name__ == "__main__":
+    main()

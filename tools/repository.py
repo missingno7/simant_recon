@@ -531,6 +531,12 @@ def write_status():
     symbols = json.loads((ROOT / 'layout/symbols.json').read_text())
     functions = json.loads((ROOT / 'layout/functions.json').read_text())['functions']
     platform = json.loads((ROOT / 'portable/platform.json').read_text())
+    # Recompute from the authorities, never trust an old build/current artifact.
+    # Classification review is separate from historical exactness and needs no
+    # period-tool rebuild here (validate.py proves those claims separately).
+    import semantic
+    semantic_program, _ = semantic.build()
+    semantic_counts = semantic_program['review_counts']
     size_at = {(f['unit'], f['seg'], f['off']): f['size'] for f in functions}
 
     def cell(value):
@@ -631,6 +637,16 @@ def write_status():
         '| 8. Reproducibility | `python tools/validate.py` re-proves every claim from the current source '
         'and prints separate verdicts for code, data, layout and whole executable | no image is built, so '
         'the layout and whole-executable verdicts have nothing to compare yet |', '',
+        '## Behavioural classification', '',
+        'Generated from the current source, registries and reviewed overrides by `tools/semantic.py`.',
+        'These are category-review counts, separate from byte-exact source proof. Unknown entries',
+        'retain a resolution question; provisional entries are summary/dependency inferences, not reviews.', '',
+        '| Entries | Unknown | Provisional | Reviewed |', '| --- | ---: | ---: | ---: |',
+        *[f'| {group.title()} | {num(semantic_counts[group]["unknown"])} | '
+          f'{num(semantic_counts[group]["provisional"])} | {num(semantic_counts[group]["reviewed"])} |'
+          for group in ('functions', 'data')], '',
+        'Callback edges report possible registered targets, including window drawing and sound/raster',
+        'dispatch. Their unions do not prove that a particular window, device or guarded path runs.', '',
         '## What each number proves', '',
         '* **Exact** means the pinned compiler or assembler built the whole module from the current',
         '  source and the function or data bytes, fixups and relocations equal the original. It says',

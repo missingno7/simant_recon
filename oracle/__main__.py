@@ -34,6 +34,8 @@ def main():
                      help="Fail if this capture limit is reached before the scheduled exit")
     sub.add_argument("--unobserved", action="store_true", help="Run the same input without hooks for a save/cost control")
     sub.add_argument("--event-observer", type=Path, help="Build receipt for simant-commands-v2")
+    sub.add_argument("--seed", type=lambda word: int(word, 0), nargs=2, metavar=("S", "R"),
+                     help="Set S and R at the first DOS step, for ideal-clock statistical samples")
     sub.add_argument("--full-every", type=int, default=256, help="Keep one full V2 checkpoint every N steps")
     sub = subs.add_parser("compare")
     sub.add_argument("reference", type=Path)
@@ -58,8 +60,10 @@ def main():
                 if args.scenario or args.unobserved:
                     raise ValueError("The event observer requires --commands and a live capture")
                 result = record(args.out, semantic=args.commands, observer=args.event_observer,
-                                full_every=args.full_every, **settings)
+                                full_every=args.full_every, seeds=args.seed, **settings)
             else:
+                if args.seed is not None:
+                    raise ValueError("--seed requires an ideal-clock semantic event observer")
                 from .capture import record
 
                 result = record(args.out, scenario=args.scenario, semantic=args.commands,

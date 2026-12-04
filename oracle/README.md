@@ -182,3 +182,156 @@ the original and the canonical DOS executable.
 Set `SIMANT_ORACLE_EVENT_OBSERVER` to the V2 build receipt path to run the
 opt-in original/canonical save-and-load test. The offline checks use
 synthetic capture and save fixtures.
+
+## Ideal clock and named admissions
+
+Build the combined observer and pass its receipt to the existing V2 capture command.
+
+```powershell
+python -m oracle.ideal --out build/scratch/oracle-ideal
+python dos/build.py --link --jobs 8
+$observer = 'build/scratch/oracle-ideal/observer-build.json'
+$recipe = 'oracle/scenarios/event-planes-spider.json'
+python -m oracle capture --commands $recipe --event-observer $observer --out build/scratch/ideal-original
+python -m oracle capture --commands $recipe --event-observer $observer --build-report build/current/dos/build-report.json --out build/scratch/ideal-canonical
+python -m oracle compare build/scratch/ideal-original/snapshots.jsonl build/scratch/ideal-canonical/snapshots.jsonl
+```
+
+The V2 observer still admits the command at its named game event. The ideal-v1
+service clock subsequently delivers the gesture via the pinned input path.
+The observer converts absolute startup milliseconds and relative gesture offsets
+to BIOS ticks using the ceiling rule in [the ideal-v1 scripts](../dos/scenarios/ideal-v1/).
+The two independently bound clocks charge the same named DOS services. The same
+V2 comparison and admission receipts apply to both clocks. Clock and deadline
+fields remain in the full comparison.
+
+Run the same pair with `event-planes-balloons.json` and `event-long.json`.
+For `event-yard-open.json` pass the same `--saved-game` to both runs. Build the
+yard fixture as above. The original and canonical ideal-clock captures agreed at
+196 spider steps, 196 balloon steps, 90 yard-open steps and 3,200 long-run steps.
+The yard pair reused the reproduced phase 2 save fixture. That fixture still
+diverged at step 61 on the cycle-clock observer.
+
+## Conditional decisions
+
+```powershell
+python -m oracle.conditional --out build/scratch/conditional.json
+python -m oracle.conditional --cases
+python -m oracle.conditional --actual build/scratch/adapter-results.json
+```
+
+The first command requires the original, pinned MSC toolchain and Unicorn. It
+runs 27 directed inputs on the original code and freshly compiled whole canonical
+modules. It checks the strict match of each compiled entry before use. Selected
+same-module peers also execute compiled code. Other helpers use the original
+in both lanes. Cat clock samples and sound requests are modeled explicitly.
+The adapter supplies reduced generator results at the generator entry and
+checks the primitive, range, role and order at the actual DOS call sites.
+The generator's internal seed words are outside the conditional output.
+Fixture defaults are an empty keypress, disabled egg balloons, zeroed temporary
+surface census counters and disabled black queen placement mode. Each case
+uses only the defaults its decision reads.
+
+The second command prints [decision inputs](schema/conditional-cases-v1.json).
+Implement an adapter that receives each `decision`, the supplied partial
+snapshot `state` and any call arguments such as `combatants` or `hatch_caste`.
+Return the requested state fields, winner or direction as applicable. Supply
+random draws by their roles and in the listed order, consuming each once.
+The third command accepts an object mapping case IDs to those outputs and
+compares it with the [original decision results](../evidence/semantic/verification/conditional-v1.json).
+`--decision NAME` selects one decision in any of the three commands.
+
+| Decision | DOS draw roles covered |
+| --- | --- |
+| `DoAntSimA` | One surface egg slot. S expiration gate, conditional S health check, then S surface egg loss. |
+| `GetWinner` | R combat outcome on the ordinary branch. Invincibility skips the draw. |
+| `GetForageDir` | S inward heading at a noncorner edge. The interior draws S initial heading, then S fallback turn only when there is no adjacent scent. Corners draw zero. |
+| `SimCat` | Inactive and due draws S appearance. Walking draws S walk or turn, then S yard vocalization when eligible, then S sit if the vocalization did not return early. |
+| `SimEggB` | Hatching under manual allocation takes two S threshold draws in order and uses their minimum. The tested hatch makes a worker. |
+| `SimColonies` | The off-cycle case draws zero. The active sweep covers one eligible black spread check and the S red swarm wait. Actual spread, red reseeding and the black swarm branch have additional draws. |
+
+The [RNG registry](../evidence/semantic/execution-model/rng.json) lists the
+other call sites and guards. Only the described branches are represented by
+the published conditional cases.
+
+## Statistical comparison
+
+Use `--seed S R` with the ideal observer to set the 16-bit simulation and
+32-bit runtime generator states immediately before the first `DoAntSim`.
+The observer records when it applies those values. This varies simulation
+draws after a common startup world. Use unseeded captures for ordinary DOS
+replay evidence. The two Quick Game recipes sample 384 and 1,536 steps.
+The directed yard sample uses `event-yard-open.json` and the yard fixture
+prepared from the original `new-game-save` output. Its capture receipt pins
+the fixture digest and the sample starts measuring after the load.
+
+```powershell
+$reference = 'evidence/semantic/verification/statistics-quick.json'
+$ref = Get-Content $reference -Raw | ConvertFrom-Json
+$captures = @()
+for ($i = 0; $i -lt $ref.runs.Count; $i++) {
+    $s, $r = $ref.runs[$i].seed
+    $dir = "build/scratch/stat-control-$i"
+    python -m oracle capture --commands oracle/scenarios/statistics-quick.json --event-observer $observer --build-report build/current/dos/build-report.json --seed $s $r --out $dir
+    $captures += $dir
+}
+python -m oracle.statistics summarize @captures | Set-Content -Encoding ascii build/scratch/stat-control.json
+python -m oracle.statistics compare $reference build/scratch/stat-control.json
+```
+
+Use [the statistical sample schema](schema/statistical-sample-v1.json) for a
+future adapter. Run the same recipe independently with the same horizon and
+measurement start. Report one observation per completed simulation step or
+compute the run metrics directly. The comparator accepts the same seed IDs
+for paired swaps or disjoint seed IDs for an unpaired test. Each run supplies
+one value per statistic. Snapshots within a run are serial observations.
+
+The metrics are end-minus-start population by colony, mode-2 occupancy
+weighted by occupied ant slots across frames, sum of positive per-step
+changes in nest food stocks, fight casualties by colony, and inactive-to-active
+cat and bird transitions. Food collected and eaten in the same interval
+can cancel in the stock measure. Appearances entirely between steps are outside
+the sample. The directed yard window starts at step 36 and excludes the load
+transition. Pass `--start-step 36` when summarizing those captures. The reference samples and
+compact measured results are in [the verification evidence directory](../evidence/semantic/verification/).
+
+The test statistic is the 1-Wasserstein distance between empirical marginal
+distributions. The comparison enumerates up to 4,096 paired label assignments.
+Larger paired or disjoint samples use 1,999 reproducible permutations.
+Holm controls the family-wise difference tests at 0.05. Passing requires at
+least eight runs per lane, all distances within the stated practical margins,
+and no Holm-detected difference. The margins are two ants for population
+growth, 0.10 for occupancy, two food units for net gain, one ant for each
+fight-loss count and half an appearance for each animal. This is a bounded
+sample criterion. A metric with no observed events has no demonstrated
+sensitivity to its particular event rate. The negative control adds eight
+units of black nest food from the second measured snapshot onward and
+recomputes the metrics from the altered stream.
+
+## Gameplay invariants
+
+```powershell
+python -m oracle.invariants build/scratch/ideal-original/snapshots.jsonl
+python -m oracle.invariants --capture-roundtrip build/scratch/original-new-game-save --out build/scratch/load-check
+python -m oracle.invariants build/scratch/load-check/loaded.json --roundtrip-from build/scratch/load-check/saved.json
+```
+
+For the live load check, obtain `build/scratch/original-new-game-save` with
+`python -m oracle capture --scenario dos/scenarios/new-game-save.json --out build/scratch/original-new-game-save`.
+The checker records the original's successful `LoadGame` return before a
+simulation step. The round-trip assertions cover persisted ant slots, terrain,
+scent, patch seeds, game type and game time, plus the required pause after load.
+An independent implementation can provide the two equivalent snapshot
+projections. Runtime fields such as Life and RNG have their own load behavior.
+
+Each check reports the source anchor, its applicability, count and first
+violation. The DOS step-boundary snapshots can retain a cached caste census
+after eggs appear or ants die. Live-list agreement, the sum of cached
+caste populations, the queen tally relationship and nonnegative food are
+reported as hypotheses with separate counts. Egg locations accept the
+`[-1, -1]` sentinel established by `RandWorld`.
+
+Run the offline controls with
+`python -m unittest discover -s tests -p test_semantic_verification.py`.
+Set `SIMANT_ORACLE_IDEAL_OBSERVER` to opt into the paired DOS test.
+Set `SIMANT_ORACLE_ROUNDTRIP_CAPTURE` to opt into the original load check.

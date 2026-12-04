@@ -1,0 +1,414 @@
+{
+  "schema": "simant-verification-evidence-v1",
+  "original_executable_sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
+  "canonical_executable_sha256": "98410987ce93666fbd9d4a14714e763038f31ecd0fc686408f73b06cc89b60fa",
+  "ideal": {
+    "clock_revision": "native-clock-v1-display-v4",
+    "observer_sha256": "7d87c21ff33c4d30d39793c58b8a8e3ad5eac07dd118f4d7887cabcd9671ab8e",
+    "replays": {
+      "planes": {
+        "strict": {
+          "status": "EQUAL",
+          "observations_compared": 196,
+          "skipped_unavailable": [],
+          "first_difference": null
+        },
+        "command_sha256": "6e69aa753f415fced4576304d561d0b500f0c72084ae0b026c4e76f4b744a7cd",
+        "snapshots_sha256": "a3b03258cea9970d4f02820d78a4e9d1f50f0bcfb9432d79c5ca8fa171bb9a8d",
+        "guest_seconds": {
+          "original": 13.969000000040978,
+          "canonical": 13.563000000023749
+        },
+        "rng_sites": {
+          "SimCat.SRand16": 10,
+          "DrawSpider": 6,
+          "DrawPalps": 51,
+          "DrawCurBalloons": 2
+        }
+      },
+      "balloons": {
+        "strict": {
+          "status": "EQUAL",
+          "observations_compared": 196,
+          "skipped_unavailable": [],
+          "first_difference": null
+        },
+        "command_sha256": "d58a284cc983b7606f638d2f6c4578f5a6df2a0abe6ee819cbf2be05ef21b7af",
+        "snapshots_sha256": "52d640c389f40233c3e6f7993954d4fcf88425f296c1ac79f292d112b43390fb",
+        "guest_seconds": {
+          "original": 13.047000000020489,
+          "canonical": 12.936999999976251
+        },
+        "rng_sites": {
+          "SimCat.SRand16": 10,
+          "DrawCurBalloons": 10
+        }
+      },
+      "yard": {
+        "strict": {
+          "status": "EQUAL",
+          "observations_compared": 90,
+          "skipped_unavailable": [],
+          "first_difference": null
+        },
+        "command_sha256": "2d2b2773083fdfe088dfc347a9ff26e8705b349e2660a1ece33da32adcf9940d",
+        "snapshots_sha256": "8a34544b999a814d838bd8cf7b2aa82c3631ee293a27ffb6669e40e30faf6590",
+        "guest_seconds": {
+          "original": 13.60899999999674,
+          "canonical": 13.280999999959022
+        },
+        "rng_sites": {
+          "SimCat.SRand16": 102,
+          "DrawRain": 896,
+          "DrawSwarm": 114,
+          "SimCat.SRand64": 26
+        },
+        "staged_save_sha256": "30f8bd7da9456b0116cd56177df01e23f587999f8927d42f6fae55e31310c52a",
+        "phase2_timer_control": {
+          "phase2_save_sha256": "9cf623c34bf94f3ea0f384e8f4e19999dcb06a14446b3ff340009700037011ea",
+          "cycle_comparison": {
+            "status": "DIFFERS",
+            "observations_compared": 61,
+            "skipped_unavailable": [],
+            "first_difference": {
+              "tick": 61,
+              "subsystem": "clocks",
+              "field": "clocks.bios_tick",
+              "reference": 787091,
+              "candidate": 787090
+            },
+            "differences_at_first_tick": [
+              {
+                "tick": 61,
+                "subsystem": "clocks",
+                "field": "clocks.bios_tick",
+                "reference": 787091,
+                "candidate": 787090
+              },
+              {
+                "tick": 61,
+                "subsystem": "clocks",
+                "field": "clocks.software_tick",
+                "reference": 570,
+                "candidate": 569
+              }
+            ]
+          }
+        }
+      },
+      "long": {
+        "strict": {
+          "status": "EQUAL",
+          "observations_compared": 3200,
+          "skipped_unavailable": [],
+          "first_difference": null
+        },
+        "command_sha256": "1ea20bc902ba43446f45398eece9b0d4252513dd1616daf05f1d960c91651345",
+        "snapshots_sha256": "3abe5bdd16c07ae4a366c70314729ea562bcfbd5d0866ae25267ea04cc53bb52",
+        "guest_seconds": {
+          "original": 32.18800000002375,
+          "canonical": 32.21799999999348
+        },
+        "rng_sites": {
+          "SimCat.SRand16": 14
+        }
+      }
+    }
+  },
+  "statistics": {
+    "statistics-quick": {
+      "reference": "statistics-quick.json",
+      "canonical": "PASS",
+      "observed_distances": {
+        "black_population_growth": 1.6653345369377348e-16,
+        "red_population_growth": 1.942890293094024e-16,
+        "forage_occupancy": 0,
+        "net_food_gain": 1.3877787807814457e-16,
+        "black_fight_losses": 0,
+        "red_fight_losses": 0,
+        "cat_appearances": 2.7755575615628914e-17,
+        "bird_appearances": 0
+      },
+      "negative": {
+        "status": "FAIL",
+        "number_of_added_units": 8,
+        "stock": "black nest",
+        "starts_at": "second measured snapshot",
+        "food_result": {
+          "distance": 8,
+          "margin": 2,
+          "p_value": 0.00048828125,
+          "original_range": [
+            0,
+            5
+          ],
+          "candidate_range": [
+            8,
+            13
+          ],
+          "holm_p_value": 0.00390625,
+          "within_sample_margin": false,
+          "detected_difference": true
+        }
+      },
+      "collection": {
+        "original": {
+          "bootstrap_wall_seconds": 56.314000000129454,
+          "guest_wall_seconds": 85.48300000000745,
+          "decode_wall_seconds": 111.53199999994831,
+          "raw_dump_bytes": 311746560,
+          "snapshot_bytes": 599410701
+        },
+        "canonical": {
+          "bootstrap_wall_seconds": 63.764999999897555,
+          "guest_wall_seconds": 95.0789999999106,
+          "decode_wall_seconds": 119.51500000007218,
+          "raw_dump_bytes": 311746560,
+          "snapshot_bytes": 599410701
+        }
+      },
+      "observer_sha256": "c4595cc3a93ddde36d1d5345ab91737c44196125ea5f04d3131c09a95b024891",
+      "final_observer_control": {
+        "seed": [
+          14821,
+          201178696
+        ],
+        "snapshot_sha256": "0d3a3a3d051a472f8b18650b396dea6f3134dad62da9bcd847064b89d0882d99"
+      }
+    },
+    "statistics-quick-long": {
+      "reference": "statistics-quick-long.json",
+      "canonical": "PASS",
+      "observed_distances": {
+        "black_population_growth": 0,
+        "red_population_growth": 3.885780586188048e-16,
+        "forage_occupancy": 0,
+        "net_food_gain": 0,
+        "black_fight_losses": 1.3877787807814457e-16,
+        "red_fight_losses": 1.1102230246251565e-16,
+        "cat_appearances": 8.326672684688674e-17,
+        "bird_appearances": 0
+      },
+      "negative": {
+        "status": "FAIL",
+        "number_of_added_units": 8,
+        "stock": "black nest",
+        "starts_at": "second measured snapshot",
+        "food_result": {
+          "distance": 8,
+          "margin": 2,
+          "p_value": 0.0009765625,
+          "original_range": [
+            10,
+            46
+          ],
+          "candidate_range": [
+            18,
+            54
+          ],
+          "holm_p_value": 0.0078125,
+          "within_sample_margin": false,
+          "detected_difference": true
+        }
+      },
+      "collection": {
+        "original": {
+          "bootstrap_wall_seconds": 58.26699999999255,
+          "guest_wall_seconds": 190.65499999996973,
+          "decode_wall_seconds": 485.13999999995576,
+          "raw_dump_bytes": 1239121920,
+          "snapshot_bytes": 2546905961
+        },
+        "canonical": {
+          "bootstrap_wall_seconds": 63.98400000005495,
+          "guest_wall_seconds": 210.64000000001397,
+          "decode_wall_seconds": 534.3449999999139,
+          "raw_dump_bytes": 1239121920,
+          "snapshot_bytes": 2546905961
+        }
+      },
+      "observer_sha256": "c4595cc3a93ddde36d1d5345ab91737c44196125ea5f04d3131c09a95b024891",
+      "final_observer_control": {
+        "seed": [
+          14821,
+          201178696
+        ],
+        "snapshot_sha256": "5c5f44f04816c3e153e0dc4cdd73f6520aedf92cfd1d5a455b94427ab4574dc5"
+      }
+    },
+    "statistics-yard": {
+      "reference": "statistics-yard.json",
+      "canonical": "PASS",
+      "observed_distances": {
+        "black_population_growth": 0,
+        "red_population_growth": 0,
+        "forage_occupancy": 0,
+        "net_food_gain": 0,
+        "black_fight_losses": 0,
+        "red_fight_losses": 0,
+        "cat_appearances": 0,
+        "bird_appearances": 2.7755575615628914e-17
+      },
+      "negative": {
+        "status": "FAIL",
+        "number_of_added_units": 8,
+        "stock": "black nest",
+        "starts_at": "second measured snapshot",
+        "food_result": {
+          "distance": 8,
+          "margin": 2,
+          "p_value": 0.00048828125,
+          "original_range": [
+            0,
+            0
+          ],
+          "candidate_range": [
+            8,
+            8
+          ],
+          "holm_p_value": 0.00390625,
+          "within_sample_margin": false,
+          "detected_difference": true
+        }
+      },
+      "collection": {
+        "original": {
+          "bootstrap_wall_seconds": 82.92200000002049,
+          "guest_wall_seconds": 159.6720000001369,
+          "decode_wall_seconds": 33.39000000001397,
+          "raw_dump_bytes": 77243520,
+          "snapshot_bytes": 136191376
+        },
+        "canonical": {
+          "bootstrap_wall_seconds": 74.3619999999064,
+          "guest_wall_seconds": 147.3289999999106,
+          "decode_wall_seconds": 32.99799999996321,
+          "raw_dump_bytes": 77243520,
+          "snapshot_bytes": 136191376
+        }
+      },
+      "observer_sha256": "c4595cc3a93ddde36d1d5345ab91737c44196125ea5f04d3131c09a95b024891",
+      "final_observer_control": {
+        "seed": [
+          14821,
+          201178696
+        ],
+        "snapshot_sha256": "0e88ba2a44943cc661c3a1bbeb0ca981027a6319b5a719025690bb08bda43941"
+      }
+    }
+  },
+  "invariants": {
+    "ordinary-save": {
+      "observations": 78,
+      "checks": {
+        "list_extent": 234,
+        "live_position": 390,
+        "tombstone_projection": 390,
+        "egg_age": 156,
+        "terrain_byte_grid": 234,
+        "life_byte_grid": 234,
+        "nest_hole_coordinates": 156,
+        "yard_seed_domain": 78,
+        "colony_health": 156,
+        "player_health": 78,
+        "food_nonnegative": 234,
+        "population_caste_sum": 156,
+        "live_caste_census": {
+          "checks": 156,
+          "violations": 63,
+          "first": {
+            "tick": 16,
+            "field": "red",
+            "actual": [
+              [
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "queen_count": 156,
+        "last_egg_position": 156
+      }
+    },
+    "ideal-long": {
+      "observations": 3200,
+      "checks": {
+        "list_extent": 9600,
+        "live_position": 269170,
+        "tombstone_projection": 269170,
+        "egg_age": 128379,
+        "terrain_byte_grid": 9600,
+        "life_byte_grid": 9600,
+        "nest_hole_coordinates": 6400,
+        "yard_seed_domain": 3200,
+        "colony_health": 6400,
+        "player_health": 3200,
+        "food_nonnegative": 9600,
+        "population_caste_sum": 6400,
+        "live_caste_census": {
+          "checks": 6400,
+          "violations": 5598,
+          "first": {
+            "tick": 16,
+            "field": "black",
+            "actual": [
+              [
+                0,
+                2,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                2,
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "queen_count": 6400,
+        "last_egg_position": 6400
+      }
+    },
+    "load-roundtrip": {
+      "observations": 1,
+      "checks": {
+        "list_extent": 3,
+        "live_position": 5,
+        "tombstone_projection": 5,
+        "egg_age": 2,
+        "terrain_byte_grid": 3,
+        "life_byte_grid": 3,
+        "nest_hole_coordinates": 2,
+        "yard_seed_domain": 1,
+        "colony_health": 2,
+        "player_health": 1,
+        "food_nonnegative": 3,
+        "population_caste_sum": 2,
+        "live_caste_census": 2,
+        "queen_count": 2,
+        "last_egg_position": 2,
+        "roundtrip_preserved": 6,
+        "roundtrip_pause": 1
+      }
+    }
+  }
+}

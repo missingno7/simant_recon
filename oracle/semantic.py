@@ -132,16 +132,22 @@ def decode_frames(image, base, plan, out, guest, steps, full_every):
 
 
 def record(out, *, semantic, observer, build_report=None, saved_game=None, cycles=None,
-           host_seconds=None, max_steps=10000, full_every=256):
+           host_seconds=None, max_steps=10000, full_every=256, seeds=None):
     capture.hidden_desktop.install()
     out = capture.run.observation_path(out)
-    if json.loads(observer.read_text()).get("schema") != "simant-semantic-observer-build-v2":
-        raise ValueError("An event replay requires the semantic V2 observer build receipt")
+    observer_receipt = json.loads(observer.read_text())
+    ideal = (observer_receipt.get("schema") == "simant-ideal-observer-build-v1"
+             and observer_receipt.get("semantic_events") == 2)
+    if not ideal and observer_receipt.get("schema") != "simant-semantic-observer-build-v2":
+        raise ValueError("An event replay requires a semantic V2 observer build receipt")
+    if seeds is not None and (not ideal or not 1 <= seeds[0] <= 65535 or not 0 <= seeds[1] < 2**32):
+        raise ValueError("Seeded capture requires the ideal observer, a nonzero S word and a 32-bit R state")
     document = json.loads(semantic.read_text())
     transitions, conditions = events.schedule(document)
     if not 2 <= max_steps <= 1000000 or not 1 <= full_every <= max_steps:
         raise ValueError("Require 2..1000000 max steps and a positive full frame interval within that bound")
     commands = document["commands"]
+    staged_save_sha256 = capture.sha(saved_game) if saved_game else None
     saves = set()
     for command in commands:
         if command["command"] == "save":
@@ -158,25 +164,40 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
         capture.run.KEYBOARD_ENVIRONMENT = capture.keyboard_pin(out)
         binding = out / "binding"
         boot = out / "binding.scr"
-        boot.write_text(f"2500 dump 0 {capture.DUMP_SIZE:X} binding.bin\n2501 exit\n", encoding="ascii")
+        boot_size = 0x100000 if ideal else capture.DUMP_SIZE
+        boot.write_text(f"2500 dump 0 {boot_size:X} binding.bin\n2501 exit\n", encoding="ascii")
         bootstrap, _ = capture.run_guest(binding, capture.runner_args(binding, boot, cycles, 60,
                                                                       build_report, saved_game=saved_game))
-        base = image.load_base((binding / "dump-binding.bin").read_bytes())
+        memory = (binding / "dump-binding.bin").read_bytes()
+        base = image.load_base(memory)
         plan = SpanPlan.from_binding(image.binding, base)
         config = out / "observer.cfg"
-        config.write_text(config_text(image, base, plan, full_every, max_steps, transitions,
-                                      conditions, build_report), encoding="ascii")
+        specification = config_text(image, base, plan, full_every, max_steps, transitions,
+                                    conditions, build_report)
+        if ideal:
+            from .ideal import bind
+            prefix, clock = bind(memory, base, image.binding.addresses, build_report)
+            specification = prefix + specification
+            clock_path = out / "replay.clock"
+            clock_path.write_text(clock, encoding="ascii")
+        if seeds is not None:
+            specification += f"SEED {base + image.step_entry:X} {seeds[0]:X} {seeds[1]:X}\n"
+        config.write_text(specification, encoding="ascii", newline="\n")
         script = out / "replay.scr"
-        script.write_text("\n".join(event.line() for _, event in transitions) + "\n", encoding="ascii")
+        header = "# clock: bios-ticks\n" if ideal else ""
+        script.write_text(header + "\n".join(event.line() for _, event in transitions) + "\n", encoding="ascii")
         guest = out / "guest"
         args = capture.runner_args(guest, script, cycles, host_seconds, build_report, saved_game=saved_game)
         args += ["--capture-observer", str(observer), "--observer-config", str(config)]
+        if ideal:
+            args += ["--ideal-clock", str(clock_path)]
         guest_elapsed, log = capture.run_guest(guest, args)
     finally:
         capture.run.KEYBOARD_ENVIRONMENT = keyboard
     started = time.monotonic()
     trace_path = guest / "semantic-events.log"
-    steps, boundaries, admissions, dispatch, draws = events.read_trace(trace_path, commands, transitions, conditions)
+    steps, boundaries, admissions, dispatch, draws = events.read_trace(
+        trace_path, commands, transitions, conditions, seeds=seeds)
     if len(log) != len(dispatch):
         raise ValueError("Observer dispatch and actual DOS input log lengths differ")
     for line, row in zip(log, dispatch):
@@ -184,6 +205,8 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
         if tuple(action.split()) != (row["operation"], *map(str, row["args"])):
             raise ValueError("Observer dispatch differs from actual DOS input log")
         row["emulated_ms"] = float(ms)
+    if saved_game and capture.sha(saved_game) != staged_save_sha256:
+        raise ValueError("Staged save changed during the capture")
     full_size, checks, rng = decode_frames(image, base, plan, out, guest, steps, full_every)
     for row, state in zip(steps, rng):
         row.update(state)
@@ -193,6 +216,9 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
     capture.write_json(out / "rng.json", {"steps": steps, "attributed_draws": draws})
     receipt = {"schema": "simant-semantic-observation-v2", "steps": len(steps),
                "boundary": "DoAntSim:before-retf",
+               "clock_contract": "ideal-v1" if ideal else "cycle-clock",
+               "initial_draw_states": seeds,
+               "staged_save_sha256": staged_save_sha256,
                "command_stream_sha256": capture.sha(semantic),
                "observer_config_sha256": capture.sha(config),
                "execution_report_sha256": capture.sha(guest / "execution-report.json"),

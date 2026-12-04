@@ -327,3 +327,19 @@ saved-state edge reachable from presentation code in the program graph is covere
 populated resource kind, the fonts and `SIMANT.CFG`; `tools/formats.py` is an independent
 decoder written from it, and `tests/test_formats.py` decodes all 840 records and checks them
 byte for byte against the canonical decoders.
+
+### Verification methods and classification review (2026-12-04)
+
+`oracle/` gains the three verification methods the owner prefers for an independent
+implementation, each validated here: **ideal clock** binding, under which the original and
+the canonical DOS build agree on every phase 2 scenario including a 3,200-step run (so all
+earlier divergence was wall-clock timing, not reconstruction); **conditional differential
+tests** (`oracle/conditional.py`): a decision function run from a semantic state with
+controlled random draws supplied by role, range and order, 27 cases over six decisions
+matching between original machine code and canonical source; **statistical equivalence**
+(`oracle/statistics.py`, reference cohorts in `evidence/semantic/verification/`): the
+canonical build passes all three 12-seed cohorts and a perturbed food stock fails all three;
+**gameplay invariants** (`oracle/invariants.py`), which the original passes for save/load
+while its cached caste counts lag the live lists between censuses (a finding, not a failure).
+The behavioural classification is now reviewed for every function except 20 unknowns and
+covers 529 callback edges; `docs/status.md` reports unknown, provisional and reviewed counts.

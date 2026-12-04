@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SimAnt statistical sample",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "simant-statistical-sample-v1"
+    },
+    "command_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "clock": {
+      "type": "string"
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              }
+            ]
+          },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "black_population_growth": {
+                "type": "integer"
+              },
+              "red_population_growth": {
+                "type": "integer"
+              },
+              "forage_occupancy": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "net_food_gain": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "black_fight_losses": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "red_fight_losses": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cat_appearances": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bird_appearances": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "black_population_growth",
+              "red_population_growth",
+              "forage_occupancy",
+              "net_food_gain",
+              "black_fight_losses",
+              "red_fight_losses",
+              "cat_appearances",
+              "bird_appearances"
+            ],
+            "additionalProperties": false
+          },
+          "snapshot_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "guest_wall_seconds": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "seed",
+          "metrics"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "start_step": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "staged_save_sha256": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "command_sha256",
+    "clock",
+    "steps",
+    "runs",
+    "start_step",
+    "staged_save_sha256"
+  ],
+  "additionalProperties": false
+}

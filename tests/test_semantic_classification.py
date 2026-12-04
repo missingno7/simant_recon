@@ -9,6 +9,52 @@ import semantic
 
 
 class ClassificationValidation(unittest.TestCase):
+    def test_module_evidence_and_dependency_inference_are_not_reviews(self):
+        rows = {basis: dict(semantic.classification('core_simulation', 'observed state', 'review'),
+                            classification_basis=basis)
+                for basis in ('module_summary', 'storage_contract_summary', 'function_dependencies',
+                              'reviewed_override', 'runtime_member', 'function_behaviour')}
+        rows['unknown'] = dict(semantic.classification('unknown', 'no consumer', 'review'),
+                               classification_basis='reviewed_override')
+        semantic.record_review_status(rows)
+        self.assertEqual(semantic.review_counts(list(rows.values())),
+                         {'unknown': 1, 'provisional': 3, 'reviewed': 3})
+        for basis in ('module_summary', 'storage_contract_summary', 'function_dependencies'):
+            self.assertEqual(rows[basis]['category_status'], 'provisional')
+
+    def test_stale_review_rejected_and_resolved_question_removed(self):
+        row = dict(unknown_resolution='old question')
+        override = dict(category='dos_platform', reason='observed exit hook', evidence=['review'])
+        semantic.apply_overrides({'hook': row}, {'hook': override})
+        self.assertNotIn('unknown_resolution', row)
+        override['review_source'] = {'path': 'tools/semantic.py', 'sha256': '0' * 64}
+        with self.assertRaisesRegex(ValueError, 'stale classification review'):
+            semantic.apply_overrides({'hook': row}, {'hook': override})
+
+    def test_callback_initializer_and_nested_parameter_forwarding(self):
+        raw = '''
+void target(int a, int kind) { }
+void other(int a, int kind) { }
+void (*slot)(int a, int kind) = other;
+void (*table[])(int a, int kind) = { target, other };
+void install(void (*hook)(int a, int kind)) { slot = hook; }
+void setup(void) { install(&target); }
+void dispatch(void) { slot(1, 2); table[1](1, 2); }
+void shadow(void) { void (*slot)(int a, int kind); slot(1, 2); }
+'''
+        src = semantic.csrc.Source(raw)
+        names = {name: name for name in ('target', 'other', 'install', 'setup', 'dispatch', 'shadow')}
+        bodies = {key: src.function(key) for key in names}
+        graph = semantic.Graph()
+        semantic.scan_callbacks(graph, [('fixture.c', src, bodies)], {}, {}, names,
+                                {'slot': 'slot', 'table': 'table'},
+                                {'gfx_set_attributes_hook': {'seg': 1, 'off': 0}})
+        self.assertIn(('dispatch', 'target', 'callback'), graph.edges)
+        self.assertIn(('dispatch', 'other', 'callback'), graph.edges)
+        self.assertFalse(any(a in {'setup', 'shadow'} for a, _, _ in graph.edges))
+        self.assertTrue(all('callback_binding' in proof and 'callback_invocation' in proof
+                            for proof in graph.edges.values()))
+
     def test_rejects_missing_classification_and_stale_review(self):
         with self.assertRaisesRegex(ValueError, "unclassified function root:0000:0000"):
             semantic.validate_classifications({"root:0000:0000": {"category": "pure_presentation"}})
@@ -47,7 +93,7 @@ class SemanticProgram(unittest.TestCase):
         self.assertTrue(set(self.data).isdisjoint(aliases))
         for (start, end, kind) in self.edges:
             self.assertIn(start, function_ids)
-            self.assertIn(end, function_ids if kind in {"call", "tail_call", "code_address"} else self.data)
+            self.assertIn(end, function_ids if kind in semantic.CODE_EDGES else self.data)
         for boundary in self.boundaries["edges"]:
             self.assertNotEqual(boundary["source_category"], boundary["target_category"])
             self.assertEqual(boundary["count"], len(boundary["dependencies"]))
@@ -81,6 +127,48 @@ class SemanticProgram(unittest.TestCase):
         self.assertEqual(self.functions["SubtractFood"]["category"], "player_control")
         self.assertEqual(self.functions["TryAntTheme"]["category"], "audio_logic")
         self.assertEqual(self.functions["AnimYellowInsane"]["category"], "presentation_with_sim_effects")
+
+    def test_review_coverage_counts_and_mixed_module_boundaries(self):
+        for group in ('functions', 'data'):
+            rows = self.program[group]
+            self.assertEqual(self.program['review_counts'][group], semantic.review_counts(rows))
+            self.assertEqual(sum(self.program['review_counts'][group].values()), len(rows))
+            for row in rows:
+                self.assertIn(row['category_status'], {'unknown', 'provisional', 'reviewed'})
+                self.assertEqual(row['category_status'] == 'unknown', row['category'] == 'unknown')
+                self.assertNotIn(row['classification_basis'], {'module_summary', 'storage_contract_summary'})
+        for name, category in [('DoAntSim', 'core_simulation'), ('PlaceDrop', 'core_simulation'),
+                               ('InitTriVars', 'pure_presentation'), ('ProcCasteEvent', 'player_control'),
+                               ('timer_start_countdown', 'dos_platform'), ('app_exit_hook_noop', 'game_orchestration')]:
+            self.assertEqual(self.functions[name]['category'], category)
+            self.assertEqual(self.functions[name]['category_status'], 'reviewed')
+        self.assertEqual(self.data['TERRAINset']['category'], 'core_simulation')
+        self.assertEqual(self.data['IdealCaste']['category'], 'colony_management')
+        self.assertIn('049E', self.data['fd_3D57_049E']['unknown_resolution'])
+        for name in ('ShowPercentCaste', 'ShowPercentMode', 'casteButtonState', 'modeButtonState'):
+            self.assertEqual(self.data[name]['category'], 'persistence')
+            readers = {self.functions['SaveGame']['id']}
+            self.assertEqual({edge['source'] for edge in self.program['edges']
+                              if edge['kind'] == 'read' and edge['target'] == name}, readers)
+
+    def test_callbacks_have_registration_and_invocation_witnesses(self):
+        for caller, target in [('win_DrawWindow', 'win_DrawEditWindow'),
+                               ('win_Close', 'app_before_window_close'),
+                               ('win_track_move', 'app_window_layout_changed'),
+                               ('DBRecall', 'snd_expand_sample_resource'),
+                               ('snd_initialize_device_channels', 'snd_init_midi_channels'),
+                               ('snd_start_instrument_note', 'snd_start_sample_note'),
+                               ('GRectFill', 'gfx_planar_gboxfill')]:
+            edge = self.edges[self.functions[caller]['id'], self.functions[target]['id'], 'callback']
+            self.assertTrue(edge['evidence']['callback_binding'])
+            self.assertTrue(edge['evidence']['callback_invocation'])
+        window = self.functions['win_DrawWindow']
+        self.assertIn('callback_rng', window)
+        self.assertTrue(any(gap['function'] == window['id'] and gap['reason'] == 'computed source call'
+                            for gap in self.program['unresolved_dependencies']))
+        # A union over draw slots is not a proven feasible RNG path for each
+        # invocation/window id. Keep that uncertainty out of category review.
+        self.assertEqual(window['category'], 'historical_ui_window')
 
 
 if __name__ == "__main__":
