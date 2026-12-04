@@ -1,0 +1,1491 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SimAnt semantic command stream v1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "simant-commands-v1"
+    },
+    "commands": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "new_game"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "game": {
+                "enum": [
+                  "tutorial",
+                  "quick",
+                  "full",
+                  "experimental"
+                ]
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "dos_route": {
+                    "enum": [
+                      "chooser",
+                      "keyboard_center",
+                      "in_game"
+                    ]
+                  },
+                  "dos_icon": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2
+                  },
+                  "hold_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  },
+                  "chooser_ms": {
+                    "type": "integer",
+                    "minimum": 301
+                  },
+                  "confirm_ms": {
+                    "type": "integer",
+                    "minimum": 51,
+                    "maximum": 100000
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "command",
+              "game"
+            ],
+            "additionalProperties": false,
+            "description": "Start a new game of the named type through Select-a-Game.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "dismiss_dialog"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "cancel": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false,
+            "description": "Continue or cancel the current modal dialog.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "speed"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "speed": {
+                "enum": [
+                  "slow",
+                  "normal",
+                  "fast",
+                  "ultra"
+                ]
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "menu_ms": {
+                    "type": "integer",
+                    "minimum": 51,
+                    "maximum": 100000
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "command",
+              "speed"
+            ],
+            "additionalProperties": false,
+            "description": "Select the requested simulation speed.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "pause_toggle"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "dos_pixel": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false,
+            "description": "Toggle the simulation pause control.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "toggle_option"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "option": {
+                "enum": [
+                  "auto_center",
+                  "music",
+                  "sound_effects",
+                  "event_dialogs",
+                  "feedback",
+                  "silly_sounds"
+                ]
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "item_pixel": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2
+                  },
+                  "menu_ms": {
+                    "type": "integer",
+                    "minimum": 51,
+                    "maximum": 100000
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "command",
+              "option"
+            ],
+            "additionalProperties": false,
+            "description": "Toggle an in-game option.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "move_yellow"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "tile": {
+                "type": "object",
+                "properties": {
+                  "plane": {
+                    "enum": [
+                      "surface",
+                      "black_nest",
+                      "red_nest"
+                    ]
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 63
+                  }
+                },
+                "required": [
+                  "plane",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "dos_viewport": {
+                    "type": "object",
+                    "properties": {
+                      "plane": {
+                        "enum": [
+                          "surface",
+                          "black_nest",
+                          "red_nest"
+                        ]
+                      },
+                      "tile_x": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      "tile_y": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 63
+                      },
+                      "left": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      "top": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      },
+                      "columns": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 128
+                      },
+                      "rows": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 64
+                      },
+                      "tile_size": {
+                        "enum": [
+                          8,
+                          16,
+                          32
+                        ]
+                      }
+                    },
+                    "required": [
+                      "plane",
+                      "tile_x",
+                      "tile_y",
+                      "left",
+                      "top",
+                      "columns",
+                      "rows",
+                      "tile_size"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "hold_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                },
+                "required": [
+                  "dos_viewport"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "command",
+              "tile"
+            ],
+            "additionalProperties": false,
+            "description": "Request yellow-ant movement to a visible tile.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "dig"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "tile": {
+                "type": "object",
+                "properties": {
+                  "plane": {
+                    "enum": [
+                      "surface",
+                      "black_nest",
+                      "red_nest"
+                    ]
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 63
+                  }
+                },
+                "required": [
+                  "plane",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "dos_viewport": {
+                    "type": "object",
+                    "properties": {
+                      "plane": {
+                        "enum": [
+                          "surface",
+                          "black_nest",
+                          "red_nest"
+                        ]
+                      },
+                      "tile_x": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      "tile_y": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 63
+                      },
+                      "left": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      "top": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      },
+                      "columns": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 128
+                      },
+                      "rows": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 64
+                      },
+                      "tile_size": {
+                        "enum": [
+                          8,
+                          16,
+                          32
+                        ]
+                      }
+                    },
+                    "required": [
+                      "plane",
+                      "tile_x",
+                      "tile_y",
+                      "left",
+                      "top",
+                      "columns",
+                      "rows",
+                      "tile_size"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "hold_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                },
+                "required": [
+                  "dos_viewport"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "command",
+              "tile"
+            ],
+            "additionalProperties": false,
+            "description": "Request yellow-ant digging at a visible tile. The DOS double-click is context sensitive.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "use_tool"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "tile": {
+                "type": "object",
+                "properties": {
+                  "plane": {
+                    "enum": [
+                      "surface",
+                      "black_nest",
+                      "red_nest"
+                    ]
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 63
+                  }
+                },
+                "required": [
+                  "plane",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "double": {
+                "type": "boolean"
+              },
+              "drag_to": {
+                "type": "object",
+                "properties": {
+                  "plane": {
+                    "enum": [
+                      "surface",
+                      "black_nest",
+                      "red_nest"
+                    ]
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 63
+                  }
+                },
+                "required": [
+                  "plane",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "dos_viewport": {
+                    "type": "object",
+                    "properties": {
+                      "plane": {
+                        "enum": [
+                          "surface",
+                          "black_nest",
+                          "red_nest"
+                        ]
+                      },
+                      "tile_x": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      "tile_y": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 63
+                      },
+                      "left": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      "top": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      },
+                      "columns": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 128
+                      },
+                      "rows": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 64
+                      },
+                      "tile_size": {
+                        "enum": [
+                          8,
+                          16,
+                          32
+                        ]
+                      }
+                    },
+                    "required": [
+                      "plane",
+                      "tile_x",
+                      "tile_y",
+                      "left",
+                      "top",
+                      "columns",
+                      "rows",
+                      "tile_size"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "hold_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                },
+                "required": [
+                  "dos_viewport"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "command",
+              "tile"
+            ],
+            "additionalProperties": false,
+            "description": "Apply the selected experiment tool at a visible tile.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ],
+            "not": {
+              "required": [
+                "drag_to",
+                "double"
+              ],
+              "properties": {
+                "double": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "select_tool"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "tool": {
+                "enum": [
+                  "magnify",
+                  "barrier",
+                  "dig_fill",
+                  "add_ant",
+                  "food",
+                  "scent",
+                  "kill",
+                  "return_to_ant"
+                ]
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "toolbar_pixel": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2
+                  },
+                  "item_pixel": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2
+                  },
+                  "item_ms": {
+                    "type": "integer",
+                    "minimum": 51,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "toolbar_pixel",
+                  "item_pixel",
+                  "item_ms"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "command",
+              "tool"
+            ],
+            "additionalProperties": false,
+            "description": "Select an experiment tool from the edit toolbar.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "allocation"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "group": {
+                "enum": [
+                  "caste",
+                  "mode"
+                ]
+              },
+              "setting": {
+                "enum": [
+                  "automatic",
+                  "manual",
+                  "preset",
+                  "weights"
+                ]
+              },
+              "preset": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "weights": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  }
+                ],
+                "items": false,
+                "minItems": 3
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "control_pixel": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2
+                  },
+                  "hold_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  },
+                  "triangle": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 4,
+                        "maximum": 640
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 4,
+                        "maximum": 480
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 4
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "command",
+              "group",
+              "setting"
+            ],
+            "additionalProperties": false,
+            "description": "Change caste or behaviour allocation using the open control window.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "setting": {
+                      "const": "weights"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "weights"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "weights"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "setting": {
+                      "const": "preset"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "preset"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "preset"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "yellow_command"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "action": {
+                "enum": [
+                  "recruit_five",
+                  "recruit_ten",
+                  "release_half",
+                  "release_all",
+                  "toggle_alarm",
+                  "life_transfer",
+                  "center",
+                  "context_one",
+                  "context_two"
+                ]
+              }
+            },
+            "required": [
+              "command",
+              "action"
+            ],
+            "additionalProperties": false,
+            "description": "Invoke a yellow-ant action in its valid game context.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "open_view"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "view": {
+                "enum": [
+                  "edit",
+                  "map",
+                  "info",
+                  "history",
+                  "yard",
+                  "surface",
+                  "behavior",
+                  "caste"
+                ]
+              }
+            },
+            "required": [
+              "command",
+              "view"
+            ],
+            "additionalProperties": false,
+            "description": "Invoke the DOS shortcut for the named view.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "save"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_]{1,8}\\.[Aa][Nn][Tt]$"
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "dos_route": {
+                    "enum": [
+                      "file_keyboard",
+                      "file_mouse"
+                    ]
+                  },
+                  "pace_ms": {
+                    "type": "integer",
+                    "minimum": 51,
+                    "maximum": 100000
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "command",
+              "name"
+            ],
+            "additionalProperties": false,
+            "description": "Save to a new DOS 8.3 ANT file through the in-game save dialog.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "load"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_]{1,8}\\.[Aa][Nn][Tt]$"
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "discard_pixel": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2
+                  },
+                  "discard_ms": {
+                    "type": "integer",
+                    "minimum": 51,
+                    "maximum": 100000
+                  },
+                  "file_row_pixel": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 639
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 479
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2
+                  },
+                  "select_ms": {
+                    "type": "integer",
+                    "minimum": 51,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "file_row_pixel",
+                  "select_ms"
+                ],
+                "additionalProperties": false,
+                "dependentRequired": {
+                  "discard_pixel": [
+                    "discard_ms"
+                  ],
+                  "discard_ms": [
+                    "discard_pixel"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "command",
+              "name"
+            ],
+            "additionalProperties": false,
+            "description": "Open an ANT file from the staged guest directory. The row must select that file.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "dos_key"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "transition": {
+                "enum": [
+                  "key",
+                  "keydown",
+                  "keyup"
+                ]
+              }
+            },
+            "required": [
+              "command",
+              "key"
+            ],
+            "additionalProperties": false,
+            "description": "Physical key or transition for a DOS-only gesture whose gameplay action is context-dependent.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "dos_pointer"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "delta": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": -9999,
+                    "maximum": 9999
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": -9999,
+                    "maximum": 9999
+                  }
+                ],
+                "items": false,
+                "minItems": 2
+              },
+              "button": {
+                "enum": [
+                  "left",
+                  "right",
+                  "middle"
+                ]
+              },
+              "transition": {
+                "enum": [
+                  "down",
+                  "up"
+                ]
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false,
+            "description": "DOS-only relative pointer or button transition for UI calibration.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "delta"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "button"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "transition"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "button",
+                  "transition"
+                ],
+                "not": {
+                  "required": [
+                    "delta"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "command": {
+                "const": "end_replay"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_step": {
+                "description": "Expected number of completed steps before dispatch of the first DOS transition. Zero means before the first step.",
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false,
+            "description": "Stop the harness at its scheduled bound.",
+            "anyOf": [
+              {
+                "required": [
+                  "at_ms"
+                ]
+              },
+              {
+                "required": [
+                  "after_step"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "commands"
+  ],
+  "additionalProperties": false
+}

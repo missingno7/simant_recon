@@ -157,3 +157,20 @@ are in `evidence/semantic/world-model/` (213 records, 14 transition contracts, 3
 original-function checks in `oracle_checks.py`) and `evidence/semantic/yard-model/`
 (476 records, 19 state machines). `tools/citations.py` re-points registry citations after
 source moves and renames and refuses to guess between files.
+
+### Semantic oracle, phase 1 (2026-12-04)
+
+[oracle/](../oracle/README.md) defines a layout-independent
+[snapshot schema](../oracle/schema/snapshot-v1.json) (ants decoded per list slot, maps by
+plane with index order, colonies, player, creatures, yard, history, options, clocks, both
+RNG states) and a [command schema](../oracle/schema/commands-v1.json) with adapters to the
+original's input script. `python -m oracle` captures a snapshot at the end of every
+`DoAntSim` step of an original or canonical DOS replay (DOSBox-X observer, no patched game
+files), decodes SaveRec save files and memory dumps, and reports the first differing step,
+subsystem, field and values. On `new-game-save` the original raw replay, the original
+semantic-command replay and the canonical DOS build agree at all 78 steps and write
+byte-identical saves. `tests/test_semantic_oracle.py` covers decoders and comparator
+offline (12 checks); `SIMANT_ORACLE_E2E=1` adds the live replay. Open (phase 2): command
+admission at named game events (pause, load, redraws), a native SDL3 lane, a directed
+scenario that forces draw-time RNG consumers, smaller captures for long runs. Save files
+lack Life grids, live RNG state and outer-loop clocks; memory captures supply them.

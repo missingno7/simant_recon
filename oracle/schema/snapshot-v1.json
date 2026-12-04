@@ -1,0 +1,4631 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SimAnt semantic snapshot v1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "simant-snapshot-v1"
+    },
+    "phase": {
+      "enum": [
+        "save",
+        "memory",
+        "after_step"
+      ]
+    },
+    "tick": {
+      "description": "One-based observation ordinal within this replay.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "world": {
+      "type": "object",
+      "properties": {
+        "terrain": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "minItems": 64,
+                "maxItems": 64
+              },
+              "minItems": 128,
+              "maxItems": 128,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "MapA"
+              },
+              "description": "[x][y] in tiles. y is the inner axis."
+            },
+            "black_nest": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "minItems": 64,
+                "maxItems": 64
+              },
+              "minItems": 64,
+              "maxItems": 64,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "MapB"
+              },
+              "description": "[x][y] in tiles. y is the inner axis."
+            },
+            "red_nest": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "minItems": 64,
+                "maxItems": 64
+              },
+              "minItems": 64,
+              "maxItems": 64,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "MapR"
+              },
+              "description": "[x][y] in tiles. y is the inner axis."
+            }
+          },
+          "required": [
+            "surface",
+            "black_nest",
+            "red_nest"
+          ],
+          "additionalProperties": false
+        },
+        "life": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "minItems": 64,
+                    "maxItems": 64
+                  },
+                  "minItems": 128,
+                  "maxItems": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "LifeA"
+              },
+              "x-availability": "live_memory",
+              "description": "[x][y] in tiles. y is the inner axis."
+            },
+            "black_nest": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "minItems": 64,
+                    "maxItems": 64
+                  },
+                  "minItems": 64,
+                  "maxItems": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "LifeB"
+              },
+              "x-availability": "live_memory",
+              "description": "[x][y] in tiles. y is the inner axis."
+            },
+            "red_nest": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "minItems": 64,
+                    "maxItems": 64
+                  },
+                  "minItems": 64,
+                  "maxItems": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "LifeR"
+              },
+              "x-availability": "live_memory",
+              "description": "[x][y] in tiles. y is the inner axis."
+            }
+          },
+          "required": [
+            "surface",
+            "black_nest",
+            "red_nest"
+          ],
+          "additionalProperties": false
+        },
+        "pheromones": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "object",
+              "properties": {
+                "alarm": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "minItems": 32,
+                    "maxItems": 32
+                  },
+                  "minItems": 64,
+                  "maxItems": 64,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/world-model/fields.json",
+                    "record": "PherMapA"
+                  },
+                  "description": "[surface_x >> 1][surface_y >> 1]."
+                },
+                "black_homing": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "minItems": 32,
+                    "maxItems": 32
+                  },
+                  "minItems": 64,
+                  "maxItems": 64,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/world-model/fields.json",
+                    "record": "PherMapBN"
+                  },
+                  "description": "[surface_x >> 1][surface_y >> 1]."
+                },
+                "red_homing": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "minItems": 32,
+                    "maxItems": 32
+                  },
+                  "minItems": 64,
+                  "maxItems": 64,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/world-model/fields.json",
+                    "record": "PherMapRN"
+                  },
+                  "description": "[surface_x >> 1][surface_y >> 1]."
+                },
+                "black_trail": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "minItems": 32,
+                    "maxItems": 32
+                  },
+                  "minItems": 64,
+                  "maxItems": 64,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/world-model/fields.json",
+                    "record": "PherMapBT"
+                  },
+                  "description": "[surface_x >> 1][surface_y >> 1]."
+                },
+                "red_trail": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "minItems": 32,
+                    "maxItems": 32
+                  },
+                  "minItems": 64,
+                  "maxItems": 64,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/world-model/fields.json",
+                    "record": "PherMapRT"
+                  },
+                  "description": "[surface_x >> 1][surface_y >> 1]."
+                }
+              },
+              "required": [
+                "alarm",
+                "black_homing",
+                "red_homing",
+                "black_trail",
+                "red_trail"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "surface"
+          ],
+          "additionalProperties": false
+        },
+        "nest_exit_distance": {
+          "type": "object",
+          "properties": {
+            "black_nest": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "minItems": 64,
+                "maxItems": 64
+              },
+              "minItems": 64,
+              "maxItems": 64,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "ExitMapB"
+              },
+              "description": "[x][y] in tiles."
+            },
+            "red_nest": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "minItems": 64,
+                "maxItems": 64
+              },
+              "minItems": 64,
+              "maxItems": 64,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "ExitMapR"
+              },
+              "description": "[x][y] in tiles."
+            }
+          },
+          "required": [
+            "black_nest",
+            "red_nest"
+          ],
+          "additionalProperties": false
+        },
+        "nest_holes": {
+          "type": "object",
+          "properties": {
+            "black_nest": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 64,
+              "maxItems": 64,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "HoleMapB"
+              }
+            },
+            "red_nest": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 64,
+              "maxItems": 64,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "HoleMapR"
+              }
+            }
+          },
+          "required": [
+            "black_nest",
+            "red_nest"
+          ],
+          "additionalProperties": false
+        },
+        "terrain_set": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/world-model/fields.json",
+            "record": "TERRAINset"
+          }
+        },
+        "surface_food": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/world-model/fields.json",
+            "record": "FoodA"
+          }
+        },
+        "water_table": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/world-model/fields.json",
+            "record": "WaterTable"
+          }
+        },
+        "barrier_tile": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/world-model/fields.json",
+            "record": "Barrier"
+          }
+        },
+        "last_food_drop": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/world-model/fields.json",
+            "record": "LastFoodDrop"
+          },
+          "description": "[x, y]"
+        },
+        "next_food_threshold": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "NextFeed"
+          }
+        }
+      },
+      "required": [
+        "terrain",
+        "life",
+        "pheromones",
+        "nest_exit_distance",
+        "nest_holes",
+        "terrain_set",
+        "surface_food",
+        "water_table",
+        "barrier_tile",
+        "last_food_drop",
+        "next_food_threshold"
+      ],
+      "additionalProperties": false
+    },
+    "colonies": {
+      "type": "object",
+      "properties": {
+        "black": {
+          "type": "object",
+          "properties": {
+            "population": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "BpopT"
+              }
+            },
+            "health": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "HealthB"
+              }
+            },
+            "food_eaten": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "EatCountB"
+              }
+            },
+            "strategic_mode": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "StrategicModeB"
+              }
+            },
+            "yard_colony_total": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "ColonyTotalBlack"
+              }
+            },
+            "food": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "FoodB"
+              }
+            },
+            "population_by_caste": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "minItems": 6,
+              "maxItems": 6,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "CastePopB"
+              }
+            },
+            "population_by_mode": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "minItems": 6,
+              "maxItems": 6,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "ModePopB"
+              }
+            },
+            "queen_and_eggs": {
+              "type": "object",
+              "properties": {
+                "queens": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/ant-model/fields.json",
+                    "record": "BlkQueens"
+                  }
+                },
+                "stored_queens": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/ant-model/fields.json",
+                    "record": "QueenStorageB"
+                  }
+                },
+                "flight_cooldown": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/ant-model/fields.json",
+                    "record": "FlyAwayB"
+                  }
+                },
+                "last_egg_tile": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -32768,
+                    "maximum": 32767
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/ant-model/fields.json",
+                    "record": "LastBlackEgg"
+                  },
+                  "description": "[x, y]"
+                }
+              },
+              "required": [
+                "queens",
+                "stored_queens",
+                "flight_cooldown",
+                "last_egg_tile"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "population",
+            "health",
+            "food_eaten",
+            "strategic_mode",
+            "yard_colony_total",
+            "food",
+            "population_by_caste",
+            "population_by_mode",
+            "queen_and_eggs"
+          ],
+          "additionalProperties": false
+        },
+        "red": {
+          "type": "object",
+          "properties": {
+            "population": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "RpopT"
+              }
+            },
+            "health": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "HealthR"
+              }
+            },
+            "food_eaten": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "EatCountR"
+              }
+            },
+            "strategic_mode": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "StrategicModeR"
+              }
+            },
+            "yard_colony_total": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "ColonyTotalRed"
+              }
+            },
+            "food": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "FoodR"
+              }
+            },
+            "population_by_caste": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "minItems": 6,
+              "maxItems": 6,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "CastePopR"
+              }
+            },
+            "population_by_mode": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "minItems": 6,
+              "maxItems": 6,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "ModePopR"
+              }
+            },
+            "queen_and_eggs": {
+              "type": "object",
+              "properties": {
+                "queens": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/ant-model/fields.json",
+                    "record": "RedQueens"
+                  }
+                },
+                "stored_queens": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/ant-model/fields.json",
+                    "record": "QueenStorageR"
+                  }
+                },
+                "flight_cooldown": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/ant-model/fields.json",
+                    "record": "FlyAwayR"
+                  }
+                },
+                "last_egg_tile": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -32768,
+                    "maximum": 32767
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/ant-model/fields.json",
+                    "record": "LastRedEgg"
+                  },
+                  "description": "[x, y]"
+                }
+              },
+              "required": [
+                "queens",
+                "stored_queens",
+                "flight_cooldown",
+                "last_egg_tile"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "population",
+            "health",
+            "food_eaten",
+            "strategic_mode",
+            "yard_colony_total",
+            "food",
+            "population_by_caste",
+            "population_by_mode",
+            "queen_and_eggs"
+          ],
+          "additionalProperties": false
+        },
+        "defender_target": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "FuzLocX"
+              }
+            },
+            "y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "FuzLocY"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "red_initiator": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "RedLocX"
+              }
+            },
+            "y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "RedLocY"
+              }
+            },
+            "plane": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "RedPlane"
+              }
+            },
+            "goal_x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "RedDestX"
+              }
+            },
+            "goal_y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "RedDestY"
+              }
+            },
+            "task": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "RedTask"
+              }
+            },
+            "initialized": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "RedInitOn"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "plane",
+            "goal_x",
+            "goal_y",
+            "task",
+            "initialized"
+          ],
+          "additionalProperties": false
+        },
+        "allocation": {
+          "type": "object",
+          "properties": {
+            "caste": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../src/ui/colony_controls.c",
+                "record": "cvtLevels2IdealCaste"
+              },
+              "description": "[reproductive, worker, soldier]."
+            },
+            "mode": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "modeLevels"
+              },
+              "description": "[forage, dig, nest]."
+            },
+            "caste_presets": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../src/ui/colony_controls.c",
+                "record": "ProcCasteEvent"
+              }
+            },
+            "mode_presets": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../src/ui/colony_controls.c",
+                "record": "ProcModeEvent"
+              }
+            },
+            "ideal_caste": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "IdealCaste"
+              },
+              "description": "[worker, soldier, male, new queen]."
+            },
+            "automatic_caste": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../src/ui/colony_controls.c",
+                "record": "ProcCasteEvent"
+              }
+            },
+            "automatic_mode": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "ModeAuto"
+              }
+            }
+          },
+          "required": [
+            "caste",
+            "mode",
+            "caste_presets",
+            "mode_presets",
+            "ideal_caste",
+            "automatic_caste",
+            "automatic_mode"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "black",
+        "red",
+        "defender_target",
+        "red_initiator",
+        "allocation"
+      ],
+      "additionalProperties": false
+    },
+    "player": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeLocX"
+          }
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeLocY"
+          }
+        },
+        "plane": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MePlane"
+          }
+        },
+        "direction": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeDir"
+          }
+        },
+        "caste": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeType"
+          }
+        },
+        "colony": {
+          "enum": [
+            "black",
+            "red"
+          ],
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeColor"
+          }
+        },
+        "mode": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeMode"
+          }
+        },
+        "command": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeCmd"
+          }
+        },
+        "moving": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeMoveMe"
+          }
+        },
+        "health": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeHealth"
+          }
+        },
+        "health_countdown": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeHealthCntDwn"
+          }
+        },
+        "scent": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeScent"
+          }
+        },
+        "goal_x": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeGoalX"
+          }
+        },
+        "goal_y": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeGoalY"
+          }
+        },
+        "goal_plane": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeGoalPlane"
+          }
+        },
+        "target_slot": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeTargIndex"
+          }
+        },
+        "target_life": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeTargLife"
+          }
+        },
+        "target_x": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeTargLifeX"
+          }
+        },
+        "target_y": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeTargLifeY"
+          }
+        },
+        "target_plane": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeTargLifePlane"
+          }
+        },
+        "last_x": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeLastX"
+          }
+        },
+        "last_y": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeLastY"
+          }
+        },
+        "carrying_egg": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeEggCarried"
+          }
+        },
+        "egg": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeEgg"
+          }
+        },
+        "nest_started": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeNestStarted"
+          }
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeSteps"
+          }
+        },
+        "drop_alarm": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeDropAlarm"
+          }
+        },
+        "started_fight": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeStartedFight"
+          }
+        },
+        "wants_food": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeWantFood"
+          }
+        },
+        "special_mode": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeSMode"
+          }
+        },
+        "warning_health": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeWarnHealth"
+          }
+        },
+        "died": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "YellowDied"
+          }
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "plane",
+        "direction",
+        "caste",
+        "colony",
+        "mode",
+        "command",
+        "moving",
+        "health",
+        "health_countdown",
+        "scent",
+        "goal_x",
+        "goal_y",
+        "goal_plane",
+        "target_slot",
+        "target_life",
+        "target_x",
+        "target_y",
+        "target_plane",
+        "last_x",
+        "last_y",
+        "carrying_egg",
+        "egg",
+        "nest_started",
+        "steps",
+        "drop_alarm",
+        "started_fight",
+        "wants_food",
+        "special_mode",
+        "warning_health",
+        "died"
+      ],
+      "additionalProperties": false
+    },
+    "creatures": {
+      "type": "object",
+      "properties": {
+        "spider": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SpidX"
+              }
+            },
+            "y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SpidY"
+              }
+            },
+            "direction": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SpidDir"
+              }
+            },
+            "present": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SpidOn"
+              }
+            },
+            "mode": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SMode"
+              }
+            },
+            "animation_phase": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "Scycle"
+              }
+            },
+            "scan_phase": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "Scycle2"
+              }
+            },
+            "target": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "Starg"
+              }
+            },
+            "target_life": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "StargLife"
+              }
+            },
+            "revenge": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SpidRevenge"
+              }
+            },
+            "chase": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "ChaseSpid"
+              }
+            },
+            "death_count": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "DeathCnt"
+              }
+            },
+            "eat_count": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "EatCnt"
+              }
+            },
+            "burp_count": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SpidBurpCnt"
+              }
+            },
+            "user_x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SuserX"
+              }
+            },
+            "user_y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SuserY"
+              }
+            },
+            "reverse": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "RevSpider"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "direction",
+            "present",
+            "mode",
+            "animation_phase",
+            "scan_phase",
+            "target",
+            "target_life",
+            "revenge",
+            "chase",
+            "death_count",
+            "eat_count",
+            "burp_count",
+            "user_x",
+            "user_y",
+            "reverse"
+          ],
+          "additionalProperties": false
+        },
+        "bird": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BirdX"
+              }
+            },
+            "y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BirdY"
+              }
+            },
+            "goal_x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BirdGoalX"
+              }
+            },
+            "goal_y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BirdGoalY"
+              }
+            },
+            "active": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BirdOn"
+              }
+            },
+            "frame": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BirdFrame"
+              }
+            },
+            "deadline": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BirdDelay"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "goal_x",
+            "goal_y",
+            "active",
+            "frame",
+            "deadline"
+          ],
+          "additionalProperties": false
+        },
+        "cat": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "CatX"
+              }
+            },
+            "y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "CatY"
+              }
+            },
+            "direction": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "CatDir"
+              }
+            },
+            "active": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "CatOn"
+              }
+            },
+            "frame": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "CatFrame"
+              }
+            },
+            "cycle": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "CatCycle"
+              }
+            },
+            "deadline": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "CatDelay"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "direction",
+            "active",
+            "frame",
+            "cycle",
+            "deadline"
+          ],
+          "additionalProperties": false
+        },
+        "dog": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "DogX"
+              }
+            },
+            "y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "DogY"
+              }
+            },
+            "pixel_x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "DogPx"
+              }
+            },
+            "pixel_y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "DogPy"
+              }
+            },
+            "direction": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "DogDir"
+              }
+            },
+            "frame": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "DogFrame"
+              }
+            },
+            "turn_count": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "DogTurnCnt"
+              }
+            },
+            "bark_deadline": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "DogBarkDelay"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "pixel_x",
+            "pixel_y",
+            "direction",
+            "frame",
+            "turn_count",
+            "bark_deadline"
+          ],
+          "additionalProperties": false
+        },
+        "boy": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BoyX"
+              }
+            },
+            "y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BoyY"
+              }
+            },
+            "pixel_x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BoyPx"
+              }
+            },
+            "pixel_y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BoyPy"
+              }
+            },
+            "direction": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BoyDir"
+              }
+            },
+            "frame": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BoyFrame"
+              }
+            },
+            "present": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BoyHere"
+              }
+            },
+            "mowing": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BoyIsMowing"
+              }
+            },
+            "wait": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BoyWait"
+              }
+            },
+            "turn_count": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BoyTurnCnt"
+              }
+            },
+            "stand_count": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BoyStandCnt"
+              }
+            },
+            "script_node": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "NodeNum"
+              }
+            },
+            "script_sample": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "NodeCnt"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "pixel_x",
+            "pixel_y",
+            "direction",
+            "frame",
+            "present",
+            "mowing",
+            "wait",
+            "turn_count",
+            "stand_count",
+            "script_node",
+            "script_sample"
+          ],
+          "additionalProperties": false
+        },
+        "foot": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "FootX"
+              }
+            },
+            "y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "FootY"
+              }
+            },
+            "present": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "FootHere"
+              }
+            },
+            "toggle": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "FootTog"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "present",
+            "toggle"
+          ],
+          "additionalProperties": false
+        },
+        "ant_lions": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "LionIndex"
+              }
+            },
+            "ants_eaten": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "AntsEatenByLions"
+              }
+            },
+            "x": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 10,
+              "maxItems": 10,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "LionListX"
+              }
+            },
+            "y": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 10,
+              "maxItems": 10,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "LionListY"
+              }
+            },
+            "mode": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 10,
+              "maxItems": 10,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "LionListM"
+              }
+            },
+            "phase": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 10,
+              "maxItems": 10,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "LionListT"
+              }
+            },
+            "scratch": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 10,
+              "maxItems": 10,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "LionListS"
+              }
+            }
+          },
+          "required": [
+            "limit",
+            "ants_eaten",
+            "x",
+            "y",
+            "mode",
+            "phase",
+            "scratch"
+          ],
+          "additionalProperties": false
+        },
+        "pillar": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "PillarX"
+              }
+            },
+            "y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "PillarY"
+              }
+            },
+            "direction": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "PillDir"
+              }
+            },
+            "present": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "PillarState"
+              }
+            },
+            "phase": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "PillarSeg"
+              }
+            },
+            "covered_tiles": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "minItems": 6,
+              "maxItems": 6,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "PillarMap"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "direction",
+            "present",
+            "phase",
+            "covered_tiles"
+          ],
+          "additionalProperties": false
+        },
+        "sow_bugs": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SowX"
+              }
+            },
+            "y": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SowY"
+              }
+            },
+            "direction": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SowDir"
+              }
+            },
+            "covered_tile": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SowSave"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "direction",
+            "covered_tile"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "spider",
+        "bird",
+        "cat",
+        "dog",
+        "boy",
+        "foot",
+        "ant_lions",
+        "pillar",
+        "sow_bugs"
+      ],
+      "additionalProperties": false
+    },
+    "yard": {
+      "type": "object",
+      "properties": {
+        "active_patch": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "CurYardPnt"
+          },
+          "description": "[x, y]"
+        },
+        "viewed_patch": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../src/ui/view_commands.c",
+            "record": "XferPatch"
+          },
+          "description": "[x, y]"
+        },
+        "generation_seeds": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "minItems": 12,
+            "maxItems": 12
+          },
+          "minItems": 16,
+          "maxItems": 16,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "YMapSeeds"
+          },
+          "description": "[y][x] in yard patches."
+        },
+        "black_populations": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 16,
+            "maxItems": 16
+          },
+          "minItems": 12,
+          "maxItems": 12,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "YMapPopB"
+          },
+          "description": "[x][y] in yard patches."
+        },
+        "red_populations": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 16,
+            "maxItems": 16
+          },
+          "minItems": 12,
+          "maxItems": 12,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "YMapPopR"
+          },
+          "description": "[x][y] in yard patches."
+        },
+        "house_colonies": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "HouseColonies"
+          }
+        },
+        "for_sale": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "ForSaleState"
+          }
+        },
+        "colony_update": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "ColonyUpdateFlag"
+          }
+        },
+        "rain_on": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "RainOn"
+          }
+        },
+        "rain_count": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "RainCnt"
+          }
+        },
+        "mower_x": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "MowX"
+          }
+        },
+        "mower_y": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "MowY"
+          }
+        },
+        "last_mowed_patch_x": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "LastMowX"
+          }
+        },
+        "last_mowed_patch_y": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "LastMowY"
+          }
+        },
+        "swarm": {
+          "type": "object",
+          "properties": {
+            "center_x": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SwarmCentX"
+              }
+            },
+            "center_y": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "SwarmCentY"
+              }
+            },
+            "black": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/yard-model/fields.json",
+                    "record": "SwarmCntB"
+                  }
+                },
+                "delay": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/yard-model/fields.json",
+                    "record": "SwarmDelayB"
+                  }
+                },
+                "x": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -128,
+                    "maximum": 127
+                  },
+                  "minItems": 50,
+                  "maxItems": 50,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/yard-model/fields.json",
+                    "record": "SwarmXB"
+                  }
+                },
+                "y": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -128,
+                    "maximum": 127
+                  },
+                  "minItems": 50,
+                  "maxItems": 50,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/yard-model/fields.json",
+                    "record": "SwarmYB"
+                  }
+                }
+              },
+              "required": [
+                "count",
+                "delay",
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            },
+            "red": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/yard-model/fields.json",
+                    "record": "SwarmCntR"
+                  }
+                },
+                "delay": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/yard-model/fields.json",
+                    "record": "SwarmDelayR"
+                  }
+                },
+                "x": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -128,
+                    "maximum": 127
+                  },
+                  "minItems": 50,
+                  "maxItems": 50,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/yard-model/fields.json",
+                    "record": "SwarmXR"
+                  }
+                },
+                "y": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -128,
+                    "maximum": 127
+                  },
+                  "minItems": 50,
+                  "maxItems": 50,
+                  "x-role": "simulation",
+                  "x-evidence": {
+                    "file": "../../evidence/semantic/yard-model/fields.json",
+                    "record": "SwarmYR"
+                  }
+                }
+              },
+              "required": [
+                "count",
+                "delay",
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "center_x",
+            "center_y",
+            "black",
+            "red"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "active_patch",
+        "viewed_patch",
+        "generation_seeds",
+        "black_populations",
+        "red_populations",
+        "house_colonies",
+        "for_sale",
+        "colony_update",
+        "rain_on",
+        "rain_count",
+        "mower_x",
+        "mower_y",
+        "last_mowed_patch_x",
+        "last_mowed_patch_y",
+        "swarm"
+      ],
+      "additionalProperties": false
+    },
+    "history": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "HistCnt"
+          }
+        },
+        "next_slot": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "HistStart"
+          }
+        },
+        "black_expired": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 64,
+          "maxItems": 64,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "H_ADead"
+          },
+          "description": "History ring slot order."
+        },
+        "black_food": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 64,
+          "maxItems": 64,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "H_BFood"
+          },
+          "description": "History ring slot order."
+        },
+        "black_health": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 64,
+          "maxItems": 64,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "H_BHeal"
+          },
+          "description": "History ring slot order."
+        },
+        "black_population": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 64,
+          "maxItems": 64,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "H_BPop"
+          },
+          "description": "History ring slot order."
+        },
+        "black_killed": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 64,
+          "maxItems": 64,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "H_FDead"
+          },
+          "description": "History ring slot order."
+        },
+        "surface_food": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 64,
+          "maxItems": 64,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "H_FoodA"
+          },
+          "description": "History ring slot order."
+        },
+        "black_eaten": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 64,
+          "maxItems": 64,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "H_PDead"
+          },
+          "description": "History ring slot order."
+        },
+        "red_food": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 64,
+          "maxItems": 64,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "H_RFood"
+          },
+          "description": "History ring slot order."
+        },
+        "red_health": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 64,
+          "maxItems": 64,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "H_RHeal"
+          },
+          "description": "History ring slot order."
+        },
+        "red_population": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "minItems": 64,
+          "maxItems": 64,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "H_RPop"
+          },
+          "description": "History ring slot order."
+        }
+      },
+      "required": [
+        "count",
+        "next_slot",
+        "black_expired",
+        "black_food",
+        "black_health",
+        "black_population",
+        "black_killed",
+        "surface_food",
+        "black_eaten",
+        "red_food",
+        "red_health",
+        "red_population"
+      ],
+      "additionalProperties": false
+    },
+    "score": {
+      "type": "object",
+      "properties": {
+        "overall": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "OverallScore"
+          }
+        },
+        "black": {
+          "type": "object",
+          "properties": {
+            "colonies_started": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BColoniesStarted"
+              }
+            },
+            "colonies_killed": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "BColoniesKilled"
+              }
+            },
+            "tiles_dug": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "TilesDugB"
+              }
+            },
+            "ants_eaten": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "BAntsEaten"
+              }
+            },
+            "ants_expired": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "BAntsExpired"
+              }
+            },
+            "ants_killed": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "BAntsKilled"
+              }
+            }
+          },
+          "required": [
+            "colonies_started",
+            "colonies_killed",
+            "tiles_dug",
+            "ants_eaten",
+            "ants_expired",
+            "ants_killed"
+          ],
+          "additionalProperties": false
+        },
+        "red": {
+          "type": "object",
+          "properties": {
+            "colonies_started": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "RColoniesStarted"
+              }
+            },
+            "colonies_killed": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "RColoniesKilled"
+              }
+            },
+            "tiles_dug": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/world-model/fields.json",
+                "record": "TilesDugR"
+              }
+            },
+            "ants_eaten": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "RAntsEaten"
+              }
+            },
+            "ants_expired": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "RAntsExpired"
+              }
+            },
+            "ants_killed": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/ant-model/fields.json",
+                "record": "RAntsKilled"
+              }
+            }
+          },
+          "required": [
+            "colonies_started",
+            "colonies_killed",
+            "tiles_dug",
+            "ants_eaten",
+            "ants_expired",
+            "ants_killed"
+          ],
+          "additionalProperties": false
+        },
+        "black_eggs_laid": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "TotalEggsLaidB"
+          }
+        },
+        "black_eggs_died": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "TotalEggsDiedB"
+          }
+        }
+      },
+      "required": [
+        "overall",
+        "black",
+        "red",
+        "black_eggs_laid",
+        "black_eggs_died"
+      ],
+      "additionalProperties": false
+    },
+    "game": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "CurGameType"
+          }
+        },
+        "edit_mode": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../src/ui/view_commands.c",
+            "record": "SetEditMode"
+          }
+        },
+        "tool": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "CurGameTool"
+          }
+        },
+        "experiment_tool": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "CurExpTool"
+          }
+        },
+        "map_mode": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "MapMode"
+          }
+        },
+        "viewed_plane": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "MapPlane"
+          }
+        },
+        "yard_mode": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "YardMode"
+          }
+        },
+        "over": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "IsGameOver"
+          }
+        },
+        "black_won": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "BlackWon"
+          }
+        },
+        "black_lost": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "BlackLost"
+          }
+        },
+        "red_lost": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "RedLost"
+          }
+        },
+        "patch_transfer": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "JustXfered"
+          }
+        },
+        "tutorial": {
+          "type": "object",
+          "properties": {
+            "lesson": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "TutLesson"
+              }
+            },
+            "given": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "TutGiven"
+              }
+            },
+            "polls": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "TutHowLong"
+              }
+            },
+            "lesson_state": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "LessonTemp"
+              }
+            },
+            "phase": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767,
+              "x-role": "simulation",
+              "x-evidence": {
+                "file": "../../evidence/semantic/yard-model/fields.json",
+                "record": "TutorCnt"
+              }
+            }
+          },
+          "required": [
+            "lesson",
+            "given",
+            "polls",
+            "lesson_state",
+            "phase"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "edit_mode",
+        "tool",
+        "experiment_tool",
+        "map_mode",
+        "viewed_plane",
+        "yard_mode",
+        "over",
+        "black_won",
+        "black_lost",
+        "red_lost",
+        "patch_transfer",
+        "tutorial"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "type": "object",
+      "properties": {
+        "paused": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "GamePaused"
+          }
+        },
+        "speed": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "GameSpeed"
+          }
+        },
+        "always_healthy": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "AlwaysHealthy"
+          }
+        },
+        "never_hungry": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "NeverHungry"
+          }
+        },
+        "invincible": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "Invincible"
+          }
+        },
+        "auto_center": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "OptionStates[0]"
+          }
+        },
+        "music": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "OptionStates[1]"
+          }
+        },
+        "sound_effects": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "OptionStates[2]"
+          }
+        },
+        "event_dialogs": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "OptionStates[3]"
+          }
+        },
+        "feedback": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "OptionStates[4]"
+          }
+        },
+        "silly_sounds": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "OptionStates[5]"
+          }
+        }
+      },
+      "required": [
+        "paused",
+        "speed",
+        "always_healthy",
+        "never_hungry",
+        "invincible",
+        "auto_center",
+        "music",
+        "sound_effects",
+        "event_dialogs",
+        "feedback",
+        "silly_sounds"
+      ],
+      "additionalProperties": false
+    },
+    "clocks": {
+      "type": "object",
+      "properties": {
+        "game_time": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "GameTime"
+          }
+        },
+        "cycle": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "Cycle"
+          }
+        },
+        "yard_cycle": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "simulation",
+          "x-evidence": {
+            "file": "../../evidence/semantic/yard-model/fields.json",
+            "record": "YardCycle"
+          }
+        },
+        "outer_iteration": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-role": "simulation",
+          "x-availability": "live_memory",
+          "x-evidence": {
+            "file": "../../evidence/semantic/execution-model/schedule.json",
+            "record": "main_iteration_count"
+          }
+        },
+        "outer_phase": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-role": "simulation",
+          "x-availability": "live_memory",
+          "x-evidence": {
+            "file": "../../evidence/semantic/execution-model/schedule.json",
+            "record": "main_cycle_phase"
+          }
+        },
+        "software_tick": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-role": "simulation",
+          "x-availability": "live_memory",
+          "x-evidence": {
+            "file": "../../evidence/semantic/execution-model/schedule.json",
+            "record": "TickCount"
+          }
+        },
+        "bios_tick": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-role": "simulation",
+          "x-availability": "live_memory",
+          "x-evidence": {
+            "file": "../../evidence/semantic/execution-model/schedule.json",
+            "record": "BIOS tick"
+          }
+        }
+      },
+      "required": [
+        "game_time",
+        "cycle",
+        "yard_cycle",
+        "outer_iteration",
+        "outer_phase",
+        "software_tick",
+        "bios_tick"
+      ],
+      "additionalProperties": false
+    },
+    "presentation": {
+      "type": "object",
+      "properties": {
+        "player_sprite_base": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "presentation_only",
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "MeBase"
+          }
+        },
+        "show_caste_percent": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "presentation_only",
+          "x-evidence": {
+            "file": "../../src/ui/colony_controls.c",
+            "record": "initControls"
+          }
+        },
+        "show_mode_percent": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "x-role": "presentation_only",
+          "x-evidence": {
+            "file": "../../src/ui/colony_controls.c",
+            "record": "initControls"
+          }
+        }
+      },
+      "required": [
+        "player_sprite_base",
+        "show_caste_percent",
+        "show_mode_percent"
+      ],
+      "additionalProperties": false
+    },
+    "rng": {
+      "type": "object",
+      "properties": {
+        "simulation_lfsr": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-role": "simulation",
+          "x-availability": "live_memory",
+          "x-evidence": {
+            "file": "../../evidence/semantic/execution-model/rng.json",
+            "record": "S stream"
+          }
+        },
+        "runtime_lcg": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-role": "simulation",
+          "x-availability": "live_memory",
+          "x-evidence": {
+            "file": "../../evidence/semantic/execution-model/rng.json",
+            "record": "R stream"
+          }
+        }
+      },
+      "required": [
+        "simulation_lfsr",
+        "runtime_lcg"
+      ],
+      "additionalProperties": false
+    },
+    "ants": {
+      "type": "object",
+      "properties": {
+        "surface": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "plane": {
+                    "const": "surface"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "AlistX"
+                    }
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "AlistY"
+                    }
+                  },
+                  "mode": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "AlistM"
+                    }
+                  },
+                  "colony": {
+                    "enum": [
+                      "black",
+                      "red"
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.colony"
+                    }
+                  },
+                  "caste": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 15,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.caste"
+                    }
+                  },
+                  "direction": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "N",
+                          "NE",
+                          "E",
+                          "SE",
+                          "S",
+                          "SW",
+                          "W",
+                          "NW"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.direction_or_egg_age"
+                    }
+                  },
+                  "egg_age": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 7
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.direction_or_egg_age"
+                    }
+                  },
+                  "fight_frame": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 7
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ANT_MODE_FIGHT"
+                    }
+                  },
+                  "scratch": {
+                    "type": "object",
+                    "properties": {
+                      "meaning": {
+                        "enum": [
+                          "unresolved",
+                          "fight_winner",
+                          "black_nesting",
+                          "possible_recruitment_cell",
+                          "possible_surface_scent"
+                        ]
+                      },
+                      "value": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                      },
+                      "winner": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "colony": {
+                                "enum": [
+                                  "black",
+                                  "red"
+                                ],
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.colony"
+                                }
+                              },
+                              "caste": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 15,
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.caste"
+                                }
+                              },
+                              "direction": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "N",
+                                      "NE",
+                                      "E",
+                                      "SE",
+                                      "S",
+                                      "SW",
+                                      "W",
+                                      "NW"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.direction_or_egg_age"
+                                }
+                              },
+                              "egg_age": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 7
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.direction_or_egg_age"
+                                }
+                              }
+                            },
+                            "required": [
+                              "colony",
+                              "caste",
+                              "direction",
+                              "egg_age"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "nesting_phase": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 31
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "carried_egg_age": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 7
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "meaning",
+                      "value",
+                      "winner",
+                      "nesting_phase",
+                      "carried_egg_age"
+                    ],
+                    "additionalProperties": false,
+                    "x-evidence": [
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.fight_winner"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.black_nesting_phase"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.black_nesting_egg_age"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.surface_scent"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.recruitment_cell"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "plane",
+                  "x",
+                  "y",
+                  "mode",
+                  "colony",
+                  "caste",
+                  "direction",
+                  "egg_age",
+                  "fight_frame",
+                  "scratch"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 1000,
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "ListIndexA"
+          }
+        },
+        "black_nest": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "plane": {
+                    "const": "black_nest"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "BlistX"
+                    }
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "BlistY"
+                    }
+                  },
+                  "mode": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "BlistM"
+                    }
+                  },
+                  "colony": {
+                    "enum": [
+                      "black",
+                      "red"
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.colony"
+                    }
+                  },
+                  "caste": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 15,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.caste"
+                    }
+                  },
+                  "direction": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "N",
+                          "NE",
+                          "E",
+                          "SE",
+                          "S",
+                          "SW",
+                          "W",
+                          "NW"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.direction_or_egg_age"
+                    }
+                  },
+                  "egg_age": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 7
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.direction_or_egg_age"
+                    }
+                  },
+                  "fight_frame": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 7
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ANT_MODE_FIGHT"
+                    }
+                  },
+                  "scratch": {
+                    "type": "object",
+                    "properties": {
+                      "meaning": {
+                        "enum": [
+                          "unresolved",
+                          "fight_winner",
+                          "black_nesting",
+                          "possible_recruitment_cell",
+                          "possible_surface_scent"
+                        ]
+                      },
+                      "value": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                      },
+                      "winner": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "colony": {
+                                "enum": [
+                                  "black",
+                                  "red"
+                                ],
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.colony"
+                                }
+                              },
+                              "caste": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 15,
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.caste"
+                                }
+                              },
+                              "direction": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "N",
+                                      "NE",
+                                      "E",
+                                      "SE",
+                                      "S",
+                                      "SW",
+                                      "W",
+                                      "NW"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.direction_or_egg_age"
+                                }
+                              },
+                              "egg_age": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 7
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.direction_or_egg_age"
+                                }
+                              }
+                            },
+                            "required": [
+                              "colony",
+                              "caste",
+                              "direction",
+                              "egg_age"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "nesting_phase": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 31
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "carried_egg_age": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 7
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "meaning",
+                      "value",
+                      "winner",
+                      "nesting_phase",
+                      "carried_egg_age"
+                    ],
+                    "additionalProperties": false,
+                    "x-evidence": [
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.fight_winner"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.black_nesting_phase"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.black_nesting_egg_age"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.surface_scent"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.recruitment_cell"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "plane",
+                  "x",
+                  "y",
+                  "mode",
+                  "colony",
+                  "caste",
+                  "direction",
+                  "egg_age",
+                  "fight_frame",
+                  "scratch"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 500,
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "ListIndexB"
+          }
+        },
+        "red_nest": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "plane": {
+                    "const": "red_nest"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "RlistX"
+                    }
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "RlistY"
+                    }
+                  },
+                  "mode": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "RlistM"
+                    }
+                  },
+                  "colony": {
+                    "enum": [
+                      "black",
+                      "red"
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.colony"
+                    }
+                  },
+                  "caste": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 15,
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.caste"
+                    }
+                  },
+                  "direction": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "N",
+                          "NE",
+                          "E",
+                          "SE",
+                          "S",
+                          "SW",
+                          "W",
+                          "NW"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.direction_or_egg_age"
+                    }
+                  },
+                  "egg_age": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 7
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ant.T.direction_or_egg_age"
+                    }
+                  },
+                  "fight_frame": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 7
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "x-role": "simulation",
+                    "x-evidence": {
+                      "file": "../../evidence/semantic/ant-model/fields.json",
+                      "record": "ANT_MODE_FIGHT"
+                    }
+                  },
+                  "scratch": {
+                    "type": "object",
+                    "properties": {
+                      "meaning": {
+                        "enum": [
+                          "unresolved",
+                          "fight_winner",
+                          "black_nesting",
+                          "possible_recruitment_cell",
+                          "possible_surface_scent"
+                        ]
+                      },
+                      "value": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                      },
+                      "winner": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "colony": {
+                                "enum": [
+                                  "black",
+                                  "red"
+                                ],
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.colony"
+                                }
+                              },
+                              "caste": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 15,
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.caste"
+                                }
+                              },
+                              "direction": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "N",
+                                      "NE",
+                                      "E",
+                                      "SE",
+                                      "S",
+                                      "SW",
+                                      "W",
+                                      "NW"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.direction_or_egg_age"
+                                }
+                              },
+                              "egg_age": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 7
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "x-role": "simulation",
+                                "x-evidence": {
+                                  "file": "../../evidence/semantic/ant-model/fields.json",
+                                  "record": "ant.T.direction_or_egg_age"
+                                }
+                              }
+                            },
+                            "required": [
+                              "colony",
+                              "caste",
+                              "direction",
+                              "egg_age"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "nesting_phase": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 31
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "carried_egg_age": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 7
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "meaning",
+                      "value",
+                      "winner",
+                      "nesting_phase",
+                      "carried_egg_age"
+                    ],
+                    "additionalProperties": false,
+                    "x-evidence": [
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.fight_winner"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.black_nesting_phase"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.black_nesting_egg_age"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.surface_scent"
+                      },
+                      {
+                        "file": "../../evidence/semantic/ant-model/fields.json",
+                        "record": "ant.S.recruitment_cell"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "plane",
+                  "x",
+                  "y",
+                  "mode",
+                  "colony",
+                  "caste",
+                  "direction",
+                  "egg_age",
+                  "fight_frame",
+                  "scratch"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 500,
+          "x-evidence": {
+            "file": "../../evidence/semantic/ant-model/fields.json",
+            "record": "ListIndexR"
+          }
+        }
+      },
+      "required": [
+        "surface",
+        "black_nest",
+        "red_nest"
+      ],
+      "additionalProperties": false,
+      "description": "List slots up to each iteration bound. Null slots are tombstones.",
+      "x-role": "simulation"
+    }
+  },
+  "required": [
+    "schema",
+    "phase",
+    "tick",
+    "world",
+    "colonies",
+    "player",
+    "creatures",
+    "yard",
+    "history",
+    "score",
+    "game",
+    "options",
+    "clocks",
+    "presentation",
+    "rng",
+    "ants"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "phase": {
+        "const": "after_step"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "tick": {
+        "type": "integer"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "tick": {
+        "type": "null"
+      }
+    }
+  }
+}

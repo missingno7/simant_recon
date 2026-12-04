@@ -1,0 +1,77 @@
+"""Command line entry point for the semantic DOS oracle."""
+import argparse
+import json
+from pathlib import Path
+
+from dos import run
+
+from . import commands, compare, decode
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    subs = parser.add_subparsers(dest="action", required=True)
+    for name in ("decode-save", "decode-memory"):
+        sub = subs.add_parser(name)
+        sub.add_argument("input", type=Path)
+        sub.add_argument("--out", type=Path, required=True)
+        if name == "decode-memory":
+            sub.add_argument("--build-report", type=Path,
+                             help="Canonical DOS receipt. Default is the pinned original.")
+    sub = subs.add_parser("compile")
+    sub.add_argument("input", type=Path)
+    sub.add_argument("--out", type=Path, required=True)
+    sub = subs.add_parser("capture")
+    source = sub.add_mutually_exclusive_group(required=True)
+    source.add_argument("--scenario", type=Path, help="Historical DOS scenario JSON")
+    source.add_argument("--commands", type=Path, help="Semantic command JSON")
+    sub.add_argument("--build-report", type=Path, help="Canonical DOS receipt. Default is the pinned original.")
+    sub.add_argument("--saved-game", type=Path)
+    sub.add_argument("--out", type=Path, required=True)
+    sub.add_argument("--cycles", type=int)
+    sub.add_argument("--host-seconds", type=int)
+    sub.add_argument("--max-steps", type=int, default=10000,
+                     help="Fail if this capture limit is reached before the scheduled exit")
+    sub.add_argument("--unobserved", action="store_true", help="Run the same input without hooks for a save/cost control")
+    sub = subs.add_parser("compare")
+    sub.add_argument("reference", type=Path)
+    sub.add_argument("candidate", type=Path)
+    sub.add_argument("--detail", type=int, default=1, help="Maximum differences to show at the first differing tick")
+    sub.add_argument("--shared", action="store_true", help="Compare available values across save and memory")
+    sub.add_argument("--ignore-presentation", action="store_true")
+    args = parser.parse_args()
+    try:
+        if args.action == "compare":
+            result = compare.compare(compare.sequence(args.reference), compare.sequence(args.candidate),
+                                     detail=args.detail, shared=args.shared,
+                                     include_presentation=not args.ignore_presentation)
+            print(json.dumps(result, indent=2))
+            return result["status"] != "EQUAL"
+        if args.action == "capture":
+            from .capture import record
+
+            result = record(args.out, scenario=args.scenario, semantic=args.commands,
+                            build_report=args.build_report, saved_game=args.saved_game,
+                            cycles=args.cycles, host_seconds=args.host_seconds,
+                            max_steps=args.max_steps, observe=not args.unobserved)
+            print(json.dumps({key: value for key, value in result.items() if key != "frames"}, indent=2))
+            return 0
+        out = run.observation_path(args.out)
+        if args.action == "compile":
+            data = commands.compile_commands(json.loads(args.input.read_text(encoding="utf-8")))
+            text = "\n".join(event.line() for _, event in data) + "\n"
+        else:
+            raw = args.input.read_bytes()
+            data = (decode.decode_save(raw) if args.action == "decode-save"
+                    else decode.decode_memory(raw, args.build_report))
+            text = json.dumps(data, indent=2) + "\n"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("x", encoding="utf-8", newline="\n") as file:
+            file.write(text)
+    except (ValueError, KeyError, OSError) as error:
+        parser.exit(2, f"{error}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

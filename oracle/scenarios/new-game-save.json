@@ -1,0 +1,55 @@
+{
+  "schema": "simant-commands-v1",
+  "commands": [
+    {
+      "at_ms": 5000,
+      "command": "dismiss_dialog",
+      "after_step": 0
+    },
+    {
+      "at_ms": 7000,
+      "command": "dismiss_dialog",
+      "after_step": 0
+    },
+    {
+      "at_ms": 9000,
+      "command": "dismiss_dialog",
+      "after_step": 0
+    },
+    {
+      "at_ms": 15000,
+      "command": "new_game",
+      "game": "full",
+      "after_step": 0,
+      "dos": {
+        "dos_route": "keyboard_center",
+        "confirm_ms": 2000
+      }
+    },
+    {
+      "at_ms": 23000,
+      "command": "save",
+      "name": "A.ANT",
+      "dos": {
+        "dos_route": "file_keyboard",
+        "pace_ms": 2000
+      },
+      "after_step": 34
+    },
+    {
+      "at_ms": 39000,
+      "command": "dismiss_dialog",
+      "after_step": 35
+    },
+    {
+      "at_ms": 43000,
+      "command": "dismiss_dialog",
+      "after_step": 35
+    },
+    {
+      "at_ms": 50000,
+      "command": "end_replay",
+      "after_step": 78
+    }
+  ]
+}
