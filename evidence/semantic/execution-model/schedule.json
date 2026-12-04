@@ -487,7 +487,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 669,
+          "line": 670,
           "anchor": "void far edit_post_update_noop(void)"
         }
       ]
@@ -1027,7 +1027,7 @@
     {
       "id": "red-reintroduction",
       "summary": "Full Game home-patch red queen loss may seed a house-edge population when total red colonies was exactly one and current patch is (11,8). Separately, a red yard population going to zero in column 11 causes SimColonies to assign loop y=8 and seed one red colony in columns 2..7, row 0. The assignment changes traversal in the same pass.",
-      "disassembly": "python tools/context.py SimColonies (2059\u2013207F: cmp di,0xb then mov si,8 and SRand1)",
+      "disassembly": "python tools/context.py SimColonies (2059–207F: cmp di,0xb then mov si,8 and SRand1)",
       "citations": [
         {
           "file": "src/simulation/food_water_counts.c",
@@ -1942,17 +1942,17 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1885,
+          "line": 1888,
           "anchor": "EggBalloonTicks = TickCount() + SRand32() + 170;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1905,
+          "line": 1908,
           "anchor": "QueenBalloonTicks = TickCount() + SRand32() + 180;"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1925,
+          "line": 1928,
           "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
         }
       ]
@@ -1977,7 +1977,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 945,
+          "line": 946,
           "anchor": "if (TickCount() > edit_message_deadline)"
         },
         {

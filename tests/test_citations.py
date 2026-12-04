@@ -45,6 +45,20 @@ class Citations(unittest.TestCase):
         counts, problems, _ = self.run_on(ok, write=False)
         self.assertEqual((counts['ok'], problems), (1, []))
 
+    def test_literal_replaced_by_named_constant_is_respelled_since_revision(self):
+        # 8f719cd spelled the speed menu loop with literals; adace73 introduced game_ids.h names.
+        old = {'c': {'path': 'src/ui/game_menu.c', 'line': 24, 'text': 'item = 0x43; item <= 0x46'}}
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / 'r.json'
+            file.write_text(json.dumps(old), encoding='utf-8')
+            counts, problems = citations.process(file, True, citations.Sources('8f719cd'), citations.renames())
+            after = json.loads(file.read_text(encoding='utf-8'))
+        self.assertEqual((counts['respelled'], problems), (1, []))
+        self.assertIn('MENU_CMD_SLOW', after['c']['text'])
+        # Without the revision the tool cannot know the spelling changed and reports it.
+        counts, problems, _ = self.run_on(old, write=False)
+        self.assertEqual(counts['missing'], 1)
+
 
 if __name__ == '__main__':
     unittest.main()

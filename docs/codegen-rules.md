@@ -293,6 +293,9 @@ that remain open and the freshly compiled execution controls.
   file needed four more before AnimYellowFight's second SRand2 call and eight in total before
   GetMyDis' last return; the result is recorded as layout inferred because the layout is not
   unique.
+  `python evidence/codegen/edit_view_record_controls.py` checks the same mechanism in
+  DrawEditGraphs and DrawCurBalloons: two negatives retain their complete instruction streams
+  but fail the original relocation order. This proves grouping constraints, not original spelling.
 * **The far uninitialised data at 50F6:01FE..10C1 is one emission run** (2026-11-13, worker
   communal-order, checked independently; `python tools/research/communal_runs.py`,
   `tests/test_far_communal_run.py`). Along the original addresses the name checksums of the

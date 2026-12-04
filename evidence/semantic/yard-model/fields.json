@@ -12425,7 +12425,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 287,
+            "line": 288,
             "anchor": "if (MapPlane < MAP_PLANE_BLACK_NEST)",
             "function": "edit_map_tile_ems_for_plane"
           }
@@ -12436,7 +12436,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 701,
+            "line": 702,
             "anchor": "switch (MapPlane) {",
             "function": "BoundEditPosition"
           }
@@ -12447,7 +12447,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 723,
+            "line": 724,
             "anchor": "switch (MapPlane) {",
             "function": "CenterEdit"
           }
@@ -12458,7 +12458,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 777,
+            "line": 778,
             "anchor": "switch (MapPlane) {",
             "function": "DoCalcTile"
           }
@@ -12469,7 +12469,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 959,
+            "line": 960,
             "anchor": "edit_prepare_life_tiles(MapPlane / 2);",
             "function": "edit_render_viewport"
           }
@@ -12513,7 +12513,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 2035,
+            "line": 2038,
             "anchor": "edit_prepare_life_tiles(MapPlane / 2);",
             "function": "DrawBalloons"
           }
@@ -30381,7 +30381,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 687,
+            "line": 688,
             "anchor": "id = CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE;",
             "function": "win_DrawEditWindow"
           }
@@ -39135,7 +39135,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 686,
+            "line": 687,
             "anchor": "if (CurGameType == GAME_TYPE_EXPERIMENT)",
             "function": "win_DrawEditWindow"
           }
@@ -44839,7 +44839,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 529,
+            "line": 530,
             "anchor": "SetPause(GamePaused == GAME_RUNNING);",
             "function": "ProcEditEvent"
           }
@@ -44872,8 +44872,8 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1884,
-            "anchor": "if (GamePaused == GAME_RUNNING && EggBalloonTicks < TickCount()) {",
+            "line": 1886,
+            "anchor": "if (GamePaused == GAME_RUNNING)",
             "function": "DrawCurBalloons"
           }
         },
@@ -44883,7 +44883,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1904,
+            "line": 1907,
             "anchor": "if (GamePaused == GAME_RUNNING && QueenBalloonTicks < TickCount()) {",
             "function": "DrawCurBalloons"
           }
@@ -44894,7 +44894,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1924,
+            "line": 1927,
             "anchor": "if (GamePaused == GAME_RUNNING && RestBalloonTicks < TickCount()) {",
             "function": "DrawCurBalloons"
           }

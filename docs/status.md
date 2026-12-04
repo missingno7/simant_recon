@@ -16,7 +16,7 @@ Last gate result: **PASS** (2026-12-04).
 | 2. No unexplained steering | 12 exact functions depend on a steering construct | 6,715 bytes |
 | 3. Data: one owner, type, size | 113,900 initialised bytes exact | 85 storage units of our own (411 objects, 16,330 bytes) without a proven owning file; uninitialised far data sizes unverified for 14,928 of 19,408 bytes; 6,273 exact bytes with no known meaning; 113 bytes unresolved |
 | 4. Layout assumptions explained | 81 dependencies on neighbouring data, residue or undeclared results are catalogued in [data-adjacency.md](data-adjacency.md) | none is yet confirmed by a reproduced layout; 30 unattributed bytes in 5 ranges |
-| 5. Layout reproduced | not reproduced: the working DOS build orders data its own way | relocation order inside a group unproven for 2 functions |
+| 5. Layout reproduced | not reproduced: the working DOS build orders data its own way | relocation order inside a group unproven for 0 functions |
 | 6. Whole executable | not built | the linker release is not in hand (bracketed to RTLink/Plus 5.00 or 4.15, see [toolchain](toolchain-fingerprint.md)); its 17,001-byte overlay manager is not reproduced |
 | 7. Names and comments | functions: 1249 C and 367 assembly named; data: 946 named | 22 C and 0 assembly functions and 32 data objects keep address-based identifiers; 0 confirmed Windows names not applied yet |
 | 8. Reproducibility | `python tools/validate.py` re-proves every claim from the current source and prints separate verdicts for code, data, layout and whole executable | no image is built, so the layout and whole-executable verdicts have nothing to compare yet |
@@ -179,7 +179,7 @@ use, not original sizes.
 
 ## Relocation order still unproven
 
-`DrawCurBalloons`, `DrawEditGraphs`
+None.
 
 ## Upper layers
 

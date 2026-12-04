@@ -1,0 +1,125 @@
+{
+  "scope": "original function bytes, symbolic fixups and within-group relocation order; no complete TU or image claim",
+  "rules": [
+    "ZI-1",
+    "ZI-2",
+    "documented nested-if declaration/line-entry observation"
+  ],
+  "variants": [
+    {
+      "name": "positive",
+      "source_sha256_lf": "c116a825e0d6d214730b9053baaa891ac3cc7e8ec849e86dcb550fcea1e0e140",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "failed_accepted_claims": [],
+      "targets": {
+        "DrawEditGraphs": {
+          "exact": true,
+          "reloc_order": "GROUPED",
+          "reasons": [],
+          "candidate_bytes_unchanged": true,
+          "original_sha256": "f4a94eee2a12bffd619d0f4380bf78af31c4d235911faeb31931716cfe92de48",
+          "bound_candidate_sha256": "f4a94eee2a12bffd619d0f4380bf78af31c4d235911faeb31931716cfe92de48"
+        },
+        "DrawCurBalloons": {
+          "exact": true,
+          "reloc_order": "GROUPED",
+          "reasons": [],
+          "candidate_bytes_unchanged": true,
+          "original_sha256": "8321fb9488615fc252bb7a43316fe4f39b699530296fff3b1f4a68013989799a",
+          "bound_candidate_sha256": "8321fb9488615fc252bb7a43316fe4f39b699530296fff3b1f4a68013989799a"
+        }
+      },
+      "violations": []
+    },
+    {
+      "name": "separate_rectangle_lines",
+      "source_sha256_lf": "efd4a7263c872e5c25ad2a68fd86e9d514caa6e2bdf0771236427c466aa26800",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "failed_accepted_claims": [
+        "DrawCurBalloons",
+        "DrawEditGraphs"
+      ],
+      "targets": {
+        "DrawEditGraphs": {
+          "exact": false,
+          "reloc_order": "WITHIN_GROUP_MISMATCH",
+          "reasons": [
+            "relocation order inside a target group differs from the object's FIXUPP order"
+          ],
+          "candidate_bytes_unchanged": true,
+          "original_sha256": "f4a94eee2a12bffd619d0f4380bf78af31c4d235911faeb31931716cfe92de48",
+          "bound_candidate_sha256": "f4a94eee2a12bffd619d0f4380bf78af31c4d235911faeb31931716cfe92de48"
+        },
+        "DrawCurBalloons": {
+          "exact": false,
+          "reloc_order": "WITHIN_GROUP_MISMATCH",
+          "reasons": [
+            "relocation order inside a target group differs from the object's FIXUPP order"
+          ],
+          "candidate_bytes_unchanged": true,
+          "original_sha256": "8321fb9488615fc252bb7a43316fe4f39b699530296fff3b1f4a68013989799a",
+          "bound_candidate_sha256": "8321fb9488615fc252bb7a43316fe4f39b699530296fff3b1f4a68013989799a"
+        }
+      },
+      "violations": [
+        "FORBID (1680,16BA]  external:_GRectFill            within DrawEditGraphs",
+        "NEED   (499C,4B18]  external:_TickCount            within DrawCurBalloons"
+      ]
+    },
+    {
+      "name": "combined_egg_guards",
+      "source_sha256_lf": "395c34ad2a8fbe2237f717afc4878d940446e7d96a95b88f3fb585f6cfec2cb0",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "failed_accepted_claims": [
+        "DrawCurBalloons",
+        "edit_set_viewport_clip"
+      ],
+      "targets": {
+        "DrawEditGraphs": {
+          "exact": true,
+          "reloc_order": "GROUPED",
+          "reasons": [],
+          "candidate_bytes_unchanged": true,
+          "original_sha256": "f4a94eee2a12bffd619d0f4380bf78af31c4d235911faeb31931716cfe92de48",
+          "bound_candidate_sha256": "f4a94eee2a12bffd619d0f4380bf78af31c4d235911faeb31931716cfe92de48"
+        },
+        "DrawCurBalloons": {
+          "exact": false,
+          "reloc_order": "WITHIN_GROUP_MISMATCH",
+          "reasons": [
+            "relocation order inside a target group differs from the object's FIXUPP order"
+          ],
+          "candidate_bytes_unchanged": true,
+          "original_sha256": "8321fb9488615fc252bb7a43316fe4f39b699530296fff3b1f4a68013989799a",
+          "bound_candidate_sha256": "8321fb9488615fc252bb7a43316fe4f39b699530296fff3b1f4a68013989799a"
+        }
+      },
+      "violations": [
+        "FORBID (49B8,4AFC]  external:_TickCount            within DrawCurBalloons",
+        "FORBID (5069,508B]  external:_edit_object15_rect   within edit_set_viewport_clip"
+      ]
+    }
+  ],
+  "passed": true
+}

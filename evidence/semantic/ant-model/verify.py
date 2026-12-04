@@ -15,6 +15,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / 'tools'))
+import csrc
 
 
 def blank_comments(text):
@@ -151,6 +153,216 @@ def dispatch_values(code):
             for value in re.findall(r'\bcase\s+([^:]+):', code)]
 
 
+ANT_STORAGE = {f'{plane}list{field}' for plane in 'ABR' for field in 'MTS'}
+ANT_STORAGE |= {'MeType', 'MeMode'}
+MODE_STORAGE = {f'{plane}listM' for plane in 'ABR'} | {'MeMode'}
+CASTE_STORAGE = {f'{plane}listT' for plane in 'ABR'} | {'MeType'}
+LIST_COUNTS = {f'ListIndex{plane}' for plane in 'ABR'}
+
+
+def unparen(node):
+    while isinstance(node, csrc.Paren):
+        node = node.x
+    return node
+
+
+def graph_sites(call_targets=()):
+    """Scan parsed lvalues, pointer aliases, bulk copies and list-bound writes."""
+    names = {name: {name} for name in ANT_STORAGE | LIST_COUNTS}
+    names.update({alias: {name} for alias, name in aliases().items() if name in names})
+    wanted = set(call_targets) | set(names)
+    typedefs = set()
+    for path in (ROOT / 'include').rglob('*.h'):
+        typedefs.update(csrc.Source(path.read_text(encoding='latin1')).typedefs)
+    for path in sorted((ROOT / 'src').rglob('*.c')):
+        raw = path.read_text(encoding='latin1')
+        if not wanted.intersection(re.findall(r'\b\w+\b', raw)):
+            continue
+        src = csrc.Source(raw)
+        src.typedefs.update(typedefs)
+        definitions = list(functions(path))
+        # Aggregate initializers are transitions from the loaded image, before
+        # any simulation or command runs.
+        for match in re.finditer(r'(?m)^\w[^;\n]*?\b(\w+)\s*(?:\[[^\]\n]+\])?\s*=(?!=)\s*[^;]+;', blank_comments(raw)):
+            if match[1] not in names or any(d['start'] <= match.start() < d['end'] for d in definitions):
+                continue
+            yield {'path': path.relative_to(ROOT).as_posix(), 'function': None,
+                   'line': raw.count('\n', 0, match.start()) + 1, 'column': 1,
+                   'kind': 'initializer', 'targets': sorted(names[match[1]]),
+                   'expression': ' '.join(t.text for t in csrc.Source(match[0]).sig)}, None, None, raw
+        for definition in definitions:
+            if not wanted.intersection(re.findall(r'\b\w+\b', definition['code'])):
+                continue
+            fun = src.function(definition['function'])
+            nodes = list(csrc.walk(fun.body))
+            refs = dict(names)
+
+            def storage(node):
+                node = unparen(node)
+                if isinstance(node, csrc.Id):
+                    return refs.get(node.name, set())
+                if isinstance(node, csrc.Index):
+                    return storage(node.a)
+                if isinstance(node, csrc.Unary) and node.op in ('*', '&'):
+                    return storage(node.x)
+                if isinstance(node, csrc.Cast):
+                    return storage(node.x)
+                if isinstance(node, csrc.Bin) and node.op in ('+', '-'):
+                    return storage(node.l)
+                if isinstance(node, csrc.Cond):
+                    return storage(node.a) | storage(node.b)
+                return set()
+
+            def points_into_ant_state(node):
+                node = unparen(node)
+                if isinstance(node, csrc.Id):
+                    if node.name in {'MeType', 'MeMode'} | LIST_COUNTS:
+                        return set()
+                    return storage(node)
+                if isinstance(node, csrc.Unary) and node.op == '&':
+                    return storage(node.x)
+                if isinstance(node, csrc.Cast):
+                    return points_into_ant_state(node.x)
+                if isinstance(node, csrc.Bin) and node.op in ('+', '-'):
+                    return points_into_ant_state(node.l) | points_into_ant_state(node.r)
+                if isinstance(node, csrc.Cond):
+                    return points_into_ant_state(node.a) | points_into_ant_state(node.b)
+                return set()
+
+            pointers = {name for type_text, name in fun.params if '*' in type_text}
+            declarations = [decl for node in nodes if isinstance(node, csrc.Decl)
+                            for decl in node.decls if decl.is_pointer]
+            pointers.update(decl.name for decl in declarations)
+            bindings = [(decl.name, decl.init) for decl in declarations if decl.init]
+            bindings.extend((node.l.name, node.r) for node in nodes
+                            if isinstance(node, csrc.Assign) and node.op == '='
+                            and isinstance(node.l, csrc.Id) and node.l.name in pointers)
+            changed = True
+            while changed:
+                changed = False
+                for name, value in bindings:
+                    targets = points_into_ant_state(value)
+                    if targets - refs.get(name, set()):
+                        refs[name] = refs.get(name, set()) | targets
+                        changed = True
+
+            def site(node, kind, targets):
+                line = raw.count('\n', 0, node.s) + 1
+                return {'path': definition['path'], 'function': fun.name, 'line': line,
+                        'column': node.s - raw.rfind('\n', 0, node.s),
+                        'kind': kind, 'targets': sorted(targets),
+                        'expression': ' '.join(t.text for t in csrc.Source(raw[node.s:node.e]).sig)}
+
+            for node in nodes:
+                if isinstance(node, csrc.Assign):
+                    lhs = unparen(node.l)
+                elif isinstance(node, (csrc.Unary, csrc.Post)) and node.op in ('++', '--'):
+                    lhs = unparen(node.x)
+                else:
+                    lhs = None
+                targets = storage(lhs)
+                if targets and (not isinstance(lhs, csrc.Id) or lhs.name not in pointers):
+                    yield site(node, 'store', targets), fun, node, raw
+                if isinstance(node, csrc.Call) and isinstance(node.f, csrc.Id):
+                    callee = node.f.name
+                    if callee == 'BlockMove' and len(node.args) == 3:
+                        targets = storage(node.args[1])
+                        if targets:
+                            yield site(node, 'bulk_copy', targets), fun, node, raw
+                    else:
+                        for arg in node.args:
+                            assert not points_into_ant_state(arg), (
+                                'unreviewed ant state pointer escape', definition['path'], fun.name,
+                                raw[arg.s:arg.e])
+                    if callee in call_targets:
+                        yield site(node, 'call', {callee}), fun, node, raw
+                if isinstance(node, csrc.Asm):
+                    assert not wanted.intersection(re.findall(r'\b\w+\b', raw[node.s:node.e])), (
+                        'ant state referenced by inline assembly', definition['path'], fun.name)
+
+
+def check_global_graph(graph, modes, castes):
+    def key(site):
+        return (site['path'], site['function'], site['line'], site['column'], site['kind'],
+                tuple(site['targets']), site['expression'])
+
+    assert {row['mode'] for row in graph['modes']} == modes
+    assert {row['caste'] for row in graph['castes']} == castes
+    actual, calls = set(), set()
+    mode_actual, caste_actual = set(), set()
+    writer_functions = set()
+    initializer_sites = 0
+    bodies = {}
+    for site, function, _, raw in graph_sites(graph['transfer_helpers']):
+        census = calls if site['kind'] == 'call' else actual
+        census.add(key(site))
+        if site['kind'] != 'call':
+            if site['function']:
+                writer_functions.add(site['function'])
+            else:
+                initializer_sites += 1
+            targets = set(site['targets'])
+            if targets & MODE_STORAGE:
+                mode_actual.add(key(site))
+            if targets & CASTE_STORAGE:
+                caste_actual.add(key(site))
+        if function and function.name not in bodies:
+            bodies[function.name] = graph_body_hash(function, raw)
+    assert bodies == graph['reviewed_body_tokens'], 'ant control flow or operands changed'
+    registered = [key(row['site']) for row in graph['transitions']]
+    assert len(registered) == len(set(registered)), 'duplicate ant transitions'
+    assert actual == set(registered), (
+        'ant transition coverage drift', sorted(actual - set(registered)),
+        sorted(set(registered) - actual))
+    registered_modes = {key(row['site']) for row in graph['transitions']
+                        if set(row['site']['targets']) & MODE_STORAGE}
+    registered_castes = {key(row['site']) for row in graph['transitions']
+                         if set(row['site']['targets']) & CASTE_STORAGE}
+    assert mode_actual == registered_modes, (
+        'mode assignment coverage drift', sorted(mode_actual - registered_modes),
+        sorted(registered_modes - mode_actual))
+    assert caste_actual == registered_castes, (
+        'caste/packed-type assignment coverage drift', sorted(caste_actual - registered_castes),
+        sorted(registered_castes - caste_actual))
+    unrooted = sorted(writer_functions - set(graph['entry_paths']))
+    recorded_unrooted = sorted(row['function'] for row in graph['writer_reachability']['unrooted'])
+    assert unrooted == recorded_unrooted, ('unrooted writer census drift', unrooted, recorded_unrooted)
+    records = save_records()
+    expected = {name: records[name]['index'] for name in sorted(ANT_STORAGE | LIST_COUNTS)
+                if name in records}
+    assert graph['load_transition']['save_records'] == expected, 'ant load coverage drift'
+    assert calls == {key(row['site']) for row in graph['transfer_calls']}, 'ant transfer call drift'
+    return len(actual), len(calls), len(mode_actual), len(caste_actual), len(unrooted)
+
+
+_MACROS = None
+
+
+def spelled_value(text):
+    """A token's value independent of spelling: include/*_ids.h constants expanded and
+    integer literals normalized, so naming a literal does not count as a logic change."""
+    global _MACROS
+    if _MACROS is None:
+        _MACROS = {}
+        for header in sorted((ROOT / 'include').glob('*_ids.h')):
+            _MACROS.update(re.findall(r'^#define\s+(\w+)\s+([^/\s]+)', header.read_text(), re.M))
+    for _ in range(4):
+        text = _MACROS.get(text, text)
+    value = text[1:-1] if text.startswith('(') and text.endswith(')') else text
+    sign = ''
+    if value.startswith('-'):
+        sign, value = '- ', value[1:]          # tokenizes like the literal spelling '-' '1'
+    try:
+        return sign + str(int(value.rstrip('uUlL'), 0))
+    except ValueError:
+        return text
+
+
+def graph_body_hash(function, raw):
+    tokens = csrc.Source(raw[function.s:function.e]).sig
+    return hashlib.sha256(' '.join(spelled_value(t.text) for t in tokens).encode()).hexdigest()
+
+
 def main():
     fields=json.loads((HERE/'fields.json').read_text())
     states=json.loads((HERE/'state-machines.json').read_text())
@@ -183,6 +395,9 @@ def main():
     # Every current dispatch case must have its own enum record, including
     # numeric values deliberately left unnamed.
     modes={r['value'] for r in fields['records'] if r.get('domain')=='ant_mode'}
+    castes={r['value'] for r in fields['records'] if r.get('domain')=='ant_caste'}
+    writes, calls, mode_writes, caste_writes, unrooted = check_global_graph(
+        states['global_graph'], modes, castes)
     for file, function in [('surface_ants','DoAntSimA'),('black_nest','DoNestAntB'),('red_nest','DoNestAntR')]:
         fun=next(f for f in functions(ROOT/f'src/simulation/{file}.c') if f['function']==function)
         for value in dispatch_values(fun['code']):
@@ -199,8 +414,9 @@ def main():
         print(f'PASS: {len(fields["original_observations"])} regenerated original-instruction checks against locked SIMANT.EXE.')
     print(f'PASS: {len(fields["records"])} records, {len(globals_)} globals, {count} citation anchors; '
           f'{len(states["machines"])} state machines. No tracked files written.')
-    print('Scope: source anchors, direct lexical access coverage, SaveRec and reviewed-source hashes. '
-          'Pointer aliases and unreviewed transition guards remain explicit debt.')
+    print(f'PASS: {writes} ant state write sites ({mode_writes} mode, {caste_writes} packed-caste sites), '
+          f'{calls} transfer call sites, {unrooted} source writers without a static entry path, '
+          'and ant SaveRec coverage.')
 
 
 if __name__=='__main__':

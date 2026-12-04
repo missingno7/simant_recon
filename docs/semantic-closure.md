@@ -228,3 +228,19 @@ pause state; a paused game with a walking player runs the whole simulation step;
 `SetMapPlane(0)` leaves `OldMapPlane` zero; a failed load can leave a partly reset state;
 save accepts short writes. The Windows comparison registry was carried across the
 constants by macro-expanded line equality (`build/workers/integrate-3/rebase_windows.py`).
+
+### Ant mode graph and relocation order (2026-12-04)
+
+[ant-modes.md](ant-modes.md) summarises the global ant transition graph now recorded in
+`evidence/semantic/ant-model/state-machines.json`: 20 modes, 16 castes, 362 state write
+sites and 429 transfer calls, with rooted call paths for 102 of 105 writer functions; the
+verifier scans the source for every mode and packed-caste assignment, pointer escape and
+list copy. A bounded DOS probe reproduces castes 10, 11 and 15: a nest exit stores scent
+strength in an egg carrier's `S` byte, life exchange copies it into the player's carried
+egg, and dropping the egg writes it back as caste bits; whether ordinary play reaches this
+is open, as are a producer for mode 18 and static entry paths for `ForceModeA`,
+`ForceModeB` and `LeaveNestB`. Writer-body pins now expand named constants, so naming a
+literal does not count as a logic change. The relocation order of `DrawEditGraphs` and
+`DrawCurBalloons` is proven (statement grouping, with positive and negative controls in
+`evidence/codegen/edit_view_record_controls.py`), closing item 5's pending functions.
+`tools/citations.py --since REV` carries citations across literal-to-constant respellings.

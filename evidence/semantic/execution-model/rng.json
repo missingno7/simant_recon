@@ -213,7 +213,7 @@
     {
       "id": "player-spawn",
       "summary": "InitYelloAnt evaluates the subtrahend first for both pairs. The tested coordinate pair is (32+second16-first16, 32+second8-first8) with both 16 draws before both 8 draws.",
-      "disassembly": "python tools/context.py InitYelloAnt (0A94\u20130ABB)",
+      "disassembly": "python tools/context.py InitYelloAnt (0A94–0ABB)",
       "citations": [
         {
           "file": "src/simulation/world_generation.c",
@@ -230,7 +230,7 @@
     {
       "id": "antlion-spawn",
       "summary": "AddRandAntLion draws with ranges 0x41,0x40,0x21,0x20 in that order on each placement try. Sum the first two for x and last two for y.",
-      "disassembly": "python tools/context.py AddRandAntLion (029B\u201302CF)",
+      "disassembly": "python tools/context.py AddRandAntLion (029B–02CF)",
       "citations": [
         {
           "file": "src/simulation/yard_creatures.c",
@@ -247,7 +247,7 @@
     {
       "id": "insane-animation-target",
       "summary": "AnimYellowInsane draws the destination y offset first, then the x offset in the same R stream.",
-      "disassembly": "python tools/context.py AnimYellowInsane (0CFE\u20130D31)",
+      "disassembly": "python tools/context.py AnimYellowInsane (0CFE–0D31)",
       "citations": [
         {
           "file": "src/simulation/yellow_ant.c",
@@ -259,7 +259,7 @@
     {
       "id": "cheat-egg",
       "summary": "Both CheatKeys egg arms draw RRand(6) for the egg value first, then S for y offset, then S for x.",
-      "disassembly": "python tools/context.py CheatKeys (0241\u201302D1)",
+      "disassembly": "python tools/context.py CheatKeys (0241–02D1)",
       "citations": [
         {
           "file": "src/ui/cheats.c",
@@ -7042,7 +7042,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1885,
+        "line": 1888,
         "anchor": "EggBalloonTicks = TickCount() + SRand32() + 170;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7060,7 +7060,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1886,
+        "line": 1889,
         "anchor": "if (SRand4() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7078,7 +7078,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1905,
+        "line": 1908,
         "anchor": "QueenBalloonTicks = TickCount() + SRand32() + 180;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7096,7 +7096,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1906,
+        "line": 1909,
         "anchor": "if (SRand4() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7114,7 +7114,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1925,
+        "line": 1928,
         "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."
@@ -7132,7 +7132,7 @@
       ],
       "citation": {
         "file": "src/ui/edit_view.c",
-        "line": 1926,
+        "line": 1929,
         "anchor": "if (SRand2() == 0) {"
       },
       "entry_condition": "PreDrawBalloons on edit viewport composition. Paused mode can adopt targets but skips these draws."

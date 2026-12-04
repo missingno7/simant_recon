@@ -5,6 +5,7 @@
  * DOS: resident code; segment 0250; partial original translation unit.
  * Windows: mixed (ANTEDIT, _TEXT), from recorded function pairs.
  * Functions not yet exact: DoCalcTile, DrawBalloons.
+ * Statement grouping and layout are inferred from /Zi relocation order.
  * Steered functions: edit_redraw_changed_tile.
  *
  * Descriptive symbol notes from DOS (names are ours):
@@ -1005,8 +1006,8 @@ extern void far GRectInv(struct Rect far *rect);
 
 /* h is computed from r before top is copied: /Og then sinks h = r.bottom - r.top into the
  * __aFlmul argument list (after the 0x10000L and frac pushes) as in the original.  The three
- * vals[] stores share one source line: the /Zi line-entry flush must fall after 16BA
- * (records.py FORBID (1680,16BA]); line layout is a hypothesis (worker resG). */
+ * vals[] stores and paired rectangle-edge stores share lines so the /Zi flush
+ * falls after 16BA (FORBID (1680,16BA]); this layout is inferred, not unique. */
 void far DrawEditGraphs(void)
 {
     static int objs[3] = { 0x11, 0x12, 0x13 };
@@ -1036,8 +1037,7 @@ void far DrawEditGraphs(void)
             }
         }
         if (r.top > top) {
-            r.bottom = r.top;
-            r.top = top;
+            r.bottom = r.top; r.top = top;
             GRectFill(&r, gfx_background_colour);
         }
         if (i == 0) {
@@ -1833,9 +1833,9 @@ extern long far RestBalloonTicks;
 extern Handle far mem_Alloc(long size, int flags, char far *name);
 extern void (far * far gfx_buffer_intersection_hook)(void far *a, void far *b, void far *c, void far *d);
 
-/* OPEN: residue only the operand order of the five TickCount() vs long-timer compares
- * (original: cmp mem,dx / cmp mem,ax).  A declaration order of the timer externs was found
- * that fixes all five in a different DrawSpider state; it is count-coupled with DrawSpider. */
+/* The nested egg guards add three /Zi line entries before the queen timer.
+ * With the earlier rectangle grouping, the flush falls at 49B5, before the
+ * forbidden interval (49B8,4AFC]. Grouping is inferred, not recovered. */
 void far DrawCurBalloons(void)
 {
     if (!fd_3D57_07B2 || ELayerMode != EDIT_SCENT_NONE)
@@ -1873,23 +1873,26 @@ void far DrawCurBalloons(void)
         if (WantRFightBalloon)
             AddMsgBalloon(CurFightPnt.x, CurFightPnt.y, CurFightPlane, BALLOON_RED_FIGHT, RFightMsgs[RFightBalloonIndex]);
     }
-    if (EggBalloonCnt == 0 && LastEggPnt.x >= 0 && LastEggPnt.y >= 0) {
-        CurEggPnt = LastEggPnt;
-        CurEggPlane = LastEggPlane;
-        EggBalloonCnt++;
-        EggBalloonTicks = 0;
-        WantEggBalloon = 0;
-    }
-    if (EggBalloonCnt > 0) {
-        if (GamePaused == GAME_RUNNING && EggBalloonTicks < TickCount()) {
-            EggBalloonTicks = TickCount() + SRand32() + 170;
-            if (SRand4() == 0) {
-                WantEggBalloon = 1;
-                if (EggMsgs[++egg_message_index] == 0)
-                    egg_message_index = 0;
-            } else
+    if (EggBalloonCnt == 0)
+        if (LastEggPnt.x >= 0)
+            if (LastEggPnt.y >= 0) {
+                CurEggPnt = LastEggPnt;
+                CurEggPlane = LastEggPlane;
+                EggBalloonCnt++;
+                EggBalloonTicks = 0;
                 WantEggBalloon = 0;
-        }
+            }
+    if (EggBalloonCnt > 0) {
+        if (GamePaused == GAME_RUNNING)
+            if (EggBalloonTicks < TickCount()) {
+                EggBalloonTicks = TickCount() + SRand32() + 170;
+                if (SRand4() == 0) {
+                    WantEggBalloon = 1;
+                    if (EggMsgs[++egg_message_index] == 0)
+                        egg_message_index = 0;
+                } else
+                    WantEggBalloon = 0;
+            }
         if (WantEggBalloon)
             AddMsgBalloon(CurEggPnt.x, CurEggPnt.y, CurEggPlane, BALLOON_EGG_QUEEN_REST, EggMsgs[egg_message_index]);
     }

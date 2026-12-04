@@ -14460,7 +14460,7 @@
     ]
    },
    "source": "src/ui/edit_view.c",
-   "source_sha256": "287ea7468234754610b3cb8b1b67c685a01ad9b3777bc37ff4d581909a214074",
+   "source_sha256": "28e82869bb68d0c5417ed24e5d3b460871c4dcc0176c23c458e0936f0dc0b8e3",
    "claims": [
     {
      "name": "edit_scroll_delta",
@@ -14955,7 +14955,8 @@
      "target_sha256": "f4a94eee2a12bffd619d0f4380bf78af31c4d235911faeb31931716cfe92de48",
      "kind": "C",
      "provenance": "EXACT_NATURAL",
-     "reloc_order": "WITHIN_GROUP_PENDING"
+     "reloc_order": "GROUPED",
+     "layout_inferred": "Statement grouping puts the /Zi flush at 16BF outside FORBID (1680,16BA]; original grouping is not uniquely recovered."
     },
     {
      "name": "edit_render_viewport",
@@ -15000,8 +15001,8 @@
      "target_sha256": "8321fb9488615fc252bb7a43316fe4f39b699530296fff3b1f4a68013989799a",
      "kind": "C",
      "provenance": "EXACT_NATURAL",
-     "layout_inferred": "SYM-1: move real gfx_mask_to_buffer_hook callback prototype before DoCalcTile; inferred declaration placement, no dummy identifiers",
-     "reloc_order": "WITHIN_GROUP_PENDING"
+     "layout_inferred": "SYM-1: move real gfx_mask_to_buffer_hook callback prototype before DoCalcTile; inferred declaration placement, no dummy identifiers. Nested egg guards add three line entries; cumulative +2 from DrawEditGraphs puts the /Zi flush at 49B5 outside FORBID (49B8,4AFC]; grouping inferred, not uniquely recovered.",
+     "reloc_order": "GROUPED"
     },
     {
      "name": "DrawSpider",
@@ -15029,7 +15030,7 @@
     }
    ],
    "scaffold": [],
-   "object_sha256": "5973db6e063519933f7e237fa7a41b8cfba949744e9e4ab52c89949e0dc5d73e"
+   "object_sha256": "f681595339370903f2413e2ec79cce17d75f52b146bca9ade37062b793059d49"
   },
   "root:075B": {
    "unit": "root",

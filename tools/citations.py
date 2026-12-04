@@ -8,7 +8,9 @@ or `path` with a list of `anchors` that must occur in the file. It is stale
 when its file is gone or its line no longer contains the anchor text. Repair keeps the
 anchor text and looks for it, in order: in the same file (nearest occurrence to the old
 line); with identifiers renamed since (the `history` of `layout/symbols.json`); in exactly
-one other tracked source file (a moved definition). Anything else is reported and left
+one other tracked source file (a moved definition); with `--since REV`, to the line
+that equals the anchor's REV line after macro expansion, renames and integer
+normalization (a literal replaced by a named constant). Anything else is reported and left
 for review: the tool never guesses between several files and never edits anchor text
 except for a recorded rename. Review pins (`path` + `sha256`) are only reported.
 """
@@ -51,10 +53,40 @@ def renames():
 
 
 class Sources:
-    def __init__(self):
+    def __init__(self, since=None):
         self.cache = {}
         self.files = None
         self.history = {}
+        self.since = since
+        self.old = {}
+        self.macros = None
+
+    def at_revision(self, path):
+        if path not in self.old:
+            data = subprocess.run(['git', 'show', f'{self.since}:{path}'], cwd=ROOT,
+                                  capture_output=True).stdout
+            self.old[path] = data.decode('utf-8', errors='replace').splitlines() if data else None
+        return self.old[path]
+
+    def normalized(self, text, renamed):
+        """Compare spellings: expand include/*_ids.h macros, apply renames, normalize ints."""
+        if self.macros is None:
+            self.macros = {}
+            for header in sorted((ROOT / 'include').glob('*_ids.h')):
+                for name, value in re.findall(r'^#define\s+(\w+)\s+([^/\n]+)',
+                                              header.read_text(encoding='utf-8'), re.M):
+                    self.macros[name] = value.strip()
+
+        def word(m):
+            w = renamed.get(m[0], m[0])
+            for _ in range(4):
+                w = self.macros.get(w, w)
+            return w
+        text = re.sub(r'\b[A-Za-z_]\w*\b', word, text)
+        text = re.sub(r'\b(0[xX][0-9A-Fa-f]+|\d+)[uUlL]*\b',
+                      lambda m: str(int(m[1], 16 if m[1][:2] in ('0x', '0X') else 10)), text)
+        text = re.sub(r'\(\s*(-?\d+)\s*\)', r'\1', text)
+        return ''.join(text.split())
 
     def ours(self, path):
         """Was this path ever part of this repository? Registries also cite other
@@ -114,6 +146,17 @@ def repair(obj, path_key, text_key, sources, renamed):
             hit = nearest(lines, candidate, line)
             if hit:
                 return 'moved', {path_key: path, 'line': hit, text_key: candidate}
+    if lines and sources.since and NL not in text:
+        # Respelled since REV (literal -> named constant, rename): the old line must hold the
+        # anchor, and exactly one current line, nearest wins among equals, must be equal to it
+        # after macro expansion, renames and integer normalization.
+        old = sources.at_revision(path)
+        if old and 0 < line <= len(old) and text in old[line - 1]:
+            target = sources.normalized(old[line - 1], renamed)
+            hits = [i + 1 for i, value in enumerate(lines) if sources.normalized(value, renamed) == target]
+            if hits:
+                hit = min(hits, key=lambda n: (abs(n - line), n))
+                return 'respelled', {path_key: path, 'line': hit, text_key: lines[hit - 1].strip()}
     for candidate in candidates:
         files = [p for p in sources.everywhere(candidate) if p != path]
         if len(files) > 1:
@@ -166,7 +209,8 @@ def walk(obj, visit):
 
 def process(file, write, sources, renamed):
     data = json.loads(file.read_text(encoding='utf-8'))
-    counts = {'ok': 0, 'moved': 0, 'relocated': 0, 'ambiguous': 0, 'missing': 0, 'foreign': 0, 'stale_pins': 0}
+    counts = {'ok': 0, 'moved': 0, 'respelled': 0, 'relocated': 0, 'ambiguous': 0, 'missing': 0, 'foreign': 0,
+              'stale_pins': 0}
     problems = []
 
     def visit(obj):
@@ -174,7 +218,7 @@ def process(file, write, sources, renamed):
         if found:
             status, change = repair(obj, *found, sources, renamed)
             counts[status] += 1
-            if status in ('moved', 'relocated') and write:
+            if status in ('moved', 'respelled', 'relocated') and write:
                 obj.update(change)
             elif status in ('ambiguous', 'missing'):
                 problems.append(f'{status}: {obj[found[0]]}:{obj["line"]}: {obj[found[1]]!r}'
@@ -192,7 +236,7 @@ def process(file, write, sources, renamed):
                 counts['stale_pins'] += 1
 
     walk(data, visit)
-    if write and (counts['moved'] or counts['relocated']):
+    if write and (counts['moved'] or counts['respelled'] or counts['relocated']):
         original = file.read_bytes()
         newline = '\r\n' if b'\r\n' in original[:4096] else '\n'
         indent = 1 if original.lstrip()[:3] == b'{\n ' and original[3:4] != b' ' else 2
@@ -205,11 +249,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('registries', nargs='+', type=Path)
     parser.add_argument('--write', action='store_true', help='repair unambiguous citations in place')
+    parser.add_argument('--since', metavar='REV',
+                        help='also carry citations valid at REV across respellings (named constants, renames)')
     parser.add_argument('--map', type=Path, action='append', default=[],
                         help='a rename.py batch whose old->new rows also apply (alias retirements '
                              'remove the alias instead of recording history)')
     args = parser.parse_args(argv)
-    sources, renamed = Sources(), renames()
+    sources, renamed = Sources(args.since), renames()
     current = renamed.copy()
     for batch in args.map:
         rows = json.loads(batch.read_text(encoding='utf-8-sig'))
@@ -223,7 +269,7 @@ def main(argv=None):
         print(f'{file}: ' + ', '.join(f'{k} {v}' for k, v in counts.items()))
         for problem in problems:
             print('  ' + problem)
-        failed |= bool(problems) or (not args.write and (counts['moved'] or counts['relocated']))
+        failed |= bool(problems) or (not args.write and (counts['moved'] or counts['respelled'] or counts['relocated']))
     return 1 if failed else 0
 
 

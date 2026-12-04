@@ -7879,7 +7879,7 @@
           "function": "DrawEditGraphs",
           "access": {
             "address": [
-              1021
+              1022
             ]
           }
         },
@@ -9547,7 +9547,7 @@
           "function": "DrawEditGraphs",
           "access": {
             "address": [
-              1021
+              1022
             ]
           }
         },
@@ -14107,15 +14107,15 @@
           "function": "DoCalcTile",
           "access": {
             "read": [
-              811,
               812,
-              817,
-              829,
-              832,
+              813,
+              818,
+              830,
               833,
-              850,
-              853,
-              854
+              834,
+              851,
+              854,
+              855
             ]
           }
         },
@@ -14539,12 +14539,12 @@
           "function": "DoCalcTile",
           "access": {
             "read": [
-              815,
-              817,
-              829,
-              836,
-              850,
-              857
+              816,
+              818,
+              830,
+              837,
+              851,
+              858
             ]
           }
         },
@@ -15087,7 +15087,7 @@
           "function": "DrawEditGraphs",
           "access": {
             "address": [
-              1021
+              1022
             ]
           }
         },
@@ -19011,7 +19011,7 @@
       "citations": [
         {
           "path": "src/ui/edit_view.c",
-          "line": 1905,
+          "line": 1908,
           "text": "QueenBalloonTicks = TickCount() + SRand32() + 180;"
         }
       ],
@@ -19028,11 +19028,11 @@
           "function": "DrawCurBalloons",
           "access": {
             "read": [
-              1904
+              1907
             ],
             "write": [
-              1900,
-              1905
+              1903,
+              1908
             ]
           }
         }
@@ -20321,9 +20321,9 @@
           "function": "DoCalcTile",
           "access": {
             "read": [
-              813,
-              834,
-              855
+              814,
+              835,
+              856
             ]
           }
         },
@@ -20773,7 +20773,7 @@
       "citations": [
         {
           "path": "src/ui/edit_view.c",
-          "line": 811,
+          "line": 812,
           "text": "edit_current_life_tile = MeBase + MeType + 0x380;"
         }
       ],
@@ -20816,12 +20816,12 @@
           "function": "DoCalcTile",
           "access": {
             "read": [
-              811,
-              817,
-              829,
-              832,
-              850,
-              853
+              812,
+              818,
+              830,
+              833,
+              851,
+              854
             ]
           }
         }
