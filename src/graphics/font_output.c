@@ -15,6 +15,10 @@ typedef char far * far *Handle;
 
 #include "pt.h"
 
+/* Current proportional-font buffer; null selects the fixed driver font.
+ * font_SetFont clears it for fonts 0/1 or selects font_loaded_font_pointers
+ * for fonts 2..5 (out-of-range requests become 2). Initially null.
+ */
 void far *curFontPtr = 0;
 
 extern struct Bitmap far * far font_MakeImage(char far *s, int x, void far *font);

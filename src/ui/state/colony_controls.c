@@ -32,19 +32,49 @@ struct TriPoints {
     int rightY;
 };
 
-/* root:0798 initControls writes all three words of both triples. */
+/* Current caste triangle fractions, each unsigned 0..65535; initControls
+ * loads defaults, ProcCasteEvent edits/restores them. cvtLevels2IdealCaste
+ * converts mid/weight to workers/soldiers and splits frac between sexes.
+ * Saved as six bytes; GetTriLatDist normally makes their sum 65535.
+ */
 struct TriLevel far casteLevels;
 struct TriLevel far modeLevels;
 
 /* root:0798 initControls loads the bitmap dimensions; InitTriVars writes the
  * four dimensions and the associated mode/caste triangle geometry. */
 struct Pt far knobSize;
+/* Current triangle height in pixels, overwritten by InitTriVars from
+ * the selected object rectangle. GetTriLatDist and SetTriLatPoint use
+ * this shared geometry when converting pixels and 0..65535 fractions.
+ */
 unsigned far triHeight;
+/* Current triangle width in pixels, overwritten by InitTriVars from
+ * the selected object rectangle. GetTriLatDist and SetTriLatPoint use
+ * this shared geometry when converting pixels and 0..65535 fractions.
+ */
 unsigned far triWidth;
+/* InitTriVars stores floor(triangle pixel width/2), the left half-width.
+ * Fraction/point conversion reads this shared value.
+ */
 unsigned far triWidthL;
+/* InitTriVars stores floor(triangle pixel width/2), the right half-width.
+ * No independent DOS reader of this copy is established.
+ */
 unsigned far triWidthR;
+/* Six screen-pixel coordinates of the activity triangle: apex, left
+ * base, right base. InitTriVars fills it through a pointer; control
+ * drag/knob conversions use the same record through pointer parameters.
+ */
 struct TriPoints far modeVerts;
+/* Six screen-pixel coordinates of the caste triangle: apex, left
+ * base, right base. InitTriVars fills it through a pointer; control
+ * drag/knob conversions use the same record through pointer parameters.
+ */
 struct TriPoints far casteVerts;
+/* InitTriVars stores floor((triangle half-width<<8)/height), a
+ * fixed-point pixel slope with eight fractional bits. No independent
+ * DOS reader of this retained geometry value is established.
+ */
 long far leftYSlope;
 /*
  * Mode triangle point before subtracting half the knob dimensions.
@@ -57,7 +87,15 @@ struct Pt far caste_knob_center;
 
 typedef char far * far *Handle;
 
+/* Animation-set handle for the caste triangle knob. The draw hook
+ * creates it lazily with hanim_MakeAnimSet and updates its object;
+ * the window close hook frees the handle and clears this cell.
+ */
 Handle far casteAnimHandle;
+/* Animation-set handle for the activity triangle knob. The draw hook
+ * creates it lazily with hanim_MakeAnimSet and updates its object;
+ * the window close hook frees the handle and clears this cell.
+ */
 Handle far modeAnimHandle;
 /* Caste knob animation object index returned by hanim_AddAnimObject. */
 int far caste_knob_anim_object_id;

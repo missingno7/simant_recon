@@ -15,6 +15,9 @@ _DATA	segment word public 'DATA'
 ; plane data used by S00B, the dispatch table the game calls through (entries in S00B, referenced
 ; as externals: RTLink keeps their relocations in per-symbol groups) and a far pointer to it.
 ; Four-plane patterns for pack2; pack8 selects these when screen width is not 320.
+; planar map128/map64 pack2 XLAT four-byte records at DGROUP:1F9E; pack8
+; selects same table when width != 320. 25 four-plane patterns; no colour
+; names inferred.
 _gfx_planar_pack2_patterns	db	0, 0, 0, 0, 0FFh, 0, 0, 0, 0, 0FFh, 0, 0
 	db	0FFh, 0FFh, 0, 0, 0, 0, 0FFh, 0, 0FFh, 0, 0FFh, 0
 	db	0, 0FFh, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0, 0, 0, 0, 0FFh
@@ -25,6 +28,9 @@ _gfx_planar_pack2_patterns	db	0, 0, 0, 0, 0FFh, 0, 0, 0, 0, 0FFh, 0, 0
 	db	0AAh, 0FFh, 0, 0, 0FFh, 0FFh, 0, 0, 055h, 055h, 0AAh, 0
 	db	0, 0, 0FFh, 0
 ; Four-plane patterns for pack4; pack8 selects these when screen width is 320.
+; planar map128/map64 pack4 XLAT four-byte records at DGROUP:2002; pack8
+; selects this table when width == 320. 25 four-plane patterns; stale registry
+; condition reversed.
 _gfx_planar_pack4_patterns	db	0FFh, 0FFh, 0FFh, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0, 0, 0FFh, 0FFh
 	db	0, 0, 0FFh, 0, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0, 0FFh, 0
 	db	0FFh, 0, 0, 0, 0FFh, 0FFh, 0, 0FFh, 0, 0FFh, 0, 0FFh
@@ -39,6 +45,9 @@ D2066	db	0, 1, 010h, 030h, 4, 5, 014h, 7, 038h, 9, 2, 00Bh, 024h, 02Dh, 036h, 03
 	public _gfx_planar_capacity_lookup, _gfx_planar_dispatch_pointer
 ; Capacity reader uses overlapping dword windows at byte offsets 0,2,4,6.
 ; BIOS bits 00/20/40/60 return 00004000/80000000/00008000/C0000000; units unproven.
+; gfx_planar_video_capacity reads overlapping dword windows at offsets
+; (BIOS[487h]&60h)>>4 = 0,2,4,6. Eight stored dwords, only first ten bytes
+; consumed by this reader; byte-size units deliberately unclaimed.
 _gfx_planar_capacity_lookup	dd	004000h, 008000h, 00C000h, 010000h, 020000h, 020000h, 020000h, 020000h
 DispatchS00	label	dword
 	dd	_gfx_planar_gsetattrib
@@ -66,6 +75,8 @@ DispatchS00	label	dword
 	dd	_gfx_planar_upload_tiles
 	dd	_gfx_planar_set_raster_op
 	dd	_gfx_planar_move_box
+; Far pointer initialized to DispatchS00, consumed by
+; gfx_planar_install_dispatch to install 25 raster callbacks.
 _gfx_planar_dispatch_pointer	dd	DGROUP:DispatchS00
 _DATA	ends
 DGROUP	group	_DATA

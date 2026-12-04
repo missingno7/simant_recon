@@ -15,6 +15,10 @@
  *   inhibition or enum domain is claimed.
  */
 
+/* Main-loop phase, initialized to 0 after NewGame and incremented modulo
+ * 64 per outer iteration. main uses low bits to admit redraw work;
+ * processExp also increments it during held-tool input, without masking.
+ */
 int far main_cycle_phase;
 /*
  * Main-loop counter used as the bird animation timebase.

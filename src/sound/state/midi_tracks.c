@@ -14,11 +14,13 @@
  * Resource/consumer proof: evidence/canonical/shipped-resource-domain/review.md.
  */
 
-/*
- * Per-track running status; 0x2f marks a finished track.
+/* Per-track running MIDI status, initialized from the first event and
+ * updated through midi_active_status_pointer. Meta type 0x2f is retained
+ * as the ended sentinel; shipped songs use at most ten tracks.
  */
 unsigned char far midi_track_status[10];
-/*
- * Accumulated next-event tick position for each song track.
+/* Absolute MIDI tick of each track's next event: initialization reads
+ * the first variable-length delta, scheduling adds later deltas.
+ * 0x7fffffff marks an ended track; shipped songs use at most ten tracks.
  */
 long far midi_track_event_ticks[10];

@@ -23,6 +23,19 @@
  * Pixel bounds used to draw the main map and locate its cursor.
  */
 struct Rect far map_viewport_rect;
+/* Editor viewport screen-pixel bounds from object 4, refreshed by
+ * win_EditChanged. Tile drawing and pointer-to-map conversion use these
+ * bounds with MapPnt and the current tile dimensions.
+ */
 struct Rect far editTileRect;
+/* edit rendering copies win_GetObjRect(15h) here before copying it into its
+ * redraw-rectangle pair. Screen pixel coordinates; no general-purpose viewport
+ * identity claimed.
+ */
 struct Rect far edit_object15_rect;
+/* Shared text bitmap result: width/height and far bits pointer.
+ * font_InitFonts starts bits at text_bitmap_pixels; font_MakeImage and
+ * fixed-font output update the view. Display-bitmap and yard-message code
+ * consume it before the next text operation overwrites it.
+ */
 struct Bitmap far out_buffer;

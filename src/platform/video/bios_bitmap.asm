@@ -113,55 +113,201 @@ _DATA	segment word public 'DATA'
 	public _gfx_colour_translation
 	public _gfx_planar_fill_patterns
 	public _gfx_mono_fill_patterns
+; mono, planar and sprite drawing routines load the address of this buffer for
+; temporary row composition; its current assembly definition is 128 bytes.
+; DOS: S00:31AD:0839 gfx_planar_mask_tile_to_screen, S00:31AD:1A8F
+; gfx_planar_read_tile_plane, S00:31AD:1B49 gfx_planar_draw_life_320.
 _gfx_row_scratch		db	128 dup (0)	; scratch bitmap row buffer
+; gfx_put_fixed_font_chars stores the end x here and the next word as y;
+; gfx_put_string_at_pen reads both. Existing two-word C views remain
+; unchanged. DOS: S16:384C:01E1 AboutDialog, root:1B4E:0081
+; gfx_put_fixed_font_chars, root:1B4E:00CE gfx_put_string_at_pen.
 _gfx_text_pen_x		dw	0		; text pen x, y
+; gfx_put_fixed_font_chars stores its y parameter here; gfx_put_string_at_pen
+; pushes it before the x word. DOS: root:1B4E:0081 gfx_put_fixed_font_chars,
+; root:1B4E:00CE gfx_put_string_at_pen, root:1FBD:0000 GPutStr.
 _gfx_text_pen_y		dw	0
+; font_setup loads resource 0x15 or 0x14 here depending on display mode;
+; driver font selectors copy it into the active font pointer. DOS:
+; S01:3126:01B2 gfx_mono_select_big_font, S02:3126:0079
+; gfx_vga8_select_big_font, S03:3126:01DB gfx_tandy_select_big_font.
 _gfx_secondary_font		dd	0		; font objects
+; font_setup writes a far resource pointer starting here; mono/Tandy/VGA
+; selectors load it with LES, while planar code reads this and the following
+; word separately. DOS: S00:31AD:1AC4 gfx_planar_select_tiny_font,
+; S01:3126:019A gfx_mono_select_small_font, S02:3126:005C
+; gfx_vga8_select_small_font.
 _gfx_primary_font_offset		dw	0
+; planar_raster reads this word with the preceding offset and writes both into
+; the current font pointer. DOS: S00:31AD:1AC4 gfx_planar_select_tiny_font.
 _gfx_primary_font_segment		dw	0
+; mono driver setup writes it and bitmap paths read it with the following
+; segment word; the two words remain distinct registered objects. DOS:
+; S01:3126:0000 gfx_mono_init_banked_640x400, S01:3126:007D
+; gfx_mono_init_ega350_mono, S01:3126:010A gfx_mono_init_hercules.
 _gfx_screen_bitmap_offset		dw	0		; screen bitmap (DGROUP:0 until the driver sets it)
+; mono, planar, Tandy and VGA raster code load this word into ES before
+; accessing the selected screen bitmap. DOS: S00:31AD:1AE7
+; gfx_planar_init_320x200, S00:31AD:2AB4 gfx_planar_init_640x350,
+; S00:31AD:2AE5 gfx_planar_init_640x480.
 _gfx_screen_bitmap_segment		dw	DGROUP
+; driver setup chooses A000, B800 or B000 and raster routines load this word
+; into segment registers before screen access. DOS: S00:31AD:001C
+; gfx_planar_dither_box_raw, S00:31AD:013A gfx_planar_pattern_box_raw,
+; S00:31AD:0394 gfx_planar_invert_box_raw.
 _gfx_video_segment		dw	0A000h		; video segment
+; driver initialization sets the display width and text layout divides it by
+; fontWidth; window and cursor bounds use the same value. DOS: S00:3126:04D8
+; gfx_planar_map128_pack8, S00:3126:06A3 gfx_planar_map64_pack8, S00:31AD:1AE7
+; gfx_planar_init_320x200.
 _gfx_screen_width_pixels		dw	640		; screen width, height, bytes per row
+; driver setup sets this height, text layout divides it by font height and
+; display initialization copies it into screen rectangle bounds. DOS:
+; S00:31AD:1AE7 gfx_planar_init_320x200, S00:31AD:2AE5
+; gfx_planar_init_640x480, S01:3126:0000 gfx_mono_init_banked_640x400.
 _gfx_screen_height_pixels		dw	350
+; planar_raster repeatedly adds it to video offsets between scanlines and uses
+; it to form row addresses; the initial assembly value is 80. DOS:
+; S00:31AD:001C gfx_planar_dither_box_raw, S00:31AD:013A
+; gfx_planar_pattern_box_raw, S00:31AD:0394 gfx_planar_invert_box_raw.
 _gfx_screen_row_bytes		dw	80
 		db	9 dup (0)
+; raster paths index the descending FF,7F,...,00 sequence with an edge-bit
+; position before combining boundary bytes. DOS: S00:31AD:013A
+; gfx_planar_pattern_box_raw, S00:31AD:0394 gfx_planar_invert_box_raw,
+; S00:31AD:0F56 gfx_planar_prepare_bitmap_row.
 _gfx_left_edge_masks		db	0FFh, 7Fh, 3Fh, 1Fh, 0Fh, 07h, 03h, 01h, 00h	; left edge masks
+; raster paths index the ascending 80,C0,...,FF sequence and combine it with
+; left-edge masks for clipped spans. DOS: S00:31AD:013A
+; gfx_planar_pattern_box_raw, S00:31AD:0394 gfx_planar_invert_box_raw,
+; S00:31AD:0F56 gfx_planar_prepare_bitmap_row.
 _gfx_right_edge_masks		db	80h, 0C0h, 0E0h, 0F0h, 0F8h, 0FCh, 0FEh, 0FFh	; right edge masks
+; Raster setters store 0=COPY,8=AND,10h=OR,18h=XOR; driver set_raster_op
+; restores through that code. Declared word, low byte used by backends and
+; word saved/restored around cursor drawing.
 _gfx_raster_operation		dw	0
+; raster prologues increment it and epilogues decrement it; input_timer checks
+; the byte before cursor work. DOS: S00:31AD:001C gfx_planar_dither_box_raw,
+; S00:31AD:013A gfx_planar_pattern_box_raw, S00:31AD:0394
+; gfx_planar_invert_box_raw.
 _gfx_cursor_draw_lock		dw	0
+; driver font selection writes this word and its following segment;
+; gfx_put_fixed_font_char loads the pair with LES before adding character
+; displacement. DOS: S00:31AD:166A gfx_planar_select_small_font, S00:31AD:168C
+; gfx_planar_select_big_font, S00:31AD:1AC4 gfx_planar_select_tiny_font.
 _gfx_active_font_offset		dw	0		; current font bitmap (far pointer)
+; mono, planar, Tandy and VGA font selection write this word with the selected
+; font segment. DOS: S00:31AD:166A gfx_planar_select_small_font, S00:31AD:168C
+; gfx_planar_select_big_font, S00:31AD:1AC4 gfx_planar_select_tiny_font.
 _gfx_active_font_segment		dw	0
+; gfx_put_fixed_font_char multiplies this word by the character code before
+; adding it to the active font pointer; driver selectors assign 6,8,14 or 24.
+; DOS: S00:31AD:166A gfx_planar_select_small_font, S00:31AD:168C
+; gfx_planar_select_big_font, S00:31AD:1AC4 gfx_planar_select_tiny_font.
 _gfx_font_glyph_stride		dw	0
+; font_FontHeight returns this word; fixed-font output pushes it as bitmap
+; height and text/window layout uses it for vertical spacing. DOS:
+; S00:31AD:166A gfx_planar_select_small_font, S00:31AD:168C
+; gfx_planar_select_big_font, S00:31AD:1AC4 gfx_planar_select_tiny_font.
 _gfx_font_height_pixels		dw	0		; character cell height, width
+; Current fixed-font advance in pixels, initially 8; driver font
+; selectors store 4 or 8 in its low byte. Fixed string width, bitmap text
+; and window layout read the advance; some raster paths read the word.
 _fontWidth		dw	8
+; Foreground attribute low byte, initially 0Fh. Planar/Tandy setters
+; write the byte; mono/VGA setters and window code also use a word view
+; including gfx_foreground_high_byte. Meaning of the word is backend
+; dependent.
 __foreColor		db	0Fh		; pen colour
+; Byte immediately after _foreColor; word foreground setters and VGA8 image
+; expansion access this as the other byte of the encoded foreground word.
+; Adjacent byte definition remains explicit.
 _gfx_foreground_high_byte		db	0
+; Raster attribute setters store background colour here (byte for
+; planar/Tandy, word for mono/VGA8); window text/rectangle clearing reads it
+; as int. Word accesses span the following separately defined byte.
 _gfx_background_colour		db	0
+; Byte following background colour low byte; VGA8 text/image expansion loads
+; it and word attribute setters include it. No independent colour or buffer
+; extent is claimed.
 _gfx_background_high_byte		db	0
+; Monochrome attribute setter stores encoded third argument as a word based
+; here; other callers combine the low byte with foreground colour for
+; patterned fills. Word spans the following pattern-offset byte.
 _gfx_fill_pattern		db	0		; fill pattern
+; High byte of the mono pattern word (third attribute argument masked by
+; 70F0h), added to row-phase index before reading mono fill patterns. Separate
+; byte spelling retained.
 _gfx_fill_pattern_offset		db	0
+; clip_rects assigns piece.left minus requested left; raster routines add it
+; while positioning source pixels, and the input handler saves/restores it.
+; DOS: S00:31AD:0D06 gfx_planar_put_picture_raw, S00:31AD:0F56
+; gfx_planar_prepare_bitmap_row, S00:31AD:1213 gfx_planar_put_image_raw.
 _gfx_clip_left_pixels	dw	0
+; clip_rects assigns requested right minus piece.right; raster routines
+; subtract it from the right edge, and the input handler saves/restores it.
+; DOS: S00:31AD:0D06 gfx_planar_put_picture_raw, S00:31AD:0F56
+; gfx_planar_prepare_bitmap_row, S00:31AD:1213 gfx_planar_put_image_raw.
 _gfx_clip_right_pixels	dw	0
+; Mono/Tandy preparation reuses low byte while computing trims then stores
+; end-of-row skip; row helpers add its word to SI. VGA8 stores left+right
+; trims as a word. Scratch meaning is backend dependent, word/byte aliasing
+; retained.
 _gfx_blit_row_skip_bytes		dw	0
+; Mono/Tandy setup stores mask selected by left pixel phase; row helpers merge
+; only the covered edge bits/nibbles. Per-call byte scratch, sometimes
+; intersected with right mask for one-byte spans.
 _gfx_blit_left_edge_mask		db	0
+; Mono/Tandy setup stores mask selected by right pixel phase; row helpers
+; preserve destination bits outside the edge. Per-call byte scratch.
 _gfx_blit_right_edge_mask		db	0
+; Mono preparation stores x&7; Tandy stores (x&1)*4. Row helpers use it as a
+; bit shift when aligning source pixels to destination bytes.
 _gfx_blit_bit_shift		db	0
+; Mono stores ((x&7)+(left_trim&7))>>3; Tandy stores the analogous parity sum
+; >>1. Added to destination/source row offsets and subtracted from byte
+; counts; word reads include the next separately zero byte.
 _gfx_blit_leading_byte_carry		db	0
 		db	0
+; Mono row preparation stores clipped BL byte span here after subtracting the
+; leading phase carry; row and pattern loops restore their byte count from it.
+; Per-call byte scratch.
 _gfx_mono_blit_span_bytes		db	0
+; Mono setup stores ceil(width/8) in low byte; Tandy packed setup stores
+; ceil(width/2). Shifted row converters use the low byte as source-byte count.
+; Word declared but byte writes preserved; no width-range guarantee.
 _gfx_blit_source_row_bytes		dw	0
+; gfx_reset_driver_callbacks loads this far pointer to
+; gfx_empty_driver_callback and repeats it through the callback array. DOS:
+; root:1B4E:0025 gfx_reset_driver_callbacks.
 _gfx_empty_callback_pointer		dd	_gfx_empty_driver_callback	; empty driver entry
+; gfx_reset_driver_callbacks fills the array at this pointer;
+; gfx_install_driver_callbacks copies 50 words of driver entries into it. DOS:
+; root:1B4E:0025 gfx_reset_driver_callbacks, root:1B4E:0165
+; gfx_install_driver_callbacks.
 _gfx_callback_table_pointer		dd	_gfx_set_attributes_hook		; driver entry table (25 far pointers)
+; Raster driver init fills word offsets for each screen row and bitmap
+; blitters index by doubled y. The registered byte array includes 964 bytes;
+; no new capacity/ownership claim.
 _gfx_screen_row_offsets		db	964 dup (0)
+; ConvColor masks the supplied color to four bits, XLATs through this table
+; and combines the translated nibble with the original upper bits. DOS:
+; S00:31AD:1AE7 gfx_planar_init_320x200, S03:3126:0140 gfx_tandy_init_tandy,
+; root:1B4E:000D ConvColor.
 _gfx_colour_translation		db	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15	; colour map
 		; 16-byte fill patterns
+; Planar rectangle fill indexes 16-byte pattern records here and combines with
+; the current colour. Static pattern bytes; original ownership proof
+; unchanged.
 _gfx_planar_fill_patterns	label	byte
 		db	55h, 55h, 0AAh, 0AAh, 55h, 55h, 0AAh, 0AAh, 55h, 55h, 0AAh, 0AAh, 55h, 55h, 0AAh, 0AAh
 		db	0BBh, 0BBh, 0DDh, 0DDh, 0EEh, 0EEh, 77h, 77h, 0BBh, 0BBh, 0DDh, 0DDh, 0EEh, 0EEh, 77h, 77h
 		db	16 dup (0FFh)
 		db	16 dup (0)
 		db	10h, 10h, 04h, 04h, 10h, 10h, 04h, 04h, 10h, 10h, 04h, 04h, 10h, 10h, 04h, 04h
+; Monochrome fill paths index pattern bytes based here; static 16-byte pattern
+; records also extend the preceding pattern emission. Physical object boundary
+; not newly asserted.
 _gfx_mono_fill_patterns		db	16 dup (0)
 		db	44h, 44h, 22h, 22h, 11h, 11h, 88h, 88h, 44h, 44h, 22h, 22h, 11h, 11h, 88h, 88h
 		db	55h, 55h, 0AAh, 0AAh, 55h, 55h, 0AAh, 0AAh, 55h, 55h, 0AAh, 0AAh, 55h, 55h, 0AAh, 0AAh

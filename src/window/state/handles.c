@@ -11,4 +11,9 @@
  * Supported functional footprint, not historical allocation or placement.
  */
 
+/* Window resource handles indexed by the window ID high byte.
+ * win_LoadWindow installs the loaded handle; final unlock can discard
+ * a closed discardable window and clear its entry. The 34-slot source
+ * view is supported by shipped resources, not a proven original capacity.
+ */
 char far * far * near win_handles[34];

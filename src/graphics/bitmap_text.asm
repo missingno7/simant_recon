@@ -17,13 +17,30 @@ _DATA	segment word public 'DATA'
 	extrn	_fontWidth:byte
 	extrn	_gfx_display_mode:byte
 	public	_text_bitmap_width, _text_bitmap_height, _text_bitmap_pixels
+; bitmap_text stores the generated string width here and passes this address
+; as the scratch bitmap; the following word is height. DOS: root:1FBD:0000
+; GPutStr.
 _text_bitmap_width		dw	0		; text bitmap: width, height, pixel rows
+; bitmap_text copies the active font height here before generating pixels into
+; the immediately following buffer. DOS: root:1FBD:0000 GPutStr.
 _text_bitmap_height		dw	0
+; bitmap_text writes glyph rows here and font_InitFonts uses this address as
+; the output bitmap's bits pointer. DOS: root:1FBD:0000 GPutStr,
+; root:24AB:047D font_InitFonts.
 _text_bitmap_pixels		db	1040 dup (0)
+; bitmap_text copies the input string into this buffer then reads it while
+; producing the bitmap; the current assembly reserves 79 bytes. DOS:
+; root:1FBD:0000 GPutStr.
 _text_bitmap_string_copy		db	79 dup (0)	; copy of the string (at most 79 characters)
 ; Terminates the preceding 79-byte copy after the bounded 80-byte copy loop.
+; GPutStr copies at most80 bytes into a 79-byte string copy plus this byte,
+; then clears this byte in both font-width branches. Original bounded cases
+; lengths1,78,79,80,81 confirm maximum79 rendered characters and a zero
+; terminator, widths4 and8; bounded.json.
 _text_bitmap_string_terminator		db	0
 		db	160 dup (0)	; not referenced
+; bitmap_text translates high characters through this table before accessing
+; the small fixed-font glyphs. DOS: root:1FBD:0000 GPutStr.
 _text_small_font_fold_table		db	'cueaaaaceeeiiiAAEaAooouuyoucLYPfaiounNao'	; folding of characters 80h-A7h
 _DATA	ends
 DGROUP	group	_DATA

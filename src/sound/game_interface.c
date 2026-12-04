@@ -16,6 +16,10 @@
 #include "game_ids.h"
 
 
+/* One-time sound setup latch: 0 initially; snd_init_driver_once sets 1
+ * after driver setup, but mode 0 leaves it clear. myBeginSong, myBeginSound
+ * and completion/effect wrappers use it to admit requests.
+ */
 int snd_interface_initialized = 0;
 
 extern int far snd_requested_driver_mode;

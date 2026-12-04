@@ -1355,7 +1355,7 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 220,
+          "line": 224,
           "anchor": "SetSRandSeed(seed);",
           "symbol": "RandWorld",
           "address": "S08:35F5:0050"
@@ -1383,7 +1383,7 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 412,
+          "line": 416,
           "anchor": "YMapSeeds[0][i] = (RRand(0x7fff) - 0xc000) & 0x7fff;",
           "symbol": "RandYard",
           "address": "S08:35F5:059B"
@@ -1411,7 +1411,7 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 626,
+          "line": 630,
           "anchor": "MakeRedQueen(x + 2, y, 2);",
           "symbol": "PlaceRedQueen",
           "address": "S08:35F5:0D12"
@@ -2292,7 +2292,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 904,
+          "line": 924,
           "anchor": "void far DrawSpider(void);",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
@@ -2361,7 +2361,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1110,
+          "line": 1130,
           "anchor": "void far DrawPalps(int x, int y, int dir);",
           "symbol": "DrawPalps",
           "address": "root:0250:2166"
@@ -2394,7 +2394,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1830,
+          "line": 1850,
           "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)",
           "symbol": "DrawCurBalloons",
           "address": "root:0250:454D"
@@ -2499,7 +2499,7 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 617,
+          "line": 626,
           "anchor": "x = SRand1(400) + 50;",
           "symbol": "DrawRain",
           "address": "S13:384C:0E11"
@@ -2540,7 +2540,7 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 653,
+          "line": 662,
           "anchor": "if (i >= 16 || QueenStorageB <= i)",
           "symbol": "DrawSwarm",
           "address": "S13:384C:0EE0"
@@ -2639,7 +2639,7 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 565,
+          "line": 574,
           "anchor": "if (RainOn)",
           "symbol": "Draw_SimYard",
           "address": "S13:384C:0B07"
@@ -2696,7 +2696,7 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 311,
+          "line": 320,
           "anchor": "if (GamePaused == GAME_RUNNING && MacTickCount() > BoyMsgCnt)",
           "symbol": "DrawSimKid",
           "address": "S13:384C:047E"
@@ -2733,14 +2733,14 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 945,
+          "line": 965,
           "anchor": "PreDrawBalloons();",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 946,
+          "line": 966,
           "anchor": "if (spider_redraw_tile_left != 500)",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
@@ -3456,7 +3456,7 @@
       "dos": [
         {
           "file": "src/window/lifecycle.c",
-          "line": 260,
+          "line": 272,
           "anchor": "win_raise_and_reclip(win);",
           "symbol": "win_Open",
           "address": "root:20E8:04B6"
@@ -3503,7 +3503,7 @@
       "dos": [
         {
           "file": "src/window/events.c",
-          "line": 257,
+          "line": 261,
           "anchor": "!PointInRect(&ev->h, &r)",
           "symbol": "win_dispatch_desktop_click",
           "address": "root:218D:0451"
@@ -3552,7 +3552,7 @@
         },
         {
           "file": "src/window/events.c",
-          "line": 229,
+          "line": 233,
           "anchor": "input_pop_event(&ev);",
           "symbol": "win_FlushEvents",
           "address": "root:218D:042B"
@@ -3724,7 +3724,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 932,
+          "line": 952,
           "anchor": "clip_Push();",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
@@ -3777,7 +3777,7 @@
         },
         {
           "file": "src/sound/game_interface.c",
-          "line": 78,
+          "line": 82,
           "anchor": "void far myBeginSound(int a, int b, int c)",
           "symbol": "myBeginSound",
           "address": "root:00DF:00E8"
@@ -4463,11 +4463,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 431,
+          "line": 435,
           "anchor": "void far GenerateTutorial(void)",
           "symbol": "GenerateTutorial",
           "address": "S08:35F5:07C2",
-          "end_line": 446,
+          "end_line": 450,
           "extent_sha256": "bcfdb575e9e1f653211639c5fb41b386cf3ed2f586d66355bad7f8702b8c6919"
         }
       ],
@@ -4496,11 +4496,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 196,
+          "line": 200,
           "anchor": "void far InitSimVars(void)",
           "symbol": "InitSimVars",
           "address": "S08:35F5:0000",
-          "end_line": 206,
+          "end_line": 210,
           "extent_sha256": "4d5e86912f00e6cc499cb25be0f1e5a0c6d6d247a5955bb398241b006456369e"
         }
       ],
@@ -4529,11 +4529,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 518,
+          "line": 522,
           "anchor": "void far InitYelloAnt(void)",
           "symbol": "InitYelloAnt",
           "address": "S08:35F5:0A00",
-          "end_line": 564,
+          "end_line": 568,
           "extent_sha256": "71ec10d3a5fb9712577b87b551abc1ed325cdcae089079dacd9482a0e004304f"
         }
       ],
@@ -4562,11 +4562,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 593,
+          "line": 597,
           "anchor": "void far MakeBlkQueen(int x, int y, int dir)",
           "symbol": "MakeBlkQueen",
           "address": "S08:35F5:0C4C",
-          "end_line": 604,
+          "end_line": 608,
           "extent_sha256": "e3f4b9179b6bb8e9c249e31bfb3e3dbbcd55d1febe7b3da8d3ba28aa30d2dee7"
         }
       ],
@@ -4595,11 +4595,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 629,
+          "line": 633,
           "anchor": "void far MakeRedQueen(int x, int y, int dir)",
           "symbol": "MakeRedQueen",
           "address": "S08:35F5:0DA0",
-          "end_line": 640,
+          "end_line": 644,
           "extent_sha256": "16b35d4d92dfdd12c8668c74695814dc6ad5dcb768ac39f9bdce395a2ad913ab"
         }
       ],
@@ -4760,14 +4760,14 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1104,
+          "line": 1124,
           "anchor": "spider_redraw_tile_left = SpidX / 16 - x - 3;",
           "symbol": "PreDrawSpider",
           "address": "root:0250:179F"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1192,
+          "line": 1212,
           "anchor": "for (idx = ty * 40 + (tx = spider_redraw_tile_left), n = 0; n < 7; n++, tx++, p += w, idx++) {",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
@@ -4842,14 +4842,14 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1105,
+          "line": 1125,
           "anchor": "spider_redraw_tile_top = SpidY / 16 - y - 3;",
           "symbol": "PreDrawSpider",
           "address": "root:0250:179F"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1192,
+          "line": 1212,
           "anchor": "for (idx = ty * 40 + (tx = spider_redraw_tile_left), n = 0; n < 7; n++, tx++, p += w, idx++) {",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
@@ -4924,7 +4924,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1477,
+          "line": 1497,
           "anchor": "ed_MoveTo(x + spider_diagonal_leg_anchor_x[0], y + Dy[0]);",
           "symbol": "DrawLegs",
           "address": "root:0250:2744"
@@ -5042,7 +5042,7 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 655,
+          "line": 659,
           "anchor": "value = sine_quadrant_resource[index];",
           "symbol": "fracSIN",
           "address": "S08:35F5:0E67"
@@ -5163,7 +5163,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1830,
+          "line": 1850,
           "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)",
           "symbol": "DrawCurBalloons",
           "address": "root:0250:454D"

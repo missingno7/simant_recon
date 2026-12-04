@@ -59,6 +59,16 @@ class Citations(unittest.TestCase):
         counts, problems, _ = self.run_on(old, write=False)
         self.assertEqual(counts['missing'], 1)
 
+    def test_hash_pinned_range_that_moved_is_found_by_its_hash(self):
+        lines = (ROOT / 'src/simulation/state/yellow_movement.c').read_text(encoding='latin1').splitlines()
+        n = next(i + 1 for i, v in enumerate(lines) if v.strip() == 'int far YellowDied;')
+        pinned = citations.block_hash(lines[n - 1:n])
+        stale = {'c': {'file': 'src/simulation/state/yellow_movement.c', 'first': n + 3, 'last': n + 3,
+                       'sha256': pinned}}
+        counts, problems, after = self.run_on(stale, write=True)
+        self.assertEqual((counts['moved'], problems), (1, []))
+        self.assertEqual((after['c']['first'], after['c']['last']), (n, n))
+
 
 if __name__ == '__main__':
     unittest.main()

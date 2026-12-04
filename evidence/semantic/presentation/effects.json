@@ -220,7 +220,7 @@
       "rng_sites": [
         {
           "caller": "DrawPalps",
-          "line": 1334,
+          "line": 1354,
           "callee": "SRand1"
         }
       ]
@@ -395,17 +395,17 @@
       "rng_sites": [
         {
           "caller": "DrawSpider",
-          "line": 1231,
+          "line": 1251,
           "callee": "SRand64"
         },
         {
           "caller": "DrawSpider",
-          "line": 1232,
+          "line": 1252,
           "callee": "SRand2"
         },
         {
           "caller": "DrawSpider",
-          "line": 1244,
+          "line": 1264,
           "callee": "SRand32"
         }
       ]
@@ -593,33 +593,23 @@
       "rng_sites": [
         {
           "caller": "DrawCurBalloons",
-          "line": 1842,
+          "line": 1862,
           "callee": "SRand32"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1843,
+          "line": 1863,
           "callee": "SRand2"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1851,
+          "line": 1871,
           "callee": "SRand32"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1852,
+          "line": 1872,
           "callee": "SRand2"
-        },
-        {
-          "caller": "DrawCurBalloons",
-          "line": 1877,
-          "callee": "SRand32"
-        },
-        {
-          "caller": "DrawCurBalloons",
-          "line": 1878,
-          "callee": "SRand4"
         },
         {
           "caller": "DrawCurBalloons",
@@ -634,11 +624,21 @@
         {
           "caller": "DrawCurBalloons",
           "line": 1917,
-          "callee": "SRand64"
+          "callee": "SRand32"
         },
         {
           "caller": "DrawCurBalloons",
           "line": 1918,
+          "callee": "SRand4"
+        },
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1937,
+          "callee": "SRand64"
+        },
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1938,
           "callee": "SRand2"
         }
       ]
@@ -775,12 +775,12 @@
       "rng_sites": [
         {
           "caller": "DrawRain",
-          "line": 617,
+          "line": 626,
           "callee": "SRand1"
         },
         {
           "caller": "DrawRain",
-          "line": 618,
+          "line": 627,
           "callee": "SRand1"
         }
       ]
@@ -920,32 +920,32 @@
       "rng_sites": [
         {
           "caller": "DrawSwarm",
-          "line": 656,
+          "line": 665,
           "callee": "SRand16"
         },
         {
           "caller": "DrawSwarm",
-          "line": 657,
+          "line": 666,
           "callee": "SRand16"
         },
         {
           "caller": "DrawSwarm",
-          "line": 659,
+          "line": 668,
           "callee": "SRand1"
         },
         {
           "caller": "DrawSwarm",
-          "line": 661,
+          "line": 670,
           "callee": "SRand1"
         },
         {
           "caller": "DrawSwarm",
-          "line": 684,
+          "line": 693,
           "callee": "SRand1"
         },
         {
           "caller": "DrawSwarm",
-          "line": 686,
+          "line": 695,
           "callee": "SRand1"
         }
       ]

@@ -12,4 +12,7 @@
  *   pattern resource header into this 24-byte near buffer.
  */
 
+/* LoadMonoPats copies exactly 24 bytes after the first pattern resource
+ * header and complements each byte here for monochrome minimap use.
+ */
 unsigned char near mono_pattern_inverted_prefix[24];

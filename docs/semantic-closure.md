@@ -448,3 +448,12 @@ words selecting the graphical yard or the cutaway house, and applies even when t
 is closed; a zero meow roll skips both the sit and chase checks, and Win16 and Macintosh keep
 that early return. Open: automatic Mac ribbon expiry, red-nest birth placement and
 special-tool exits lack direct comparison.
+
+### Meaning comments on globals (2026-12-04)
+
+418 global definitions gained or expanded a short evidence comment (meaning, units, range,
+sentinels, lifetime, readers and writers), every module re-proven exact; 151 existing comments
+were kept and 57 globals stay uncommented, each listed with the evidence it lacks
+(`build/workers/global-meaning/RESULT.md` in the working tree that produced it). Registry
+citations were carried across the inserted comment lines; `tools/citations.py` now also
+re-points hash-pinned line ranges.

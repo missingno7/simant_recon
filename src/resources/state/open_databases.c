@@ -61,5 +61,14 @@ typedef struct OpenDBRec {
     int dirty;
 } OpenDBRec;
 
+/* Four database slots, addressed by OpenDB/FindIndex/DBRecall.
+ * GetFreeHandle initially clears name[0]; an empty name marks a free slot,
+ * and CloseDB clears it again. Each live slot retains the root path, loaded
+ * index, file descriptors, data header and dirty flag (124 DOS bytes).
+ */
 OpenDBRec far openDBData[4];
+/* Database-slot numbers in resource search order: db_SetDataBase appends
+ * an OpenDB result, db_LoadObject probes entries 0..db_numOfHandles-1.
+ * The backing view has four words; this array is not a DOS file-handle table.
+ */
 int far db_handles[4];

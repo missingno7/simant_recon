@@ -48,22 +48,63 @@ _DATA	segment word public 'DATA'
 ; destination at 1DF0/1DF2, step bytes), the per-mode init dispatch table (1E00: near offsets of
 ; this segment), a 200-word row-offset table filled at run time (1E06), the current plot
 ; procedure (1F96) and the per-mode plot dispatch table (1F98).
+; graphics/lines.asm: target setup copies bitmap header word 0; init routines
+; derive storage stride from it.
 _line_bitmap_width_pixels	dw	0
+; graphics/lines.asm: target setup copies bitmap header word 1; init fills one
+; row-offset entry per row.
 _line_bitmap_height_pixels	dw	0
+; graphics/lines.asm: target setup stores width-1; clipper rejects/clips x
+; beyond this inclusive pixel bound.
 _line_clip_max_x	dw	0
+; graphics/lines.asm: target setup stores height-1; clipper rejects/clips y
+; beyond this inclusive pixel bound.
 _line_clip_max_y	dw	0
+; graphics/lines.asm: target setup saves ES of the bitmap; line rasterizers
+; load ES from it before pixel writes.
 _line_bitmap_bits_segment	dw	0
+; graphics/lines.asm: target setup stores bitmap offset+4, after width/height
+; header; row-offset initialization starts here.
 _line_bitmap_bits_offset	dw	0
+; graphics/lines.asm: rasterizers store absolute endpoint x difference and
+; sometimes increment it for equal slopes; mutable span scratch, not always
+; the raw distance.
 _line_abs_dx_work	dw	0
+; graphics/lines.asm: rasterizers store absolute endpoint y difference; used
+; in slope/iteration calculations.
 _line_abs_dy_work	dw	0
+; graphics/lines.asm: rasterizers store 1 iff original x2-x1 is negative, else
+; 0; controls endpoint swaps and iteration direction.
 _line_negative_dx	db	0
+; graphics/lines.asm: rasterizers store 1 iff original y2-y1 is negative, else
+; 0; controls iteration direction.
 _line_negative_dy	db	0
+; graphics/lines.asm: clipper clears this word then XORs 1 for each endpoint
+; exchange and restores the original endpoint order on success. It is not an
+; outcode despite the older registry grounding.
 _line_endpoints_swapped	dw	0
+; graphics/lines.asm: line rasterizers save input AX after clipping, then
+; mask/replicate it for pixel writes; per-call colour scratch.
 _line_colour_work	dw	0
+; line initialization takes its derived row-byte count, shifts right twice,
+; stores it here; rasterizers add it while advancing bitmap data. Exact
+; formula is proven, broader layout interpretation remains open.
 _line_rowbytes_div_four	dw	0
+; gfx_buffer_line_target selects one of the three named setup routines from
+; this word table using the supplied buffer format. DOS: root:16B5:0033
+; gfx_buffer_line_target.
 _gfx_buffer_line_init_table	dw	_gfx_buffer_line_init_mono, _gfx_buffer_line_init_packed4, _gfx_buffer_line_init_planar
+; graphics/lines.asm: init fills word entries with the bits offset plus
+; cumulative row stride, one entry per header height; line paths index by
+; doubled y. Declared 200 words; bounds are not newly proven.
 _line_bitmap_row_offsets	dw	200 dup (0)
+; buffer-line setup copies a callback from g_1F98 here; the public line entry
+; invokes this near pointer. DOS: root:16B5:0008 gfx_buffer_line,
+; root:16B5:0033 gfx_buffer_line_target.
 _gfx_buffer_line_draw_pointer	dw	0
+; the three entries point to gfx_buffer_line_mono, gfx_buffer_line_packed4 and
+; gfx_buffer_line_planar4; setup selects the matching entry. DOS:
+; root:16B5:0033 gfx_buffer_line_target.
 _gfx_buffer_line_draw_table	dw	_gfx_buffer_line_mono, _gfx_buffer_line_packed4, _gfx_buffer_line_planar4
 _DATA	ends
 DGROUP	group	_DATA

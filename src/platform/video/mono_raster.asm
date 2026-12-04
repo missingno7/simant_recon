@@ -73,6 +73,8 @@ _DATA	segment word public 'DATA'
 ; S01 private data (DGROUP:2118-219B): raster scratch byte, the dispatch table the game
 ; calls through, a far pointer to it, the text-mode page word and the 6845 CRTC tables
 ; (gfx_mono_set_mda_text programs the CRTC from _gfx_mda_text_crtc_values).
+; mono fill saves the selected row-pattern byte before its row helper and
+; reloads BH afterwards. Temporary byte, not persistent pattern configuration.
 _gfx_mono_row_pattern_scratch	db	0
 	db	0
 DispatchS01	label	dword
@@ -101,9 +103,19 @@ DispatchS01	label	dword
 	dd	_gfx_mono_reserved_noop
 	dd	_gfx_mono_set_raster_op
 	dd	_gfx_mono_move_box
+; Far pointer initialized to DispatchS01; mono mode setup copies the 25-entry
+; driver dispatch through it.
 _gfx_mono_dispatch_pointer	dd	DGROUP:DispatchS01
+; mono mode setup stores 40h/11h/0Fh/10h then passes this word to
+; gfx_video_bios_ax (INT10h). Stored selected BIOS mode value, initialized
+; 10h.
 _gfx_mono_bios_mode	dw	0010h
+; gfx_mono_set_hercules_graphics passes these 12 bytes to the 6845
+; register-programming loop before setting BIOS mode storage to 6.
 _gfx_hercules_crtc_values	db	035h, 02Dh, 02Eh, 7, 05Bh, 2, 057h, 057h, 2, 3, 0, 0
+; Twelve bytes passed by gfx_mono_set_mda_text to the 6845
+; register-programming loop before setting BIOS mode 7. Immutable register
+; values, not pixel data.
 _gfx_mda_text_crtc_values	db	061h, 050h, 052h, 00Fh, 019h, 6, 019h, 019h, 2, 00Dh, 00Bh, 00Ch
 _DATA	ends
 DGROUP	group	_DATA

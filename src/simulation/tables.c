@@ -88,6 +88,12 @@ unsigned char far LastRedEgg[4] = { 0 };
  * a successful placement). SaveRec preserves the 4 bytes. */
 unsigned char far LastFoodDrop[4] = { 0 };
 int far LayDownQueenMode =  0 ;
+/* First DOS word is the unsaved-game latch. DoAntSim sets 1; NewGame
+ * clears it, SaveGame clears it after writing, and LoadGame clears it
+ * after filename selection BEFORE open/read, even if those later fail.
+ * MenuQuit/LoadGame test it before prompting. The following 74 bytes in
+ * this storage view are not additional dirty flags.
+ */
 unsigned char far gGameNeedsSaving[76] = {
     0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x07, 0x00, 0x09, 0x00, 0x0A, 0x00, 0x0B, 0x00, 0x0D, 0x00,
     0x0E, 0x00, 0x0F, 0x00, 0x11, 0x00, 0x12, 0x00, 0x13, 0x00, 0x14, 0x00, 0x17, 0x00, 0x15, 0x00,
@@ -212,6 +218,9 @@ unsigned char far cheat_key_count[186] = {
     0x61, 0x74, 0x69, 0x6F, 0x6E, 0x2E, 0x00, 0x00, 0x00, 0x00
 };
 unsigned char far fd_3D57_0798[8] = { 0 };
+/* Ground tileset resource ID retained by MakeYard/MakeHouse and LoadGame
+ * for OverlayTileSet(0,id): 1000 yard, 1001 house; starts at 1000.
+ */
 int far CurGndTileID = 1000;
 int far TutorCnt =  0 ;
 int far TutLesson = 1;
@@ -245,23 +254,47 @@ unsigned char far GameSpeed[14] = {
 unsigned char far IdealCaste[14] = {
     0x3C, 0x00, 0x28, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x06, 0x00, 0x02, 0x00
 };
+/* Caste-window automatic/manual selection: initControls sets 1;
+ * ProcCasteEvent writes 0 for manual/preset/triangle input and 1 for auto.
+ * Saved word; no direct caste-production reader is established.
+ */
 int far CasteAuto = 1;
 int far ShowPercentCaste = 1;
+/* initControls copies these three little-endian unsigned words into
+ * casteLevels and preset 0: (0,0x9999,0x6666), on the 0..65535 scale.
+ */
 unsigned char far casteLevelDefaults[6] = {
     0x00, 0x00, 0x99, 0x99, 0x66, 0x66
 };
+/* Saved six-byte caste triangle triples; ProcCasteEvent selects slots
+ * 0..2 and overwrites the selected triple after dragging. initControls
+ * resets slot 0 from casteLevelDefaults; the fourth stored triple has no
+ * selector established by that event handler.
+ */
 unsigned char far casteSetLevels[24] = {
     0x00, 0x00, 0x99, 0x99, 0x66, 0x66, 0xFF, 0x7F, 0xFF, 0x3F, 0xFF, 0x3F, 0x00, 0x00, 0xFF, 0xFF,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF
 };
+/* initControls copies these three little-endian unsigned words into
+ * modeLevels and preset 0: (0x9999,0x3333,0x3333), on the 0..65535 scale.
+ */
 unsigned char far modeLevelDefaults[6] = {
     0x99, 0x99, 0x33, 0x33, 0x33, 0x33
 };
+/* Saved six-byte activity triangle triples; ProcModeEvent selects slots
+ * 0..2 and overwrites the selected triple after dragging. initControls
+ * resets slot 0 from modeLevelDefaults; the fourth stored triple has no
+ * selector established by that event handler.
+ */
 unsigned char far modeSetLevels[24] = {
     0x99, 0x99, 0x33, 0x33, 0x33, 0x33, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF
 };
 int far HistCnt = 63;
+/* History-series pointers read as arrays of DOS words by drawHistGraph;
+ * its selected index is (graph&1)*5+(graph>>1). AltHistGraphs is the
+ * interior view beginning at entry 10, not a second allocated table.
+ */
 void far * far HistGraphs[20] = {
     H_BPop, H_BFood, H_BHeal, H_FoodA, H_ADead, H_RPop, H_RFood, H_RHeal, H_PDead, H_FDead, H_RPop, H_RFood, H_RHeal, H_FoodA, H_FDead, H_BPop, H_BFood, H_BHeal, H_FDead, H_PDead
 };
@@ -312,97 +345,228 @@ signed char far SeatX[8] = {
 signed char far SeatY[8] = {
     0xFF, 0xFF, 0x00, 0x01, 0x01, 0x01, 0x00, 0xFF
 };
+/* Four little-endian word picture offsets (0,1,2,1) used by SpiderDialog
+ * with frame 0..3, added to PIC_SPIDER_DIALOG_FRAME_BASE. Immutable.
+ */
 unsigned char far AnTab[8] = {
     0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x01, 0x00
 };
+/* Immutable signed pixel x offsets for the eight direction body
+ * bitmaps in DrawSpider (index SpidDir). Added to the composite origin
+ * 0x30; display mode 2 scales the position by 3/4.
+ */
 signed char far BodX[8] = {
     0xFA, 0xEC, 0xE7, 0xEC, 0xFA, 0xF8, 0xF6, 0xF7
 };
+/* Immutable signed pixel y offsets for the eight direction body
+ * bitmaps in DrawSpider (index SpidDir). Added to the composite origin
+ * 0x30; display mode 2 scales the position by 3/4.
+ */
 signed char far BodY[8] = {
     0xF6, 0xF8, 0xFA, 0xEC, 0xE6, 0xEC, 0xFA, 0xF7
 };
+/* First four bytes are signed pixel x offsets for dying spider body
+ * frames, indexed by Scycle in DrawSpider and added to 0x30. Mode 2
+ * scales by 3/4.
+ */
 signed char far DBodX[4] = {
     0xE5, 0xEB, 0xF2, 0xF2
 };
+/* First four bytes are signed pixel y offsets for dying spider body
+ * frames, indexed by Scycle in DrawSpider and added to 0x30. Mode 2
+ * scales by 3/4. The remaining 16 bytes have no meaning established here.
+ */
 signed char far DBodY[20] = {
     0xE7, 0xF1, 0xF6, 0xF6, 0x05, 0x0A, 0x0A, 0x08, 0x04, 0xF8, 0xF6, 0xF4, 0xF6, 0xFD, 0xFC, 0x02,
     0x07, 0x02, 0xFC, 0xFB
 };
+/* Four immutable signed pixel x offsets for the spider palp joint
+ * in the cardinal base orientation. DrawPalps uses index 0 when SMode<=1 and
+ * MeSMode<6,
+ * otherwise SRand1(4), and rotates/reflects the coordinates by direction.
+ */
 signed char far PxT[4] = {
     0x06, 0x07, 0x08, 0x09
 };
+/* Four immutable signed pixel y offsets for the spider palp joint
+ * in the cardinal base orientation. DrawPalps uses index 0 when SMode<=1 and
+ * MeSMode<6,
+ * otherwise SRand1(4), and rotates/reflects the coordinates by direction.
+ */
 signed char far PyT[4] = {
     0xF0, 0xF0, 0xF0, 0xF1
 };
+/* Four immutable signed pixel x offsets for the spider palp tip
+ * in the cardinal base orientation. DrawPalps uses index 0 when SMode<=1 and
+ * MeSMode<6,
+ * otherwise SRand1(4), and rotates/reflects the coordinates by direction.
+ */
 signed char far PxT2[4] = {
     0x03, 0x03, 0x05, 0x06
 };
+/* Four immutable signed pixel y offsets for the spider palp tip
+ * in the cardinal base orientation. DrawPalps uses index 0 when SMode<=1 and
+ * MeSMode<6,
+ * otherwise SRand1(4), and rotates/reflects the coordinates by direction.
+ */
 signed char far PyT2[4] = {
     0xF1, 0xEF, 0xEE, 0xEE
 };
+/* Four immutable signed pixel x offsets for the spider palp joint
+ * in the diagonal base orientation. DrawPalps uses index 0 when SMode<=1 and
+ * MeSMode<6,
+ * otherwise SRand1(4), and rotates/reflects the coordinates by direction.
+ */
 signed char far PxD[4] = {
     0x10, 0x11, 0x11, 0x11
 };
+/* Four immutable signed pixel y offsets for the spider palp joint
+ * in the diagonal base orientation. DrawPalps uses index 0 when SMode<=1 and
+ * MeSMode<6,
+ * otherwise SRand1(4), and rotates/reflects the coordinates by direction.
+ */
 signed char far PyD[4] = {
     0xFA, 0xFB, 0xFC, 0xFD
 };
+/* Four immutable signed pixel x offsets for the spider palp tip
+ * in the diagonal base orientation. DrawPalps uses index 0 when SMode<=1 and
+ * MeSMode<6,
+ * otherwise SRand1(4), and rotates/reflects the coordinates by direction.
+ */
 signed char far PxD2[4] = {
     0x0D, 0x0F, 0x10, 0x11
 };
+/* Four immutable signed pixel y offsets for the spider palp tip
+ * in the diagonal base orientation. DrawPalps uses index 0 when SMode<=1 and
+ * MeSMode<6,
+ * otherwise SRand1(4), and rotates/reflects the coordinates by direction.
+ */
 signed char far PyD2[4] = {
     0xF8, 0xF8, 0xF9, 0xFA
 };
+/* Four immutable signed pixel x anchors for cardinal spider legs.
+ * DrawLegs joins each anchor to its phase-indexed joint and tip,
+ * rotating/reflecting the coordinates for other directions.
+ */
 signed char far Lx[4] = {
     0x05, 0x06, 0x05, 0x04
 };
+/* Four immutable signed pixel y anchors for cardinal spider legs.
+ * DrawLegs joins each anchor to its phase-indexed joint and tip,
+ * rotating/reflecting the coordinates for other directions.
+ */
 signed char far Ly[4] = {
     0xFA, 0xFD, 0xFF, 0x01
 };
+/* Immutable signed pixel x offsets of cardinal spider leg 1
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L1xA[8] = {
     0x0E, 0x0F, 0x0E, 0x0C, 0x0A, 0x0A, 0x0B, 0x0D
 };
+/* Immutable signed pixel x offsets of cardinal spider leg 1
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L1xB[8] = {
     0x15, 0x16, 0x16, 0x17, 0x17, 0x14, 0x12, 0x12
 };
+/* Immutable signed pixel x offsets of cardinal spider leg 2
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L2xA[8] = {
     0x0E, 0x0D, 0x0E, 0x11, 0x13, 0x12, 0x10, 0x0F
 };
+/* Immutable signed pixel x offsets of cardinal spider leg 2
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L2xB[8] = {
     0x23, 0x21, 0x20, 0x20, 0x22, 0x22, 0x22, 0x23
 };
+/* Immutable signed pixel x offsets of cardinal spider leg 3
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L3xA[8] = {
     0x0E, 0x0D, 0x0E, 0x10, 0x10, 0x0E, 0x0C, 0x0E
 };
+/* Immutable signed pixel x offsets of cardinal spider leg 3
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L3xB[8] = {
     0x21, 0x21, 0x21, 0x21, 0x1E, 0x1E, 0x1F, 0x21
 };
+/* Immutable signed pixel x offsets of cardinal spider leg 4
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L4xA[8] = {
     0x0B, 0x0D, 0x0B, 0x09, 0x08, 0x08, 0x09, 0x0A
 };
+/* Immutable signed pixel x offsets of cardinal spider leg 4
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L4xB[8] = {
     0x17, 0x16, 0x13, 0x15, 0x16, 0x17, 0x17, 0x17
 };
+/* Immutable signed pixel y offsets of cardinal spider leg 1
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L1yA[8] = {
     0xED, 0xF0, 0xF2, 0xF3, 0xF4, 0xF3, 0xF0, 0xEE
 };
+/* Immutable signed pixel y offsets of cardinal spider leg 1
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L1yB[8] = {
     0xD6, 0xDA, 0xDE, 0xE2, 0xE6, 0xE1, 0xDB, 0xD7
 };
+/* Immutable signed pixel y offsets of cardinal spider leg 2
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L2yA[8] = {
     0xF8, 0xF9, 0xFB, 0xFB, 0xF8, 0xFA, 0xFA, 0xF9
 };
+/* Immutable signed pixel y offsets of cardinal spider leg 2
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L2yB[8] = {
     0xF6, 0xF5, 0xEF, 0xE9, 0xE6, 0xEA, 0xEE, 0xF2
 };
+/* Immutable signed pixel y offsets of cardinal spider leg 3
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L3yA[8] = {
     0x01, 0x02, 0x03, 0x02, 0x01, 0xFF, 0xFF, 0x00
 };
+/* Immutable signed pixel y offsets of cardinal spider leg 3
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L3yB[8] = {
     0x02, 0x06, 0x0A, 0x0E, 0x0C, 0x07, 0x01, 0xFE
 };
+/* Immutable signed pixel y offsets of cardinal spider leg 4
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L4yA[8] = {
     0x09, 0x0A, 0x0B, 0x08, 0x06, 0x04, 0x06, 0x07
 };
+/* Immutable signed pixel y offsets of cardinal spider leg 4
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far L4yB[8] = {
     0x1C, 0x20, 0x1F, 0x18, 0x13, 0x10, 0x14, 0x18
 };
@@ -410,60 +574,137 @@ signed char far L4yB[8] = {
 signed char far spider_diagonal_leg_anchor_x[4] = {
     0x07, 0x06, 0x03, 0x00
 };
+/* Four immutable signed pixel y anchors for diagonal spider legs.
+ * DrawLegs joins each anchor to its phase-indexed joint and tip,
+ * rotating/reflecting the coordinates for other directions.
+ */
 signed char far Dy[4] = {
     0x00, 0x02, 0x05, 0x06
 };
+/* Immutable signed pixel x offsets of diagonal spider leg 1
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D1xA[8] = {
     0x16, 0x15, 0x13, 0x11, 0x0F, 0x10, 0x12, 0x15
 };
+/* Immutable signed pixel y offsets of diagonal spider leg 1
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D1yA[8] = {
     0xFD, 0x00, 0x00, 0x00, 0xFF, 0xFE, 0xFD, 0xFD
 };
+/* Immutable signed pixel x offsets of diagonal spider leg 2
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D2xA[8] = {
     0x10, 0x0E, 0x0D, 0x10, 0x13, 0x11, 0x0F, 0x0F
 };
+/* Immutable signed pixel y offsets of diagonal spider leg 2
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D2yA[8] = {
     0x04, 0x04, 0x07, 0x09, 0x08, 0x08, 0x07, 0x05
 };
+/* Immutable signed pixel x offsets of diagonal spider leg 3
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D3xA[8] = {
     0x08, 0x07, 0x07, 0x08, 0x09, 0x0A, 0x08, 0x09
 };
+/* Immutable signed pixel y offsets of diagonal spider leg 3
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D3yA[8] = {
     0x0D, 0x0D, 0x0E, 0x0E, 0x0E, 0x0B, 0x0A, 0x0C
 };
+/* Immutable signed pixel x offsets of diagonal spider leg 4
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D4xA[8] = {
     0xFE, 0xFF, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00
 };
+/* Immutable signed pixel y offsets of diagonal spider leg 4
+ * joint, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D4yA[8] = {
     0x12, 0x0F, 0x0C, 0x0B, 0x0D, 0x0F, 0x11, 0x0E
 };
+/* Immutable signed pixel x offsets of diagonal spider leg 1
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D1xB[8] = {
     0x2C, 0x29, 0x27, 0x24, 0x22, 0x23, 0x26, 0x29
 };
+/* Immutable signed pixel y offsets of diagonal spider leg 1
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D1yB[8] = {
     0xF2, 0xF6, 0xF9, 0xFC, 0xFF, 0xF9, 0xF3, 0xF1
 };
+/* Immutable signed pixel x offsets of diagonal spider leg 2
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D2xB[8] = {
     0x1F, 0x1E, 0x22, 0x27, 0x2A, 0x27, 0x25, 0x22
 };
+/* Immutable signed pixel y offsets of diagonal spider leg 2
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D2yB[8] = {
     0x12, 0x10, 0x0B, 0x07, 0x06, 0x09, 0x0C, 0x0F
 };
+/* Immutable signed pixel x offsets of diagonal spider leg 3
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D3xB[8] = {
     0x15, 0x12, 0x0F, 0x0C, 0x0B, 0x0F, 0x14, 0x18
 };
+/* Immutable signed pixel y offsets of diagonal spider leg 3
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D3yB[8] = {
     0x1B, 0x1D, 0x20, 0x23, 0x21, 0x1C, 0x18, 0x18
 };
+/* Immutable signed pixel x offsets of diagonal spider leg 4
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D4xB[8] = {
     0xF6, 0xFC, 0x00, 0x03, 0x00, 0xFD, 0xFA, 0xF7
 };
+/* Immutable signed pixel y offsets of diagonal spider leg 4
+ * tip, indexed by gait phase 0..7 in DrawLegs. Other directions
+ * rotate/reflect these coordinates; the opposite side uses (phase+4)&7.
+ */
 signed char far D4yB[8] = {
     0x26, 0x22, 0x1F, 0x1E, 0x21, 0x24, 0x26, 0x29
 };
+/* Four immutable little-endian (x,y) word pairs in pixels. LionDialog
+ * adds the selected frame 0..3 pair to the dialog-object origin when
+ * drawing the ant-lion frames on screens wider than 320 pixels.
+ */
 unsigned char far LionTrapPnts[16] = {
     0x00, 0x00, 0x00, 0x00, 0x26, 0x00, 0x27, 0x00, 0x26, 0x00, 0x34, 0x00, 0x26, 0x00, 0x34, 0x00
 };
+/* First four bytes are the eating-overlay pixel (x,y) offset used by
+ * YellowDialog, initially (72,62); a 320-pixel-wide display changes it to
+ * (40,35), retained for later dialogs. The remaining fourteen bytes in
+ * this storage view have no meaning established here.
+ */
 unsigned char far YellowEatPnt[18] = {
     0x48, 0x00, 0x3E, 0x00, 0x03, 0x01, 0x03, 0x03, 0x02, 0x02, 0x04, 0x05, 0x06, 0x01, 0x04, 0x04,
     0x06, 0x00
@@ -503,6 +744,10 @@ int far AlwaysHealthy =  0 ;
 unsigned char far NextFeed[4] = {
     0x28, 0x00, 0x00, 0x00
 };
+/* DoWater sets this saved latch to 1 while rain is active. The first
+ * dry update with TERRAINset==0 clears it and replaces the 100 tracked
+ * raindrop tiles (0x74..0x77); other loaded values do not trigger cleanup.
+ */
 int far ClearRainFlag =  0 ;
 int far ColonyUpdateFlag = 1;
 int far MeEggCarried = 253;

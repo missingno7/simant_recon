@@ -26,9 +26,17 @@
 
 void far win_default_hook_noop(void);
 
+/* win_set_state_change_hook stores it; open/close/stack changes and help
+ * transitions invoke it with window id. Initially points to empty default
+ * hook.
+ */
 void (far *win_state_change_hook)(int win) = win_default_hook_noop;
 void (far *g_62E4)(void) = win_default_hook_noop;
 void (far *g_62E8)(void) = win_default_hook_noop;
+/* win_set_layout_change_hook stores it; move/resize calls it with the affected
+ * window id although its definition uses a void argument list. Initially empty
+ * default hook.
+ */
 void (far *win_layout_change_hook)(void) = win_default_hook_noop;
 void (far *g_62F0)(void) = win_default_hook_noop;
 void (far *g_62F4)(int win) = win_default_hook_noop;
@@ -36,6 +44,10 @@ int g_62F8 = 0;
 int g_62FA = -1;
 int g_62FC = 0;
 int g_62FE = 0;
+/* Nonzero bypasses the unlocked-window diagnostic in win_locked_resource_ptr
+ * and bypasses percent-format substitution in text drawing. Initialized zero;
+ * no canonical writer beyond initialization found.
+ */
 int win_bypass_lock_format_checks = 0;
 
 void far win_default_hook_noop(void)

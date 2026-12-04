@@ -27,6 +27,10 @@ long g_6264[13] = {
     0x222e0L, 0x9c40L, 0xea60L, 0xea60L, 0xea60L, 0xea60L, 0x2e630L, 0xea60L,
     0L, 0L, 0x3a98L, 0x7530L, 0x7530L
 };
+/* When nonzero driver selection remaps modes 0->5 and 6/8->7, and mode1 uses
+ * banked mono setup then records mode5. Initialized zero; nonzero producer not
+ * found.
+ */
 int gfx_force_mono_modes = 0;
 /*
  * Display-mode indexed filename prefixes for graphics resources.

@@ -35,11 +35,19 @@ void far snd_shutdown_opl_output(void);
 void far snd_disable_pc_speaker(void);
 void far snd_shutdown_regchip_output(void);
 
+/* Initializer dispatch indexed by driver mode 0..8 in
+ * snd_initialize_device_channels; entries return success and configure
+ * voice records, sample output and instruments for that backend.
+ */
 int (far *snd_driver_init_table[])(void) = {
     snd_disabled_init_success, snd_init_speaker_channels, snd_init_tandy_channels, snd_init_ps1_channels, snd_init_adlib_channels,
     snd_init_regchip_channels, snd_init_blaster_channels, snd_init_lpt_sample_channels, snd_init_midi_channels
 };
 
+/* Shutdown dispatch indexed by snd_driver_capabilities[0] (mode 0..8)
+ * in snd_shutdown_device_channels, after stopping voices and samples.
+ * Some device modes deliberately share the no-op entry.
+ */
 void (far *snd_driver_stop_table[])(void) = {
     snd_shutdown_noop, snd_disable_pc_speaker, snd_shutdown_noop, snd_shutdown_noop, snd_shutdown_noop,
     snd_shutdown_regchip_output, snd_shutdown_blaster_output, snd_shutdown_opl_output, snd_shutdown_noop

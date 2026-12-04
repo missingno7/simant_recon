@@ -12,12 +12,27 @@
 
 _DATA	segment word public 'DATA'
 	public	_source_bitmap_width, _dest_bitmap_width, _glyph_edge_masks
+; glyph_blit derives this from the source far pointer, reloads DS from it and
+; advances it when the source row crosses a segment boundary. DOS:
+; root:2650:000F DrawChar.
 _glyph_source_segment		dw	0		; source, destination segment
+; glyph_blit derives this from the destination far pointer, reloads ES from it
+; and updates it when advancing destination rows. DOS: root:2650:000F
+; DrawChar.
 _glyph_destination_segment		dw	0
+; Source row stride in bytes (despite the historical width name).
+; The glyph blitter adds it to SI after each row; initialized zero.
 _source_bitmap_width	dw	0		; source, destination row bytes (set by module 25E7)
+; Destination row stride in bytes. The glyph blitter adds it to DI
+; after each row; initialized zero.
 _dest_bitmap_width	dw	0
 		dw	0		; not referenced
+; glyph_blit stores the clipped height from DX here and reloads DX before
+; iterating rows. DOS: root:2650:000F DrawChar.
 _glyph_remaining_rows		dw	0		; row count
+; Eight immutable high-bit tail masks, indexed by residual pixel
+; count 0..7 in the planar sprite path: FF,80,C0,E0,F0,F8,FC,FE.
+; Zero residue keeps all eight bits.
 _glyph_edge_masks label byte
 		db	0FFh, 80h, 0C0h, 0E0h, 0F0h, 0F8h, 0FCh, 0FEh	; not referenced (edge masks)
 _DATA	ends

@@ -62,11 +62,23 @@ _DATA	segment word public 'DATA'
 	extrn	_clip_active_list_segment:byte
 ; S02 private data (DGROUP:219C-220D): blit scratch words, the dispatch table the game
 ; calls through, and a far pointer to that table.
+; VGA8 Bresenham setup stores +1/-1 according to x2-x1, used for diagonal
+; raster steps. Per-call signed word scratch.
 _gfx_vga8_line_step_x	dw	0
+; VGA8 Bresenham setup stores +1/-1 according to y2-y1, used for diagonal
+; raster steps. Per-call signed word scratch.
 _gfx_vga8_line_step_y	dw	0
+; VGA8 line setup stores y direction, or zero when X is the major axis; used
+; on iterations with negative decision error. Per-call signed word scratch.
 _gfx_vga8_line_major_step_y	dw	0
+; VGA8 line setup stores x direction, or zero when Y is the major axis; used
+; on iterations with negative decision error. Per-call signed word scratch.
 _gfx_vga8_line_major_step_x	dw	0
 	public _gfx_saved_rect_transfer_active
+; GSaveRect/restore mark 1 around pixel transfer then clear it;
+; mouse_default_cursor_action saves and restores a word here around cursor
+; save/restore. GSaveRect oversize early return leaves it 1. No reader of its
+; value beyond save/restore found.
 _gfx_saved_rect_transfer_active label byte
 	dw	0
 DispatchS02	label	dword
@@ -95,6 +107,8 @@ DispatchS02	label	dword
 	dd	_gfx_vga8_reserved_noop
 	dd	_gfx_vga8_set_raster_op
 	dd	_gfx_vga8_move_box
+; Far pointer initialized to DispatchS02; VGA8 setup installs its raster
+; callbacks through it.
 _gfx_vga8_dispatch_pointer	dd	DGROUP:DispatchS02
 _DATA	ends
 DGROUP	group	_DATA

@@ -22,11 +22,23 @@
 #include "rect.h"
 
 static int g_298E = 0;
+/* Map redraw carry flag, initially zero. map_render_immediate clears it
+ * before drawing; DrawMapFoot can set it to 1 after invalidating the cached
+ * image. At the end it becomes the next map_yard_redraw_pending value.
+ */
 int newMapForce = 0;
 static int g_2992 = -1;
 static int g_2994 = 0;
+/* Minimap buffer-retention selector, initially zero. Mini_DrawMapI
+ * allocates and frees its two temporary image handles when zero; nonzero
+ * uses the existing handles. No subsequent DOS writer is established.
+ */
 int mapMem = 0;
 static int g_2998 = -1;
+/* Borrowed map/yard message string pointer stored in a DOS long, zero
+ * when absent. EditMessage/yard_update_message install it; map rendering
+ * clears it after map_message_deadline and redraws the affected top rows.
+ */
 long mapMessage = 0;
 /*
  * Map/yard message expiry in TickCount units; LONG_MAX means indefinite.

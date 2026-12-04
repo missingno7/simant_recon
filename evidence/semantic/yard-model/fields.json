@@ -180,7 +180,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 412,
+            "line": 416,
             "anchor": "YMapSeeds[0][i] = (RRand(0x7fff) - 0xc000) & 0x7fff;",
             "function": "RandYard"
           }
@@ -191,7 +191,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 415,
+            "line": 419,
             "anchor": "RandWorld(YMapSeeds[*(CurYardPnt + 1)][*CurYardPnt], MeNestStarted = 0, 1, *YMapPnt, *(YMapPnt + 1));",
             "function": "RandYard"
           }
@@ -202,7 +202,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 417,
+            "line": 421,
             "anchor": "RandWorld(YMapSeeds[*(CurYardPnt + 1)][*CurYardPnt], MeNestStarted = 1, 1, *YMapPnt, *(YMapPnt + 1));",
             "function": "RandYard"
           }
@@ -4067,7 +4067,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1206,
+            "line": 1226,
             "anchor": "lx = DBodX[Scycle] + 0x30;",
             "function": "DrawSpider"
           }
@@ -4078,7 +4078,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1207,
+            "line": 1227,
             "anchor": "ly = DBodY[Scycle] + 0x30;",
             "function": "DrawSpider"
           }
@@ -4089,7 +4089,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1215,
+            "line": 1235,
             "anchor": "anim_bitmap_to_buffer(lx, ly, &spider_composite_bitmap, Scycle + PIC_SPIDER_CYCLE_FRAME_BASE);",
             "function": "DrawSpider"
           }
@@ -4100,7 +4100,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1221,
+            "line": 1241,
             "anchor": "DrawLegs((modx + 0x24) * 4 / 3, (mody + 0x24) * 4 / 3, SpidDir, Scycle & 7);",
             "function": "DrawSpider"
           }
@@ -4111,7 +4111,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1225,
+            "line": 1245,
             "anchor": "DrawLegs(modx + 0x30, mody + 0x30, SpidDir, Scycle & 7);",
             "function": "DrawSpider"
           }
@@ -5080,7 +5080,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1205,
+            "line": 1225,
             "anchor": "if (SMode == 5) {",
             "function": "DrawSpider"
           }
@@ -5091,7 +5091,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1239,
+            "line": 1259,
             "anchor": "if (SMode == LastSMode && SMode <= 4) {",
             "function": "DrawSpider"
           }
@@ -5102,7 +5102,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1242,
+            "line": 1262,
             "anchor": "SpiderMsgs[SMode * 5 + spider_message_variant]);",
             "function": "DrawSpider"
           }
@@ -5113,7 +5113,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1246,
+            "line": 1266,
             "anchor": "LastSMode = SMode;",
             "function": "DrawSpider"
           }
@@ -5124,7 +5124,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1331,
+            "line": 1351,
             "anchor": "if (SMode <= 1 && MeSMode < 6)",
             "function": "DrawPalps"
           }
@@ -6513,7 +6513,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 655,
+            "line": 664,
             "anchor": "if (TooFar(SwarmXB[i], SwarmYB[i])) {",
             "function": "DrawSwarm"
           }
@@ -6524,7 +6524,7 @@
           "role": "write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 656,
+            "line": 665,
             "anchor": "SwarmXB[i] = SRand16() - 10;",
             "function": "DrawSwarm"
           }
@@ -6535,7 +6535,7 @@
           "role": "read_write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 659,
+            "line": 668,
             "anchor": "SwarmXB[i] += SRand1(3) - 1;",
             "function": "DrawSwarm"
           }
@@ -6546,7 +6546,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 660,
+            "line": 669,
             "anchor": "x = SwarmXB[i] + SwarmCentX;",
             "function": "DrawSwarm"
           }
@@ -6667,7 +6667,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 655,
+            "line": 664,
             "anchor": "if (TooFar(SwarmXB[i], SwarmYB[i])) {",
             "function": "DrawSwarm"
           }
@@ -6678,7 +6678,7 @@
           "role": "write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 657,
+            "line": 666,
             "anchor": "SwarmYB[i] = SRand16() - 10;",
             "function": "DrawSwarm"
           }
@@ -6689,7 +6689,7 @@
           "role": "read_write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 661,
+            "line": 670,
             "anchor": "SwarmYB[i] += SRand1(3) - 1;",
             "function": "DrawSwarm"
           }
@@ -6700,7 +6700,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 662,
+            "line": 671,
             "anchor": "y = SwarmYB[i] + SwarmCentY;",
             "function": "DrawSwarm"
           }
@@ -6821,7 +6821,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 682,
+            "line": 691,
             "anchor": "if (TooFar(SwarmXR[i], SwarmYR[i]))",
             "function": "DrawSwarm"
           }
@@ -6832,7 +6832,7 @@
           "role": "write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 683,
+            "line": 692,
             "anchor": "SwarmYR[i] = SwarmXR[i] = 0;",
             "function": "DrawSwarm"
           }
@@ -6843,7 +6843,7 @@
           "role": "read_write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 684,
+            "line": 693,
             "anchor": "SwarmXR[i] += SRand1(3) - 1;",
             "function": "DrawSwarm"
           }
@@ -6854,7 +6854,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 685,
+            "line": 694,
             "anchor": "x = SwarmXR[i] + SwarmCentX;",
             "function": "DrawSwarm"
           }
@@ -6975,7 +6975,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 682,
+            "line": 691,
             "anchor": "if (TooFar(SwarmXR[i], SwarmYR[i]))",
             "function": "DrawSwarm"
           }
@@ -6986,7 +6986,7 @@
           "role": "write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 683,
+            "line": 692,
             "anchor": "SwarmYR[i] = SwarmXR[i] = 0;",
             "function": "DrawSwarm"
           }
@@ -6997,7 +6997,7 @@
           "role": "read_write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 686,
+            "line": 695,
             "anchor": "SwarmYR[i] += SRand1(3) - 1;",
             "function": "DrawSwarm"
           }
@@ -7008,7 +7008,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 687,
+            "line": 696,
             "anchor": "y = SwarmYR[i] + SwarmCentY;",
             "function": "DrawSwarm"
           }
@@ -7149,7 +7149,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 357,
+            "line": 361,
             "anchor": "BlackLost = 0;",
             "function": "RandWorld"
           }
@@ -7312,7 +7312,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 358,
+            "line": 362,
             "anchor": "RedLost = 0;",
             "function": "RandWorld"
           }
@@ -7553,7 +7553,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 535,
+            "line": 544,
             "anchor": "if (CatOn)",
             "function": "Draw_SimYard"
           }
@@ -7715,7 +7715,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 405,
+            "line": 414,
             "anchor": "x = CatX;",
             "function": "DrawSimCat"
           }
@@ -7877,7 +7877,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 406,
+            "line": 415,
             "anchor": "y = CatY;",
             "function": "DrawSimCat"
           }
@@ -8064,7 +8064,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 565,
+            "line": 574,
             "anchor": "if (RainOn)",
             "function": "Draw_SimYard"
           }
@@ -8490,7 +8490,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1268,
+            "line": 1288,
             "anchor": "if (MapPnt.x + edit_view_columns_tiles >= FootX && FootX + 15 >= MapPnt.x",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -8501,7 +8501,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1270,
+            "line": 1290,
             "anchor": "x = (FootX - MapPnt.x) * tileWidth + editTileRect.left;",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -8512,7 +8512,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1273,
+            "line": 1293,
             "anchor": "x = FootX - MapPnt.x;",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -8523,7 +8523,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 638,
+            "line": 650,
             "anchor": "x = FootX << 2;",
             "function": "DrawMapFoot"
           }
@@ -8709,7 +8709,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 187,
+            "line": 196,
             "anchor": "win_ObjFormatPrint(OBJ_YARD_BLACK_COLONIES, ColonyTotalBlack);",
             "function": "yard_draw_content_totals"
           }
@@ -8927,7 +8927,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 188,
+            "line": 197,
             "anchor": "win_ObjFormatPrint(OBJ_YARD_RED_COLONIES, ColonyTotalRed);",
             "function": "yard_draw_content_totals"
           }
@@ -11562,7 +11562,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 390,
+            "line": 394,
             "anchor": "CurGameTool = GAME_TOOL_NORMAL;",
             "function": "RandYard"
           }
@@ -11845,7 +11845,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 394,
+            "line": 398,
             "anchor": "HouseColonies = 0;",
             "function": "RandYard"
           }
@@ -12030,7 +12030,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 395,
+            "line": 399,
             "anchor": "JustToBeMean = 0;",
             "function": "RandYard"
           }
@@ -12181,7 +12181,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 393,
+            "line": 397,
             "anchor": "LastThemeSong = THEME_VARIANT_FIRST;",
             "function": "RandYard"
           }
@@ -12359,7 +12359,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 405,
+            "line": 409,
             "anchor": "MapPlane = MAP_PLANE_BLACK_NEST;",
             "function": "RandYard"
           }
@@ -12370,7 +12370,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 407,
+            "line": 411,
             "anchor": "MapPlane = MAP_PLANE_SURFACE;",
             "function": "RandYard"
           }
@@ -12381,7 +12381,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 408,
+            "line": 412,
             "anchor": "MapMode = MapPlane;",
             "function": "RandYard"
           }
@@ -12425,7 +12425,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 279,
+            "line": 299,
             "anchor": "if (MapPlane < MAP_PLANE_BLACK_NEST)",
             "function": "edit_map_tile_ems_for_plane"
           }
@@ -12436,7 +12436,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 691,
+            "line": 711,
             "anchor": "switch (MapPlane) {",
             "function": "BoundEditPosition"
           }
@@ -12447,7 +12447,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 713,
+            "line": 733,
             "anchor": "switch (MapPlane) {",
             "function": "CenterEdit"
           }
@@ -12458,7 +12458,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 767,
+            "line": 787,
             "anchor": "switch (MapPlane) {",
             "function": "DoCalcTile"
           }
@@ -12469,7 +12469,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 949,
+            "line": 969,
             "anchor": "edit_prepare_life_tiles(MapPlane / 2);",
             "function": "edit_render_viewport"
           }
@@ -12480,7 +12480,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1092,
+            "line": 1112,
             "anchor": "if (MapPlane != MAP_PLANE_SURFACE)",
             "function": "PreDrawSpider"
           }
@@ -12491,7 +12491,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1173,
+            "line": 1193,
             "anchor": "edit_prepare_life_tiles(MapPlane / 2);",
             "function": "DrawSpider"
           }
@@ -12502,7 +12502,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1676,
+            "line": 1696,
             "anchor": "if (plane != MapPlane)",
             "function": "BalloonIsVisible"
           }
@@ -12513,7 +12513,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 2027,
+            "line": 2047,
             "anchor": "edit_prepare_life_tiles(MapPlane / 2);",
             "function": "DrawBalloons"
           }
@@ -12832,7 +12832,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 536,
+            "line": 548,
             "anchor": "if (SpidOn && !g_2994 && MapPlane == MAP_PLANE_SURFACE) {",
             "function": "map_render_immediate"
           }
@@ -12843,7 +12843,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 562,
+            "line": 574,
             "anchor": "if (MapPlane == MAP_PLANE_SURFACE && !g_2994)",
             "function": "map_render_immediate"
           }
@@ -13349,7 +13349,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 409,
+            "line": 413,
             "anchor": "YardMode = YARD_VIEW_YARD;",
             "function": "RandYard"
           }
@@ -13525,7 +13525,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 87,
+            "line": 96,
             "anchor": "if (YardMode < YARD_VIEW_STRATEGIC)",
             "function": "ProcYardEvent"
           }
@@ -13536,7 +13536,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 88,
+            "line": 97,
             "anchor": "SetYardMode(YardMode ^ 1);",
             "function": "ProcYardEvent"
           }
@@ -13547,7 +13547,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 170,
+            "line": 179,
             "anchor": "if (YardMode > YARD_VIEW_HOUSE)",
             "function": "yard_update_message"
           }
@@ -13558,7 +13558,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 185,
+            "line": 194,
             "anchor": "Draw_SimYard(YardMode, 1);",
             "function": "yard_draw_content_totals"
           }
@@ -13569,7 +13569,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 207,
+            "line": 216,
             "anchor": "if (YardMode > YARD_VIEW_HOUSE) {",
             "function": "win_DrawYardWindow"
           }
@@ -13580,7 +13580,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 208,
+            "line": 217,
             "anchor": "if (YardMode > YARD_VIEW_STRATEGIC || map_yard_redraw_pending || !(flags & 4) || YardMode != g_2A54) {",
             "function": "win_DrawYardWindow"
           }
@@ -13591,7 +13591,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 225,
+            "line": 234,
             "anchor": "g_2A54 = YardMode;",
             "function": "win_DrawYardWindow"
           }
@@ -13733,7 +13733,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 396,
+            "line": 400,
             "anchor": "BlackWon = 0;",
             "function": "RandYard"
           }
@@ -13952,7 +13952,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 397,
+            "line": 401,
             "anchor": "IsGameOver = 0;",
             "function": "RandYard"
           }
@@ -14438,7 +14438,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 311,
+            "line": 320,
             "anchor": "if (GamePaused == GAME_RUNNING && MacTickCount() > BoyMsgCnt)",
             "function": "DrawSimKid"
           }
@@ -15575,7 +15575,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 407,
+            "line": 416,
             "anchor": "if (CatFrame >= 10) {",
             "function": "DrawSimCat"
           }
@@ -15586,7 +15586,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 408,
+            "line": 417,
             "anchor": "if (CatFrame < 20) {",
             "function": "DrawSimCat"
           }
@@ -15597,7 +15597,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 409,
+            "line": 418,
             "anchor": "x += catOfs[CatFrame + 2];",
             "function": "DrawSimCat"
           }
@@ -15608,7 +15608,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 410,
+            "line": 419,
             "anchor": "y += catOfs[CatFrame + 6];",
             "function": "DrawSimCat"
           }
@@ -15619,7 +15619,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 412,
+            "line": 421,
             "anchor": "x += catOfs[CatFrame];",
             "function": "DrawSimCat"
           }
@@ -15630,7 +15630,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 413,
+            "line": 422,
             "anchor": "y += catOfs[CatFrame + 10];",
             "function": "DrawSimCat"
           }
@@ -15641,7 +15641,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 423,
+            "line": 432,
             "anchor": "hanim_SetObjectPos(x, y, CatFrame + PIC_YARD_CAT_FRAME_BASE, yardAnimHandle, g_2A2C, -1);",
             "function": "DrawSimCat"
           }
@@ -15652,7 +15652,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 425,
+            "line": 434,
             "anchor": "g_2A2C = hanim_AddAnimObject(yardAnimHandle, x, y, CatFrame + PIC_YARD_CAT_FRAME_BASE, -1);",
             "function": "DrawSimCat"
           }
@@ -16491,7 +16491,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1269,
+            "line": 1289,
             "anchor": "&& MapPnt.y + edit_view_rows_tiles >= FootY && FootY + 15 >= MapPnt.y) {",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -16502,7 +16502,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1271,
+            "line": 1291,
             "anchor": "y = (FootY - MapPnt.y) * tileHeight + editTileRect.top;",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -16513,7 +16513,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1274,
+            "line": 1294,
             "anchor": "y = FootY - MapPnt.y;",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -16524,7 +16524,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 639,
+            "line": 651,
             "anchor": "y = FootY << 2;",
             "function": "DrawMapFoot"
           }
@@ -16535,7 +16535,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 654,
+            "line": 666,
             "anchor": "y = FootY;",
             "function": "DrawMapFoot"
           }
@@ -16688,7 +16688,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1280,
+            "line": 1300,
             "anchor": "if (MapPnt.x + edit_view_columns_tiles >= MowX && MowX + 0x1b >= MapPnt.x",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -16699,7 +16699,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1282,
+            "line": 1302,
             "anchor": "x = (MowX - MapPnt.x) * tileWidth + editTileRect.left;",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -16710,7 +16710,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1285,
+            "line": 1305,
             "anchor": "x = MowX - MapPnt.x;",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -16721,7 +16721,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 646,
+            "line": 658,
             "anchor": "x = MowX << 2;",
             "function": "DrawMapFoot"
           }
@@ -16874,7 +16874,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1281,
+            "line": 1301,
             "anchor": "&& MapPnt.y + edit_view_rows_tiles >= MowY && MowY + 0x1b >= MapPnt.x) {",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -16885,7 +16885,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1283,
+            "line": 1303,
             "anchor": "y = (MowY - MapPnt.y) * tileHeight + editTileRect.top;",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -16896,7 +16896,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1286,
+            "line": 1306,
             "anchor": "y = MowY - MapPnt.y;",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -16907,7 +16907,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 647,
+            "line": 659,
             "anchor": "y = MowY << 2;",
             "function": "DrawMapFoot"
           }
@@ -17071,7 +17071,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 348,
+            "line": 357,
             "anchor": "x = DogX;",
             "function": "DrawDog"
           }
@@ -17246,7 +17246,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 349,
+            "line": 358,
             "anchor": "y = DogY;",
             "function": "DrawDog"
           }
@@ -17409,7 +17409,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 351,
+            "line": 360,
             "anchor": "if (DogFrame < 12) {",
             "function": "DrawDog"
           }
@@ -17420,7 +17420,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 352,
+            "line": 361,
             "anchor": "x += dogWalkX[DogFrame];",
             "function": "DrawDog"
           }
@@ -17431,7 +17431,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 353,
+            "line": 362,
             "anchor": "y += dogWalkY[DogFrame];",
             "function": "DrawDog"
           }
@@ -17442,7 +17442,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 355,
+            "line": 364,
             "anchor": "x += kidX[DogFrame - 20];",
             "function": "DrawDog"
           }
@@ -17453,7 +17453,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 356,
+            "line": 365,
             "anchor": "y += kidX[DogFrame - 16];",
             "function": "DrawDog"
           }
@@ -17464,7 +17464,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 365,
+            "line": 374,
             "anchor": "hanim_SetObjectPos(x, y, DogFrame + PIC_YARD_DOG_FRAME_BASE, yardAnimHandle, g_2A30, -1);",
             "function": "DrawDog"
           }
@@ -17475,7 +17475,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 367,
+            "line": 376,
             "anchor": "g_2A30 = hanim_AddAnimObject(yardAnimHandle, x, y, DogFrame + PIC_YARD_DOG_FRAME_BASE, -1);",
             "function": "DrawDog"
           }
@@ -18642,7 +18642,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 381,
+            "line": 390,
             "anchor": "if (BirdFrame) {",
             "function": "DrawSimBird"
           }
@@ -18653,7 +18653,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 392,
+            "line": 401,
             "anchor": "hanim_SetObjectPos(x, y, BirdFrame + PIC_YARD_BIRD_FRAME_BASE, yardAnimHandle, g_2A2E, -1);",
             "function": "DrawSimBird"
           }
@@ -18664,7 +18664,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 394,
+            "line": 403,
             "anchor": "g_2A2E = hanim_AddAnimObject(yardAnimHandle, x, y, BirdFrame + PIC_YARD_BIRD_FRAME_BASE, -1);",
             "function": "DrawSimBird"
           }
@@ -18871,7 +18871,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 557,
+            "line": 566,
             "anchor": "if (BirdOn)",
             "function": "Draw_SimYard"
           }
@@ -19012,7 +19012,7 @@
           "role": "write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 312,
+            "line": 321,
             "anchor": "BoyMessOn = 0;",
             "function": "DrawSimKid"
           }
@@ -19023,7 +19023,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 321,
+            "line": 330,
             "anchor": "if (BoyMessOn) {",
             "function": "DrawSimKid"
           }
@@ -19163,7 +19163,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 323,
+            "line": 332,
             "anchor": "yardBalloon = MakeBalloon(BoyMsgs[BoyMsgOffset], 0);",
             "function": "DrawSimKid"
           }
@@ -19308,7 +19308,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 443,
+            "line": 447,
             "anchor": "YMapPopB[tutorialX[i]][tutorialY[i]] = tutorialBlack[i] << 5;",
             "function": "GenerateTutorial"
           }
@@ -19319,7 +19319,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 859,
+            "line": 863,
             "anchor": "YMapPopB[x][y] = v;",
             "function": "ClrArrays"
           }
@@ -19583,7 +19583,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 790,
+            "line": 799,
             "anchor": "if (YMapPopB[x][y] == 0)",
             "function": "DrawSimColonies"
           }
@@ -19594,7 +19594,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 827,
+            "line": 836,
             "anchor": "h = (YMapPopB[x][y] + 3) >> 2;",
             "function": "DrawColonyBars"
           }
@@ -19754,7 +19754,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 444,
+            "line": 448,
             "anchor": "YMapPopR[tutorialX[i]][tutorialY[i]] = tutorialRed[i] << 5;",
             "function": "GenerateTutorial"
           }
@@ -19765,7 +19765,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 860,
+            "line": 864,
             "anchor": "YMapPopR[x][y] = v;",
             "function": "ClrArrays"
           }
@@ -19930,7 +19930,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 789,
+            "line": 798,
             "anchor": "c = YMapPopR[x][y];",
             "function": "DrawSimColonies"
           }
@@ -19941,7 +19941,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 845,
+            "line": 854,
             "anchor": "h = (YMapPopR[x][y] + 3) >> 2;",
             "function": "DrawColonyBars"
           }
@@ -20122,7 +20122,7 @@
           "role": "write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 116,
+            "line": 125,
             "anchor": "LayDownQueenMode = 1;",
             "function": "ProcYardEvent"
           }
@@ -20133,7 +20133,7 @@
           "role": "write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 119,
+            "line": 128,
             "anchor": "LayDownQueenMode = 0;",
             "function": "ProcYardEvent"
           }
@@ -20225,7 +20225,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 216,
+            "line": 225,
             "anchor": "int far TutorCnt =  0 ;"
           }
         }
@@ -20235,7 +20235,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 216,
+          "line": 225,
           "anchor": "int far TutorCnt =  0 ;"
         }
       },
@@ -20305,7 +20305,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 216,
+          "line": 225,
           "anchor": "int far TutorCnt =  0 ;"
         }
       ],
@@ -20325,7 +20325,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 216,
+            "line": 225,
             "anchor": "int far TutorCnt =  0 ;"
           }
         }
@@ -20369,7 +20369,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 217,
+            "line": 226,
             "anchor": "int far TutLesson = 1;"
           }
         }
@@ -20379,7 +20379,7 @@
         "c": "{\n    0x01, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 217,
+          "line": 226,
           "anchor": "int far TutLesson = 1;"
         }
       },
@@ -20461,7 +20461,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 217,
+          "line": 226,
           "anchor": "int far TutLesson = 1;"
         }
       ],
@@ -20481,7 +20481,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 217,
+            "line": 226,
             "anchor": "int far TutLesson = 1;"
           }
         }
@@ -20525,7 +20525,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 218,
+            "line": 227,
             "anchor": "int far TutGiven =  0 ;"
           }
         }
@@ -20535,7 +20535,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 218,
+          "line": 227,
           "anchor": "int far TutGiven =  0 ;"
         }
       },
@@ -20628,7 +20628,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 218,
+          "line": 227,
           "anchor": "int far TutGiven =  0 ;"
         }
       ],
@@ -20648,7 +20648,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 218,
+            "line": 227,
             "anchor": "int far TutGiven =  0 ;"
           }
         }
@@ -20694,7 +20694,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 219,
+            "line": 228,
             "anchor": "unsigned char far OptionStates[2] = { 0 };"
           }
         }
@@ -20704,7 +20704,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 219,
+          "line": 228,
           "anchor": "unsigned char far OptionStates[2] = { 0 };"
         }
       },
@@ -20910,7 +20910,7 @@
           "role": "read",
           "citation": {
             "path": "src/sound/game_interface.c",
-            "line": 66,
+            "line": 70,
             "anchor": "if (snd_interface_initialized && OptionStates[OPTION_MUSIC]) {",
             "function": "myBeginSong"
           }
@@ -20921,7 +20921,7 @@
           "role": "read",
           "citation": {
             "path": "src/sound/game_interface.c",
-            "line": 80,
+            "line": 84,
             "anchor": "if (snd_interface_initialized && OptionStates[OPTION_SOUND_EFFECTS])",
             "function": "myBeginSound"
           }
@@ -20932,7 +20932,7 @@
           "role": "read",
           "citation": {
             "path": "src/sound/game_interface.c",
-            "line": 98,
+            "line": 102,
             "anchor": "if (snd_interface_initialized && OptionStates[OPTION_MUSIC])",
             "function": "mySongIsDone"
           }
@@ -20943,7 +20943,7 @@
           "role": "read",
           "citation": {
             "path": "src/sound/game_interface.c",
-            "line": 116,
+            "line": 120,
             "anchor": "if (snd_interface_initialized && OptionStates[OPTION_MUSIC])",
             "function": "snd_start_effect_one_if_music"
           }
@@ -21246,7 +21246,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 219,
+          "line": 228,
           "anchor": "unsigned char far OptionStates[2] = { 0 };"
         }
       ],
@@ -21266,7 +21266,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 219,
+            "line": 228,
             "anchor": "unsigned char far OptionStates[2] = { 0 };"
           }
         },
@@ -21277,7 +21277,7 @@
           "byte_length": 4,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 221,
+            "line": 230,
             "anchor": "unsigned char far MusicAndEffectsOptions[4] = {\n    0x01, 0x00, 0x01, 0x00\n};"
           }
         },
@@ -21288,7 +21288,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 225,
+            "line": 234,
             "anchor": "unsigned char far PictureDialogsEnabled[2] = {\n    0x01, 0x00\n};"
           }
         },
@@ -21299,7 +21299,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 228,
+            "line": 237,
             "anchor": "int far AdviceFeedbackEnabled = 1;"
           }
         },
@@ -21310,7 +21310,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 231,
+            "line": 240,
             "anchor": "unsigned char far SillySoundsOptionStorage[4] = { 0 };"
           }
         }
@@ -21421,7 +21421,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1229,
+            "line": 1249,
             "anchor": "if (SillySoundsOptionStorage) {",
             "function": "DrawSpider"
           }
@@ -21432,7 +21432,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1830,
+            "line": 1850,
             "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)",
             "function": "DrawCurBalloons"
           }
@@ -21477,7 +21477,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 228,
+            "line": 237,
             "anchor": "int far AdviceFeedbackEnabled = 1;"
           }
         }
@@ -21487,7 +21487,7 @@
         "c": "{\n    0x01, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 228,
+          "line": 237,
           "anchor": "int far AdviceFeedbackEnabled = 1;"
         }
       },
@@ -21535,7 +21535,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 228,
+          "line": 237,
           "anchor": "int far AdviceFeedbackEnabled = 1;"
         }
       ],
@@ -21555,7 +21555,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 228,
+            "line": 237,
             "anchor": "int far AdviceFeedbackEnabled = 1;"
           }
         }
@@ -21617,7 +21617,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 232,
+            "line": 241,
             "anchor": "signed char far ExpSubStates[8] = {\n    0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF\n};"
           }
         }
@@ -21627,7 +21627,7 @@
         "c": "{\n    0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 232,
+          "line": 241,
           "anchor": "signed char far ExpSubStates[8] = {\n    0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF\n};"
         }
       },
@@ -21761,7 +21761,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 232,
+          "line": 241,
           "anchor": "signed char far ExpSubStates[8] = {\n    0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF\n};"
         }
       ],
@@ -21781,7 +21781,7 @@
           "byte_length": 8,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 232,
+            "line": 241,
             "anchor": "signed char far ExpSubStates[8] = {\n    0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF\n};"
           }
         }
@@ -21806,7 +21806,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 239,
+            "line": 248,
             "anchor": "unsigned char far MapMode[4] = {\n    0x01, 0x00, 0x01, 0x00\n};"
           }
         }
@@ -21816,7 +21816,7 @@
         "c": "{\n    0x01, 0x00, 0x01, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 239,
+          "line": 248,
           "anchor": "unsigned char far MapMode[4] = {\n    0x01, 0x00, 0x01, 0x00\n};"
         }
       },
@@ -21849,7 +21849,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 408,
+            "line": 412,
             "anchor": "MapMode = MapPlane;",
             "function": "RandYard"
           }
@@ -21915,7 +21915,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 297,
+            "line": 309,
             "anchor": "if (MapMode != g_2992) {",
             "function": "map_generate_surface_colours"
           }
@@ -21926,7 +21926,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 299,
+            "line": 311,
             "anchor": "g_2992 = MapMode;",
             "function": "map_generate_surface_colours"
           }
@@ -21937,7 +21937,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 349,
+            "line": 361,
             "anchor": "g_2992 = MapMode;",
             "function": "map_expand_scent_colours"
           }
@@ -21948,7 +21948,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 384,
+            "line": 396,
             "anchor": "if (MapMode != g_2992) {",
             "function": "map_generate_nest_colours"
           }
@@ -21959,7 +21959,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 386,
+            "line": 398,
             "anchor": "g_2992 = MapMode;",
             "function": "map_generate_nest_colours"
           }
@@ -21970,7 +21970,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 394,
+            "line": 406,
             "anchor": "if (MapMode == MAP_MODE_RED_NEST) {",
             "function": "map_generate_nest_colours"
           }
@@ -21981,7 +21981,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 474,
+            "line": 486,
             "anchor": "if (MapMode == MAP_MODE_YARD) {",
             "function": "map_render_immediate"
           }
@@ -21992,7 +21992,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 482,
+            "line": 494,
             "anchor": "if (MapMode != g_2992)",
             "function": "map_render_immediate"
           }
@@ -22003,7 +22003,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 484,
+            "line": 496,
             "anchor": "switch (MapMode) {",
             "function": "map_render_immediate"
           }
@@ -22014,7 +22014,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 588,
+            "line": 600,
             "anchor": "if (MapMode == MAP_MODE_YARD)",
             "function": "win_DrawMapWindow"
           }
@@ -22080,7 +22080,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 649,
+            "line": 658,
             "anchor": "if (MapMode == MAP_MODE_YARD) {",
             "function": "DrawSwarm"
           }
@@ -22108,7 +22108,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 239,
+          "line": 248,
           "anchor": "unsigned char far MapMode[4] = {\n    0x01, 0x00, 0x01, 0x00\n};"
         }
       ],
@@ -22128,7 +22128,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 239,
+            "line": 248,
             "anchor": "unsigned char far MapMode[4] = {\n    0x01, 0x00, 0x01, 0x00\n};"
           }
         }
@@ -22172,7 +22172,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 242,
+            "line": 251,
             "anchor": "unsigned char far GameSpeed[14] = {\n    GAME_SPEED_NORMAL, 0x00, 0x15, 0x00, 0x07, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x01, 0x02, 0x03\n};"
           }
         }
@@ -22182,7 +22182,7 @@
         "c": "{\n    0x01, 0x00, 0x15, 0x00, 0x07, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x01, 0x02, 0x03\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 242,
+          "line": 251,
           "anchor": "unsigned char far GameSpeed[14] = {\n    GAME_SPEED_NORMAL, 0x00, 0x15, 0x00, 0x07, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x01, 0x02, 0x03\n};"
         }
       },
@@ -22205,7 +22205,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 198,
+            "line": 202,
             "anchor": "GameSpeed = GAME_SPEED_NORMAL;",
             "function": "InitSimVars"
           }
@@ -22299,7 +22299,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 242,
+          "line": 251,
           "anchor": "unsigned char far GameSpeed[14] = {\n    GAME_SPEED_NORMAL, 0x00, 0x15, 0x00, 0x07, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x01, 0x02, 0x03\n};"
         }
       ],
@@ -22319,7 +22319,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 242,
+            "line": 251,
             "anchor": "unsigned char far GameSpeed[14] = {\n    GAME_SPEED_NORMAL, 0x00, 0x15, 0x00, 0x07, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x01, 0x02, 0x03\n};"
           }
         }
@@ -22363,7 +22363,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 264,
+            "line": 293,
             "anchor": "int far HistCnt = 63;"
           }
         }
@@ -22373,7 +22373,7 @@
         "c": "{\n    0x3F, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 264,
+          "line": 293,
           "anchor": "int far HistCnt = 63;"
         }
       },
@@ -22501,7 +22501,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 264,
+          "line": 293,
           "anchor": "int far HistCnt = 63;"
         }
       ],
@@ -22521,7 +22521,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 264,
+            "line": 293,
             "anchor": "int far HistCnt = 63;"
           }
         }
@@ -22567,7 +22567,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 303,
+            "line": 336,
             "anchor": "signed char far SpX[8] = {\n    0x00, 0x03, 0x04, 0x03, 0x00, 0xFD, 0xFC, 0xFD\n};"
           }
         }
@@ -22577,7 +22577,7 @@
         "c": "{\n    0x00, 0x03, 0x04, 0x03, 0x00, 0xFD, 0xFC, 0xFD\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 303,
+          "line": 336,
           "anchor": "signed char far SpX[8] = {\n    0x00, 0x03, 0x04, 0x03, 0x00, 0xFD, 0xFC, 0xFD\n};"
         }
       },
@@ -22680,7 +22680,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 303,
+          "line": 336,
           "anchor": "signed char far SpX[8] = {\n    0x00, 0x03, 0x04, 0x03, 0x00, 0xFD, 0xFC, 0xFD\n};"
         }
       ],
@@ -22700,7 +22700,7 @@
           "byte_length": 8,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 303,
+            "line": 336,
             "anchor": "signed char far SpX[8] = {\n    0x00, 0x03, 0x04, 0x03, 0x00, 0xFD, 0xFC, 0xFD\n};"
           }
         }
@@ -22727,7 +22727,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 306,
+            "line": 339,
             "anchor": "signed char far SpY[8] = {\n    0xFC, 0xFD, 0x00, 0x03, 0x04, 0x03, 0x00, 0xFD\n};"
           }
         }
@@ -22737,7 +22737,7 @@
         "c": "{\n    0xFC, 0xFD, 0x00, 0x03, 0x04, 0x03, 0x00, 0xFD\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 306,
+          "line": 339,
           "anchor": "signed char far SpY[8] = {\n    0xFC, 0xFD, 0x00, 0x03, 0x04, 0x03, 0x00, 0xFD\n};"
         }
       },
@@ -22840,7 +22840,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 306,
+          "line": 339,
           "anchor": "signed char far SpY[8] = {\n    0xFC, 0xFD, 0x00, 0x03, 0x04, 0x03, 0x00, 0xFD\n};"
         }
       ],
@@ -22860,7 +22860,7 @@
           "byte_length": 8,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 306,
+            "line": 339,
             "anchor": "signed char far SpY[8] = {\n    0xFC, 0xFD, 0x00, 0x03, 0x04, 0x03, 0x00, 0xFD\n};"
           }
         }
@@ -22887,7 +22887,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 309,
+            "line": 342,
             "anchor": "signed char far SeatX[8] = {\n    0x00, 0x01, 0x01, 0x01, 0x00, 0xFF, 0xFF, 0xFF\n};"
           }
         }
@@ -22897,7 +22897,7 @@
         "c": "{\n    0x00, 0x01, 0x01, 0x01, 0x00, 0xFF, 0xFF, 0xFF\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 309,
+          "line": 342,
           "anchor": "signed char far SeatX[8] = {\n    0x00, 0x01, 0x01, 0x01, 0x00, 0xFF, 0xFF, 0xFF\n};"
         }
       },
@@ -22934,7 +22934,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 309,
+          "line": 342,
           "anchor": "signed char far SeatX[8] = {\n    0x00, 0x01, 0x01, 0x01, 0x00, 0xFF, 0xFF, 0xFF\n};"
         }
       ],
@@ -22954,7 +22954,7 @@
           "byte_length": 8,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 309,
+            "line": 342,
             "anchor": "signed char far SeatX[8] = {\n    0x00, 0x01, 0x01, 0x01, 0x00, 0xFF, 0xFF, 0xFF\n};"
           }
         }
@@ -22981,7 +22981,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 312,
+            "line": 345,
             "anchor": "signed char far SeatY[8] = {\n    0xFF, 0xFF, 0x00, 0x01, 0x01, 0x01, 0x00, 0xFF\n};"
           }
         }
@@ -22991,7 +22991,7 @@
         "c": "{\n    0xFF, 0xFF, 0x00, 0x01, 0x01, 0x01, 0x00, 0xFF\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 312,
+          "line": 345,
           "anchor": "signed char far SeatY[8] = {\n    0xFF, 0xFF, 0x00, 0x01, 0x01, 0x01, 0x00, 0xFF\n};"
         }
       },
@@ -23028,7 +23028,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 312,
+          "line": 345,
           "anchor": "signed char far SeatY[8] = {\n    0xFF, 0xFF, 0x00, 0x01, 0x01, 0x01, 0x00, 0xFF\n};"
         }
       ],
@@ -23048,7 +23048,7 @@
           "byte_length": 8,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 312,
+            "line": 345,
             "anchor": "signed char far SeatY[8] = {\n    0xFF, 0xFF, 0x00, 0x01, 0x01, 0x01, 0x00, 0xFF\n};"
           }
         }
@@ -23076,7 +23076,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 484,
+            "line": 725,
             "anchor": "signed char far ModeTabWB[6][8] = {\n    0x01, 0x02, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x04, 0x01, 0x01, 0x01, 0x04, 0x02, 0x02, 0x02,\n    0x0D, 0x0D, 0x0D, 0x04, 0x04, 0x04, 0x02, 0x02, 0x0D, 0x0D, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02,\n    0x01, 0x01, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02\n};"
           }
         }
@@ -23086,7 +23086,7 @@
         "c": "{\n    0x01, 0x02, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x04, 0x01, 0x01, 0x01, 0x04, 0x02, 0x02, 0x02,\n    0x0D, 0x0D, 0x0D, 0x04, 0x04, 0x04, 0x02, 0x02, 0x0D, 0x0D, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02,\n    0x01, 0x01, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 484,
+          "line": 725,
           "anchor": "signed char far ModeTabWB[6][8] = {\n    0x01, 0x02, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x04, 0x01, 0x01, 0x01, 0x04, 0x02, 0x02, 0x02,\n    0x0D, 0x0D, 0x0D, 0x04, 0x04, 0x04, 0x02, 0x02, 0x0D, 0x0D, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02,\n    0x01, 0x01, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02\n};"
         }
       },
@@ -23124,7 +23124,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 484,
+          "line": 725,
           "anchor": "signed char far ModeTabWB[6][8] = {\n    0x01, 0x02, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x04, 0x01, 0x01, 0x01, 0x04, 0x02, 0x02, 0x02,\n    0x0D, 0x0D, 0x0D, 0x04, 0x04, 0x04, 0x02, 0x02, 0x0D, 0x0D, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02,\n    0x01, 0x01, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02\n};"
         }
       ],
@@ -23144,7 +23144,7 @@
           "byte_length": 48,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 484,
+            "line": 725,
             "anchor": "signed char far ModeTabWB[6][8] = {\n    0x01, 0x02, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x04, 0x01, 0x01, 0x01, 0x04, 0x02, 0x02, 0x02,\n    0x0D, 0x0D, 0x0D, 0x04, 0x04, 0x04, 0x02, 0x02, 0x0D, 0x0D, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02,\n    0x01, 0x01, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02\n};"
           }
         }
@@ -23172,7 +23172,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 489,
+            "line": 730,
             "anchor": "signed char far ModeTabSB[6][8] = {\n    0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02,\n    0x02, 0x02, 0x02, 0x04, 0x04, 0x02, 0x02, 0x02, 0x02, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02,\n    0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02\n};"
           }
         }
@@ -23182,7 +23182,7 @@
         "c": "{\n    0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02,\n    0x02, 0x02, 0x02, 0x04, 0x04, 0x02, 0x02, 0x02, 0x02, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02,\n    0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 489,
+          "line": 730,
           "anchor": "signed char far ModeTabSB[6][8] = {\n    0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02,\n    0x02, 0x02, 0x02, 0x04, 0x04, 0x02, 0x02, 0x02, 0x02, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02,\n    0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02\n};"
         }
       },
@@ -23220,7 +23220,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 489,
+          "line": 730,
           "anchor": "signed char far ModeTabSB[6][8] = {\n    0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02,\n    0x02, 0x02, 0x02, 0x04, 0x04, 0x02, 0x02, 0x02, 0x02, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02,\n    0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02\n};"
         }
       ],
@@ -23240,7 +23240,7 @@
           "byte_length": 48,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 489,
+            "line": 730,
             "anchor": "signed char far ModeTabSB[6][8] = {\n    0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02,\n    0x02, 0x02, 0x02, 0x04, 0x04, 0x02, 0x02, 0x02, 0x02, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02,\n    0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02\n};"
           }
         }
@@ -23267,7 +23267,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 494,
+            "line": 735,
             "anchor": "signed char far CasteModeTabB[16] = {\n    0x08, 0x01, 0x00, 0x03, 0x0E, 0x05, 0x00, 0x03, 0x0E, 0x05, 0x00, 0x00, 0x09, 0x09, 0x0A, 0x00\n};"
           }
         }
@@ -23277,7 +23277,7 @@
         "c": "{\n    0x08, 0x01, 0x00, 0x03, 0x0E, 0x05, 0x00, 0x03, 0x0E, 0x05, 0x00, 0x00, 0x09, 0x09, 0x0A, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "anchor": "signed char far CasteModeTabB[16] = {\n    0x08, 0x01, 0x00, 0x03, 0x0E, 0x05, 0x00, 0x03, 0x0E, 0x05, 0x00, 0x00, 0x09, 0x09, 0x0A, 0x00\n};"
         }
       },
@@ -23326,7 +23326,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "anchor": "signed char far CasteModeTabB[16] = {\n    0x08, 0x01, 0x00, 0x03, 0x0E, 0x05, 0x00, 0x03, 0x0E, 0x05, 0x00, 0x00, 0x09, 0x09, 0x0A, 0x00\n};"
         }
       ],
@@ -23346,7 +23346,7 @@
           "byte_length": 16,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 494,
+            "line": 735,
             "anchor": "signed char far CasteModeTabB[16] = {\n    0x08, 0x01, 0x00, 0x03, 0x0E, 0x05, 0x00, 0x03, 0x0E, 0x05, 0x00, 0x00, 0x09, 0x09, 0x0A, 0x00\n};"
           }
         }
@@ -23371,7 +23371,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 499,
+            "line": 740,
             "anchor": "int far RevSpider =  0 ;"
           }
         }
@@ -23381,7 +23381,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 499,
+          "line": 740,
           "anchor": "int far RevSpider =  0 ;"
         }
       },
@@ -23533,7 +23533,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 499,
+          "line": 740,
           "anchor": "int far RevSpider =  0 ;"
         }
       ],
@@ -23553,7 +23553,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 499,
+            "line": 740,
             "anchor": "int far RevSpider =  0 ;"
           }
         }
@@ -23597,7 +23597,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 500,
+            "line": 741,
             "anchor": "int far Invincible =  0 ;"
           }
         }
@@ -23607,7 +23607,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 500,
+          "line": 741,
           "anchor": "int far Invincible =  0 ;"
         }
       },
@@ -23642,7 +23642,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 401,
+            "line": 405,
             "anchor": "Invincible = 0;",
             "function": "RandYard"
           }
@@ -23725,7 +23725,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 500,
+          "line": 741,
           "anchor": "int far Invincible =  0 ;"
         }
       ],
@@ -23745,7 +23745,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 500,
+            "line": 741,
             "anchor": "int far Invincible =  0 ;"
           }
         }
@@ -23789,7 +23789,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 501,
+            "line": 742,
             "anchor": "int far NeverHungry =  0 ;"
           }
         }
@@ -23799,7 +23799,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 501,
+          "line": 742,
           "anchor": "int far NeverHungry =  0 ;"
         }
       },
@@ -23832,7 +23832,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 400,
+            "line": 404,
             "anchor": "NeverHungry = 0;",
             "function": "RandYard"
           }
@@ -23893,7 +23893,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 501,
+          "line": 742,
           "anchor": "int far NeverHungry =  0 ;"
         }
       ],
@@ -23913,7 +23913,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 501,
+            "line": 742,
             "anchor": "int far NeverHungry =  0 ;"
           }
         }
@@ -23957,7 +23957,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 502,
+            "line": 743,
             "anchor": "int far AlwaysHealthy =  0 ;"
           }
         }
@@ -23967,7 +23967,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 502,
+          "line": 743,
           "anchor": "int far AlwaysHealthy =  0 ;"
         }
       },
@@ -24014,7 +24014,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 399,
+            "line": 403,
             "anchor": "AlwaysHealthy = 0;",
             "function": "RandYard"
           }
@@ -24108,7 +24108,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 502,
+          "line": 743,
           "anchor": "int far AlwaysHealthy =  0 ;"
         }
       ],
@@ -24128,7 +24128,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 502,
+            "line": 743,
             "anchor": "int far AlwaysHealthy =  0 ;"
           }
         }
@@ -24172,7 +24172,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 507,
+            "line": 752,
             "anchor": "int far ColonyUpdateFlag = 1;"
           }
         }
@@ -24182,7 +24182,7 @@
         "c": "{\n    0x01, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 507,
+          "line": 752,
           "anchor": "int far ColonyUpdateFlag = 1;"
         }
       },
@@ -24226,7 +24226,7 @@
           "role": "write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 577,
+            "line": 586,
             "anchor": "ColonyUpdateFlag = 0;",
             "function": "Draw_SimYard"
           }
@@ -24265,7 +24265,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 507,
+          "line": 752,
           "anchor": "int far ColonyUpdateFlag = 1;"
         }
       ],
@@ -24285,7 +24285,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 507,
+            "line": 752,
             "anchor": "int far ColonyUpdateFlag = 1;"
           }
         }
@@ -24329,7 +24329,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 511,
+            "line": 756,
             "anchor": "int far BoyHere =  0 ;"
           }
         }
@@ -24339,7 +24339,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 511,
+          "line": 756,
           "anchor": "int far BoyHere =  0 ;"
         }
       },
@@ -24555,7 +24555,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1279,
+            "line": 1299,
             "anchor": "if (BoyHere == 3 || BoyHere == 4) {",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -24566,7 +24566,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 645,
+            "line": 657,
             "anchor": "if (BoyHere == 3 || BoyHere == 4) {",
             "function": "DrawMapFoot"
           }
@@ -24577,7 +24577,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 455,
+            "line": 464,
             "anchor": "if (BoyHere == 3 || BoyHere == 4) {",
             "function": "DrawMower"
           }
@@ -24588,7 +24588,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 542,
+            "line": 551,
             "anchor": "if ((mode || BoyHere) && BoyFrame >= 0)",
             "function": "Draw_SimYard"
           }
@@ -24616,7 +24616,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 511,
+          "line": 756,
           "anchor": "int far BoyHere =  0 ;"
         }
       ],
@@ -24636,7 +24636,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 511,
+            "line": 756,
             "anchor": "int far BoyHere =  0 ;"
           }
         }
@@ -24680,7 +24680,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 512,
+            "line": 757,
             "anchor": "int far BoyWait = 20;"
           }
         }
@@ -24690,7 +24690,7 @@
         "c": "{\n    0x14, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 512,
+          "line": 757,
           "anchor": "int far BoyWait = 20;"
         }
       },
@@ -24737,7 +24737,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 512,
+          "line": 757,
           "anchor": "int far BoyWait = 20;"
         }
       ],
@@ -24757,7 +24757,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 512,
+            "line": 757,
             "anchor": "int far BoyWait = 20;"
           }
         }
@@ -24801,7 +24801,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 513,
+            "line": 758,
             "anchor": "int far BoyX = 180;"
           }
         }
@@ -24811,7 +24811,7 @@
         "c": "{\n    0xB4, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 513,
+          "line": 758,
           "anchor": "int far BoyX = 180;"
         }
       },
@@ -24935,7 +24935,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 289,
+            "line": 298,
             "anchor": "x = BoyX;",
             "function": "DrawSimKid"
           }
@@ -24946,7 +24946,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 482,
+            "line": 491,
             "anchor": "x = BoyX + 0x13;",
             "function": "DrawMower"
           }
@@ -24957,7 +24957,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 484,
+            "line": 493,
             "anchor": "x = BoyX - 0xf;",
             "function": "DrawMower"
           }
@@ -24985,7 +24985,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 513,
+          "line": 758,
           "anchor": "int far BoyX = 180;"
         }
       ],
@@ -25005,7 +25005,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 513,
+            "line": 758,
             "anchor": "int far BoyX = 180;"
           }
         }
@@ -25049,7 +25049,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 514,
+            "line": 759,
             "anchor": "int far BoyY = 73;"
           }
         }
@@ -25059,7 +25059,7 @@
         "c": "{\n    0x49, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 514,
+          "line": 759,
           "anchor": "int far BoyY = 73;"
         }
       },
@@ -25227,7 +25227,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 290,
+            "line": 299,
             "anchor": "y = BoyY;",
             "function": "DrawSimKid"
           }
@@ -25238,7 +25238,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 326,
+            "line": 335,
             "anchor": "y = BoyY;",
             "function": "DrawSimKid"
           }
@@ -25249,7 +25249,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 485,
+            "line": 494,
             "anchor": "y = BoyY + 0xf;",
             "function": "DrawMower"
           }
@@ -25277,7 +25277,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 514,
+          "line": 759,
           "anchor": "int far BoyY = 73;"
         }
       ],
@@ -25297,7 +25297,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 514,
+            "line": 759,
             "anchor": "int far BoyY = 73;"
           }
         }
@@ -25341,7 +25341,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 515,
+            "line": 760,
             "anchor": "int far BoyDir=2;"
           }
         }
@@ -25351,7 +25351,7 @@
         "c": "{\n    0x02, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 515,
+          "line": 760,
           "anchor": "int far BoyDir=2;"
         }
       },
@@ -25751,7 +25751,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1275,
+            "line": 1295,
             "anchor": "if (BoyDir & 1)",
             "function": "edit_draw_foot_mower_overlays"
           }
@@ -25762,7 +25762,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 644,
+            "line": 656,
             "anchor": "win_DrawBitMap(x + map_viewport_rect.left, y + map_viewport_rect.top, BoyDir + PIC_MAP_FOOT_FRAME_BASE);",
             "function": "DrawMapFoot"
           }
@@ -25773,7 +25773,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 652,
+            "line": 664,
             "anchor": "win_DrawBitMap(x + map_viewport_rect.left, y + map_viewport_rect.top, (BoyDir & 1) + PIC_MAP_FOOT_ALTERNATE_BASE);",
             "function": "DrawMapFoot"
           }
@@ -25801,7 +25801,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 515,
+          "line": 760,
           "anchor": "int far BoyDir=2;"
         }
       ],
@@ -25821,7 +25821,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 515,
+            "line": 760,
             "anchor": "int far BoyDir=2;"
           }
         }
@@ -25865,7 +25865,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 516,
+            "line": 761,
             "anchor": "int far BoyFrame =  0 ;"
           }
         }
@@ -25875,7 +25875,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 516,
+          "line": 761,
           "anchor": "int far BoyFrame =  0 ;"
         }
       },
@@ -26034,7 +26034,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 291,
+            "line": 300,
             "anchor": "if (BoyFrame < 12) {",
             "function": "DrawSimKid"
           }
@@ -26045,7 +26045,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 292,
+            "line": 301,
             "anchor": "x += kidX[BoyFrame];",
             "function": "DrawSimKid"
           }
@@ -26056,7 +26056,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 293,
+            "line": 302,
             "anchor": "y += kidY[BoyFrame];",
             "function": "DrawSimKid"
           }
@@ -26067,7 +26067,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 294,
+            "line": 303,
             "anchor": "} else if (BoyFrame < 24) {",
             "function": "DrawSimKid"
           }
@@ -26078,7 +26078,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 295,
+            "line": 304,
             "anchor": "x += kidX[BoyFrame + 4];",
             "function": "DrawSimKid"
           }
@@ -26089,7 +26089,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 296,
+            "line": 305,
             "anchor": "y += kidY[BoyFrame - 4];",
             "function": "DrawSimKid"
           }
@@ -26100,7 +26100,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 297,
+            "line": 306,
             "anchor": "} else if (BoyFrame < 200) {",
             "function": "DrawSimKid"
           }
@@ -26111,7 +26111,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 298,
+            "line": 307,
             "anchor": "x += kidX[BoyFrame - 68];",
             "function": "DrawSimKid"
           }
@@ -26122,7 +26122,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 299,
+            "line": 308,
             "anchor": "y += kidY[BoyFrame - 68];",
             "function": "DrawSimKid"
           }
@@ -26133,7 +26133,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 308,
+            "line": 317,
             "anchor": "hanim_SetObjectPos(x, y, BoyFrame + PIC_YARD_HUMAN_FRAME_BASE, yardAnimHandle, g_2A2A, -1);",
             "function": "DrawSimKid"
           }
@@ -26144,7 +26144,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 310,
+            "line": 319,
             "anchor": "g_2A2A = hanim_AddAnimObject(yardAnimHandle, x, y, BoyFrame + PIC_YARD_HUMAN_FRAME_BASE, -1);",
             "function": "DrawSimKid"
           }
@@ -26155,7 +26155,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 458,
+            "line": 467,
             "anchor": "switch (BoyFrame) {",
             "function": "DrawMower"
           }
@@ -26166,7 +26166,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 542,
+            "line": 551,
             "anchor": "if ((mode || BoyHere) && BoyFrame >= 0)",
             "function": "Draw_SimYard"
           }
@@ -26194,7 +26194,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 516,
+          "line": 761,
           "anchor": "int far BoyFrame =  0 ;"
         }
       ],
@@ -26214,7 +26214,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 516,
+            "line": 761,
             "anchor": "int far BoyFrame =  0 ;"
           }
         }
@@ -26258,7 +26258,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 517,
+            "line": 762,
             "anchor": "int far BoyTurnCnt = 12;"
           }
         }
@@ -26268,7 +26268,7 @@
         "c": "{\n    0x0C, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 517,
+          "line": 762,
           "anchor": "int far BoyTurnCnt = 12;"
         }
       },
@@ -26339,7 +26339,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 517,
+          "line": 762,
           "anchor": "int far BoyTurnCnt = 12;"
         }
       ],
@@ -26359,7 +26359,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 517,
+            "line": 762,
             "anchor": "int far BoyTurnCnt = 12;"
           }
         }
@@ -26405,7 +26405,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 518,
+            "line": 763,
             "anchor": "signed char far BxTab[4] = {\n    0x04, 0x06, 0xFC, 0xFA\n};"
           }
         }
@@ -26415,7 +26415,7 @@
         "c": "{\n    0x04, 0x06, 0xFC, 0xFA\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 518,
+          "line": 763,
           "anchor": "signed char far BxTab[4] = {\n    0x04, 0x06, 0xFC, 0xFA\n};"
         }
       },
@@ -26452,7 +26452,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 518,
+          "line": 763,
           "anchor": "signed char far BxTab[4] = {\n    0x04, 0x06, 0xFC, 0xFA\n};"
         }
       ],
@@ -26472,7 +26472,7 @@
           "byte_length": 4,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 518,
+            "line": 763,
             "anchor": "signed char far BxTab[4] = {\n    0x04, 0x06, 0xFC, 0xFA\n};"
           }
         }
@@ -26499,7 +26499,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 521,
+            "line": 766,
             "anchor": "signed char far ByTab[4] = {\n    0xFC, 0x00, 0x04, 0x00\n};"
           }
         }
@@ -26509,7 +26509,7 @@
         "c": "{\n    0xFC, 0x00, 0x04, 0x00\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 521,
+          "line": 766,
           "anchor": "signed char far ByTab[4] = {\n    0xFC, 0x00, 0x04, 0x00\n};"
         }
       },
@@ -26546,7 +26546,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 521,
+          "line": 766,
           "anchor": "signed char far ByTab[4] = {\n    0xFC, 0x00, 0x04, 0x00\n};"
         }
       ],
@@ -26566,7 +26566,7 @@
           "byte_length": 4,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 521,
+            "line": 766,
             "anchor": "signed char far ByTab[4] = {\n    0xFC, 0x00, 0x04, 0x00\n};"
           }
         }
@@ -26591,7 +26591,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 524,
+            "line": 769,
             "anchor": "int far FootHere =  0 ;"
           }
         }
@@ -26601,7 +26601,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 524,
+          "line": 769,
           "anchor": "int far FootHere =  0 ;"
         }
       },
@@ -26690,7 +26690,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 636,
+            "line": 648,
             "anchor": "if (FootHere == 0)",
             "function": "DrawMapFoot"
           }
@@ -26718,7 +26718,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 524,
+          "line": 769,
           "anchor": "int far FootHere =  0 ;"
         }
       ],
@@ -26738,7 +26738,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 524,
+            "line": 769,
             "anchor": "int far FootHere =  0 ;"
           }
         }
@@ -26782,7 +26782,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 525,
+            "line": 770,
             "anchor": "int far BoyStandCnt =  0 ;"
           }
         }
@@ -26792,7 +26792,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 525,
+          "line": 770,
           "anchor": "int far BoyStandCnt =  0 ;"
         }
       },
@@ -26874,7 +26874,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 525,
+          "line": 770,
           "anchor": "int far BoyStandCnt =  0 ;"
         }
       ],
@@ -26894,7 +26894,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 525,
+            "line": 770,
             "anchor": "int far BoyStandCnt =  0 ;"
           }
         }
@@ -26938,7 +26938,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 526,
+            "line": 771,
             "anchor": "int far FootTog =  0 ;"
           }
         }
@@ -26948,7 +26948,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 526,
+          "line": 771,
           "anchor": "int far FootTog =  0 ;"
         }
       },
@@ -27087,7 +27087,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 526,
+          "line": 771,
           "anchor": "int far FootTog =  0 ;"
         }
       ],
@@ -27107,7 +27107,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 526,
+            "line": 771,
             "anchor": "int far FootTog =  0 ;"
           }
         }
@@ -27151,7 +27151,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 527,
+            "line": 772,
             "anchor": "int far ForSaleState =  0 ;"
           }
         }
@@ -27161,7 +27161,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 527,
+          "line": 772,
           "anchor": "int far ForSaleState =  0 ;"
         }
       },
@@ -27186,7 +27186,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 398,
+            "line": 402,
             "anchor": "ForSaleState = 0;",
             "function": "RandYard"
           }
@@ -27263,7 +27263,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 350,
+            "line": 359,
             "anchor": "if (ForSaleState == 0) {",
             "function": "DrawDog"
           }
@@ -27274,7 +27274,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 563,
+            "line": 572,
             "anchor": "if (ForSaleState)",
             "function": "Draw_SimYard"
           }
@@ -27302,7 +27302,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 527,
+          "line": 772,
           "anchor": "int far ForSaleState =  0 ;"
         }
       ],
@@ -27322,7 +27322,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 527,
+            "line": 772,
             "anchor": "int far ForSaleState =  0 ;"
           }
         }
@@ -27366,7 +27366,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 528,
+            "line": 773,
             "anchor": "int far NodeCnt =  0 ;"
           }
         }
@@ -27376,7 +27376,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 528,
+          "line": 773,
           "anchor": "int far NodeCnt =  0 ;"
         }
       },
@@ -28118,7 +28118,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 528,
+          "line": 773,
           "anchor": "int far NodeCnt =  0 ;"
         }
       ],
@@ -28138,7 +28138,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 528,
+            "line": 773,
             "anchor": "int far NodeCnt =  0 ;"
           }
         }
@@ -28182,7 +28182,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 529,
+            "line": 774,
             "anchor": "int far NodeNum =  0 ;"
           }
         }
@@ -28192,7 +28192,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 529,
+          "line": 774,
           "anchor": "int far NodeNum =  0 ;"
         }
       },
@@ -28476,7 +28476,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 529,
+          "line": 774,
           "anchor": "int far NodeNum =  0 ;"
         }
       ],
@@ -28496,7 +28496,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 529,
+            "line": 774,
             "anchor": "int far NodeNum =  0 ;"
           }
         }
@@ -28540,7 +28540,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 530,
+            "line": 775,
             "anchor": "int far LionIndex =  0 ;"
           }
         }
@@ -28550,7 +28550,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 530,
+          "line": 775,
           "anchor": "int far LionIndex =  0 ;"
         }
       },
@@ -28757,7 +28757,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 530,
+          "line": 775,
           "anchor": "int far LionIndex =  0 ;"
         }
       ],
@@ -28777,7 +28777,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 530,
+            "line": 775,
             "anchor": "int far LionIndex =  0 ;"
           }
         }
@@ -28821,7 +28821,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 531,
+            "line": 776,
             "anchor": "int far PillarState =  0 ;"
           }
         }
@@ -28831,7 +28831,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 531,
+          "line": 776,
           "anchor": "int far PillarState =  0 ;"
         }
       },
@@ -28924,7 +28924,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 531,
+          "line": 776,
           "anchor": "int far PillarState =  0 ;"
         }
       ],
@@ -28944,7 +28944,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 531,
+            "line": 776,
             "anchor": "int far PillarState =  0 ;"
           }
         }
@@ -28988,7 +28988,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 532,
+            "line": 777,
             "anchor": "int far PillarX =  0 ;"
           }
         }
@@ -28998,7 +28998,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 532,
+          "line": 777,
           "anchor": "int far PillarX =  0 ;"
         }
       },
@@ -29546,7 +29546,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 532,
+          "line": 777,
           "anchor": "int far PillarX =  0 ;"
         }
       ],
@@ -29566,7 +29566,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 532,
+            "line": 777,
             "anchor": "int far PillarX =  0 ;"
           }
         }
@@ -29610,7 +29610,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 533,
+            "line": 778,
             "anchor": "int far PillarY =  0 ;"
           }
         }
@@ -29620,7 +29620,7 @@
         "c": "{ 0 }",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 533,
+          "line": 778,
           "anchor": "int far PillarY =  0 ;"
         }
       },
@@ -30168,7 +30168,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 533,
+          "line": 778,
           "anchor": "int far PillarY =  0 ;"
         }
       ],
@@ -30188,7 +30188,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 533,
+            "line": 778,
             "anchor": "int far PillarY =  0 ;"
           }
         }
@@ -30234,7 +30234,7 @@
           ],
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 534,
+            "line": 779,
             "anchor": "unsigned char far SowTab[8] = {\n    0x72, 0x73, 0x71, 0x70, 0x72, 0x73, 0x71, 0x70\n};"
           }
         }
@@ -30244,7 +30244,7 @@
         "c": "{\n    0x72, 0x73, 0x71, 0x70, 0x72, 0x73, 0x71, 0x70\n}",
         "citation": {
           "path": "src/simulation/tables.c",
-          "line": 534,
+          "line": 779,
           "anchor": "unsigned char far SowTab[8] = {\n    0x72, 0x73, 0x71, 0x70, 0x72, 0x73, 0x71, 0x70\n};"
         }
       },
@@ -30293,7 +30293,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 534,
+          "line": 779,
           "anchor": "unsigned char far SowTab[8] = {\n    0x72, 0x73, 0x71, 0x70, 0x72, 0x73, 0x71, 0x70\n};"
         }
       ],
@@ -30313,7 +30313,7 @@
           "byte_length": 8,
           "citation": {
             "path": "src/simulation/tables.c",
-            "line": 534,
+            "line": 779,
             "anchor": "unsigned char far SowTab[8] = {\n    0x72, 0x73, 0x71, 0x70, 0x72, 0x73, 0x71, 0x70\n};"
           }
         }
@@ -30336,7 +30336,7 @@
           "dimensions": [],
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 18,
+            "line": 22,
             "anchor": "int far CurExpTool;"
           }
         }
@@ -30370,7 +30370,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 201,
+            "line": 205,
             "anchor": "CurExpTool = EXP_TOOL_MAGNIFY;",
             "function": "InitSimVars"
           }
@@ -30381,7 +30381,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 677,
+            "line": 697,
             "anchor": "id = CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE;",
             "function": "win_DrawEditWindow"
           }
@@ -30480,7 +30480,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 595,
+            "line": 607,
             "anchor": "id = CurGameType == GAME_TYPE_EXPERIMENT ? CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE : PIC_NORMAL_TOOL_ICON;",
             "function": "win_DrawMapWindow"
           }
@@ -30541,7 +30541,7 @@
       "citations": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 18,
+          "line": 22,
           "anchor": "int far CurExpTool;"
         }
       ],
@@ -30561,7 +30561,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 18,
+            "line": 22,
             "anchor": "int far CurExpTool;"
           }
         }
@@ -30603,7 +30603,7 @@
           "dimensions": [],
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 19,
+            "line": 23,
             "anchor": "int far SwarmCntR;"
           }
         }
@@ -30659,7 +30659,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 202,
+            "line": 206,
             "anchor": "SwarmCntR = 0;",
             "function": "InitSimVars"
           }
@@ -30769,7 +30769,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 679,
+            "line": 688,
             "anchor": "for (i = 0; i < SwarmCntR; i++) {",
             "function": "DrawSwarm"
           }
@@ -30797,7 +30797,7 @@
       "citations": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 19,
+          "line": 23,
           "anchor": "int far SwarmCntR;"
         }
       ],
@@ -30817,7 +30817,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 19,
+            "line": 23,
             "anchor": "int far SwarmCntR;"
           }
         }
@@ -30859,7 +30859,7 @@
           "dimensions": [],
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 20,
+            "line": 24,
             "anchor": "int far SwarmCntB;"
           }
         }
@@ -30915,7 +30915,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 203,
+            "line": 207,
             "anchor": "SwarmCntB = 0;",
             "function": "InitSimVars"
           }
@@ -31025,7 +31025,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 652,
+            "line": 661,
             "anchor": "for (i = 0; i < SwarmCntB; i++) {",
             "function": "DrawSwarm"
           }
@@ -31053,7 +31053,7 @@
       "citations": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 20,
+          "line": 24,
           "anchor": "int far SwarmCntB;"
         }
       ],
@@ -31073,7 +31073,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 20,
+            "line": 24,
             "anchor": "int far SwarmCntB;"
           }
         }
@@ -31115,7 +31115,7 @@
           "dimensions": [],
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 21,
+            "line": 25,
             "anchor": "int far QueenStorageR;"
           }
         }
@@ -31163,7 +31163,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 204,
+            "line": 208,
             "anchor": "QueenStorageR = 0;",
             "function": "InitSimVars"
           }
@@ -31273,7 +31273,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 680,
+            "line": 689,
             "anchor": "if (i >= 16 || QueenStorageR <= i)",
             "function": "DrawSwarm"
           }
@@ -31301,7 +31301,7 @@
       "citations": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 21,
+          "line": 25,
           "anchor": "int far QueenStorageR;"
         }
       ],
@@ -31321,7 +31321,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 21,
+            "line": 25,
             "anchor": "int far QueenStorageR;"
           }
         }
@@ -31363,7 +31363,7 @@
           "dimensions": [],
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 22,
+            "line": 26,
             "anchor": "int far QueenStorageB;"
           }
         }
@@ -31415,7 +31415,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 205,
+            "line": 209,
             "anchor": "QueenStorageB = 0;",
             "function": "InitSimVars"
           }
@@ -31569,7 +31569,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 186,
+            "line": 195,
             "anchor": "win_ObjFormatPrint(OBJ_YARD_STORED_QUEENS, QueenStorageB);",
             "function": "yard_draw_content_totals"
           }
@@ -31580,7 +31580,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 653,
+            "line": 662,
             "anchor": "if (i >= 16 || QueenStorageB <= i)",
             "function": "DrawSwarm"
           }
@@ -31608,7 +31608,7 @@
       "citations": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 22,
+          "line": 26,
           "anchor": "int far QueenStorageB;"
         }
       ],
@@ -31628,7 +31628,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 22,
+            "line": 26,
             "anchor": "int far QueenStorageB;"
           }
         }
@@ -37134,7 +37134,7 @@
           "citations": [
             {
               "path": "src/simulation/tables.c",
-              "line": 265,
+              "line": 298,
               "anchor": "void far * far HistGraphs[20] = {\n    H_BPop, H_BFood, H_BHeal, H_FoodA, H_ADead, H_RPop, H_RFood, H_RHeal, H_PDead, H_FDead, H_RPop, H_RFood, H_RHeal, H_FoodA, H_FDead, H_BPop, H_BFood, H_BHeal, H_FDead, H_PDead\n};"
             },
             {
@@ -37292,7 +37292,7 @@
           "citations": [
             {
               "path": "src/simulation/tables.c",
-              "line": 265,
+              "line": 298,
               "anchor": "void far * far HistGraphs[20] = {\n    H_BPop, H_BFood, H_BHeal, H_FoodA, H_ADead, H_RPop, H_RFood, H_RHeal, H_PDead, H_FDead, H_RPop, H_RFood, H_RHeal, H_FoodA, H_FDead, H_BPop, H_BFood, H_BHeal, H_FDead, H_PDead\n};"
             },
             {
@@ -37462,7 +37462,7 @@
           "citations": [
             {
               "path": "src/simulation/tables.c",
-              "line": 265,
+              "line": 298,
               "anchor": "void far * far HistGraphs[20] = {\n    H_BPop, H_BFood, H_BHeal, H_FoodA, H_ADead, H_RPop, H_RFood, H_RHeal, H_PDead, H_FDead, H_RPop, H_RFood, H_RHeal, H_FoodA, H_FDead, H_BPop, H_BFood, H_BHeal, H_FDead, H_PDead\n};"
             },
             {
@@ -37632,7 +37632,7 @@
           "citations": [
             {
               "path": "src/simulation/tables.c",
-              "line": 265,
+              "line": 298,
               "anchor": "void far * far HistGraphs[20] = {\n    H_BPop, H_BFood, H_BHeal, H_FoodA, H_ADead, H_RPop, H_RFood, H_RHeal, H_PDead, H_FDead, H_RPop, H_RFood, H_RHeal, H_FoodA, H_FDead, H_BPop, H_BFood, H_BHeal, H_FDead, H_PDead\n};"
             },
             {
@@ -37802,7 +37802,7 @@
           "citations": [
             {
               "path": "src/simulation/tables.c",
-              "line": 265,
+              "line": 298,
               "anchor": "void far * far HistGraphs[20] = {\n    H_BPop, H_BFood, H_BHeal, H_FoodA, H_ADead, H_RPop, H_RFood, H_RHeal, H_PDead, H_FDead, H_RPop, H_RFood, H_RHeal, H_FoodA, H_FDead, H_BPop, H_BFood, H_BHeal, H_FDead, H_PDead\n};"
             },
             {
@@ -37960,7 +37960,7 @@
           "citations": [
             {
               "path": "src/simulation/tables.c",
-              "line": 265,
+              "line": 298,
               "anchor": "void far * far HistGraphs[20] = {\n    H_BPop, H_BFood, H_BHeal, H_FoodA, H_ADead, H_RPop, H_RFood, H_RHeal, H_PDead, H_FDead, H_RPop, H_RFood, H_RHeal, H_FoodA, H_FDead, H_BPop, H_BFood, H_BHeal, H_FDead, H_PDead\n};"
             },
             {
@@ -38118,7 +38118,7 @@
           "citations": [
             {
               "path": "src/simulation/tables.c",
-              "line": 265,
+              "line": 298,
               "anchor": "void far * far HistGraphs[20] = {\n    H_BPop, H_BFood, H_BHeal, H_FoodA, H_ADead, H_RPop, H_RFood, H_RHeal, H_PDead, H_FDead, H_RPop, H_RFood, H_RHeal, H_FoodA, H_FDead, H_BPop, H_BFood, H_BHeal, H_FDead, H_PDead\n};"
             },
             {
@@ -38276,7 +38276,7 @@
           "citations": [
             {
               "path": "src/simulation/tables.c",
-              "line": 265,
+              "line": 298,
               "anchor": "void far * far HistGraphs[20] = {\n    H_BPop, H_BFood, H_BHeal, H_FoodA, H_ADead, H_RPop, H_RFood, H_RHeal, H_PDead, H_FDead, H_RPop, H_RFood, H_RHeal, H_FoodA, H_FDead, H_BPop, H_BFood, H_BHeal, H_FDead, H_PDead\n};"
             },
             {
@@ -38434,7 +38434,7 @@
           "citations": [
             {
               "path": "src/simulation/tables.c",
-              "line": 265,
+              "line": 298,
               "anchor": "void far * far HistGraphs[20] = {\n    H_BPop, H_BFood, H_BHeal, H_FoodA, H_ADead, H_RPop, H_RFood, H_RHeal, H_PDead, H_FDead, H_RPop, H_RFood, H_RHeal, H_FoodA, H_FDead, H_BPop, H_BFood, H_BHeal, H_FDead, H_PDead\n};"
             },
             {
@@ -38592,7 +38592,7 @@
           "citations": [
             {
               "path": "src/simulation/tables.c",
-              "line": 265,
+              "line": 298,
               "anchor": "void far * far HistGraphs[20] = {\n    H_BPop, H_BFood, H_BHeal, H_FoodA, H_ADead, H_RPop, H_RFood, H_RHeal, H_PDead, H_FDead, H_RPop, H_RFood, H_RHeal, H_FoodA, H_FDead, H_BPop, H_BFood, H_BHeal, H_FDead, H_PDead\n};"
             },
             {
@@ -38970,7 +38970,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 315,
+            "line": 319,
             "anchor": "if (CurGameType != GAME_TYPE_FULL || blackSize >= 1) MakeNewHoleB(0x20);",
             "function": "RandWorld"
           }
@@ -38981,7 +38981,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 351,
+            "line": 355,
             "anchor": "if (CurGameType != GAME_TYPE_EXPERIMENT) AddFood(-1, 0);",
             "function": "RandWorld"
           }
@@ -38992,7 +38992,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 404,
+            "line": 408,
             "anchor": "if (CurGameType <= GAME_TYPE_QUICK)",
             "function": "RandYard"
           }
@@ -39003,7 +39003,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 414,
+            "line": 418,
             "anchor": "if (CurGameType == GAME_TYPE_FULL)",
             "function": "RandYard"
           }
@@ -39014,7 +39014,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 435,
+            "line": 439,
             "anchor": "CurGameType = GAME_TYPE_QUICK;",
             "function": "GenerateTutorial"
           }
@@ -39025,7 +39025,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 440,
+            "line": 444,
             "anchor": "CurGameType = GAME_TYPE_FULL;",
             "function": "GenerateTutorial"
           }
@@ -39036,7 +39036,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 528,
+            "line": 532,
             "anchor": "if (CurGameType != GAME_TYPE_EXPERIMENT) {",
             "function": "InitYelloAnt"
           }
@@ -39047,7 +39047,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 531,
+            "line": 535,
             "anchor": "if (CurGameType != GAME_TYPE_FULL || MeNestStarted != 0) {",
             "function": "InitYelloAnt"
           }
@@ -39135,7 +39135,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 676,
+            "line": 696,
             "anchor": "if (CurGameType == GAME_TYPE_EXPERIMENT)",
             "function": "win_DrawEditWindow"
           }
@@ -39146,7 +39146,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1058,
+            "line": 1078,
             "anchor": "_fstrcat(buf, ScenarioNameStrs[CurGameType]);",
             "function": "SetEditWinTitle"
           }
@@ -39190,7 +39190,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/game_events.c",
-            "line": 80,
+            "line": 84,
             "anchor": "if (LoadGame(0L) == 0 && CurGameType == GAME_TYPE_INVALID && NewGame(1) < 0)",
             "function": "DoEvent"
           }
@@ -39201,7 +39201,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 595,
+            "line": 607,
             "anchor": "id = CurGameType == GAME_TYPE_EXPERIMENT ? CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE : PIC_NORMAL_TOOL_ICON;",
             "function": "win_DrawMapWindow"
           }
@@ -39377,7 +39377,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 99,
+            "line": 108,
             "anchor": "if (CurGameType != GAME_TYPE_FULL) {",
             "function": "ProcYardEvent"
           }
@@ -39632,7 +39632,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1080,
+            "line": 1100,
             "anchor": "if (!SpidOn)",
             "function": "PreDrawSpider"
           }
@@ -39643,7 +39643,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 536,
+            "line": 548,
             "anchor": "if (SpidOn && !g_2994 && MapPlane == MAP_PLANE_SURFACE) {",
             "function": "map_render_immediate"
           }
@@ -40105,7 +40105,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1086,
+            "line": 1106,
             "anchor": "sx = SpidX;",
             "function": "PreDrawSpider"
           }
@@ -40116,7 +40116,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1104,
+            "line": 1124,
             "anchor": "spider_redraw_tile_left = SpidX / 16 - x - 3;",
             "function": "PreDrawSpider"
           }
@@ -40127,7 +40127,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1158,
+            "line": 1178,
             "anchor": "sx = SpidX * 3 / 4;",
             "function": "DrawSpider"
           }
@@ -40138,7 +40138,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1164,
+            "line": 1184,
             "anchor": "modx = SpidX & 0xf;",
             "function": "DrawSpider"
           }
@@ -40149,7 +40149,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1166,
+            "line": 1186,
             "anchor": "left = SpidX - modx + editTileRect.left - px - 0x30;",
             "function": "DrawSpider"
           }
@@ -40160,7 +40160,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1241,
+            "line": 1261,
             "anchor": "AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, BALLOON_SPIDER_PIXELS,",
             "function": "DrawSpider"
           }
@@ -40171,7 +40171,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1666,
+            "line": 1686,
             "anchor": "InvalEuMap((SpidX - MapPnt.x * tileWidth) / tileWidth - 3,",
             "function": "edit_invalidate_spider_area"
           }
@@ -40182,7 +40182,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1668,
+            "line": 1688,
             "anchor": "(SpidX - MapPnt.x * tileWidth) / tileWidth + 3,",
             "function": "edit_invalidate_spider_area"
           }
@@ -40204,7 +40204,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 537,
+            "line": 549,
             "anchor": "sx = SpidX >> 4;",
             "function": "map_render_immediate"
           }
@@ -40677,7 +40677,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1087,
+            "line": 1107,
             "anchor": "sy = SpidY;",
             "function": "PreDrawSpider"
           }
@@ -40688,7 +40688,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1105,
+            "line": 1125,
             "anchor": "spider_redraw_tile_top = SpidY / 16 - y - 3;",
             "function": "PreDrawSpider"
           }
@@ -40699,7 +40699,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1160,
+            "line": 1180,
             "anchor": "mody = (SpidY * 3 / 4) % 12;",
             "function": "DrawSpider"
           }
@@ -40710,7 +40710,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1162,
+            "line": 1182,
             "anchor": "top = SpidY * 3 / 4 - mody + editTileRect.top - py - 0x24;",
             "function": "DrawSpider"
           }
@@ -40721,7 +40721,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1165,
+            "line": 1185,
             "anchor": "mody = SpidY & 0xf;",
             "function": "DrawSpider"
           }
@@ -40732,7 +40732,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1167,
+            "line": 1187,
             "anchor": "top = SpidY - mody + editTileRect.top - py - 0x30;",
             "function": "DrawSpider"
           }
@@ -40743,7 +40743,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1241,
+            "line": 1261,
             "anchor": "AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, BALLOON_SPIDER_PIXELS,",
             "function": "DrawSpider"
           }
@@ -40754,7 +40754,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1667,
+            "line": 1687,
             "anchor": "(SpidY - MapPnt.y * tileHeight) / tileHeight - 3,",
             "function": "edit_invalidate_spider_area"
           }
@@ -40765,7 +40765,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1669,
+            "line": 1689,
             "anchor": "(SpidY - MapPnt.y * tileHeight) / tileHeight + 3);",
             "function": "edit_invalidate_spider_area"
           }
@@ -40787,7 +40787,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 538,
+            "line": 550,
             "anchor": "sy = SpidY >> 4;",
             "function": "map_render_immediate"
           }
@@ -41546,7 +41546,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1331,
+            "line": 1351,
             "anchor": "if (SMode <= 1 && MeSMode < 6)",
             "function": "DrawPalps"
           }
@@ -42280,7 +42280,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1217,
+            "line": 1237,
             "anchor": "lx = BodX[SpidDir] + 0x30;",
             "function": "DrawSpider"
           }
@@ -42291,7 +42291,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1218,
+            "line": 1238,
             "anchor": "ly = BodY[SpidDir] + 0x30;",
             "function": "DrawSpider"
           }
@@ -42302,7 +42302,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1220,
+            "line": 1240,
             "anchor": "anim_bitmap_to_buffer(lx = lx * 3 / 4 + modx, ly = ly * 3 / 4 + mody, &spider_composite_bitmap, SpidDir + PIC_SPIDER_DIRECTION_FRAME_BASE);",
             "function": "DrawSpider"
           }
@@ -42313,7 +42313,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1221,
+            "line": 1241,
             "anchor": "DrawLegs((modx + 0x24) * 4 / 3, (mody + 0x24) * 4 / 3, SpidDir, Scycle & 7);",
             "function": "DrawSpider"
           }
@@ -42324,7 +42324,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1222,
+            "line": 1242,
             "anchor": "DrawPalps((modx + 0x24) * 4 / 3, (mody + 0x24) * 4 / 3, SpidDir);",
             "function": "DrawSpider"
           }
@@ -42335,7 +42335,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1224,
+            "line": 1244,
             "anchor": "anim_bitmap_to_buffer(modx + lx, mody + ly, &spider_composite_bitmap, SpidDir + PIC_SPIDER_DIRECTION_FRAME_BASE);",
             "function": "DrawSpider"
           }
@@ -42346,7 +42346,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1225,
+            "line": 1245,
             "anchor": "DrawLegs(modx + 0x30, mody + 0x30, SpidDir, Scycle & 7);",
             "function": "DrawSpider"
           }
@@ -42357,7 +42357,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1226,
+            "line": 1246,
             "anchor": "DrawPalps(modx + 0x30, mody + 0x30, SpidDir);",
             "function": "DrawSpider"
           }
@@ -42368,7 +42368,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1241,
+            "line": 1261,
             "anchor": "AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, BALLOON_SPIDER_PIXELS,",
             "function": "DrawSpider"
           }
@@ -42379,7 +42379,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 551,
+            "line": 563,
             "anchor": "DrawMapSpider(sx, sy, SpidDir);",
             "function": "map_render_immediate"
           }
@@ -42390,7 +42390,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 556,
+            "line": 568,
             "anchor": "DrawMapSpider(sx, sy, SpidDir);",
             "function": "map_render_immediate"
           }
@@ -42507,7 +42507,7 @@
           "role": "write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 651,
+            "line": 660,
             "anchor": "SwarmCentX = CurYardPnt[0] * 28 - CurYardPnt[1] * 10 + 0xb2;",
             "function": "DrawSwarm"
           }
@@ -42518,7 +42518,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 660,
+            "line": 669,
             "anchor": "x = SwarmXB[i] + SwarmCentX;",
             "function": "DrawSwarm"
           }
@@ -42529,7 +42529,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 685,
+            "line": 694,
             "anchor": "x = SwarmXR[i] + SwarmCentX;",
             "function": "DrawSwarm"
           }
@@ -42646,7 +42646,7 @@
           "role": "write",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 650,
+            "line": 659,
             "anchor": "SwarmCentY = CurYardPnt[1] * 10 + 0x2e;",
             "function": "DrawSwarm"
           }
@@ -42657,7 +42657,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 662,
+            "line": 671,
             "anchor": "y = SwarmYB[i] + SwarmCentY;",
             "function": "DrawSwarm"
           }
@@ -42668,7 +42668,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 687,
+            "line": 696,
             "anchor": "y = SwarmYR[i] + SwarmCentY;",
             "function": "DrawSwarm"
           }
@@ -43012,7 +43012,7 @@
           "role": "write",
           "citation": {
             "path": "src/ui/map_window.c",
-            "line": 137,
+            "line": 149,
             "anchor": "case OBJ_MAP_HELP: LessonTemp = 1; DoWinHelp(OBJ_MAP_HELP_PICTURE); break;",
             "function": "ProcMapEvent"
           }
@@ -43369,7 +43369,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 379,
+            "line": 388,
             "anchor": "x = BirdX - 10;",
             "function": "DrawSimBird"
           }
@@ -43714,7 +43714,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 380,
+            "line": 389,
             "anchor": "y = BirdY - 3;",
             "function": "DrawSimBird"
           }
@@ -43953,7 +43953,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 392,
+            "line": 396,
             "anchor": "TimeTemp = 0;",
             "function": "RandYard"
           }
@@ -44768,7 +44768,7 @@
           "dimensions": [],
           "citation": {
             "path": "src/startup/state/loop_control.c",
-            "line": 27,
+            "line": 31,
             "anchor": "int far GamePaused;"
           }
         }
@@ -44839,7 +44839,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 521,
+            "line": 541,
             "anchor": "SetPause(GamePaused == GAME_RUNNING);",
             "function": "ProcEditEvent"
           }
@@ -44850,7 +44850,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1230,
+            "line": 1250,
             "anchor": "if (GamePaused == GAME_RUNNING && SpidBalloonTicks < TickCount()) {",
             "function": "DrawSpider"
           }
@@ -44861,7 +44861,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1840,
+            "line": 1860,
             "anchor": "if (GamePaused == GAME_RUNNING) {",
             "function": "DrawCurBalloons"
           }
@@ -44872,7 +44872,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1875,
+            "line": 1895,
             "anchor": "if (GamePaused == GAME_RUNNING)",
             "function": "DrawCurBalloons"
           }
@@ -44883,7 +44883,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1896,
+            "line": 1916,
             "anchor": "if (GamePaused == GAME_RUNNING && QueenBalloonTicks < TickCount()) {",
             "function": "DrawCurBalloons"
           }
@@ -44894,7 +44894,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/edit_view.c",
-            "line": 1916,
+            "line": 1936,
             "anchor": "if (GamePaused == GAME_RUNNING && RestBalloonTicks < TickCount()) {",
             "function": "DrawCurBalloons"
           }
@@ -44960,7 +44960,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 311,
+            "line": 320,
             "anchor": "if (GamePaused == GAME_RUNNING && MacTickCount() > BoyMsgCnt)",
             "function": "DrawSimKid"
           }
@@ -44971,7 +44971,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 456,
+            "line": 465,
             "anchor": "if (GamePaused == GAME_RUNNING)",
             "function": "DrawMower"
           }
@@ -44999,7 +44999,7 @@
       "citations": [
         {
           "path": "src/startup/state/loop_control.c",
-          "line": 27,
+          "line": 31,
           "anchor": "int far GamePaused;"
         }
       ],
@@ -45019,7 +45019,7 @@
           "byte_length": 2,
           "citation": {
             "path": "src/startup/state/loop_control.c",
-            "line": 27,
+            "line": 31,
             "anchor": "int far GamePaused;"
           }
         }
@@ -45416,7 +45416,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 383,
+            "line": 387,
             "anchor": "*CurYardPnt = 11;",
             "function": "RandYard"
           }
@@ -45427,7 +45427,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 385,
+            "line": 389,
             "anchor": "*(CurYardPnt + 1) = 8;",
             "function": "RandYard"
           }
@@ -45438,7 +45438,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 415,
+            "line": 419,
             "anchor": "RandWorld(YMapSeeds[*(CurYardPnt + 1)][*CurYardPnt], MeNestStarted = 0, 1, *YMapPnt, *(YMapPnt + 1));",
             "function": "RandYard"
           }
@@ -45449,7 +45449,7 @@
           "role": "read",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 417,
+            "line": 421,
             "anchor": "RandWorld(YMapSeeds[*(CurYardPnt + 1)][*CurYardPnt], MeNestStarted = 1, 1, *YMapPnt, *(YMapPnt + 1));",
             "function": "RandYard"
           }
@@ -45680,7 +45680,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 140,
+            "line": 149,
             "anchor": "InvertPatch(CurYardPnt[0], CurYardPnt[1]);",
             "function": "DrawYardCursor"
           }
@@ -45691,7 +45691,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 148,
+            "line": 157,
             "anchor": "InvertPatch(CurYardPnt[0], CurYardPnt[1]);",
             "function": "EraseYardCursor"
           }
@@ -45702,7 +45702,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 650,
+            "line": 659,
             "anchor": "SwarmCentY = CurYardPnt[1] * 10 + 0x2e;",
             "function": "DrawSwarm"
           }
@@ -45713,7 +45713,7 @@
           "role": "read",
           "citation": {
             "path": "src/ui/yard_window.c",
-            "line": 651,
+            "line": 660,
             "anchor": "SwarmCentX = CurYardPnt[0] * 28 - CurYardPnt[1] * 10 + 0xb2;",
             "function": "DrawSwarm"
           }
@@ -45842,7 +45842,7 @@
           "role": "write",
           "citation": {
             "path": "src/simulation/world_generation.c",
-            "line": 402,
+            "line": 406,
             "anchor": "GameTime = 0L;",
             "function": "RandYard"
           }

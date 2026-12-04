@@ -27,12 +27,32 @@ extern int far edit_view_columns_tiles;
 extern int far edit_view_rows_tiles;
 extern int far edit_cached_life_tiles[30][40];
 
+/* Editor tile width in screen pixels, initially 16. LoadTiles selects
+ * 12 for display mode 2; other supported paths retain the 16-pixel view.
+ * Used in tile rendering, balloon placement and mouse coordinate conversion.
+ */
 int tileWidth = 16;
+/* Editor tile height in screen pixels, initially 16. LoadTiles selects
+ * 12 for display mode 2; other supported paths retain the 16-pixel view.
+ * Used in tile rendering, balloon placement and mouse coordinate conversion.
+ */
 int tileHeight = 16;
 int g_19C2 = 13;
 int g_19C4 = 7;
+/* Borrowed editor-message string pointer, initially null. EditMessage
+ * replaces it subject to edit_message_deadline; changed first-row tile
+ * redraws print it and clear it after expiry. No text is owned by this cell.
+ */
 char far *editMessage = 0;
+/* EditMessage stores TickCount plus duration times three halves, or LONG_MAX
+ * for negative duration, and checks the indefinite sentinel before
+ * replacement. DOS: root:15D9:009C EditMessage.
+ */
 long edit_message_deadline = 0;
+/* EditMessage compares the old and new pointers and writes one here only on
+ * change; the name does not infer an unseen renderer. DOS: root:15D9:009C
+ * EditMessage.
+ */
 int edit_message_dirty = 1;
 int g_19D0 = 0;
 int g_19D2[8] = { 0, 0, 1, 1, 2, 2, 3, 3 };

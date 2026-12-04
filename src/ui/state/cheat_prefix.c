@@ -7,4 +7,8 @@
  * Windows: unknown; no historical storage-TU pairing is claimed.
  */
 
+/* CheatKeys stores bitwise-complemented key values here, compares a prefix
+ * with the four-byte table rows and clears all four cells on reset. DOS:
+ * S07:35F5:0000 CheatKeys.
+ */
 char far cheat_key_prefix[4];

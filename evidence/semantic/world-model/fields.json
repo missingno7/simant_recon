@@ -1078,7 +1078,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 274,
+          "line": 278,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[count][x] < 0x50) {"
@@ -1086,7 +1086,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 296,
+          "line": 300,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[count][x] < 0x50) {"
@@ -1094,7 +1094,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "InitYelloAnt",
-          "line": 544,
+          "line": 548,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[count][col] < 0x10) {"
@@ -1102,7 +1102,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 694,
+          "line": 698,
           "spelling": "MapA",
           "role": "read",
           "anchor": "angle = MapA[x][y];"
@@ -1110,7 +1110,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 698,
+          "line": 702,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = (angle + 6) << 2;"
@@ -1118,7 +1118,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 700,
+          "line": 704,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = ((angle - 8) & 0xfc) + 0x18;"
@@ -1126,7 +1126,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 703,
+          "line": 707,
           "spelling": "MapA",
           "role": "read_write",
           "anchor": "MapA[x][y]++;"
@@ -1134,7 +1134,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 708,
+          "line": 712,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = 0x48;"
@@ -1142,7 +1142,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 711,
+          "line": 715,
           "spelling": "MapA",
           "role": "read_write",
           "anchor": "MapA[x][y]++;"
@@ -1150,7 +1150,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddBlackAnts",
-          "line": 729,
+          "line": 733,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[x][y] < 0x50 && LifeA[x][y] == 0) {"
@@ -1158,7 +1158,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddRedAnts",
-          "line": 765,
+          "line": 769,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[x][y] < 0x50 && LifeA[x][y] == 0) {"
@@ -1166,7 +1166,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "GrabMap",
-          "line": 807,
+          "line": 811,
           "spelling": "MapA",
           "role": "read",
           "anchor": "return MapA[col][row];"
@@ -1174,7 +1174,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 820,
+          "line": 824,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = v;"
@@ -1326,7 +1326,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 796,
+          "line": 816,
           "spelling": "MapA",
           "role": "read",
           "anchor": "edit_current_terrain_tile = MapA[mx][my];"
@@ -1414,7 +1414,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 308,
+          "line": 320,
           "spelling": "MapA",
           "role": "address_escape",
           "anchor": "q = &MapA[0][0];"
@@ -1605,7 +1605,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 24,
+          "line": 28,
           "declaration": "extern unsigned char far MapA[WORLD_SURFACE_WIDTH][WORLD_MAP_HEIGHT];"
         },
         {
@@ -1620,7 +1620,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 731,
+          "line": 751,
           "declaration": "extern unsigned char far MapA[128][64];"
         },
         {
@@ -1630,7 +1630,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 170,
+          "line": 182,
           "declaration": "extern unsigned char far MapA[128][64];"
         },
         {
@@ -2183,7 +2183,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 230,
+          "line": 234,
           "spelling": "MapB",
           "role": "write",
           "anchor": "MapB[count][x] = WORLD_NEST_DIRT_LAST;"
@@ -2191,7 +2191,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 243,
+          "line": 247,
           "spelling": "MapB",
           "role": "write",
           "anchor": "MapB[count][0] = SRand4() + 0x1c;"
@@ -2199,7 +2199,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 246,
+          "line": 250,
           "spelling": "MapB",
           "role": "write",
           "anchor": "if (mapKind > 3) MapB[count][0] = SRand1(2) + 0x1c;"
@@ -2207,7 +2207,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 247,
+          "line": 251,
           "spelling": "MapB",
           "role": "write",
           "anchor": "else MapB[count][0] = 0x1e;"
@@ -2215,7 +2215,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 826,
+          "line": 830,
           "spelling": "MapB",
           "role": "write",
           "anchor": "MapB[x][y] = v;"
@@ -2223,7 +2223,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 813,
+          "line": 833,
           "spelling": "MapB",
           "role": "read",
           "anchor": "edit_current_terrain_tile = MapB[mx][my] - 0x70;"
@@ -2247,7 +2247,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 399,
+          "line": 411,
           "spelling": "MapB",
           "role": "address_escape",
           "anchor": "q = &MapB[0][0];"
@@ -2335,12 +2335,12 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 25,
+          "line": 29,
           "declaration": "extern unsigned char far MapB[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 737,
+          "line": 757,
           "declaration": "extern unsigned char far MapB[64][64];"
         },
         {
@@ -2350,7 +2350,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 181,
+          "line": 193,
           "declaration": "extern unsigned char far MapB[64][64];"
         },
         {
@@ -2906,7 +2906,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 231,
+          "line": 235,
           "spelling": "MapR",
           "role": "write",
           "anchor": "MapR[count][x] = WORLD_NEST_DIRT_LAST;"
@@ -2914,7 +2914,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 244,
+          "line": 248,
           "spelling": "MapR",
           "role": "write",
           "anchor": "MapR[count][0] = SRand4() + 0x1c;"
@@ -2922,7 +2922,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 248,
+          "line": 252,
           "spelling": "MapR",
           "role": "write",
           "anchor": "if (mapKind > 3) MapR[count][0] = SRand1(2) + 0x1c;"
@@ -2930,7 +2930,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 249,
+          "line": 253,
           "spelling": "MapR",
           "role": "write",
           "anchor": "else MapR[count][0] = 0x1e;"
@@ -2938,7 +2938,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 827,
+          "line": 831,
           "spelling": "MapR",
           "role": "write",
           "anchor": "MapR[x][y] = v;"
@@ -2946,7 +2946,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 834,
+          "line": 854,
           "spelling": "MapR",
           "role": "read",
           "anchor": "edit_current_terrain_tile = MapR[mx][my] - 0x70;"
@@ -2970,7 +2970,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 396,
+          "line": 408,
           "spelling": "MapR",
           "role": "address_escape",
           "anchor": "q = &MapR[0][0];"
@@ -3064,12 +3064,12 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 26,
+          "line": 30,
           "declaration": "extern unsigned char far MapR[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 739,
+          "line": 759,
           "declaration": "extern unsigned char far MapR[64][64];"
         },
         {
@@ -3079,7 +3079,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 179,
+          "line": 191,
           "declaration": "extern unsigned char far MapR[64][64];"
         },
         {
@@ -3855,7 +3855,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 236,
+          "line": 240,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[count][x] = roll;"
@@ -3863,7 +3863,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 237,
+          "line": 241,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[count + 64][x] = roll;"
@@ -3871,7 +3871,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 275,
+          "line": 279,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "if (LifeA[count][x] != 0) {"
@@ -3879,7 +3879,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 280,
+          "line": 284,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "if (roll < lim1) LifeA[count][x] = SRand8() + 0x10;"
@@ -3887,7 +3887,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 281,
+          "line": 285,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "else if (roll < lim2) LifeA[count][x] = SRand8() + 0x30;"
@@ -3895,7 +3895,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 282,
+          "line": 286,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "else if (SRand2()) LifeA[count][x] = SRand8() + 0x20;"
@@ -3903,7 +3903,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 283,
+          "line": 287,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "else LifeA[count][x] = SRand8() + 0x40;"
@@ -3911,7 +3911,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 297,
+          "line": 301,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "if (LifeA[count][x] != 0) {"
@@ -3919,7 +3919,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 302,
+          "line": 306,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "if (roll < lim1) LifeA[count][x] = SRand8() - 0x70;"
@@ -3927,7 +3927,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 303,
+          "line": 307,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "else if (roll < lim2) LifeA[count][x] = SRand8() - 0x50;"
@@ -3935,7 +3935,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 304,
+          "line": 308,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "else if (SRand2()) LifeA[count][x] = SRand8() - 0x60;"
@@ -3943,7 +3943,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 305,
+          "line": 309,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "else LifeA[count][x] = SRand8() - 0x40;"
@@ -3951,7 +3951,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 693,
+          "line": 697,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "if (x >= 0 && x <= 0x7f && y >= 0 && y <= 0x3f && LifeA[x][y] == 0) {"
@@ -3959,7 +3959,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddBlackAnts",
-          "line": 729,
+          "line": 733,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "if (MapA[x][y] < 0x50 && LifeA[x][y] == 0) {"
@@ -3967,7 +3967,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddBlackAnts",
-          "line": 744,
+          "line": 748,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = type;"
@@ -3975,7 +3975,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddRedAnts",
-          "line": 765,
+          "line": 769,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "if (MapA[x][y] < 0x50 && LifeA[x][y] == 0) {"
@@ -3983,7 +3983,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddRedAnts",
-          "line": 780,
+          "line": 784,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = type;"
@@ -3991,7 +3991,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 821,
+          "line": 825,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = v;"
@@ -4063,7 +4063,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 797,
+          "line": 817,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "v = LifeA[mx][my];"
@@ -4111,7 +4111,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 307,
+          "line": 319,
           "spelling": "LifeA",
           "role": "address_escape",
           "anchor": "p = &LifeA[0][0];"
@@ -4255,7 +4255,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 29,
+          "line": 33,
           "declaration": "extern unsigned char far LifeA[WORLD_SURFACE_WIDTH][WORLD_MAP_HEIGHT];"
         },
         {
@@ -4265,7 +4265,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 732,
+          "line": 752,
           "declaration": "extern unsigned char far LifeA[128][64];"
         },
         {
@@ -4280,7 +4280,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 169,
+          "line": 181,
           "declaration": "extern unsigned char far LifeA[128][64];"
         },
         {
@@ -4805,7 +4805,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 234,
+          "line": 238,
           "spelling": "LifeB",
           "role": "write",
           "anchor": "LifeB[count][x] = roll;"
@@ -4813,7 +4813,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 830,
+          "line": 834,
           "spelling": "LifeB",
           "role": "write",
           "anchor": "LifeB[x][y] = v;"
@@ -4821,7 +4821,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 814,
+          "line": 834,
           "spelling": "LifeB",
           "role": "read",
           "anchor": "v = LifeB[mx][my];"
@@ -4885,7 +4885,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 398,
+          "line": 410,
           "spelling": "LifeB",
           "role": "address_escape",
           "anchor": "p = &LifeB[0][0];"
@@ -5008,12 +5008,12 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 30,
+          "line": 34,
           "declaration": "extern unsigned char far LifeB[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 738,
+          "line": 758,
           "declaration": "extern unsigned char far LifeB[64][64];"
         },
         {
@@ -5028,7 +5028,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 180,
+          "line": 192,
           "declaration": "extern unsigned char far LifeB[64][64];"
         },
         {
@@ -5489,7 +5489,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 235,
+          "line": 239,
           "spelling": "LifeR",
           "role": "write",
           "anchor": "LifeR[count][x] = roll;"
@@ -5497,7 +5497,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 831,
+          "line": 835,
           "spelling": "LifeR",
           "role": "write",
           "anchor": "LifeR[x][y] = v;"
@@ -5505,7 +5505,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 835,
+          "line": 855,
           "spelling": "LifeR",
           "role": "read",
           "anchor": "v = LifeR[mx][my];"
@@ -5569,7 +5569,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 395,
+          "line": 407,
           "spelling": "LifeR",
           "role": "address_escape",
           "anchor": "p = &LifeR[0][0];"
@@ -5678,12 +5678,12 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 31,
+          "line": 35,
           "declaration": "extern unsigned char far LifeR[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 740,
+          "line": 760,
           "declaration": "extern unsigned char far LifeR[64][64];"
         },
         {
@@ -5698,7 +5698,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 178,
+          "line": 190,
           "declaration": "extern unsigned char far LifeR[64][64];"
         },
         {
@@ -5865,7 +5865,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 232,
+          "line": 236,
           "spelling": "ExitMapB",
           "role": "write",
           "anchor": "ExitMapB[count][x] = roll;"
@@ -5873,7 +5873,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 251,
+          "line": 255,
           "spelling": "ExitMapB",
           "role": "write",
           "anchor": "ExitMapB[count][0] = 0xff;"
@@ -5881,7 +5881,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 828,
+          "line": 832,
           "spelling": "ExitMapB",
           "role": "write",
           "anchor": "ExitMapB[x][y] = v;"
@@ -5941,7 +5941,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 27,
+          "line": 31,
           "declaration": "extern unsigned char far ExitMapB[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];"
         },
         {
@@ -6116,7 +6116,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 233,
+          "line": 237,
           "spelling": "ExitMapR",
           "role": "write",
           "anchor": "ExitMapR[count][x] = roll;"
@@ -6124,7 +6124,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 252,
+          "line": 256,
           "spelling": "ExitMapR",
           "role": "write",
           "anchor": "ExitMapR[count][0] = 0xff;"
@@ -6132,7 +6132,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 829,
+          "line": 833,
           "spelling": "ExitMapR",
           "role": "write",
           "anchor": "ExitMapR[x][y] = v;"
@@ -6197,7 +6197,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 28,
+          "line": 32,
           "declaration": "extern unsigned char far ExitMapR[WORLD_NEST_WIDTH][WORLD_MAP_HEIGHT];"
         },
         {
@@ -6369,7 +6369,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 258,
+          "line": 262,
           "spelling": "PherMapA",
           "role": "write",
           "anchor": "PherMapA[count][x] = 0;"
@@ -6377,7 +6377,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 837,
+          "line": 841,
           "spelling": "PherMapA",
           "role": "write",
           "anchor": "PherMapA[x][y] = v;"
@@ -6385,7 +6385,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 773,
+          "line": 793,
           "spelling": "PherMapA",
           "role": "read",
           "anchor": "v = PherMapA[mx >> 1][my >> 1];"
@@ -6409,7 +6409,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 510,
+          "line": 522,
           "spelling": "PherMapA",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapA);"
@@ -6492,12 +6492,12 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 32,
+          "line": 36,
           "declaration": "extern unsigned char far PherMapA[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 726,
+          "line": 746,
           "declaration": "extern unsigned char far PherMapA[64][32];"
         },
         {
@@ -6507,7 +6507,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 198,
+          "line": 210,
           "declaration": "extern unsigned char far PherMapA[];"
         },
         {
@@ -6679,7 +6679,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 259,
+          "line": 263,
           "spelling": "PherMapBN",
           "role": "write",
           "anchor": "PherMapBN[count][x] = 0;"
@@ -6687,7 +6687,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 838,
+          "line": 842,
           "spelling": "PherMapBN",
           "role": "write",
           "anchor": "PherMapBN[x][y] = v;"
@@ -6695,7 +6695,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 776,
+          "line": 796,
           "spelling": "PherMapBN",
           "role": "read",
           "anchor": "v = PherMapBN[mx >> 1][my >> 1];"
@@ -6719,7 +6719,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 498,
+          "line": 510,
           "spelling": "PherMapBN",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapBN);"
@@ -6795,12 +6795,12 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 34,
+          "line": 38,
           "declaration": "extern unsigned char far PherMapBN[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 727,
+          "line": 747,
           "declaration": "extern unsigned char far PherMapBN[64][32];"
         },
         {
@@ -6810,7 +6810,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 194,
+          "line": 206,
           "declaration": "extern unsigned char far PherMapBN[];"
         },
         {
@@ -6982,7 +6982,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 261,
+          "line": 265,
           "spelling": "PherMapRN",
           "role": "write",
           "anchor": "PherMapRN[count][x] = 0;"
@@ -6990,7 +6990,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 840,
+          "line": 844,
           "spelling": "PherMapRN",
           "role": "write",
           "anchor": "PherMapRN[x][y] = v;"
@@ -6998,7 +6998,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 782,
+          "line": 802,
           "spelling": "PherMapRN",
           "role": "read",
           "anchor": "v = PherMapRN[mx >> 1][my >> 1];"
@@ -7022,7 +7022,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 504,
+          "line": 516,
           "spelling": "PherMapRN",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapRN);"
@@ -7098,12 +7098,12 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 36,
+          "line": 40,
           "declaration": "extern unsigned char far PherMapRN[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 729,
+          "line": 749,
           "declaration": "extern unsigned char far PherMapRN[64][32];"
         },
         {
@@ -7113,7 +7113,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 196,
+          "line": 208,
           "declaration": "extern unsigned char far PherMapRN[];"
         },
         {
@@ -7269,7 +7269,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 260,
+          "line": 264,
           "spelling": "PherMapBT",
           "role": "write",
           "anchor": "PherMapBT[count][x] = 0;"
@@ -7277,7 +7277,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 839,
+          "line": 843,
           "spelling": "PherMapBT",
           "role": "write",
           "anchor": "PherMapBT[x][y] = v;"
@@ -7285,7 +7285,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 779,
+          "line": 799,
           "spelling": "PherMapBT",
           "role": "read",
           "anchor": "v = PherMapBT[mx >> 1][my >> 1];"
@@ -7309,7 +7309,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 501,
+          "line": 513,
           "spelling": "PherMapBT",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapBT);"
@@ -7379,12 +7379,12 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 35,
+          "line": 39,
           "declaration": "extern unsigned char far PherMapBT[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 728,
+          "line": 748,
           "declaration": "extern unsigned char far PherMapBT[64][32];"
         },
         {
@@ -7394,7 +7394,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 195,
+          "line": 207,
           "declaration": "extern unsigned char far PherMapBT[];"
         },
         {
@@ -7550,7 +7550,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 262,
+          "line": 266,
           "spelling": "PherMapRT",
           "role": "write",
           "anchor": "PherMapRT[count][x] = 0;"
@@ -7558,7 +7558,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 841,
+          "line": 845,
           "spelling": "PherMapRT",
           "role": "write",
           "anchor": "PherMapRT[x][y] = v;"
@@ -7566,7 +7566,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 785,
+          "line": 805,
           "spelling": "PherMapRT",
           "role": "read",
           "anchor": "v = PherMapRT[mx >> 1][my >> 1];"
@@ -7590,7 +7590,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 507,
+          "line": 519,
           "spelling": "PherMapRT",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapRT);"
@@ -7660,12 +7660,12 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 37,
+          "line": 41,
           "declaration": "extern unsigned char far PherMapRT[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];"
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 730,
+          "line": 750,
           "declaration": "extern unsigned char far PherMapRT[64][32];"
         },
         {
@@ -7675,7 +7675,7 @@
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 197,
+          "line": 209,
           "declaration": "extern unsigned char far PherMapRT[];"
         },
         {
@@ -7744,7 +7744,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 257,
+          "line": 261,
           "spelling": "PherMapF",
           "role": "write",
           "anchor": "PherMapF[count][x] = 0;"
@@ -7752,7 +7752,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "ClrArrays",
-          "line": 836,
+          "line": 840,
           "spelling": "PherMapF",
           "role": "write",
           "anchor": "PherMapF[x][y] = v;"
@@ -7784,7 +7784,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 33,
+          "line": 37,
           "declaration": "extern unsigned char far PherMapF[WORLD_SCENT_WIDTH][WORLD_SCENT_HEIGHT];"
         }
       ],
@@ -8060,7 +8060,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 311,
+          "line": 315,
           "spelling": "HoleMapB",
           "role": "write",
           "anchor": "HoleMapB[x] = 0;"
@@ -8068,7 +8068,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "DigOutBNest",
-          "line": 477,
+          "line": 481,
           "spelling": "HoleMapB",
           "role": "read",
           "anchor": "if (y == 1 && HoleMapB[x] == 0)"
@@ -8146,7 +8146,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 38,
+          "line": 42,
           "declaration": "extern unsigned char far HoleMapB[64];"
         },
         {
@@ -8312,7 +8312,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 312,
+          "line": 316,
           "spelling": "HoleMapR",
           "role": "write",
           "anchor": "HoleMapR[x] = 0;"
@@ -8320,7 +8320,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "DigOutRNest",
-          "line": 512,
+          "line": 516,
           "spelling": "HoleMapR",
           "role": "read",
           "anchor": "if (y == 1 && HoleMapR[x] == 0)"
@@ -8402,7 +8402,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 39,
+          "line": 43,
           "declaration": "extern unsigned char far HoleMapR[64];"
         },
         {
@@ -9393,7 +9393,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 685,
+          "line": 689,
           "spelling": "LastFoodDrop",
           "role": "write",
           "anchor": "LastFoodDrop[0] = cx;"
@@ -9401,7 +9401,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 686,
+          "line": 690,
           "spelling": "LastFoodDrop",
           "role": "write",
           "anchor": "LastFoodDrop[1] = cy;"
@@ -9439,7 +9439,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 165,
+          "line": 169,
           "declaration": "extern int far LastFoodDrop[2];"
         },
         {
@@ -9500,7 +9500,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandYard",
-          "line": 412,
+          "line": 416,
           "spelling": "YMapSeeds",
           "role": "write",
           "anchor": "YMapSeeds[0][i] = (RRand(0x7fff) - 0xc000) & 0x7fff;"
@@ -9508,7 +9508,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandYard",
-          "line": 415,
+          "line": 419,
           "spelling": "YMapSeeds",
           "role": "read",
           "anchor": "RandWorld(YMapSeeds[*(CurYardPnt + 1)][*CurYardPnt], MeNestStarted = 0, 1, *YMapPnt, *(YMapPnt + 1));"
@@ -9516,7 +9516,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandYard",
-          "line": 417,
+          "line": 421,
           "spelling": "YMapSeeds",
           "role": "read",
           "anchor": "RandWorld(YMapSeeds[*(CurYardPnt + 1)][*CurYardPnt], MeNestStarted = 1, 1, *YMapPnt, *(YMapPnt + 1));"
@@ -9558,7 +9558,7 @@
       "consumer_declarations": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 114,
+          "line": 118,
           "declaration": "extern int far YMapSeeds[16][12];"
         },
         {
@@ -10054,7 +10054,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "DigOutBNest",
-          "line": 458,
+          "line": 462,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "newX = x + Dx8[dir];"
@@ -10062,7 +10062,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "DigOutRNest",
-          "line": 493,
+          "line": 497,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "newX = x + Dx8[dir];"
@@ -10070,7 +10070,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeBlkQueen",
-          "line": 599,
+          "line": 603,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "DigTileB(x + Dx8[d], y + Dy8[d]);"
@@ -10078,7 +10078,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeBlkQueen",
-          "line": 600,
+          "line": 604,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "DigTileB(x + 2 * Dx8[d], y + 2 * Dy8[d]);"
@@ -10086,7 +10086,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeBlkQueen",
-          "line": 602,
+          "line": 606,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "AddAntToBList(x + Dx8[d], y + Dy8[d], dir + 0x68, 9, 0);"
@@ -10094,7 +10094,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeRedQueen",
-          "line": 635,
+          "line": 639,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "DigTileR(x + Dx8[d], y + Dy8[d]);"
@@ -10102,7 +10102,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeRedQueen",
-          "line": 636,
+          "line": 640,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "DigTileR(x + 2 * Dx8[d], y + 2 * Dy8[d]);"
@@ -10110,7 +10110,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeRedQueen",
-          "line": 638,
+          "line": 642,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "AddAntToRList(x + Dx8[d], y + Dy8[d], dir + 0xE8, 9, 0);"
@@ -10254,7 +10254,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DrawSpider",
-          "line": 1241,
+          "line": 1261,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, BALLOON_SPIDER_PIXELS,"
@@ -10414,7 +10414,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 146,
+          "line": 150,
           "declaration": "extern signed char far Dx8[];"
         },
         {
@@ -10434,7 +10434,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 1129,
+          "line": 1149,
           "declaration": "extern signed char far Dx8[8];"
         },
         {
@@ -10925,7 +10925,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "DigOutBNest",
-          "line": 459,
+          "line": 463,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "newY = y + Dy8[dir];"
@@ -10933,7 +10933,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "DigOutRNest",
-          "line": 494,
+          "line": 498,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "newY = y + Dy8[dir];"
@@ -10941,7 +10941,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeBlkQueen",
-          "line": 599,
+          "line": 603,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "DigTileB(x + Dx8[d], y + Dy8[d]);"
@@ -10949,7 +10949,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeBlkQueen",
-          "line": 600,
+          "line": 604,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "DigTileB(x + 2 * Dx8[d], y + 2 * Dy8[d]);"
@@ -10957,7 +10957,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeBlkQueen",
-          "line": 602,
+          "line": 606,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "AddAntToBList(x + Dx8[d], y + Dy8[d], dir + 0x68, 9, 0);"
@@ -10965,7 +10965,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeRedQueen",
-          "line": 635,
+          "line": 639,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "DigTileR(x + Dx8[d], y + Dy8[d]);"
@@ -10973,7 +10973,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeRedQueen",
-          "line": 636,
+          "line": 640,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "DigTileR(x + 2 * Dx8[d], y + 2 * Dy8[d]);"
@@ -10981,7 +10981,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "MakeRedQueen",
-          "line": 638,
+          "line": 642,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "AddAntToRList(x + Dx8[d], y + Dy8[d], dir + 0xE8, 9, 0);"
@@ -11125,7 +11125,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DrawSpider",
-          "line": 1241,
+          "line": 1261,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, BALLOON_SPIDER_PIXELS,"
@@ -11285,7 +11285,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 147,
+          "line": 151,
           "declaration": "extern signed char far Dy8[];"
         },
         {
@@ -11305,7 +11305,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 1128,
+          "line": 1148,
           "declaration": "extern signed char far Dy8[8];"
         },
         {
@@ -11951,7 +11951,7 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 289,
+        "line": 322,
         "declaration": "unsigned char far RT3[18][3] = {\n    0x5B, 0x54, 0x55, 0x5A, 0x5C, 0x56, 0x59, 0x58, 0x57, 0x5B, 0x55, 0x00, 0x59, 0x5E, 0x55, 0x00,\n    0x59, 0x57, 0x5B, 0x54, 0x55, 0x59, 0x58, 0x57, 0x00, 0x00, 0x00, 0x5B, 0x55, 0x00, 0x59, 0x57,\n    0x00, 0x00, 0x00, 0x00, 0x5B, 0x55, 0x00, 0x5A, 0x56, 0x00, 0x59, 0x57, 0x00, 0x5B, 0x55, 0x00,\n    0x5A, 0x5E, 0x55, 0x59, 0x58, 0x57\n};"
       },
       "consumer_declarations": [
@@ -12028,7 +12028,7 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 276,
+        "line": 309,
         "declaration": "unsigned char far RT5[30][5] = {\n    0x00, 0x5B, 0x54, 0x55, 0x00, 0x5B, 0x5C, 0x5C, 0x56, 0x00, 0x5A, 0x5C, 0x5C, 0x5E, 0x55, 0x59,\n    0x5D, 0x5C, 0x5C, 0x56, 0x00, 0x59, 0x58, 0x58, 0x57, 0x00, 0x00, 0x5B, 0x54, 0x55, 0x00, 0x5B,\n    0x5C, 0x5C, 0x56, 0x5B, 0x5C, 0x5C, 0x5F, 0x57, 0x5A, 0x5F, 0x58, 0x57, 0x00, 0x59, 0x57, 0x00,\n    0x00, 0x00, 0x00, 0x00, 0x5B, 0x54, 0x55, 0x5B, 0x54, 0x5C, 0x5F, 0x57, 0x5A, 0x5F, 0x58, 0x57,\n    0x00, 0x59, 0x57, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,\n    0x5B, 0x54, 0x54, 0x54, 0x55, 0x59, 0x5D, 0x5C, 0x5C, 0x56, 0x00, 0x59, 0x5D, 0x5C, 0x56, 0x00,\n    0x00, 0x59, 0x58, 0x57, 0x5B, 0x54, 0x54, 0x54, 0x55, 0x59, 0x5D, 0x5C, 0x5F, 0x57, 0x00, 0x5A,\n    0x5C, 0x56, 0x00, 0x5B, 0x5C, 0x5F, 0x57, 0x00, 0x59, 0x58, 0x57, 0x00, 0x00, 0x00, 0x00, 0x5B,\n    0x54, 0x55, 0x00, 0x5B, 0x5C, 0x5F, 0x57, 0x5B, 0x5C, 0x5C, 0x56, 0x00, 0x59, 0x5D, 0x5C, 0x5E,\n    0x55, 0x00, 0x59, 0x58, 0x58, 0x57\n};"
       },
       "consumer_declarations": [
@@ -12137,7 +12137,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 320,
+          "line": 332,
           "spelling": "CTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = CTab[*q]; else buf++;"
@@ -12156,13 +12156,13 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 100,
+        "line": 106,
         "declaration": "unsigned char far CTab[144] = {"
       },
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 174,
+          "line": 186,
           "declaration": "extern unsigned char far CTab[];"
         }
       ],
@@ -12206,7 +12206,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 314,
+          "line": 326,
           "spelling": "HTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = HTab[*q]; else buf++;"
@@ -12225,13 +12225,13 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 113,
+        "line": 119,
         "declaration": "unsigned char far HTab[208] = {"
       },
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 173,
+          "line": 185,
           "declaration": "extern unsigned char far HTab[];"
         }
       ],
@@ -12275,7 +12275,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 424,
+          "line": 436,
           "spelling": "CTabR",
           "role": "read",
           "anchor": "if (!fresh) *buf++ = CTabR[*q >> 2]; else buf++;"
@@ -12294,13 +12294,13 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 140,
+        "line": 146,
         "declaration": "unsigned char far CTabR[40] = {"
       },
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 183,
+          "line": 195,
           "declaration": "extern unsigned char far CTabR[];"
         }
       ],
@@ -12344,7 +12344,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 334,
+          "line": 346,
           "spelling": "bw_CTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_CTab[*q]; else buf++;"
@@ -12363,13 +12363,13 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 146,
+        "line": 152,
         "declaration": "unsigned char far bw_CTab[128] = {"
       },
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 177,
+          "line": 189,
           "declaration": "extern unsigned char far bw_CTab[];"
         }
       ],
@@ -12413,7 +12413,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 328,
+          "line": 340,
           "spelling": "bw_HTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_HTab[*q]; else buf++;"
@@ -12432,13 +12432,13 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 157,
+        "line": 163,
         "declaration": "unsigned char far bw_HTab[208] = {"
       },
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 176,
+          "line": 188,
           "declaration": "extern unsigned char far bw_HTab[];"
         }
       ],
@@ -12482,7 +12482,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 407,
+          "line": 419,
           "spelling": "bw_CTabR",
           "role": "read",
           "anchor": "if (!fresh) *buf++ = bw_CTabR[*q >> 2]; else buf++;"
@@ -12501,13 +12501,13 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 181,
+        "line": 187,
         "declaration": "unsigned char far bw_CTabR[40] = {"
       },
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 182,
+          "line": 194,
           "declaration": "extern unsigned char far bw_CTabR[];"
         }
       ],
@@ -12551,7 +12551,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 314,
+          "line": 326,
           "spelling": "LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = HTab[*q]; else buf++;"
@@ -12559,7 +12559,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 320,
+          "line": 332,
           "spelling": "LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = CTab[*q]; else buf++;"
@@ -12578,13 +12578,13 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 130,
+        "line": 136,
         "declaration": "unsigned char far LTab[48] = {"
       },
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 172,
+          "line": 184,
           "declaration": "extern unsigned char far LTab[];"
         }
       ],
@@ -12628,7 +12628,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 328,
+          "line": 340,
           "spelling": "bw_LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_HTab[*q]; else buf++;"
@@ -12636,7 +12636,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 334,
+          "line": 346,
           "spelling": "bw_LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_CTab[*q]; else buf++;"
@@ -12655,13 +12655,13 @@
       },
       "canonical_definition": {
         "path": "src/simulation/tables.c",
-        "line": 174,
+        "line": 180,
         "declaration": "unsigned char far bw_LTab[56] = {"
       },
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 175,
+          "line": 187,
           "declaration": "extern unsigned char far bw_LTab[];"
         }
       ],
@@ -12873,7 +12873,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 242,
+          "line": 246,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset == 0) {"
@@ -12881,7 +12881,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 695,
+          "line": 699,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset != 0) {"
@@ -12921,7 +12921,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "edit_load_terrain_tiles",
-          "line": 163,
+          "line": 183,
           "spelling": "TERRAINset",
           "role": "write",
           "anchor": "TERRAINset = set;"
@@ -12929,7 +12929,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 310,
+          "line": 322,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset == 1) {"
@@ -12937,7 +12937,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 324,
+          "line": 336,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset == 1) {"
@@ -13033,7 +13033,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 40,
+          "line": 44,
           "declaration": "extern int far TERRAINset;"
         },
         {
@@ -13048,12 +13048,12 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 145,
+          "line": 165,
           "declaration": "extern int far TERRAINset;"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 171,
+          "line": 183,
           "declaration": "extern int far TERRAINset;"
         },
         {
@@ -13189,7 +13189,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "OverlayTileSet",
-          "line": 187,
+          "line": 207,
           "spelling": "Barrier",
           "role": "write",
           "anchor": "Barrier = 0x90;"
@@ -13197,7 +13197,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "OverlayTileSet",
-          "line": 190,
+          "line": 210,
           "spelling": "Barrier",
           "role": "write",
           "anchor": "Barrier = 0x50;"
@@ -13250,7 +13250,7 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 180,
+          "line": 200,
           "declaration": "extern int far Barrier;"
         },
         {
@@ -15661,7 +15661,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 321,
+          "line": 325,
           "spelling": "TileTotXB",
           "role": "write",
           "anchor": "TileTotXB = 0;"
@@ -15728,7 +15728,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 45,
+          "line": 49,
           "declaration": "extern long far TileTotXB;"
         },
         {
@@ -15808,7 +15808,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 327,
+          "line": 331,
           "spelling": "TileMassXB",
           "role": "write",
           "anchor": "TileMassXB = 0;"
@@ -15853,7 +15853,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 51,
+          "line": 55,
           "declaration": "extern int far TileMassXB;"
         },
         {
@@ -15942,7 +15942,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 320,
+          "line": 324,
           "spelling": "TileTotYB",
           "role": "write",
           "anchor": "TileTotYB = 0;"
@@ -16009,7 +16009,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 44,
+          "line": 48,
           "declaration": "extern long far TileTotYB;"
         },
         {
@@ -16089,7 +16089,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 326,
+          "line": 330,
           "spelling": "TileMassYB",
           "role": "write",
           "anchor": "TileMassYB = 0;"
@@ -16134,7 +16134,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 50,
+          "line": 54,
           "declaration": "extern int far TileMassYB;"
         },
         {
@@ -16319,7 +16319,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 322,
+          "line": 326,
           "spelling": "TilesDugB",
           "role": "write",
           "anchor": "TilesDugB = 0;"
@@ -16392,7 +16392,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 46,
+          "line": 50,
           "declaration": "extern int far TilesDugB;"
         },
         {
@@ -16486,7 +16486,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 319,
+          "line": 323,
           "spelling": "TileTotXR",
           "role": "write",
           "anchor": "TileTotXR = 0;"
@@ -16553,7 +16553,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 43,
+          "line": 47,
           "declaration": "extern long far TileTotXR;"
         },
         {
@@ -16633,7 +16633,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 325,
+          "line": 329,
           "spelling": "TileMassXR",
           "role": "write",
           "anchor": "TileMassXR = 0;"
@@ -16678,7 +16678,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 49,
+          "line": 53,
           "declaration": "extern int far TileMassXR;"
         },
         {
@@ -16767,7 +16767,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 318,
+          "line": 322,
           "spelling": "TileTotYR",
           "role": "write",
           "anchor": "TileTotYR = 0;"
@@ -16834,7 +16834,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 42,
+          "line": 46,
           "declaration": "extern long far TileTotYR;"
         },
         {
@@ -16914,7 +16914,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 324,
+          "line": 328,
           "spelling": "TileMassYR",
           "role": "write",
           "anchor": "TileMassYR = 0;"
@@ -16959,7 +16959,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 48,
+          "line": 52,
           "declaration": "extern int far TileMassYR;"
         },
         {
@@ -17096,7 +17096,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 323,
+          "line": 327,
           "spelling": "TilesDugR",
           "role": "write",
           "anchor": "TilesDugR = 0;"
@@ -17161,7 +17161,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 47,
+          "line": 51,
           "declaration": "extern int far TilesDugR;"
         },
         {
@@ -17275,7 +17275,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 328,
+          "line": 332,
           "spelling": "WaterTable",
           "role": "write",
           "anchor": "WaterTable = 0x40;"
@@ -17314,7 +17314,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 52,
+          "line": 56,
           "declaration": "extern int far WaterTable;"
         },
         {
@@ -17437,7 +17437,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 350,
+          "line": 354,
           "spelling": "FoodA",
           "role": "write",
           "anchor": "FoodA = 0;"
@@ -17445,7 +17445,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 701,
+          "line": 705,
           "spelling": "FoodA",
           "role": "read_write",
           "anchor": "FoodA++;"
@@ -17453,7 +17453,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 704,
+          "line": 708,
           "spelling": "FoodA",
           "role": "read_write",
           "anchor": "FoodA++;"
@@ -17461,7 +17461,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 709,
+          "line": 713,
           "spelling": "FoodA",
           "role": "read_write",
           "anchor": "FoodA++;"
@@ -17469,7 +17469,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "AddFood",
-          "line": 712,
+          "line": 716,
           "spelling": "FoodA",
           "role": "read_write",
           "anchor": "FoodA++;"
@@ -17564,7 +17564,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 63,
+          "line": 67,
           "declaration": "extern int far FoodA;"
         },
         {
@@ -17726,7 +17726,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 348,
+          "line": 352,
           "spelling": "FoodB",
           "role": "write",
           "anchor": "FoodB = 0;"
@@ -17801,7 +17801,7 @@
       },
       "canonical_definition": {
         "path": "src/simulation/world_generation.c",
-        "line": 59,
+        "line": 63,
         "declaration": "int far FoodB;"
       },
       "consumer_declarations": [
@@ -17969,7 +17969,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
-          "line": 349,
+          "line": 353,
           "spelling": "FoodR",
           "role": "write",
           "anchor": "FoodR = 0;"
@@ -18044,7 +18044,7 @@
       },
       "canonical_definition": {
         "path": "src/simulation/world_generation.c",
-        "line": 62,
+        "line": 66,
         "declaration": "int far FoodR;"
       },
       "consumer_declarations": [
@@ -18338,7 +18338,7 @@
         {
           "path": "src/simulation/world_generation.c",
           "function": "fracSIN",
-          "line": 655,
+          "line": 659,
           "spelling": "sine_quadrant_resource",
           "role": "read",
           "anchor": "value = sine_quadrant_resource[index];"
@@ -18370,7 +18370,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 164,
+          "line": 168,
           "declaration": "extern int far * far sine_quadrant_resource;"
         }
       ],

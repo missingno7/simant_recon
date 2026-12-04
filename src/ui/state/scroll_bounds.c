@@ -15,7 +15,15 @@
  *   the viewport column count in tiles.
  */
 
+/* Maximum editor top-left y in map tiles, used by down/diagonal step
+ * routines to clamp MapPnt.y. No DOS initializer or writer is established;
+ * no intended numeric bound is inferred from this source allocation.
+ */
 int far vScrollMax;
+/* Maximum editor top-left x in map tiles. SetMapPlane and
+ * SetMapPlaneLocation store 128-EditColumns for the surface, otherwise
+ * 64-EditColumns; horizontal/diagonal step routines clamp MapPnt.x to it.
+ */
 int far hScrollMax;
 /* Used in invalidation, view centring and scroll limits; no DOS writer is established. */
 int far EditColumns;

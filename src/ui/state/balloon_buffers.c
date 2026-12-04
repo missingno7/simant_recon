@@ -10,7 +10,19 @@
 
 #include "point.h"
 typedef struct Point Pnt;
+/* Up to six borrowed string pointers queued by AddMsgBalloon and read
+ * by DrawBalloons. message_balloon_count bounds the live entries;
+ * DrawBalloons stops at a null string and renders at most one visible entry.
+ */
 char far * far CurBalloonMsgs[6];
+/* Per-queued-balloon world pixel anchor (x,y), written by AddMsgBalloon:
+ * spider coordinates pass through, other styles use tile size*x/y+8.
+ * DrawBalloons divides by tile size for its visibility check; six slots.
+ */
 Pnt far CurBalloonPnts[6];
 int far CurBalloonFlags[6];
+/* Six queued map-plane selectors, parallel to CurBalloonPnts/Msgs.
+ * AddMsgBalloon stores the admitted plane; DrawBalloons checks it again
+ * through BalloonIsVisible before rendering.
+ */
 int far CurBalloonPlane[6];

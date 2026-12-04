@@ -12,4 +12,8 @@
  *   semantics is claimed.
  */
 
+/* processExp XORs this byte with 1 after DoTool in the held-button loop
+ * for tools >=5. This read-modify-write is the only established use; no
+ * independent consumer or effect on tool semantics is established.
+ */
 unsigned char far experiment_repeat_phase;

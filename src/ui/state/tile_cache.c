@@ -7,6 +7,10 @@
  * Windows: unknown; no historical storage-TU pairing is claimed.
  */
 
+/* DrawEditTiles compares this byte with g_94E4 to detect changes and updates
+ * it after drawing; original array extent remains a separate obligation. DOS:
+ * root:0250:129E edit_redraw_changed_tile.
+ */
 unsigned char far edit_cached_terrain_tiles[1200];
 /*
  * Previous life tile words; negative sentinels force redraw.

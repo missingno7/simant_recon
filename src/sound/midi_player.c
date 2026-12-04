@@ -71,6 +71,10 @@ extern char far * far * far midi_song_data_handle;
  * Per-track byte offsets advanced by the MIDI event parser.
  */
 static int midi_track_offsets[18];
+/* Based-pointer segment for SONG/SONGP byte accesses. Song start and
+ * due-event service copy the segment word of midi_song_data_handle itself;
+ * all track offsets are 16-bit offsets interpreted in this segment.
+ */
 static _segment midi_song_data_segment;
 extern int far midi_song_data_bytes;
 extern long far mem_Size(char far * far * handle);

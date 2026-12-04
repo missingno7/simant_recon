@@ -15,9 +15,17 @@
 DGROUP          group   _DATA
 
 _DATA           segment word public 'DATA'
+; adapter probe clears [DI] and [DI+2] at 55B3:35D2, fills subsystem
+; low/display high pairs, orders active first, returns first word. Existing
+; private Device0 association, not an original SimAnt name.
 gfx_probe_adapter_results         dw      0               ; subsystem type (low byte), display type (high byte)
 Device1         dw      0
+; FindEGA shifts BIOS CL right once and XLATs six-byte display-type table at
+; 55B3:35D6. Existing private EGADisplays association.
 gfx_ega_switch_displays     db      2, 3, 1, 2, 3, 1        ; EGA switch setting -> display type
+; FindPS2 indexes 26-byte subsystem/display pairs by doubled INT10 AX=1A00
+; display combination codes at 55B3:35DC. Existing private DCCtable
+; association.
 gfx_bios_display_code_pairs        db      0, 0                    ; INT 10h AX=1A00h display combination codes
                 db      1, 1
                 db      2, 2
@@ -31,12 +39,21 @@ gfx_bios_display_code_pairs        db      0, 0                    ; INT 10h AX=
                 db      4, 3
                 db      4, 4
                 db      4, 5
+; probe walks four enabled-byte/near-procedure-offset triples at 55B3:35F6
+; using LODSB/LODSW/CALL AX. Existing private TestSequence association.
 gfx_adapter_probe_sequence    db      0
                 dw      FindPS2
+; enable byte of the EGA probe triple at 55B3:35F9; set at probe start,
+; cleared when BIOS display codes resolve it. Existing private EGAflag
+; association.
 gfx_probe_ega_enabled         db      0
                 dw      FindEGA
+; enable byte of the CGA probe triple at 55B3:35FC; set at start, cleared by
+; display-code/EGA resolution. Existing private CGAflag association.
 gfx_probe_cga_enabled         db      0
                 dw      FindCGA
+; enable byte of mono probe triple at 55B3:35FF; set at start, modified by
+; display-code/EGA probes. Existing private Monoflag association.
 gfx_probe_mono_enabled        db      0
                 dw      FindMono
 _DATA           ends

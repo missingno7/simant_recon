@@ -39,7 +39,15 @@ typedef char far * far *Handle;
 
 char g_1B46[4] = { 36, 38, 34, 0 };
 char g_1B4A[4] = { 40, 43, 39, 0 };
+/* Selected caste triangle preset slot, initially 0; ProcCasteEvent
+ * selects 0..2, saving the old six-byte triple before loading the new one.
+ * This selection word itself is not in SaveRec.
+ */
 int casteSet = 0;
+/* Selected activity triangle preset slot, initially 0; ProcModeEvent
+ * selects 0..2 and saves/loads six-byte triples in modeSetLevels.
+ * This selection word itself is not in SaveRec.
+ */
 int modeSet = 0;
 int g_1B52[8] = { 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000, 0x8000 };
 int g_1B62 = 1;

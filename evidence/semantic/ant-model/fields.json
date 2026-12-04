@@ -1747,7 +1747,7 @@
           "function": "ClrArrays",
           "access": {
             "write": [
-              845
+              849
             ]
           }
         },
@@ -2271,7 +2271,7 @@
           "function": "ClrArrays",
           "access": {
             "write": [
-              846
+              850
             ]
           }
         },
@@ -2630,7 +2630,7 @@
           "function": "ClrArrays",
           "access": {
             "write": [
-              847
+              851
             ]
           }
         }
@@ -2959,7 +2959,7 @@
           "function": "AddBlackAnts",
           "access": {
             "read": [
-              748
+              752
             ]
           }
         },
@@ -2968,7 +2968,7 @@
           "function": "AddRedAnts",
           "access": {
             "read": [
-              784
+              788
             ]
           }
         },
@@ -4082,7 +4082,7 @@
           "function": "ClrArrays",
           "access": {
             "write": [
-              850
+              854
             ]
           }
         },
@@ -4516,7 +4516,7 @@
           "function": "ClrArrays",
           "access": {
             "write": [
-              851
+              855
             ]
           }
         },
@@ -4766,7 +4766,7 @@
           "function": "ClrArrays",
           "access": {
             "write": [
-              852
+              856
             ]
           }
         }
@@ -6076,7 +6076,7 @@
           "function": "ClrArrays",
           "access": {
             "write": [
-              853
+              857
             ]
           }
         },
@@ -6476,7 +6476,7 @@
           "function": "ClrArrays",
           "access": {
             "write": [
-              854
+              858
             ]
           }
         },
@@ -6685,7 +6685,7 @@
           "function": "ClrArrays",
           "access": {
             "write": [
-              855
+              859
             ]
           }
         }
@@ -7083,7 +7083,7 @@
           "function": "DrawControlLevels",
           "access": {
             "read": [
-              429
+              437
             ]
           }
         },
@@ -7104,7 +7104,7 @@
           "function": "ProcYardEvent",
           "access": {
             "read": [
-              103
+              112
             ]
           }
         },
@@ -7253,7 +7253,7 @@
           "function": "DrawControlLevels",
           "access": {
             "read": [
-              425
+              433
             ]
           }
         }
@@ -7580,10 +7580,10 @@
           "function": "DrawMapData",
           "access": {
             "read": [
-              446,
-              447,
-              452,
-              457
+              458,
+              459,
+              464,
+              469
             ]
           }
         },
@@ -7662,7 +7662,7 @@
       "citations": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 353,
+          "line": 357,
           "text": "HealthB = 100;"
         },
         {
@@ -7847,7 +7847,7 @@
           "function": "RandWorld",
           "access": {
             "write": [
-              353
+              357
             ]
           }
         },
@@ -7879,7 +7879,7 @@
           "function": "DrawEditGraphs",
           "access": {
             "address": [
-              1011
+              1031
             ]
           }
         },
@@ -7897,7 +7897,7 @@
           "function": "DrawMapData",
           "access": {
             "read": [
-              455
+              467
             ]
           }
         },
@@ -7953,7 +7953,7 @@
       "definitions": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 64,
+          "line": 68,
           "text": "int far HealthB;"
         }
       ],
@@ -8102,7 +8102,7 @@
         },
         {
           "path": "src/ui/yard_window.c",
-          "line": 110,
+          "line": 119,
           "text": "FlyAwayB = 200;"
         }
       ],
@@ -8166,7 +8166,7 @@
           "function": "ProcYardEvent",
           "access": {
             "write": [
-              110
+              119
             ]
           }
         }
@@ -8258,7 +8258,7 @@
           "function": "InitSimVars",
           "access": {
             "write": [
-              203
+              207
             ]
           }
         },
@@ -8304,7 +8304,7 @@
           "function": "DrawSwarm",
           "access": {
             "read": [
-              652
+              661
             ]
           }
         }
@@ -8332,7 +8332,7 @@
       "definitions": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 20,
+          "line": 24,
           "text": "int far SwarmCntB;"
         }
       ],
@@ -8396,7 +8396,7 @@
           "function": "InitSimVars",
           "access": {
             "write": [
-              205
+              209
             ]
           }
         },
@@ -8480,7 +8480,7 @@
           "function": "yard_draw_content_totals",
           "access": {
             "read": [
-              186
+              195
             ]
           }
         },
@@ -8489,7 +8489,7 @@
           "function": "DrawSwarm",
           "access": {
             "read": [
-              653
+              662
             ]
           }
         }
@@ -8524,7 +8524,7 @@
       "definitions": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 22,
+          "line": 26,
           "text": "int far QueenStorageB;"
         }
       ],
@@ -8582,8 +8582,8 @@
           "function": "RandWorld",
           "access": {
             "write": [
-              339,
-              340
+              343,
+              344
             ]
           }
         },
@@ -8592,8 +8592,8 @@
           "function": "PlaceBlackQueen",
           "access": {
             "write": [
-              586,
-              587
+              590,
+              591
             ]
           }
         },
@@ -8650,7 +8650,7 @@
       "citations": [
         {
           "path": "src/ui/yard_window.c",
-          "line": 645,
+          "line": 654,
           "text": "void far DrawSwarm(void)"
         },
         {
@@ -8680,14 +8680,14 @@
           "function": "DrawSwarm",
           "access": {
             "read": [
-              655,
-              660
+              664,
+              669
             ],
             "update": [
-              659
+              668
             ],
             "write": [
-              656
+              665
             ]
           }
         }
@@ -8733,7 +8733,7 @@
       "citations": [
         {
           "path": "src/ui/yard_window.c",
-          "line": 645,
+          "line": 654,
           "text": "void far DrawSwarm(void)"
         },
         {
@@ -8763,14 +8763,14 @@
           "function": "DrawSwarm",
           "access": {
             "read": [
-              655,
-              662
+              664,
+              671
             ],
             "update": [
-              661
+              670
             ],
             "write": [
-              657
+              666
             ]
           }
         }
@@ -9298,11 +9298,11 @@
           "function": "DrawMapData",
           "access": {
             "read": [
-              448,
-              449,
-              450,
-              453,
-              459
+              460,
+              461,
+              462,
+              465,
+              471
             ]
           }
         },
@@ -9368,7 +9368,7 @@
       "citations": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 354,
+          "line": 358,
           "text": "HealthR = 100;"
         },
         {
@@ -9528,7 +9528,7 @@
           "function": "RandWorld",
           "access": {
             "write": [
-              354
+              358
             ]
           }
         },
@@ -9547,7 +9547,7 @@
           "function": "DrawEditGraphs",
           "access": {
             "address": [
-              1011
+              1031
             ]
           }
         },
@@ -9565,7 +9565,7 @@
           "function": "DrawMapData",
           "access": {
             "read": [
-              450
+              462
             ]
           }
         },
@@ -9626,7 +9626,7 @@
       "definitions": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 65,
+          "line": 69,
           "text": "int far HealthR;"
         }
       ],
@@ -9935,7 +9935,7 @@
           "function": "InitSimVars",
           "access": {
             "write": [
-              202
+              206
             ]
           }
         },
@@ -9981,7 +9981,7 @@
           "function": "DrawSwarm",
           "access": {
             "read": [
-              679
+              688
             ]
           }
         }
@@ -10009,7 +10009,7 @@
       "definitions": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 19,
+          "line": 23,
           "text": "int far SwarmCntR;"
         }
       ],
@@ -10073,7 +10073,7 @@
           "function": "InitSimVars",
           "access": {
             "write": [
-              204
+              208
             ]
           }
         },
@@ -10135,7 +10135,7 @@
           "function": "DrawSwarm",
           "access": {
             "read": [
-              680
+              689
             ]
           }
         }
@@ -10166,7 +10166,7 @@
       "definitions": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 21,
+          "line": 25,
           "text": "int far QueenStorageR;"
         }
       ],
@@ -10224,8 +10224,8 @@
           "function": "RandWorld",
           "access": {
             "write": [
-              341,
-              342
+              345,
+              346
             ]
           }
         },
@@ -10234,8 +10234,8 @@
           "function": "PlaceRedQueen",
           "access": {
             "write": [
-              624,
-              625
+              628,
+              629
             ]
           }
         },
@@ -10292,7 +10292,7 @@
       "citations": [
         {
           "path": "src/ui/yard_window.c",
-          "line": 645,
+          "line": 654,
           "text": "void far DrawSwarm(void)"
         },
         {
@@ -10322,14 +10322,14 @@
           "function": "DrawSwarm",
           "access": {
             "read": [
-              682,
-              685
+              691,
+              694
             ],
             "update": [
-              684
+              693
             ],
             "write": [
-              683
+              692
             ]
           }
         }
@@ -10375,7 +10375,7 @@
       "citations": [
         {
           "path": "src/ui/yard_window.c",
-          "line": 645,
+          "line": 654,
           "text": "void far DrawSwarm(void)"
         },
         {
@@ -10405,14 +10405,14 @@
           "function": "DrawSwarm",
           "access": {
             "read": [
-              682,
-              687
+              691,
+              696
             ],
             "update": [
-              686
+              695
             ],
             "write": [
-              683
+              692
             ]
           }
         }
@@ -10594,7 +10594,7 @@
           "function": "RandWorld",
           "access": {
             "write": [
-              337
+              341
             ]
           }
         },
@@ -10603,7 +10603,7 @@
           "function": "MakeBlkQueen",
           "access": {
             "update": [
-              603
+              607
             ]
           }
         }
@@ -10701,7 +10701,7 @@
           "function": "RandWorld",
           "access": {
             "write": [
-              338
+              342
             ]
           }
         },
@@ -10710,7 +10710,7 @@
           "function": "MakeRedQueen",
           "access": {
             "update": [
-              639
+              643
             ]
           }
         }
@@ -11878,9 +11878,9 @@
           "function": "RandYard",
           "access": {
             "read": [
-              420,
-              423,
-              426
+              424,
+              427,
+              430
             ]
           }
         },
@@ -11889,10 +11889,10 @@
           "function": "InitYelloAnt",
           "access": {
             "read": [
-              563
+              567
             ],
             "write": [
-              558
+              562
             ]
           }
         },
@@ -12400,9 +12400,9 @@
           "function": "RandYard",
           "access": {
             "read": [
-              421,
-              424,
-              427
+              425,
+              428,
+              431
             ]
           }
         },
@@ -12411,10 +12411,10 @@
           "function": "InitYelloAnt",
           "access": {
             "read": [
-              563
+              567
             ],
             "write": [
-              559
+              563
             ]
           }
         },
@@ -12944,8 +12944,8 @@
           "function": "RandYard",
           "access": {
             "read": [
-              419,
-              422
+              423,
+              426
             ]
           }
         },
@@ -12954,7 +12954,7 @@
           "function": "GenerateTutorial",
           "access": {
             "read": [
-              441
+              445
             ]
           }
         },
@@ -12963,10 +12963,10 @@
           "function": "InitYelloAnt",
           "access": {
             "read": [
-              563
+              567
             ],
             "write": [
-              555
+              559
             ]
           }
         },
@@ -14004,7 +14004,7 @@
           "function": "InitYelloAnt",
           "access": {
             "write": [
-              560
+              564
             ]
           }
         },
@@ -14107,15 +14107,15 @@
           "function": "DoCalcTile",
           "access": {
             "read": [
-              801,
-              802,
-              807,
-              819,
+              821,
               822,
-              823,
-              840,
+              827,
+              839,
+              842,
               843,
-              844
+              860,
+              863,
+              864
             ]
           }
         },
@@ -14173,7 +14173,7 @@
           "function": "ProcYardEvent",
           "access": {
             "read": [
-              104
+              113
             ]
           }
         },
@@ -14539,12 +14539,12 @@
           "function": "DoCalcTile",
           "access": {
             "read": [
-              805,
-              807,
-              819,
-              826,
-              840,
-              847
+              825,
+              827,
+              839,
+              846,
+              860,
+              867
             ]
           }
         },
@@ -14855,8 +14855,8 @@
           "function": "InitYelloAnt",
           "access": {
             "write": [
-              529,
-              556
+              533,
+              560
             ]
           }
         },
@@ -15087,7 +15087,7 @@
           "function": "DrawEditGraphs",
           "access": {
             "address": [
-              1011
+              1031
             ]
           }
         },
@@ -15330,7 +15330,7 @@
         },
         {
           "path": "src/simulation/world_generation.c",
-          "line": 557,
+          "line": 561,
           "text": "MeMode = 2;"
         },
         {
@@ -15430,8 +15430,8 @@
           "function": "InitYelloAnt",
           "access": {
             "write": [
-              530,
-              557
+              534,
+              561
             ]
           }
         },
@@ -15467,7 +15467,7 @@
           "function": "DrawPalps",
           "access": {
             "read": [
-              1335
+              1355
             ]
           }
         },
@@ -17011,10 +17011,10 @@
           "function": "InitYelloAnt",
           "access": {
             "read": [
-              522
+              526
             ],
             "write": [
-              523
+              527
             ]
           }
         },
@@ -17242,14 +17242,14 @@
           "function": "ProcModeEvent",
           "access": {
             "read": [
-              211,
-              226,
-              235
+              219,
+              234,
+              243
             ],
             "write": [
-              212,
-              227,
-              236
+              220,
+              235,
+              244
             ]
           }
         },
@@ -17258,7 +17258,7 @@
           "function": "initControls",
           "access": {
             "write": [
-              528
+              536
             ]
           }
         }
@@ -17482,7 +17482,7 @@
         },
         {
           "path": "src/simulation/tables.c",
-          "line": 497,
+          "line": 738,
           "text": "int far MakeMe=2;"
         }
       ],
@@ -17537,7 +17537,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 497,
+          "line": 738,
           "text": "int far MakeMe=2;"
         }
       ],
@@ -17567,7 +17567,7 @@
         },
         {
           "path": "src/simulation/tables.c",
-          "line": 498,
+          "line": 739,
           "text": "int far ModeMe=2;"
         }
       ],
@@ -17622,7 +17622,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 498,
+          "line": 739,
           "text": "int far ModeMe=2;"
         }
       ],
@@ -17682,7 +17682,7 @@
           "function": "ProcCasteEvent",
           "access": {
             "read": [
-              184
+              192
             ]
           }
         },
@@ -17691,7 +17691,7 @@
           "function": "initControls",
           "access": {
             "read": [
-              542
+              550
             ]
           }
         }
@@ -17712,7 +17712,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 245,
+          "line": 254,
           "text": "unsigned char far IdealCaste[14] = {"
         }
       ],
@@ -17803,7 +17803,7 @@
           "function": "win_ModeControlChanged",
           "access": {
             "address": [
-              95
+              103
             ]
           }
         },
@@ -17812,10 +17812,10 @@
           "function": "ProcModeEvent",
           "access": {
             "address": [
-              220,
-              222,
-              246,
-              251
+              228,
+              230,
+              254,
+              259
             ]
           }
         },
@@ -17824,7 +17824,7 @@
           "function": "win_DrawModeWindow",
           "access": {
             "address": [
-              341
+              349
             ]
           }
         },
@@ -17833,7 +17833,7 @@
           "function": "DrawControlLevels",
           "access": {
             "address": [
-              423
+              431
             ]
           }
         },
@@ -17842,7 +17842,7 @@
           "function": "initControls",
           "access": {
             "address": [
-              535
+              543
             ]
           }
         }
@@ -17870,7 +17870,7 @@
       "definitions": [
         {
           "path": "src/ui/state/colony_controls.c",
-          "line": 37,
+          "line": 41,
           "text": "struct TriLevel far modeLevels;"
         }
       ],
@@ -17893,7 +17893,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 476,
+          "line": 717,
           "text": "unsigned char far CasteTabB[8] = {"
         },
         {
@@ -17927,7 +17927,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 476,
+          "line": 717,
           "text": "unsigned char far CasteTabB[8] = {"
         }
       ],
@@ -17952,7 +17952,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 471,
+          "line": 712,
           "text": "signed char far CasteTabC[48] = {"
         },
         {
@@ -17986,7 +17986,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 471,
+          "line": 712,
           "text": "signed char far CasteTabC[48] = {"
         }
       ],
@@ -18011,7 +18011,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -18056,7 +18056,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         }
       ],
@@ -18081,7 +18081,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 484,
+          "line": 725,
           "text": "signed char far ModeTabWB[6][8] = {"
         },
         {
@@ -18125,7 +18125,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 484,
+          "line": 725,
           "text": "signed char far ModeTabWB[6][8] = {"
         }
       ],
@@ -18150,7 +18150,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 489,
+          "line": 730,
           "text": "signed char far ModeTabSB[6][8] = {"
         },
         {
@@ -18194,7 +18194,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 489,
+          "line": 730,
           "text": "signed char far ModeTabSB[6][8] = {"
         }
       ],
@@ -18219,7 +18219,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 479,
+          "line": 720,
           "text": "unsigned char far ModeTabB["
         },
         {
@@ -18255,7 +18255,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 479,
+          "line": 720,
           "text": "unsigned char far ModeTabB[48] = {"
         }
       ],
@@ -18947,7 +18947,7 @@
           "function": "RandWorld",
           "access": {
             "write": [
-              323
+              327
             ]
           }
         },
@@ -19011,7 +19011,7 @@
       "citations": [
         {
           "path": "src/ui/edit_view.c",
-          "line": 1897,
+          "line": 1917,
           "text": "QueenBalloonTicks = TickCount() + SRand32() + 180;"
         }
       ],
@@ -19028,11 +19028,11 @@
           "function": "DrawCurBalloons",
           "access": {
             "read": [
-              1896
+              1916
             ],
             "write": [
-              1892,
-              1897
+              1912,
+              1917
             ]
           }
         }
@@ -19071,7 +19071,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 503,
+          "line": 744,
           "text": "unsigned char far NextFeed[4] = {"
         },
         {
@@ -19125,7 +19125,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 503,
+          "line": 744,
           "text": "unsigned char far NextFeed[4] = {"
         }
       ],
@@ -20019,7 +20019,7 @@
           "function": "yard_draw_content_totals",
           "access": {
             "read": [
-              187
+              196
             ]
           }
         },
@@ -20128,7 +20128,7 @@
           "function": "yard_draw_content_totals",
           "access": {
             "read": [
-              188
+              197
             ]
           }
         }
@@ -20237,7 +20237,7 @@
           "function": "InitYelloAnt",
           "access": {
             "write": [
-              521
+              525
             ]
           }
         }
@@ -20262,7 +20262,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 508,
+          "line": 753,
           "text": "int far MeEggCarried = 253;"
         }
       ],
@@ -20321,9 +20321,9 @@
           "function": "DoCalcTile",
           "access": {
             "read": [
-              803,
-              824,
-              845
+              823,
+              844,
+              865
             ]
           }
         },
@@ -20507,7 +20507,7 @@
       "citations": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 199,
+          "line": 203,
           "text": "MeWarnHealth = 30;"
         }
       ],
@@ -20550,7 +20550,7 @@
           "function": "InitSimVars",
           "access": {
             "write": [
-              199
+              203
             ]
           }
         },
@@ -20559,7 +20559,7 @@
           "function": "DrawEditGraphs",
           "access": {
             "read": [
-              1033
+              1053
             ]
           }
         },
@@ -20658,8 +20658,8 @@
           "function": "RandYard",
           "access": {
             "write": [
-              415,
-              417
+              419,
+              421
             ]
           }
         },
@@ -20668,7 +20668,7 @@
           "function": "InitYelloAnt",
           "access": {
             "read": [
-              531
+              535
             ]
           }
         },
@@ -20748,7 +20748,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 509,
+          "line": 754,
           "text": "int far MeNestStarted =  0 ;"
         }
       ],
@@ -20773,7 +20773,7 @@
       "citations": [
         {
           "path": "src/ui/edit_view.c",
-          "line": 801,
+          "line": 821,
           "text": "edit_current_life_tile = MeBase + MeType + 0x380;"
         }
       ],
@@ -20807,7 +20807,7 @@
           "function": "InitYelloAnt",
           "access": {
             "write": [
-              520
+              524
             ]
           }
         },
@@ -20816,12 +20816,12 @@
           "function": "DoCalcTile",
           "access": {
             "read": [
-              801,
-              807,
-              819,
-              822,
-              840,
-              843
+              821,
+              827,
+              839,
+              842,
+              860,
+              863
             ]
           }
         }
@@ -20943,7 +20943,7 @@
           "function": "DrawPalps",
           "access": {
             "read": [
-              1331
+              1351
             ]
           }
         },
@@ -21101,7 +21101,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 510,
+          "line": 755,
           "text": "int far MeFoodInType = -1;"
         }
       ],
@@ -21704,7 +21704,7 @@
           "function": "InitYelloAnt",
           "access": {
             "read": [
-              532
+              536
             ]
           }
         },
@@ -21713,7 +21713,7 @@
           "function": "PlaceBlackQueen",
           "access": {
             "write": [
-              588
+              592
             ]
           }
         },
@@ -21801,7 +21801,7 @@
           "function": "InitYelloAnt",
           "access": {
             "read": [
-              532
+              536
             ]
           }
         },
@@ -21810,7 +21810,7 @@
           "function": "PlaceBlackQueen",
           "access": {
             "write": [
-              589
+              593
             ]
           }
         },
@@ -21910,7 +21910,7 @@
           "function": "RandWorld",
           "access": {
             "write": [
-              357
+              361
             ]
           }
         },
@@ -22003,7 +22003,7 @@
           "function": "RandWorld",
           "access": {
             "write": [
-              358
+              362
             ]
           }
         },
@@ -22092,7 +22092,7 @@
           "function": "RandYard",
           "access": {
             "write": [
-              400
+              404
             ]
           }
         },
@@ -22128,7 +22128,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 501,
+          "line": 742,
           "text": "int far NeverHungry =  0 ;"
         }
       ],
@@ -22196,7 +22196,7 @@
           "function": "RandYard",
           "access": {
             "write": [
-              399
+              403
             ]
           }
         },
@@ -22254,7 +22254,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 502,
+          "line": 743,
           "text": "int far AlwaysHealthy =  0 ;"
         }
       ],
@@ -22313,7 +22313,7 @@
           "function": "RandYard",
           "access": {
             "write": [
-              401
+              405
             ]
           }
         },
@@ -22363,7 +22363,7 @@
       "definitions": [
         {
           "path": "src/simulation/tables.c",
-          "line": 500,
+          "line": 741,
           "text": "int far Invincible =  0 ;"
         }
       ],
@@ -22475,7 +22475,7 @@
           "function": "RandWorld",
           "access": {
             "write": [
-              359
+              363
             ]
           }
         },
@@ -22513,7 +22513,7 @@
       "definitions": [
         {
           "path": "src/simulation/world_generation.c",
-          "line": 69,
+          "line": 73,
           "text": "int far Cycle;"
         }
       ],
@@ -22571,7 +22571,7 @@
           "function": "RandYard",
           "access": {
             "write": [
-              402
+              406
             ]
           }
         },
@@ -22630,7 +22630,7 @@
       "citations": [
         {
           "path": "src/ui/yard_window.c",
-          "line": 651,
+          "line": 660,
           "text": "SwarmCentX = CurYardPnt[0] * 28 - CurYardPnt[1] * 10 + 0xb2;"
         }
       ],
@@ -22655,11 +22655,11 @@
           "function": "DrawSwarm",
           "access": {
             "read": [
-              660,
-              685
+              669,
+              694
             ],
             "write": [
-              651
+              660
             ]
           }
         }
@@ -22703,7 +22703,7 @@
       "citations": [
         {
           "path": "src/ui/yard_window.c",
-          "line": 650,
+          "line": 659,
           "text": "SwarmCentY = CurYardPnt[1] * 10 + 0x2e;"
         }
       ],
@@ -22728,11 +22728,11 @@
           "function": "DrawSwarm",
           "access": {
             "read": [
-              662,
-              687
+              671,
+              696
             ],
             "write": [
-              650
+              659
             ]
           }
         }
@@ -22992,8 +22992,8 @@
           "function": "ProcYardEvent",
           "access": {
             "write": [
-              116,
-              119
+              125,
+              128
             ]
           }
         }
@@ -23575,7 +23575,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23601,7 +23601,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23627,7 +23627,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23653,7 +23653,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23679,7 +23679,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23705,7 +23705,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23731,7 +23731,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23757,7 +23757,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23783,7 +23783,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23809,7 +23809,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23835,7 +23835,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23863,7 +23863,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23891,7 +23891,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23917,7 +23917,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23943,7 +23943,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {
@@ -23969,7 +23969,7 @@
       "citations": [
         {
           "path": "src/simulation/tables.c",
-          "line": 494,
+          "line": 735,
           "text": "signed char far CasteModeTabB[16] = {"
         },
         {

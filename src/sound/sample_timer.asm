@@ -47,31 +47,55 @@ CHANNELS        equ     4
 CHAN_SIZE       equ     14h             ; channel record (see snd_start_sample_voice)
 
 _DATA           segment word public 'DATA'
+; I/O port used by out_lpt; initially 3BCh. LPT initialization can
+; replace it with BIOS printer-port data before selecting this output path.
 _snd_lpt_dac_port         dw      3BCh            ; LPT DAC port (set by snd_init_lpt_sample_channels from the BIOS)
 isr_stack       db      200h dup (0)    ; private stack of the sequencer tick
 isr_stack_top   label   word
 g_6B3E          dw      10h             ; ticks to the next sequencer call
 g_6B40          dw      10h             ; reload of g_6B3E
+; Sequencer delay in slow-timer service units; initially 2. Song start
+; sets 5; reset sets 99. snd_slow_timer_interrupt decrements it and calls
+; the sequencer when it becomes zero, replacing it with the returned delay.
 _midi_service_countdown   dw      2               ; sequencer delay (returned by snd_song_process_due_events)
 g_6B44          dw      1               ; channel 0 sample (4-channel mixer)
                 dw      1
 g_6B48          dw      3               ; speaker output state (0, 1, 2)
+; Base I/O port for out_6B4A, which emits the sample at base+1.
+; Initially 10h; the Tandy DAC branch stores the BIOS-derived base.
 _snd_dac_io_base   dw      10h             ; DAC port base (out to port + 1)
+; Four 20-byte sampled-voice records. snd_start_sample_voice installs
+; step/remaining length, phase, sample position, volume-table offset and
+; owner pointer; the interrupt mixers advance them until the length expires.
 _snd_sample_channel_records label byte
 g_6B4C          db      CHAN_SIZE dup (0)
+; Interior view at channel base+2, stride 20: remaining sample length
+; at +0 and owner far pointer at +14. Voice reaping queues release and
+; clears that pointer; this alias does not allocate another array.
 _snd_sample_voice_status_views equ g_6B4C+2
                 public _snd_sample_channel_records, _snd_sample_voice_status_views
 g_6B60          db      CHAN_SIZE dup (0)
 g_6B74          db      CHAN_SIZE dup (0)
 g_6B88          db      CHAN_SIZE dup (0)
+; Near code offset jumped through by both sample mixers to emit the mixed
+; byte.
+; Initially out_speaker; device initializers replace it from the output
+; pointer cells below. Offset belongs to this sound timer code segment.
 _snd_sample_output_routine   dw      offset out_speaker      ; current output routine
                 public _snd_volume_table_offset
+; DGROUP offset of the eight 256-byte sample-volume tables (vol_tab),
+; read by snd_start_sample_voice to select a row for each channel.
 _snd_volume_table_offset label word
 g_6B9E          dw      offset DGROUP:vol_tab   ; volume table base
+; Sound Blaster DSP write I/O port, initially 0. Blaster setup stores
+; the probed base+0Ch; out_sb polls bit 7 and writes command/sample bytes.
 _snd_sb_dsp_write_port   dw      0               ; Sound Blaster DSP write port
                 dw      0
 ; AdLib output level table (indexed by sample value, read by snd_opl_set_note_level in steps of 2)
                 public _snd_opl_volume_curve
+; 255-byte attenuation curve (next byte belongs to vol_tab).
+; snd_opl_set_note_level indexes even bytes after velocity/bias scaling;
+; the sample output path also uses this curve for AdLib output.
 _snd_opl_volume_curve label byte
 g_6BA4          label   byte
                 db      40h, 38h, 33h, 30h, 2Dh, 2Bh, 29h, 28h, 26h, 25h, 24h, 23h, 22h, 21h, 20h, 20h
@@ -216,12 +240,33 @@ g_74A7          dw      1               ; reload of g_74A3 (fast timer)
 g_74A9          dw      64h             ; PIT divisor (sample rate)
 g_74AB          dw      64h             ; PIT divisor for the fast timer
 ; output routines by device
+; Immutable near output-routine offset copied by the selecting device
+; initializer into snd_sample_output_routine; interpreted in this code
+; segment.
 _snd_speaker_output_pointer   dw      offset out_speaker
+; Immutable near output-routine offset copied by the selecting device
+; initializer into snd_sample_output_routine; interpreted in this code
+; segment.
 _snd_adlib_output_pointer   dw      offset out_adlib
+; Immutable near output-routine offset copied by the selecting device
+; initializer into snd_sample_output_routine; interpreted in this code
+; segment.
 _snd_lpt_output_pointer   dw      offset out_lpt
+; Immutable near output-routine offset copied by the selecting device
+; initializer into snd_sample_output_routine; interpreted in this code
+; segment.
 _snd_port200_output_pointer   dw      offset out_200
+; Immutable near output-routine offset copied by the selecting device
+; initializer into snd_sample_output_routine; interpreted in this code
+; segment.
 _snd_sb_output_pointer   dw      offset out_sb
+; Immutable near output-routine offset copied by the selecting device
+; initializer into snd_sample_output_routine; interpreted in this code
+; segment.
 _snd_port222_output_pointer   dw      offset out_222
+; Immutable near output-routine offset copied by the selecting device
+; initializer into snd_sample_output_routine; interpreted in this code
+; segment.
 _snd_based_dac_output_pointer   dw      offset out_6B4A
                 db      0
 g_74BC          dw      0               ; handler to install (offset, segment)

@@ -11,4 +11,8 @@
  * absolute placement or original initialization values.
  */
 
+/* Previous experiment-tool endpoint in map tile coordinates (x,y).
+ * processExp initializes it to the press point, then the previous drag
+ * point; DoTool uses it as the start of DropWall/ExpDig segments.
+ */
 int far ExpLastPnt[2];

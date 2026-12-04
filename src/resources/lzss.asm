@@ -14,6 +14,8 @@
 ; decoder fills 0FEEh (N - F) bytes with spaces and masks positions with 0FFFh (N - 1).
 
 LZSS_DATA	segment para public 'FAR_DATA'
+; lzss.asm writes decoded literals and copied match bytes into this buffer,
+; with ring indices masked to 0xfff. DOS: root:1B05:0046 Unpack.
 _lzss_ring_buffer	db	4096 + 18 - 1 dup (0)
 LZSS_DATA	ends
 

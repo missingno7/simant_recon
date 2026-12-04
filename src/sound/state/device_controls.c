@@ -16,11 +16,18 @@
  *   DAC vs speaker output and instrument table.
  */
 
+/* snd_init_regchip_channels stores snd_device_io_base+2 (I/O port).
+ * No independent DOS reader is established; no additional purpose claimed.
+ */
 int far snd_regchip_base_plus_two;
 /*
  * Number of sample channels configured before other voice types.
  */
 int far snd_sample_channel_count;
+/* Tandy DAC/speaker selector tested by snd_init_tandy_channels. That
+ * routine clears it both before and after the BIOS query, so its established
+ * path selects speaker output; no nonzero producer is established.
+ */
 int far snd_tandy_dac_enabled;
 /*
  * Next voice-table slot while configuring driver channels.

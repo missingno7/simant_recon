@@ -15,4 +15,8 @@
  *   linkage object, not proven full historical extent.
  */
 
+/* LoadMonoPats copies/inverts the second monochrome pattern resource
+ * 271A here; monochrome minimap code indexes by resource colour.
+ * This one-byte linkage definition does not establish the full DOS extent.
+ */
 unsigned char near mono_minimap_pattern_data[1];

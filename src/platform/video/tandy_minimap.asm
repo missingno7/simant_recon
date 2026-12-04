@@ -14,8 +14,12 @@
 
 _DATA	segment word public 'DATA'
 ; S03B mini-map xlat tables: byte colours, high nibbles, low nibbles.
+; Sixteen-byte colour mapping used by map_duplicate_rows XLAT to produce a
+; byte containing the same four-bit colour twice.
 _gfx_tandy_minimap_byte_colours	db	0FFh, 0EEh, 0CCh, 044h, 0DDh, 055h, 011h, 0BBh, 0AAh, 022h, 066h, 066h
 	db	0FFh, 077h, 088h, 0
+; Sixteen-byte mapping used by Windows_MakeTable1x1 first XLAT for the high
+; nibble, then BX+10h for the next low-nibble table.
 _gfx_tandy_minimap_high_colours	db	0F0h, 0E0h, 0C0h, 040h, 0D0h, 050h, 010h, 0B0h, 0A0h, 020h, 060h, 060h
 	db	0F0h, 070h, 080h, 0
 ; Windows_MakeTable1x1 adds 10h to BX after translating the first pixel.

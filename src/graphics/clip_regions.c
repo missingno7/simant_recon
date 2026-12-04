@@ -27,7 +27,15 @@ typedef char far * far *Handle;
  * Window ids in front-to-back clipping order, terminated by 0x8000.
  */
 int clip_window_z_order[32] = { (int)0x8000 };
+/* Region operations and clip_Pop install temporary allocation handle here;
+ * clip_reset_temporary_state frees it, clears it and active-list offset.
+ * clip_Pop copies restored rectangles before the next reset frees the node.
+ */
 Handle clip_temporary_region_handle = 0;
+/* clip_SetWin/clip_set_desktop_region select an existing window/outside clip
+ * handle here to lock/copy/unlock. Reset clears it without freeing; ownership
+ * remains with window clip lists.
+ */
 Handle clip_selected_window_handle = 0;
 /*
  * Handle for regions outside windows, or the screen-list sentinel handle.

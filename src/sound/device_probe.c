@@ -21,6 +21,10 @@ int far snd_probe_mpu_reset(void);
 
 extern int far snd_driver_capabilities[];
 
+/* device_probe iterates these callbacks; device_channels calls the selected
+ * probe before initialization except for mode seven. DOS: root:277E:0000
+ * snd_initialize_device_channels, root:293A:0006 snd_probe_preferred_device.
+ */
 int (far *snd_driver_probe_table[])(void) = {
     snd_probe_assume_present, snd_probe_assume_present, snd_probe_tandy_sound, snd_probe_ps1_sound, snd_probe_opl_timer,
     snd_find_regchip_base, snd_find_blaster_dsp_base, snd_probe_lpt_unavailable, snd_probe_mpu_reset

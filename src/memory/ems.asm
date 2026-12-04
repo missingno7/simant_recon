@@ -18,13 +18,28 @@ DGROUP		group	_DATA
 _DATA		segment word public 'DATA'
 ems_error	db	'EMS Error', 0
 		public	_ems_version
+; allocator and database EMS initialization require version at least 0x40;
+; editor diagnostics print this same value as EMS version. DOS: root:0250:012D
+; edit_alloc_tile_ems, root:171C:0034 mem_init_ems_heap, root:195A:000C
+; ems_query_version.
 _ems_version	db	0		; EMM version (INT 67h/46h)
 ems_active	db	0		; set once the page frame is set up
 		public	_ems_page_frame_pointer
+; database_ems derives its page buffer from it; ralloc extracts its segment
+; and editor EMS tile upload/draw accesses offsets through it. DOS:
+; root:0250:03B6 LoadTiles, root:0250:0721 edit_draw_life_and_ground_tile,
+; root:0250:0915 edit_compose_life_tile.
 _ems_page_frame_pointer	dd	0		; page frame (far pointer, offset 0)
 		public	_ems_free_page_count
+; database_ems subtracts reserved pages from it; editor diagnostics labels it
+; free pages and checks that at least eight remain. DOS: root:0250:012D
+; edit_alloc_tile_ems, root:171C:0034 mem_init_ems_heap, root:195A:0035
+; ems_query_page_counts.
 _ems_free_page_count	dw	0		; unallocated pages (INT 67h/42h)
 		public	_ems_total_page_count
+; the DOS editor prints this value with the literal total pages,
+; distinguishing it from the adjacent free page count. DOS: root:0250:012D
+; edit_alloc_tile_ems, root:195A:0035 ems_query_page_counts.
 _ems_total_page_count	dw	0		; total pages
 ems_mappable	dw	0		; mappable physical pages (INT 67h/58h)
 ems_altmap	dw	0		; alternate map register save area size (INT 67h/5B02h)

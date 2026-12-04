@@ -6,4 +6,8 @@
  * Windows: unknown; no historical storage-TU pairing is claimed.
  */
 
+/* Four retained font buffers loaded by font_InitFonts from font1..font4.
+ * font_SetFont selects entry font-number minus two as curFontPtr;
+ * the view does not prove a larger original pointer-array allocation.
+ */
 void far * far font_loaded_font_pointers[4];

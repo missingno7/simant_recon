@@ -22,9 +22,17 @@
 ;   count in AL here and uses it as DH for the row loop; per-call byte scratch.
 
 _DATA	segment word public 'DATA'
+; balloon_masks.asm: balloon mask copy helpers load bitmap header width,
+; divide by eight and multiply row coordinates by its low byte; scratch word
+; reused per call.
 _balloon_bitmap_row_bytes		dw	0
 		dw	0		; not referenced
+; balloon_masks.asm: gfx balloon-mask construction derives width in bytes,
+; stores AL here and uses it for row copying and mask generation; per-call
+; byte scratch.
 _balloon_mask_width_bytes		db	0
+; balloon_masks.asm: gfx balloon-mask construction stores derived row count in
+; AL here and uses it as DH for the row loop; per-call byte scratch.
 _balloon_mask_height_rows		db	0
 _DATA	ends
 DGROUP	group	_DATA

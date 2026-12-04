@@ -63,17 +63,37 @@ int menu_normal_text_colour = 0xb0b;
  * Foreground color selected for disabled menu text.
  */
 int menu_disabled_text_colour = 0xf0f;
+/* Seven 16-byte input event slots. input_enqueue_event_args fills the
+ * ring and input_get_next_event dequeues it using the adjacent modulus
+ * and state indices; no game simulation state is stored in this queue.
+ */
 struct Event near input_queue[7];
+/* Input enqueue/dequeue wrap indexes at this word (initialized 7). Enqueue
+ * rejects next-write==read, leaving one ring slot unused; not the other
+ * 18-byte hotbox queues.
+ */
 int input_event_ring_modulus = 7;
+/* Source spells this 18-byte state as Timer, but assembly uses +0 count, +2
+ * write index, +4 read index, +12 buffer offset for the 16-byte input_event
+ * ring. The reused structure layout is not a timer semantic claim.
+ */
 struct Timer input_event_ring_state = { { 0, 0, 0, 0xff }, 0, (int)(struct Event near *)input_queue, 5, 0, 10, 0 };
 struct Timer g_6004 = { { 0, 0, 100, 100 }, input_enqueue_event_args, 1, 1, 1, 0, 10 };
 struct Timer g_6016 = { { 0, 0, 100, 100 }, mouse_default_cursor_thunk, 1, 1, 1, 0, -1 };
 struct Timer g_6028 = { { 0, 0, 100, 100 }, mouse_default_cursor_thunk, 1, 1, 1, 0, -1 };
 struct Timer g_603A = { { 0, 0, 0x27f, 0x10 }, input_enqueue_event_args, 0, 0, 0, 0, 0x1f };
+/* menu_tracking wraps previous/next indices modulo this value and uses count
+ * minus one when wrapping left from the first title. DOS: S10:35F5:01C3
+ * menu_track_bar_selection.
+ */
 int menu_bar_title_count = 0;
 int g_604E = 0x100;
 int g_6050 = 0;
 int g_6052 = 0;
+/* menu_setup loads and rebases nested pointers here; menu_tracking reads table
+ * zero for titles and table m+1 for the selected popup. DOS: S10:35F5:01C3
+ * menu_track_bar_selection, S17:384C:0039 menu_load_and_register.
+ */
 struct MenuData far *menu_resource_tables = 0;
 
 extern int far vsprintf(char far *buffer, char far *format, char far *args);

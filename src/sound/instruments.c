@@ -165,6 +165,10 @@ struct EffectNote snd_effect_note_table[56] = {
     { 60, 3, 54, 127 }, { 100, 4, 10, 127 }
 };
 
+/* 56 instrument descriptors copied by snd_init_speaker_channels
+ * into snd_instrument_descriptors. Entry index is the game/song instrument
+ * selector; kind chooses the backend and the payload is a sample/FM/MIDI view.
+ */
 struct Instr snd_speaker_instruments[56] = {
     { SND_DAC, &s_kick }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_DAC, &s_square3 },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
@@ -182,6 +186,11 @@ struct Instr snd_speaker_instruments[56] = {
     { SND_DAC, &s_whistle }, { SND_DAC, &s_square4 }, { SND_DAC, &s_square3 }
 };
 
+/* 56 instrument descriptors copied by
+ * snd_init_adlib_channels/snd_init_blaster_channels
+ * into snd_instrument_descriptors. Entry index is the game/song instrument
+ * selector; kind chooses the backend and the payload is a sample/FM/MIDI view.
+ */
 struct Instr snd_opl_instruments[56] = {
     { SND_FM, &fm09 }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_FM, &fm07 },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
@@ -199,6 +208,10 @@ struct Instr snd_opl_instruments[56] = {
     { SND_DAC, &s_beep2 }, { SND_FM, &fm10 }, { SND_FM, &fm10 }
 };
 
+/* 56 instrument descriptors copied by snd_init_lpt_sample_channels
+ * into snd_instrument_descriptors. Entry index is the game/song instrument
+ * selector; kind chooses the backend and the payload is a sample/FM/MIDI view.
+ */
 struct Instr snd_lpt_instruments[56] = {
     { SND_DAC, &s_agogo }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_DAC, &s_bassass },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
@@ -216,6 +229,10 @@ struct Instr snd_lpt_instruments[56] = {
     { SND_DAC, &s_whistle }, { SND_DAC, &s_keys }, { SND_DAC, &s_ooohs }
 };
 
+/* 56 instrument descriptors copied by snd_init_tandy_channels (speaker branch)
+ * into snd_instrument_descriptors. Entry index is the game/song instrument
+ * selector; kind chooses the backend and the payload is a sample/FM/MIDI view.
+ */
 struct Instr snd_tandy_speaker_instruments[56] = {
     { SND_DAC, &s_kick }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_PSG5, 0 },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
@@ -233,6 +250,10 @@ struct Instr snd_tandy_speaker_instruments[56] = {
     { SND_DAC, &s_whistle }, { SND_PSG5, 0 }, { SND_PSG5, 0 }
 };
 
+/* 56 instrument descriptors copied by snd_init_tandy_channels (DAC branch)
+ * into snd_instrument_descriptors. Entry index is the game/song instrument
+ * selector; kind chooses the backend and the payload is a sample/FM/MIDI view.
+ */
 struct Instr snd_tandy_dac_instruments[56] = {
     { SND_DAC, &s_agogo }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_PSG5, 0 },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
@@ -250,6 +271,11 @@ struct Instr snd_tandy_dac_instruments[56] = {
     { SND_DAC, &s_whistle }, { SND_PSG5, 0 }, { SND_PSG5, 0 }
 };
 
+/* 56 instrument descriptors copied by snd_init_midi_channels (speaker sample
+ * branch)
+ * into snd_instrument_descriptors. Entry index is the game/song instrument
+ * selector; kind chooses the backend and the payload is a sample/FM/MIDI view.
+ */
 struct Instr snd_midi_speaker_instruments[56] = {
     { SND_MIDI, midiMap[0] }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_MIDI, midiMap[3] },
     { SND_MIDI, midiMap[4] }, { SND_MIDI, midiMap[5] }, { SND_MIDI, midiMap[6] }, { SND_MIDI, midiMap[7] },
@@ -267,6 +293,11 @@ struct Instr snd_midi_speaker_instruments[56] = {
     { SND_MIDI, midiMap[52] }, { SND_MIDI, midiMap[53] }, { SND_MIDI, midiMap[53] }
 };
 
+/* 56 instrument descriptors copied by snd_init_midi_channels (Blaster sample
+ * branch)
+ * into snd_instrument_descriptors. Entry index is the game/song instrument
+ * selector; kind chooses the backend and the payload is a sample/FM/MIDI view.
+ */
 struct Instr snd_midi_blaster_instruments[56] = {
     { SND_MIDI, midiMap[0] }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_MIDI, midiMap[3] },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
@@ -284,6 +315,10 @@ struct Instr snd_midi_blaster_instruments[56] = {
     { SND_MIDI, midiMap[52] }, { SND_MIDI, midiMap[53] }, { SND_MIDI, midiMap[53] }
 };
 
+/* 56 instrument descriptors copied by snd_init_regchip_channels
+ * into snd_instrument_descriptors. Entry index is the game/song instrument
+ * selector; kind chooses the backend and the payload is a sample/FM/MIDI view.
+ */
 struct Instr snd_regchip_instruments[56] = {
     { SND_DAC, &s_agogo }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_PSG4, 0 },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },

@@ -21,6 +21,10 @@ struct KeyCmd {
     int cmd;
 };
 
+/* ui_pump_events_periodically sets byte to 1 around ui_pump_events_edge_scroll
+ * then clears it. Initial zero in game_events.c; no ordinary source read
+ * found.
+ */
 char ui_periodic_event_pump_active = 0;
 /*
  * Queued menu selection consumed and cleared by DoEvent.

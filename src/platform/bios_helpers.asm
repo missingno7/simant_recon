@@ -11,9 +11,23 @@
 
 _DATA	segment word public 'DATA'
 	extrn	_kbd_clear_numlock_on_poll:byte
+; bios_helpers returns or exchanges this key with callers and moves it through
+; the second pending slot when queuing a key. DOS: root:1F58:0038
+; kbd_poll_bios_key, root:1F58:005A kbd_read_bios_char, root:1F58:007F
+; kbd_unread_char.
 _kbd_pending_key		dw	0		; pending key (scan code in AH, 80h = pushed back)
+; bios_helpers exchanges this word with the first pending key during insertion
+; and consumption. DOS: root:1F58:005A kbd_read_bios_char, root:1F58:007F
+; kbd_unread_char.
 _kbd_second_pending_key		dw	0		; second pending key
+; bios_helpers saves INT 23h's BX here and restores it via DOS
+; interrupt-vector service, paired with the next segment word. DOS:
+; root:1F58:00A1 kbd_restore_ctrl_break_vector, root:1F58:00B8
+; kbd_install_ctrl_break_vector.
 _dos_saved_int23_offset		dw	0		; saved INT 23h vector (offset, segment)
+; bios_helpers saves INT 23h's returned segment here and restores it together
+; with the preceding offset. DOS: root:1F58:00A1
+; kbd_restore_ctrl_break_vector, root:1F58:00B8 kbd_install_ctrl_break_vector.
 _dos_saved_int23_segment		dw	0
 _DATA	ends
 DGROUP	group	_DATA

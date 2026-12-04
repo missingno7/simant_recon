@@ -11,4 +11,8 @@
  * Functional footprint only; no historical allocation or placement claim.
  */
 
+/* Six-byte window colour records loaded by win_LoadAllWindows from
+ * resource 0x81/kind 0 (count win_numOfColors). Drawing selects record
+ * components for foreground/background attributes; sixteen supported slots.
+ */
 char far win_colors[16][6];

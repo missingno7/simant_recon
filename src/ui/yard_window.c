@@ -29,10 +29,19 @@ static int g_2A2E = -1;
 static int g_2A30 = -1;
 static int g_2A32 = -1;
 static int g_2A34 = -1;
+/* Human speech balloon handle stored as a DOS long, initially zero.
+ * DrawSimKid frees the old balloon then makes one from BoyMsgs while
+ * BoyMessOn; Draw_SimYard removes it when removing the human balloon object.
+ * res_lookup_dynamic_balloon returns this handle for its reserved resource.
+ */
 long yardBalloon = 0;
 long g_2A3A = 0;
 static int g_2A3E = -1;
 static int g_2A40 = -1;
+/* view_commands and yellow_commands subtract this point, divide y by 10 and
+ * compute staggered x with a 28-pixel divisor. DOS: S22:39C7:152C SpecialXfer,
+ * root:015B:094A PlaceQueenInYard.
+ */
 int yard_screen_origin[8] = { 0xa9, 0x43, 0xc1, 0x43, 0xba, 0x4a, 0xa2, 0x4a };
 static int g_2A52 = 0;
 static int g_2A54 = -1;

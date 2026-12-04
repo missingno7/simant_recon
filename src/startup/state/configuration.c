@@ -7,6 +7,10 @@
  * Windows: unknown; no historical storage-TU pairing is claimed.
  */
 
+/* ReadConfig stores getcwd's result here and strips a trailing backslash;
+ * FileSelect changes back to this directory. DOS: S09:35F5:03C6 o09_35F5_03C6,
+ * S20:39F1:000A IBMInitStuff.
+ */
 char far * far startup_working_directory;
 /*
  * First character of the startup working-directory pathname.

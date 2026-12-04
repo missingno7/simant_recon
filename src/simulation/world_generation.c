@@ -14,6 +14,10 @@
 
 extern int far GameSpeed;
 int far MeWarnHealth;
+/* Saved black-colony health warning threshold in percent. InitSimVars
+ * sets 30; DoWarnSetB derives it from the health-bar mouse height.
+ * Feedback warns when HealthB is below it; DrawEditBars draws the marker.
+ */
 int far BlkWarnHealth;
 int far CurExpTool;
 int far SwarmCntR;

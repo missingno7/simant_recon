@@ -14,6 +14,10 @@
 #include "event.h"
 
 long g_6364 = -1;
+/* Currently highlighted proximity object ID; -1 means none, initially
+ * and after win_reset_proximity_object. _win_SetProxItem inverts old/new
+ * objects and updates it; win_GetProxEvent returns the retained ID.
+ */
 int lastProxObj = -1;
 static char g_8CEC;
 

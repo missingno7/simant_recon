@@ -22,6 +22,9 @@
 #define PLANE_BIT(phase) \
     ((unsigned char)(0x80u >> (phase)))
 
+/* Eight bytes 80h>>phase (phase 0..7), consumed by mono/planar raster bit
+ * indexing. Storage owner/layout remain separately unproven.
+ */
 unsigned char near gfx_pixel_bit_masks[8] = {
     PLANE_BIT(0), PLANE_BIT(1), PLANE_BIT(2), PLANE_BIT(3),
     PLANE_BIT(4), PLANE_BIT(5), PLANE_BIT(6), PLANE_BIT(7)
@@ -31,6 +34,10 @@ unsigned char near gfx_pixel_bit_masks[8] = {
     ((unsigned char)((residue) == 0 ? 0xFFu : \
         ((0xFFu << (8 - (residue))) & 0xFFu)))
 
+/* Supported monochrome tail masks indexed by width residue 0..7:
+ * residue zero keeps FF; other entries preserve that many high bits.
+ * Functional source allocation; original physical owner is unproven.
+ */
 unsigned char near mono_tail_masks[8] = {
     BYTE_TAIL_MASK(0), BYTE_TAIL_MASK(1),
     BYTE_TAIL_MASK(2), BYTE_TAIL_MASK(3),
@@ -41,6 +48,10 @@ unsigned char near mono_tail_masks[8] = {
 #define PACKED_TAIL_MASK(is_odd) \
     ((unsigned char)((is_odd) ? (0xFFu & ~0x0Fu) : 0xFFu))
 
+/* Supported packed-pixel tail masks indexed by width parity: even FF,
+ * odd F0 (preserve the high nibble). Functional source allocation;
+ * original physical owner is unproven.
+ */
 unsigned char near packed_tail_masks[2] = {
     PACKED_TAIL_MASK(0), PACKED_TAIL_MASK(1)
 };

@@ -130,75 +130,235 @@ _DATA	segment word public 'DATA'
 ; ---- the module's DGROUP data (DGROUP 432A-54D0) -----------------------------------
 	public	_mouse_force_mickey_mode, _cursor_drawn_flag, _cursor_update_lock, _cursor_drawn_left, _cursor_drawn_top, _cursor_drawn_bottom, _cursor_drawn_right
 	public	_cursor_show_level, _kbd_pointer_suppressed, _kbd_clear_numlock_on_poll
+; IBMInitStuff sets /b or BUG=MSMOUSE; mouse_initialize_driver enters the
+; mickey-mode branch when nonzero, even if INT33 driver version is not 0700h.
 _mouse_force_mickey_mode		db	0		; set by IBMInitStuff (/b option or BUG=MSMOUSE)
+; INT09 hook stores 1; INT15 hook loads it then XORs DL,DL before conditional
+; jump, so its branch cannot test the loaded value. Legacy ineffective test
+; retained; fallback intent unknown.
 _kbd_int09_seen_flag		db	0
+; mouse_mickey_callback arithmetic-shifts SI, subtracts this saved value to
+; obtain motion delta and stores the shifted count for the next callback. DOS:
+; root:1B73:03EE mouse_mickey_callback.
 _mouse_last_half_mickeys_x		dw	0		; last mickey count x
+; mouse_mickey_callback arithmetic-shifts DI, subtracts this saved value and
+; updates it before adding the delta to mouse y. DOS: root:1B73:03EE
+; mouse_mickey_callback.
 _mouse_last_half_mickeys_y		dw	0		; last mickey count y
 		db	0
+; input_timer clears it while restoring the cursor, sets it after
+; installing/drawing cursor data, and raster paths test it before touching
+; overlapping pixels. DOS: S00:31AD:001C gfx_planar_dither_box_raw,
+; S00:31AD:013A gfx_planar_pattern_box_raw, S00:31AD:0394
+; gfx_planar_invert_box_raw.
 _cursor_drawn_flag		db	0		; cursor drawn flag (read by the display drivers)
 _g_4332		db	0
+; input_timer increments/decrements it around event dispatch; mouse and raster
+; paths test it before drawing or restoring the cursor. DOS: S00:31AD:001C
+; gfx_planar_dither_box_raw, S00:31AD:013A gfx_planar_pattern_box_raw,
+; S00:31AD:0394 gfx_planar_invert_box_raw.
 _cursor_update_lock		db	0		; cursor update lock (display drivers)
+; mouse_draw_default_cursor tests this word before comparing pointer x/y with
+; the four following bounds and selecting the alternate cursor bitmaps. DOS:
+; root:1B73:0DA4 mouse_draw_default_cursor.
 _cursor_alternate_rect_active		dw	0		; hide rectangle active
+; mouse_draw_default_cursor compares mouse x against this word and rejects
+; alternate cursor selection when x is less. DOS: root:1B73:0DA4
+; mouse_draw_default_cursor.
 _cursor_alternate_rect_left		dw	0		; hide rectangle left, top, right, bottom
+; mouse_draw_default_cursor compares mouse y against this word and rejects
+; alternate cursor selection when y is less. DOS: root:1B73:0DA4
+; mouse_draw_default_cursor.
 _cursor_alternate_rect_top		dw	0
+; mouse_draw_default_cursor rejects the alternate cursor when mouse x exceeds
+; this word. DOS: root:1B73:0DA4 mouse_draw_default_cursor.
 _cursor_alternate_rect_right		dw	0
+; mouse_draw_default_cursor rejects the alternate cursor when mouse y exceeds
+; this word. DOS: root:1B73:0DA4 mouse_draw_default_cursor.
 _cursor_alternate_rect_bottom		dw	0
+; input_install_hooks saves BIOS keyboard-flags bit 20h; input_remove_hooks
+; restores that bit while preserving the other current bits. Older
+; button-state comment was misleading.
 _kbd_saved_bios_bit_20		db	0		; saved BIOS keyboard flags bit 20h
 		db	0
+; mouse_draw_default_cursor rounds mouse x down to eight pixels, stores it
+; here and uses it for screen save; raster overlap checks read it. DOS:
+; S00:31AD:001C gfx_planar_dither_box_raw, S00:31AD:013A
+; gfx_planar_pattern_box_raw, S00:31AD:0394 gfx_planar_invert_box_raw.
 _cursor_drawn_left		dw	0		; cursor x, y (display drivers)
+; mouse_draw_default_cursor stores mouse y here before capturing the screen
+; under the cursor; raster overlap checks read it. DOS: S00:31AD:001C
+; gfx_planar_dither_box_raw, S00:31AD:013A gfx_planar_pattern_box_raw,
+; S00:31AD:0394 gfx_planar_invert_box_raw.
 _cursor_drawn_top		dw	0
+; mouse_draw_default_cursor stores mouse y plus the selected cursor height
+; here and supplies that bottom to the screen-capture callback. DOS:
+; S00:31AD:001C gfx_planar_dither_box_raw, S00:31AD:013A
+; gfx_planar_pattern_box_raw, S00:31AD:0394 gfx_planar_invert_box_raw.
 _cursor_drawn_bottom		dw	0
+; mouse_draw_default_cursor stores the aligned x plus selected width plus
+; seven and passes it to screen capture; raster overlap tests read the same
+; bound. DOS: S00:31AD:001C gfx_planar_dither_box_raw, S00:31AD:013A
+; gfx_planar_pattern_box_raw, S00:31AD:0394 gfx_planar_invert_box_raw.
 _cursor_drawn_right		dw	0
+; mouse_set_cursor_bitmaps reads the first word of its second far parameter
+; and stores it here. DOS: root:1B73:01E1 mouse_set_cursor_bitmaps.
 _cursor_bitmap_width		dw	16h		; cursor image width, height
+; mouse_set_cursor_bitmaps reads the word at plus two of its second far
+; parameter and stores it here. DOS: root:1B73:01E1 mouse_set_cursor_bitmaps.
 _cursor_bitmap_height		dw	16h
 		dw	32h
+; mouse_hide_cursor increments this 32-bit counter only on the accepted
+; positive-show-level hide path, carrying low-word overflow. No source reader
+; found.
 _mouse_hide_transition_count		dd	0		; event counters
+; mouse_show_cursor increments this 32-bit counter at entry, with carry into
+; the high word. No source reader found.
 _mouse_show_call_count		dd	0
+; mouse_refresh_cursor increments this 32-bit counter at entry, with carry
+; into the high word. No source reader found.
 _mouse_refresh_call_count		dd	0
+; mouse_initialize_driver stores 1; mouse_set_cursor_bitmaps tests it before
+; setting cursor_drawn_flag. No later reset is found in canonical source.
 _mouse_cursor_initialized		dw	0
 		dw	3 dup (0)
+; Scan handlers store signed horizontal step byte; input timer adds optional
+; dx bias, applies acceleration shift and clamps new pixel x to screen.
+; disable_mouse_emulation clears it.
 _kbd_pointer_dx		db	0		; keyboard cursor step x, y
+; Scan handlers store signed vertical step byte; input timer adds optional dy
+; bias, applies acceleration shift and clamps new pixel y to screen.
+; disable_mouse_emulation clears it.
 _kbd_pointer_dy		db	0
+; Input timer increments at tick_phase 4,10,28 then uses it as SHL count for
+; x/y movement; scan processing resets it to zero. Byte shift count, not a
+; velocity itself.
 _kbd_pointer_accel_shift		db	0
+; input_timer increments it on show and decrements it on hide, and
+; cursor/raster paths test it before drawing or restoring the cursor. DOS:
+; S00:31AD:001C gfx_planar_dither_box_raw, S00:31AD:013A
+; gfx_planar_pattern_box_raw, S00:31AD:0394 gfx_planar_invert_box_raw.
 _cursor_show_level		db	0		; cursor show level (display drivers)
+; text_entry sets 1 during text editing and clears it on exit; INT08h tests
+; this byte before showing the keyboard-driven pointer. Does not disable
+; keyboard input.
 _kbd_pointer_suppressed		db	0
 		db	0
+; Input timer adds this byte to keyboard x step before scaling;
+; disable_mouse_emulation clears it. No nonzero writer found, no additional
+; motion source claimed.
 _kbd_pointer_dx_bias		db	0
+; Input timer adds this byte to keyboard y step before scaling;
+; disable_mouse_emulation clears it. No nonzero writer found, no additional
+; motion source claimed.
 _kbd_pointer_dy_bias		db	0
 SaveUnder	db	2596 dup (0)	; screen bytes under the cursor
+; mouse_set_cursor_bitmaps stores its second far argument here; cursor
+; rendering copies it to the pointer later passed to GPutImg. The C parameter
+; labels do not establish image/mask identity. DOS: root:1B73:01E1
+; mouse_set_cursor_bitmaps, root:1B73:0DA4 mouse_draw_default_cursor.
 _cursor_putimg_bitmap_pointer		dd	0		; cursor image
+; mouse_set_cursor_bitmaps stores its first far argument here; cursor
+; rendering copies it to the pointer later passed to GPutPic. The operation
+; names avoid inferring bitmap semantics from parameter labels. DOS:
+; root:1B73:01E1 mouse_set_cursor_bitmaps, root:1B73:0DA4
+; mouse_draw_default_cursor.
 _cursor_putpic_bitmap_pointer		dd	0		; cursor mask
+; mouse_draw_default_cursor initializes it from g_4D8E, may replace it with
+; alternate cursor data, and passes it to GPutImg. DOS: root:1B73:0DA4
+; mouse_draw_default_cursor.
 _cursor_selected_putimg_pointer		dd	0
+; mouse_draw_default_cursor initializes it from g_4D92, may replace it with
+; alternate data, and passes it to GPutPic. DOS: root:1B73:0DA4
+; mouse_draw_default_cursor.
 _cursor_selected_putpic_pointer		dd	0
+; mouse_draw_default_cursor copies the header word at plus two here and adds
+; it to mouse y for the screen-save rectangle. DOS: root:1B73:0DA4
+; mouse_draw_default_cursor.
 _cursor_selected_height		dw	0
+; mouse_draw_default_cursor copies the header's first word here and adds it to
+; the aligned x coordinate for screen capture. DOS: root:1B73:0DA4
+; mouse_draw_default_cursor.
 _cursor_selected_width		dw	0
+; input_timer initializes this word to DGROUP:SaveUnder and pushes it as the
+; destination when saving the cursor background and as the source during
+; restore. DOS: root:1B73:0D4C mouse_default_cursor_action, root:1B73:0DA4
+; mouse_draw_default_cursor.
 _cursor_save_under_offset		dw	DGROUP:SaveUnder
+; mouse_initialize_driver stores zero for absent driver, else INT33h/24h CH or
+; fallback 2; mouse_update_position_regs issues INT33h/4 only when this byte
+; is nonzero.
 _mouse_driver_type		db	0
+; input_timer saves the selected record BX here and reads it during dispatch;
+; cursor selection tests zero to distinguish an absent hot box. DOS:
+; root:1B73:00D9 mouse_show_cursor, root:1B73:0122 mouse_cursor_action,
+; root:1B73:04BB mouse_refresh_cursor.
 _cursor_current_hotbox_offset		dw	0		; current hot-box record
 		db	0
 ; private stacks of the interrupt handlers (sp is loaded with the label above each one)
 		dw	80h
 		db	512 dup (0)
+; platform/input_timer.asm: mouse_event_callback switches SS to DGROUP and SP
+; to this label before refreshing cursor/callback processing.
 _mouse_callback_stack_top		dw	80h
 		db	512 dup (0)
+; platform/input_timer.asm: INT08 handler saves interrupted SS:SP, switches to
+; DGROUP:this label and restores the saved pair on exit.
 _input_timer_stack_top		dw	80h
 		db	512 dup (0)
+; platform/input_timer.asm: INT09/INT15 scan hooks switch to DGROUP:this
+; label; the preceding allocation is their shared private stack.
 _kbd_scan_hook_stack_top		dw	80h
+; input_timer stores SP before switching to its callback stack and restores it
+; afterwards, paired with the following SS word. DOS: root:1B73:065A
+; kbd_int15_scan_hook, root:1B73:06E3 kbd_int09_hook.
 _input_callback_saved_sp		dw	0		; saved sp, ss
+; input_timer stores SS before switching stacks and restores it together with
+; the preceding saved SP. DOS: root:1B73:065A kbd_int15_scan_hook,
+; root:1B73:06E3 kbd_int09_hook.
 _input_callback_saved_ss		dw	0
+; platform/input_timer.asm: mouse_event_callback saves/restores SS here while
+; using its private stack.
 _mouse_callback_saved_ss		dw	0
+; platform/input_timer.asm: mouse_event_callback saves/restores SP here while
+; using its private stack.
 _mouse_callback_saved_sp		dw	0
+; platform/input_timer.asm: INT08 saves/restores interrupted SS here while
+; using its private stack.
 _input_timer_saved_ss		dw	0
+; platform/input_timer.asm: INT08 saves/restores interrupted SP here while
+; using its private stack.
 _input_timer_saved_sp		dw	0
+; input_install_hooks increments this byte; input_remove_hooks decrements a
+; nonzero value before restoring vectors. Nesting does not suppress every
+; install/restore, so no balanced refcount guarantee.
 _input_hook_install_depth		db	0
+; kbd_enable/disable_mouse_emulation set this flag; kbd_poll_bios_key clears
+; BIOS NumLockState when nonzero. Its concrete effect is the BIOS flag
+; operation.
 _kbd_clear_numlock_on_poll		db	1
+; mouse_hide_cursor loads this MouseHide < 0 literal on its visibility-level
+; underflow branch. DOS: root:1B73:0196 mouse_hide_cursor.
 _cursor_hide_underflow_message		db	10h, 'MouseHide < 0', 0
+; input_timer updates this table in the keyboard interrupt, clears it to 0x80
+; during reset and kbd_scan_state indexes it. DOS: root:1B73:0747
+; kbd_process_scan, root:1B73:0A30 kbd_scan_state, root:1B73:0A6C
+; kbd_enable_mouse_emulation.
 _kbd_scan_code_state		db	128 dup (80h)	; key state per scan code
+; input_timer scans this table for the incoming scan code then uses the
+; matching index for the keypad handler jump table. DOS: root:1B73:0747
+; kbd_process_scan.
 _kbd_keypad_scan_codes		db	48h, 50h, 4Bh, 4Dh, 47h, 4Fh, 49h, 51h, 4Ch, 52h	; cursor keypad scan codes
 		db	53h, 39h, 3Bh, 19h, 4Eh, 4Ah, 13h, 2Ch, 0
+; input_timer doubles the matched index and jumps through this word table to
+; the corresponding keypad movement handler. DOS: root:1B73:0747
+; kbd_process_scan.
 _kbd_keypad_handler_table		dw	L08AB, L08C0, L08FA, L08DF, L0946, L095E, L0979, L0990	; their handlers
 		dw	L092F, L09AF, L09C2, L09AF, L0803, L0821, L0834, L084B
 		dw	L0862, L0877
+; Far queue pointer/event-mask records, six-byte stride, initialized with
+; Queue0, proximity, object-hit, null and cursor queues. Dispatch/hit code
+; indexes the records; no separate queue ownership claim.
 _input_hotbox_dispatch_table		dd	Queue0		; event queues: count word, capacity at -2, 18-byte entries
 		dw	0FFh
 		dd	_input_proximity_regions
@@ -206,9 +366,16 @@ _input_hotbox_dispatch_table		dd	Queue0		; event queues: count word, capacity at
 		dd	_input_object_hit_regions
 		dw	1Eh
 		dd	0
+; Last far pointer of input hotbox dispatch table, initially cursor-region
+; queue; mouse_show_cursor and mouse_refresh_cursor load it for cursor
+; shape/callback hit testing.
 _cursor_region_queue_pointer		dd	_input_cursor_regions
 		dw	1Fh
+; hotbox insertion selects this literal HotBox overflow at its overflow
+; failure site. DOS: root:1B73:0AC3 hotbox_append.
 _input_hotbox_overflow_message		db	'HotBox overflow', 0
+; input_timer's cursor rendering failure path loads this MouseError literal
+; before its diagnostic call. DOS: root:1B73:0D4C mouse_default_cursor_action.
 _cursor_error_message		db	'MouseError**********************', 0
 _DATA	ends
 DGROUP	group	_DATA
@@ -220,12 +387,21 @@ QUEUE_DATA	segment para public 'FAR_DATA'
 Queue0		dw	0
 		db	5 * 18 dup (0)
 		dw	47
+; input_register/remove_proximity_rect use this hotbox queue with event
+; callback input_enqueue_event_args. Count word followed by 18-byte records;
+; capacity word 47 immediately precedes it.
 _input_proximity_regions	dw	0
 		db	48 * 18 dup (0)
 		dw	47
+; input_register/remove_object_rect, input_get_object_hit_rect and button
+; tracking use this hotbox queue. Count word then 18-byte records; capacity
+; word 47 precedes it.
 _input_object_hit_regions	dw	0
 		db	48 * 18 dup (0)
 		dw	9
+; cursor-region prepend/append/remove and screen-capture wrappers use this
+; hotbox queue; cursor drawing tests its identity when hiding/showing. Count
+; then 18-byte records, capacity word 9 preceding.
 _input_cursor_regions	dw	0
 		db	10 * 18 dup (0)
 		dw	5
@@ -294,6 +470,10 @@ MOUSE_TEXT	segment word public 'CODE'
 
 ; code-segment variables (addressed cs:, shared with the interrupt handlers)
 	public _timer_wait_countdown_units
+; root:1B73 code-state tmr_countdown word.
+; timer_start_countdown/timer_wait_countdown store supplied units; INT08h
+; subtracts 5, floors at zero; timer_countdown_done tests zero. Thus units are
+; fifths of a BIOS tick, not BIOS ticks.
 _timer_wait_countdown_units label word
 tmr_countdown	dw	0		; INT 08h: decremented by 5 per tick, floor 0
 mickey_mode	db	0		; set when the driver reports version 7.00: handler works in mickeys

@@ -197,6 +197,36 @@ def repair_set(obj, sources, renamed=None):
     return ('ambiguous', files) if files else ('missing', None)
 
 
+def block_hash(lines):
+    return hashlib.sha256(NL.join(lines).encode('latin1')).hexdigest()
+
+
+def repair_range(obj, sources, renamed):
+    """A line range pinned by the SHA-256 of its lines (latin-1, joined by newlines)."""
+    key = 'file' if 'file' in obj else 'path'
+    path, first, last = obj[key], obj['first'], obj['last']
+    lines = sources.lines(path)
+    if lines is None:
+        return ('foreign', None) if not sources.ours(path) else ('missing', None)
+    span = last - first + 1
+    if 1 <= first <= last <= len(lines) and block_hash(lines[first - 1:last]) == obj['sha256']:
+        return 'ok', None
+    hits = [i + 1 for i in range(len(lines) - span + 1) if block_hash(lines[i:i + span]) == obj['sha256']]
+    if hits:
+        start = min(hits, key=lambda n: (abs(n - first), n))
+        return 'moved', {'first': start, 'last': start + span - 1}
+    old = sources.at_revision(path) if sources.since else None
+    if old and 1 <= first <= last <= len(old) and block_hash(old[first - 1:last]) == obj['sha256']:
+        target = [sources.normalized(line, renamed) for line in old[first - 1:last]]
+        hits = [i + 1 for i in range(len(lines) - span + 1)
+                if [sources.normalized(line, renamed) for line in lines[i:i + span]] == target]
+        if hits:
+            start = min(hits, key=lambda n: (abs(n - first), n))
+            return 'respelled', {'first': start, 'last': start + span - 1,
+                                 'sha256': block_hash(lines[start - 1:start - 1 + span])}
+    return 'missing', None
+
+
 def walk(obj, visit):
     if isinstance(obj, dict):
         visit(obj)
@@ -223,6 +253,14 @@ def process(file, write, sources, renamed):
             elif status in ('ambiguous', 'missing'):
                 problems.append(f'{status}: {obj[found[0]]}:{obj["line"]}: {obj[found[1]]!r}'
                                 + (f' in {change}' if change else ''))
+        elif (isinstance(obj.get('file', obj.get('path')), str) and isinstance(obj.get('first'), int)
+              and isinstance(obj.get('last'), int) and isinstance(obj.get('sha256'), str)):
+            status, change = repair_range(obj, sources, renamed)
+            counts[status] += 1
+            if status in ('moved', 'respelled') and write:
+                obj.update(change)
+            elif status in ('ambiguous', 'missing'):
+                problems.append(f'{status}: {obj.get("file", obj.get("path"))}:{obj["first"]}-{obj["last"]}')
         elif isinstance(obj.get('path'), str) and isinstance(obj.get('anchors'), list):
             status, change = repair_set(obj, sources, renamed)
             counts[status] += 1

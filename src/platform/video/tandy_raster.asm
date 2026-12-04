@@ -85,18 +85,47 @@ _DATA	segment word public 'DATA'
 	extrn	_clip_active_list_segment:byte
 ; S03 private data (DGROUP:220E-2307): driver state, palette map (_gfx_tandy_colour_map), bank offsets,
 ; pixel masks, the dispatch table the game calls through and a far pointer to it, colour tables.
+; Tandy Bresenham setup stores +1/-1 according to y2-y1 for diagonal steps.
+; Per-call signed word scratch.
 _gfx_tandy_line_step_y	db	0, 0
+; Tandy Bresenham setup stores +1/-1 according to x2-x1 for diagonal steps.
+; Per-call signed word scratch.
 _gfx_tandy_line_step_x	db	0, 0
+; Tandy line setup stores y direction, or zero when X is the major axis; used
+; for negative-error iterations. Per-call signed word scratch.
 _gfx_tandy_line_major_step_y	db	0, 0
+; Tandy line setup stores x direction, or zero when Y is the major axis; used
+; for negative-error iterations. Per-call signed word scratch.
 _gfx_tandy_line_major_step_x	db	0, 0
+; Tandy driver initialization copies this table into the ConvColor translation
+; table at g_41C0. DOS: S03:3126:0140 gfx_tandy_init_tandy.
 _gfx_tandy_colour_map	db	00Fh, 00Eh, 00Ch, 4, 00Dh, 5, 1, 00Bh, 2, 00Ah, 6, 6
 	db	7, 7, 8, 0
+; Four consecutive bytes encode two mono source bits as packed colour pairs:
+; BB,BF,FB,FF (high nibble first). Tandy image expansion indexes by two source
+; bits; bytes are set from foreground/background per blit.
 _gfx_tandy_mono_pair_colours	db	0
+; Second byte of the four-entry mono-pair colour table: background high
+; nibble, foreground low nibble. Set by Tandy image setup; not independently
+; allocated.
 _gfx_tandy_pair_bg_fg	db	0
+; Third byte of the four-entry mono-pair colour table: foreground high nibble,
+; background low nibble, rotated from the preceding pair.
 _gfx_tandy_pair_fg_bg	db	0
+; Fourth byte of the four-entry mono-pair colour table, foreground replicated
+; in both nibbles. Set by Tandy image setup.
 _gfx_tandy_pair_fg_fg	db	0
+; Tandy raw mono-image setup stores (width+7)>>3; row expansion consumes that
+; many packed one-bit source bytes into its code-segment line buffer. Per-call
+; scratch word.
 _gfx_tandy_mono_row_bytes	db	0, 0
+; Tandy row preparation stores clip_left_pixels/2 here and advances source
+; rows by this plus row-end skip. The source declaration includes following
+; 4-bank offset words; only the first word is the mutable skip.
 _gfx_tandy_row_left_skip	db	0, 0, 0, 0, 0, 020h, 0, 040h, 0, 060h
+; Repeated 0Fh/0Fh/F0h/F0h bytes selected by pattern row phase; Tandy
+; patterned rectangles combine current fill colour and existing screen nibbles
+; through them.
 _gfx_tandy_pattern_nibble_masks	db	00Fh, 00Fh, 0F0h, 0F0h, 00Fh, 00Fh, 0F0h, 0F0h, 00Fh, 00Fh, 0F0h, 0F0h
 	db	00Fh, 00Fh, 0F0h, 0F0h, 0FFh, 0F0h, 00Fh, 0FFh, 0F0h, 0FFh, 0FFh, 00Fh
 	db	0FFh, 0F0h, 00Fh, 0FFh, 0F0h, 0FFh, 0FFh, 00Fh, 0FFh, 0FFh, 0FFh, 0FFh
@@ -129,11 +158,23 @@ DispatchS03	label	dword
 	dd	_gfx_tandy_reserved_noop
 	dd	_gfx_tandy_set_raster_op
 	dd	_gfx_tandy_move_box
+; Far pointer initialized to DispatchS03; Tandy setup installs its raster
+; callbacks through it.
 _gfx_tandy_dispatch_pointer	dd	DGROUP:DispatchS03
 	db	0
+; Three-byte table FFh,0Fh,0; Tandy blit setup indexes the first two by left
+; pixel parity to preserve pixels before the rectangle. Third zero byte
+; retained, no proven consumer claimed for it.
 _gfx_tandy_left_nibble_masks	db	0FFh, 00Fh, 0
+; Two bytes F0h,FFh indexed by right-end pixel parity during Tandy blit setup.
+; Combined with the left mask when the span fits one byte.
 _gfx_tandy_right_nibble_masks	db	0F0h, 0FFh
+; Zero-initialized four-byte object; shifted Tandy mono-row paths AND output
+; bytes with its first byte. No direct writer found. Name describes that
+; operation, not a transparency or colour interpretation.
 _gfx_tandy_shift_row_and_mask	db	0, 0, 0, 0
+; Table has word k*1111h for colour index k=0..15. Tandy fill/line/image
+; operations use it to replicate a four-bit colour across packed nibbles.
 _gfx_tandy_replicated_colours	db	0, 0, 011h, 011h, 022h, 022h, 033h, 033h, 044h, 044h, 055h, 055h
 	db	066h, 066h, 077h, 077h, 088h, 088h, 099h, 099h, 0AAh, 0AAh, 0BBh, 0BBh
 	db	0CCh, 0CCh, 0DDh, 0DDh, 0EEh, 0EEh, 0FFh, 0FFh

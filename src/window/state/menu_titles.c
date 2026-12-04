@@ -11,6 +11,11 @@
  * Left pixel coordinate of each menu-bar title.
  */
 
+/* menu_helpers stores the running x position here; menu_setup registers title
+ * hit areas and menu_tracking positions highlights and popup menus from it.
+ * DOS: S10:35F5:01C3 menu_track_bar_selection, S10:35F5:0384 menu_track_popup,
+ * S17:384C:0039 menu_load_and_register.
+ */
 int far menu_title_x_pixels[5];
 /*
  * Character count of each menu-bar title.
