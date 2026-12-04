@@ -1121,9 +1121,30 @@
                   "history",
                   "yard",
                   "surface",
+                  "black_nest",
+                  "red_nest",
+                  "spider",
+                  "black_queen",
+                  "red_queen",
                   "behavior",
                   "caste"
                 ]
+              },
+              "dos": {
+                "type": "object",
+                "properties": {
+                  "pixel": {
+                    "type": "array",
+                    "prefixItems": [
+                      {"type": "integer", "minimum": 0, "maximum": 639},
+                      {"type": "integer", "minimum": 0, "maximum": 479}
+                    ],
+                    "items": false,
+                    "minItems": 2
+                  }
+                },
+                "required": ["pixel"],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -1131,7 +1152,7 @@
               "view"
             ],
             "additionalProperties": false,
-            "description": "Invoke the DOS shortcut for the named view.",
+            "description": "Open or focus the named view. DOS uses a shortcut where available or a calibrated control pixel.",
             "anyOf": [
               {
                 "required": [

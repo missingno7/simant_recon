@@ -1,0 +1,59 @@
+{
+  "schema": "simant-commands-v2",
+  "commands": [
+    {
+      "at_ms": 5000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 7000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 9000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 12021,
+      "command": "new_game",
+      "game": "quick",
+      "dos": {
+        "hold_ms": 50
+      }
+    },
+    {
+      "at_ms": 16000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 20000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "command": "toggle_option",
+      "option": "event_dialogs",
+      "when": {
+        "event": "step",
+        "step": 19
+      },
+      "dos": {
+        "item_pixel": [
+          255,
+          72
+        ]
+      }
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "at_ms": 23000
+    },
+    {
+      "command": "end_replay",
+      "when": {
+        "event": "step",
+        "step": 3200
+      }
+    }
+  ]
+}

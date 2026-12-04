@@ -1,0 +1,153 @@
+{
+  "schema": "simant-commands-v2",
+  "commands": [
+    {
+      "at_ms": 5000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 7000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 9000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 15000,
+      "command": "new_game",
+      "game": "full",
+      "dos": {
+        "dos_route": "keyboard_center",
+        "confirm_ms": 2000
+      }
+    },
+    {
+      "command": "open_view",
+      "view": "black_queen",
+      "when": {
+        "event": "step",
+        "step": 5
+      },
+      "dos": {
+        "pixel": [
+          28,
+          156
+        ]
+      }
+    },
+    {
+      "command": "open_view",
+      "view": "red_queen",
+      "when": {
+        "event": "step",
+        "step": 11
+      },
+      "dos": {
+        "pixel": [
+          50,
+          156
+        ]
+      }
+    },
+    {
+      "command": "open_view",
+      "view": "surface",
+      "when": {
+        "event": "step",
+        "step": 17
+      },
+      "dos": {
+        "pixel": [
+          40,
+          97
+        ]
+      }
+    },
+    {
+      "command": "open_view",
+      "view": "red_queen",
+      "when": {
+        "event": "step",
+        "step": 23
+      },
+      "dos": {
+        "pixel": [
+          50,
+          156
+        ]
+      }
+    },
+    {
+      "command": "toggle_option",
+      "option": "silly_sounds",
+      "when": {
+        "event": "step",
+        "step": 29
+      },
+      "dos": {
+        "item_pixel": [
+          255,
+          100
+        ]
+      }
+    },
+    {
+      "command": "open_view",
+      "view": "black_queen",
+      "when": {
+        "event": "step",
+        "step": 46
+      },
+      "dos": {
+        "pixel": [
+          28,
+          156
+        ]
+      }
+    },
+    {
+      "command": "open_view",
+      "view": "red_queen",
+      "when": {
+        "event": "step",
+        "step": 85
+      },
+      "dos": {
+        "pixel": [
+          50,
+          156
+        ]
+      }
+    },
+    {
+      "command": "open_view",
+      "view": "yard",
+      "when": {
+        "event": "step",
+        "step": 135
+      }
+    },
+    {
+      "command": "open_view",
+      "view": "map",
+      "when": {
+        "event": "step",
+        "step": 160
+      },
+      "dos": {
+        "pixel": [
+          142,
+          319
+        ]
+      }
+    },
+    {
+      "command": "end_replay",
+      "when": {
+        "event": "step",
+        "step": 196
+      }
+    }
+  ]
+}

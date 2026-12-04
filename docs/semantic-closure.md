@@ -46,6 +46,31 @@ reimplementation):
 | Function classification by behaviour | none |
 | Semantic oracle | the differential and replay tools compare DOS memory and raw input; no semantic snapshot or command interface yet |
 
+## Scope of presentation findings (owner, 2026-12-04)
+
+This repository investigates, measures and documents; it does not decide how the future
+implementation handles any historical behaviour, and no work here waits for such a
+decision. The canonical reconstruction keeps the original behaviour exactly.
+
+For each simulation effect of presentation code we establish the exact behaviour, its
+dependencies (redraw cadence, window visibility, camera, logical window state, clocks), its
+consequences, and the available alternatives, and we separate two kinds:
+
+* **Stream effects**: drawing code consumes values from a simulation random stream and so
+  shifts the sequence later simulation draws see, without changing any rule.
+* **Rule effects**: view or window state changes a simulation rule, an event probability, a
+  timing or a state transition (for example the cat's yard roll that only runs while the
+  yard view is up).
+
+Rule effects are compared with the Windows and Macintosh versions to tell intended game
+mechanics from consequences of the original architecture; Windows retaining a behaviour is
+weak evidence on its own, since it shares the DOS source. The owner's stated preference for
+the future project is to decouple simulation from rendering, with statistical equivalence
+and explicit gameplay invariants instead of identical full-game trajectories; verification
+tooling built here therefore also supports conditional differential tests with controlled
+random inputs and statistical comparison. The guiding principle is to preserve the game's
+rules, not the accidental consequences of its historical implementation.
+
 ## Work queue
 
 Ordered by how much uncertainty each removes for the reimplementation. Each line is
@@ -127,9 +152,9 @@ source change that moves a cited line must refresh the registry. Findings beyond
 known draw-time RNG consumers: the cat's yard simulation is gated on the yard view
 (confirmed by a bounded DOS probe), the outer loop does no catch-up of missed steps, and
 `GetRRandSeed` reads physical 0x46C0, not the BIOS tick at 0x046C (the source comment and
-its provenance need correcting). Open: the first yard-redraw stamp's initial contents, and
-the owner decision whether the modern engine keeps DOS logical redraw scheduling or
-adopts view-independent rules and RNG.
+its provenance need correcting). Open: the first yard-redraw stamp's initial contents. How a
+future implementation treats redraw-dependent effects is not decided here (see "Scope of
+presentation findings").
 
 ### Ant data model registries (2026-12-04)
 
@@ -255,3 +280,19 @@ recorded (`build/workers/names-2/RESULT.md` in the working tree that produced it
 477 runtime reads come from `SimColonies`. `tools/modules.py` now writes the manifest with LF
 on Windows. Registry function pins are carried across identifier renames only after token
 equality is shown (`build/workers/integrate-3/repin_renames.py`).
+
+### Semantic oracle, phase 2 (2026-12-04)
+
+Commands are now admitted at named game events (a simulation step, pause and resume, a
+completed load, a window change) and each capture records both the admission step and the
+DOS dispatch step (`oracle/schema/admission-v2.json`). Directed scenarios measure the
+presentation couplings on the original and the canonical DOS build, which agree: with the
+yard view open one scenario drew 896 rain and 84 swarm values from S and made 30 view-gated
+cat rolls; spider palps and balloons change S only when visible. Long runs keep a full frame
+every few hundred steps and only the simulation spans in between (89.8% smaller, every
+checkpoint projection identical to the full-memory decode; 3,200 steps per lane). Ordinary
+play did not reach castes 10, 11 and 15 within 3,200 steps (no eligible surface carrier
+appeared). Original and canonical runs that start diverging do so first in wall-clock
+fields: the BIOS and software tick counts, then tick-based deadlines (`CatDelay`, dog bark),
+and only then S. The game's simulation reads real time (tick-based deadlines); the next oracle step binds both
+lanes to the existing ideal clock to confirm that this explains every difference.

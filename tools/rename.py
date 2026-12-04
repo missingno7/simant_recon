@@ -893,10 +893,15 @@ class Session:
                                                            row['old'], row['new'])):
                 pair = (symbol_name(row['old']), symbol_name(row['new']))
                 retired.update((pair, pair[::-1]))
-        program['aliases'] = renamed([
-            alias for alias in self.program.get('aliases', [])
-            if (symbol_name(alias.get('alias', '')), symbol_name(alias.get('target', ''))) not in retired
-        ], objmap)
+        program['aliases'] = [
+            alias for alias in renamed([
+                alias for alias in self.program.get('aliases', [])
+                if (symbol_name(alias.get('alias', '')), symbol_name(alias.get('target', ''))) not in retired
+            ], objmap)
+            # A rename that gives an alias its own target's name leaves no alias at all;
+            # dos/build.py would otherwise see a self-referencing ALIAS record.
+            if not (alias.get('alias') == alias.get('target') and not alias.get('offset'))
+        ]
         for row in rows:
             if row.get('field_of'):
                 seg, off = (int(v, 16) for v in row['address'].split(':'))

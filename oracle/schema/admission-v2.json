@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SimAnt command admission v2",
+  "description": "Value of when on a simant-commands-v2 command. Gesture parameters follow commands-v1.json.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "event": {"const": "step"},
+        "step": {"type": "integer", "minimum": 1}
+      },
+      "required": ["event", "step"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {"enum": ["paused", "resumed", "load_completed"]},
+        "occurrence": {"type": "integer", "minimum": 1, "default": 1}
+      },
+      "required": ["event"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {"enum": ["window_opened", "window_closed"]},
+        "window": {"enum": ["edit", "map", "info", "behavior", "caste", "history", "yard"]},
+        "occurrence": {"type": "integer", "minimum": 1, "default": 1}
+      },
+      "required": ["event", "window"],
+      "additionalProperties": false
+    }
+  ]
+}

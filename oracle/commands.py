@@ -192,7 +192,10 @@ def adapt(command):
     elif op == "yellow_command":
         script.key(0, YELLOW_KEYS[command["action"]])
     elif op == "open_view":
-        script.chord(0, WINDOW_KEYS[command["view"]])
+        if "pixel" in command:
+            script.click(0, command["pixel"])
+        else:
+            script.chord(0, WINDOW_KEYS[command["view"]])
     elif op == "save":
         save(script, command)
     elif op == "load":
@@ -211,7 +214,7 @@ def adapt(command):
     return script.events
 
 
-def compile_commands(document):
+def validate_document(document):
     try:
         from jsonschema import Draft202012Validator, ValidationError
     except ImportError as error:
@@ -222,6 +225,10 @@ def compile_commands(document):
     except ValidationError as error:
         location = ".".join(map(str, error.absolute_path)) or "document"
         raise ValueError(f"invalid command stream at {location}: {error.message}") from error
+
+
+def compile_commands(document):
+    validate_document(document)
     commands = document["commands"]
     events = []
     for index, command in enumerate(commands):

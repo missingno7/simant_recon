@@ -1,0 +1,67 @@
+{
+  "schema": "simant-commands-v2",
+  "commands": [
+    {
+      "at_ms": 5000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 7000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 9000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 15000,
+      "command": "new_game",
+      "game": "full",
+      "dos": {
+        "dos_route": "keyboard_center",
+        "confirm_ms": 2000
+      }
+    },
+    {
+      "command": "load",
+      "name": "A.ANT",
+      "when": {
+        "event": "step",
+        "step": 35
+      },
+      "dos": {
+        "select_ms": 2500,
+        "file_row_pixel": [
+          194,
+          130
+        ],
+        "discard_ms": 1300,
+        "discard_pixel": [
+          183,
+          215
+        ]
+      }
+    },
+    {
+      "command": "pause_toggle",
+      "when": {
+        "event": "load_completed"
+      }
+    },
+    {
+      "command": "open_view",
+      "view": "yard",
+      "when": {
+        "event": "step",
+        "step": 60
+      }
+    },
+    {
+      "command": "end_replay",
+      "when": {
+        "event": "step",
+        "step": 90
+      }
+    }
+  ]
+}

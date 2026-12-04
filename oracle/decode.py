@@ -141,7 +141,7 @@ def bind_image(build_report=None):
     get_s = instructions(image, addresses["GetSRandSeed"])
     seed_offset = single(direct_mov(get_s, "ax"), "GetSRandSeed")
     if original:
-        dgroup = addresses["g_8BA2"] - seed_offset
+        dgroup = addresses["simulation_lfsr_state"] - seed_offset
         rand = symbols["runtime"]["_rand"]
         rand_address = rand["seg"] * 16 + rand["off"]
         tick_frame = symbols["code"]["TickCount"]["seg"] * 16

@@ -33,6 +33,8 @@ def main():
     sub.add_argument("--max-steps", type=int, default=10000,
                      help="Fail if this capture limit is reached before the scheduled exit")
     sub.add_argument("--unobserved", action="store_true", help="Run the same input without hooks for a save/cost control")
+    sub.add_argument("--event-observer", type=Path, help="Build receipt for simant-commands-v2")
+    sub.add_argument("--full-every", type=int, default=256, help="Keep one full V2 checkpoint every N steps")
     sub = subs.add_parser("compare")
     sub.add_argument("reference", type=Path)
     sub.add_argument("candidate", type=Path)
@@ -48,12 +50,20 @@ def main():
             print(json.dumps(result, indent=2))
             return result["status"] != "EQUAL"
         if args.action == "capture":
-            from .capture import record
+            settings = dict(build_report=args.build_report, saved_game=args.saved_game,
+                            cycles=args.cycles, host_seconds=args.host_seconds, max_steps=args.max_steps)
+            if args.event_observer:
+                from .semantic import record
 
-            result = record(args.out, scenario=args.scenario, semantic=args.commands,
-                            build_report=args.build_report, saved_game=args.saved_game,
-                            cycles=args.cycles, host_seconds=args.host_seconds,
-                            max_steps=args.max_steps, observe=not args.unobserved)
+                if args.scenario or args.unobserved:
+                    raise ValueError("The event observer requires --commands and a live capture")
+                result = record(args.out, semantic=args.commands, observer=args.event_observer,
+                                full_every=args.full_every, **settings)
+            else:
+                from .capture import record
+
+                result = record(args.out, scenario=args.scenario, semantic=args.commands,
+                                observe=not args.unobserved, **settings)
             print(json.dumps({key: value for key, value in result.items() if key != "frames"}, indent=2))
             return 0
         out = run.observation_path(args.out)

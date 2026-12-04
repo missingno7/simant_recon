@@ -279,6 +279,10 @@ def audit_program(program, report):
         if (not SYMBOL.fullmatch(name) or not SYMBOL.fullmatch(target)
                 or isinstance(offset, bool) or not isinstance(offset, int) or offset < 0):
             raise ValueError('invalid symbolic alias name/offset')
+        # A renamed callable can leave an identity row. Its one existing
+        # definition already supplies the symbol, so no ALIAS record is needed.
+        if name == target and offset == 0 and len(owners.get(name, ())) == 1:
+            continue
         if name in owners or name in aliases or target not in owners or len(owners[target]) != 1:
             raise ValueError('alias has an absent/duplicate target or a competing allocation: ' + name)
         owner = owners[target][0]

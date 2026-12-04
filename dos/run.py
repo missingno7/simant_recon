@@ -332,7 +332,8 @@ def main(argv=None):
             if args.ideal_clock and observer.get('contract')!='ideal-v1':
                 raise ValueError('--ideal-clock cannot be mixed with a legacy observer')
             if observer.get('schema') not in ('simant-read-only-observer-build-v1',
-                    'simant-boundary-observer-build-v6', 'simant-boundary-observer-build-v7', 'simant-boundary-observer-build-v8', 'simant-boundary-observer-build-v9', 'simant-boundary-observer-build-v10', 'simant-ideal-observer-build-v1'):
+                    'simant-boundary-observer-build-v6', 'simant-boundary-observer-build-v7', 'simant-boundary-observer-build-v8', 'simant-boundary-observer-build-v9', 'simant-boundary-observer-build-v10', 'simant-ideal-observer-build-v1',
+                    'simant-semantic-observer-build-v2'):
                 raise ValueError('Unknown observer receipt')
             observer_exe = diagnostic.experimental_path(Path(observer['executable']))
             runner = {**runner, 'path': str(observer_exe)}
@@ -347,6 +348,8 @@ def main(argv=None):
                 report['input_contract']='ideal-v1'
                 ideal_path=observation_path(args.ideal_clock)
                 report['ideal_clock']=build.read_pin(ideal_path)[1]
+            if observer['schema'] == 'simant-semantic-observer-build-v2':
+                report['input_contract'] = 'semantic-events-v2'
         if args.input_script:
             if args.ideal_clock and not args.input_script.read_text().startswith('# clock: bios-ticks'):
                 raise ValueError('ideal-v1 requires # clock: bios-ticks')

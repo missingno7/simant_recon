@@ -1,4 +1,4 @@
-# Semantic DOS oracle v1
+# Semantic DOS oracle
 
 The [snapshot schema](schema/snapshot-v1.json) describes state that a separate
 implementation can emit from its own model. The [command schema](schema/commands-v1.json)
@@ -74,7 +74,7 @@ the saved display preference group.
   side effects between steps are observable only when they leave state at the next
   boundary. A live SDL snapshot adapter is outside this phase.
 
-## DOS command timing
+## V1 DOS command timing
 
 `at_ms` is the scheduled guest time. Ties follow document and expansion order.
 Optional `after_step` specifies how many steps must have completed before the first
@@ -101,3 +101,84 @@ with one snapshot per completed step. [Historical DOS input recipe](../dos/READM
 Run the offline checks with `python -m unittest discover -s tests -p test_semantic_oracle.py`.
 Set `SIMANT_ORACLE_E2E=1` to also run the original raw and semantic replays when the
 pinned Windows runners and original resources are installed.
+
+## Event-anchored DOS replays
+
+Use `simant-commands-v2` with the [admission contract](schema/admission-v2.json).
+Command arguments and calibrated DOS gestures use the V1 vocabulary. `at_ms`
+remains available for startup and modal gestures. The replay ends at a named
+event. A `step` counts completed `DoAntSim` calls since launch, including steps
+while the player is moving under pause. It continues across loads.
+
+- `step` admits the command as the named step reaches its terminal far return.
+- `paused` and `resumed` observe the committed pause flag at the next outer
+  event pump. `window_opened` and `window_closed` use the open window list at
+  the same boundary. Windows opened and closed entirely inside a modal loop
+  can fall between samples.
+- `load_completed` observes a successful return through the bound DOS load
+  vector. The ordinal and per-event occurrence count are one-based. A load can
+  use a save made earlier in the replay or an explicitly staged save.
+
+The V2 observer is built from the pinned DOSBox-X V3 source using Visual
+Studio 2022 and the installed runner's link inputs. It keeps V3's CPU clock
+and device delivery. The host admits each command at the named event, queues
+the physical gesture and writes the actual dispatch step for each transition.
+The game can handle an interrupt, buffered key or queued window event later.
+Read `admission.json` in order for the source command, boundary and admission
+step. Use `dispatch` to diagnose DOS gesture timing. Failed or missing
+admissions and incomplete gestures fail the capture.
+
+```powershell
+python -m oracle.build_observer --out build/oracle-event-observer
+python dos/build.py --link --jobs 8
+$observer = 'build/oracle-event-observer/observer-build.json'
+$recipe = 'oracle/scenarios/event-save-load.json'
+python -m oracle capture --commands $recipe --event-observer $observer --out build/event-original
+python -m oracle capture --commands $recipe --event-observer $observer --build-report build/current/dos/build-report.json --out build/event-canonical
+python -m oracle compare build/event-original/snapshots.jsonl build/event-canonical/snapshots.jsonl --detail 5
+```
+
+`event-window-admission` demonstrates a command following `window_opened`.
+`event-paused-walk` observes movement through the pause exception.
+`event-planes-spider` and `event-planes-balloons` change the edit viewport
+and exercise different sources of draw-time S consumption. Run
+`event-yard-open` and `event-yard-closed` with a common controlled ANT file
+prepared from the original save above.
+
+```powershell
+python -m oracle.fixtures build/event-original/guest/A.ANT --out build/event-yard-input/A.ANT
+python -m oracle capture --commands oracle/scenarios/event-yard-open.json --event-observer $observer --saved-game build/event-yard-input/A.ANT --out build/event-yard-open
+python -m oracle capture --commands oracle/scenarios/event-yard-closed.json --event-observer $observer --saved-game build/event-yard-input/A.ANT --out build/event-yard-closed
+python -m oracle.measure rng-delta build/event-yard-closed build/event-yard-open
+```
+
+The prepared save deliberately sets rain active, two airborne ants across
+the colonies, and a walking cat. The fixture establishes the branches the
+renderer can affect. Prepare a separate save with `oracle.fixtures --kind spider`
+for `event-palps-visible` and `event-palps-hidden`. The paired views expose
+palp jitter and spider speech with the same initial saved state.
+Use `event-caste-scout` with the ordinary new-game
+commands and `python -m oracle.measure caste-path SNAPSHOTS` to look for the
+separate carried-egg path without a prepared save. The scout reports
+carrier slot observations, eligible surface targets and observed castes.
+
+`rng.json` carries the live S and R states after each step, cumulative
+generator entries, and the pre-draw states at the bound call sites for spider,
+palps, ant balloons, rain, swarms and the cat. Calls between steps carry the
+number of steps completed so far. The trace qualifies counts by actual
+executed call sites. Once view variants diverge, subtracting total RNG calls
+would also count downstream simulation changes. The per-site attribution
+counts those observed calls directly.
+
+`event-long` runs 3,200 steps. All V2 replays write only coalesced physical
+spans for the bound snapshot fields, plus full conventional RAM at step 1
+and every `--full-every` steps (256 by default). For each full checkpoint the
+capture independently runs the V1 full-memory decoder and requires exact
+snapshot equality. The JSON Lines snapshot format and strict comparator are
+shared with V1. V2 uses the DOS cycle clock, so a view change or a long Ultra
+run can expose differences in clock words or timer-driven gameplay between
+the original and the canonical DOS executable.
+
+Set `SIMANT_ORACLE_EVENT_OBSERVER` to the V2 build receipt path to run the
+opt-in original/canonical save-and-load test. The offline checks use
+synthetic capture and save fixtures.
