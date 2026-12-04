@@ -1,0 +1,33 @@
+{
+  "schema": "simant-commands-v2",
+  "commands": [
+    {
+      "at_ms": 5000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 7000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 9000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 15000,
+      "command": "new_game",
+      "game": "full",
+      "dos": {
+        "dos_route": "keyboard_center",
+        "confirm_ms": 2000
+      }
+    },
+    {
+      "when": {
+        "event": "step",
+        "step": 80
+      },
+      "command": "end_replay"
+    }
+  ]
+}

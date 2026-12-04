@@ -48,6 +48,14 @@ class SemanticEvidence(unittest.TestCase):
         result = run(ROOT / 'evidence/semantic/windows/verify.py', *extra)
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
+    def test_presentation_effects(self):
+        # The verifier reads the generated program graph; build it when a fresh checkout lacks it.
+        if not (ROOT / 'build/current/semantic/program.json').is_file():
+            built = run(ROOT / 'tools/semantic.py', '--jobs', '4')
+            self.assertEqual(built.returncode, 0, built.stdout[-3000:] + built.stderr[-3000:])
+        result = run(ROOT / 'evidence/semantic/presentation/verify.py')
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
     def test_adjacency_classification(self):
         result = run(ROOT / 'evidence/semantic/adjacency/verify.py')
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])

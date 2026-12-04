@@ -1,0 +1,131 @@
+# Reproduce the presentation comparison
+
+Run from the DOS reconstruction root with the pinned game files and tools in
+the locations documented by the oracle. The experiments write only below
+`build/`.
+
+## DOS captures
+
+Use a normal original-executable Full Game save at the calibrated VGA load
+dialog row as the base. The input used in the recorded run was the original
+lane's `new-game-save` acceptance output, SHA-256
+`58656a5476d61b7cf92b268d79209e713c982d1c74824e3f14e7f3d14aa3409d`.
+The historical scenario and acceptance tool can generate the same recipe's
+base from the pinned original. Startup clocks affect the seed, so a newly
+made base can produce different counts. A save specifies the edited fields
+but neither live RNG state. Check both captured initial trajectories before
+treating a view change as the first divergence.
+
+```powershell
+$work = 'build/workers/pres-effects'
+$base = 'PATH/TO/ORIGINAL/A.ANT'
+python -m oracle.build_observer --out "$work/observer"
+$observer = "$work/observer/observer-build.json"
+python -m oracle.fixtures $base --out "$work/fixture/A.ANT"
+python -m oracle.fixtures $base --kind spider --out "$work/spider-fixture/A.ANT"
+
+foreach ($lane in 'closed', 'open') {
+    python -m oracle capture --commands "evidence/semantic/presentation/yard-$lane.json" --event-observer $observer --saved-game "$work/fixture/A.ANT" --out "$work/yard-$lane" --cycles 10000 --host-seconds 300 --max-steps 660
+}
+foreach ($lane in 'hidden', 'visible') {
+    python -m oracle capture --commands "oracle/scenarios/event-palps-$lane.json" --event-observer $observer --saved-game "$work/spider-fixture/A.ANT" --out "$work/spider-$lane" --cycles 10000 --host-seconds 120 --max-steps 84 --full-every 64
+}
+python -m oracle.measure rng-delta "$work/yard-closed" "$work/yard-open"
+python -m oracle.measure rng-delta "$work/spider-hidden" "$work/spider-visible"
+
+python -m evidence.semantic.presentation.speech_fixture $base "$work/speech-fixture/A.ANT"
+foreach ($lane in 'closed', 'open') {
+    python -m oracle capture --commands "evidence/semantic/presentation/speech-$lane.json" --event-observer $observer --saved-game "$work/speech-fixture/A.ANT" --out "$work/speech-$lane" --cycles 10000 --host-seconds 120 --max-steps 58 --full-every 1
+}
+python -m oracle capture --commands evidence/semantic/presentation/score.json --event-observer $observer --out "$work/score-probe" --cycles 10000 --host-seconds 65 --max-steps 90 --full-every 64
+python -m oracle capture --commands evidence/semantic/presentation/score-control.json --event-observer $observer --out "$work/score-control" --cycles 10000 --host-seconds 90 --max-steps 90 --full-every 64
+python -m oracle capture --commands oracle/scenarios/event-planes-balloons.json --event-observer $observer --out "$work/balloons" --cycles 10000 --host-seconds 180 --max-steps 250 --full-every 64
+python -m evidence.semantic.presentation.measure $work --out "$work/measurements.json"
+```
+
+The yard runs extend the existing phase 2 recipe from 90 to 650 steps. Both
+load the same prepared save and admit unpause at the successful load return.
+The treatment opens Yard after step 60. The observed gate is logical yard or
+house mode, and the control stayed on the patch view. The authored fixture
+sets rain, walking cat and one airborne ant per colony. The spider pair
+uses the phase 2 74-step replay. The visible lane uses the spider view
+command and the hidden lane selects the black nest. The fixture enables
+palp eligibility and the Silly option.
+
+The speech fixture arms message 0 with a zero deadline and places the
+human in node 38. Both lanes retain the armed flag through step 38.
+The treatment opens Yard after that step. This run keeps full checkpoints
+because the V1 semantic snapshot omits the message fields. The summarizer
+reads the serialized fields from bound original DOS memory. The score
+recipe opens Window > Status through F3, S and Enter. It dismisses the
+modal with the recorded keyboard sequence. The control runs the same
+startup without opening Status. Both score runs observe the live word
+range mapped to OverallScore by SaveRec. No disk save is required for
+this observation.
+
+The measurement window covers complete intervals ending at steps 61–650
+for yard and 47–74 for spider. A draw with step tag N occurred after N
+completed steps and before the next recorded step. Rain draws divide by 28
+to give invocations. Cat meow returns reconstruct the exact next low six
+bits from the recorded pre-draw S state. An appearance is an inactive-to-
+walking transition between snapshots. An inactive step with a changed
+deadline counts a spawn poll. This includes a poll that starts a cat and
+excludes chase completion. These are valid under the observed sequence
+with one yard pass per sampled step.
+
+In the 590-step window the open lane recorded 5 meow returns on 174 gated
+draws (2.87%), compared with 0 draws under the gate in the closed lane.
+The 100-step-or-shorter blocks saw 0–2 returns per block. Open saw one
+appearance in 15 polls, and closed saw two in 13. Both lanes had zero
+or one appearance per block. The observations share one save and form
+a serially dependent pair, so this is descriptive variation, with
+substantial uncertainty about an ordinary-play rate. The
+`cat-control` result instead enumerates all 65,535 nonzero 16-bit
+pre-gate S states under both view conditions while holding sit and chase
+prerequisites true. This is a finite conditional comparison. It excludes
+the LFSR's absorbing zero state and places equal weight on every other
+state. It carries no sampling error under those assumptions.
+
+The recorded runs each passed the oracle's independent compact/full
+projection controls at the checkpoint ordinals in the results. The
+reports retain summary counts and digests only. Other cut points and
+the phase 2 queen-focus measurement use the observer and recipes described
+in the oracle documentation. [Recorded results](measurements.json) · [Oracle](../../../oracle/README.md)
+
+## Macintosh and Windows static checks
+
+The documented Mac lift-plan location was absent from the reference project.
+Its archived audit plan has 359 MPW boundaries and is independently pinned
+in the effect registry along with the resource fork and relevant CODE
+resources. The extractor reads the supplied hybrid CD.
+
+```powershell
+$win = 'D:/Prog/simantw_recon'
+$macProject = 'D:/Games/DOS/dos_recosystem/simantmac_forged'
+$env:PYTHONDONTWRITEBYTECODE = '1'
+python "$win/tools/mac_ref.py" --extract-disc "$macProject/assets/SimAnt_CD.iso" --mac-root build/mac
+python "$win/tools/mac_ref.py" --import-export-plan "$macProject/_work/audit_mac_static_lift_plan.json" --mac-root build/mac
+python "$win/tools/mac_ref.py" --rebuild-correspondence --mac-root build/mac
+python "$win/tools/mac_ref.py" --export-shapes --mac-root build/mac
+python "$win/tools/mac_ref.py" --mac-code 12:0x1F3E --mac-root build/mac
+python tools/semantic.py
+python evidence/semantic/execution-model/verify.py --oracle
+python evidence/semantic/windows/verify.py --win16 $win
+python evidence/semantic/presentation/verify.py --mac-root build/mac --win-root $win --coverage-out "$work/coverage.json"
+```
+
+Use the CODE export and the instruction offsets from the registry to
+revisit a particular comparison. CODE 0 binds the A5 call slots to
+CODE 2. The generator there has DOS's feedback mask and the expected
+modulus or output mask. The automatic structural matcher found only two
+medium-confidence pairs in this extraction. The yard correspondences
+recorded here are local instruction comparisons established by combinations
+of gates, state updates, RNG targets, caller or hardware operation, and
+distinctive coordinates or thresholds. They do not assert a global A5
+data layout or a full Mac-to-DOS function map.
+
+Once the static checks are complete, move the extraction under
+`build/workers/pres-effects/mac` if keeping it. The DOS repository guard
+treats `build/mac` as a temporary extra build root. The verifier accepts
+either location through `--mac-root`. A Mac emulator run is not part of
+these receipts. [Existing DOS/Windows comparison](../../../docs/dos-windows.md)

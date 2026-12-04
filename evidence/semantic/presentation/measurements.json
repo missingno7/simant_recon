@@ -1,0 +1,520 @@
+{
+  "balloons": {
+    "counts": {
+      "DrawCurBalloons": 12,
+      "SimCat.SRand16": 10
+    },
+    "snapshot_sha256": "022e046430738b0aada7f7d33d2478f0d88e3a5936664771482c8cea16580bb4",
+    "steps": 196
+  },
+  "cat-control": {
+    "outcomes": {
+      "elsewhere": {
+        "chase": 61440,
+        "sit": 4095
+      },
+      "yard": {
+        "chase": 60928,
+        "return_before_sit_or_chase": 1023,
+        "sit": 3584
+      }
+    },
+    "pre_gate_states": 65535
+  },
+  "schema": "simant-presentation-measurements-v1",
+  "score": {
+    "control": {
+      "changes": [],
+      "final": 0,
+      "snapshot_sha256": "473034bc0e4e684959fef6604e45526c7b85e014554bab89471bfc52cb100763",
+      "steps": 80
+    },
+    "treatment": {
+      "changes": [
+        {
+          "after": 27578,
+          "before": 0,
+          "step": 29
+        }
+      ],
+      "final": 27578,
+      "snapshot_sha256": "5914940270edd25ee69e2f8aa273fa78c704fc4e678df271109609b28c6dca36",
+      "steps": 80
+    }
+  },
+  "speech": {
+    "control": {
+      "armed_steps_39_through_48": 10,
+      "capture_sha256": "5e256b6a208dcb70d0be710eca1e72a173d36d141ef9a1a5757b5caafda312f1",
+      "changes_after_load": [
+        {
+          "BoyFrame": 10,
+          "BoyHere": 1,
+          "BoyMessOn": 1,
+          "BoyMsgCnt": 0,
+          "BoyMsgOffset": 0,
+          "GamePaused": 0,
+          "MapMode": 1,
+          "step": 36
+        }
+      ],
+      "full_checkpoints": 48
+    },
+    "fixture_sha256": "6aa8394c2a8db104a18b56e82532ca6be310734e2dcd744661c0187597d819ec",
+    "treatment": {
+      "armed_steps_39_through_48": 0,
+      "capture_sha256": "38f8636d516d172668b98aa90ad2139e3aa0fa751641064cd7746841d37a3090",
+      "changes_after_load": [
+        {
+          "BoyFrame": 10,
+          "BoyHere": 1,
+          "BoyMessOn": 1,
+          "BoyMsgCnt": 0,
+          "BoyMsgOffset": 0,
+          "GamePaused": 0,
+          "MapMode": 1,
+          "step": 36
+        },
+        {
+          "BoyFrame": 6,
+          "BoyHere": 1,
+          "BoyMessOn": 0,
+          "BoyMsgCnt": 0,
+          "BoyMsgOffset": 0,
+          "GamePaused": 0,
+          "MapMode": 0,
+          "step": 39
+        }
+      ],
+      "full_checkpoints": 48
+    }
+  },
+  "spider": {
+    "control": {
+      "bark_deadline_updates": 0,
+      "blocks": [
+        {
+          "cat_appearances": 0,
+          "draws": {},
+          "meow_returns": 0,
+          "steps": [
+            47,
+            74
+          ]
+        }
+      ],
+      "capture_sha256": "d127a806063f4d194ba14ea8927cf645c2c1f37fa8406ed602488b657b56f709",
+      "capture_steps": 74,
+      "cat_meow_returns": 0,
+      "cat_spawn_polls_by_deadline_change": 0,
+      "cohort": [
+        47,
+        74
+      ],
+      "counts": {},
+      "elapsed_software_ticks": 85,
+      "full_projection_checks": [
+        1,
+        64
+      ],
+      "gate_steps_at_boundary": 0,
+      "post_step_states": {
+        "bird": {
+          "0": 28
+        },
+        "cat": {
+          "0": 28
+        }
+      },
+      "rain_draw_invocations": 0,
+      "snapshot_sha256": "1b47dab28352487f7f8a994885fbd726aee609d0f76f2741c7133482b1fe9ee3",
+      "transitions": {
+        "bird": {},
+        "cat": {}
+      },
+      "yard_window_events": []
+    },
+    "first_differences": {
+      "rng": {
+        "control": {
+          "runtime_lcg": 602178904,
+          "simulation_lfsr": 46011
+        },
+        "tick": 48,
+        "treatment": {
+          "runtime_lcg": 602178904,
+          "simulation_lfsr": 59897
+        }
+      }
+    },
+    "fixture_sha256": "82454bee17fb9337d3bc57e6a48faf75b857b3d581bbcdadc7d77e39e20353fc",
+    "treatment": {
+      "bark_deadline_updates": 0,
+      "blocks": [
+        {
+          "cat_appearances": 0,
+          "draws": {
+            "DrawPalps": 27,
+            "DrawSpider": 2
+          },
+          "meow_returns": 0,
+          "steps": [
+            47,
+            74
+          ]
+        }
+      ],
+      "capture_sha256": "5a8862db04c468e29ce3a4a380ba0f17ac6b83c19ea3f61c5b00d16a56ddb786",
+      "capture_steps": 74,
+      "cat_meow_returns": 0,
+      "cat_spawn_polls_by_deadline_change": 0,
+      "cohort": [
+        47,
+        74
+      ],
+      "counts": {
+        "DrawPalps": 27,
+        "DrawSpider": 2
+      },
+      "elapsed_software_ticks": 85,
+      "full_projection_checks": [
+        1,
+        64
+      ],
+      "gate_steps_at_boundary": 0,
+      "post_step_states": {
+        "bird": {
+          "0": 28
+        },
+        "cat": {
+          "0": 28
+        }
+      },
+      "rain_draw_invocations": 0,
+      "snapshot_sha256": "05440df9c7ee32d8eb49eab7581d9908fd5ee03d22db35c661624e7b9dc5644c",
+      "transitions": {
+        "bird": {},
+        "cat": {}
+      },
+      "yard_window_events": []
+    }
+  },
+  "yard": {
+    "control": {
+      "bark_deadline_updates": 0,
+      "blocks": [
+        {
+          "cat_appearances": 0,
+          "draws": {
+            "SimCat.SRand16": 52
+          },
+          "meow_returns": 0,
+          "steps": [
+            61,
+            160
+          ]
+        },
+        {
+          "cat_appearances": 1,
+          "draws": {
+            "SimCat.SRand16": 60
+          },
+          "meow_returns": 0,
+          "steps": [
+            161,
+            260
+          ]
+        },
+        {
+          "cat_appearances": 0,
+          "draws": {
+            "SimCat.SRand16": 64
+          },
+          "meow_returns": 0,
+          "steps": [
+            261,
+            360
+          ]
+        },
+        {
+          "cat_appearances": 0,
+          "draws": {
+            "SimCat.SRand16": 4
+          },
+          "meow_returns": 0,
+          "steps": [
+            361,
+            460
+          ]
+        },
+        {
+          "cat_appearances": 1,
+          "draws": {
+            "SimCat.SRand16": 19
+          },
+          "meow_returns": 0,
+          "steps": [
+            461,
+            560
+          ]
+        },
+        {
+          "cat_appearances": 0,
+          "draws": {
+            "SimCat.SRand16": 180
+          },
+          "meow_returns": 0,
+          "steps": [
+            561,
+            650
+          ]
+        }
+      ],
+      "capture_sha256": "436fa9b7fd0eb172f544994743d30a250888f70d17d90480f8ed41d9568ba947",
+      "capture_steps": 650,
+      "cat_meow_returns": 0,
+      "cat_spawn_polls_by_deadline_change": 13,
+      "cohort": [
+        61,
+        650
+      ],
+      "counts": {
+        "SimCat.SRand16": 379
+      },
+      "elapsed_software_ticks": 1770,
+      "full_projection_checks": [
+        1,
+        256,
+        512
+      ],
+      "gate_steps_at_boundary": 0,
+      "post_step_states": {
+        "bird": {
+          "0": 539,
+          "1": 31,
+          "2": 20
+        },
+        "cat": {
+          "0": 387,
+          "1": 183,
+          "3": 20
+        }
+      },
+      "rain_draw_invocations": 0,
+      "snapshot_sha256": "59cf191e44f082e284940e3241b06679c482299409b5a2fcd5607410cf6293a8",
+      "transitions": {
+        "bird": {
+          "0->1": 1,
+          "1->2": 2,
+          "2->0": 2
+        },
+        "cat": {
+          "0->1": 2,
+          "1->3": 2,
+          "3->0": 2
+        }
+      },
+      "yard_window_events": []
+    },
+    "first_differences": {
+      "bark_deadline": {
+        "control": 0,
+        "tick": 322,
+        "treatment": 4233
+      },
+      "bird": {
+        "control": {
+          "active": 1,
+          "deadline": 130,
+          "frame": 0,
+          "goal_x": 406,
+          "goal_y": 126,
+          "x": 0,
+          "y": 20
+        },
+        "tick": 105,
+        "treatment": {
+          "active": 1,
+          "deadline": 130,
+          "frame": 0,
+          "goal_x": 406,
+          "goal_y": 126,
+          "x": 0,
+          "y": 57
+        }
+      },
+      "cat": {
+        "control": {
+          "active": 1,
+          "cycle": 32,
+          "deadline": 2003,
+          "direction": 6,
+          "frame": 5,
+          "x": 264,
+          "y": 25
+        },
+        "tick": 67,
+        "treatment": {
+          "active": 1,
+          "cycle": 32,
+          "deadline": 2003,
+          "direction": 2,
+          "frame": 1,
+          "x": 268,
+          "y": 25
+        }
+      },
+      "rng": {
+        "control": {
+          "runtime_lcg": 725266901,
+          "simulation_lfsr": 36014
+        },
+        "tick": 61,
+        "treatment": {
+          "runtime_lcg": 725266901,
+          "simulation_lfsr": 33814
+        }
+      },
+      "software_tick": {
+        "control": 554,
+        "tick": 61,
+        "treatment": 570
+      },
+      "swarm": {
+        "tick": 61
+      }
+    },
+    "fixture_sha256": "8bbed796a875f3690e9e68e8a020ce6fabe47f87689a9d6a23cb85614f3f03a2",
+    "treatment": {
+      "bark_deadline_updates": 3,
+      "blocks": [
+        {
+          "cat_appearances": 0,
+          "draws": {
+            "DrawRain": 1736,
+            "DrawSwarm": 162,
+            "SimCat.SRand16": 198,
+            "SimCat.SRand64": 100
+          },
+          "meow_returns": 2,
+          "steps": [
+            61,
+            160
+          ]
+        },
+        {
+          "cat_appearances": 0,
+          "draws": {
+            "SimCat.SRand16": 45,
+            "SimCat.SRand64": 23
+          },
+          "meow_returns": 2,
+          "steps": [
+            161,
+            260
+          ]
+        },
+        {
+          "cat_appearances": 0,
+          "draws": {
+            "SimCat.SRand16": 4
+          },
+          "meow_returns": 0,
+          "steps": [
+            261,
+            360
+          ]
+        },
+        {
+          "cat_appearances": 0,
+          "draws": {
+            "SimCat.SRand16": 4
+          },
+          "meow_returns": 0,
+          "steps": [
+            361,
+            460
+          ]
+        },
+        {
+          "cat_appearances": 0,
+          "draws": {
+            "SimCat.SRand16": 5
+          },
+          "meow_returns": 0,
+          "steps": [
+            461,
+            560
+          ]
+        },
+        {
+          "cat_appearances": 1,
+          "draws": {
+            "SimCat.SRand16": 102,
+            "SimCat.SRand64": 51
+          },
+          "meow_returns": 1,
+          "steps": [
+            561,
+            650
+          ]
+        }
+      ],
+      "capture_sha256": "ab558790dd71cc2d6f01cbec64309ca6549a2fa7f90ad0e2aacfd0bd9ffd15bd",
+      "capture_steps": 650,
+      "cat_meow_returns": 5,
+      "cat_spawn_polls_by_deadline_change": 15,
+      "cohort": [
+        61,
+        650
+      ],
+      "counts": {
+        "DrawRain": 1736,
+        "DrawSwarm": 162,
+        "SimCat.SRand16": 358,
+        "SimCat.SRand64": 174
+      },
+      "elapsed_software_ticks": 1817,
+      "full_projection_checks": [
+        1,
+        256,
+        512
+      ],
+      "gate_steps_at_boundary": 590,
+      "post_step_states": {
+        "bird": {
+          "0": 539,
+          "1": 31,
+          "2": 20
+        },
+        "cat": {
+          "0": 397,
+          "1": 173,
+          "3": 20
+        }
+      },
+      "rain_draw_invocations": 62,
+      "snapshot_sha256": "343f66c958283dc8365826bd211f95044e73ae8f3e3edfcaec7635b63f0c0425",
+      "transitions": {
+        "bird": {
+          "0->1": 1,
+          "1->2": 2,
+          "2->0": 2
+        },
+        "cat": {
+          "0->1": 1,
+          "1->3": 2,
+          "3->0": 2
+        }
+      },
+      "yard_window_events": [
+        {
+          "event": "window_opened",
+          "occurrence": 1,
+          "step": 60,
+          "window": "yard"
+        }
+      ]
+    }
+  }
+}

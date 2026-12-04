@@ -1,0 +1,3836 @@
+{
+  "schema": "simant-presentation-effects-v1",
+  "references": {
+    "execution_model": "../execution-model/presentation-effects.json",
+    "random_calls": "../execution-model/rng.json",
+    "windows": "../windows/differences.json",
+    "measurements": "measurements.json",
+    "mac_resource_sha256": "3e73ef63500bed0c666db56a25b5a5951c09d9a266c8c682f373b2825050f351",
+    "mac_code_sha256": {
+      "0": "d6ac71166c6447dd50ab82a948a210ddf8be505764a72c3397f83852ca8697d9",
+      "2": "3d1a9830253d409a78bb1e9ed230377fb93b7ff902f0693316d150b5d696bdfc",
+      "5": "f7b46796d3f57174fdcca3d983a447e47599b0183502eee8a6f4bb84bf515917",
+      "7": "9a12b3e21b962b5660dbaf2bf4eb6487e2d279dcba220f169fff153451ea1b96",
+      "12": "8ddc8a30684a6a67889eb5f70cb7f699c71a121dc96977f3f2995c890783365a",
+      "3": "28513fe426b53594d2e2a8ed877530ead72b77bb8c2cda089fdcfc1f3b184c77",
+      "9": "8c0c8a6b351b75fdda2ee3fd111d2a30783f49e2cd49db62069caf92fc0acd83",
+      "10": "c89c81f052c82787221aae3745fe897a8986688444bc005ffe46e085c6201a13",
+      "11": "2cf5b15841ec848a8ec2dfab047a8b192b7311be674eceb911e97f0cfbd44324",
+      "4": "ae464e6484885562d5d5a140f7c3571fb95e3b99700d9ad7ffce1b4a25f66718"
+    },
+    "mac_s_rng": [
+      {
+        "slot": "017A",
+        "target": "1758",
+        "name": "SRand1"
+      },
+      {
+        "slot": "018A",
+        "target": "17BC",
+        "name": "SRand16"
+      },
+      {
+        "slot": "0192",
+        "target": "1774",
+        "name": "SRand2"
+      },
+      {
+        "slot": "01B2",
+        "target": "17EC",
+        "name": "SRand64"
+      },
+      {
+        "slot": "01BA",
+        "target": "17A4",
+        "name": "SRand8"
+      },
+      {
+        "slot": "01A2",
+        "target": "17D4",
+        "name": "SRand32"
+      },
+      {
+        "slot": "01AA",
+        "target": "178C",
+        "name": "SRand4"
+      },
+      {
+        "slot": "019A",
+        "target": "181C",
+        "name": "SRand256"
+      }
+    ],
+    "mac_export_plan_sha256": "452f56cdb38c692972481188f107f0be75a7a54f7142b65fdce3e0049bbe6e10",
+    "mac_other_rng": [
+      {
+        "slot": "0162",
+        "target": "1718",
+        "code": 2,
+        "name": "QuickDraw Random remainder"
+      }
+    ],
+    "mac_string_resources": [
+      {
+        "id": 11022,
+        "sha256": "3051944584e4b1cf5cd0eeb875751b805d32eb5ec5057e1fa622680343d8ba4f",
+        "finding": "Return to the close-up surface view by choosing Edit from the Window menu. CODE 11:1076 passes this resource in lesson 12."
+      }
+    ],
+    "mac_app_entry_slots": [
+      {
+        "slot": "07D2",
+        "code": 9,
+        "target": "0DD2"
+      },
+      {
+        "slot": "05FA",
+        "code": 7,
+        "target": "2286"
+      },
+      {
+        "slot": "044A",
+        "code": 5,
+        "target": "361E"
+      }
+    ]
+  },
+  "graph": {
+    "categories": [
+      "pure_presentation",
+      "historical_ui_window",
+      "presentation_with_sim_effects"
+    ],
+    "boundaries": [
+      {
+        "caller": "EndGameDialog",
+        "callee": "NewGame",
+        "effect": "outcome-commands"
+      },
+      {
+        "caller": "EndGameDialog",
+        "callee": "MenuQuit",
+        "effect": "outcome-commands"
+      }
+    ],
+    "runtime_boundary": "__aFchkstk",
+    "runtime_reason": "Function-level graph merges stack-check and startup entries in the CRT range. The successful stack check returns to its caller. Diagnostics beyond this routine do not restart the game.",
+    "delegated_edges": [
+      {
+        "caller": "RRand",
+        "callee": "_srand",
+        "effect": "yellow-insane-animation",
+        "reason": "The graph groups rand and srand entries in one CRT range. The RRand call is to rand, not a seed."
+      }
+    ]
+  },
+  "effects": [
+    {
+      "id": "spider-palps",
+      "title": "Spider palp jitter",
+      "kind": [
+        "stream"
+      ],
+      "execution_model": "spider-palps",
+      "dos": "DrawPalps takes SRand1(4) once when SMode>1 or MeSMode>=6 and uses the result as an index into palp offsets. Otherwise it uses index zero.",
+      "dependencies": "Edit regeneration and visible non-dead spider path. Geometry changes eligibility. Pause does not gate the inner draw.",
+      "functions": [
+        "DrawPalps"
+      ],
+      "win16_records": [
+        "DrawPalps",
+        "edit-buffer"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 5,
+          "export": "0078",
+          "end": "02EC",
+          "finding": "The live spider body path uses the local leg and palp painters.",
+          "instructions": {
+            "019A": [
+              "jsr",
+              "$9a8(pc)"
+            ],
+            "01D0": [
+              "jsr",
+              "$4ec(pc)"
+            ]
+          },
+          "direct_caller": {
+            "at": "464A"
+          }
+        },
+        {
+          "code": 5,
+          "export": "04EC",
+          "end": "0998",
+          "finding": "Mac uses the same mode guard, one range-4 S draw or zero, and indexes the offsets used in QuickDraw lines.",
+          "instructions": {
+            "04FC": [
+              "cmpi.w",
+              "#$1, -$30ec(a5)"
+            ],
+            "0502": [
+              "bgt.b",
+              "$50c"
+            ],
+            "0504": [
+              "cmpi.w",
+              "#$6, -$1990(a5)"
+            ],
+            "050A": [
+              "blt.b",
+              "$51a"
+            ],
+            "050C": [
+              "move.w",
+              "#$4, -(a7)"
+            ],
+            "0510": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "051A": [
+              "moveq",
+              "#$0, d6"
+            ],
+            "0542": [
+              "lea.l",
+              "-$3c78(a5), a4"
+            ],
+            "0546": [
+              "adda.w",
+              "d6, a4"
+            ]
+          },
+          "direct_caller": {
+            "at": "01D0"
+          }
+        }
+      ],
+      "intent": null,
+      "measurement": "spider",
+      "alternative": "A cosmetic stream or fixed pose preserves gameplay rules and changes the S replay.",
+      "citations": [],
+      "mac_status": "branch-compared",
+      "rng_sites": [
+        {
+          "caller": "DrawPalps",
+          "line": 1334,
+          "callee": "SRand1"
+        }
+      ]
+    },
+    {
+      "id": "spider-speech",
+      "title": "Spider speech",
+      "kind": [
+        "stream",
+        "rule"
+      ],
+      "execution_model": "spider-speech",
+      "dos": "The unpaused expired branch schedules TickCount()+180+SRand64(), toggles with SRand2(), and rotates the five-message ring when admitted. The independent mode-change or mode>4 branch reschedules with +30+SRand32(), even paused. These writes change speech timing and the render RNG schedule.",
+      "dependencies": "Visible spider, balloon option, pause, mode and TickCount on each regeneration.",
+      "functions": [
+        "DrawSpider"
+      ],
+      "win16_records": [
+        "DrawSpider",
+        "edit-buffer"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 5,
+          "export": "460E",
+          "end": "4668",
+          "finding": "The edit regeneration calls the spider painter only on the surface, followed by ant balloon processing.",
+          "instructions": {
+            "4642": [
+              "cmpi.w",
+              "#$1, -$3722(a5)"
+            ],
+            "464A": [
+              "jsr",
+              "$78(pc)"
+            ],
+            "4658": [
+              "jsr",
+              "$547a(pc)"
+            ]
+          }
+        },
+        {
+          "code": 5,
+          "export": "0078",
+          "end": "02EC",
+          "finding": "Mac spider drawing tests plane and viewport, checks Silly/pause/deadline, uses the same range-64 then range-2 draws and five-entry cycle, and takes the separate range-32 reset on mode change or mode above four. It uses a direct draw call for the speech text.",
+          "instructions": {
+            "007C": [
+              "tst.w",
+              "-$30f6(a5)"
+            ],
+            "0084": [
+              "cmpi.w",
+              "#$1, -$3722(a5)"
+            ],
+            "0094": [
+              "cmp.w",
+              "-$30f4(a5), d0"
+            ],
+            "00A6": [
+              "cmp.w",
+              "-$30f4(a5), d0"
+            ],
+            "00B4": [
+              "cmp.w",
+              "-$30f2(a5), d0"
+            ],
+            "00C6": [
+              "cmp.w",
+              "-$30f2(a5), d0"
+            ],
+            "01EC": [
+              "tst.b",
+              "-$4255(a5)"
+            ],
+            "01F4": [
+              "tst.w",
+              "-$370c(a5)"
+            ],
+            "01FC": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "0200": [
+              "cmp.l",
+              "-$3cce(a5), d0"
+            ],
+            "020E": [
+              "jsr",
+              "$1b2(a5)"
+            ],
+            "0218": [
+              "lea.l",
+              "$b4(a0), a0"
+            ],
+            "021C": [
+              "move.l",
+              "a0, -$3cce(a5)"
+            ],
+            "0220": [
+              "jsr",
+              "$192(a5)"
+            ],
+            "022E": [
+              "addq.w",
+              "#$1, -$3cca(a5)"
+            ],
+            "0232": [
+              "cmpi.w",
+              "#$5, -$3cca(a5)"
+            ],
+            "0248": [
+              "cmp.w",
+              "-$30f8(a5), d0"
+            ],
+            "024E": [
+              "cmpi.w",
+              "#$4, -$30ec(a5)"
+            ],
+            "0260": [
+              "muls.w",
+              "-$30ec(a5), d0"
+            ],
+            "026E": [
+              "add.l",
+              "-$3812(a5), d0"
+            ],
+            "02B8": [
+              "jsr",
+              "$5854(pc)"
+            ],
+            "02C4": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "02CA": [
+              "jsr",
+              "$1a2(a5)"
+            ],
+            "02D2": [
+              "lea.l",
+              "$1e(a0, d0.w), a0"
+            ],
+            "02D6": [
+              "move.l",
+              "a0, -$3cce(a5)"
+            ],
+            "02DA": [
+              "clr.w",
+              "-$30fa(a5)"
+            ],
+            "02DE": [
+              "move.w",
+              "-$30ec(a5), -$30f8(a5)"
+            ]
+          },
+          "direct_caller": {
+            "at": "464A"
+          }
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong for the clock and stream coupling as a presentation mechanism. Mac and Win16 retain drawing/update placement and the same draws. Win16 can blit without regenerating the view."
+      ],
+      "measurement": "spider",
+      "alternative": "Keep message selection and timing in a separate visual state machine. Original message traces need the DOS deadlines, regeneration admissions and S order.",
+      "citations": [],
+      "mac_status": "branch-compared",
+      "rng_sites": [
+        {
+          "caller": "DrawSpider",
+          "line": 1231,
+          "callee": "SRand64"
+        },
+        {
+          "caller": "DrawSpider",
+          "line": 1232,
+          "callee": "SRand2"
+        },
+        {
+          "caller": "DrawSpider",
+          "line": 1244,
+          "callee": "SRand32"
+        }
+      ]
+    },
+    {
+      "id": "ant-speech",
+      "title": "Current ant balloons",
+      "kind": [
+        "stream",
+        "rule"
+      ],
+      "execution_model": "ant-speech",
+      "dos": "The four reporters sample eligible ants during simulation. DrawCurBalloons adopts pending targets and updates counters and deadlines. Unpaused expired branches run black fight, red fight, egg, queen, rest in order. Deadlines by type: 60+SRand32 for fights, 170+SRand32 for egg, 180+SRand32 for queen, 120+SRand64 for rest. A second draw per admitted channel enables speech on zero and advances the message ring on success.",
+      "dependencies": "Viewport eligibility, Silly option, scent layer, candidate order, pause and TickCount. A pending candidate can be adopted while paused.",
+      "functions": [
+        "DrawCurBalloons"
+      ],
+      "win16_records": [
+        "DrawCurBalloons",
+        "edit-buffer"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 5,
+          "export": "460E",
+          "end": "4668",
+          "finding": "Ant balloon selection is called in edit drawing between the background and final compositing calls.",
+          "instructions": {
+            "463C": [
+              "jsr",
+              "$42a(a5)"
+            ],
+            "4658": [
+              "jsr",
+              "$547a(pc)"
+            ],
+            "4660": [
+              "jsr",
+              "$432(a5)"
+            ]
+          }
+        },
+        {
+          "code": 5,
+          "export": "539A",
+          "end": "5DAC",
+          "finding": "Local selector has the matching Silly and scent gates. Its pending-target adoption precedes the pause test. The five clock offsets and paired RNG ranges are the DOS values, using Toolbox TickCount and the shared S LFSR.",
+          "instructions": {
+            "5482": [
+              "tst.b",
+              "-$4255(a5)"
+            ],
+            "548A": [
+              "cmpi.w",
+              "#$ffff, -$424c(a5)"
+            ],
+            "54A6": [
+              "move.l",
+              "-$36a4(a5), -$36a0(a5)"
+            ],
+            "54B2": [
+              "addq.w",
+              "#$1, -$367a(a5)"
+            ],
+            "54B6": [
+              "clr.l",
+              "-$36b4(a5)"
+            ],
+            "54C6": [
+              "tst.w",
+              "-$370c(a5)"
+            ],
+            "54D0": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "54E2": [
+              "jsr",
+              "$1a2(a5)"
+            ],
+            "54EA": [
+              "lea.l",
+              "$3c(a0, d0.w), a0"
+            ],
+            "54F2": [
+              "jsr",
+              "$192(a5)"
+            ],
+            "5534": [
+              "jsr",
+              "$1a2(a5)"
+            ],
+            "553C": [
+              "lea.l",
+              "$3c(a0, d0.w), a0"
+            ],
+            "5544": [
+              "jsr",
+              "$192(a5)"
+            ],
+            "55DE": [
+              "move.l",
+              "-$36ac(a5), -$36a8(a5)"
+            ],
+            "55EA": [
+              "addq.w",
+              "#$1, -$367c(a5)"
+            ],
+            "55EE": [
+              "clr.l",
+              "-$36bc(a5)"
+            ],
+            "5606": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "5618": [
+              "jsr",
+              "$1a2(a5)"
+            ],
+            "5622": [
+              "lea.l",
+              "$aa(a0), a0"
+            ],
+            "562A": [
+              "jsr",
+              "$1aa(a5)"
+            ],
+            "5752": [
+              "move.l",
+              "-$3694(a5), -$3690(a5)"
+            ],
+            "575E": [
+              "addq.w",
+              "#$1, -$3676(a5)"
+            ],
+            "5762": [
+              "clr.l",
+              "-$36b0(a5)"
+            ],
+            "56C0": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "56D2": [
+              "jsr",
+              "$1a2(a5)"
+            ],
+            "56DC": [
+              "lea.l",
+              "$b4(a0), a0"
+            ],
+            "56E4": [
+              "jsr",
+              "$1aa(a5)"
+            ],
+            "577A": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "578C": [
+              "jsr",
+              "$1b2(a5)"
+            ],
+            "5794": [
+              "lea.l",
+              "$78(a0, d0.w), a0"
+            ],
+            "579C": [
+              "jsr",
+              "$192(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong for the view-coupled shared stream and adoption as a presentation mechanism. Both Win16 and Mac retain selection on edit regeneration, while their compositing paths differ."
+      ],
+      "measurement": "balloons",
+      "alternative": "Move reporters and deadlines to a logical speech update. Change view eligibility or use a cosmetic stream to change speech coverage or S phase respectively.",
+      "citations": [],
+      "mac_status": "branch-compared",
+      "rng_sites": [
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1842,
+          "callee": "SRand32"
+        },
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1843,
+          "callee": "SRand2"
+        },
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1851,
+          "callee": "SRand32"
+        },
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1852,
+          "callee": "SRand2"
+        },
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1877,
+          "callee": "SRand32"
+        },
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1878,
+          "callee": "SRand4"
+        },
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1897,
+          "callee": "SRand32"
+        },
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1898,
+          "callee": "SRand4"
+        },
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1917,
+          "callee": "SRand64"
+        },
+        {
+          "caller": "DrawCurBalloons",
+          "line": 1918,
+          "callee": "SRand2"
+        }
+      ]
+    },
+    {
+      "id": "balloon-composite",
+      "title": "Balloon compositor",
+      "kind": [
+        "presentation"
+      ],
+      "execution_model": "balloon-composite",
+      "dos": "The composite chooses at most one visible message and clears the transient queue. No additional shared-stream draw or gameplay write was identified.",
+      "dependencies": "Visible bounds and current message queue.",
+      "functions": [],
+      "win16_records": [],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 5,
+          "export": "539A",
+          "end": "5DAC",
+          "finding": "Mac queue has the same six-entry admission cap, and its visible edit update calls the compositor for each queued entry before clearing the count. The Mac spider text uses a direct draw outside this final queue pass.",
+          "instructions": {
+            "53FC": [
+              "cmpi.w",
+              "#$6, -$3660(a5)"
+            ],
+            "5410": [
+              "jsr",
+              "$5242(pc)"
+            ],
+            "546E": [
+              "addq.w",
+              "#$1, -$3660(a5)"
+            ],
+            "57F8": [
+              "moveq",
+              "#$0, d6"
+            ],
+            "580E": [
+              "movea.l",
+              "d7, a0"
+            ],
+            "5830": [
+              "jsr",
+              "$5854(pc)"
+            ],
+            "5842": [
+              "cmp.w",
+              "-$3660(a5), d6"
+            ],
+            "5846": [
+              "blt.b",
+              "$580e"
+            ],
+            "5848": [
+              "clr.w",
+              "-$3660(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": null,
+      "measurement": null,
+      "alternative": "Compose passively from a snapshot. Preserve admission order if reproducing DOS balloon visibility.",
+      "citations": [],
+      "mac_status": "branch-compared"
+    },
+    {
+      "id": "yard-rain",
+      "title": "Rain positions",
+      "kind": [
+        "stream"
+      ],
+      "execution_model": "yard-rain",
+      "dos": "Each DrawRain uses 28 S draws, alternating SRand1(400)+50 and SRand1(150) for 14 drops. Water rules have a separate step path.",
+      "dependencies": "Graphical yard draw with RainOn. Extra redraws, pause and speed affect draws per step. Screen width changes coordinate transforms.",
+      "functions": [
+        "DrawRain"
+      ],
+      "win16_records": [
+        "DrawRain",
+        "Draw_SimYard",
+        "redraw-cadence"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 5,
+          "export": "2998",
+          "finding": "Graphical yard calls a 30-position QuickDraw loop, using the same two ranges and shared S generator. This is 60 draws per call in this Mac binary.",
+          "end": "361E",
+          "instructions": {
+            "3296": [
+              "tst.w",
+              "-$17c2(a5)"
+            ],
+            "329C": [
+              "jsr",
+              "$32b2(pc)"
+            ],
+            "32BC": [
+              "moveq",
+              "#$1e, d7"
+            ],
+            "32C2": [
+              "move.w",
+              "#$190, -(a7)"
+            ],
+            "32C6": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "32CE": [
+              "move.w",
+              "#$96, (a7)"
+            ],
+            "32D2": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "32EE": [
+              "bne.b",
+              "$32c0"
+            ]
+          }
+        }
+      ],
+      "intent": null,
+      "measurement": "yard",
+      "alternative": "Independent rain particles preserve water rules. For DOS replay consume 28 draws at each admitted graphical draw.",
+      "citations": [],
+      "mac_status": "branch-compared",
+      "rng_sites": [
+        {
+          "caller": "DrawRain",
+          "line": 617,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "DrawRain",
+          "line": 618,
+          "callee": "SRand1"
+        }
+      ]
+    },
+    {
+      "id": "yard-swarms",
+      "title": "Swarm particle storage",
+      "kind": [
+        "stream",
+        "rule"
+      ],
+      "execution_model": "yard-swarms",
+      "dos": "Write center from current yard patch. Black outliers outside +/-15 receive two SRand16()-10 resets, red outliers zero both bytes. Each rendered particle then receives two SRand1(3)-1 increments. DOS caps each color by swarm count, 16 and its queen stock. Centers and offsets are serialized. Predation updates stock independently of offsets.",
+      "dependencies": "MapMode==0 within the draw helper. DOS graphical yard refreshes couple it to open/clip admission, speed and pause. Width affects pixels only.",
+      "functions": [
+        "DrawSwarm"
+      ],
+      "win16_records": [
+        "DrawSwarm",
+        "Draw_SimYard"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 5,
+          "export": "2998",
+          "finding": "Same logical view gate, signed offset tests, resets and walks. Black and red loops test their counts only. No global-capacity claim follows.",
+          "end": "361E",
+          "instructions": {
+            "3300": [
+              "tst.w",
+              "-$4242(a5)"
+            ],
+            "3312": [
+              "move.w",
+              "d0, -$17e8(a5)"
+            ],
+            "332C": [
+              "move.w",
+              "d1, -$17ea(a5)"
+            ],
+            "334C": [
+              "jsr",
+              "$340e(pc)"
+            ],
+            "3356": [
+              "jsr",
+              "$18a(a5)"
+            ],
+            "3360": [
+              "jsr",
+              "$18a(a5)"
+            ],
+            "336A": [
+              "move.w",
+              "#$3, -(a7)"
+            ],
+            "3374": [
+              "add.b",
+              "d0, (a3)"
+            ],
+            "3380": [
+              "add.b",
+              "d0, (a4)"
+            ],
+            "339A": [
+              ".byte",
+              "0xaa, 0x16"
+            ],
+            "339E": [
+              "cmp.w",
+              "-$1b98(a5), d7"
+            ],
+            "33CA": [
+              "clr.b",
+              "(a3)"
+            ],
+            "33CC": [
+              "clr.b",
+              "(a4)"
+            ],
+            "33D8": [
+              "add.b",
+              "d0, (a3)"
+            ],
+            "33E4": [
+              "add.b",
+              "d0, (a4)"
+            ],
+            "33FE": [
+              ".byte",
+              "0xaa, 0x16"
+            ],
+            "3402": [
+              "cmp.w",
+              "-$1b96(a5), d7"
+            ],
+            "3412": [
+              "cmpi.w",
+              "#$f, $8(a6)"
+            ],
+            "342A": [
+              "cmpi.w",
+              "#$fff1, $a(a6)"
+            ]
+          }
+        },
+        {
+          "code": 5,
+          "export": "3F6E",
+          "finding": "The caller invokes the walk between QuickDraw operations.",
+          "end": "3FAA",
+          "instructions": {
+            "3F9A": [
+              ".byte",
+              "0xa8, 0xec"
+            ],
+            "3F9C": [
+              "jsr",
+              "$32fc(pc)"
+            ],
+            "3FA4": [
+              ".byte",
+              "0xa8, 0x73"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong for the coupling. Mac still updates bytes in QuickDraw but only tests the swarm count in the two draw loops, with no DOS/Win16 cap in either body. The storage and consumption policy can vary while the swarm gameplay remains separate."
+      ],
+      "measurement": "yard",
+      "alternative": "Move particles to visual state, optionally export legacy offset bytes. A pure update at a DOS logical redraw preserves saves and S order. Particles on an independent clock or stream change offsets and S replay.",
+      "citations": [],
+      "mac_status": "branch-compared",
+      "rng_sites": [
+        {
+          "caller": "DrawSwarm",
+          "line": 656,
+          "callee": "SRand16"
+        },
+        {
+          "caller": "DrawSwarm",
+          "line": 657,
+          "callee": "SRand16"
+        },
+        {
+          "caller": "DrawSwarm",
+          "line": 659,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "DrawSwarm",
+          "line": 661,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "DrawSwarm",
+          "line": 684,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "DrawSwarm",
+          "line": 686,
+          "callee": "SRand1"
+        }
+      ]
+    },
+    {
+      "id": "yard-human-message",
+      "title": "Human speech expiry",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": "yard-human-message",
+      "dos": "SendBoyMsg stores the message offset when it is <=22 and arms a displayed message until now+300 Mac ticks. DrawSimKid clears serialized BoyMessOn on the first eligible draw after expiry. Its only gameplay-adjacent effect shown is changing the save and later speech display.",
+      "dependencies": "Graphical yard draw, (mode != 0 || BoyHere), BoyFrame>=0, running, strict MacTickCount()>BoyMsgCnt.",
+      "functions": [
+        "SendBoyMsg",
+        "DrawSimKid"
+      ],
+      "win16_records": [
+        "DrawSimKid",
+        "SendBoyMsg",
+        "TickCount",
+        "save-records"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 5,
+          "export": "2998",
+          "finding": "Calls the human painter in graphical mode, checks pause, calls Toolbox TickCount and clears the speech flag in the painter. The frame >=200 route bypasses this expiry in the reviewed Mac body.",
+          "end": "361E",
+          "instructions": {
+            "326A": [
+              "tst.w",
+              "d7"
+            ],
+            "326E": [
+              "tst.w",
+              "-$3996(a5)"
+            ],
+            "3274": [
+              "jsr",
+              "$2e04(pc)"
+            ],
+            "2E68": [
+              "cmpi.w",
+              "#$18, -$398c(a5)"
+            ],
+            "2EC8": [
+              "tst.w",
+              "-$370c(a5)"
+            ],
+            "2ED4": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "2ED8": [
+              "cmp.l",
+              "-$1956(a5), d0"
+            ],
+            "2EDC": [
+              "bls.b",
+              "$2ee2"
+            ],
+            "2EDE": [
+              "clr.w",
+              "-$1952(a5)"
+            ],
+            "2EE2": [
+              "tst.w",
+              "-$1952(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong for draw-admitted expiry. Mac and Win16 both retain the pause check and store in human drawing, using host clocks. A sentence expiring is consistent with intent. The draw requirement is a separate scheduling choice."
+      ],
+      "measurement": "speech",
+      "alternative": "Expire on a dedicated visual clock, or preserve DOS draw eligibility for save/UI replay.",
+      "citations": [],
+      "mac_status": "branch-compared"
+    },
+    {
+      "id": "ribbons-and-colony-redraw",
+      "title": "Ribbons and colony redraw flag",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": "ribbons-and-colony-redraw",
+      "dos": "Edit and map ribbons expire along their display paths. EditMessage computes TickCount()+(duration*3)/2. Strategic draw zeros saved ColonyUpdateFlag. No DOS behavioral reader of that flag was found.",
+      "dependencies": "Map/edit/yard redraw and ribbon clocks. Colony flag is cleared in Draw_SimYard with mode>1.",
+      "functions": [
+        "Draw_SimYard"
+      ],
+      "win16_records": [
+        "redraw-cadence"
+      ],
+      "win16_extra": [
+        {
+          "entry": "_EditMessage",
+          "finding": "Win16 uses TickCount and a native logical-window update. Its exact expiry path remains open.",
+          "coordinate": "1:92C0",
+          "calls": [
+            "_TickCount"
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 5,
+          "export": "2998",
+          "finding": "Strategic yard reads a dirty flag unless forced and clears it before issuing the mode-specific paint.",
+          "end": "361E",
+          "instructions": {
+            "31AE": [
+              "cmpi.w",
+              "#$1, d7"
+            ],
+            "31B8": [
+              "tst.w",
+              "-$39aa(a5)"
+            ],
+            "31BC": [
+              "beq.b",
+              "$31e0"
+            ],
+            "31FE": [
+              "tst.b",
+              "d5"
+            ],
+            "3202": [
+              "tst.w",
+              "-$39aa(a5)"
+            ],
+            "3208": [
+              "clr.w",
+              "-$39aa(a5)"
+            ],
+            "3214": [
+              "jsr",
+              "$343c(pc)"
+            ],
+            "321E": [
+              "jsr",
+              "$3514(pc)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong for serialized redraw housekeeping. The Mac strategic painter consumes its redraw flag as a dirty gate, whereas the DOS body clears it without a matching behavioral read. Mac ribbon expiry is open."
+      ],
+      "measurement": null,
+      "alternative": "Keep dirty flags and ribbon clocks in presentation. A legacy serializer and logical redraw update can keep the DOS byte and expiry parity.",
+      "citations": [],
+      "mac_status": "partial"
+    },
+    {
+      "id": "view-commands",
+      "title": "Logical view, per-plane origins and scroll",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": "view-commands",
+      "dos": "Plane and yard transitions change saved MapPlane, OldMapPlane, MapMode, YardMode and selected patch. Scroll and bounds change saved MapPnt, with A/B/R origins carried across views. Current edit mode is saved. Map paint can itself invoke MapToYard. Synchronous updates can enter the draw consumers.",
+      "dependencies": "Logical Map/Yard mode, map plane, focus, camera, scale and open/clip state. Physical Yard visibility alone does not determine the sound gate.",
+      "functions": [
+        "BoundEditPosition",
+        "edit_scroll_and_redraw",
+        "goStepDown",
+        "goStepLeft",
+        "goStepNE",
+        "goStepNW",
+        "goStepRight",
+        "goStepSE",
+        "goStepSW",
+        "goStepUp",
+        "FinishDiagStep",
+        "FinishHorzStep",
+        "FinishVertStep",
+        "SetEditMode",
+        "SetMapModeAnt",
+        "SetMapPlane",
+        "SetMapPlaneLocation",
+        "SetYardMode"
+      ],
+      "win16_records": [
+        "window-object-model",
+        "edit-buffer",
+        "SimCat"
+      ],
+      "win16_extra": [
+        {
+          "entry": "_SetMapPlane",
+          "finding": "Win16 retains plane/location change, recentering and edit update.",
+          "coordinate": "1:A5CA",
+          "calls": [
+            "_SetMapPlaneLocation",
+            "_CenterEdit",
+            "_UpdateEdit"
+          ]
+        },
+        {
+          "entry": "_SetYardMode",
+          "finding": "Win16 calls SetMapPlane and allocates its map buffer through native view state.",
+          "coordinate": "1:9F94",
+          "calls": [
+            "_SetMapPlane",
+            "_AllocateMapBuffer"
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 12,
+          "export": "1F3E",
+          "finding": "Independent calls in the Mac cat step read the same two values as the Mac yard visual routines.",
+          "end": "3BCA",
+          "instructions": {
+            "2FD4": [
+              "tst.w",
+              "-$4242(a5)"
+            ],
+            "2FDA": [
+              "cmpi.w",
+              "#$2, -$371e(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "undetermined",
+        "Shared logical views are established, as are Mac Cat and Swarm readers. Host-specific changes in window paint and scheduling distinguish the render-triggered command path from the supported view affordances."
+      ],
+      "measurement": null,
+      "alternative": "Retain view choices as explicit inputs to game/tutorial rules and give paint only their results. Reproduce callbacks and ordering when verifying a DOS replay.",
+      "citations": [],
+      "mac_status": "partial"
+    },
+    {
+      "id": "tutorial-observations",
+      "title": "Tutorial camera, focus and UI markers",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": "tutorial-observations",
+      "dos": "LessonDone can complete a lesson on MapPnt.x+MapPnt.y changing or a timeout, on front window, on selected plane/mode, or on LessonTemp. CenterAnt/GotoMyAnt, the map help gesture, exchange attempt and DrawCastePopUp set the marker. GiveLesson can change health, ants and scent. The alarm lesson turns off alarm.",
+      "dependencies": "Tutorial polling from feedback/census. Map-plane, foreground windows, scroll or deadline, knob moves and commands.",
+      "functions": [
+        "CenterAnt",
+        "GotoMyAnt",
+        "DrawCastePopUp",
+        "ProcMapEvent",
+        "ExchangeLives",
+        "RunTutor",
+        "LessonDone",
+        "GiveLesson"
+      ],
+      "win16_records": [
+        "tutorial-file"
+      ],
+      "win16_extra": [
+        {
+          "entry": "_LessonDone",
+          "finding": "Win16 retains the clock, front-window checks and alarm reset; the DOS/Windows comparison records the lesson-43 difference.",
+          "coordinate": "7:7F02",
+          "calls": [
+            "_MacTickCount",
+            "_win_IsWinInFront",
+            "_SetAlarmDropState"
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 11,
+          "export": "0DF6",
+          "end": "18A2",
+          "instructions": {
+            "0DFC": [
+              "jsr",
+              "$ed2(pc)"
+            ],
+            "0ED2": [
+              "addq.w",
+              "#$1, -$4260(a5)"
+            ],
+            "0ED6": [
+              "cmpi.w",
+              "#$400, -$4260(a5)"
+            ],
+            "0EE2": [
+              "moveq",
+              "#$7, d0"
+            ],
+            "0EF8": [
+              "jsr",
+              "$f3c(pc)"
+            ],
+            "0F0E": [
+              "jsr",
+              "$14c4(pc)"
+            ],
+            "0F18": [
+              "addq.w",
+              "#$1, -$425e(a5)"
+            ],
+            "0F22": [
+              "cmpi.w",
+              "#$f, -$3730(a5)"
+            ],
+            "0F2C": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "0F36": [
+              "clr.w",
+              "-$425c(a5)"
+            ],
+            "0F50": [
+              "lea.l",
+              "$1452(pc), a1"
+            ],
+            "1030": [
+              "move.w",
+              "-$3786(a5), d0"
+            ],
+            "1034": [
+              "add.w",
+              "-$3788(a5), d0"
+            ],
+            "1038": [
+              "move.w",
+              "d0, -$3732(a5)"
+            ],
+            "103E": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "1042": [
+              "lea.l",
+              "$258(a0), a0"
+            ],
+            "1046": [
+              "move.l",
+              "a0, -$372e(a5)"
+            ],
+            "1076": [
+              "move.l",
+              "#$2b0e0100, -(a7)"
+            ],
+            "107E": [
+              "jsr",
+              "$63a(a5)"
+            ],
+            "14D4": [
+              "lea.l",
+              "$1830(pc), a1"
+            ],
+            "1570": [
+              "move.w",
+              "-$3786(a5), d0"
+            ],
+            "1574": [
+              "add.w",
+              "-$3788(a5), d0"
+            ],
+            "1578": [
+              "cmp.w",
+              "-$3732(a5), d0"
+            ],
+            "157C": [
+              "bne.b",
+              "$158c"
+            ],
+            "1580": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "1588": [
+              "bcc.w",
+              "$182a"
+            ],
+            "1594": [
+              ".byte",
+              "0xa9, 0x24"
+            ],
+            "1598": [
+              "cmp.l",
+              "-$387e(a5), d0"
+            ],
+            "159C": [
+              "bne.w",
+              "$182a"
+            ],
+            "15AE": [
+              ".byte",
+              "0xa9, 0x24"
+            ],
+            "15B2": [
+              "cmp.l",
+              "-$3882(a5), d0"
+            ],
+            "15B6": [
+              "bne.w",
+              "$182a"
+            ],
+            "15EC": [
+              "cmpi.w",
+              "#$5a, -$1962(a5)"
+            ],
+            "16E2": [
+              "tst.b",
+              "-$1959(a5)"
+            ],
+            "16EC": [
+              "jsr",
+              "$922(a5)"
+            ],
+            "16F2": [
+              "tst.w",
+              "-$3732(a5)"
+            ],
+            "179E": [
+              "tst.w",
+              "-$3732(a5)"
+            ],
+            "17A2": [
+              "beq.w",
+              "$182a"
+            ],
+            "17AC": [
+              "moveq",
+              "#$1, d0"
+            ]
+          },
+          "jump_tables": {
+            "1452": {
+              "9": "1024",
+              "12": "1076"
+            },
+            "1830": {
+              "9": "1570",
+              "10": "1592",
+              "12": "15AC",
+              "30": "16E2",
+              "43": "179E",
+              "44": "17AC"
+            }
+          },
+          "finding": "Mac matches the 8-poll divisor, 1024 wrap and reissue after 15 polls plus deadline. Lesson 9 uses the same camera-coordinate sum/timeout. Lessons 10 and 12 check FrontWindow identity, and lesson 43 uses the lesson marker as in DOS. Win16 skips the DOS lesson-43 help action. Mac also checks alarm and clears it in the exchange lesson. Exact Mac marker writers remain open."
+        }
+      ],
+      "intent": [
+        "intended mechanic",
+        "Strong: same numbered polling cases are present in Mac and DOS, and Mac STR# 11022 explicitly directs returning to Edit from the Window menu. Win16 changes the lesson-43 help interaction."
+      ],
+      "measurement": null,
+      "alternative": "Map camera/gesture outcomes to explicit lesson observations, or keep the DOS polling and clock for exact progression. Auto-completion changes lesson sequencing and its state effects.",
+      "citations": [],
+      "mac_status": "partial"
+    },
+    {
+      "id": "terrain-resource-setup",
+      "title": "Terrain selection and barrier",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": "terrain-resource-setup",
+      "dos": "For type zero, OverlayTileSet selects house set 1/Barrier 0x90 or yard set 0/Barrier 0x50 for the respective tile-set ID. edit_load_terrain_tiles stores TERRAINset only when its cached selector changes, before hardware dispatch. Movement, digging, water and creatures use these values. OverlayOutsideTiles sets the outside barrier independently.",
+      "dependencies": "Terrain ID selected by world generation/load or startup. Cache selector and hardware path affect the loading work.",
+      "functions": [
+        "edit_load_terrain_tiles",
+        "OverlayTileSet",
+        "OverlayOutsideTiles"
+      ],
+      "win16_records": [],
+      "win16_extra": [
+        {
+          "entry": "_OverlayTileSet",
+          "finding": "Exact recovered loader uses resource objects and sets the barrier.",
+          "coordinate": "3:00F4",
+          "calls": []
+        },
+        {
+          "entry": "_OverlayOutsideTiles",
+          "finding": "Exact recovered outside setup sets Barrier independently of hardware.",
+          "coordinate": "7:78B2",
+          "calls": []
+        }
+      ],
+      "mac": [
+        {
+          "code": 3,
+          "export": "198A",
+          "end": "1CB2",
+          "finding": "Mac overlay type zero stores resource ID minus 1000 in the terrain selector, sets the same barrier values and then loads a TILE resource. This store precedes the resource lookup.",
+          "instructions": {
+            "1992": [
+              "tst.w",
+              "$8(a6)"
+            ],
+            "1998": [
+              "move.w",
+              "$a(a6), d0"
+            ],
+            "199C": [
+              "addi.w",
+              "#$fc18, d0"
+            ],
+            "19A0": [
+              "move.w",
+              "d0, -$1c8c(a5)"
+            ],
+            "19A4": [
+              "tst.w",
+              "d0"
+            ],
+            "19A8": [
+              "move.w",
+              "#$50, -$1ba8(a5)"
+            ],
+            "19B0": [
+              "move.w",
+              "#$90, -$1ba8(a5)"
+            ],
+            "19B8": [
+              "move.l",
+              "#$54494c45, -(a7)"
+            ],
+            "19BE": [
+              "move.w",
+              "$a(a6), -(a7)"
+            ],
+            "19C2": [
+              ".byte",
+              "0xa8, 0x1f"
+            ]
+          }
+        },
+        {
+          "code": 9,
+          "export": "0DD2",
+          "end": "2AD2",
+          "finding": "Independent terrain comparisons read the same A5 barrier word in the Mac game code.",
+          "instructions": {
+            "16E4": [
+              "cmp.w",
+              "-$1ba8(a5), d0"
+            ],
+            "197E": [
+              "cmp.w",
+              "-$1ba8(a5), d1"
+            ],
+            "2086": [
+              "cmp.w",
+              "-$1ba8(a5), d0"
+            ]
+          }
+        },
+        {
+          "code": 12,
+          "export": "1F3E",
+          "end": "3BCA",
+          "finding": "The Mac yard simulation tests the selector produced by the TILE loader.",
+          "instructions": {
+            "1FA6": [
+              "cmpi.w",
+              "#$1, -$1c8c(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong for binding terrain selection to assets. All three builds share the terrain/barrier effects. Mac writes in the resource wrapper before the TILE lookup, DOS stores in the cached backend loader, and the gameplay consumers exist separately."
+      ],
+      "measurement": null,
+      "alternative": "Set terrain and Barrier as world state then select assets. Preserve initialization order and cached-selector semantics where exercising load or exact compatibility.",
+      "citations": [],
+      "mac_status": "branch-compared"
+    },
+    {
+      "id": "cat-view-branch",
+      "title": "Cat walking meow and skipped decisions",
+      "kind": [
+        "stream",
+        "rule"
+      ],
+      "execution_model": "cat-view-branch",
+      "dos": "After the movement coin, one SRand64 draw can request sound 0x0d at level 5 and return on zero before the next SRand16 sit test and the distance chase test. The later sound on the already committed chase has a view gate but no draw. The spawn roll and cooldown are a separate rule.",
+      "dependencies": "CatOn==1 and logical MapMode==0 && YardMode<2. The draw gate is evaluated even if no yard pixels repaint.",
+      "functions": [
+        "SimCat"
+      ],
+      "win16_records": [
+        "SimCat"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 12,
+          "export": "1F3E",
+          "finding": "Yard simulation calls the cat routine. It tests the two view words, takes the S mask-63 draw, calls sound and branches to the return before sit and dog-distance checks.",
+          "end": "3BCA",
+          "instructions": {
+            "1F64": [
+              "jsr",
+              "$2f1e(pc)"
+            ],
+            "2F6A": [
+              "jsr",
+              "$18a(a5)"
+            ],
+            "2FD4": [
+              "tst.w",
+              "-$4242(a5)"
+            ],
+            "2FDA": [
+              "cmpi.w",
+              "#$2, -$371e(a5)"
+            ],
+            "2FE2": [
+              "jsr",
+              "$1b2(a5)"
+            ],
+            "2FEE": [
+              "move.w",
+              "#$2f1c, -(a7)"
+            ],
+            "2FF2": [
+              "jsr",
+              "$362(a5)"
+            ],
+            "2FF8": [
+              "bra.w",
+              "$313e"
+            ],
+            "2FFC": [
+              "jsr",
+              "$18a(a5)"
+            ],
+            "3004": [
+              "cmpi.w",
+              "#$64, -$17ce(a5)"
+            ],
+            "3034": [
+              "ble.w",
+              "$313e"
+            ],
+            "304E": [
+              "cmpi.l",
+              "#$960, d7"
+            ],
+            "305A": [
+              "move.w",
+              "#$3, -$17c8(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "undetermined",
+        "Strong evidence of common implementation. All three builds have the same sound guard and return ahead of the same state transitions. No independent evidence establishes that suppressing sit/chase while meowing was a design requirement."
+      ],
+      "measurement": "yard cat-control",
+      "alternative": "Keep view-conditioned early return for exact replay. A view-independent meow interruption preserves a chosen conditional rate in both views. Cosmetic-only meows allow both later checks and change conditional state rates.",
+      "citations": [],
+      "mac_status": "branch-compared",
+      "rng_sites": [
+        {
+          "caller": "SimCat",
+          "line": 847,
+          "callee": "SRand16"
+        },
+        {
+          "caller": "SimCat",
+          "line": 866,
+          "callee": "SRand64"
+        },
+        {
+          "caller": "SimCat",
+          "line": 870,
+          "callee": "SRand16"
+        }
+      ]
+    },
+    {
+      "id": "cat-clock",
+      "title": "Cat appearance and cooldown",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": "cat-view-branch",
+      "dos": "Chase completes at frame 30, sets inactive then stores now+600. While inactive and now>CatDelay, store a fresh now+200 and consume SRand16. Zero or debug key 0x8d starts walking at (252,25). Logical view is absent from the spawn guard.",
+      "dependencies": "Step polls absolute MacTickCount, with strict deadline comparison. Speed, pause, modal delay and per-step draw cost change the clock seen.",
+      "functions": [
+        "SimCat"
+      ],
+      "win16_records": [
+        "SimCat",
+        "TickCount"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 12,
+          "export": "1F3E",
+          "finding": "Mac calls Toolbox TickCount, adds the same 600/200 deadlines, tests strict greater-than and takes the same mask-15 draw or debug override.",
+          "end": "3BCA",
+          "instructions": {
+            "30E6": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "30EA": [
+              "lea.l",
+              "$258(a0), a0"
+            ],
+            "30EE": [
+              "move.l",
+              "a0, -$17d2(a5)"
+            ],
+            "30F6": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "30FC": [
+              "cmp.l",
+              "(a7)+, d0"
+            ],
+            "30FE": [
+              "bcc.b",
+              "$313e"
+            ],
+            "3102": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "3106": [
+              "lea.l",
+              "$c8(a0), a0"
+            ],
+            "310A": [
+              "move.l",
+              "a0, -$17d2(a5)"
+            ],
+            "310E": [
+              "jsr",
+              "$18a(a5)"
+            ],
+            "3116": [
+              "cmpi.w",
+              "#$8d, -$3756(a5)"
+            ],
+            "311E": [
+              "move.w",
+              "#$1, -$17c8(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "intended mechanic",
+        "Strong for real-clock cooldown in all three targets with matching thresholds and spawn check. Host conversion and interaction with paused/modal elapsed time are implementation-specific."
+      ],
+      "measurement": "yard",
+      "alternative": "Keep absolute clock semantics including save/load epochs, or use elapsed active time or simulation steps. The latter alternatives change attempts per simulation step and post-pause behavior.",
+      "citations": [],
+      "mac_status": "branch-compared",
+      "rng_sites": [
+        {
+          "caller": "SimCat",
+          "line": 903,
+          "callee": "SRand16"
+        }
+      ]
+    },
+    {
+      "id": "bird-and-dog-audio",
+      "title": "Bird sound coin, dog bark deadline",
+      "kind": [
+        "stream",
+        "rule"
+      ],
+      "execution_model": "bird-and-dog-audio",
+      "dos": "After feeding, bird consumes SRand2 for sound only under the yard gate. SimDog uses SRand1(6) on frames 100..103 and SRand4 on zero before MakeBark. MakeBark accepts also a FollowBoyDir request and, under its gate, stores now+60+SRand1(30). These audio probabilities change S and the serialized deadline.",
+      "dependencies": "Bird attacks and logical yard/house gate. Dog frame or mowing proximity, view gate and strict Mac tick deadline.",
+      "functions": [
+        "SimBird",
+        "SimDog",
+        "FollowBoyDir",
+        "MakeBark"
+      ],
+      "win16_records": [
+        "SimBird",
+        "MakeBark",
+        "TickCount"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 12,
+          "export": "1F3E",
+          "finding": "Mac has the sound-only coin after the feeding writes and before the departing state.",
+          "end": "3BCA",
+          "instructions": {
+            "2E76": [
+              "tst.w",
+              "-$4242(a5)"
+            ],
+            "2E7C": [
+              "cmpi.w",
+              "#$2, -$371e(a5)"
+            ],
+            "2E84": [
+              "jsr",
+              "$192(a5)"
+            ],
+            "2E94": [
+              "jsr",
+              "$362(a5)"
+            ],
+            "2E9A": [
+              "move.w",
+              "#$2, -$17dc(a5)"
+            ]
+          }
+        },
+        {
+          "code": 12,
+          "export": "1F3E",
+          "end": "3BCA",
+          "finding": "Mac has the view checks, absolute TickCount comparison and TickCount+60+SRand1(30) bark store. Exact caller admission outside the matched bark routine remains open.",
+          "instructions": {
+            "339E": [
+              "tst.w",
+              "-$4242(a5)"
+            ],
+            "33A6": [
+              "cmpi.w",
+              "#$2, -$371e(a5)"
+            ],
+            "33B0": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "33B4": [
+              "cmp.l",
+              "-$1916(a5), d0"
+            ],
+            "33B8": [
+              "bls.b",
+              "$342a"
+            ],
+            "340E": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "3414": [
+              "move.w",
+              "#$1e, -(a7)"
+            ],
+            "3418": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "3420": [
+              "lea.l",
+              "$3c(a0, d0.w), a0"
+            ],
+            "3424": [
+              "move.l",
+              "a0, -$1916(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "intended mechanic",
+        "Strong for view-gated sound and rate limiting. Mac matches both, and Win16 retains the guard with a different timing backend. The use of gameplay S for bark scheduling is an implementation choice."
+      ],
+      "measurement": "yard",
+      "alternative": "Use a separate audio RNG and timeline while keeping spatial audibility and similar request rates. Exact compatibility retains draw order including pre-gate rolls.",
+      "citations": [],
+      "mac_status": "partial",
+      "rng_sites": [
+        {
+          "caller": "SimBird",
+          "line": 809,
+          "callee": "SRand2"
+        },
+        {
+          "caller": "SimDog",
+          "line": 960,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "SimDog",
+          "line": 961,
+          "callee": "SRand4"
+        },
+        {
+          "caller": "MakeBark",
+          "line": 1012,
+          "callee": "SRand1"
+        }
+      ]
+    },
+    {
+      "id": "bird-clock",
+      "title": "Bird recheck clock",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": "bird-and-dog-audio",
+      "dos": "Exit sets BirdDelay=outer+30. Inactive now>BirdDelay sets outer+20, then checks patch x>=5, SRand2()==0, then positive swarm stock. Success sets flight coordinates with y=SRand64()+4. This order consumes the spawn coin before checking swarm stock.",
+      "dependencies": "Inactive bird uses a strict deadline polled at each yard step. Outer DOS count grows during pause and at every speed.",
+      "functions": [
+        "SimBird"
+      ],
+      "win16_records": [
+        "SimBird",
+        "timer-callback",
+        "pause-and-speed"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 12,
+          "export": "1F3E",
+          "finding": "Two Toolbox TickCount+180 deadlines, step polls the absolute clock, then tests patch x, the coin and swarm stock in DOS order.",
+          "end": "3BCA",
+          "instructions": {
+            "2DE8": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "2DEC": [
+              "lea.l",
+              "$b4(a0), a0"
+            ],
+            "2DF0": [
+              "move.l",
+              "a0, -$17e2(a5)"
+            ],
+            "2EA4": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "2EAC": [
+              "bcc.b",
+              "$2f18"
+            ],
+            "2EB0": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "2EB4": [
+              "lea.l",
+              "$b4(a0), a0"
+            ],
+            "2EB8": [
+              "move.l",
+              "a0, -$17e2(a5)"
+            ],
+            "2EBC": [
+              "cmpi.w",
+              "#$5, -$376e(a5)"
+            ],
+            "2EC4": [
+              "jsr",
+              "$192(a5)"
+            ],
+            "2ECC": [
+              "tst.w",
+              "-$1b98(a5)"
+            ],
+            "2F0A": [
+              "jsr",
+              "$1b2(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong for the choice of clock. Mac uses one absolute TickCount+180 at both sites. DOS uses two outer-loop delays. Win16 uses two gameCycles delays on timer passes. A cooldown is common while its simulation-step rate is host-dependent."
+      ],
+      "measurement": "yard",
+      "alternative": "Choose a specified clock with documented attempt rates, or reproduce each DOS outer pass and both offsets for exact replay.",
+      "citations": [],
+      "mac_status": "branch-compared",
+      "rng_sites": [
+        {
+          "caller": "SimBird",
+          "line": 816,
+          "callee": "SRand2"
+        },
+        {
+          "caller": "SimBird",
+          "line": 822,
+          "callee": "SRand64"
+        }
+      ]
+    },
+    {
+      "id": "human-text-and-audio",
+      "title": "Human text rolls and mower redraw sound",
+      "kind": [
+        "stream",
+        "rule"
+      ],
+      "execution_model": "human-text-and-audio",
+      "dos": "Outside while BoyHere==1, SRand1(900)==0 speaks message 1 and sets state 2. Else SRand1(600)==0 (or Experimental/Tutorial) speaks message 2 and sets state 5. Else SRand1(200)==0 speaks 7+SRand1(8), with rain separately setting state 5. In state 3, SRand1(100)==0 speaks 3+SRand1(3), then SRand1(200)==0 speaks 6 and sets state 4. Inside on node transition, frames 14/16 speak 15+SRand1(3) or 18+SRand1(2). Indoor footsteps are gated by MapMode==0 && YardMode<2 and the four recorded node/sample/frame triples. DrawMower emits its request before testing which sprite to display.",
+      "dependencies": "Human indoors/outdoors state, node/frame, yard view for indoor footsteps. Mower requires a graphical redraw, BoyHere 3/4 and unpaused.",
+      "functions": [
+        "SimKidInside",
+        "SimKidOutside",
+        "DrawMower"
+      ],
+      "win16_records": [
+        "DoSimYard"
+      ],
+      "win16_extra": [
+        {
+          "entry": "_DrawMower",
+          "finding": "Win16 DrawMower directly calls myBeginSound before sprite handling.",
+          "coordinate": "3:B2C4",
+          "calls": [
+            "_myBeginSound"
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 5,
+          "export": "2998",
+          "finding": "Mac requests mower audio in yard drawing under the BoyHere 3/4 and pause guards.",
+          "end": "361E",
+          "instructions": {
+            "30D6": [
+              "cmpi.w",
+              "#$3, -$3996(a5)"
+            ],
+            "30DE": [
+              "cmpi.w",
+              "#$4, -$3996(a5)"
+            ],
+            "30E6": [
+              "tst.w",
+              "-$370c(a5)"
+            ],
+            "30F0": [
+              "move.w",
+              "#$2fe4, -(a7)"
+            ],
+            "30F4": [
+              "jsr",
+              "$362(a5)"
+            ],
+            "327E": [
+              "jsr",
+              "$30c4(pc)"
+            ]
+          }
+        },
+        {
+          "code": 12,
+          "export": "1F3E",
+          "end": "3BCA",
+          "finding": "Mac outdoor path retains shared message/transition rolls, and uses the same cosmetic SRand1(200) / range-8 variant and the range-3 mowing variants. Indoor paths are open.",
+          "instructions": {
+            "20A8": [
+              "move.w",
+              "#$384, -(a7)"
+            ],
+            "20BA": [
+              "jsr",
+              "$1f7c(pc)"
+            ],
+            "20BE": [
+              "move.w",
+              "#$2, -$3996(a5)"
+            ],
+            "20CA": [
+              "move.w",
+              "#$258, -(a7)"
+            ],
+            "20CE": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "20EA": [
+              "jsr",
+              "$1f7c(pc)"
+            ],
+            "20EE": [
+              "move.w",
+              "#$5, -$3996(a5)"
+            ],
+            "20FA": [
+              "move.w",
+              "#$c8, -(a7)"
+            ],
+            "2108": [
+              "move.w",
+              "#$8, -(a7)"
+            ],
+            "210C": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "2114": [
+              "jsr",
+              "$1f7c(pc)"
+            ],
+            "21A0": [
+              "move.w",
+              "#$3, -(a7)"
+            ],
+            "21A4": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "21AC": [
+              "jsr",
+              "$1f7c(pc)"
+            ],
+            "21B2": [
+              "move.w",
+              "#$c8, -(a7)"
+            ],
+            "21C4": [
+              "jsr",
+              "$1f7c(pc)"
+            ],
+            "21C8": [
+              "move.w",
+              "#$4, -$3996(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "intended mechanic",
+        "Medium to strong for human action transitions and geographically gated sound. DOS and Mac both request the mower sound in drawing. Repetition per redraw is an architectural artifact within that sound policy."
+      ],
+      "measurement": null,
+      "alternative": "Separate speech-only rolls and audio refresh from human motion. Preserve shared motion rolls and event decisions. Maintain logical draw cadence if exact sound-request traces are needed.",
+      "citations": [],
+      "mac_status": "partial",
+      "rng_sites": [
+        {
+          "caller": "SimKidOutside",
+          "line": 297,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "SimKidOutside",
+          "line": 301,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "SimKidOutside",
+          "line": 305,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "SimKidOutside",
+          "line": 306,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "SimKidOutside",
+          "line": 332,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "SimKidOutside",
+          "line": 333,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "SimKidOutside",
+          "line": 334,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "SimKidInside",
+          "line": 572,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "SimKidInside",
+          "line": 575,
+          "callee": "SRand1"
+        }
+      ]
+    },
+    {
+      "id": "in-step-sound-rng",
+      "title": "Rain, spider, antlion and experiment audio draws",
+      "kind": [
+        "stream",
+        "rule"
+      ],
+      "execution_model": "in-step-sound-rng",
+      "dos": "With RainOn and terrain set zero, DoWater rolls SRand1(50)==0 for rain sound. In MoveSpider state 3 while eating, the divisible-by-10 feed count admits SRand2 and, on nonzero, an argument of (SRand256()<<3)+0x2777. The burp counter decrements and resets to 10 on zero; Silly then admits SRand2()==0 for burp sound. The antlion case-0 occupied non-yellow tile branch draws SRand8()==0 for an empty hook. The wall tool evaluates SRand1(10000)+2000 in the unmodified add path, and the kill tool evaluates SRand1(1000)+0x278f in each of eight area-kill trials. DOS myBeginSound queues the ID, so those randomized sound arguments still cost a draw.",
+      "dependencies": "Active rain and terrain, spider feeding/burp clocks and state, antlion action and Experimental tools.",
+      "functions": [
+        "DoWater",
+        "MoveSpider",
+        "DoAntLions",
+        "DropWall",
+        "ExpKillAnts"
+      ],
+      "win16_records": [
+        "DoWater",
+        "sound-and-clock"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 12,
+          "export": "0F22",
+          "end": "1A08",
+          "finding": "The Mac spider feed audio uses post-decrement EatCnt mod 10, the mask-1 coin and the same mask-255 shifted sound argument. The later burp path resets its counter to 10 and gates the coin on Silly. Mac issues both requests directly from the simulation body.",
+          "instructions": {
+            "1764": [
+              "tst.w",
+              "-$30e4(a5)"
+            ],
+            "176A": [
+              "subq.w",
+              "#$1, -$30e4(a5)"
+            ],
+            "1774": [
+              "divs.w",
+              "#$a, d0"
+            ],
+            "177C": [
+              "bne.w",
+              "$1922"
+            ],
+            "1780": [
+              "jsr",
+              "$192(a5)"
+            ],
+            "1786": [
+              "beq.w",
+              "$1922"
+            ],
+            "178E": [
+              "jsr",
+              "$19a(a5)"
+            ],
+            "1792": [
+              "lsl.w",
+              "#$3, d0"
+            ],
+            "1794": [
+              "addi.w",
+              "#$2777, d0"
+            ],
+            "179E": [
+              "jsr",
+              "$362(a5)"
+            ],
+            "17A8": [
+              "subq.w",
+              "#$1, -$30de(a5)"
+            ],
+            "17B2": [
+              "move.w",
+              "#$a, -$30de(a5)"
+            ],
+            "17B8": [
+              "tst.b",
+              "-$4255(a5)"
+            ],
+            "17BE": [
+              "jsr",
+              "$192(a5)"
+            ],
+            "17C4": [
+              "bne.b",
+              "$17d4"
+            ],
+            "17CE": [
+              "jsr",
+              "$362(a5)"
+            ]
+          }
+        },
+        {
+          "code": 9,
+          "export": "025C",
+          "end": "0566",
+          "finding": "Mac water update tests rain active, then uses a range-50 zero for rain sound and proceeds to a separate range-10 flood draw. This local Mac path does not directly test the terrain selector, so terrain-gate equivalence is open across the callers.",
+          "instructions": {
+            "033C": [
+              "tst.w",
+              "-$17c2(a5)"
+            ],
+            "0344": [
+              "move.w",
+              "#$32, -(a7)"
+            ],
+            "0348": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "0350": [
+              "bne.b",
+              "$360"
+            ],
+            "0356": [
+              "move.w",
+              "#$303e, -(a7)"
+            ],
+            "035A": [
+              "jsr",
+              "$362(a5)"
+            ],
+            "0360": [
+              "move.w",
+              "#$1, -$39ac(a5)"
+            ],
+            "0366": [
+              "move.w",
+              "#$a, -(a7)"
+            ],
+            "036A": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "0374": [
+              "cmpi.w",
+              "#$4, -$1a7a(a5)"
+            ]
+          }
+        },
+        {
+          "code": 9,
+          "export": "0DD2",
+          "end": "2AD2",
+          "finding": "Mac yard update is followed by a direct, unguarded call to the water routine containing the rain sound at 033C. The local rain sound gates differ: DOS checks RainOn and yard terrain. Mac tests RainOn alone in this path. Whether rain can remain active on house terrain during ordinary play is separate.",
+          "instructions": {
+            "0E30": [
+              "jsr",
+              "$b4a(a5)"
+            ],
+            "0E34": [
+              "jsr",
+              "$338(pc)"
+            ],
+            "0E38": [
+              "jsr",
+              "$b5a(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong for distinguishing an argument that DOS audio ignores from authored sound selection. The Mac spider and rain sound coins are present in simulation. The Mac antlion and Experimental tool sound paths remain open."
+      ],
+      "measurement": null,
+      "alternative": "Keep action rules and put audio variance/deadlines on an independent stream, or preserve the DOS shared-roll order including no-op requests.",
+      "citations": [],
+      "mac_status": "partial",
+      "rng_sites": [
+        {
+          "caller": "DoWater",
+          "line": 196,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "MoveSpider",
+          "line": 345,
+          "callee": "SRand2"
+        },
+        {
+          "caller": "MoveSpider",
+          "line": 346,
+          "callee": "SRand256"
+        },
+        {
+          "caller": "MoveSpider",
+          "line": 351,
+          "callee": "SRand2"
+        },
+        {
+          "caller": "DoAntLions",
+          "line": 242,
+          "callee": "SRand8"
+        },
+        {
+          "caller": "DropWall",
+          "line": 191,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "ExpKillAnts",
+          "line": 451,
+          "callee": "SRand1"
+        }
+      ]
+    },
+    {
+      "id": "yellow-fight-animation",
+      "title": "Fight animation Life and terrain",
+      "kind": [
+        "stream",
+        "rule"
+      ],
+      "execution_model": "yellow-fight-animation",
+      "dos": "Kind 0 runs 6 frames, other kinds 8 behind or 32/64 in front, with kind 10 fixed at 32. Kind 0 rolls a sound coin. Kind 10 flickers MapA[x][y] with SRand2 then restores its entry tile. Kind 2 uses SetMap with tile 0x38+n, n starting at 3 and alternating 4/5 thereafter. It can stop before frame motion when its song ends. Retained frames move Life with SRand8, and cleanup clears the animated marker and restores player fields.",
+      "dependencies": "Blocking animation, kind, edit focus, music option and song completion. Frame spacing uses MacTickCount.",
+      "functions": [
+        "AnimYellowFight",
+        "SetMyLife",
+        "DigMyTile",
+        "DigTileB",
+        "DigTileR",
+        "MakeNewHoleB",
+        "MakeNewHoleR",
+        "SmoothEdgesB",
+        "SmoothEdgesR",
+        "FixExitMapB",
+        "FixExitMapR",
+        "HoleBorder",
+        "SetMap"
+      ],
+      "win16_records": [],
+      "win16_extra": [
+        {
+          "entry": "_AnimYellowFight",
+          "finding": "Direct SetMyLife, MoveMyLife, ClearMyLife, MacTickCount and win_IsWinInFront calls.",
+          "coordinate": "6:7E56",
+          "calls": [
+            "_SetMyLife",
+            "_MoveMyLife",
+            "_ClearMyLife",
+            "_MacTickCount",
+            "_win_IsWinInFront"
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 10,
+          "export": "54E8",
+          "end": "5F78",
+          "finding": "Two death causes call the same six-argument animation with the cause pushed last in the callee layout.",
+          "instructions": {
+            "561C": [
+              "move.w",
+              "d5, (a7)"
+            ],
+            "5632": [
+              "jsr",
+              "$714(pc)"
+            ],
+            "5662": [
+              "move.w",
+              "d5, (a7)"
+            ],
+            "5678": [
+              "jsr",
+              "$714(pc)"
+            ]
+          }
+        },
+        {
+          "code": 10,
+          "export": "05CA",
+          "end": "0A8C",
+          "finding": "Mac retains the focus and music frame counts, clock +6, sound coin, kind-10 tile flicker and restore, song completion exit, kind-2 tile write, S direction, Life update and cleanup.",
+          "instructions": {
+            "073C": [
+              "jsr",
+              "$3068(pc)"
+            ],
+            "0740": [
+              "jsr",
+              "$3126(pc)"
+            ],
+            "0768": [
+              "moveq",
+              "#$6, d4"
+            ],
+            "076E": [
+              ".byte",
+              "0xa9, 0x24"
+            ],
+            "0772": [
+              "cmp.l",
+              "-$3882(a5), d0"
+            ],
+            "077E": [
+              "moveq",
+              "#$40, d4"
+            ],
+            "0782": [
+              "moveq",
+              "#$20, d4"
+            ],
+            "0786": [
+              "moveq",
+              "#$8, d4"
+            ],
+            "0788": [
+              "cmpi.w",
+              "#$a, d3"
+            ],
+            "07A4": [
+              "moveq",
+              "#$20, d4"
+            ],
+            "07F0": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "07F2": [
+              "moveq",
+              "#$6, d0"
+            ],
+            "0802": [
+              "jsr",
+              "$192(a5)"
+            ],
+            "082E": [
+              "jsr",
+              "$192(a5)"
+            ],
+            "083A": [
+              "move.b",
+              "-$15(a6), (a0, d5.w)"
+            ],
+            "0844": [
+              "move.b",
+              "d7, (a0, d5.w)"
+            ],
+            "0852": [
+              "tst.b",
+              "-$4259(a5)"
+            ],
+            "0858": [
+              "jsr",
+              "$34a(a5)"
+            ],
+            "085E": [
+              "bne.b",
+              "$8ba"
+            ],
+            "0866": [
+              "moveq",
+              "#$38, d0"
+            ],
+            "0876": [
+              "jsr",
+              "$2eca(pc)"
+            ],
+            "088E": [
+              "jsr",
+              "$1ba(a5)"
+            ],
+            "08A2": [
+              "jsr",
+              "$30de(pc)"
+            ],
+            "08A6": [
+              "jsr",
+              "$3126(pc)"
+            ],
+            "08C2": [
+              "move.b",
+              "d7, (a0, d5.w)"
+            ],
+            "08D8": [
+              "jsr",
+              "$2fa6(pc)"
+            ],
+            "08DC": [
+              "move.w",
+              "-$c(a6), -$199e(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "undetermined",
+        "Strong evidence of shared implementation. Mac keeps both terrain effects, including the kind-2 tile update before Life movement. The need for a mutable gameplay map during presentation, and ordinary-play reach of indirect digs, remain separate questions."
+      ],
+      "measurement": null,
+      "alternative": "Keep relevant terrain and marker operations in an explicit transaction, or replay the complete frame loop with DOS time, music completion and RNG order.",
+      "citations": [],
+      "mac_status": "branch-compared",
+      "rng_sites": [
+        {
+          "caller": "AnimYellowFight",
+          "line": 378,
+          "callee": "SRand2"
+        },
+        {
+          "caller": "AnimYellowFight",
+          "line": 382,
+          "callee": "SRand2"
+        },
+        {
+          "caller": "AnimYellowFight",
+          "line": 393,
+          "callee": "SRand8"
+        }
+      ]
+    },
+    {
+      "id": "yellow-insane-animation",
+      "title": "Insanity animation Life and digging",
+      "kind": [
+        "stream",
+        "rule"
+      ],
+      "execution_model": "yellow-insane-animation",
+      "dos": "32 frames in front, otherwise 8. Wait until Mac clock > previous deadline, then set now+3. If at origin before the last frame, draw two RRand(7) values for offsets -3..3, otherwise target origin. Invalid direction consumes SRand8. Valid direction changes the animated position. MoveMyLife touches Life and can excavate an eligible nest tile through SetLife. That indirect path also exists in fight and birth. Source proof establishes the guard. A reachable dig attributable to animation in normal play remains open.",
+      "dependencies": "Blocking animation, front Edit window, clocks and destination/path conditions.",
+      "functions": [
+        "AnimYellowInsane",
+        "SetMyLife",
+        "DigMyTile",
+        "DigTileB",
+        "DigTileR",
+        "MakeNewHoleB",
+        "MakeNewHoleR",
+        "SmoothEdgesB",
+        "SmoothEdgesR",
+        "FixExitMapB",
+        "FixExitMapR",
+        "HoleBorder",
+        "SetMap"
+      ],
+      "win16_records": [],
+      "win16_extra": [
+        {
+          "entry": "_AnimYellowInsane",
+          "finding": "Direct RRand, SRand8, MoveMyLife and ClearMyLife calls.",
+          "coordinate": "6:8078",
+          "calls": [
+            "_RRand",
+            "_SRand8",
+            "_MoveMyLife",
+            "_ClearMyLife"
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 10,
+          "export": "54E8",
+          "end": "5F78",
+          "finding": "The death routine enters the animation for causes 7 through 9.",
+          "instructions": {
+            "556C": [
+              "cmpi.w",
+              "#$7, d5"
+            ],
+            "5572": [
+              "cmpi.w",
+              "#$a, d5"
+            ],
+            "5578": [
+              "move.w",
+              "d5, -(a7)"
+            ],
+            "558E": [
+              "jsr",
+              "$904(pc)"
+            ]
+          }
+        },
+        {
+          "code": 10,
+          "export": "05CA",
+          "end": "0A8C",
+          "finding": "Mac keeps the edit-front 32/8 frame split, clock +3, two range-7 draws at the origin before the last frame, S fallback, Life movement and field restoration. The first draw offsets y as in DOS.",
+          "instructions": {
+            "092C": [
+              "jsr",
+              "$3068(pc)"
+            ],
+            "0930": [
+              "jsr",
+              "$3126(pc)"
+            ],
+            "094E": [
+              ".byte",
+              "0xa9, 0x24"
+            ],
+            "0952": [
+              "cmp.l",
+              "-$3882(a5), d0"
+            ],
+            "095A": [
+              "moveq",
+              "#$20, d7"
+            ],
+            "095E": [
+              "moveq",
+              "#$8, d7"
+            ],
+            "0992": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "0994": [
+              "moveq",
+              "#$3, d0"
+            ],
+            "09AA": [
+              "jsr",
+              "$812(a5)"
+            ],
+            "09B4": [
+              "bne.b",
+              "$9f0"
+            ],
+            "09BE": [
+              "beq.b",
+              "$9f0"
+            ],
+            "09C4": [
+              "jsr",
+              "$162(a5)"
+            ],
+            "09C8": [
+              "add.w",
+              "d5, d0"
+            ],
+            "09D2": [
+              "jsr",
+              "$162(a5)"
+            ],
+            "09D6": [
+              "add.w",
+              "d4, d0"
+            ],
+            "0A0A": [
+              "blt.b",
+              "$a26"
+            ],
+            "0A26": [
+              "jsr",
+              "$1ba(a5)"
+            ],
+            "0A3A": [
+              "jsr",
+              "$30de(pc)"
+            ],
+            "0A3E": [
+              "jsr",
+              "$3126(pc)"
+            ],
+            "0A62": [
+              "jsr",
+              "$2fa6(pc)"
+            ],
+            "0A66": [
+              "move.w",
+              "-$2(a6), -$199e(a5)"
+            ]
+          }
+        },
+        {
+          "code": 2,
+          "export": "1718",
+          "end": "1730",
+          "finding": "Mac A5 slot $162 binds to CODE 2:1718, which uses QuickDraw Random, absolute value and remainder. The DOS R stream uses its MSC runtime generator.",
+          "instructions": {
+            "171A": [
+              ".byte",
+              "0xa8, 0x61"
+            ],
+            "1720": [
+              "bge.b",
+              "$1724"
+            ],
+            "1722": [
+              "neg.w",
+              "d0"
+            ],
+            "1724": [
+              "divu.w",
+              "$4(a7), d0"
+            ],
+            "172A": [
+              "swap",
+              "d0"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "undetermined",
+        "Strong for common animation geometry and RNG call placement across all three. Mac uses QuickDraw Random in place of CRT R. Indirect digs still need a gameplay reach check."
+      ],
+      "measurement": null,
+      "alternative": "Animate pixels separately and explicitly execute any intended terrain effects. A compatibility transaction preserves transient Life, any admitted dig updates and the original S/R trace.",
+      "citations": [
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 343,
+          "anchor": "LifeB[x][y] = value;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 350,
+          "anchor": "LifeR[x][y] = value;"
+        }
+      ],
+      "mac_status": "branch-compared",
+      "rng_sites": [
+        {
+          "caller": "AnimYellowInsane",
+          "line": 439,
+          "callee": "RRand"
+        },
+        {
+          "caller": "AnimYellowInsane",
+          "line": 446,
+          "callee": "SRand8"
+        }
+      ]
+    },
+    {
+      "id": "birth-animation",
+      "title": "Yellow birth and founding transaction",
+      "kind": [
+        "stream",
+        "rule"
+      ],
+      "execution_model": "birth-animation",
+      "dos": "Set MeMode=0 and pass through egg/Life values 2..7, set MeNestStarted and health 100, then replace the marker or make a queen and adjust caste/pop counters. Each frame draws before its wait (MacTickCount()+10). Music/event waits and synchronous redraw decide elapsed time and indirect S use. Effects option is restored before egg sound.",
+      "dependencies": "Birth mode, plane, effects option, music completion, event waits, camera and draw eligibility.",
+      "functions": [
+        "YellowBirth",
+        "SetMyLife",
+        "DigMyTile",
+        "DigTileB",
+        "DigTileR",
+        "MakeNewHoleB",
+        "MakeNewHoleR",
+        "SmoothEdgesB",
+        "SmoothEdgesR",
+        "FixExitMapB",
+        "FixExitMapR",
+        "HoleBorder"
+      ],
+      "win16_records": [],
+      "win16_extra": [
+        {
+          "entry": "_YellowBirth",
+          "finding": "Calls StopSimulation, ClearMyLife, SetMyLife and GotoMyAnt.",
+          "coordinate": "1:739E",
+          "calls": [
+            "_StopSimulation",
+            "_ClearMyLife",
+            "_SetMyLife",
+            "_GotoMyAnt"
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 10,
+          "export": "54E8",
+          "end": "5F78",
+          "finding": "Death replacement calls the same mode-zero birth routine identified by the egg and Life branches.",
+          "instructions": {
+            "5A84": [
+              "cmpi.w",
+              "#$1, d5"
+            ],
+            "5A98": [
+              "clr.w",
+              "-(a7)"
+            ],
+            "5AAA": [
+              "jsr",
+              "$51ee(pc)"
+            ]
+          }
+        },
+        {
+          "code": 10,
+          "export": "514A",
+          "end": "54E8",
+          "finding": "Mac retains effects suppression/restore, the mode split, nest-start and health writes, six timed egg states, queen placement and population changes. The birth loop waits on Toolbox TickCount and delay, without the DOS per-frame event break. The initial egg-sound path advances into the reset without DOS myDelay(45).",
+          "instructions": {
+            "51FE": [
+              "move.b",
+              "-$4258(a5), d7"
+            ],
+            "5202": [
+              "clr.b",
+              "-$4258(a5)"
+            ],
+            "520A": [
+              "clr.w",
+              "-$1984(a5)"
+            ],
+            "5212": [
+              "move.w",
+              "#$1, -$1992(a5)"
+            ],
+            "5266": [
+              "jsr",
+              "$3068(pc)"
+            ],
+            "5276": [
+              "jsr",
+              "$315a(pc)"
+            ],
+            "528A": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "528E": [
+              "lea.l",
+              "$12c(a0), a0"
+            ],
+            "52AE": [
+              "bhi.b",
+              "$5296"
+            ],
+            "52C8": [
+              "move.b",
+              "d7, -$4258(a5)"
+            ],
+            "52D4": [
+              "jsr",
+              "$362(a5)"
+            ],
+            "52E4": [
+              "jsr",
+              "$514a(pc)"
+            ],
+            "52E8": [
+              "move.w",
+              "#$1, -$39a6(a5)"
+            ],
+            "52EE": [
+              "move.w",
+              "#$64, (a7)"
+            ],
+            "52F2": [
+              "jsr",
+              "$4164(pc)"
+            ],
+            "530E": [
+              "moveq",
+              "#$2, d7"
+            ],
+            "5314": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "5316": [
+              "moveq",
+              "#$a, d3"
+            ],
+            "531E": [
+              "move.w",
+              "d7, -$1992(a5)"
+            ],
+            "534E": [
+              "jsr",
+              "$2bd4(pc)"
+            ],
+            "5354": [
+              "jsr",
+              "$3126(pc)"
+            ],
+            "535A": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "536A": [
+              "bra.b",
+              "$5358"
+            ],
+            "536E": [
+              "cmpi.w",
+              "#$7, d7"
+            ],
+            "53F2": [
+              "jsr",
+              "$76a(a5)"
+            ],
+            "540A": [
+              "jsr",
+              "$772(a5)"
+            ],
+            "541C": [
+              "eori.w",
+              "#$4, d0"
+            ],
+            "5430": [
+              "jsr",
+              "$3068(pc)"
+            ],
+            "543E": [
+              "addq.w",
+              "#$1, -$1b7a(a5)"
+            ],
+            "5442": [
+              "subq.w",
+              "#$1, -$1b74(a5)"
+            ],
+            "5446": [
+              "addq.w",
+              "#$1, -$19b0(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "intended mechanic",
+        "Strong for birth, founding and replacement. All three implement the model transaction. Mac differences in waits show that the DOS wait pattern is host presentation behavior."
+      ],
+      "measurement": null,
+      "alternative": "Keep the state transaction and use an asynchronous visual depiction, or reproduce all DOS intermediate writes/waits for replay.",
+      "citations": [],
+      "mac_status": "branch-compared"
+    },
+    {
+      "id": "modal-rng",
+      "title": "Death and end dialog random variants",
+      "kind": [
+        "stream"
+      ],
+      "execution_model": "modal-rng",
+      "dos": "For causes 0,1,2,5,6,7,8,9 YellowDeath draws SRand1(5) for its song. SpiderDialog draws SRand1(2) after the wait when enabled. EndGameDialog draws SRand2 for the theme when it first sees song completion, including the disabled-music completion path.",
+      "dependencies": "Death cause and event-dialog option. Dialog lifetime and first observed song completion.",
+      "functions": [
+        "YellowDeath",
+        "SpiderDialog",
+        "EndGameDialog"
+      ],
+      "win16_records": [],
+      "win16_extra": [
+        {
+          "entry": "_YellowDeath",
+          "finding": "Medium structural Mac pairing exists. Per-cause variant alignment is open.",
+          "coordinate": "1:7746",
+          "calls": []
+        }
+      ],
+      "mac": [
+        {
+          "code": 10,
+          "export": "54E8",
+          "end": "5F78",
+          "finding": "Mac death arms use the same S range-5 draw for song variants with a different resource base and the spider dialog precedes the cause-1 song roll. Remaining spider-text and end-theme branches are open.",
+          "instructions": {
+            "55B8": [
+              "move.w",
+              "#$5, -(a7)"
+            ],
+            "55BC": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "55C0": [
+              "addi.w",
+              "#$4e27, d0"
+            ],
+            "55FE": [
+              "jsr",
+              "$b42(a5)"
+            ],
+            "560A": [
+              "move.w",
+              "#$5, -(a7)"
+            ],
+            "560E": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "5650": [
+              "move.w",
+              "#$5, -(a7)"
+            ],
+            "5654": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "56DC": [
+              "move.w",
+              "#$5, -(a7)"
+            ],
+            "56E0": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "5712": [
+              "move.w",
+              "#$5, -(a7)"
+            ],
+            "5716": [
+              "jsr",
+              "$17a(a5)"
+            ]
+          }
+        },
+        {
+          "code": 7,
+          "export": "2286",
+          "end": "24C0",
+          "finding": "Mac result modal polls the song-completion helper, draws mask-1 just once after completion and requests a theme from the same five-digit resource family. Spider text choice remains open.",
+          "instructions": {
+            "2466": [
+              "jsr",
+              "$34a(a5)"
+            ],
+            "246A": [
+              "tst.b",
+              "d0"
+            ],
+            "246E": [
+              "tst.w",
+              "d4"
+            ],
+            "2472": [
+              "addq.w",
+              "#$1, d4"
+            ],
+            "2478": [
+              "jsr",
+              "$192(a5)"
+            ],
+            "247C": [
+              "addi.w",
+              "#$2713, d0"
+            ],
+            "2482": [
+              "jsr",
+              "$35a(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": null,
+      "measurement": null,
+      "alternative": "Use a visual/audio stream and preserve the death and end transitions. Reproduce modal admission and S draws to match original traces.",
+      "citations": [],
+      "mac_status": "partial",
+      "rng_sites": [
+        {
+          "caller": "EndGameDialog",
+          "line": 552,
+          "callee": "SRand2"
+        },
+        {
+          "caller": "SpiderDialog",
+          "line": 601,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "YellowDeath",
+          "line": 519,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "YellowDeath",
+          "line": 526,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "YellowDeath",
+          "line": 532,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "YellowDeath",
+          "line": 548,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "YellowDeath",
+          "line": 554,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "YellowDeath",
+          "line": 560,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "YellowDeath",
+          "line": 566,
+          "callee": "SRand1"
+        },
+        {
+          "caller": "YellowDeath",
+          "line": 572,
+          "callee": "SRand1"
+        }
+      ]
+    },
+    {
+      "id": "full-game-payoff-view",
+      "title": "Victory payoff view transition",
+      "kind": [
+        "stream",
+        "rule"
+      ],
+      "execution_model": "full-game-payoff-view",
+      "dos": "DrawSimPayoff moves to graphical yard and default yard plane as needed, redraws and enters a timed presentation. It may trigger edit or yard RNG draws and changes saved logical view before the result dialog.",
+      "dependencies": "Full win or cheat trigger, existing logical view, open/clip admission, rain and swarms, modal clocks and music.",
+      "functions": [
+        "DrawSimPayoff"
+      ],
+      "win16_records": [],
+      "win16_extra": [
+        {
+          "entry": "_DrawSimPayoff",
+          "finding": "Direct MapToYard, SetYardMode, SetMapPlane and DrawYard calls.",
+          "coordinate": "1:CDA8",
+          "calls": [
+            "_MapToYard",
+            "_SetYardMode",
+            "_SetMapPlane",
+            "_DrawYard"
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 12,
+          "export": "1F3E",
+          "end": "3BCA",
+          "finding": "Mac Full Game victory tests the house flag and no red colonies, sets the same outcome flags and calls the payoff via CODE 0 slot $44a.",
+          "instructions": {
+            "392E": [
+              "tst.b",
+              "-$397b(a5)"
+            ],
+            "3932": [
+              "beq.b",
+              "$3962"
+            ],
+            "3934": [
+              "tst.w",
+              "-$19a6(a5)"
+            ],
+            "3938": [
+              "bne.b",
+              "$3962"
+            ],
+            "3940": [
+              "jsr",
+              "$35a(a5)"
+            ],
+            "394C": [
+              "jsr",
+              "$63a(a5)"
+            ],
+            "3950": [
+              "move.b",
+              "#$1, -$1c74(a5)"
+            ],
+            "3956": [
+              "move.b",
+              "#$1, -$1c75(a5)"
+            ],
+            "395C": [
+              "jsr",
+              "$44a(a5)"
+            ]
+          }
+        },
+        {
+          "code": 5,
+          "export": "361E",
+          "end": "3F6E",
+          "finding": "The Mac payoff brings the yard window forward, sets yard mode and map plane to zero as needed, invokes its yard and swarm redraws, then times the picture and song loop on Toolbox TickCount. It uses the same +30 start, +600 timeout and +8 frame counts.",
+          "instructions": {
+            "3634": [
+              "move.l",
+              "-$387e(a5), -(a7)"
+            ],
+            "363C": [
+              ".byte",
+              "0xa9, 0x24"
+            ],
+            "3640": [
+              "cmp.l",
+              "-$387e(a5), d0"
+            ],
+            "364C": [
+              "jsr",
+              "$2a2(a5)"
+            ],
+            "3652": [
+              "tst.w",
+              "-$371e(a5)"
+            ],
+            "365A": [
+              "jsr",
+              "$57a(a5)"
+            ],
+            "3660": [
+              "tst.w",
+              "-$3722(a5)"
+            ],
+            "3668": [
+              "jsr",
+              "$572(a5)"
+            ],
+            "3672": [
+              "jsr",
+              "$53a(a5)"
+            ],
+            "367A": [
+              "jsr",
+              "$270e(pc)"
+            ],
+            "367E": [
+              "jsr",
+              "$3f6e(pc)"
+            ],
+            "3682": [
+              "pea.l",
+              "$12c.w"
+            ],
+            "377C": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "377E": [
+              "moveq",
+              "#$1e, d4"
+            ],
+            "3784": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "3788": [
+              "lea.l",
+              "$258(a0), a0"
+            ],
+            "3794": [
+              "jsr",
+              "$34a(a5)"
+            ],
+            "379C": [
+              "cmpi.w",
+              "#$4e25, d6"
+            ],
+            "37BC": [
+              "moveq",
+              "#$8, d4"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong across all three for the authored victory scene. Mac and DOS both force yard mode and plane then draw. Shared audio/animation deadlines are presentation timing. A forced logical view and its incidental S draws are architectural dependencies."
+      ],
+      "measurement": null,
+      "alternative": "Use a passive victory scene, or reproduce logical view changes and their redraws before the end dialog for exact compatibility.",
+      "citations": [],
+      "mac_status": "branch-compared"
+    },
+    {
+      "id": "music-service-and-irq",
+      "title": "Theme scheduling and audio completion",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": "music-service-and-irq",
+      "dos": "TryAntTheme tests TickCount()>=LastThemeTime+0x1c20 and sets the clock and saved song index before a request. IRQs and pending-sound service advance audio and chain input time. Song completion can terminate fight frames and admits the end theme RNG branch.",
+      "dependencies": "Nest transitions, software ticks, audio device interrupts and music settings. Modal wait polls service pending sound.",
+      "functions": [
+        "TryAntTheme"
+      ],
+      "win16_records": [
+        "sound-and-clock"
+      ],
+      "win16_extra": [
+        {
+          "entry": "_TryAntTheme",
+          "finding": "Two TickCount calls and a song request retained.",
+          "coordinate": "5:1414",
+          "calls": [
+            "_TickCount",
+            "_myBeginSong"
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 4,
+          "export": "0E34",
+          "end": "0E5E",
+          "finding": "The Mac completion helper checks device and sound state and has a true-return fallback. The fight and result dialog call this slot while their media-dependent loops run. The nest-theme timestamp and IRQ/host timing equivalence are open.",
+          "instructions": {
+            "0E34": [
+              "tst.w",
+              "-$1288(a5)"
+            ],
+            "0E38": [
+              "beq.b",
+              "$e5a"
+            ],
+            "0E3A": [
+              "btst.b",
+              "#$0, -$1298(a5)"
+            ],
+            "0E40": [
+              "beq.b",
+              "$e5a"
+            ],
+            "0E48": [
+              "jsr",
+              "$1c2(a5)"
+            ],
+            "0E4E": [
+              "addq.l",
+              "#$4, a7"
+            ],
+            "0E56": [
+              "moveq",
+              "#$0, d0"
+            ],
+            "0E5A": [
+              "moveq",
+              "#$1, d0"
+            ],
+            "0E5C": [
+              "rts",
+              ""
+            ]
+          },
+          "entry_slot": "034A"
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong for audio-completion dependency in simulation-bearing modals. DOS interrupt and Win16 native completion sources differ. A nest theme cadence itself can be intentional. Mac equivalent open."
+      ],
+      "measurement": null,
+      "alternative": "Give sound its own timeline. For exact compatibility expose logical completion and clock values to modal frame admissions.",
+      "citations": [],
+      "mac_status": "partial"
+    },
+    {
+      "id": "input-and-controls",
+      "title": "Input and control-dependent model actions",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": "input-and-controls",
+      "dos": "Window events dispatch real gameplay commands. Pause still permits a full step if MeMoveMe and tool<10. Repeated Experimental drag increments main_cycle_phase. Caste/mode controls, transfer, queen placement and Experimental tools change the game within their handlers.",
+      "dependencies": "Window input, timing, drag holds, selected plane, view coordinate conversion and control focus.",
+      "functions": [
+        "ProcCasteEvent",
+        "ProcModeEvent",
+        "ProcYardEvent",
+        "PlaceQueenInYard",
+        "YardArea",
+        "SetPause"
+      ],
+      "win16_records": [
+        "pause-and-speed",
+        "mouse-activation",
+        "events-and-capture"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 2,
+          "export": "0004",
+          "end": "0102",
+          "finding": "The Mac step gate matches the pause exception for moving with a tool below 10. Caste-control, drag and coordinate handlers have not all been paired.",
+          "instructions": {
+            "0028": [
+              "tst.w",
+              "-$370c(a5)"
+            ],
+            "002E": [
+              "beq.b",
+              "$3e"
+            ],
+            "0030": [
+              "tst.w",
+              "-$1980(a5)"
+            ],
+            "0036": [
+              "cmpi.w",
+              "#$a, -$3736(a5)"
+            ],
+            "003C": [
+              "bge.b",
+              "$52"
+            ],
+            "004E": [
+              "jsr",
+              "$7d2(a5)"
+            ]
+          },
+          "entry_slot": "0312"
+        }
+      ],
+      "intent": [
+        "intended mechanic",
+        "Strong for the controls as game commands. Windows replaces event routing and timer admission while retaining the pause/walk condition. Exact Mac gesture and redraw coupling is open."
+      ],
+      "measurement": null,
+      "alternative": "Record semantic commands and quantized control values. Preserve DOS click timing, held-drag phase and pause exceptions if matching original command admission and subsequent replay.",
+      "citations": [],
+      "mac_status": "partial"
+    },
+    {
+      "id": "redraw-clock",
+      "title": "Redraw scheduler and step-time feedback",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "DOS runs at most one step per outer pass, samples a Mac-tick deadline, and admits scheduled draws every pass except three of four Ultra phases. Yard modes<=2 draw each eligible pass if open. The mode-3 full draw uses a 72-tick test. Pausing stops ordinary steps while draws and the outer counters can continue. Work and modal delays advance interrupt time seen by later cat, bark and speech tests.",
+      "dependencies": "GameSpeed, main_cycle_phase, window open/background/mode, pause, drag, scroll, and interrupts.",
+      "functions": [],
+      "win16_records": [
+        "main-loop",
+        "pause-and-speed",
+        "redraw-cadence",
+        "TickCount"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 2,
+          "export": "0004",
+          "end": "0102",
+          "finding": "Mac samples Toolbox TickCount at the pass start, uses a speed-table deadline, performs the matching pause/walking exception, and admits ordinary drawing every fourth Ultra phase. It gates on visible windows and pumps inside the redraw block until deadline. This loop does not have the additional DOS pump after the redraw block.",
+          "instructions": {
+            "0016": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "0028": [
+              "tst.w",
+              "-$370c(a5)"
+            ],
+            "002E": [
+              "beq.b",
+              "$3e"
+            ],
+            "0030": [
+              "tst.w",
+              "-$1980(a5)"
+            ],
+            "0036": [
+              "cmpi.w",
+              "#$a, -$3736(a5)"
+            ],
+            "003C": [
+              "bge.b",
+              "$52"
+            ],
+            "0048": [
+              "movea.w",
+              "-$423c(a0), a0"
+            ],
+            "004E": [
+              "jsr",
+              "$7d2(a5)"
+            ],
+            "0052": [
+              "cmpi.w",
+              "#$3, -$423e(a5)"
+            ],
+            "005C": [
+              "and.w",
+              "-$375c(a5), d0"
+            ],
+            "0060": [
+              "bne.w",
+              "$ec"
+            ],
+            "007A": [
+              ".byte",
+              "0xa9, 0x24"
+            ],
+            "0084": [
+              "cmpi.w",
+              "#$3, -$423e(a5)"
+            ],
+            "0092": [
+              "jsr",
+              "$43a(a5)"
+            ],
+            "00B6": [
+              "jsr",
+              "$43a(a5)"
+            ],
+            "00CE": [
+              "jsr",
+              "$462(a5)"
+            ],
+            "00DE": [
+              "jsr",
+              "$39c(pc)"
+            ],
+            "00E6": [
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            "00EA": [
+              "bhi.b",
+              "$d6"
+            ],
+            "00F2": [
+              "andi.w",
+              "#$3f, d0"
+            ],
+            "00FA": [
+              "bra.w",
+              "$14"
+            ]
+          },
+          "entry_slot": "0312"
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong. Mac and DOS share the outer-loop speed and Ultra structure, but differ in their clock and pump placement. Win16 replaces the loop with timer credits and changes the paint gates."
+      ],
+      "measurement": "yard",
+      "alternative": "Independent refresh can retain logical step/redraw/clock events for replay. A fixed simulation schedule changes opportunities per elapsed second and changes shared-stream offsets unless the logical draws are modeled.",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 129,
+          "anchor": "main_iteration_count++;"
+        }
+      ],
+      "mac_status": "branch-compared",
+      "schedule_records": [
+        "outer-start",
+        "step-gate",
+        "redraw-map",
+        "redraw-yard-edit",
+        "wait-and-dispatch",
+        "speeds",
+        "pause"
+      ]
+    },
+    {
+      "id": "score-dialog",
+      "title": "Saved overall score",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "ScoreDialog assigns OverallScore=CalcScore(scores) before showing the score. ClearHistory resets OverallScore to zero. SaveRec includes the 4-byte value. EndGameDialog independently uses a local CalcScore result, so the existing stored value is an observable record of calculation time.",
+      "dependencies": "Invoking ScoreDialog computes against current game time and score inputs.",
+      "functions": [
+        "ScoreDialog",
+        "ClearHistory"
+      ],
+      "win16_records": [
+        "CalcScore",
+        "ScoreDialog",
+        "save-records"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 7,
+          "export": "28F8",
+          "finding": "Recognizable score arithmetic tail with 4100 and 8100 thresholds, full multiplier 5 and elapsed game time added on return. The relevant caller and persisted destination are open.",
+          "end": "31C4",
+          "instructions": {
+            "3144": [
+              "cmpi.l",
+              "#$1004, -$3754(a5)"
+            ],
+            "3178": [
+              "cmpi.l",
+              "#$1fa4, -$3754(a5)"
+            ],
+            "31AA": [
+              "pea.l",
+              "$5.w"
+            ],
+            "31B6": [
+              "add.l",
+              "-$3754(a5), d6"
+            ],
+            "31BA": [
+              "move.l",
+              "d6, d0"
+            ]
+          }
+        },
+        {
+          "code": 7,
+          "export": "31C4",
+          "end": "3370",
+          "finding": "The Mac dialog calls the local score calculator with a scratch output array, stores the returned longword in A5-$1b80 and then passes the score buffer to drawing. Mac serialization and reset of A5-$1b80 are open.",
+          "instructions": {
+            "323A": [
+              "pea.l",
+              "-$30(a6)"
+            ],
+            "323E": [
+              "jsr",
+              "$2eea(pc)"
+            ],
+            "3242": [
+              "move.l",
+              "d0, -$1b80(a5)"
+            ],
+            "3246": [
+              "pea.l",
+              "-$30(a6)"
+            ],
+            "3252": [
+              "jsr",
+              "$2c36(pc)"
+            ]
+          }
+        },
+        {
+          "code": 7,
+          "export": "2286",
+          "end": "24C0",
+          "finding": "The Mac result dialog calls the same calculator but keeps its returned score in a local register for the subsequent mode-specific rating logic.",
+          "instructions": {
+            "2342": [
+              "pea.l",
+              "-$2a(a6)"
+            ],
+            "2346": [
+              "jsr",
+              "$2eea(pc)"
+            ],
+            "234A": [
+              "move.l",
+              "d0, d7"
+            ],
+            "234C": [
+              "cmpi.w",
+              "#$2, -$374e(a5)"
+            ],
+            "235A": [
+              "pea.l",
+              "$5.w"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "architectural artifact",
+        "Strong for a dialog-owned stored total. All three versions write the result on entry, while the result dialog uses a local score. The Mac SaveRec correspondence for that longword is open."
+      ],
+      "measurement": "score",
+      "alternative": "Expose an explicit score calculation and choose when to persist its result. Legacy parity needs the score command and reset store at the DOS boundaries.",
+      "citations": [
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 269,
+          "anchor": "OverallScore = CalcScore(scores);"
+        },
+        {
+          "file": "src/ui/history_window.c",
+          "line": 151,
+          "anchor": "OverallScore = 0;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 942,
+          "anchor": "{ 4, 1, (void far *)&OverallScore },"
+        }
+      ],
+      "mac_status": "partial"
+    },
+    {
+      "id": "outcome-commands",
+      "title": "New game, load and quit from the result dialog",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "NewGame and MenuQuit are direct callees of EndGameDialog. Through these transitions the startup, scenario generation and SaveRec load writers are statically reachable.",
+      "dependencies": "Explicit result-dialog command and subsequent scenario or file choice.",
+      "functions": [],
+      "win16_records": [
+        "load-state",
+        "file-picker",
+        "save-records"
+      ],
+      "win16_extra": [],
+      "mac": [
+        {
+          "code": 7,
+          "export": "2286",
+          "end": "24C0",
+          "finding": "Mac result dialog exits on configured keys, calls the scenario route with argument zero and uses the negative return to invoke exit/cleanup. Its load and reset path requires further alignment.",
+          "instructions": {
+            "2410": [
+              "move.w",
+              "-$c(a6), d3"
+            ],
+            "2418": [
+              "cmpi.w",
+              "#$3, d3"
+            ],
+            "241E": [
+              "cmpi.w",
+              "#$d, d3"
+            ],
+            "2424": [
+              "cmpi.w",
+              "#$1b, d3"
+            ],
+            "242A": [
+              "cmpi.w",
+              "#$20, d3"
+            ],
+            "2430": [
+              "moveq",
+              "#$1, d5"
+            ],
+            "248A": [
+              "beq.w",
+              "$23d0"
+            ],
+            "24A4": [
+              "clr.w",
+              "(a7)"
+            ],
+            "24A6": [
+              "jsr",
+              "$52a(a5)"
+            ],
+            "24AA": [
+              "tst.w",
+              "d0"
+            ],
+            "24AE": [
+              "bge.b",
+              "$24b8"
+            ],
+            "24B2": [
+              "jsr",
+              "$2aa(a5)"
+            ]
+          }
+        }
+      ],
+      "intent": [
+        "intended mechanic",
+        "Strong for the explicit command and state transition established in both DOS and Win16. Its Mac dispatcher is open."
+      ],
+      "measurement": null,
+      "alternative": "Invoke the same domain operations from semantic commands. Maintain original menu/timing only when matching legacy replay.",
+      "citations": [
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 555,
+          "anchor": "if (NewGame(0) < 0)"
+        }
+      ],
+      "mac_status": "partial",
+      "schedule_records": [
+        "selection",
+        "session-reset",
+        "patch-seeds"
+      ],
+      "graph_scope": "All graph-resolved RNG and SaveRec endpoints behind these two explicit session commands inherit this record, with each called routine and its target preserved in the generated coverage report."
+    }
+  ]
+}

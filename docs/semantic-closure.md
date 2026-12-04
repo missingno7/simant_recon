@@ -309,3 +309,21 @@ alone because the unified spelling changes their import or COMDEF order. Remaini
 incompatible views (221 array/pointer/record representation, 137 call/return conventions,
 16 record layouts, 15 scalar width or sign, 1 segment distance) and 242 deliberate SaveRec
 address-only declarations; none was forced together by inventing a capacity or owner.
+
+### Presentation effects and file formats (2026-12-04)
+
+[presentation-effects.md](presentation-effects.md) records 27 simulation effects of
+presentation code, each classified as a stream effect (shifts S or R), a rule effect
+(changes a transition, timing, probability or saved value) or both, with its dependencies,
+a measured consequence from original DOS captures, a DOS/Win16/Macintosh comparison with a
+reasoned intent verdict, and the alternatives open to a future implementation (none is
+chosen here). Examples: the spider palps and rain are stream effects; the cat's yard-gated
+meow (5 early returns in 174 gated walking rolls with the yard open, none closed) has the
+same gate in DOS, Win16 and Mac, so its intent stays undetermined; the score dialog writes the
+saved `OverallScore` (0 to 27,578 when opened); the Mac draws 30 raindrops where DOS and
+Win16 draw 14. `evidence/semantic/presentation/verify.py` (gated) checks that every RNG and
+saved-state edge reachable from presentation code in the program graph is covered.
+[formats.md](formats.md) specifies the save stream, the three resource databases, every
+populated resource kind, the fonts and `SIMANT.CFG`; `tools/formats.py` is an independent
+decoder written from it, and `tests/test_formats.py` decodes all 840 records and checks them
+byte for byte against the canonical decoders.

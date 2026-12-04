@@ -1,0 +1,68 @@
+{
+  "schema": "simant-commands-v2",
+  "commands": [
+    {
+      "at_ms": 5000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 7000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 9000,
+      "command": "dismiss_dialog"
+    },
+    {
+      "at_ms": 15000,
+      "command": "new_game",
+      "game": "full",
+      "dos": {
+        "dos_route": "keyboard_center",
+        "confirm_ms": 2000
+      }
+    },
+    {
+      "at_ms": 22000,
+      "command": "dos_key",
+      "key": "f3"
+    },
+    {
+      "at_ms": 22600,
+      "command": "dos_key",
+      "key": "s"
+    },
+    {
+      "at_ms": 23200,
+      "command": "dos_key",
+      "key": "enter"
+    },
+    {
+      "at_ms": 24000,
+      "command": "dos_key",
+      "key": "enter"
+    },
+    {
+      "at_ms": 24400,
+      "command": "dos_key",
+      "key": "esc"
+    },
+    {
+      "at_ms": 24800,
+      "command": "dos_key",
+      "key": "kp_5"
+    },
+    {
+      "at_ms": 25100,
+      "command": "dos_key",
+      "key": "space"
+    },
+    {
+      "when": {
+        "event": "step",
+        "step": 80
+      },
+      "command": "end_replay"
+    }
+  ]
+}
