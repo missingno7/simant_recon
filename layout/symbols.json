@@ -27886,6 +27886,18 @@
    ],
    "name_kind": "recovered"
   },
+  "MusicAndEffectsOptions": {
+   "seg": 15703,
+   "off": 1962,
+   "grounding": "EndGameDialog (S14:384C:0DE5): mov es,[876A]; cmp word es:[07AA],0 sound option",
+   "history": [
+    {
+     "was": "fd_3D57_07AA",
+     "why": "DOS OptionStates[1] and [2] coincide with the two initialized words at 3D57:07AA/07AC; myBeginSong and BeginSound gate music/effects independently; SaveRec100 spans all six options."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
   "MwinTitle": {
    "seg": 20726,
    "off": 1132,
@@ -28048,6 +28060,18 @@
      "why": "names3 review (data): ColonySmellRT: DOS if(smell<=0)continue; <8 ->0 else -= smell>>1 on 4DA7:0000 / Win16 same on Dx8+0x7AD2 (=_PherMapRT); JamScentRT: DOS 4DA7:0000 / Win16 Dx8+0x7AD2; DecTSmell red / GetSmellT red: DOS 4DA7:0000 / Win16 Dx8+0x7AD2 and PherMapBT+0x1000 (=_PherMapRT)"
     }
    ]
+  },
+  "PictureDialogsEnabled": {
+   "seg": 15703,
+   "off": 1966,
+   "grounding": "PictStrnDialog (S14:384C:0B6A): mov es,[876A]; cmp word es:[07AE],0 option flag",
+   "history": [
+    {
+     "was": "fd_3D57_07AE",
+     "why": "DOS 3D57:07AE is OptionStates[3]; PictStrnDialog tests force || OptionStates[3], death/lion/yellow dialogs test same word. Does not gate all dialogs."
+    }
+   ],
+   "name_kind": "descriptive"
   },
   "PillDir": {
    "seg": 20726,
@@ -28677,6 +28701,18 @@
    ],
    "name_kind": "recovered"
   },
+  "SavedGameHeader": {
+   "seg": 19879,
+   "off": 2048,
+   "grounding": "data-only TU data:3E1D: 256-byte saved-game header after PherMapRT in the file's second far segment (UNIT8_DATA, FARSEG-1 64K split); S09's save table (4E4B) points to it",
+   "history": [
+    {
+     "was": "fd_4DA7_0800",
+     "why": "DOS SaveRec0 writes/reads the 256-byte initialized header at 4DA7:0800, beginning pSimAnt AA Saved Game; no validity check inferred."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
   "ScenarioNameStrs": {
    "seg": 20726,
    "off": 804,
@@ -28758,6 +28794,18 @@
     }
    ],
    "name_kind": "recovered"
+  },
+  "SillySoundsOptionStorage": {
+   "seg": 15703,
+   "off": 1970,
+   "grounding": "f_0894_000E: mov es,[8030] (3D57); cmp word ptr es:[07B2],1",
+   "history": [
+    {
+     "was": "fd_3D57_07B2",
+     "why": "DOS OptionStates[5] at 3D57:07B2 gates ant/spider balloons and sound scheduling. Four-byte storage includes an additional unclassified word at 07B4; name describes first word only."
+    }
+   ],
+   "name_kind": "descriptive"
   },
   "SowDir": {
    "seg": 20726,
@@ -29951,6 +29999,18 @@
    ],
    "name_kind": "descriptive"
   },
+  "clip_window_handles_initialized": {
+   "seg": 21939,
+   "off": 22604,
+   "grounding": "root:1E57 clip unit _DATA: word/far pointer at DGROUP 584C referenced by module 1E57 (dataref)",
+   "history": [
+    {
+     "was": "g_584C",
+     "why": "DOS win_rebuild_visible_clips tests 55B3:584C, zeros all 45 clip_window_list_handles once, then stores 1; whole-TU binding draft associates existing s_584C, no storage added."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
   "clip_window_list_handles": {
    "seg": 20726,
    "off": 15200,
@@ -30403,6 +30463,18 @@
     {
      "was": "fd_50F6_3938",
      "why": "DOS ShowIntro allocates 50 bytes, copies/decodes 30 bytes from info block +9Eh; CustomerIDDialog displays this as the second registration text line. No name/address-field guess."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "dac_psg_instrument_descriptors": {
+   "seg": 21939,
+   "off": 5826,
+   "grounding": "DGROUP _DATA 16C2-1811: ninth 56-entry instrument table {int kind; void far *p} (kinds 1 DAC samples, 3 PSG), stride 150h after fd_55B3_0C42..1572; its 55 far pointers are _DATA-segment fixups of the 00B8-1811 object (S27 relocations #950-#1000 region); no code reference found",
+   "history": [
+    {
+     "was": "fd_55B3_16C2",
+     "why": "DOS initialized 56 six-byte instrument descriptors at DGROUP:16C2 use kinds1(DAC) and3(PSG3), with far info pointers. No selector/consumer found, so no backend identity claimed."
     }
    ],
    "name_kind": "descriptive"
@@ -30863,11 +30935,6 @@
    "off": 36,
    "alias_of": "TurnTab"
   },
-  "fd_3D57_0184": {
-   "seg": 15703,
-   "off": 388,
-   "grounding": "f_0BE8_0002: mov es,[DS:810A] (CONST 3D57); mov byte es:[bx+0184],14 bx=SRand1(6)<<4"
-  },
   "fd_3D57_0264": {
    "seg": 15703,
    "off": 612,
@@ -30893,30 +30960,10 @@
    "off": 1944,
    "grounding": "f_10F7_0CA8 (root:10F7): mov es,[CONST word = 3D57]; es:[..0798] far data reference"
   },
-  "fd_3D57_07AA": {
-   "seg": 15703,
-   "off": 1962,
-   "grounding": "EndGameDialog (S14:384C:0DE5): mov es,[876A]; cmp word es:[07AA],0 sound option"
-  },
-  "fd_3D57_07AE": {
-   "seg": 15703,
-   "off": 1966,
-   "grounding": "PictStrnDialog (S14:384C:0B6A): mov es,[876A]; cmp word es:[07AE],0 option flag"
-  },
-  "fd_3D57_07B2": {
-   "seg": 15703,
-   "off": 1970,
-   "grounding": "f_0894_000E: mov es,[8030] (3D57); cmp word ptr es:[07B2],1"
-  },
   "fd_3D57_07E8": {
    "seg": 15703,
    "off": 2024,
    "alias_of": "CasteAuto"
-  },
-  "fd_3D57_0A8C": {
-   "seg": 15703,
-   "off": 2700,
-   "grounding": "DrawLegs (0250:2744): mov al,es:[A8C(+si/di/k)]; cbw (signed leg offset table)"
   },
   "fd_3E1D_0180": {
    "seg": 15901,
@@ -31037,11 +31084,6 @@
    "seg": 19879,
    "off": 0,
    "alias_of": "PherMapRT"
-  },
-  "fd_4DA7_0800": {
-   "seg": 19879,
-   "off": 2048,
-   "grounding": "data-only TU data:3E1D: 256-byte saved-game header after PherMapRT in the file's second far segment (UNIT8_DATA, FARSEG-1 64K split); S09's save table (4E4B) points to it"
   },
   "fd_50F6_01FE": {
    "seg": 20726,
@@ -31168,16 +31210,6 @@
    "off": 4270,
    "alias_of": "StargLife"
   },
-  "fd_50F6_37D2": {
-   "seg": 20726,
-   "off": 14290,
-   "grounding": "PreDrawSpider: mov es,[7ED6]; es:[37D2]=500 then SpidX/16-x-3 (Win16 spiderTileLeft)"
-  },
-  "fd_50F6_37D4": {
-   "seg": 20726,
-   "off": 14292,
-   "grounding": "PreDrawSpider: mov es,[7ED8]; es:[37D4]=500 then SpidY/16-y-3 (Win16 spiderTileTop)"
-  },
   "fd_50F6_380E": {
    "seg": 20726,
    "off": 14350,
@@ -31238,20 +31270,10 @@
    "off": 18578,
    "alias_of": "win_offsets"
   },
-  "fd_55B3_16C2": {
-   "seg": 21939,
-   "off": 5826,
-   "grounding": "DGROUP _DATA 16C2-1811: ninth 56-entry instrument table {int kind; void far *p} (kinds 1 DAC samples, 3 PSG), stride 150h after fd_55B3_0C42..1572; its 55 far pointers are _DATA-segment fixups of the 00B8-1811 object (S27 relocations #950-#1000 region); no code reference found"
-  },
   "fd_55B3_38A0": {
    "seg": 21939,
    "off": 14496,
    "grounding": "main: mov es,[83C8] (CONST 55B3); mov es:[38A0],8 - far-declared DGROUP int (worker rootF)"
-  },
-  "fd_55B3_5AA2": {
-   "seg": 21939,
-   "off": 23202,
-   "grounding": "o10_35F5_0384: mov cx,es:[5AA2] (es = CONST 89E4 = 55B3); clamp of pull-down rect bottom (screen height)"
   },
   "fontWidth": {
    "seg": 21939,
@@ -31318,56 +31340,6 @@
    "off": 7400,
    "grounding": "main: mov byte ptr [1CE8],1 (first statement) (worker rootF)"
   },
-  "g_1F9E": {
-   "seg": 21939,
-   "off": 8094,
-   "grounding": "o00_3126_0000/0137/04D8/06A3: lea bx,[1F9Eh]; xlat (100-byte pattern table of display driver S00)"
-  },
-  "g_2002": {
-   "seg": 21939,
-   "off": 8194,
-   "grounding": "o00_3126_026A/03A9/04D8/06A3: lea bx,[2002h]; xlat (100-byte pattern table of display driver S00, used when g_3DB2 != 140h)"
-  },
-  "g_2078": {
-   "seg": 21939,
-   "off": 8312,
-   "grounding": "o00_31AD_1468: les ax,ss:[bx+2078h] indexed by the BIOS EGA memory bits (0:0487h & 60h) - dword table 10000h,20000h,30000h,40000h of display driver S00"
-  },
-  "g_35D2": {
-   "seg": 21939,
-   "off": 13778,
-   "grounding": "S21 o21_39C7_0000/003C/008C: Device0 word pair base (mov di,35D2; [di],[di+2] adapter/display results); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)"
-  },
-  "g_35D6": {
-   "seg": 21939,
-   "off": 13782,
-   "grounding": "S21 o21_39C7_0000/003C/008C: EGA switch -> display type table (mov bx,35D6; xlat); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)"
-  },
-  "g_35DC": {
-   "seg": 21939,
-   "off": 13788,
-   "grounding": "S21 o21_39C7_0000/003C/008C: INT 10h 1A00h display combination code table (mov ax,[bx+35DC]); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)"
-  },
-  "g_35F6": {
-   "seg": 21939,
-   "off": 13814,
-   "grounding": "S21 o21_39C7_0000/003C/008C: adapter test table: (flag byte, near proc offset) triples (mov si,35F6; lodsb; lodsw; call ax); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)"
-  },
-  "g_35F9": {
-   "seg": 21939,
-   "off": 13817,
-   "grounding": "S21 o21_39C7_0000/003C/008C: EGA test flag byte of the adapter test table (mov byte [35F9],0/1); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)"
-  },
-  "g_35FC": {
-   "seg": 21939,
-   "off": 13820,
-   "grounding": "S21 o21_39C7_0000/003C/008C: CGA test flag byte of the adapter test table (mov byte [35FC],0/1); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)"
-  },
-  "g_35FF": {
-   "seg": 21939,
-   "off": 13823,
-   "grounding": "S21 o21_39C7_0000/003C/008C: mono test flag byte of the adapter test table (mov byte [35FF],0/1); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)"
-  },
   "g_4332": {
    "seg": 21939,
    "off": 17202,
@@ -31383,16 +31355,6 @@
    "off": 22362,
    "grounding": "root:1E57 clip unit _DATA: word/far pointer at DGROUP 575A referenced by module 1E57 (dataref)"
   },
-  "g_584C": {
-   "seg": 21939,
-   "off": 22604,
-   "grounding": "root:1E57 clip unit _DATA: word/far pointer at DGROUP 584C referenced by module 1E57 (dataref)"
-  },
-  "g_5F1D": {
-   "seg": 21939,
-   "off": 24349,
-   "grounding": "f_1FBD_0000: byte cleared before rendering (mov byte [5F1D],0)"
-  },
   "g_5FF8": {
    "seg": 21939,
    "off": 24568,
@@ -31402,11 +31364,6 @@
    "seg": 21939,
    "off": 30066,
    "grounding": "f_284A_0013: mov word ptr [7572],0"
-  },
-  "g_8BA2": {
-   "seg": 21939,
-   "off": 35746,
-   "grounding": "f_0093_008F: mov [8BA2],ax (DS=DGROUP)"
   },
   "g_9230": {
    "seg": 21939,
@@ -31449,6 +31406,18 @@
    ],
    "name_kind": "descriptive"
   },
+  "gfx_adapter_probe_sequence": {
+   "seg": 21939,
+   "off": 13814,
+   "grounding": "S21 o21_39C7_0000/003C/008C: adapter test table: (flag byte, near proc offset) triples (mov si,35F6; lodsb; lodsw; call ax); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)",
+   "history": [
+    {
+     "was": "g_35F6",
+     "why": "DOS probe walks four enabled-byte/near-procedure-offset triples at 55B3:35F6 using LODSB/LODSW/CALL AX. Existing private TestSequence association."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
   "gfx_background_colour": {
    "seg": 21939,
    "off": 15842,
@@ -31469,6 +31438,18 @@
     {
      "was": "g_3DE3",
      "why": "DOS Byte following background colour low byte; VGA8 text/image expansion loads it and word attribute setters include it. No independent colour or buffer extent is claimed."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "gfx_bios_display_code_pairs": {
+   "seg": 21939,
+   "off": 13788,
+   "grounding": "S21 o21_39C7_0000/003C/008C: INT 10h 1A00h display combination code table (mov ax,[bx+35DC]); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)",
+   "history": [
+    {
+     "was": "g_35DC",
+     "why": "DOS FindPS2 indexes 26-byte subsystem/display pairs by doubled INT10 AX=1A00 display combination codes at 55B3:35DC. Existing private DCCtable association."
     }
    ],
    "name_kind": "descriptive"
@@ -31749,6 +31730,18 @@
    ],
    "name_kind": "descriptive"
   },
+  "gfx_ega_switch_displays": {
+   "seg": 21939,
+   "off": 13782,
+   "grounding": "S21 o21_39C7_0000/003C/008C: EGA switch -> display type table (mov bx,35D6; xlat); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)",
+   "history": [
+    {
+     "was": "g_35D6",
+     "why": "DOS FindEGA shifts BIOS CL right once and XLATs six-byte display-type table at 55B3:35D6. Existing private EGADisplays association."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
   "gfx_empty_callback_pointer": {
    "seg": 21939,
    "off": 15860,
@@ -32013,6 +32006,18 @@
    ],
    "name_kind": "descriptive"
   },
+  "gfx_planar_capacity_lookup": {
+   "seg": 21939,
+   "off": 8312,
+   "grounding": "o00_31AD_1468: les ax,ss:[bx+2078h] indexed by the BIOS EGA memory bits (0:0487h & 60h) - dword table 10000h,20000h,30000h,40000h of display driver S00",
+   "history": [
+    {
+     "was": "g_2078",
+     "why": "DOS gfx_planar_video_capacity reads overlapping dword windows at offsets (BIOS[487h]&60h)>>4 = 0,2,4,6. Eight stored dwords, only first ten bytes consumed by this reader; byte-size units deliberately unclaimed."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
   "gfx_planar_colour_map": {
    "seg": 21939,
    "off": 8456,
@@ -32049,6 +32054,30 @@
    ],
    "name_kind": "descriptive"
   },
+  "gfx_planar_pack2_patterns": {
+   "seg": 21939,
+   "off": 8094,
+   "grounding": "o00_3126_0000/0137/04D8/06A3: lea bx,[1F9Eh]; xlat (100-byte pattern table of display driver S00)",
+   "history": [
+    {
+     "was": "g_1F9E",
+     "why": "DOS planar map128/map64 pack2 XLAT four-byte records at DGROUP:1F9E; pack8 selects same table when width != 320. 25 four-plane patterns; no colour names inferred."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "gfx_planar_pack4_patterns": {
+   "seg": 21939,
+   "off": 8194,
+   "grounding": "o00_3126_026A/03A9/04D8/06A3: lea bx,[2002h]; xlat (100-byte pattern table of display driver S00, used when g_3DB2 != 140h)",
+   "history": [
+    {
+     "was": "g_2002",
+     "why": "DOS planar map128/map64 pack4 XLAT four-byte records at DGROUP:2002; pack8 selects this table when width == 320. 25 four-plane patterns; stale registry condition reversed."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
   "gfx_primary_font_offset": {
    "seg": 21939,
    "off": 15784,
@@ -32069,6 +32098,54 @@
     {
      "was": "g_3DAA",
      "why": "55B3:3DAA: planar_raster reads this word with the preceding offset and writes both into the current font pointer. DOS witnesses: S00:31AD:1AC4 gfx_planar_select_tiny_font."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "gfx_probe_adapter_results": {
+   "seg": 21939,
+   "off": 13778,
+   "grounding": "S21 o21_39C7_0000/003C/008C: Device0 word pair base (mov di,35D2; [di],[di+2] adapter/display results); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)",
+   "history": [
+    {
+     "was": "g_35D2",
+     "why": "DOS adapter probe clears [DI] and [DI+2] at 55B3:35D2, fills subsystem low/display high pairs, orders active first, returns first word. Existing private Device0 association, not an original SimAnt name."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "gfx_probe_cga_enabled": {
+   "seg": 21939,
+   "off": 13820,
+   "grounding": "S21 o21_39C7_0000/003C/008C: CGA test flag byte of the adapter test table (mov byte [35FC],0/1); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)",
+   "history": [
+    {
+     "was": "g_35FC",
+     "why": "DOS enable byte of the CGA probe triple at 55B3:35FC; set at start, cleared by display-code/EGA resolution. Existing private CGAflag association."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "gfx_probe_ega_enabled": {
+   "seg": 21939,
+   "off": 13817,
+   "grounding": "S21 o21_39C7_0000/003C/008C: EGA test flag byte of the adapter test table (mov byte [35F9],0/1); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)",
+   "history": [
+    {
+     "was": "g_35F9",
+     "why": "DOS enable byte of the EGA probe triple at 55B3:35F9; set at probe start, cleared when BIOS display codes resolve it. Existing private EGAflag association."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "gfx_probe_mono_enabled": {
+   "seg": 21939,
+   "off": 13823,
+   "grounding": "S21 o21_39C7_0000/003C/008C: mono test flag byte of the adapter test table (mov byte [35FF],0/1); Wilton VIDEO_ID data, defined by the S21 assembly object (48 bytes 35D2-3601)",
+   "history": [
+    {
+     "was": "g_35FF",
+     "why": "DOS enable byte of mono probe triple at 55B3:35FF; set at start, modified by display-code/EGA probes. Existing private Monoflag association."
     }
    ],
    "name_kind": "descriptive"
@@ -32237,6 +32314,18 @@
     {
      "was": "g_3DAE",
      "why": "55B3:3DAE: mono, planar, Tandy and VGA raster code load this word into ES before accessing the selected screen bitmap. DOS witnesses: S00:31AD:1AE7 gfx_planar_init_320x200, S00:31AD:2AB4 gfx_planar_init_640x350, S00:31AD:2AE5 gfx_planar_init_640x480."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "gfx_screen_clip_bottom": {
+   "seg": 21939,
+   "off": 23202,
+   "grounding": "o10_35F5_0384: mov cx,es:[5AA2] (es = CONST 89E4 = 55B3); clamp of pull-down rect bottom (screen height)",
+   "history": [
+    {
+     "was": "fd_55B3_5AA2",
+     "why": "Existing program alias proves signed rectangle bottom at gfx_screen_clip_list+6; menu_screen_right_bottom[1] same address. Original watched replay observes driver initialization and340 accesses at this word. Metadata-only name; no new storage or representation change."
     }
    ],
    "name_kind": "descriptive"
@@ -34587,6 +34676,22 @@
    ],
    "name_kind": "descriptive"
   },
+  "red_yard_population_tail": {
+   "seg": 15703,
+   "off": 388,
+   "grounding": "f_0BE8_0002: mov es,[DS:810A] (CONST 3D57); mov byte es:[bx+0184],14 bx=SRand1(6)<<4",
+   "history": [
+    {
+     "was": "fd_3D57_0184",
+     "why": "DOS YMapPopR starts at 3D57:0164 and the [12][16] view spans 192 bytes; this 160-byte object is bytes32..191. Original watched replay observes 160 initialization stores, three population stores and477 SimColonies reads within the tail; no separate historical owner inferred."
+    },
+    {
+     "was": "YMapPopR_tail",
+     "why": "Bytes32..191 of the192-byte red yard population view rooted at3D57:0164 ([12][16]); no separate historical object is inferred. Correction to the preceding review: the477 observed reads at runtime3E19:1F67 are DOS S06:35F5:1F67 in SimColonies, not SaveGame. The replay also observes160 initialization stores and three population stores. SaveRec28 separately establishes serialization of the complete192-byte view. See SimColonies.txt and watch-summary.json."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
   "save_last_filename": {
    "seg": 20726,
    "off": 14434,
@@ -34607,6 +34712,18 @@
     {
      "was": "fd_4E4B_0000",
      "why": "4E4B:0000: SaveGame and LoadGame walk this table, multiplying each record's element size and count and reading or writing its pointed storage. DOS witnesses: S09:35F5:0000 LoadGame, S09:35F5:0188 SaveGame."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "simulation_lfsr_state": {
+   "seg": 21939,
+   "off": 35746,
+   "grounding": "f_0093_008F: mov [8BA2],ax (DS=DGROUP)",
+   "history": [
+    {
+     "was": "g_8BA2",
+     "why": "DOS SetSRandSeed/GetSRandSeed and SRand variants read/write private 16-bit state at DGROUP:8BA2, feedback 1BF5h; existing static seed kept private by whole-TU binding draft."
     }
    ],
    "name_kind": "descriptive"
@@ -35175,6 +35292,18 @@
    ],
    "name_kind": "descriptive"
   },
+  "spider_diagonal_leg_anchor_x": {
+   "seg": 15703,
+   "off": 2700,
+   "grounding": "DrawLegs (0250:2744): mov al,es:[A8C(+si/di/k)]; cbw (signed leg offset table)",
+   "history": [
+    {
+     "was": "fd_3D57_0A8C",
+     "why": "DOS DrawLegs adds signed four-byte anchors to x for heading1 and rotates/reflections for other diagonal headings, paired with Dy and diagonal leg endpoints. No body angle or unit beyond pixels inferred."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
   "spider_message_variant": {
    "seg": 15703,
    "off": 2450,
@@ -35183,6 +35312,30 @@
     {
      "was": "fd_3D57_0992",
      "why": "3D57:0992: DrawSpider increments it modulo five and indexes SpiderMsgs by SMode times five plus this value. DOS witnesses: root:0250:18E7 DrawSpider."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "spider_redraw_tile_left": {
+   "seg": 20726,
+   "off": 14290,
+   "grounding": "PreDrawSpider: mov es,[7ED6]; es:[37D2]=500 then SpidX/16-x-3 (Win16 spiderTileLeft)",
+   "history": [
+    {
+     "was": "fd_50F6_37D2",
+     "why": "DOS PreDrawSpider stores 500 (disabled), then SpidX/16-viewX-3; DrawSpider traverses seven columns from it; coordinates relative to edit view."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "spider_redraw_tile_top": {
+   "seg": 20726,
+   "off": 14292,
+   "grounding": "PreDrawSpider: mov es,[7ED8]; es:[37D4]=500 then SpidY/16-y-3 (Win16 spiderTileTop)",
+   "history": [
+    {
+     "was": "fd_50F6_37D4",
+     "why": "DOS PreDrawSpider stores 500 (disabled), then SpidY/16-viewY-3; DrawSpider traverses seven rows from it; coordinates relative to edit view."
     }
    ],
    "name_kind": "descriptive"
@@ -35349,6 +35502,18 @@
     {
      "was": "g_5ECE",
      "why": "55B3:5ECE: bitmap_text copies the input string into this buffer then reads it while producing the bitmap; the current assembly reserves 79 bytes. DOS witnesses: root:1FBD:0000 GPutStr."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "text_bitmap_string_terminator": {
+   "seg": 21939,
+   "off": 24349,
+   "grounding": "f_1FBD_0000: byte cleared before rendering (mov byte [5F1D],0)",
+   "history": [
+    {
+     "was": "g_5F1D",
+     "why": "DOS GPutStr copies at most80 bytes into a 79-byte string copy plus this byte, then clears this byte in both font-width branches. Original bounded cases lengths1,78,79,80,81 confirm maximum79 rendered characters and a zero terminator, widths4 and8; bounded.json."
     }
    ],
    "name_kind": "descriptive"

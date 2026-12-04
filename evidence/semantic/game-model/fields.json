@@ -10634,7 +10634,7 @@
           "citation": {
             "path": "src/ui/edit_view.c",
             "line": 1841,
-            "anchor": "if (!fd_3D57_07B2 || ELayerMode != EDIT_SCENT_NONE)",
+            "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)",
             "function": "DrawCurBalloons"
           }
         },
@@ -13753,7 +13753,7 @@
     {
       "function": "CountAnts",
       "path": "src/simulation/food_water_counts.c",
-      "normalized_tokens_sha256": "174dbc3b1e0c77df0f607d4c3a2ca3ed3f0e526d181e84a0677fd41c97f0222f",
+      "normalized_tokens_sha256": "ce866de9d7df0bfa6719cf4bc6cb009710f1bc3ad51d2b8cda3f9c131dda8e00",
       "original_sha256": "682caad5e260937e394273666921b038fdaf18a3fb58a4a56c4a86ae9514827b",
       "original_extent": {
         "unit": "root",
@@ -13933,7 +13933,7 @@
     {
       "function": "DrawBalloons",
       "path": "src/ui/edit_view.c",
-      "normalized_tokens_sha256": "46e5e0a87bab1ec203af7a6f17517e9d280fbb072637dac5fcf334c02a45314b",
+      "normalized_tokens_sha256": "f6c45d933d4bc04bca34bf3fb7fe20308ecc015e8e2b698b4602703797db160a",
       "original_sha256": "01de7093e277111b16f32f040f34862177e20ad2e5ee5d0c4a8ca52b52cfde04",
       "original_extent": {
         "unit": "root",
@@ -13945,7 +13945,7 @@
     {
       "function": "DrawCurBalloons",
       "path": "src/ui/edit_view.c",
-      "normalized_tokens_sha256": "d1d11a1ecae9653ded6f63ef445a3c433f5d130fae70070d4d899249fb6f4ca3",
+      "normalized_tokens_sha256": "55117168a43421d6f891f805823619aa9a76da8154e2e8149c0c2bed82e64a52",
       "original_sha256": "8321fb9488615fc252bb7a43316fe4f39b699530296fff3b1f4a68013989799a",
       "original_extent": {
         "unit": "root",
@@ -14006,7 +14006,7 @@
     {
       "function": "DrawSpider",
       "path": "src/ui/edit_view.c",
-      "normalized_tokens_sha256": "3a0d3b0bc53b947765e5bf6ff1ff51ece26da06c6d527ecef28040ab89493188",
+      "normalized_tokens_sha256": "c44a02a39e169a196f2680ee499c7114f4ce8b72e115c1e8aea77ce5d0c24ed8",
       "original_sha256": "8dd6e981d93377f763d6ede6e05e68569b6efe25afc2943cf4d0657250d72ae1",
       "original_extent": {
         "unit": "root",
@@ -14414,7 +14414,7 @@
     {
       "function": "LoadGame",
       "path": "src/ui/save_load.c",
-      "normalized_tokens_sha256": "0140a722faea80d19352c4910ce88b04ddb3eabb07cf28c5ee76bd5333f4af1b",
+      "normalized_tokens_sha256": "56566319ae0d3568e49317874e74ad441a421b804a5f383f813dc7f50fcf5b44",
       "original_sha256": "55ad571b98e288e6b799531ae18d9a0cddb2a9f16e4190d5c1fba4c932967227",
       "original_extent": {
         "unit": "S09",
@@ -14546,7 +14546,7 @@
     {
       "function": "PreDrawSpider",
       "path": "src/ui/edit_view.c",
-      "normalized_tokens_sha256": "8f289d30a97960f0a34ed00a60c0d80b4e6042158f2db820ca9e12efd002a121",
+      "normalized_tokens_sha256": "a0f91514cead2f689b2cb3c61cd5b635b0ace0b5896df560a7cc926870257980",
       "original_sha256": "7b86eb024326df9f8956a6b1a9d7b483d67ea00f4ffb58cb926d5256be674fbd",
       "original_extent": {
         "unit": "root",
@@ -15086,7 +15086,7 @@
     {
       "function": "edit_render_viewport",
       "path": "src/ui/edit_view.c",
-      "normalized_tokens_sha256": "7e17be11e8bc61ddb0baddeca5fb6dc58370268b7db1c663c75f77195119c508",
+      "normalized_tokens_sha256": "0319d497069eed78650f4339768bad2532a2d465a7e761ad7b840e2b79aec5d8",
       "original_sha256": "1d5843d5861d9448a3b4d6d4d790844be0b8f27d8d68ea534a362397744da785",
       "original_extent": {
         "unit": "root",
@@ -15413,7 +15413,7 @@
       "symbol": "MapPlane2EditTab",
       "citation": {
         "path": "src/simulation/tables.c",
-        "line": 238,
+        "line": 244,
         "anchor": "unsigned char far MapPlane2EditTab[8] = {\n    EDIT_MODE_SURFACE, 0x00, EDIT_MODE_SURFACE, 0x00, EDIT_MODE_BLACK_NEST, 0x00, EDIT_MODE_RED_NEST, 0x00\n};"
       },
       "normalized_tokens_sha256": "f56d6b92dd1241d5c6326adae0285c8e4ff48daeeddef93af393a40608a93e31"
@@ -15422,7 +15422,7 @@
       "symbol": "ExpSubStates",
       "citation": {
         "path": "src/simulation/tables.c",
-        "line": 232,
+        "line": 238,
         "anchor": "unsigned char far ExpSubStates[8] = {\n    0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF\n};"
       },
       "normalized_tokens_sha256": "168d8742cd97e0c8d0986382751a5b689df08e37ae0acefb93424bb900a6292c"
@@ -15431,7 +15431,7 @@
       "symbol": "OptionStates",
       "citation": {
         "path": "src/simulation/tables.c",
-        "line": 221,
+        "line": 223,
         "anchor": "unsigned char far OptionStates[2] = { 0 };"
       },
       "normalized_tokens_sha256": "bc56975f5b3880ee148ab93bf16db5e2ce0c683f1db129322cc2956233e8aece"
@@ -15440,7 +15440,7 @@
       "symbol": "MapMode",
       "citation": {
         "path": "src/simulation/tables.c",
-        "line": 241,
+        "line": 247,
         "anchor": "unsigned char far MapMode[4] = {\n    0x01, 0x00, 0x01, 0x00\n};"
       },
       "normalized_tokens_sha256": "8834e5f75797cb0550e3b45e80a9d8e4726c2860e53b6c14b5227799da303f73"
@@ -15449,7 +15449,7 @@
       "symbol": "GameSpeed",
       "citation": {
         "path": "src/simulation/tables.c",
-        "line": 244,
+        "line": 250,
         "anchor": "unsigned char far GameSpeed[14] = {\n    GAME_SPEED_NORMAL, 0x00, 0x15, 0x00, 0x07, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x01, 0x02, 0x03\n};"
       },
       "normalized_tokens_sha256": "f9b6a3977fd275c6933b564ae2282bbb8f3a8c69880d71707427ef503350ec0d"

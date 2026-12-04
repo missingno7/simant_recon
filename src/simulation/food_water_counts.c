@@ -29,7 +29,7 @@ extern void far PictStrnDialog(int a, int b, int c);
 
 extern char far Dx8[8];
 extern char far Dy8[8];
-extern unsigned char far fd_3D57_0184[][16];
+extern unsigned char far red_yard_population_tail[][16];
 extern int far ClearRainFlag;
 extern unsigned char far MapA[128][64];
 extern unsigned char far MapB[64][64];
@@ -165,7 +165,7 @@ void far CountAnts(void)
             BlackWon = 1;
         }
         if (CurGameType == GAME_TYPE_FULL && ColonyTotalRed == 1 && CurYardPnt[0] == 0xb && CurYardPnt[1] == 8)
-            fd_3D57_0184[SRand1(6)][0] = 0x14;
+            red_yard_population_tail[SRand1(6)][0] = 0x14;
     }
     BpopT = CastePopB[3] + CastePopB[1] + CastePopB[2] + CastePopB[4] + CastePopB[5];
     CastePopR[5] = TemCensus[28];

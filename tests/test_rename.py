@@ -28,6 +28,20 @@ def row(old='old', new='fresh', kind='descriptive'):
 
 
 class TokenControls(unittest.TestCase):
+    def test_representation_metadata_requires_existing_exact_address_binding(self):
+        registry = {'data': {'old': {'seg': 0x1000, 'off': 6},
+                             'owner': {'seg': 0x1000, 'off': 0}}}
+        view = {'alias': '_old', 'target': '_owner', 'offset': 6, 'kind': 'data',
+                'view': {'kind': 'signed rectangle field'}}
+        program = {'aliases': [view]}
+        self.assertEqual(r.representation_alias_binding(program, registry, 'old'), view)
+        for change in ({'offset': 4}, {'target': '_missing'}, {'view': {}},
+                       {'kind': 'code'}, {'offset': -1}):
+            bad = {'aliases': [{**view, **change}]}
+            self.assertIsNone(r.representation_alias_binding(bad, registry, 'old'))
+        registry['data']['old']['off'] = 8
+        self.assertIsNone(r.representation_alias_binding(program, registry, 'old'))
+
     def test_headers_replace_only_leading_comments_and_preserve_line_endings(self):
         text = ' /* old evidence */\r\n/* more */\r\n\r\n#include "x.h"\r\n/* function */\r\nint x;\r\n'
         end, old = r.leading_comments(text)

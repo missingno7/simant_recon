@@ -510,8 +510,8 @@ def build() -> int:
 def show(name: str) -> int:
     db = json.loads(OUT.read_text())
     for p in db["pairs"]:
-        if name in (p["dos"], p["win16"], p["win16"].lstrip("_")):
-            print(f"{p['dos']:<22} <-> {p['win16']:<28} {p['confidence']:<9} score {p['score']}  "
+        if name in (p["dos"], p["win16"], (p["win16"] or "").lstrip("_")):
+            print(f"{p['dos']:<22} <-> {p['win16'] or '(DOS only)':<28} {p['confidence']:<9} score {p['score']}  "
                   f"{'; '.join(p['evidence'][:6])}")
     return 0
 

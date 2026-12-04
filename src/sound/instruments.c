@@ -301,7 +301,8 @@ struct Instr snd_regchip_instruments[56] = {
     { SND_DAC, &s_whistle }, { SND_PSG4, 0 }, { SND_PSG4, 0 }
 };
 
-struct Instr fd_55B3_16C2[56] = {
+/* DAC/PSG3 descriptors; no selecting consumer or backend identity is established. */
+struct Instr dac_psg_instrument_descriptors[56] = {
     { SND_DAC, &s_agogo }, { SND_DAC, &s_alert1 }, { SND_DAC, &s_alert2 }, { SND_PSG3, 0 },
     { SND_DAC, &s_beep1 }, { SND_DAC, &s_beep2 }, { SND_DAC, &s_beep3 }, { SND_DAC, &s_birdcall },
     { SND_DAC, &s_brasssyn }, { SND_DAC, &s_bugspray }, { SND_DAC, &s_burp }, { SND_DAC, &s_buzzing },

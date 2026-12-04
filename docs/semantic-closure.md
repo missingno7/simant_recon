@@ -244,3 +244,14 @@ literal does not count as a logic change. The relocation order of `DrawEditGraph
 `DrawCurBalloons` is proven (statement grouping, with positive and negative controls in
 `evidence/codegen/edit_view_record_controls.py`), closing item 5's pending functions.
 `tools/citations.py --since REV` carries citations across literal-to-constant respellings.
+
+### Last opaque names (2026-12-04)
+
+24 more descriptive data names (opaque data 32 -> 9), established from original code, bounded
+original execution with memory watches and address-checked representation views; 22
+functions and 9 data objects stay address-named, each with the specific missing evidence
+recorded (`build/workers/names-2/RESULT.md` in the working tree that produced it). Example:
+`red_yard_population_tail` is bytes 32-191 of the 192-byte red yard population view; its
+477 runtime reads come from `SimColonies`. `tools/modules.py` now writes the manifest with LF
+on Windows. Registry function pins are carried across identifier renames only after token
+equality is shown (`build/workers/integrate-3/repin_renames.py`).

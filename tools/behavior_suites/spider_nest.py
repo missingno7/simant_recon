@@ -121,7 +121,7 @@ def _lfsr_next(machine):
     machine.state["lfsr_seed"] = value
     machine.state.setdefault("lfsr_results", []).append(value)
     b = _behavior()
-    machine.write(b.symbol_address("g_8BA2"), value.to_bytes(2, "little"))
+    machine.write(b.symbol_address("simulation_lfsr_state"), value.to_bytes(2, "little"))
     return value
 
 
@@ -219,7 +219,7 @@ def _spider_observations():
         _range("AlistY", 1000),
         _range("AlistT", 1000),
         _range("ListIndexA", 2),
-        _range("g_8BA2", 2),
+        _range("simulation_lfsr_state", 2),
         _range("MapA", 128 * 64),
         _range("DdPtr", 2),
         _range("DeadX", 100),
@@ -240,7 +240,7 @@ def _spider_case(label: str, *, direction: int, sx: int, sy: int,
         _blob_write("AlistY", bytes(1000)),
         _blob_write("AlistT", bytes(1000)),
         _word_write("ListIndexA", len(ants) if count is None else count),
-        _word_write("g_8BA2", lfsr_seed),
+        _word_write("simulation_lfsr_state", lfsr_seed),
         _word_write("DdPtr", 0),
         _word_write("TERRAINset", 0),
         _blob_write("MapA", bytes(128 * 64)),
@@ -416,7 +416,7 @@ def _nest_observations():
         _range("MapB", 64 * 64),
         _range("MapR", 64 * 64),
         _range("MapA", 128 * 64),
-        _range("g_8BA2", 2),
+        _range("simulation_lfsr_state", 2),
         _range("HoleMapB", 64),
         _range("HoleMapR", 64),
     ]
@@ -433,7 +433,7 @@ def _nest_case(label: str, *, plane: int, x: int, y: int, ant_type: int,
         _word_write("MePlane", plane),
         _word_write("MeLocX", x),
         _word_write("MeLocY", y),
-        _word_write("g_8BA2", 0xBEEF),
+        _word_write("simulation_lfsr_state", 0xBEEF),
         _blob_write("LifeB", bytes([life_fill & 0xFF]) * (64 * 64)),
         _blob_write("LifeR", bytes([life_fill & 0xFF]) * (64 * 64)),
         _blob_write("MapB", bytes([map_fill & 0xFF]) * (64 * 64)),

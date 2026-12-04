@@ -36,7 +36,7 @@ struct SaveRec {
 
 extern int far gGameNeedsSaving;
 extern int far CurGameType;
-extern int far fd_3D57_07AA;
+extern int far MusicAndEffectsOptions;
 extern char far save_last_filename[];
 extern struct SaveRec far save_record_table[];
 
@@ -148,7 +148,7 @@ done:
             SetMenuEntries();
             PauseGame(GAME_PAUSED);
             DoLoadInitializations();
-            if (fd_3D57_07AA == 0)
+            if (MusicAndEffectsOptions == 0)
                 StopSong();
         }
     }

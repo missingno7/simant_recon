@@ -463,8 +463,8 @@ def _balloon_case(label, *, mode=1, plane=0, x=80, y=80, picw=8, pich=8,
         (b.symbol_address("edit_view_columns_tiles"), _w(40)), (b.symbol_address("edit_view_rows_tiles"), _w(30)),
         (b.symbol_address("editTileRect"), _w(0) + _w(0) + _w(640) + _w(480)),
         (b.symbol_address("edit_tile_renderer_kind"), _w(mode)),
-        (b.symbol_address("fd_50F6_37D2"), _w(0 if spider_clip else 500)),
-        (b.symbol_address("fd_50F6_37D4"), _w(0 if spider_clip else 500)),
+        (b.symbol_address("spider_redraw_tile_left"), _w(0 if spider_clip else 500)),
+        (b.symbol_address("spider_redraw_tile_top"), _w(0 if spider_clip else 500)),
         # noems allocations compare free-block segments with this DOS limit;
         # keep the entire deterministic arena below the boundary.
         (b.symbol_address("mem_ems_boundary_segment"), _w(memory_suite.HEAP_SEG + 0x100)),

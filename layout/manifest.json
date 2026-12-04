@@ -18,13 +18,34 @@
    },
    "lang": "asm",
    "source_origin": "asm-transcribed: work/ovlA/d2a.py@82fd68401b90aba50d1c43aee3550792510f13e697c45118e373c31aaf2401fb",
+   "source_name_kind": "descriptive",
+   "source_path_history": [
+    {
+     "was": "src/S00/m3126.asm",
+     "why": "Builds the small map pixel tables used by the planar display driver. It also defines dither and palette data and the driver dispatch table."
+    }
+   ],
+   "windows_group": "none (DOS only)",
+   "summary": "Builds the small map pixel tables used by the planar display driver. It also defines dither and palette data and the driver dispatch table.",
+   "file_header": {
+    "text": "Builds the small map pixel tables used by the planar display driver. It also defines dither\nand palette data and the driver dispatch table.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS: overlay section 0 (S00); segment 3126; complete original translation unit.\nWindows: none (DOS only), based on the platform-specific code or DOS release data.\nBuild profile: masm510; /Mx.\n\nDescriptive symbol notes from DOS (names are ours):\ngfx_planar_dispatch_pointer: Far pointer initialized to DispatchS00, consumed by\n  gfx_planar_install_dispatch to install 25 raster callbacks.",
+    "name_kind": "descriptive",
+    "why": "DOS semantic symbol review; preserve earlier module evidence, add descriptive contracts without changing code or storage.",
+    "evidence": [
+     {
+      "old": "g_20FC",
+      "new": "gfx_planar_dispatch_pointer",
+      "fact": "DOS Far pointer initialized to DispatchS00, consumed by gfx_planar_install_dispatch to install 25 raster callbacks."
+     }
+    ]
+   },
    "asm_evidence": "Historical compiler-exclusion experiments and current source authority: evidence/canonical/historical-assembly.json; active reproductions: docs/codegen-rules.md.",
    "extent": {
     "start": 201312,
     "end": 203475
    },
    "source": "src/platform/video/planar_minimap.asm",
-   "source_sha256": "55bbeb299ef67fe2c8f927606a52066aa3dcf424ff234cb290ac043e15321736",
+   "source_sha256": "90f57f349bce924e1295dd0a77e8dfe6e541ce0248b99d3c32121ea23fc07e83",
    "claims": [
     {
      "name": "gfx_planar_map128_pack2",
@@ -105,28 +126,7 @@
     }
    ],
    "scaffold": [],
-   "object_sha256": "48e2efb0ace9365f6dad69f9d30c37a6c2b92aabfd8247c194e44975d187afdd",
-   "source_name_kind": "descriptive",
-   "source_path_history": [
-    {
-     "was": "src/S00/m3126.asm",
-     "why": "Builds the small map pixel tables used by the planar display driver. It also defines dither and palette data and the driver dispatch table."
-    }
-   ],
-   "summary": "Builds the small map pixel tables used by the planar display driver. It also defines dither and palette data and the driver dispatch table.",
-   "windows_group": "none (DOS only)",
-   "file_header": {
-    "text": "Builds the small map pixel tables used by the planar display driver. It also defines dither\nand palette data and the driver dispatch table.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS: overlay section 0 (S00); segment 3126; complete original translation unit.\nWindows: none (DOS only), based on the platform-specific code or DOS release data.\nBuild profile: masm510; /Mx.\n\nDescriptive symbol notes from DOS (names are ours):\ngfx_planar_dispatch_pointer: Far pointer initialized to DispatchS00, consumed by\n  gfx_planar_install_dispatch to install 25 raster callbacks.",
-    "name_kind": "descriptive",
-    "why": "DOS semantic symbol review; preserve earlier module evidence, add descriptive contracts without changing code or storage.",
-    "evidence": [
-     {
-      "old": "g_20FC",
-      "new": "gfx_planar_dispatch_pointer",
-      "fact": "DOS Far pointer initialized to DispatchS00, consumed by gfx_planar_install_dispatch to install 25 raster callbacks."
-     }
-    ]
-   }
+   "object_sha256": "2a452b8b9d876fe632a588443ce45d530839c16b7c7b69a7365b332a069e9468"
   },
   "S00:31AD": {
    "unit": "S00",
@@ -144,7 +144,7 @@
     "end": 214403
    },
    "source": "src/platform/video/planar_raster.asm",
-   "source_sha256": "40535f5497c3694c1cb3712617b1e8d17c78e6d090f92f4b638317d8bb8d70a9",
+   "source_sha256": "5e1789ea4b716cd7db51adf3672e86355272aa98c96ea23202172ac613f24d2b",
    "claims": [
     {
      "name": "gfx_planar_dither_box",
@@ -632,7 +632,7 @@
     }
    ],
    "scaffold": [],
-   "object_sha256": "1051367ced7d8fd440708865d64e0cc12d0f28ecc4613572e31b405ea98ff350",
+   "object_sha256": "817b9a385c92a973d957bffe24934452dc6fa11fc5b07a42fa01fa68207d97c5",
    "source_name_kind": "descriptive",
    "source_path_history": [
     {
@@ -4780,7 +4780,7 @@
     "end": 225002
    },
    "source": "src/ui/save_load.c",
-   "source_sha256": "09073952c56b722ab30645856cf8a001b54d99e5eeaed6e6d4230a893c325b7d",
+   "source_sha256": "42e7b623f0aca660fe0cf8ca6339b2620ec57d5c24e7ac8584b9995cf73324b9",
    "claims": [
     {
      "name": "LoadGame",
@@ -4851,7 +4851,7 @@
     }
    ],
    "scaffold": [],
-   "object_sha256": "c3024476ff4b52d454794d7a448041dfe11220038398badce5d4bb16f42805bf"
+   "object_sha256": "ad82afd19528f970dfc56caec720ef9285271d13a62c3dd1900328bc6b569840"
   },
   "S09:36EE": {
    "unit": "S09",
@@ -8337,7 +8337,7 @@
     "end": 237128
    },
    "source": "src/platform/video/adapter_probe.asm",
-   "source_sha256": "a664f533ea2ac8ea4087b1635bf4b945df55d4c30af531580b4b221a68efdd6b",
+   "source_sha256": "8f82f8c2ea929a6c6c50095325d2534f58f4c6a95397c5341eba840d1d71cdd5",
    "claims": [
     {
      "name": "gfx_probe_display_adapters",
@@ -11379,10 +11379,10 @@
    "link_after": "",
    "kind": "data",
    "source": "src/simulation/tables.c",
-   "source_sha256": "4704ecba09b28c58b958a8f5ec67396be6c52477d0b4ad437135a3fea9d37b44",
+   "source_sha256": "aae8c1d11b7fa389cdae77f6a9c05c0f4acc8b50e3fa8380e7f10143cbbe77c7",
    "claims": [],
    "scaffold": [],
-   "object_sha256": "6fdc562ddb886a3c64b70d050fb9d56d2e5f26ba0245e348344c50a25a7abb3d"
+   "object_sha256": "94ab20efe742ed2eecb27a12eb2eafe2f87f052cec011f01f718fd142c69fa81"
   },
   "data:3E1D": {
    "unit": "data",
@@ -11480,10 +11480,10 @@
    "link_after": "data:3D57",
    "kind": "data",
    "source": "src/simulation/maps_lists.c",
-   "source_sha256": "79aa84ab4d130862d81b2476023dd3b03b029b6a1f401e80822368c9733d229b",
+   "source_sha256": "4a0f9574e968e02ed709485aa24412495c6881f7b6d07c0286c059cda564c503",
    "claims": [],
    "scaffold": [],
-   "object_sha256": "e61495caeb5fd082a108946e48df4b21740492f2715467a30d4925f20ccd5435"
+   "object_sha256": "2cb04d69933378c7fdc30d3fc6ae42a8851cf3b878b7bb6f4b0b8fb96e5656e3"
   },
   "data:55B3@0042": {
    "unit": "data",
@@ -11752,10 +11752,10 @@
    "link_after": "data:55B3@0064",
    "kind": "data",
    "source": "src/sound/instruments.c",
-   "source_sha256": "e0dd2da58ad1073e85318d094e88a80c6446efb3db6c2ceb7025a891030d3114",
+   "source_sha256": "a494d3b88ed2a6e45559706470bdce2aff69631e5ae78b85a240201005e1fa99",
    "claims": [],
    "scaffold": [],
-   "object_sha256": "c6c75333fff27a9e11c7626ccff3c0a075a2c2bbbf492a027571704ba3c1e60c"
+   "object_sha256": "a07b075a81736acae5511c69fa473843894bac383e68cd7296d5ab456dcc5093"
   },
   "root:0000": {
    "unit": "root",
@@ -12293,225 +12293,7 @@
     }
    },
    "lang": "c",
-   "extent": {
-    "start": 2354,
-    "end": 2977
-   },
-   "source": "src/simulation/random.c",
-   "source_sha256": "14f19400ce11438709ad6e6151fca8145a405c37234a3ec1432aca5ea226952b",
-   "claims": [
-    {
-     "name": "SetSRandSeed",
-     "unit": "root",
-     "seg": 147,
-     "off": 143,
-     "size": 20,
-     "target_sha256": "699e2b15c0219a388c64e0fed655407e6a9475e6f71d68b513c7bc31787114b0",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SGIRand",
-     "unit": "root",
-     "seg": 147,
-     "off": 2,
-     "size": 41,
-     "target_sha256": "489615186f20704a00309d9af4feea986d4faa7f3100669567aa6a6619559bee",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SGRand",
-     "unit": "root",
-     "seg": 147,
-     "off": 43,
-     "size": 41,
-     "target_sha256": "ff087bdade3bb6cf6d7a80477aaefeda1db3ee9712f9c4e0f33bf0968fd8e80c",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SGSRand",
-     "unit": "root",
-     "seg": 147,
-     "off": 84,
-     "size": 59,
-     "target_sha256": "f2cb02b8ff2cb58e339c465beab81dffd8f18ceeab26512a3e0bcd51f4b40814",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "GetSRandSeed",
-     "unit": "root",
-     "seg": 147,
-     "off": 163,
-     "size": 13,
-     "target_sha256": "dfa018bc25f58958416e99079763a383dfe007c77dae5cef752b80ba53643b60",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SetRRandSeed",
-     "unit": "root",
-     "seg": 147,
-     "off": 176,
-     "size": 8,
-     "target_sha256": "424dadfcf7b504a3a2053a972f7c12740b8fd864fbbf3e4585bdfd8180c3e6c5",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "GetRRandSeed",
-     "unit": "root",
-     "seg": 147,
-     "off": 184,
-     "size": 22,
-     "target_sha256": "51449eb3a1fa4951e9ccf0c165d410df5f70ac0fcb3f216e78a4c5b69da95238",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SeedSRand",
-     "unit": "root",
-     "seg": 147,
-     "off": 206,
-     "size": 19,
-     "target_sha256": "df6a1126d16ceab8cd88e481fdfdbfed3d9e6547b6a65ace1ca46febaa16d451",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "GROUPED"
-    },
-    {
-     "name": "SeedRRand",
-     "unit": "root",
-     "seg": 147,
-     "off": 225,
-     "size": 55,
-     "target_sha256": "98fb0695427d9ac2a7c990161b803eae4bdfa96882dabcd28c63f6fd99081028",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "GROUPED"
-    },
-    {
-     "name": "RRand",
-     "unit": "root",
-     "seg": 147,
-     "off": 280,
-     "size": 37,
-     "target_sha256": "3fbb5967d813f0752482b5b237d96bb4cd6a2c1617ed496f4eacc5be8b7a5782",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SRand1",
-     "unit": "root",
-     "seg": 147,
-     "off": 317,
-     "size": 44,
-     "target_sha256": "920ab45c488dd6d29c03e83f13628e35624046bd3a3af4aa8a4eeb289bed7adb",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SRand2",
-     "unit": "root",
-     "seg": 147,
-     "off": 361,
-     "size": 33,
-     "target_sha256": "49d8ec2f6d24bbfbe0d9044e825994665299c6af005b3114f068d0b6efe4a596",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SRand4",
-     "unit": "root",
-     "seg": 147,
-     "off": 394,
-     "size": 33,
-     "target_sha256": "06a9b4be8f2462d5400d48a2bd9af4a6ff8d3b89910f961003a5f30b839b7fc7",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SRand8",
-     "unit": "root",
-     "seg": 147,
-     "off": 427,
-     "size": 33,
-     "target_sha256": "472ccb6b9a094d57f4f5078179451884425ac72d792131c7836bde04fb34fa1f",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SRand16",
-     "unit": "root",
-     "seg": 147,
-     "off": 460,
-     "size": 33,
-     "target_sha256": "00394409c6563bce9a7bfd4ebb82a6f8e4630aaacb66470052e2f77668b555f1",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SRand32",
-     "unit": "root",
-     "seg": 147,
-     "off": 493,
-     "size": 33,
-     "target_sha256": "faf42d52878a661aefa535a24938726f0fb37ef85b7e9116f0359a176639ccbe",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SRand64",
-     "unit": "root",
-     "seg": 147,
-     "off": 526,
-     "size": 33,
-     "target_sha256": "5d42cc2ebca5ecaa73c622ee13a1ad20c86975d166c76682e1eb9ce79f6b4570",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SRand128",
-     "unit": "root",
-     "seg": 147,
-     "off": 559,
-     "size": 33,
-     "target_sha256": "8bcb4c434133960fcba96b825042f1153cf320b51c5237d3c110e62b36f2c262",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    },
-    {
-     "name": "SRand256",
-     "unit": "root",
-     "seg": 147,
-     "off": 592,
-     "size": 33,
-     "target_sha256": "ea054fc339edf9ce0146bd2f6b1edea93c9ce743fc0baa3abcd66c3cfd545c48",
-     "kind": "C",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    }
-   ],
-   "scaffold": [],
-   "object_sha256": "1c29622d239e6e8ab321ce8951001c8e2ac6a4bae62c7ff3841f3f0b6efbb7ce",
+   "source_origin": "hand-written C",
    "source_name_kind": "descriptive",
    "source_path_history": [
     {
@@ -12519,8 +12301,8 @@
      "why": "Provides the simulation random number generators and seed management. It combines an LFSR with the C runtime generator and timing based seeding."
     }
    ],
-   "summary": "Provides the simulation random number generators and seed management. It combines an LFSR with the C runtime generator and timing based seeding.",
    "windows_group": "SIMONE",
+   "summary": "Provides the simulation random number generators and seed management. It combines an LFSR with the C runtime generator and timing based seeding.",
    "file_header": {
     "text": "Provides the simulation random number generators and seed management. It combines an LFSR with\nthe C runtime generator and timing based seeding.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS: resident code; segment 0093; complete original translation unit.\nWindows: SIMONE, from recorded function pairs in the Windows symbol inventory.\nBuild profile: msc600ax; /AL /Os /Oe /Zi.\n\n/Oe leaves unused BP homes for plain autos allocated to SI/DI in SGSRand,\nSeedRRand and RRand. The Windows SetSRandSeed..SRand256 order supports\nthe grouping; the DOS unit adds three two-draw helpers and a BIOS tick reader.\nThe LFSR uses feedback 0x1BF5 and a private seed; R uses C runtime rand().\nSRand1..SRand256 have inline assembly, including dead mov dx,0 and flag\nbranches for which the C experiments did not produce the original form.",
     "name_kind": "descriptive",
@@ -12764,7 +12546,226 @@
       "comment_review": "Retain technical evidence; general header facts are stated above."
      }
     ]
-   }
+   },
+   "extent": {
+    "start": 2354,
+    "end": 2977
+   },
+   "source": "src/simulation/random.c",
+   "source_sha256": "a435e894a473eecf33cf19f3a7897f407c3d9b7837b7fd340404892146468228",
+   "claims": [
+    {
+     "name": "SetSRandSeed",
+     "unit": "root",
+     "seg": 147,
+     "off": 143,
+     "size": 20,
+     "target_sha256": "699e2b15c0219a388c64e0fed655407e6a9475e6f71d68b513c7bc31787114b0",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SGIRand",
+     "unit": "root",
+     "seg": 147,
+     "off": 2,
+     "size": 41,
+     "target_sha256": "489615186f20704a00309d9af4feea986d4faa7f3100669567aa6a6619559bee",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SGRand",
+     "unit": "root",
+     "seg": 147,
+     "off": 43,
+     "size": 41,
+     "target_sha256": "ff087bdade3bb6cf6d7a80477aaefeda1db3ee9712f9c4e0f33bf0968fd8e80c",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SGSRand",
+     "unit": "root",
+     "seg": 147,
+     "off": 84,
+     "size": 59,
+     "target_sha256": "f2cb02b8ff2cb58e339c465beab81dffd8f18ceeab26512a3e0bcd51f4b40814",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "GetSRandSeed",
+     "unit": "root",
+     "seg": 147,
+     "off": 163,
+     "size": 13,
+     "target_sha256": "dfa018bc25f58958416e99079763a383dfe007c77dae5cef752b80ba53643b60",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SetRRandSeed",
+     "unit": "root",
+     "seg": 147,
+     "off": 176,
+     "size": 8,
+     "target_sha256": "424dadfcf7b504a3a2053a972f7c12740b8fd864fbbf3e4585bdfd8180c3e6c5",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "GetRRandSeed",
+     "unit": "root",
+     "seg": 147,
+     "off": 184,
+     "size": 22,
+     "target_sha256": "51449eb3a1fa4951e9ccf0c165d410df5f70ac0fcb3f216e78a4c5b69da95238",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SeedSRand",
+     "unit": "root",
+     "seg": 147,
+     "off": 206,
+     "size": 19,
+     "target_sha256": "df6a1126d16ceab8cd88e481fdfdbfed3d9e6547b6a65ace1ca46febaa16d451",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "GROUPED"
+    },
+    {
+     "name": "SeedRRand",
+     "unit": "root",
+     "seg": 147,
+     "off": 225,
+     "size": 55,
+     "target_sha256": "98fb0695427d9ac2a7c990161b803eae4bdfa96882dabcd28c63f6fd99081028",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "GROUPED"
+    },
+    {
+     "name": "RRand",
+     "unit": "root",
+     "seg": 147,
+     "off": 280,
+     "size": 37,
+     "target_sha256": "3fbb5967d813f0752482b5b237d96bb4cd6a2c1617ed496f4eacc5be8b7a5782",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SRand1",
+     "unit": "root",
+     "seg": 147,
+     "off": 317,
+     "size": 44,
+     "target_sha256": "920ab45c488dd6d29c03e83f13628e35624046bd3a3af4aa8a4eeb289bed7adb",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SRand2",
+     "unit": "root",
+     "seg": 147,
+     "off": 361,
+     "size": 33,
+     "target_sha256": "49d8ec2f6d24bbfbe0d9044e825994665299c6af005b3114f068d0b6efe4a596",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SRand4",
+     "unit": "root",
+     "seg": 147,
+     "off": 394,
+     "size": 33,
+     "target_sha256": "06a9b4be8f2462d5400d48a2bd9af4a6ff8d3b89910f961003a5f30b839b7fc7",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SRand8",
+     "unit": "root",
+     "seg": 147,
+     "off": 427,
+     "size": 33,
+     "target_sha256": "472ccb6b9a094d57f4f5078179451884425ac72d792131c7836bde04fb34fa1f",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SRand16",
+     "unit": "root",
+     "seg": 147,
+     "off": 460,
+     "size": 33,
+     "target_sha256": "00394409c6563bce9a7bfd4ebb82a6f8e4630aaacb66470052e2f77668b555f1",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SRand32",
+     "unit": "root",
+     "seg": 147,
+     "off": 493,
+     "size": 33,
+     "target_sha256": "faf42d52878a661aefa535a24938726f0fb37ef85b7e9116f0359a176639ccbe",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SRand64",
+     "unit": "root",
+     "seg": 147,
+     "off": 526,
+     "size": 33,
+     "target_sha256": "5d42cc2ebca5ecaa73c622ee13a1ad20c86975d166c76682e1eb9ce79f6b4570",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SRand128",
+     "unit": "root",
+     "seg": 147,
+     "off": 559,
+     "size": 33,
+     "target_sha256": "8bcb4c434133960fcba96b825042f1153cf320b51c5237d3c110e62b36f2c262",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    },
+    {
+     "name": "SRand256",
+     "unit": "root",
+     "seg": 147,
+     "off": 592,
+     "size": 33,
+     "target_sha256": "ea054fc339edf9ce0146bd2f6b1edea93c9ce743fc0baa3abcd66c3cfd545c48",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    }
+   ],
+   "scaffold": [],
+   "object_sha256": "699f88cb4f985386aa48581263cc0f8bee1d1b734c0eda1f5543329f589fa2b3"
   },
   "root:00BA": {
    "unit": "root",
@@ -14460,7 +14461,7 @@
     ]
    },
    "source": "src/ui/edit_view.c",
-   "source_sha256": "28e82869bb68d0c5417ed24e5d3b460871c4dcc0176c23c458e0936f0dc0b8e3",
+   "source_sha256": "e15e47e9fdfacfaa670318d024b4aa50b45d91eeb1877f640e06c08c8a2f2330",
    "claims": [
     {
      "name": "edit_scroll_delta",
@@ -15030,7 +15031,7 @@
     }
    ],
    "scaffold": [],
-   "object_sha256": "f681595339370903f2413e2ec79cce17d75f52b146bca9ade37062b793059d49"
+   "object_sha256": "4fac188c05cc90fc0e9db661227b2f54ae9abb27c957b0770905d419b010b40e"
   },
   "root:075B": {
    "unit": "root",
@@ -15774,7 +15775,7 @@
     "end": 44444
    },
    "source": "src/simulation/surface_ants.c",
-   "source_sha256": "d8936a1c75098c1c2d9c07e59428a912780f3f657bf60877a7be08acd58fed22",
+   "source_sha256": "b012802805e2a58fb402ecaf527f2312fe0d71bb5000acea6117560e1d0d7c5e",
    "claims": [
     {
      "name": "DoAntSim",
@@ -16119,7 +16120,7 @@
     }
    ],
    "scaffold": [],
-   "object_sha256": "c64b05a02e0b185fb946a7d6d519b6d2b567d7550ace22f2ac510120ebecd238",
+   "object_sha256": "7ea9eb584c63ffa993e06217c695c55359fc758966fc7290ef141ee81b1908c2",
    "source_name_kind": "descriptive",
    "source_path_history": [
     {
@@ -17286,7 +17287,7 @@
     "end": 52655
    },
    "source": "src/simulation/food_water_counts.c",
-   "source_sha256": "8c0ad051d6335e38a32cc226a52e129879abcc85bad4fa5fc0406fe7dd324ede",
+   "source_sha256": "2ba548a06f12ec50b211dc8e5ee601065d180c394c68d44619bae82d0c240a1c",
    "claims": [
     {
      "name": "IsItDirt",
@@ -17554,7 +17555,7 @@
     }
    ],
    "scaffold": [],
-   "object_sha256": "d3899ed9e217c291cde078cd85fbf7ba9b12b9a3be7f93ffa8ffd332b688c970"
+   "object_sha256": "bef09cac8a2a9512f0c4c089ef010871e38cf4fbe2d9880659b09cb55f890f10"
   },
   "root:0CDB": {
    "unit": "root",
@@ -18956,7 +18957,7 @@
     "end": 69501
    },
    "source": "src/simulation/red_nest.c",
-   "source_sha256": "fc51843cfa76130904cfa2b69a5648f0e3c0c05e0d00ce2dbf8c177d50ee80f5",
+   "source_sha256": "f93f6594c8fb7847e8fcac0d9cf86e02a8fa83a362a46fd2424e26d9ed123fcf",
    "claims": [
     {
      "name": "DoAntSimR",
@@ -19268,7 +19269,7 @@
     }
    ],
    "scaffold": [],
-   "object_sha256": "705c2c497bd65e099f2864abd543cc80bdac5e83d71130439c370e652a77c175"
+   "object_sha256": "03e928d63f4dde3c4a3a7081dd9cca349093189e3d2b8e5916306219561f0502"
   },
   "root:10F7": {
    "unit": "root",
@@ -28056,7 +28057,7 @@
     "end": 128389
    },
    "source": "src/graphics/clip_regions.c",
-   "source_sha256": "b6d9bcc24843ce6355f473d54d0d2f30066f5a1d92a52e359e43a661ba52e066",
+   "source_sha256": "81d64d43ee2303a393080a9e41357f382cd38296b6fbe8f0cbe434cc9885e87a",
    "claims": [
     {
      "name": "clip_list_count_hook_noop",
@@ -28357,7 +28358,7 @@
     }
    ],
    "scaffold": [],
-   "object_sha256": "673c95336f21dac37e6aa8b428d785ff37832d6ed3961af8f8742d9ce206b2db"
+   "object_sha256": "2412648eeefd811cadcdcf96be5e2fe4a34921d4e72ccc9111cbfffaafddbfbf"
   },
   "root:1F58": {
    "unit": "root",
@@ -29028,28 +29029,6 @@
    },
    "lang": "asm",
    "source_origin": "asm-transcribed: work/misc/d2a.py@08db93914b424ae8f748f04861bfae30d35928505444a83add39eb5b0c5a8b57 (version at migration)",
-   "asm_evidence": "Historical compiler-exclusion experiments and current source authority: evidence/canonical/historical-assembly.json; active reproductions: docs/codegen-rules.md.",
-   "extent": {
-    "start": 130000,
-    "end": 130343
-   },
-   "source": "src/graphics/bitmap_text.asm",
-   "source_sha256": "42fae632d17b083e92d3a313d4dbb474f5d33c36ee82f70ab7823672e10e77d2",
-   "claims": [
-    {
-     "name": "GPutStr",
-     "unit": "root",
-     "seg": 8125,
-     "off": 0,
-     "size": 343,
-     "target_sha256": "a703caef8bb3f08ee60abd12bd7d5d7b0fd2659c62abb7a099d0cfd9ed40fcee",
-     "kind": "ASM",
-     "provenance": "EXACT_NATURAL",
-     "reloc_order": "EXACT"
-    }
-   ],
-   "scaffold": [],
-   "object_sha256": "3c2ba9f44ed364bc62367b17f2c18b7d7c57e3e20847817bde7ad615c9c1d40c",
    "source_name_kind": "descriptive",
    "source_path_history": [
     {
@@ -29057,8 +29036,8 @@
      "why": "Draws a string with the bitmap font. It folds accented characters and supports underlining."
     }
    ],
-   "summary": "Draws a string with the bitmap font. It folds accented characters and supports underlining.",
    "windows_group": "GR",
+   "summary": "Draws a string with the bitmap font. It folds accented characters and supports underlining.",
    "file_header": {
     "text": "Draws a string with the bitmap font. It folds accented characters and supports underlining.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS: resident code; segment 1FBD; complete original translation unit.\nWindows: GR, from recorded function pairs in the Windows symbol inventory.\nBuild profile: masm510; /Mx.\n\nRoot code frame 1FBD, linear 1FBD0-1FD27.\nGenuine assembly: push si; push di saves (MSC saves DI first, rule ASM-2) and a BP frame\nwithout stack check ending pop bp without mov sp,bp (ASM-1).",
     "name_kind": "descriptive",
@@ -29119,7 +29098,29 @@
       "comment_review": "Retain technical evidence; general header facts are stated above."
      }
     ]
-   }
+   },
+   "asm_evidence": "Historical compiler-exclusion experiments and current source authority: evidence/canonical/historical-assembly.json; active reproductions: docs/codegen-rules.md.",
+   "extent": {
+    "start": 130000,
+    "end": 130343
+   },
+   "source": "src/graphics/bitmap_text.asm",
+   "source_sha256": "25be8817e87bfa1d51523f98956c573f5ed4df38d082802aeca2ad3fd4f10541",
+   "claims": [
+    {
+     "name": "GPutStr",
+     "unit": "root",
+     "seg": 8125,
+     "off": 0,
+     "size": 343,
+     "target_sha256": "a703caef8bb3f08ee60abd12bd7d5d7b0fd2659c62abb7a099d0cfd9ed40fcee",
+     "kind": "ASM",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
+    }
+   ],
+   "scaffold": [],
+   "object_sha256": "3c2ba9f44ed364bc62367b17f2c18b7d7c57e3e20847817bde7ad615c9c1d40c"
   },
   "root:1FD2": {
    "unit": "root",

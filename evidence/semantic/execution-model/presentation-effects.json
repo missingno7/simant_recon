@@ -146,7 +146,7 @@
         {
           "file": "src/simulation/surface_ants.c",
           "line": 182,
-          "anchor": "if (fd_3D57_07B2 == 1)"
+          "anchor": "if (SillySoundsOptionStorage == 1)"
         },
         {
           "file": "src/ui/edit_view.c",
@@ -161,7 +161,7 @@
         {
           "file": "src/ui/edit_view.c",
           "line": 1841,
-          "anchor": "if (!fd_3D57_07B2 || ELayerMode != EDIT_SCENT_NONE)"
+          "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)"
         },
         {
           "file": "src/ui/edit_view.c",
@@ -933,13 +933,13 @@
       "citations": [
         {
           "file": "src/simulation/tables.c",
-          "line": 221,
+          "line": 223,
           "anchor": "unsigned char far OptionStates[2]"
         },
         {
           "file": "src/simulation/tables.c",
-          "line": 231,
-          "anchor": "fd_3D57_07B2[4]"
+          "line": 237,
+          "anchor": "SillySoundsOptionStorage[4]"
         },
         {
           "file": "src/ui/save_load.c",
@@ -949,7 +949,7 @@
         {
           "file": "src/simulation/surface_ants.c",
           "line": 182,
-          "anchor": "fd_3D57_07B2 == 1"
+          "anchor": "SillySoundsOptionStorage == 1"
         }
       ]
     },

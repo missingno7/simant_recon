@@ -3352,7 +3352,7 @@
         "citations": [
           {
             "path": "src/simulation/random.c",
-            "line": 51,
+            "line": 52,
             "anchor": "int far SGSRand(int range)\n{\n    int first;\n    int second;\n\n    first = SRand1(range);\n    second = SRand1(range);\n    if (second > first)\n        second = first;\n    if (SRand2())\n        second = -second;\n    return second;\n}",
             "function": "SGSRand"
           }

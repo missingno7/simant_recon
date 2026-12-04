@@ -3,7 +3,7 @@
   "function": "DrawBalloons",
   "module": "root:0250",
   "status": "BEHAVIOR_EXACT_CONFIRMED",
-  "definition_sha256": "05928f479344e424cedb61fbec5713dc5eb5e7eb9fff71b92a0a476671004f8a",
+  "definition_sha256": "41db5ab3f146aafd7720ec2a3b52a4dcb24bd24f402fb67784a29ff314272b30",
   "historical_review": {
     "git_commit": "a1938e61452a63581718aee6659829528c3b8635",
     "path": "work/source-only-dos/static-completeness/DrawBalloons.json",
@@ -6349,6 +6349,138 @@
       ],
       "note": "Lexical identifier rename; semantic review unchanged.",
       "prior_receipt_sha256": "7eaae2e68f79ba48cf3d0aaadaad744e9bb6d9b0553f58b7ebaeb644cdb60125"
+    },
+    {
+      "operations": [
+        {
+          "old": "g_584C",
+          "new": "clip_window_handles_initialized",
+          "kind": "descriptive",
+          "why": "DOS win_rebuild_visible_clips tests 55B3:584C, zeros all 45 clip_window_list_handles once, then stores 1; whole-TU binding draft associates existing s_584C, no storage added."
+        },
+        {
+          "old": "g_8BA2",
+          "new": "simulation_lfsr_state",
+          "kind": "descriptive",
+          "why": "DOS SetSRandSeed/GetSRandSeed and SRand variants read/write private 16-bit state at DGROUP:8BA2, feedback 1BF5h; existing static seed kept private by whole-TU binding draft."
+        },
+        {
+          "old": "g_35D2",
+          "new": "gfx_probe_adapter_results",
+          "kind": "descriptive",
+          "why": "DOS adapter probe clears [DI] and [DI+2] at 55B3:35D2, fills subsystem low/display high pairs, orders active first, returns first word. Existing private Device0 association, not an original SimAnt name."
+        },
+        {
+          "old": "g_35D6",
+          "new": "gfx_ega_switch_displays",
+          "kind": "descriptive",
+          "why": "DOS FindEGA shifts BIOS CL right once and XLATs six-byte display-type table at 55B3:35D6. Existing private EGADisplays association."
+        },
+        {
+          "old": "g_35DC",
+          "new": "gfx_bios_display_code_pairs",
+          "kind": "descriptive",
+          "why": "DOS FindPS2 indexes 26-byte subsystem/display pairs by doubled INT10 AX=1A00 display combination codes at 55B3:35DC. Existing private DCCtable association."
+        },
+        {
+          "old": "g_35F6",
+          "new": "gfx_adapter_probe_sequence",
+          "kind": "descriptive",
+          "why": "DOS probe walks four enabled-byte/near-procedure-offset triples at 55B3:35F6 using LODSB/LODSW/CALL AX. Existing private TestSequence association."
+        },
+        {
+          "old": "g_35F9",
+          "new": "gfx_probe_ega_enabled",
+          "kind": "descriptive",
+          "why": "DOS enable byte of the EGA probe triple at 55B3:35F9; set at probe start, cleared when BIOS display codes resolve it. Existing private EGAflag association."
+        },
+        {
+          "old": "g_35FC",
+          "new": "gfx_probe_cga_enabled",
+          "kind": "descriptive",
+          "why": "DOS enable byte of the CGA probe triple at 55B3:35FC; set at start, cleared by display-code/EGA resolution. Existing private CGAflag association."
+        },
+        {
+          "old": "g_35FF",
+          "new": "gfx_probe_mono_enabled",
+          "kind": "descriptive",
+          "why": "DOS enable byte of mono probe triple at 55B3:35FF; set at start, modified by display-code/EGA probes. Existing private Monoflag association."
+        },
+        {
+          "old": "fd_3D57_07AA",
+          "new": "MusicAndEffectsOptions",
+          "kind": "descriptive",
+          "why": "DOS OptionStates[1] and [2] coincide with the two initialized words at 3D57:07AA/07AC; myBeginSong and BeginSound gate music/effects independently; SaveRec100 spans all six options."
+        },
+        {
+          "old": "fd_3D57_07AE",
+          "new": "PictureDialogsEnabled",
+          "kind": "descriptive",
+          "why": "DOS 3D57:07AE is OptionStates[3]; PictStrnDialog tests force || OptionStates[3], death/lion/yellow dialogs test same word. Does not gate all dialogs."
+        },
+        {
+          "old": "fd_3D57_07B2",
+          "new": "SillySoundsOptionStorage",
+          "kind": "descriptive",
+          "why": "DOS OptionStates[5] at 3D57:07B2 gates ant/spider balloons and sound scheduling. Four-byte storage includes an additional unclassified word at 07B4; name describes first word only."
+        },
+        {
+          "old": "fd_4DA7_0800",
+          "new": "SavedGameHeader",
+          "kind": "descriptive",
+          "why": "DOS SaveRec0 writes/reads the 256-byte initialized header at 4DA7:0800, beginning pSimAnt AA Saved Game; no validity check inferred."
+        },
+        {
+          "old": "fd_50F6_37D2",
+          "new": "spider_redraw_tile_left",
+          "kind": "descriptive",
+          "why": "DOS PreDrawSpider stores 500 (disabled), then SpidX/16-viewX-3; DrawSpider traverses seven columns from it; coordinates relative to edit view."
+        },
+        {
+          "old": "fd_50F6_37D4",
+          "new": "spider_redraw_tile_top",
+          "kind": "descriptive",
+          "why": "DOS PreDrawSpider stores 500 (disabled), then SpidY/16-viewY-3; DrawSpider traverses seven rows from it; coordinates relative to edit view."
+        },
+        {
+          "old": "fd_3D57_0A8C",
+          "new": "spider_diagonal_leg_anchor_x",
+          "kind": "descriptive",
+          "why": "DOS DrawLegs adds signed four-byte anchors to x for heading1 and rotates/reflections for other diagonal headings, paired with Dy and diagonal leg endpoints. No body angle or unit beyond pixels inferred."
+        },
+        {
+          "old": "g_1F9E",
+          "new": "gfx_planar_pack2_patterns",
+          "kind": "descriptive",
+          "why": "DOS planar map128/map64 pack2 XLAT four-byte records at DGROUP:1F9E; pack8 selects same table when width != 320. 25 four-plane patterns; no colour names inferred."
+        },
+        {
+          "old": "g_2002",
+          "new": "gfx_planar_pack4_patterns",
+          "kind": "descriptive",
+          "why": "DOS planar map128/map64 pack4 XLAT four-byte records at DGROUP:2002; pack8 selects this table when width == 320. 25 four-plane patterns; stale registry condition reversed."
+        },
+        {
+          "old": "g_2078",
+          "new": "gfx_planar_capacity_lookup",
+          "kind": "descriptive",
+          "why": "DOS gfx_planar_video_capacity reads overlapping dword windows at offsets (BIOS[487h]&60h)>>4 = 0,2,4,6. Eight stored dwords, only first ten bytes consumed by this reader; byte-size units deliberately unclaimed."
+        },
+        {
+          "old": "fd_55B3_16C2",
+          "new": "dac_psg_instrument_descriptors",
+          "kind": "descriptive",
+          "why": "DOS initialized 56 six-byte instrument descriptors at DGROUP:16C2 use kinds1(DAC) and3(PSG3), with far info pointers. No selector/consumer found, so no backend identity claimed."
+        },
+        {
+          "old": "g_5F1D",
+          "new": "text_bitmap_string_terminator",
+          "kind": "descriptive",
+          "why": "DOS GPutStr copies at most80 bytes into a 79-byte string copy plus this byte, then clears this byte in both font-width branches. Original bounded cases lengths1,78,79,80,81 confirm maximum79 rendered characters and a zero terminator, widths4 and8; bounded.json."
+        }
+      ],
+      "note": "Lexical identifier rename; semantic review unchanged.",
+      "prior_receipt_sha256": "7eabf55d327f64a2437ce333d8ede3080c20b2ac09f8021303603636b57aa4f8"
     }
   ],
   "literal_transport": {

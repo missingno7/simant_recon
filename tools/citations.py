@@ -262,6 +262,13 @@ def main(argv=None):
         for row in rows if isinstance(rows, list) else []:
             if isinstance(row, dict) and isinstance(row.get('old'), str) and isinstance(row.get('new'), str):
                 current[row['old']] = row['new']
+    # Follow chains (a name renamed again by a later batch) to the final spelling.
+    for old in list(current):
+        seen, new = {old}, current[old]
+        while new in current and new not in seen:
+            seen.add(new)
+            new = current[new]
+        current[old] = new
     renamed = current
     failed = False
     for file in args.registries:

@@ -24,32 +24,32 @@
       "citations": [
         {
           "file": "src/simulation/random.c",
-          "line": 25,
-          "anchor": "static unsigned int seed;"
+          "line": 26,
+          "anchor": "static unsigned int simulation_lfsr_state;"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 67,
-          "anchor": "seed = value;"
+          "line": 68,
+          "anchor": "simulation_lfsr_state = value;"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 72,
-          "anchor": "return seed;"
+          "line": 73,
+          "anchor": "return simulation_lfsr_state;"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 121,
+          "line": 122,
           "anchor": "xor ax, 1bf5h"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 125,
+          "line": 126,
           "anchor": "div bx"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 151,
+          "line": 152,
           "anchor": "SRAND_MASK(SRand256"
         }
       ]
@@ -71,12 +71,12 @@
         },
         {
           "file": "src/simulation/random.c",
-          "line": 106,
+          "line": 107,
           "anchor": "value = rand();"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 109,
+          "line": 110,
           "anchor": "return value % limit;"
         }
       ]
@@ -97,17 +97,17 @@
         },
         {
           "file": "src/simulation/random.c",
-          "line": 87,
+          "line": 88,
           "anchor": "^ 0x3751"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 96,
+          "line": 97,
           "anchor": "count = SRand128();"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 97,
+          "line": 98,
           "anchor": "srand((unsigned int)TickCount());"
         }
       ]
@@ -119,12 +119,12 @@
       "citations": [
         {
           "file": "src/simulation/random.c",
-          "line": 75,
+          "line": 76,
           "anchor": "void far SetRRandSeed(void)"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 82,
+          "line": 83,
           "anchor": "0x046C0000L"
         },
         {
@@ -150,22 +150,22 @@
       "citations": [
         {
           "file": "src/simulation/random.c",
-          "line": 27,
+          "line": 28,
           "anchor": "int far SGIRand"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 39,
+          "line": 40,
           "anchor": "int far SGRand"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 51,
+          "line": 52,
           "anchor": "int far SGSRand"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 60,
+          "line": 61,
           "anchor": "if (SRand2())"
         }
       ]
@@ -1114,7 +1114,7 @@
       "citation": {
         "file": "src/simulation/food_water_counts.c",
         "line": 168,
-        "anchor": "fd_3D57_0184[SRand1(6)][0] = 0x14;"
+        "anchor": "red_yard_population_tail[SRand1(6)][0] = 0x14;"
       }
     },
     {
@@ -1945,7 +1945,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 32,
+        "line": 33,
         "anchor": "first = SRand1(range);"
       }
     },
@@ -1960,23 +1960,8 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 33,
+        "line": 34,
         "anchor": "second = SRand1(range);"
-      }
-    },
-    {
-      "caller": "SGRand",
-      "callee": "SRand1",
-      "subsystem": "RNG implementation and seed management",
-      "condition": [
-        [
-          "When control reaches this statement in the routine"
-        ]
-      ],
-      "citation": {
-        "file": "src/simulation/random.c",
-        "line": 44,
-        "anchor": "first = SRand1(range);"
       }
     },
     {
@@ -1991,11 +1976,11 @@
       "citation": {
         "file": "src/simulation/random.c",
         "line": 45,
-        "anchor": "second = SRand1(range);"
+        "anchor": "first = SRand1(range);"
       }
     },
     {
-      "caller": "SGSRand",
+      "caller": "SGRand",
       "callee": "SRand1",
       "subsystem": "RNG implementation and seed management",
       "condition": [
@@ -2005,8 +1990,8 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 56,
-        "anchor": "first = SRand1(range);"
+        "line": 46,
+        "anchor": "second = SRand1(range);"
       }
     },
     {
@@ -2021,6 +2006,21 @@
       "citation": {
         "file": "src/simulation/random.c",
         "line": 57,
+        "anchor": "first = SRand1(range);"
+      }
+    },
+    {
+      "caller": "SGSRand",
+      "callee": "SRand1",
+      "subsystem": "RNG implementation and seed management",
+      "condition": [
+        [
+          "When control reaches this statement in the routine"
+        ]
+      ],
+      "citation": {
+        "file": "src/simulation/random.c",
+        "line": 58,
         "anchor": "second = SRand1(range);"
       }
     },
@@ -2035,7 +2035,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 60,
+        "line": 61,
         "anchor": "if (SRand2())"
       }
     },
@@ -2050,7 +2050,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 95,
+        "line": 96,
         "anchor": "SeedSRand();"
       },
       "entry_condition": "During startup initStuff. SeedSRand runs again before the warm-up count."
@@ -2066,7 +2066,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 96,
+        "line": 97,
         "anchor": "count = SRand128();"
       },
       "entry_condition": "During startup initStuff. SeedSRand runs again before the warm-up count."
@@ -2082,7 +2082,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 97,
+        "line": 98,
         "anchor": "srand((unsigned int)TickCount());"
       },
       "entry_condition": "During startup initStuff. SeedSRand runs again before the warm-up count."
@@ -2098,7 +2098,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 99,
+        "line": 100,
         "anchor": "rand();"
       },
       "entry_condition": "During startup initStuff. SeedSRand runs again before the warm-up count."
@@ -2114,7 +2114,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 106,
+        "line": 107,
         "anchor": "value = rand();"
       }
     },

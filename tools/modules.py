@@ -1234,4 +1234,4 @@ def struct_pack(buf: bytearray, at: int, v: int) -> None:
 def write_manifest(man: dict) -> None:
     """Atomic replace, so concurrent readers never see a partial manifest."""
     from lockfile import atomic_write_text
-    atomic_write_text(MANIFEST, json.dumps(man, indent=1) + "\n")
+    atomic_write_text(MANIFEST, json.dumps(man, indent=1) + "\n", newline="\n")

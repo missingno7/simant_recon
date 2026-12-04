@@ -26,7 +26,7 @@ ABS_WRONG = """int far f_00F8_0459(int value)
     return value;
 }
 """
-STORE = "extern int near g_8BA2;\nvoid far f_0093_008F(int value) { g_8BA2 = value; }\n"
+STORE = "extern int near simulation_lfsr_state;\nvoid far f_0093_008F(int value) { simulation_lfsr_state = value; }\n"
 ABS_T = match.Target("root", 0x00F8, 0x0459, 30)
 STORE_T = match.Target("root", 0x0093, 0x008F, 20)
 
@@ -69,7 +69,7 @@ class Gate(unittest.TestCase):
         saved = match.symbols()
         try:
             patched = dict(saved)
-            patched["_g_8BA2"] = {**saved["_g_8BA2"], "off": 0x8BA4}
+            patched["_simulation_lfsr_state"] = {**saved["_simulation_lfsr_state"], "off": 0x8BA4}
             match.symbols.cache_clear()
             match.symbols.__wrapped__  # noqa: B018
             orig = match.symbols

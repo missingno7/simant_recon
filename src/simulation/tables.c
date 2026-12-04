@@ -66,7 +66,9 @@ unsigned char far UnCarryCaste[16] = {
 };
 unsigned char far YMapPopB[192] = { 0 };
 unsigned char far YMapPopR[32] = { 0 };
-unsigned char far fd_3D57_0184[160] = { 0 };
+/* Bytes32..191 of the saved 192-byte YMapPopR view ([12][16]);
+ * this storage split does not establish a separate historical object. */
+unsigned char far red_yard_population_tail[160] = { 0 };
 /* [surfaceY] -> surfaceX for black nest; zero means absent. Nest top
  * connection is (surfaceY,0), not (surfaceX,0). CreateNewHole/MakeNewHoleB. */
 unsigned char far HoleMapB[64] = { 0 };
@@ -219,16 +221,20 @@ unsigned char far TutLesson[2] = {
 };
 unsigned char far TutGiven[2] = { 0 };
 unsigned char far OptionStates[2] = { 0 };
-unsigned char far fd_3D57_07AA[4] = {
+/* Two DOS option words: music, then effects; OptionStates[1..2]. */
+unsigned char far MusicAndEffectsOptions[4] = {
     0x01, 0x00, 0x01, 0x00
 };
-unsigned char far fd_3D57_07AE[2] = {
+/* OptionStates[3]; forced picture dialogs bypass this switch. */
+unsigned char far PictureDialogsEnabled[2] = {
     0x01, 0x00
 };
 unsigned char far AdviceFeedbackEnabled[2] = {
     0x01, 0x00
 };
-unsigned char far fd_3D57_07B2[4] = { 0 };
+/* First word is OptionStates[5], enabling balloons/silly sounds.
+ * The trailing word at 07B4 has no established meaning. */
+unsigned char far SillySoundsOptionStorage[4] = { 0 };
 unsigned char far ExpSubStates[8] = {
     0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF
 };
@@ -416,7 +422,8 @@ unsigned char far L4yA[8] = {
 unsigned char far L4yB[8] = {
     0x1C, 0x20, 0x1F, 0x18, 0x13, 0x10, 0x14, 0x18
 };
-unsigned char far fd_3D57_0A8C[4] = {
+/* Four signed pixel x anchors for diagonal spider legs; rotated/reflected by DrawLegs. */
+unsigned char far spider_diagonal_leg_anchor_x[4] = {
     0x07, 0x06, 0x03, 0x00
 };
 unsigned char far Dy[4] = {

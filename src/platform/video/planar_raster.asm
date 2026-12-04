@@ -19,7 +19,7 @@
 _DATA	segment word public 'DATA'
 	extrn	_gfx_clip_left_pixels:byte
 	extrn	_gfx_clip_right_pixels:byte
-	extrn	_g_2078:byte
+	extrn	_gfx_planar_capacity_lookup:byte
 	extrn	_gfx_planar_dispatch_pointer:byte
 	extrn	_gfx_pixel_bit_masks:byte
 	extrn	_gfx_planar_colour_map:byte
@@ -2901,7 +2901,7 @@ _gfx_planar_video_capacity	proc	far
 	mov cl, 4
 	shr bl, cl
 	xor bh, bh
-	les ax, dword ptr [bx+_g_2078]
+	les ax, dword ptr [bx+_gfx_planar_capacity_lookup]
 	mov dx, es
 	retf
 _gfx_planar_video_capacity	endp

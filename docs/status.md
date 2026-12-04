@@ -18,7 +18,7 @@ Last gate result: **PASS** (2026-12-04).
 | 4. Layout assumptions explained | 81 dependencies on neighbouring data, residue or undeclared results are catalogued in [data-adjacency.md](data-adjacency.md) | none is yet confirmed by a reproduced layout; 30 unattributed bytes in 5 ranges |
 | 5. Layout reproduced | not reproduced: the working DOS build orders data its own way | relocation order inside a group unproven for 0 functions |
 | 6. Whole executable | not built | the linker release is not in hand (bracketed to RTLink/Plus 5.00 or 4.15, see [toolchain](toolchain-fingerprint.md)); its 17,001-byte overlay manager is not reproduced |
-| 7. Names and comments | functions: 1249 C and 367 assembly named; data: 946 named | 22 C and 0 assembly functions and 32 data objects keep address-based identifiers; 0 confirmed Windows names not applied yet |
+| 7. Names and comments | functions: 1249 C and 367 assembly named; data: 969 named | 22 C and 0 assembly functions and 9 data objects keep address-based identifiers; 0 confirmed Windows names not applied yet |
 | 8. Reproducibility | `python tools/validate.py` re-proves every claim from the current source and prints separate verdicts for code, data, layout and whole executable | no image is built, so the layout and whole-executable verdicts have nothing to compare yet |
 
 ## What each number proves

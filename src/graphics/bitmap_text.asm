@@ -21,7 +21,8 @@ _text_bitmap_width		dw	0		; text bitmap: width, height, pixel rows
 _text_bitmap_height		dw	0
 _text_bitmap_pixels		db	1040 dup (0)
 _text_bitmap_string_copy		db	79 dup (0)	; copy of the string (at most 79 characters)
-_g_5F1D		db	0
+; Terminates the preceding 79-byte copy after the bounded 80-byte copy loop.
+_text_bitmap_string_terminator		db	0
 		db	160 dup (0)	; not referenced
 _text_small_font_fold_table		db	'cueaaaaceeeiiiAAEaAooouuyoucLYPfaiounNao'	; folding of characters 80h-A7h
 _DATA	ends
@@ -85,7 +86,7 @@ L004A:
 L0057:
 	cmp byte ptr _fontWidth, 8
 	jne L00A5
-	mov byte ptr _g_5F1D, 0
+	mov byte ptr _text_bitmap_string_terminator, 0
 	mov al, byte ptr _fontWidth
 	mul dl
 	mov word ptr _text_bitmap_width, ax
@@ -122,7 +123,7 @@ L0093:
 L00A2:
 	jmp near ptr L0130
 L00A5:
-	mov byte ptr _g_5F1D, 0
+	mov byte ptr _text_bitmap_string_terminator, 0
 	mov al, byte ptr _fontWidth
 	mul dl
 	mov word ptr _text_bitmap_width, ax

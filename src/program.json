@@ -10,7 +10,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "55bbeb299ef67fe2c8f927606a52066aa3dcf424ff234cb290ac043e15321736",
+      "source_sha256": "90f57f349bce924e1295dd0a77e8dfe6e541ce0248b99d3c32121ea23fc07e83",
       "unit": "S00",
       "summary": "Builds the small map pixel tables used by the planar display driver. It also defines dither and palette data and the driver dispatch table.",
       "windows_group": "none (DOS only)",
@@ -35,7 +35,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "40535f5497c3694c1cb3712617b1e8d17c78e6d090f92f4b638317d8bb8d70a9",
+      "source_sha256": "5e1789ea4b716cd7db51adf3672e86355272aa98c96ea23202172ac613f24d2b",
       "unit": "S00",
       "owned_code_references": {
         "owners": [
@@ -1949,7 +1949,7 @@
         "/Oe",
         "/Zi"
       ],
-      "source_sha256": "09073952c56b722ab30645856cf8a001b54d99e5eeaed6e6d4230a893c325b7d",
+      "source_sha256": "42e7b623f0aca660fe0cf8ca6339b2620ec57d5c24e7ac8584b9995cf73324b9",
       "unit": "S09",
       "summary": "Reads and writes saved games and presents the DOS file selector. It contains the 307 record save schema and the initializations needed after loading.",
       "windows_group": "ANTEDIT",
@@ -3607,7 +3607,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "a664f533ea2ac8ea4087b1635bf4b945df55d4c30af531580b4b221a68efdd6b",
+      "source_sha256": "8f82f8c2ea929a6c6c50095325d2534f58f4c6a95397c5341eba840d1d71cdd5",
       "unit": "S21",
       "summary": "Probes video adapters and identifies the active display subsystem. It checks BIOS services, CRTC ports and the Tandy ROM signature.",
       "windows_group": "none (DOS only)",
@@ -5085,7 +5085,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "4704ecba09b28c58b958a8f5ec67396be6c52477d0b4ad437135a3fea9d37b44",
+      "source_sha256": "aae8c1d11b7fa389cdae77f6a9c05c0f4acc8b50e3fa8380e7f10143cbbe77c7",
       "unit": "data",
       "summary": "Defines initialized direction, caste, mode and display lookup tables together with initial game state. The same file includes yard and creature defaults and history references, so its contents span several simulation and rendering tasks.",
       "windows_group": "unknown",
@@ -5156,7 +5156,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "79aa84ab4d130862d81b2476023dd3b03b029b6a1f401e80822368c9733d229b",
+      "source_sha256": "4a0f9574e968e02ed709485aa24412495c6881f7b6d07c0286c059cda564c503",
       "unit": "data",
       "summary": "Defines the large colony maps, life and pheromone arrays and ant lists, along with a saved game header string. The compiler emits two far data segments from this one file.",
       "windows_group": "unknown",
@@ -5374,7 +5374,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "e0dd2da58ad1073e85318d094e88a80c6446efb3db6c2ceb7025a891030d3114",
+      "source_sha256": "a494d3b88ed2a6e45559706470bdce2aff69631e5ae78b85a240201005e1fa99",
       "unit": "data",
       "summary": "Defines sound effect instruments, sample descriptors, FM patches and MIDI mappings. The device tables select which representation each sound backend uses.",
       "windows_group": "none (DOS only)",
@@ -5690,7 +5690,7 @@
         "/Oe",
         "/Zi"
       ],
-      "source_sha256": "14f19400ce11438709ad6e6151fca8145a405c37234a3ec1432aca5ea226952b",
+      "source_sha256": "a435e894a473eecf33cf19f3a7897f407c3d9b7837b7fd340404892146468228",
       "unit": "root",
       "summary": "Provides the simulation random number generators and seed management. It combines an LFSR with the C runtime generator and timing based seeding.",
       "windows_group": "SIMONE",
@@ -6530,7 +6530,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "28e82869bb68d0c5417ed24e5d3b460871c4dcc0176c23c458e0936f0dc0b8e3",
+      "source_sha256": "e15e47e9fdfacfaa670318d024b4aa50b45d91eeb1877f640e06c08c8a2f2330",
       "unit": "root",
       "summary": "Draws and updates the detailed ant view, including tiles, the spider, speech balloons and graphs. It also contains tile loading, EMS tile cache setup and editor event handling.",
       "windows_group": "mixed",
@@ -6909,7 +6909,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "d8936a1c75098c1c2d9c07e59428a912780f3f657bf60877a7be08acd58fed22",
+      "source_sha256": "b012802805e2a58fb402ecaf527f2312fe0d71bb5000acea6117560e1d0d7c5e",
       "unit": "root",
       "summary": "Runs the main ant simulation and the surface ant list. It advances scent, feeding, reproduction, foraging, recruitment, combat and nest transitions.",
       "windows_group": "SIMANT1",
@@ -7532,7 +7532,7 @@
         "/Oe",
         "/Og"
       ],
-      "source_sha256": "8c0ad051d6335e38a32cc226a52e129879abcc85bad4fa5fc0406fe7dd324ede",
+      "source_sha256": "2ba548a06f12ec50b211dc8e5ee601065d180c394c68d44619bae82d0c240a1c",
       "unit": "root",
       "summary": "Updates ant counts, water, food and eggs. It also supplies direction, distance and nest entrance helpers used throughout the simulation.",
       "windows_group": "SIMONE",
@@ -8417,7 +8417,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "fc51843cfa76130904cfa2b69a5648f0e3c0c05e0d00ce2dbf8c177d50ee80f5",
+      "source_sha256": "f93f6594c8fb7847e8fcac0d9cf86e02a8fa83a362a46fd2424e26d9ed123fcf",
       "unit": "root",
       "summary": "Advances ants in the red colony nest. It handles nest movement, fights, food, eggs, the queen, tail following and digging.",
       "windows_group": "SIMANT1",
@@ -12276,7 +12276,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "b6d9bcc24843ce6355f473d54d0d2f30066f5a1d92a52e359e43a661ba52e066",
+      "source_sha256": "81d64d43ee2303a393080a9e41357f382cd38296b6fbe8f0cbe434cc9885e87a",
       "unit": "root",
       "summary": "Maintains window clip regions and their rectangle lists. It implements include, exclude and push or pop operations on the clip stack.",
       "windows_group": "ANTEDIT",
@@ -12591,7 +12591,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "42fae632d17b083e92d3a313d4dbb474f5d33c36ee82f70ab7823672e10e77d2",
+      "source_sha256": "25be8817e87bfa1d51523f98956c573f5ed4df38d082802aeca2ad3fd4f10541",
       "unit": "root",
       "summary": "Draws a string with the bitmap font. It folds accented characters and supports underlining.",
       "windows_group": "GR",
@@ -20550,19 +20550,19 @@
         "/Os",
         "/Gs"
       ],
-      "source_sha256": "3a1f89536a68ae4c215ee1bde87c9192bcb240cd74c3328942a73af77b6b47fc",
+      "source_sha256": "fafcf71d8d276cab765208526932bea43da66beb4f03e2dd8f6ce1abb7b3c182",
       "unit": "root",
       "storage_contract": {
         "communals": [
           {
-            "name": "_fd_50F6_37D2",
+            "name": "_spider_redraw_tile_left",
             "kind": "far",
             "length": 2,
             "count": 2,
             "element_size": 1
           },
           {
-            "name": "_fd_50F6_37D4",
+            "name": "_spider_redraw_tile_top",
             "kind": "far",
             "length": 2,
             "count": 2,
@@ -23286,7 +23286,7 @@
       }
     },
     {
-      "alias": "_fd_55B3_5AA2",
+      "alias": "_gfx_screen_clip_bottom",
       "target": "_gfx_screen_clip_list",
       "offset": 6,
       "kind": "data",
@@ -23314,7 +23314,7 @@
       "function": "DrawBalloons",
       "module": "root:0250",
       "status": "BEHAVIOR_EXACT_CONFIRMED",
-      "definition_sha256": "05928f479344e424cedb61fbec5713dc5eb5e7eb9fff71b92a0a476671004f8a",
+      "definition_sha256": "41db5ab3f146aafd7720ec2a3b52a4dcb24bd24f402fb67784a29ff314272b30",
       "receipt": "evidence/canonical/semantic/DrawBalloons-game-constants-refined.json"
     },
     {

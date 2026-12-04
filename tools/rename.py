@@ -12,6 +12,9 @@ Code aliases or duplicate primary registrations may converge to an existing
 primary name only at exactly the same unit, segment, offset and calling convention.
 Absent old, an existing address-spelled fd_SSSS_OOOO / g_OOOO is recognized;
 otherwise registration adds only a name, never source storage or a guessed owner.
+An existing program representation alias can also be named without a source
+spelling, only when its registry address equals its registered owner plus the
+reviewed displacement. All source modules using that owner are freshly checked.
 Moves preserve file bytes, module order and the compiler's UNIT basename. The
 recorded manifest source is authoritative; source_name_kind labels the filename.
 Header batches contain {module,header,summary,windows_group,kind,why} and optional
@@ -155,6 +158,29 @@ def code_name_convergence(registry, old, new):
         return False
     return (all(before.get(k) == after.get(k) for k in ('unit', 'seg', 'off')) and
             before.get('convention', 'cdecl') == after.get('convention', 'cdecl'))
+
+
+def representation_alias_binding(program, registry, old):
+    """Existing, address-checked representation view, even without a source spelling.
+
+    This names registry metadata only. It cannot create an owner or alter a view's
+    displacement. The canonical owner must still occur in source, and its users
+    are freshly re-proven by prepare().
+    """
+    record = registry.get('data', {}).get(old)
+    if not record or record.get('alias_of'):
+        return None
+    for row in program.get('aliases', []):
+        view = row.get('view') or {}
+        if (row.get('kind') != 'data' or symbol_name(row.get('alias', '')) != old
+                or not view.get('kind') or view['kind'] in IDENTITY_ALIAS_VIEWS):
+            continue
+        owner = registry.get('data', {}).get(symbol_name(row.get('target', '')))
+        if (owner and isinstance(row.get('offset'), int) and row['offset'] >= 0
+                and record['seg'] * 16 + record['off'] ==
+                owner['seg'] * 16 + owner['off'] + row['offset']):
+            return row
+    return None
 
 
 def comparison_after(result, mapping, objmap):
@@ -782,10 +808,13 @@ class Session:
         converged_names = {new for old, new in mapping.items()
                            if code_name_convergence(self.registry, old, new)}
         for row in rows:
+            view = representation_alias_binding(self.program, self.registry, row.get('old', ''))
+            has_view_owner = bool(view and {view['target'], symbol_name(view['target'])} & present)
             if ('module' not in row and 'old' in row and row['old'] not in present
                     and not self.registry['data'].get(row['old'], {}).get('field_of')
                     and not set(self.object_mapping({row['old']: row['new']})) & present
-                    and not retires_identifier_alias(self.program, self.registry, row['old'], row['new'])):
+                    and not retires_identifier_alias(self.program, self.registry, row['old'], row['new'])
+                    and not has_view_owner):
                 raise RenameError(row['old'] + ': no canonical identifier occurrence')
         for rel, (_, lang, ids) in self.sources.items():
             actual = {**mapping, **objmap} if lang == 'asm' else mapping
@@ -844,6 +873,13 @@ class Session:
                     # headers. Refuse rather than silently publish unproved text.
                     raise RenameError('changed source has no recorded compiler context: ' + rel)
                 changed[self.by_source[rel]['key']] = new
+        for row in rows:
+            view = representation_alias_binding(self.program, self.registry, row.get('old', ''))
+            if view:
+                owner_ids = {view['target'], symbol_name(view['target'])}
+                for rel, (raw, _, ids) in self.sources.items():
+                    if ids & owner_ids and rel in self.by_source:
+                        changed.setdefault(self.by_source[rel]['key'], raw)
         program = copy.deepcopy(self.program)
         for item in program['modules']:
             for field in ('storage_contract', 'owned_code_references', 'data_frame_references', 'supported_domain'):

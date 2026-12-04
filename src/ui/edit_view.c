@@ -911,10 +911,10 @@ extern void _fastcall win_SetColorNum(int color);
 extern void far ui_draw_centered_clipped_text(char far *msg, struct Rect far *rect, int y);
 void far PreDrawSpider(void);
 void far PreDrawBalloons(void);
-extern int far fd_50F6_37D2;
+extern int far spider_redraw_tile_left;
 void far DrawSpider(void);
 void far DrawBalloons(void);
-extern int far fd_50F6_37D4;
+extern int far spider_redraw_tile_top;
 extern void far GPutPic(int x, int y, char far *image);
 extern Pnt far spider_composite_bitmap;
 extern struct Rect far spider_composite_rect;
@@ -954,7 +954,7 @@ void far edit_render_viewport(void)
     }
     PreDrawSpider();
     PreDrawBalloons();
-    if (fd_50F6_37D2 != 500)
+    if (spider_redraw_tile_left != 500)
         DrawSpider();
     DrawBalloons();
     edit_prepare_life_tiles(MapPlane / 2);
@@ -964,7 +964,7 @@ void far edit_render_viewport(void)
         for (x = 0; x < edit_view_columns_tiles; x++, px += 16) {
             if (x >= balTileRect.left && x < balTileRect.right && y >= balTileRect.top && y < balTileRect.bottom)
                 goto drawballoon;
-            if ((y >= fd_50F6_37D4 && y < fd_50F6_37D4 + 7 && x >= fd_50F6_37D2 && x < fd_50F6_37D2 + 7)
+            if ((y >= spider_redraw_tile_top && y < spider_redraw_tile_top + 7 && x >= spider_redraw_tile_left && x < spider_redraw_tile_left + 7)
                 || (y == edit_view_rows_tiles - 1 && x == edit_view_columns_tiles - 1)) {
                 if (spider)
                     continue;
@@ -1086,8 +1086,8 @@ void far PreDrawSpider(void)
     int sx, sy;
 
     spider_composite_rect.top = 0x8000;
-    fd_50F6_37D2 = 500;
-    fd_50F6_37D4 = 500;
+    spider_redraw_tile_left = 500;
+    spider_redraw_tile_top = 500;
     if (!SpidOn)
         return;
     y = MapPnt.y;
@@ -1112,8 +1112,8 @@ void far PreDrawSpider(void)
         return;
     spider_composite_bitmap.x = 7 * tileWidth;
     spider_composite_bitmap.y = 7 * tileHeight;
-    fd_50F6_37D2 = SpidX / 16 - x - 3;
-    fd_50F6_37D4 = SpidY / 16 - y - 3;
+    spider_redraw_tile_left = SpidX / 16 - x - 3;
+    spider_redraw_tile_top = SpidY / 16 - y - 3;
 }
 
 extern void far anim_bitmap_to_buffer(int x, int y, Pnt far *buf, int id);
@@ -1128,7 +1128,7 @@ extern char far DBodY[];
 extern int far SpidDir;
 extern char far BodX[];
 extern char far BodY[];
-extern int far fd_3D57_07B2;
+extern int far SillySoundsOptionStorage;
 extern long far SpidBalloonTicks;
 extern int far SRand64(void);
 extern int far SRand2(void);
@@ -1195,12 +1195,12 @@ void far DrawSpider(void)
     }
     skip = tileHeight / skip * spider_composite_bitmap.x - w * 7;
     p = (char far *)&spider_composite_bitmap + 4;
-    for (j = 0, ty = fd_50F6_37D4; j < 7; j++, ty++, p += skip) {
+    for (j = 0, ty = spider_redraw_tile_top; j < 7; j++, ty++, p += skip) {
         int tx;
         int n;
         int idx;
 
-        for (idx = ty * 40 + (tx = fd_50F6_37D2), n = 0; n < 7; n++, tx++, p += w, idx++) {
+        for (idx = ty * 40 + (tx = spider_redraw_tile_left), n = 0; n < 7; n++, tx++, p += w, idx++) {
             DoCalcTile(tx, ty);
             if (idx >= 0 && idx < 1200)
                 edit_cached_life_tiles[0][idx] = -1;
@@ -1237,7 +1237,7 @@ void far DrawSpider(void)
             DrawPalps(modx + 0x30, mody + 0x30, SpidDir);
         }
     }
-    if (fd_3D57_07B2) {
+    if (SillySoundsOptionStorage) {
         if (GamePaused == GAME_RUNNING && SpidBalloonTicks < TickCount()) {
             SpidBalloonTicks = TickCount() + SRand64() + 180;
             if (SRand2() == 0) {
@@ -1434,7 +1434,7 @@ extern char far L4xA[8];
 extern char far L4yB[8];
 extern char far L4xB[8];
 extern char far Dy[4];
-extern char far fd_3D57_0A8C[4];
+extern char far spider_diagonal_leg_anchor_x[4];
 extern char far D1yA[8];
 extern char far D1xA[8];
 extern char far D1yB[8];
@@ -1485,28 +1485,28 @@ void far DrawLegs(int x, int y, int dir, int frame)
         ed_LineTo(x - L4xB[other], y + L4yB[other]);
         break;
     case 1:
-        ed_MoveTo(x + fd_3D57_0A8C[0], y + Dy[0]);
+        ed_MoveTo(x + spider_diagonal_leg_anchor_x[0], y + Dy[0]);
         ed_LineTo(x + D1xA[frame], y + D1yA[frame]);
         ed_LineTo(x + D1xB[frame], y + D1yB[frame]);
-        ed_MoveTo(x + fd_3D57_0A8C[1], y + Dy[1]);
+        ed_MoveTo(x + spider_diagonal_leg_anchor_x[1], y + Dy[1]);
         ed_LineTo(x + D2xA[frame], y + D2yA[frame]);
         ed_LineTo(x + D2xB[frame], y + D2yB[frame]);
-        ed_MoveTo(x + fd_3D57_0A8C[2], y + Dy[2]);
+        ed_MoveTo(x + spider_diagonal_leg_anchor_x[2], y + Dy[2]);
         ed_LineTo(x + D3xA[frame], y + D3yA[frame]);
         ed_LineTo(x + D3xB[frame], y + D3yB[frame]);
-        ed_MoveTo(x + fd_3D57_0A8C[3], y + Dy[3]);
+        ed_MoveTo(x + spider_diagonal_leg_anchor_x[3], y + Dy[3]);
         ed_LineTo(x + D4xA[frame], y + D4yA[frame]);
         ed_LineTo(x + D4xB[frame], y + D4yB[frame]);
-        ed_MoveTo(x - Dy[0], y - fd_3D57_0A8C[0]);
+        ed_MoveTo(x - Dy[0], y - spider_diagonal_leg_anchor_x[0]);
         ed_LineTo(x - D1yA[other], y - D1xA[other]);
         ed_LineTo(x - D1yB[other], y - D1xB[other]);
-        ed_MoveTo(x - Dy[1], y - fd_3D57_0A8C[1]);
+        ed_MoveTo(x - Dy[1], y - spider_diagonal_leg_anchor_x[1]);
         ed_LineTo(x - D2yA[other], y - D2xA[other]);
         ed_LineTo(x - D2yB[other], y - D2xB[other]);
-        ed_MoveTo(x - Dy[2], y - fd_3D57_0A8C[2]);
+        ed_MoveTo(x - Dy[2], y - spider_diagonal_leg_anchor_x[2]);
         ed_LineTo(x - D3yA[other], y - D3xA[other]);
         ed_LineTo(x - D3yB[other], y - D3xB[other]);
-        ed_MoveTo(x - Dy[3], y - fd_3D57_0A8C[3]);
+        ed_MoveTo(x - Dy[3], y - spider_diagonal_leg_anchor_x[3]);
         ed_LineTo(x - D4yA[other], y - D4xA[other]);
         ed_LineTo(x - D4yB[other], y - D4xB[other]);
         break;
@@ -1537,28 +1537,28 @@ void far DrawLegs(int x, int y, int dir, int frame)
         ed_LineTo(x - L4yB[other], y - L4xB[other]);
         break;
     case 3:
-        ed_MoveTo(x + fd_3D57_0A8C[0], y - Dy[0]);
+        ed_MoveTo(x + spider_diagonal_leg_anchor_x[0], y - Dy[0]);
         ed_LineTo(x + D1xA[frame], y - D1yA[frame]);
         ed_LineTo(x + D1xB[frame], y - D1yB[frame]);
-        ed_MoveTo(x + fd_3D57_0A8C[1], y - Dy[1]);
+        ed_MoveTo(x + spider_diagonal_leg_anchor_x[1], y - Dy[1]);
         ed_LineTo(x + D2xA[frame], y - D2yA[frame]);
         ed_LineTo(x + D2xB[frame], y - D2yB[frame]);
-        ed_MoveTo(x + fd_3D57_0A8C[2], y - Dy[2]);
+        ed_MoveTo(x + spider_diagonal_leg_anchor_x[2], y - Dy[2]);
         ed_LineTo(x + D3xA[frame], y - D3yA[frame]);
         ed_LineTo(x + D3xB[frame], y - D3yB[frame]);
-        ed_MoveTo(x + fd_3D57_0A8C[3], y - Dy[3]);
+        ed_MoveTo(x + spider_diagonal_leg_anchor_x[3], y - Dy[3]);
         ed_LineTo(x + D4xA[frame], y - D4yA[frame]);
         ed_LineTo(x + D4xB[frame], y - D4yB[frame]);
-        ed_MoveTo(x - Dy[0], y + fd_3D57_0A8C[0]);
+        ed_MoveTo(x - Dy[0], y + spider_diagonal_leg_anchor_x[0]);
         ed_LineTo(x - D1yA[other], y + D1xA[other]);
         ed_LineTo(x - D1yB[other], y + D1xB[other]);
-        ed_MoveTo(x - Dy[1], y + fd_3D57_0A8C[1]);
+        ed_MoveTo(x - Dy[1], y + spider_diagonal_leg_anchor_x[1]);
         ed_LineTo(x - D2yA[other], y + D2xA[other]);
         ed_LineTo(x - D2yB[other], y + D2xB[other]);
-        ed_MoveTo(x - Dy[2], y + fd_3D57_0A8C[2]);
+        ed_MoveTo(x - Dy[2], y + spider_diagonal_leg_anchor_x[2]);
         ed_LineTo(x - D3yA[other], y + D3xA[other]);
         ed_LineTo(x - D3yB[other], y + D3xB[other]);
-        ed_MoveTo(x - Dy[3], y + fd_3D57_0A8C[3]);
+        ed_MoveTo(x - Dy[3], y + spider_diagonal_leg_anchor_x[3]);
         ed_LineTo(x - D4yA[other], y + D4xA[other]);
         ed_LineTo(x - D4yB[other], y + D4xB[other]);
         break;
@@ -1589,28 +1589,28 @@ void far DrawLegs(int x, int y, int dir, int frame)
         ed_LineTo(x + L4xB[other], y - L4yB[other]);
         break;
     case 5:
-        ed_MoveTo(x - fd_3D57_0A8C[0], y - Dy[0]);
+        ed_MoveTo(x - spider_diagonal_leg_anchor_x[0], y - Dy[0]);
         ed_LineTo(x - D1xA[frame], y - D1yA[frame]);
         ed_LineTo(x - D1xB[frame], y - D1yB[frame]);
-        ed_MoveTo(x - fd_3D57_0A8C[1], y - Dy[1]);
+        ed_MoveTo(x - spider_diagonal_leg_anchor_x[1], y - Dy[1]);
         ed_LineTo(x - D2xA[frame], y - D2yA[frame]);
         ed_LineTo(x - D2xB[frame], y - D2yB[frame]);
-        ed_MoveTo(x - fd_3D57_0A8C[2], y - Dy[2]);
+        ed_MoveTo(x - spider_diagonal_leg_anchor_x[2], y - Dy[2]);
         ed_LineTo(x - D3xA[frame], y - D3yA[frame]);
         ed_LineTo(x - D3xB[frame], y - D3yB[frame]);
-        ed_MoveTo(x - fd_3D57_0A8C[3], y - Dy[3]);
+        ed_MoveTo(x - spider_diagonal_leg_anchor_x[3], y - Dy[3]);
         ed_LineTo(x - D4xA[frame], y - D4yA[frame]);
         ed_LineTo(x - D4xB[frame], y - D4yB[frame]);
-        ed_MoveTo(x + Dy[0], y + fd_3D57_0A8C[0]);
+        ed_MoveTo(x + Dy[0], y + spider_diagonal_leg_anchor_x[0]);
         ed_LineTo(x + D1yA[other], y + D1xA[other]);
         ed_LineTo(x + D1yB[other], y + D1xB[other]);
-        ed_MoveTo(x + Dy[1], y + fd_3D57_0A8C[1]);
+        ed_MoveTo(x + Dy[1], y + spider_diagonal_leg_anchor_x[1]);
         ed_LineTo(x + D2yA[other], y + D2xA[other]);
         ed_LineTo(x + D2yB[other], y + D2xB[other]);
-        ed_MoveTo(x + Dy[2], y + fd_3D57_0A8C[2]);
+        ed_MoveTo(x + Dy[2], y + spider_diagonal_leg_anchor_x[2]);
         ed_LineTo(x + D3yA[other], y + D3xA[other]);
         ed_LineTo(x + D3yB[other], y + D3xB[other]);
-        ed_MoveTo(x + Dy[3], y + fd_3D57_0A8C[3]);
+        ed_MoveTo(x + Dy[3], y + spider_diagonal_leg_anchor_x[3]);
         ed_LineTo(x + D4yA[other], y + D4xA[other]);
         ed_LineTo(x + D4yB[other], y + D4xB[other]);
         break;
@@ -1641,28 +1641,28 @@ void far DrawLegs(int x, int y, int dir, int frame)
         ed_LineTo(x + L4yB[other], y + L4xB[other]);
         break;
     case 7:
-        ed_MoveTo(x - fd_3D57_0A8C[0], y + Dy[0]);
+        ed_MoveTo(x - spider_diagonal_leg_anchor_x[0], y + Dy[0]);
         ed_LineTo(x - D1xA[frame], y + D1yA[frame]);
         ed_LineTo(x - D1xB[frame], y + D1yB[frame]);
-        ed_MoveTo(x - fd_3D57_0A8C[1], y + Dy[1]);
+        ed_MoveTo(x - spider_diagonal_leg_anchor_x[1], y + Dy[1]);
         ed_LineTo(x - D2xA[frame], y + D2yA[frame]);
         ed_LineTo(x - D2xB[frame], y + D2yB[frame]);
-        ed_MoveTo(x - fd_3D57_0A8C[2], y + Dy[2]);
+        ed_MoveTo(x - spider_diagonal_leg_anchor_x[2], y + Dy[2]);
         ed_LineTo(x - D3xA[frame], y + D3yA[frame]);
         ed_LineTo(x - D3xB[frame], y + D3yB[frame]);
-        ed_MoveTo(x - fd_3D57_0A8C[3], y + Dy[3]);
+        ed_MoveTo(x - spider_diagonal_leg_anchor_x[3], y + Dy[3]);
         ed_LineTo(x - D4xA[frame], y + D4yA[frame]);
         ed_LineTo(x - D4xB[frame], y + D4yB[frame]);
-        ed_MoveTo(x + Dy[0], y - fd_3D57_0A8C[0]);
+        ed_MoveTo(x + Dy[0], y - spider_diagonal_leg_anchor_x[0]);
         ed_LineTo(x + D1yA[other], y - D1xA[other]);
         ed_LineTo(x + D1yB[other], y - D1xB[other]);
-        ed_MoveTo(x + Dy[1], y - fd_3D57_0A8C[1]);
+        ed_MoveTo(x + Dy[1], y - spider_diagonal_leg_anchor_x[1]);
         ed_LineTo(x + D2yA[other], y - D2xA[other]);
         ed_LineTo(x + D2yB[other], y - D2xB[other]);
-        ed_MoveTo(x + Dy[2], y - fd_3D57_0A8C[2]);
+        ed_MoveTo(x + Dy[2], y - spider_diagonal_leg_anchor_x[2]);
         ed_LineTo(x + D3yA[other], y - D3xA[other]);
         ed_LineTo(x + D3yB[other], y - D3xB[other]);
-        ed_MoveTo(x + Dy[3], y - fd_3D57_0A8C[3]);
+        ed_MoveTo(x + Dy[3], y - spider_diagonal_leg_anchor_x[3]);
         ed_LineTo(x + D4yA[other], y - D4xA[other]);
         ed_LineTo(x + D4yB[other], y - D4xB[other]);
         break;
@@ -1838,7 +1838,7 @@ extern void (far * far gfx_buffer_intersection_hook)(void far *a, void far *b, v
  * forbidden interval (49B8,4AFC]. Grouping is inferred, not recovered. */
 void far DrawCurBalloons(void)
 {
-    if (!fd_3D57_07B2 || ELayerMode != EDIT_SCENT_NONE)
+    if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)
         return;
     if (FightBalloonCnt == 0 && LastFightPnt.x >= 0 && LastFightPnt.y >= 0) {
         CurFightPnt = LastFightPnt;
@@ -1999,7 +1999,7 @@ void far DrawBalloons(void)
         rowbytes = 0x20;
         break;
     }
-    if (fd_50F6_37D2 == 500)
+    if (spider_redraw_tile_left == 500)
         edit_set_viewport_clip();
     balTileRect.left = 500;
     for (i = 0, shown = 0; i < message_balloon_count; i++) {
@@ -2051,10 +2051,10 @@ void far DrawBalloons(void)
             }
         }
         edit_restore_tile_ems_map();
-        if (fd_50F6_37D2 != 500)
+        if (spider_redraw_tile_left != 500)
             (*gfx_buffer_intersection_hook)(&spider_composite_rect, &spider_composite_bitmap, &balloonRect, bufp);
         (*gfx_mask_to_buffer_hook)((char far *)pic + 8, bufp, bx % tileWidth, by % tileHeight);
-        if (fd_50F6_37D2 != 500)
+        if (spider_redraw_tile_left != 500)
             (*gfx_buffer_intersection_hook)(&balloonRect, bufp, &spider_composite_rect, &spider_composite_bitmap);
         mem_Unlock(h);
         mem_Free(h);

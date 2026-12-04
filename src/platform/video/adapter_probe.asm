@@ -15,10 +15,10 @@
 DGROUP          group   _DATA
 
 _DATA           segment word public 'DATA'
-Device0         dw      0               ; subsystem type (low byte), display type (high byte)
+gfx_probe_adapter_results         dw      0               ; subsystem type (low byte), display type (high byte)
 Device1         dw      0
-EGADisplays     db      2, 3, 1, 2, 3, 1        ; EGA switch setting -> display type
-DCCtable        db      0, 0                    ; INT 10h AX=1A00h display combination codes
+gfx_ega_switch_displays     db      2, 3, 1, 2, 3, 1        ; EGA switch setting -> display type
+gfx_bios_display_code_pairs        db      0, 0                    ; INT 10h AX=1A00h display combination codes
                 db      1, 1
                 db      2, 2
                 db      0, 0
@@ -31,13 +31,13 @@ DCCtable        db      0, 0                    ; INT 10h AX=1A00h display combi
                 db      4, 3
                 db      4, 4
                 db      4, 5
-TestSequence    db      0
+gfx_adapter_probe_sequence    db      0
                 dw      FindPS2
-EGAflag         db      0
+gfx_probe_ega_enabled         db      0
                 dw      FindEGA
-CGAflag         db      0
+gfx_probe_cga_enabled         db      0
                 dw      FindCGA
-Monoflag        db      0
+gfx_probe_mono_enabled        db      0
                 dw      FindMono
 _DATA           ends
 
@@ -54,21 +54,21 @@ VIDEO_TEXT      segment word public 'CODE'
                 public  _gfx_record_probed_adapter
                 public  _gfx_bios_has_tandy_signature
 
-; int far gfx_probe_display_adapters(void): probe all adapters, return Device0 (type | display << 8)
+; int far gfx_probe_display_adapters(void): probe all adapters, return gfx_probe_adapter_results (type | display << 8)
 ; Probe display adapters and return the active subsystem/display word.
 _gfx_probe_display_adapters  proc    far
                 push    si
                 push    di
-                mov     di, offset DGROUP:Device0
+                mov     di, offset DGROUP:gfx_probe_adapter_results
                 xor     ax, ax
                 mov     [di], ax
                 mov     [di+2], ax
-                mov     CGAflag, 1
-                mov     EGAflag, 1
-                mov     Monoflag, 1
-                mov     TestSequence, 1
+                mov     gfx_probe_cga_enabled, 1
+                mov     gfx_probe_ega_enabled, 1
+                mov     gfx_probe_mono_enabled, 1
+                mov     gfx_adapter_probe_sequence, 1
                 mov     cx, 4
-                mov     si, offset DGROUP:TestSequence
+                mov     si, offset DGROUP:gfx_adapter_probe_sequence
 NextTest:       lodsb
                 test    al, al
                 lodsw
@@ -100,16 +100,16 @@ _gfx_probe_bios_display_codes  label   near
                 jz      PS2Active
                 mov     bl, ch
                 add     bx, bx
-                mov     ax, word ptr DCCtable[bx]
+                mov     ax, word ptr gfx_bios_display_code_pairs[bx]
                 mov     [di+2], ax
                 mov     bl, cl
                 xor     bh, bh
 PS2Active:      add     bx, bx
-                mov     ax, word ptr DCCtable[bx]
+                mov     ax, word ptr gfx_bios_display_code_pairs[bx]
                 mov     [di], ax
-                mov     CGAflag, 0
-                mov     EGAflag, 0
-                mov     Monoflag, 0
+                mov     gfx_probe_cga_enabled, 0
+                mov     gfx_probe_ega_enabled, 0
+                mov     gfx_probe_mono_enabled, 0
                 lea     bx, [di]
                 cmp     byte ptr [bx], 1
                 je      PS2Mono
@@ -117,7 +117,7 @@ PS2Active:      add     bx, bx
                 cmp     byte ptr [bx], 1
                 jne     PS2Done
 PS2Mono:        mov     word ptr [bx], 0
-                mov     Monoflag, 1
+                mov     gfx_probe_mono_enabled, 1
 PS2Done:        ret
 FindPS2         endp
 
@@ -132,16 +132,16 @@ _gfx_probe_ega_adapter  label   near
                 je      EGADone
                 mov     al, cl
                 shr     al, 1
-                mov     bx, offset DGROUP:EGADisplays
+                mov     bx, offset DGROUP:gfx_ega_switch_displays
                 xlat
                 mov     ah, al
                 mov     al, 3
                 call    FoundDevice
                 cmp     ah, 1
                 je      EGAMono
-                mov     CGAflag, 0
+                mov     gfx_probe_cga_enabled, 0
                 jmp     short EGADone
-EGAMono:        mov     Monoflag, 1
+EGAMono:        mov     gfx_probe_mono_enabled, 1
 EGADone:        ret
 FindEGA         endp
 

@@ -26,9 +26,9 @@ SpiderImage far spider_composite_bitmap;
 #include "rect.h"
 
 /* Left tile of the seven-by-seven spider redraw area; 500 disables it. */
-int far fd_50F6_37D2;
+int far spider_redraw_tile_left;
 /* Top tile of the seven-by-seven spider redraw area; 500 disables it. */
-int far fd_50F6_37D4;
+int far spider_redraw_tile_top;
 /*
  * Screen rectangle occupied by the spider composite bitmap.
  */

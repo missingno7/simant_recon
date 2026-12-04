@@ -22,7 +22,8 @@ int far SRand1(unsigned int range);
 int far SRand2(void);
 int far SRand128(void);
 
-static unsigned int seed;
+/* Private 16-bit state of the SRand LFSR (feedback 0x1BF5). */
+static unsigned int simulation_lfsr_state;
 
 int far SGIRand(int range)
 {
@@ -64,12 +65,12 @@ int far SGSRand(int range)
 
 void far SetSRandSeed(int value)
 {
-    seed = value;
+    simulation_lfsr_state = value;
 }
 
 unsigned long far GetSRandSeed(void)
 {
-    return seed;
+    return simulation_lfsr_state;
 }
 
 void far SetRRandSeed(void)
@@ -84,7 +85,7 @@ unsigned long far GetRRandSeed(void)
 
 void far SeedSRand(void)
 {
-    seed = (unsigned int)TickCount() ^ 0x3751;
+    simulation_lfsr_state = (unsigned int)TickCount() ^ 0x3751;
 }
 
 void far SeedRRand(void)
@@ -115,12 +116,12 @@ int far SRand1(unsigned int range)
 
     _asm {
         mov dx, 0
-        mov ax, seed
+        mov ax, simulation_lfsr_state
         shl ax, 1
         jnc done1
         xor ax, 1bf5h
     done1:
-        mov seed, ax
+        mov simulation_lfsr_state, ax
         mov bx, range
         div bx
         mov ax, dx
@@ -133,11 +134,11 @@ int far SRand1(unsigned int range)
 int far name(void)                    \
 {                                     \
     _asm { mov dx, 0 }                \
-    _asm { mov ax, seed }             \
+    _asm { mov ax, simulation_lfsr_state }             \
     _asm { shl ax, 1 }                \
     _asm { jnc label }                \
     _asm { xor ax, 1bf5h }            \
-    _asm { label: mov seed, ax }      \
+    _asm { label: mov simulation_lfsr_state, ax }      \
     _asm { and ax, mask }             \
 }
 

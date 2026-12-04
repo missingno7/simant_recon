@@ -85,4 +85,5 @@ unsigned char far PherMapRN[2048] = { 0 };
 /* Red trail intensity [surfaceX>>1][surfaceY>>1], stride 32; saved.
  * Evidence: world-model/fields.json, GetMap/GetLife, RandWorld and SaveRec. */
 unsigned char far PherMapRT[0x800] = { 0 };
-char far fd_4DA7_0800[256] = "pSimAnt\252 Saved Game";
+/* SaveRec0 preserves this entire 256-byte header; loading does not validate its text. */
+char far SavedGameHeader[256] = "pSimAnt\252 Saved Game";

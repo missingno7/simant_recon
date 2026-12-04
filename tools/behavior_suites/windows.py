@@ -388,7 +388,7 @@ def clip_live_case(label, rects, seed=0x1E57038E, win_ids=None, cache_pressure=F
         (g5aac, farptr(0)),
         (clip_handles, b"".join(farptr(i, 0x0F0F) for i in range(45))
          if cache_pressure else bytes(45 * 4)),
-        (behavior.symbol_address("g_584C"), w(1 if cache_pressure else 0)),
+        (behavior.symbol_address("clip_window_handles_initialized"), w(1 if cache_pressure else 0)),
     ]
 
     def get_rect(machine, args):

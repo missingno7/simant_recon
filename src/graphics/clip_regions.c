@@ -252,7 +252,8 @@ int far clip_count_rects(struct Rect far *r)
     return n;
 }
 
-int s_584C = 0;
+/* One-time zeroing of the 45 per-window clip handles before the first rebuild. */
+int clip_window_handles_initialized = 0;
 
 extern void far * far _fmemset(void far *dst, int c, unsigned n);
 extern Handle far mem_Alloc(long size, int flags, char far *name);
@@ -275,9 +276,9 @@ void far win_rebuild_visible_clips(void)
     struct Rect far *tmp;
 
     clip_reset_temporary_state();
-    if (!s_584C) {
+    if (!clip_window_handles_initialized) {
         _fmemset(clip_window_list_handles, 0, sizeof(clip_window_list_handles));
-        s_584C = 1;
+        clip_window_handles_initialized = 1;
     }
     if (clip_outside_windows_handle && clip_outside_windows_handle != &clip_screen_list_pointer)
         mem_Free(clip_outside_windows_handle);

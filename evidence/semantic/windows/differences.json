@@ -723,7 +723,7 @@
       "dos": [
         {
           "file": "src/simulation/random.c",
-          "line": 106,
+          "line": 107,
           "anchor": "value = rand();",
           "symbol": "RRand",
           "address": "root:0093:0118"
@@ -806,7 +806,7 @@
       "dos": [
         {
           "file": "src/simulation/random.c",
-          "line": 96,
+          "line": 97,
           "anchor": "count = SRand128();",
           "symbol": "SeedRRand",
           "address": "root:0093:00E1"
@@ -877,7 +877,7 @@
       "dos": [
         {
           "file": "src/simulation/random.c",
-          "line": 82,
+          "line": 83,
           "anchor": "return *(unsigned long far *)0x046C0000L;",
           "symbol": "GetRRandSeed",
           "address": "root:0093:00B8"
@@ -2395,7 +2395,7 @@
         {
           "file": "src/ui/edit_view.c",
           "line": 1841,
-          "anchor": "if (!fd_3D57_07B2 || ELayerMode != EDIT_SCENT_NONE)",
+          "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)",
           "symbol": "DrawCurBalloons",
           "address": "root:0250:454D"
         }
@@ -2741,7 +2741,7 @@
         {
           "file": "src/ui/edit_view.c",
           "line": 957,
-          "anchor": "if (fd_50F6_37D2 != 500)",
+          "anchor": "if (spider_redraw_tile_left != 500)",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
         }
@@ -4761,14 +4761,14 @@
         {
           "file": "src/ui/edit_view.c",
           "line": 1115,
-          "anchor": "fd_50F6_37D2 = SpidX / 16 - x - 3;",
+          "anchor": "spider_redraw_tile_left = SpidX / 16 - x - 3;",
           "symbol": "PreDrawSpider",
           "address": "root:0250:179F"
         },
         {
           "file": "src/ui/edit_view.c",
           "line": 1203,
-          "anchor": "for (idx = ty * 40 + (tx = fd_50F6_37D2), n = 0; n < 7; n++, tx++, p += w, idx++) {",
+          "anchor": "for (idx = ty * 40 + (tx = spider_redraw_tile_left), n = 0; n < 7; n++, tx++, p += w, idx++) {",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
         }
@@ -4843,14 +4843,14 @@
         {
           "file": "src/ui/edit_view.c",
           "line": 1116,
-          "anchor": "fd_50F6_37D4 = SpidY / 16 - y - 3;",
+          "anchor": "spider_redraw_tile_top = SpidY / 16 - y - 3;",
           "symbol": "PreDrawSpider",
           "address": "root:0250:179F"
         },
         {
           "file": "src/ui/edit_view.c",
           "line": 1203,
-          "anchor": "for (idx = ty * 40 + (tx = fd_50F6_37D2), n = 0; n < 7; n++, tx++, p += w, idx++) {",
+          "anchor": "for (idx = ty * 40 + (tx = spider_redraw_tile_left), n = 0; n < 7; n++, tx++, p += w, idx++) {",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
         }
@@ -4925,7 +4925,7 @@
         {
           "file": "src/ui/edit_view.c",
           "line": 1488,
-          "anchor": "ed_MoveTo(x + fd_3D57_0A8C[0], y + Dy[0]);",
+          "anchor": "ed_MoveTo(x + spider_diagonal_leg_anchor_x[0], y + Dy[0]);",
           "symbol": "DrawLegs",
           "address": "root:0250:2744"
         }
@@ -5099,7 +5099,7 @@
         {
           "file": "src/simulation/food_water_counts.c",
           "line": 168,
-          "anchor": "fd_3D57_0184[SRand1(6)][0] = 0x14;",
+          "anchor": "red_yard_population_tail[SRand1(6)][0] = 0x14;",
           "symbol": "CountAnts",
           "address": "root:0BE8:0002"
         },
@@ -5157,14 +5157,14 @@
         {
           "file": "src/simulation/surface_ants.c",
           "line": 182,
-          "anchor": "if (fd_3D57_07B2 == 1)",
+          "anchor": "if (SillySoundsOptionStorage == 1)",
           "symbol": "DoAntSim",
           "address": "root:0894:000E"
         },
         {
           "file": "src/ui/edit_view.c",
           "line": 1841,
-          "anchor": "if (!fd_3D57_07B2 || ELayerMode != EDIT_SCENT_NONE)",
+          "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)",
           "symbol": "DrawCurBalloons",
           "address": "root:0250:454D"
         }

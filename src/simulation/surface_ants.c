@@ -20,7 +20,7 @@ extern int far SRand256(void);
 
 extern int far Cycle;
 extern unsigned long far GameTime;
-extern int far fd_3D57_07B2;
+extern int far SillySoundsOptionStorage;
 extern int far FightBalloonCnt;
 extern int far RestBalloonCnt;
 extern int far QueenBalloonCnt;
@@ -179,7 +179,7 @@ void far DoAntSim(void)
     if (++Cycle > 0x1000)
         Cycle = 0;
     GameTime++;
-    if (fd_3D57_07B2 == 1) {
+    if (SillySoundsOptionStorage == 1) {
         FightBalloonCnt = 0;
         RestBalloonCnt = 0;
         QueenBalloonCnt = 0;
@@ -439,7 +439,7 @@ void far DoRestAnt(int index)
         GoInNest(x, y, index);
     else if (SRand4() == 0)
         AlistM[index] = ANT_MODE_FORAGE;
-    else if (fd_3D57_07B2 == 1)
+    else if (SillySoundsOptionStorage == 1)
         RestBalloons(x, y, 1);
 }
 
@@ -1156,7 +1156,7 @@ void far DoFightA(int index)
         AlistM[Tindex] = GetNewMode((AlistT[index] & ANT_CASTE_MASK) >> 3, AlistT[index]);
         AlistS[index] = 0;
         DeadAntHere(x, y, AlistT[index] & ANT_COLONY_RED_BIT);
-    } else if (fd_3D57_07B2 == 1)
+    } else if (SillySoundsOptionStorage == 1)
         FightBalloons(x, y, 1);
 }
 

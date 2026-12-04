@@ -34,7 +34,7 @@ extern int far GetEnterDirR(int x, int y, int dir);
 extern int far GetExitDirR(int x, int y, int dir);
 extern int far SRand8(void);
 extern int far GetNewMode(int caste, int type);
-extern int far fd_3D57_07B2;
+extern int far SillySoundsOptionStorage;
 extern void far RestBalloons(int x, int y, int plane);
 extern int far GetNewModeR(int mode);
 extern long far BAntsExpired;
@@ -322,7 +322,7 @@ void far DoRestR(int x, int y, int attacker)
         RlistM[Tindex] = GetNewMode((type & ANT_CASTE_MASK) >> 3, type);
         return;
     }
-    if (fd_3D57_07B2 != 0)
+    if (SillySoundsOptionStorage != 0)
         RestBalloons(x, y, 3);
 }
 
@@ -371,7 +371,7 @@ void far DoNestFightR(int x, int y)
             RlistM[Tindex] = ANT_MODE_ATTACK;
         else
             RlistM[Tindex] = nestFightMode[(RlistT[Tindex] & ANT_CASTE_MASK) >> 3];
-    } else if (fd_3D57_07B2 != 0)
+    } else if (SillySoundsOptionStorage != 0)
         FightBalloons(x, y, 3);
 }
 
@@ -439,7 +439,7 @@ void far SimEggR(int x, int y)
             RlistM[Tindex] = GetNewModeR(mode);
         }
     }
-    if (fd_3D57_07B2 != 0 && mode < 0)
+    if (SillySoundsOptionStorage != 0 && mode < 0)
         EggBalloons(x, y, 3);
     LifeR[x][y] = attr;
     RlistT[Tindex] = attr;
@@ -469,7 +469,7 @@ void far SimQueenR(int x, int y, int caste, int attr)
             RedQueens--;
         }
         LifeR[x][y] = type;
-        if (fd_3D57_07B2 != 0)
+        if (SillySoundsOptionStorage != 0)
             QueenBalloons(x, y, 3);
     } else if (caste == ANT_CASTE_QUEEN_TAIL) {
         type = RlistT[Tindex];

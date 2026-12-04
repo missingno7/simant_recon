@@ -14,7 +14,8 @@ _DATA	segment word public 'DATA'
 ; S00 driver data (DGROUP:1F9E-20FF): dither tables of the mini-map builders, EGA palette and
 ; plane data used by S00B, the dispatch table the game calls through (entries in S00B, referenced
 ; as externals: RTLink keeps their relocations in per-symbol groups) and a far pointer to it.
-_g_1F9E	db	0, 0, 0, 0, 0FFh, 0, 0, 0, 0, 0FFh, 0, 0
+; Four-plane patterns for pack2; pack8 selects these when screen width is not 320.
+_gfx_planar_pack2_patterns	db	0, 0, 0, 0, 0FFh, 0, 0, 0, 0, 0FFh, 0, 0
 	db	0FFh, 0FFh, 0, 0, 0, 0, 0FFh, 0, 0FFh, 0, 0FFh, 0
 	db	0, 0FFh, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0, 0, 0, 0, 0FFh
 	db	0FFh, 0, 0, 0FFh, 0, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0, 0FFh
@@ -23,7 +24,8 @@ _g_1F9E	db	0, 0, 0, 0, 0FFh, 0, 0, 0, 0, 0FFh, 0, 0
 	db	0FFh, 0, 0, 0, 055h, 0AAh, 0, 0, 0, 0FFh, 0, 0
 	db	0AAh, 0FFh, 0, 0, 0FFh, 0FFh, 0, 0, 055h, 055h, 0AAh, 0
 	db	0, 0, 0FFh, 0
-_g_2002	db	0FFh, 0FFh, 0FFh, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0, 0, 0FFh, 0FFh
+; Four-plane patterns for pack4; pack8 selects these when screen width is 320.
+_gfx_planar_pack4_patterns	db	0FFh, 0FFh, 0FFh, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0, 0, 0FFh, 0FFh
 	db	0, 0, 0FFh, 0, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0, 0FFh, 0
 	db	0FFh, 0, 0, 0, 0FFh, 0FFh, 0, 0FFh, 0, 0FFh, 0, 0FFh
 	db	0, 0FFh, 0, 0, 0, 0FFh, 0FFh, 0, 0, 0FFh, 0FFh, 0
@@ -34,8 +36,10 @@ _g_2002	db	0FFh, 0FFh, 0FFh, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0, 0, 0FFh, 0FFh
 	db	0FFh, 0, 0FFh, 0FFh
 D2066	db	0, 1, 010h, 030h, 4, 5, 014h, 7, 038h, 9, 2, 00Bh, 024h, 02Dh, 036h, 03Fh	; EGA attribute-controller palette registers 0-15
 	db	0, 0
-	public _g_2078, _gfx_planar_dispatch_pointer
-_g_2078	dd	004000h, 008000h, 00C000h, 010000h, 020000h, 020000h, 020000h, 020000h
+	public _gfx_planar_capacity_lookup, _gfx_planar_dispatch_pointer
+; Capacity reader uses overlapping dword windows at byte offsets 0,2,4,6.
+; BIOS bits 00/20/40/60 return 00004000/80000000/00008000/C0000000; units unproven.
+_gfx_planar_capacity_lookup	dd	004000h, 008000h, 00C000h, 010000h, 020000h, 020000h, 020000h, 020000h
 DispatchS00	label	dword
 	dd	_gfx_planar_gsetattrib
 	dd	_gfx_planar_select_small_font
@@ -112,7 +116,7 @@ _gfx_planar_map128_pack2	proc	far
 	push ds
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
-	lea bx, _g_1F9E
+	lea bx, _gfx_planar_pack2_patterns
 	mov cx, 40h
 L0013:
 	lodsb
@@ -229,7 +233,7 @@ _gfx_planar_map64_pack2	proc	far
 	push ds
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
-	lea bx, _g_1F9E
+	lea bx, _gfx_planar_pack2_patterns
 	mov cx, 20h
 L014A:
 	lodsb
@@ -346,7 +350,7 @@ _gfx_planar_map128_pack4	proc	far
 	push ds
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
-	lea bx, _g_2002
+	lea bx, _gfx_planar_pack4_patterns
 	mov cx, 20h
 L027D:
 	lodsb
@@ -481,7 +485,7 @@ _gfx_planar_map64_pack4	proc	far
 	push ds
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
-	lea bx, _g_2002
+	lea bx, _gfx_planar_pack4_patterns
 	mov cx, 10h
 L03BC:
 	lodsb
@@ -614,10 +618,10 @@ _gfx_planar_map128_pack8	proc	far
 	push si
 	push di
 	push ds
-	lea bx, _g_1F9E
+	lea bx, _gfx_planar_pack2_patterns
 	cmp word ptr _gfx_screen_width_pixels, 140h
 	jne L04EE
-	lea bx, _g_2002
+	lea bx, _gfx_planar_pack4_patterns
 L04EE:
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
@@ -833,10 +837,10 @@ _gfx_planar_map64_pack8	proc	far
 	push si
 	push di
 	push ds
-	lea bx, _g_1F9E
+	lea bx, _gfx_planar_pack2_patterns
 	cmp word ptr _gfx_screen_width_pixels, 140h
 	jne L06B9
-	lea bx, _g_2002
+	lea bx, _gfx_planar_pack4_patterns
 L06B9:
 	lds si, dword ptr [bp+6]
 	les di, dword ptr [bp+0Ah]
