@@ -143,3 +143,17 @@ are exclusive slot bounds over tombstoned lists, not populations (storage 1001/5
 saved 1000/500). The 45 proposed constants (`include/ant_ids.h`) and module drafts await
 the joint data-model publication. Open: the complete cross-module mode transition graph,
 pointer-alias closure, producers of castes 10, 11, 15 and mode 18.
+
+### Storage ownership (2026-12-04)
+
+The ten `src/unresolved/state/` files are gone. Their 150 objects now live in subsystem
+storage files (twelve new units, 85 in total; logical ownership only, no historical file
+claimed), with all 411 storage contracts and 16,330 bytes unchanged.
+[storage.json](../evidence/canonical/storage.json) records each object's meaning, DOS
+type and count, direct readers and writers, and a size verdict; original capacities stay
+unproven for 14,928 bytes of uninitialised far data
+([review](../evidence/canonical/storage-ownership-review.md)). World and yard registries
+are in `evidence/semantic/world-model/` (213 records, 14 transition contracts, 3,411
+original-function checks in `oracle_checks.py`) and `evidence/semantic/yard-model/`
+(476 records, 19 state machines). `tools/citations.py` re-points registry citations after
+source moves and renames and refuses to guess between files.

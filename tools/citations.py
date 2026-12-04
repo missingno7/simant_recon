@@ -1,0 +1,200 @@
+"""Re-point source citations in semantic evidence registries after a source change.
+
+    python tools/citations.py REGISTRY.json [...]          # report stale citations
+    python tools/citations.py REGISTRY.json [...] --write  # repair the unambiguous ones
+
+A citation is a JSON object with `path`/`file`, `line` and `text`/`anchor`/`declaration`,
+or `path` with a list of `anchors` that must occur in the file. It is stale
+when its file is gone or its line no longer contains the anchor text. Repair keeps the
+anchor text and looks for it, in order: in the same file (nearest occurrence to the old
+line); with identifiers renamed since (the `history` of `layout/symbols.json`); in exactly
+one other tracked source file (a moved definition). Anything else is reported and left
+for review: the tool never guesses between several files and never edits anchor text
+except for a recorded rename. Review pins (`path` + `sha256`) are only reported.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCES = ('src', 'include')
+NL = chr(10)
+
+
+def tracked_sources():
+    out = subprocess.run(['git', 'ls-files', '--cached', '--others', '--exclude-standard', *SOURCES],
+                         cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    return [p for p in out if p.endswith(('.c', '.h', '.asm', '.inc')) and (ROOT / p).is_file()]
+
+
+def renames():
+    """Old identifier -> current name, from the symbol registry's recorded history."""
+    symbols = json.loads((ROOT / 'layout/symbols.json').read_text(encoding='utf-8'))
+    result = {}
+    for section in ('code', 'data'):
+        for name, record in symbols.get(section, {}).items():
+            if record.get('alias_of'):
+                continue
+            for step in record.get('history', []):
+                if step.get('was') and step['was'] != name:
+                    result[step['was']] = name
+    return result
+
+
+class Sources:
+    def __init__(self):
+        self.cache = {}
+        self.files = None
+
+    def lines(self, path):
+        if path not in self.cache:
+            file = ROOT / path
+            self.cache[path] = (file.read_text(encoding='utf-8', errors='replace').splitlines()
+                                if file.is_file() else None)
+        return self.cache[path]
+
+    def everywhere(self, text):
+        if self.files is None:
+            self.files = tracked_sources()
+        return [p for p in self.files if text in NL.join(self.lines(p))]
+
+
+def keys(obj):
+    path = 'path' if 'path' in obj else 'file' if 'file' in obj else None
+    text = next((k for k in ('text', 'anchor', 'declaration') if k in obj), None)
+    if path and text and isinstance(obj.get('line'), int) and isinstance(obj.get(text), str):
+        return path, text
+    return None
+
+
+def at(lines, line, text):
+    """Does the (possibly multi-line) anchor text start on 1-based `line`?"""
+    span = text.count(NL) + 1
+    return (0 < line <= len(lines) and text in NL.join(lines[line - 1:line - 1 + span])
+            and (span == 1 or text.split(NL, 1)[0] in lines[line - 1]))
+
+
+def nearest(lines, text, line):
+    hits = [i + 1 for i in range(len(lines)) if at(lines, i + 1, text)]
+    return min(hits, key=lambda n: (abs(n - line), n)) if hits else None
+
+
+def repair(obj, path_key, text_key, sources, renamed):
+    path, line, text = obj[path_key], obj['line'], obj[text_key]
+    lines = sources.lines(path)
+    if lines and at(lines, line, text):
+        return 'ok', None
+    candidates = [text]
+    renamed_text = re.sub(r'\b\w+\b', lambda m: renamed.get(m[0], m[0]), text)
+    if renamed_text != text:
+        candidates.append(renamed_text)
+    for candidate in candidates:
+        if lines:
+            hit = nearest(lines, candidate, line)
+            if hit:
+                return 'moved', {path_key: path, 'line': hit, text_key: candidate}
+    for candidate in candidates:
+        files = [p for p in sources.everywhere(candidate) if p != path]
+        if len(files) > 1:
+            # A definition anchor equals its whole line; declarations elsewhere only contain it.
+            exact = [p for p in files if any(line.strip() == candidate.strip() for line in sources.lines(p))]
+            if len(exact) == 1:
+                lines = sources.lines(exact[0])
+                hit = min((i + 1 for i, value in enumerate(lines) if value.strip() == candidate.strip()),
+                          key=lambda n: abs(n - line))
+                return 'relocated', {path_key: exact[0], 'line': hit, text_key: candidate}
+        if len(files) == 1:
+            hit = nearest(sources.lines(files[0]), candidate, line)
+            return 'relocated', {path_key: files[0], 'line': hit, text_key: candidate}
+        if len(files) > 1:
+            return 'ambiguous', files
+    return 'missing', None
+
+
+def repair_set(obj, sources):
+    """A line-less citation: every anchor must occur somewhere in the file."""
+    anchors = [a for a in obj['anchors'] if isinstance(a, str)]
+    lines = sources.lines(obj['path'])
+    if lines is not None and all(any(a in line for line in lines) for a in anchors):
+        return 'ok', None
+    files = [p for p in sources.everywhere(anchors[0]) if p != obj['path']] if anchors else []
+    files = [p for p in files if all(any(a in line for line in sources.lines(p)) for a in anchors)]
+    if len(files) > 1:
+        exact = [p for p in files if all(any(line.strip() == a.strip() for line in sources.lines(p)) for a in anchors)]
+        files = exact if len(exact) == 1 else files
+    if len(files) == 1:
+        return 'relocated', {'path': files[0]}
+    return ('ambiguous', files) if files else ('missing', None)
+
+
+def walk(obj, visit):
+    if isinstance(obj, dict):
+        visit(obj)
+        for value in obj.values():
+            walk(value, visit)
+    elif isinstance(obj, list):
+        for value in obj:
+            walk(value, visit)
+
+
+def process(file, write, sources, renamed):
+    data = json.loads(file.read_text(encoding='utf-8'))
+    counts = {'ok': 0, 'moved': 0, 'relocated': 0, 'ambiguous': 0, 'missing': 0, 'stale_pins': 0}
+    problems = []
+
+    def visit(obj):
+        found = keys(obj)
+        if found:
+            status, change = repair(obj, *found, sources, renamed)
+            counts[status] += 1
+            if status in ('moved', 'relocated') and write:
+                obj.update(change)
+            elif status in ('ambiguous', 'missing'):
+                problems.append(f'{status}: {obj[found[0]]}:{obj["line"]}: {obj[found[1]]!r}'
+                                + (f' in {change}' if change else ''))
+        elif isinstance(obj.get('path'), str) and isinstance(obj.get('anchors'), list):
+            status, change = repair_set(obj, sources)
+            counts[status] += 1
+            if status == 'relocated' and write:
+                obj.update(change)
+            elif status in ('ambiguous', 'missing'):
+                problems.append(f'{status}: {obj["path"]}: {obj["anchors"]!r}' + (f' in {change}' if change else ''))
+        elif set(obj) >= {'path', 'sha256'} and isinstance(obj.get('sha256'), str):
+            target = ROOT / obj['path']
+            if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != obj['sha256']:
+                counts['stale_pins'] += 1
+
+    walk(data, visit)
+    if write and (counts['moved'] or counts['relocated']):
+        original = file.read_bytes()
+        newline = '\r\n' if b'\r\n' in original[:4096] else '\n'
+        indent = 1 if original.lstrip()[:3] == b'{\n ' and original[3:4] != b' ' else 2
+        text = json.dumps(data, indent=indent, ensure_ascii=False) + '\n'
+        file.write_bytes(text.replace('\n', newline).encode('utf-8'))
+    return counts, problems
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('registries', nargs='+', type=Path)
+    parser.add_argument('--write', action='store_true', help='repair unambiguous citations in place')
+    args = parser.parse_args(argv)
+    sources, renamed = Sources(), renames()
+    failed = False
+    for file in args.registries:
+        counts, problems = process(file.resolve(), args.write, sources, renamed)
+        print(f'{file}: ' + ', '.join(f'{k} {v}' for k, v in counts.items()))
+        for problem in problems:
+            print('  ' + problem)
+        failed |= bool(problems) or (not args.write and (counts['moved'] or counts['relocated']))
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,6 +1,5 @@
 /*
- * Defines mode and caste control levels and triangle geometry. The control window initializer
- * and drawing handlers use the dimensions, points and knob size.
+ * Defines mode and caste triangle geometry, values, animation sets and knob object indices.
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS references: resident data extension (section 27), registered frames 50F6. Source-owned
  * storage; original placement, owning file and completeness are unproven.
@@ -53,3 +52,14 @@ struct Pt far mode_knob_center;
  * Caste triangle point before subtracting half the knob dimensions.
  */
 struct Pt far caste_knob_center;
+
+typedef char far * far *Handle;
+
+Handle far casteAnimHandle;
+Handle far modeAnimHandle;
+/* Caste knob animation object index returned by hanim_AddAnimObject. */
+int far fd_50F6_37FA;
+/*
+ * Animation object index used to move the mode triangle knob.
+ */
+int far mode_knob_anim_index;

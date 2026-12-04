@@ -1,6 +1,5 @@
 /*
- * Defines cat, rain and foot state together with the two colony totals. Yard simulation, drawing
- * and save loading share these eight scalar objects.
+ * Defines cat, rain and foot state together with the two colony totals. Yard simulation, drawing and save loading share these eight scalar objects.
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS references: resident data extension (section 27), registered frames 50F6. Source-owned
  * storage; original placement, owning file and completeness are unproven.
@@ -19,3 +18,6 @@ int far RainCnt;
 int far FootX;
 int far ColonyTotalBlack;
 int far ColonyTotalRed;
+
+
+int far CatDir;

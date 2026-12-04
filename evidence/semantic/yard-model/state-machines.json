@@ -1,0 +1,3363 @@
+{
+  "schema": "simant-yard-model-state-machines-v1",
+  "basis": "Ordered canonical DOS rules; effects that seem erroneous are preserved, not repaired.",
+  "machines": [
+    {
+      "id": "spider",
+      "fields": [
+        "SMode",
+        "SpidOn",
+        "MeSMode",
+        "Starg",
+        "StargLife"
+      ],
+      "states": {
+        "0": "idle",
+        "1": "wander",
+        "2": "pursue",
+        "3": "feed",
+        "4": "evade",
+        "5": "dying"
+      },
+      "evaluation_order": [
+        "Increment Scycle2 modulo1024 and snapshot tile x/y.",
+        "Controlled movement branch takes priority when MeMode==1 and SMode not2/3 (even before !SpidOn).",
+        "Otherwise absent-spider respawn branch.",
+        "Every fourth call while SMode<5: surrounding life count; >8 kills/returns, >4 overrides SMode=4.",
+        "If SMode<4 and MeSMode==8 laser scan; dispatch resulting SMode.",
+        "After case (except early returns), surface validity and terrain checks may disable spider."
+      ],
+      "transitions": [
+        {
+          "from_state": "*",
+          "to_state": "idle",
+          "condition": "InitSpider",
+          "actions": "Clear cycles, revenge, reverse, prey=-2; target identity=-1; position(1024,512); enabled iff CurGameType !=0.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 33,
+              "anchor": "void far InitSpider(void)",
+              "function": "InitSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "controlled any except2/3",
+          "to_state": "pursue",
+          "condition": "MeSMode==7 and SFoundAnt()!=-2",
+          "actions": "Snapshot AlistT or0xff player identity; return immediately.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 109,
+              "anchor": "if (MeSMode == 7)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "controlled any except2/3",
+          "to_state": "same",
+          "condition": "Long-hunt did not return; optional laser if MeSMode8",
+          "actions": "Distance GetDis(player position,user destination); d<1 sets Scycle=2 and returns; best direction -1 stops,-2 falls back GetDir-1; invalid direction stops; move normal vector or5x when MeCmd&&d>2; update MeLoc and optional view; return.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 121,
+              "anchor": "d = (int)GetDis(MeLocX, MeLocY, SuserX, SuserY);",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "absent",
+          "to_state": "wander",
+          "condition": "CurGameType !=0 and SRand1(300)==0",
+          "actions": "Enable, reverse0; spawn x=SRand1(1024)+512; y1/dir4 or y1023/dir0; return. Otherwise remains absent.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 150,
+              "anchor": "if (!SpidOn)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "any0..4",
+          "to_state": "dying",
+          "condition": "(Scycle2&3)==0 and ScanForAnts()>8",
+          "actions": "KillSpider sets DeathCnt500,Scycle0. Non-controlled: dialog; revenge increments if<5; <3 returns,3/4 command7,>=5 command8; if revenge>=6 and SRand2()==0 reset revenge/command. Controlled: MeMode0 then YellowDeath3. Always return.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 169,
+              "anchor": "if (r > 8)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "any0..4",
+          "to_state": "evade",
+          "condition": "(Scycle2&3)==0 and 4<ScanForAnts()<=8",
+          "actions": "Override current state BEFORE dispatch; no target cleanup.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 191,
+              "anchor": "if (r > 4)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "idle",
+          "to_state": "wander",
+          "condition": "SRand1(150)==0, unless subsequent prey acquisition overrides",
+          "actions": "Scycle=2; continue idle case actions.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 199,
+              "anchor": "if (!SRand1(150))",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "idle/wander",
+          "to_state": "pursue",
+          "condition": "SFoundAnt()!=-2 after respective idle/movement actions",
+          "actions": "Snapshot identity; return, bypassing final bounds/terrain check.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 201,
+              "anchor": "if ((Starg = SFoundAnt()) != -2)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "idle",
+          "to_state": "same/previously-wander",
+          "condition": "No prey; SRand1(30)==0 chooses TurnTab random direction",
+          "actions": "If command8, laser scan again (may therefore scan twice this call).",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 209,
+              "anchor": "if (!SRand1(30))",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "wander",
+          "to_state": "idle",
+          "condition": "No prey and SRand1(50)==0",
+          "actions": "After vector step and optional random turning1/20, set Scycle=2.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 234,
+              "anchor": "if (!SRand1(50))",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "pursue",
+          "to_state": "idle",
+          "condition": "Starg>=0 and ((AlistT[Starg]^StargLife)&0xf0)!=0",
+          "actions": "Clear prey=-2; if controlled, copy spider tile into destination/MeLoc, clear command6, optional recenter; return.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 241,
+              "anchor": "if ((AlistT[Starg] ^ StargLife) & 0xf0)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "pursue",
+          "to_state": "idle",
+          "condition": "Starg<0 and MePlane>1",
+          "actions": "Clear prey=-2; return.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 258,
+              "anchor": "} else if (MePlane > 1)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "pursue",
+          "to_state": "idle",
+          "condition": "Manhattan distance to prey>64 and MeMode!=1",
+          "actions": "Clear prey=-2; return.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 267,
+              "anchor": "if (d > 64 && MeMode != 1)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "pursue",
+          "to_state": "feed",
+          "condition": "Manhattan distance to prey<2",
+          "actions": "Align both fixed-point coordinates low nibble to8; enter feed handler SAME call using x/y tile snapshot from entry.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 272,
+              "anchor": "if (d < 2)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "pursue",
+          "to_state": "same",
+          "condition": "Distance2..64, or controlled and distance>=2",
+          "actions": "GetDir toward player for negative target or Alist tile; TurnTab; play sound; move5x vector (subtract if reverse), animation +/-2; update controlled position/view.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 281,
+              "anchor": "d = GetDir(x, y, AlistX[Starg], AlistY[Starg]);",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "feed",
+          "to_state": "same",
+          "condition": "Starg!=-2 and prey snapshot still valid (or negative player target)",
+          "actions": "Nonnegative: clear LifeA and AlistT, increment colour predation counter, corpsebase0/4. Negative: move player to Seat offset, YellowDeath1,corpse0. Clear target; EatCnt11 if command>=7 else50.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 111,
+              "anchor": "if (Starg != -2)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "feed",
+          "to_state": "idle",
+          "condition": "Nonnegative prey snapshot changed at feed consumption",
+          "actions": "Clear target; goto done skips corpse work and countdown.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 326,
+              "anchor": "Starg = -2;\n                    goto done;",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "feed",
+          "to_state": "same",
+          "condition": "EatCnt>0 after optional target consumption",
+          "actions": "Maybe write corpse tile when terrain not set and map<24; decrement EatCnt; optional eat sound each multiple10; break (including when decrement reached0).",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 342,
+              "anchor": "if (EatCnt > 0)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "feed",
+          "to_state": "idle",
+          "condition": "EatCnt<=0 at countdown test",
+          "actions": "Decrement/reload burp counter and optional silly sound; DeadAntHere at Seat location. Controlled: clear command6 and destination=entry tile.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 348,
+              "anchor": "if (--SpidBurpCnt == 0)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "evade",
+          "to_state": "idle",
+          "condition": "SRand1(50)==0 after random turn and5x vector step",
+          "actions": "Set Scycle=2; otherwise remain evade.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 363,
+              "anchor": "case 4:",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "dying",
+          "to_state": "absent/idle",
+          "condition": "--DeathCnt==0",
+          "actions": "Set SMode=SpidOn=0, drop food3 times, return.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 380,
+              "anchor": "if (--DeathCnt == 0)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "dying",
+          "to_state": "same",
+          "condition": "DeathCnt remains nonzero",
+          "actions": "When SRand1(1000)<DeathCnt select animation1..3 if >400 else2..3.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 387,
+              "anchor": "if (SRand1(1000) < DeathCnt)",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "absent",
+          "condition": "Final !IsValidA(SpidX>>4,SpidY>>4)",
+          "actions": "If controlled: MeMode0,YellowDeath4. No automatic SMode clear.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 395,
+              "anchor": "if (!IsValidA(SpidX >> 4, SpidY >> 4))",
+              "function": "MoveSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "absent",
+          "condition": "Final TERRAINset && MapA[spider tile]>0x90",
+          "actions": "Disable only; retains SMode. This read follows invalid-location handling without an early return.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 402,
+              "anchor": "if (TERRAINset && MapA[SpidX >> 4][SpidY >> 4] > 0x90)",
+              "function": "MoveSpider"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "ScanForAnts counts nonzero LifeA in clipped4x4 offsets[-1,2], maximum16; not an ant-list or caste test.",
+        "KillSpider can be called externally by foot, mower and experiment kill tools; explicit accesses and call sites are in fields.json."
+      ]
+    },
+    {
+      "id": "spider-prey-search",
+      "fields": [
+        "Starg",
+        "MeSMode"
+      ],
+      "states": {
+        "-2": "none",
+        "-1": "player",
+        ">=0": "surface list slot"
+      },
+      "evaluation_order": [
+        "SFoundAnt returns first acceptable candidate in its scan order."
+      ],
+      "transitions": [
+        {
+          "from_state": "*",
+          "to_state": "Alist index",
+          "condition": "MeSMode==7: scan indices ListIndexA-1 down to0; first AlistT!=0 and GetDis<=800",
+          "actions": "No caste/queen/colour filter.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 459,
+              "anchor": "for (i = ListIndexA - 1; i >= 0; i--)",
+              "function": "SFoundAnt"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "player",
+          "condition": "Long scan found no list prey and MeMode==0 && MePlane==1 && GetDis<=800",
+          "actions": "Return-1; otherwise-2.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 462,
+              "anchor": "if (MeMode == 0 && MePlane == 1",
+              "function": "SFoundAnt"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "player/index/none",
+          "condition": "Other command: ray up to20 steps by Dx8/Dy8[SpidDir]",
+          "actions": "On invalid location or squared distance>400 return-2; skip empty; yellow life returns-1; otherwise nonnegative FindAntIndex returned; after20 steps return-2.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 466,
+              "anchor": "for (i = 0; i < 20; i++)",
+              "function": "SFoundAnt"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "index or-1",
+          "condition": "SpiderScan:2 passes, each64 angles a=(dir-32)..(dir+31), dir=((SpidDir-2)&7)<<5",
+          "actions": "Radius random1..12. First in-bounds nonzero LifeA with nonnegative FindAntIndex fires laser; probability3/4 removes life/slot and leaves corpse; RETURN candidate regardless kill. No player-target special case.",
+          "citations": [
+            {
+              "path": "src/simulation/spider.c",
+              "line": 506,
+              "anchor": "for (pass = 0; pass < 2; pass++)",
+              "function": "SpiderScan"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ant-lion",
+      "fields": [
+        "LionListM",
+        "LionListS",
+        "LionListT",
+        "LionIndex"
+      ],
+      "states": {
+        "0": "waiting",
+        "1": "active",
+        "2": "retracting"
+      },
+      "evaluation_order": [
+        "When list empty, requested initial>0 and SRand1(1024)==0, attempt spawn and return.",
+        "Loop i=0..LionIndex-1. Insertions can extend loop; compaction after killing can skip shifted successor."
+      ],
+      "transitions": [
+        {
+          "from_state": "*",
+          "to_state": "waiting",
+          "condition": "AddAntLion insertion",
+          "actions": "Set all M/S/T0 and X/Y; write slot LionIndex even when bound9; increment bound only<9.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 178,
+              "anchor": "LionListM[LionIndex] = 0;",
+              "function": "AddAntLion"
+            }
+          ]
+        },
+        {
+          "from_state": "waiting",
+          "to_state": "active",
+          "condition": "Centre tile food/pebble and SRand1(512)==0",
+          "actions": "Try eight directions from random start to relocate obstacle2 tiles away; enter activity even if none succeeds; S25,T1 and SetAntLion. Other obstacle calls continue without prey search.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 220,
+              "anchor": "LionListS[i] = 0x19;",
+              "function": "DoAntLions"
+            }
+          ]
+        },
+        {
+          "from_state": "waiting",
+          "to_state": "active",
+          "condition": "Centre not food/pebble; life at centre or one sampled neighbour before2 empty samples",
+          "actions": "Player life: move to centre,YellowDeath2. Other life: FindInAList/remove if found, increment eaten counter from colour even if not found. S50,T1,SetAntLion; goto next.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 227,
+              "anchor": "for (count = 0, dir = 0; count < 2; )",
+              "function": "DoAntLions"
+            }
+          ]
+        },
+        {
+          "from_state": "active",
+          "to_state": "removed",
+          "condition": "At least7 of8 adjacent LifeA cells nonzero",
+          "actions": "Dialog; KillAntLion writes0x3f centre then decrements/compacts list; continue next loop index.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 261,
+              "anchor": "if (count >= 7)",
+              "function": "DoAntLions"
+            }
+          ]
+        },
+        {
+          "from_state": "active",
+          "to_state": "same",
+          "condition": "Neighbour count<7 and T<4",
+          "actions": "Increment T; S unchanged.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 266,
+              "anchor": "if (LionListT[i] < 4)",
+              "function": "DoAntLions"
+            }
+          ]
+        },
+        {
+          "from_state": "active",
+          "to_state": "same",
+          "condition": "Neighbour count<7,T>=4,S!=0",
+          "actions": "Decrement S; when odd set T=random3..6; SetAntLion.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 268,
+              "anchor": "else if (LionListS[i] != 0)",
+              "function": "DoAntLions"
+            }
+          ]
+        },
+        {
+          "from_state": "active",
+          "to_state": "retracting",
+          "condition": "Neighbour count<7,T>=4,S==0",
+          "actions": "Set M2,T4; SetAntLion.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 273,
+              "anchor": "LionListM[i] = 2;",
+              "function": "DoAntLions"
+            }
+          ]
+        },
+        {
+          "from_state": "retracting",
+          "to_state": "same",
+          "condition": "T!=0",
+          "actions": "Decrement T; SetAntLion.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 279,
+              "anchor": "if (LionListT[i] != 0)",
+              "function": "DoAntLions"
+            }
+          ]
+        },
+        {
+          "from_state": "retracting",
+          "to_state": "waiting",
+          "condition": "T==0 at entry",
+          "actions": "M0; increment AntsEatenByLions even obstacle cycle; if bound<9 and low nibble15 attempt random spawn; SetAntLion.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 283,
+              "anchor": "AntsEatenByLions++;",
+              "function": "DoAntLions"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "segmented-creature",
+      "fields": [
+        "PillarState",
+        "PillarSeg",
+        "PillDir",
+        "PillarMap"
+      ],
+      "states": {
+        "0": "absent",
+        "1": "present"
+      },
+      "evaluation_order": [
+        "If terrain set1 return before DoSow; otherwise update Sow.",
+        "Absent: spawn and return. Present: test LifeA immediately ahead of head.",
+        "Unblocked: reverse-update one body segment, then possibly advance head."
+      ],
+      "transitions": [
+        {
+          "from_state": "absent",
+          "to_state": "present",
+          "condition": "DoPillar when PillarState==0",
+          "actions": "MakeAPill chooses direction0..3, spawn opposite edge, saves/draws head; state1,phase4; return.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 349,
+              "anchor": "if (PillarState == 0)",
+              "function": "DoPillar"
+            }
+          ]
+        },
+        {
+          "from_state": "present",
+          "to_state": "absent",
+          "condition": "Life ahead nonzero and count nonzero LifeA in clipped head3x3 >5",
+          "actions": "MakePillFood restores terrain over six cells trailing head and replaces map<24 by food0x4b; return.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 370,
+              "anchor": "if (IsPillDead() == 1)",
+              "function": "DoPillar"
+            }
+          ]
+        },
+        {
+          "from_state": "present",
+          "to_state": "same",
+          "condition": "Life ahead nonzero, count<=5",
+          "actions": "Return without phase/movement.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 369,
+              "anchor": "if (life)",
+              "function": "DoPillar"
+            }
+          ]
+        },
+        {
+          "from_state": "present",
+          "to_state": "same",
+          "condition": "Unblocked, --PillarSeg==4",
+          "actions": "Restore tail at phase+1, draw segment at phase; return if phase!=0.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 376,
+              "anchor": "if (--PillarSeg == 4)",
+              "function": "DoPillar"
+            }
+          ]
+        },
+        {
+          "from_state": "present",
+          "to_state": "same",
+          "condition": "Unblocked, --PillarSeg!=4",
+          "actions": "Draw ordinary trailing body tile at phase+1 and phase tile; if phase!=0 return.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 421,
+              "anchor": "if (PillarSeg != 0)",
+              "function": "DoPillar"
+            }
+          ]
+        },
+        {
+          "from_state": "present",
+          "to_state": "absent",
+          "condition": "After phase0 head advances, x<-6 ||x>134 ||y<-6 ||y>69",
+          "actions": "Reset state0,return; no new ring save/head tile.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 437,
+              "anchor": "if (PillarX < -6 || PillarX > 0x86 || PillarY < -6 || PillarY > 0x45)",
+              "function": "DoPillar"
+            }
+          ]
+        },
+        {
+          "from_state": "present",
+          "to_state": "same",
+          "condition": "After phase0 head advances within extended bounds",
+          "actions": "Save underlying head if valid, draw oriented head/next body tile when valid; reload phase5.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 441,
+              "anchor": "StorePillarMap(PillarX, PillarY);",
+              "function": "DoPillar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sow",
+      "fields": [
+        "SowX",
+        "SowY",
+        "SowDir",
+        "SowSave"
+      ],
+      "states": {
+        "slot": "three slots0..2"
+      },
+      "evaluation_order": [
+        "InitSow fills2 and1 only.",
+        "DoSow processes0,1,2."
+      ],
+      "transitions": [
+        {
+          "from_state": "slot",
+          "to_state": "same",
+          "condition": "First SRand4()==0",
+          "actions": "Skip slot.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 111,
+              "anchor": "if (SRand4() == 0)",
+              "function": "DoSow"
+            }
+          ]
+        },
+        {
+          "from_state": "slot",
+          "to_state": "same",
+          "condition": "Second SRand4()==0 after first did not skip",
+          "actions": "Turn heading by random[-1,1]&7 and overwrite current terrain sprite.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 114,
+              "anchor": "SowDir[i] = (SowDir[i] + SRand1(3) - 1) & 7;",
+              "function": "DoSow"
+            }
+          ]
+        },
+        {
+          "from_state": "slot",
+          "to_state": "moved",
+          "condition": "Next location valid,LifeA==0,MapA<16",
+          "actions": "Restore old tile from SowSave, save new terrain, set sprite and X/Y. Otherwise remain without moving.",
+          "citations": [
+            {
+              "path": "src/simulation/yard_creatures.c",
+              "line": 125,
+              "anchor": "MapA[SowX[i]][SowY[i]] = SowSave[i];",
+              "function": "DoSow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rain",
+      "fields": [
+        "RainOn",
+        "RainCnt"
+      ],
+      "states": {
+        "0": "dry",
+        "1": "rain"
+      },
+      "evaluation_order": [
+        "TERRAINset==1 freezes this routine."
+      ],
+      "transitions": [
+        {
+          "from_state": "dry",
+          "to_state": "rain",
+          "condition": "GlobalKey==0xa8 OR both sequential RRand(32)==0 and RRand(128)==0",
+          "actions": "RainCnt=SRand1(150)+150,InitWater,SendBoyMsg0;return.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 256,
+              "anchor": "if (GlobalKey != 0xa8)",
+              "function": "SimRain"
+            }
+          ]
+        },
+        {
+          "from_state": "rain",
+          "to_state": "dry",
+          "condition": "Decrement positive RainCnt; resulting RainCnt<1",
+          "actions": "Clear RainOn. Otherwise stay rainy.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 270,
+              "anchor": "if (RainCnt < 1)",
+              "function": "SimRain"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bird",
+      "fields": [
+        "BirdOn",
+        "BirdDelay"
+      ],
+      "states": {
+        "0": "absent",
+        "1": "approach",
+        "2": "depart"
+      },
+      "evaluation_order": [
+        "Present bird moves before bounds and arrival tests.",
+        "Absent checks main_iteration_count deadline, not MacTickCount."
+      ],
+      "transitions": [
+        {
+          "from_state": "absent",
+          "to_state": "approach",
+          "condition": "iteration>BirdDelay; patch_x>=5,SRand2()==0 and either swarm>0",
+          "actions": "Retry deadline=iteration+20 regardless successful spawn; set goal from patch,x0,y4..67,frame0.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 811,
+              "anchor": "if (main_iteration_count > BirdDelay)",
+              "function": "SimBird"
+            }
+          ]
+        },
+        {
+          "from_state": "approach",
+          "to_state": "depart",
+          "condition": "After x+16 and y toward goal by4/1, in bounds and x>=goal_x and y within goal_y +/-4",
+          "actions": "Remove ceil(n/8) from each positive SwarmCnt and QueenStorage; invalidate black queen display; optional sound;state2.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 792,
+              "anchor": "if (BirdX < BirdGoalX || BirdY < BirdGoalY - 4 ||",
+              "function": "SimBird"
+            }
+          ]
+        },
+        {
+          "from_state": "approach/depart",
+          "to_state": "absent",
+          "condition": "After movement x<0 ||x>511 ||y<0 ||y>255",
+          "actions": "Set delay=iteration+30; return. Depart movement(+8,-8); both states toggle frame.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 785,
+              "anchor": "if (BirdX < 0 || BirdX > 0x1ff || BirdY < 0 || BirdY > 0xff)",
+              "function": "SimBird"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat",
+      "fields": [
+        "CatOn",
+        "CatCycle",
+        "CatFrame",
+        "CatDelay"
+      ],
+      "states": {
+        "0": "absent",
+        "1": "walking",
+        "2": "stationary",
+        "3": "departure"
+      },
+      "evaluation_order": [
+        "Any present state increments CatCycle modulo4096 first.",
+        "Walking step succeeds only SRand16()!=0 and newX252..495; otherwise turn2<->6.",
+        "Walking ambient sound branch returns before state-transition tests."
+      ],
+      "transitions": [
+        {
+          "from_state": "absent",
+          "to_state": "walking",
+          "condition": "now>CatDelay; SRand16()==0 OR GlobalKey==0x8d",
+          "actions": "Set retry now+200 whether spawn succeeds; spawn(252,25),dir2,frame0,cycle0.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 900,
+              "anchor": "if (SRand16() == 0 || GlobalKey == 0x8d)",
+              "function": "SimCat"
+            }
+          ]
+        },
+        {
+          "from_state": "walking",
+          "to_state": "stationary",
+          "condition": "No early ambient return; SRand16()==0 && cycle>100 && DogDir==2 && BoyHere==0",
+          "actions": "state2,cycle0,frame10;return.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 867,
+              "anchor": "if (SRand16() == 0 && CatCycle > 100 && DogDir == 2 && BoyHere == 0)",
+              "function": "SimCat"
+            }
+          ]
+        },
+        {
+          "from_state": "walking",
+          "to_state": "departure",
+          "condition": "No earlier return; cycle>50 && GetDis(cat,dog)<=2400",
+          "actions": "state3,frame20;optional sound.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 874,
+              "anchor": "if (f_0BE8_0B83(CatX, CatY, DogX, DogY) <= 0x960)",
+              "function": "SimCat"
+            }
+          ]
+        },
+        {
+          "from_state": "stationary",
+          "to_state": "walking",
+          "condition": "Increment frame and second increment cycle; cycle>30",
+          "actions": "Frame stationary cycles11/12; reset cycle0,state1,frame0 ifdir2 else3.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 885,
+              "anchor": "if (++CatCycle > 30)",
+              "function": "SimCat"
+            }
+          ]
+        },
+        {
+          "from_state": "departure",
+          "to_state": "absent",
+          "condition": "++CatFrame>=30",
+          "actions": "frame0,state0;delay=MacTickCount()+600.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 891,
+              "anchor": "if (++CatFrame >= 30)",
+              "function": "SimCat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outside-boy",
+      "fields": [
+        "BoyHere",
+        "BoyIsMowing",
+        "NodeNum"
+      ],
+      "states": {
+        "1": "roam",
+        "2": "fetch mower",
+        "3": "mow",
+        "4": "return mower",
+        "5": "return inside"
+      },
+      "evaluation_order": [
+        "Return before all work if FootHere && YardCycle&3.",
+        "If mowing and patch changed choose GetMowDir; otherwise un-mowed countdown chooses random turn.",
+        "Dispatch phase, then common movement/frame/patch/damage logic; phase transition usually does not dispatch new phase same call."
+      ],
+      "transitions": [
+        {
+          "from_state": "roam",
+          "to_state": "fetch mower",
+          "condition": "SRand1(900)==0",
+          "actions": "SendBoyMsg1.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 294,
+              "anchor": "if (SRand1(900) == 0)",
+              "function": "SimKidOutside"
+            }
+          ]
+        },
+        {
+          "from_state": "roam",
+          "to_state": "return inside",
+          "condition": "Previous900 roll nonzero; SRand1(600)==0 OR game3 OR game0",
+          "actions": "SendBoyMsg2; else occasional random message and RainOn causes return inside.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 298,
+              "anchor": "if (SRand1(600) == 0 || CurGameType == 3 || CurGameType == 0)",
+              "function": "SimKidOutside"
+            }
+          ]
+        },
+        {
+          "from_state": "roam",
+          "to_state": "return inside",
+          "condition": "Both previous branch conditions false and RainOn!=0",
+          "actions": "Can also send random message7..14 before state switch.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 304,
+              "anchor": "if (RainOn != 0)",
+              "function": "SimKidOutside"
+            }
+          ]
+        },
+        {
+          "from_state": "fetch mower",
+          "to_state": "mow",
+          "condition": "BoyPy==12 and BoyPx<=3",
+          "actions": "Set last mow(3,13),mowing1,InitGrassMap,dir2,position(125,170). Otherwise route y toward12 then x toward3.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 318,
+              "anchor": "BoyHere = 3;",
+              "function": "SimKidOutside"
+            }
+          ]
+        },
+        {
+          "from_state": "mow",
+          "to_state": "return mower",
+          "condition": "SRand1(200)==0",
+          "actions": "Message6; still records LastMow and mowing1 this call. SRand1(100)==0 independently messages3..5 first.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 333,
+              "anchor": "BoyHere = 4;",
+              "function": "SimKidOutside"
+            }
+          ]
+        },
+        {
+          "from_state": "mow",
+          "to_state": "return mower",
+          "condition": "GetMowDir finds no available adjacent bit, y<1 after x>10/y>14 tests",
+          "actions": "Message6,return direction2. NotMowed mutates bit when candidate chosen.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 470,
+              "anchor": "if (y < 1)",
+              "function": "GetMowDir"
+            }
+          ]
+        },
+        {
+          "from_state": "return mower",
+          "to_state": "return inside",
+          "condition": "BoyPy==12 and BoyPx<=3",
+          "actions": "Clear mowing; LastMow still recorded. Otherwise route y12 then x3.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 349,
+              "anchor": "BoyHere = 5;\n                    BoyIsMowing = 0;",
+              "function": "SimKidOutside"
+            }
+          ]
+        },
+        {
+          "from_state": "return inside",
+          "to_state": "roam",
+          "condition": "BoyPy==5 and BoyPx<=3",
+          "actions": "Otherwise route y5 then x3. Common boundary handling may enter node21.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 365,
+              "anchor": "BoyHere = 1;",
+              "function": "SimKidOutside"
+            }
+          ]
+        },
+        {
+          "from_state": "* un-mowed",
+          "to_state": "indoor node21",
+          "condition": "After motion patch_x<3 and patch_y<6 (and y>=5 arm) unless BoyHere==3",
+          "actions": "Set NodeNum21; next DoSimYard dispatches inside.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 412,
+              "anchor": "NodeNum = 21;",
+              "function": "SimKidOutside"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "indoor-boy",
+      "fields": [
+        "NodeNum",
+        "NodeCnt",
+        "BoyHere"
+      ],
+      "states": {
+        "0..15,20,21": "moving script",
+        "30..37": "pause script",
+        "38": "outdoor dispatch"
+      },
+      "evaluation_order": [
+        "DoSimYard uses inside iff NodeNum<38; humans departed causes immediate inside return.",
+        "Node<30: increment NodeCnt; when nodeLen[node]<counter reset0 and choose nodeNext[SRand1(3)][oldnode].",
+        "Then read new node script (sample0 on transition); pause nodes30..38 read out tables and may assign outNext after sample.",
+        "Set BoyHere0 except node38=>BoyHere=BoyDir=1, node20 count>2=>1, node21 count<3=>1; assign BoyX/Y/Frame from prior selected sample.",
+        "Compute foot only in current patch except packed patch ids0,1,16,32."
+      ],
+      "transitions": [
+        {
+          "from_state": "script",
+          "to_state": "table-selected node",
+          "condition": "nodeLen[NodeNum]<++NodeCnt",
+          "actions": "NodeCnt0; use one of three complete transition arrays.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 547,
+              "anchor": "if (NodeNum < 30 && nodeLen[NodeNum] < ++NodeCnt)",
+              "function": "SimKidInside"
+            }
+          ]
+        },
+        {
+          "from_state": "pause",
+          "to_state": "outNext[node-30]",
+          "condition": "SRand1(outChance[node-30])==0",
+          "actions": "NodeCnt0; frame/X/Y remain those read from old pause node this call.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 678,
+              "anchor": "if (SRand1(outChance[i]) == 0)",
+              "function": "SimKidInside"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "No movement sample cases for16..19/22..29; zero chance pause nodes36/37 are not destinations in the initialized tables. Invalid saved states are not assigned invented semantics."
+      ],
+      "tables": {
+        "nodeLen": {
+          "values": [
+            3,
+            3,
+            18,
+            18,
+            3,
+            3,
+            10,
+            10,
+            5,
+            5,
+            3,
+            3,
+            4,
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            7,
+            4
+          ],
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 23,
+              "anchor": "nodeLen[22] = { 3, 3, 18, 18, 3, 3, 10, 10, 5, 5, 3, 3, 4, 4, 3, 3, 0, 0, 0, 0, 7, 4 }"
+            }
+          ]
+        },
+        "nodeNext0": {
+          "values": [
+            10,
+            30,
+            6,
+            1,
+            3,
+            31,
+            32,
+            5,
+            14,
+            2,
+            33,
+            1,
+            34,
+            33,
+            34,
+            20,
+            0,
+            0,
+            0,
+            0,
+            38,
+            14
+          ],
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 78,
+              "anchor": "nodeNext0[22] = { 10, 30, 6, 1, 3, 31, 32, 5, 14, 2, 33, 1, 34, 33, 34, 20, 0, 0, 0, 0, 38, 14 }"
+            }
+          ]
+        },
+        "nodeNext1": {
+          "values": [
+            8,
+            30,
+            6,
+            10,
+            3,
+            31,
+            32,
+            3,
+            14,
+            1,
+            33,
+            2,
+            34,
+            11,
+            34,
+            20,
+            0,
+            0,
+            0,
+            0,
+            38,
+            14
+          ],
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 79,
+              "anchor": "nodeNext1[22] = { 8, 30, 6, 10, 3, 31, 32, 3, 14, 1, 33, 2, 34, 11, 34, 20, 0, 0, 0, 0, 38, 14 }"
+            }
+          ]
+        },
+        "nodeNext2": {
+          "values": [
+            2,
+            30,
+            5,
+            8,
+            6,
+            31,
+            32,
+            3,
+            20,
+            10,
+            12,
+            8,
+            15,
+            12,
+            13,
+            9,
+            0,
+            0,
+            0,
+            0,
+            38,
+            14
+          ],
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 80,
+              "anchor": "nodeNext2[22] = { 2, 30, 5, 8, 6, 31, 32, 3, 20, 10, 12, 8, 15, 12, 13, 9, 0, 0, 0, 0, 38, 14 }"
+            }
+          ]
+        },
+        "outF": {
+          "values": [
+            -1,
+            -1,
+            200,
+            20,
+            201,
+            -1,
+            0,
+            0,
+            7
+          ],
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 81,
+              "anchor": "outF[9] = { -1, -1, 200, 20, 201, -1, 0, 0, 7 }"
+            }
+          ]
+        },
+        "outX": {
+          "values": [
+            0,
+            0,
+            45,
+            176,
+            207,
+            0,
+            0,
+            0,
+            176,
+            0
+          ],
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 82,
+              "anchor": "outX[10] = { 0, 0, 45, 176, 207, 0, 0, 0, 176, 0 }"
+            }
+          ]
+        },
+        "outY": {
+          "values": [
+            0,
+            0,
+            166,
+            44,
+            47,
+            0,
+            0,
+            0,
+            104,
+            0
+          ],
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 83,
+              "anchor": "outY[10] = { 0, 0, 166, 44, 47, 0, 0, 0, 104, 0 }"
+            }
+          ]
+        },
+        "outChance": {
+          "values": [
+            40,
+            40,
+            35,
+            8,
+            8,
+            6,
+            0,
+            0,
+            10,
+            0
+          ],
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 84,
+              "anchor": "outChance[10] = { 40, 40, 35, 8, 8, 6, 0, 0, 10, 0 }"
+            }
+          ]
+        },
+        "outNext": {
+          "values": [
+            0,
+            4,
+            7,
+            12,
+            15,
+            14,
+            0,
+            0,
+            38,
+            0
+          ],
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 85,
+              "anchor": "outNext[10] = { 0, 4, 7, 12, 15, 14, 0, 0, 38, 0 }"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dog",
+      "fields": [
+        "DogDir",
+        "DogTurnCnt",
+        "DogFrame"
+      ],
+      "states": {
+        "0..3": "walk",
+        "4..5": "stationary bark"
+      },
+      "evaluation_order": [
+        "Only called while ForSaleState==0.",
+        "--DogTurnCnt<0: choose cat-follow when CatOn else random if NodeNum<38 else boy-follow; reload4.",
+        "Direction1 has1/10 chance to become4/5 and countdown6.",
+        "Choose frame and move by dogA/B; compute/clamp patch; boundary steering can override direction after frame/motion.",
+        "Frames100..103 have1/6 chance to MakeBark(random4,5); bark requires visible yard view and expired timestamp."
+      ],
+      "transitions": [
+        {
+          "from_state": "*",
+          "to_state": "walking heading",
+          "condition": "Countdown expired",
+          "actions": "FollowCatDir routes patch x toward5..8 then y0; FollowBoyDir routes by relative patch with random near fallback.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 921,
+              "anchor": "if (--DogTurnCnt < 0)",
+              "function": "SimDog"
+            }
+          ]
+        },
+        {
+          "from_state": "1",
+          "to_state": "4 or5",
+          "condition": "SRand1(10)==0",
+          "actions": "Dir=SRand2()+4; countdown6.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 931,
+              "anchor": "if (DogDir == 1 && SRand1(10) == 0)",
+              "function": "SimDog"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yard-colonies",
+      "fields": [
+        "YardCycle",
+        "YMapPopB",
+        "YMapPopR",
+        "HouseColonies",
+        "ForSaleState",
+        "IsGameOver",
+        "BlackWon"
+      ],
+      "states": {
+        "phase": "every32 yard calls"
+      },
+      "evaluation_order": [
+        "Skip unless YardCycle&31==0; mark ColonyUpdateFlag and MaintainSwarm.",
+        "Reset totals; current patch count iff total ants>0; current byte=min(pop&1023,250).",
+        "Traverse x0..11 outer/y0..15 inner, skipping current; for occupied cell count house predicate only Full Game; calculate GetNearbyPatches.",
+        "For b>0 count total first then add patches (or1 when0); <=0 clears/increments killed; >=250 clamp and1/10 Reproduce.",
+        "For r>0 count total first then subtract patches (or1); <=0 clears/increments killed; if x==11 ALSO SET LOOP y=8 and seed red20 at(random2..7,0); >=250 clamp and1/10 Reproduce.",
+        "Queen release delays and storage processing after grid.",
+        "Outside game2 return before objective checks. Full Game checks elimination notice, then eviction, then victory (return), then defeat."
+      ],
+      "transitions": [
+        {
+          "from_state": "inhabited",
+          "to_state": "humans departed",
+          "condition": "HouseColonies>24 and ForSaleState==0",
+          "actions": "Set1,NodeNum0,BoyHere0,BoyFrame-1; dialogs/song. House predicate counts ANY colour at x<2 OR(x==3&&y<5), excluding current patch.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 1235,
+              "anchor": "if (ForSaleState == 0 && HouseColonies > 24)",
+              "function": "SimColonies"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "win",
+          "condition": "ForSaleState!=0 && ColonyTotalRed==0",
+          "actions": "Set IsGameOver1,BlackWon1; DrawSimPayoff and return before loss check.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 1245,
+              "anchor": "if (ForSaleState != 0 && ColonyTotalRed == 0)",
+              "function": "SimColonies"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "loss",
+          "condition": "No earlier win; ColonyTotalBlack<2 and CastePopB[5],[0],[3],[4] all0",
+          "actions": "IsGameOver1,BlackWon0; no-black-breeders dialog.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 1253,
+              "anchor": "if (ColonyTotalBlack < 2 && CastePopB[5] == 0 && CastePopB[0] == 0 &&",
+              "function": "SimColonies"
+            }
+          ]
+        }
+      ],
+      "neighbour_influence": {
+        "accepted_offsets_nominal": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "formula": "3*(occupied black entries - occupied red entries), each occurrence counted; range[-12,12] in multiples3",
+        "citations": [
+          {
+            "path": "src/simulation/yard.c",
+            "line": 1268,
+            "anchor": "px = PatchX[i] + x;",
+            "function": "GetNearbyPatches"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "line": 93,
+            "anchor": "static unsigned char PatchX[6]"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "line": 94,
+            "anchor": "static unsigned char PatchY[6]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tutorial-controller",
+      "fields": [
+        "TutorCnt",
+        "TutGiven",
+        "TutHowLong",
+        "TutLesson",
+        "LessonTemp",
+        "TimeTemp"
+      ],
+      "states": {
+        "0": "lesson needs issue",
+        "1": "lesson issued"
+      },
+      "evaluation_order": [
+        "Feedback invokes RunTutor when CurGameType0, BEFORE advice-enabled early return.",
+        "Increment counter; >1024 wraps0; counter&7 returns.",
+        "Increment TutHowLong; deliver first, else completion, else reissue timeout."
+      ],
+      "transitions": [
+        {
+          "from_state": "0",
+          "to_state": "1",
+          "condition": "Tutorial poll",
+          "actions": "GiveLesson(TutLesson),TutGiven1,TutHowLong0.",
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 79,
+              "anchor": "if (TutGiven == 0)",
+              "function": "RunTutor"
+            }
+          ]
+        },
+        {
+          "from_state": "1",
+          "to_state": "0",
+          "condition": "LessonDone(TutLesson)!=0",
+          "actions": "Increment TutLesson; no upper bound; next issue only on later poll.",
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 83,
+              "anchor": "} else if (LessonDone(TutLesson)) {",
+              "function": "RunTutor"
+            }
+          ]
+        },
+        {
+          "from_state": "1",
+          "to_state": "0",
+          "condition": "Not complete and TutHowLong>15 && MacTickCount()>TimeTemp",
+          "actions": "Reissue same lesson at later poll; TimeTemp may contain tile count from lesson3/4 or stale deadline.",
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 86,
+              "anchor": "} else if (TutHowLong > 15 && MacTickCount() > TimeTemp) {",
+              "function": "RunTutor"
+            }
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "lesson": 1,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_WELCOME, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 2,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 106,
+              "anchor": "case 1:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 322,
+              "anchor": "case 1:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 2,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_YELLOW_ANT, STR_TUTORIAL_YOU_ARE_YELLOW_ANT, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 3,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 109,
+              "anchor": "case 2:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 323,
+              "anchor": "case 2:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 3,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_TRY_DIGGING, 1);\n        TimeTemp = TilesDugB + 2;\n        break;",
+          "completion_c": "if (TilesDugB > TimeTemp && MeMoveMe == 0)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 4,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 112,
+              "anchor": "case 3:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 324,
+              "anchor": "case 3:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 4,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_LEARNED_DIGGING, 1);\n        TimeTemp = TilesDugB + 10;\n        break;",
+          "completion_c": "if (TilesDugB > TimeTemp && MeMoveMe == 0)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 5,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 116,
+              "anchor": "case 4:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 327,
+              "anchor": "case 4:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 5,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_GO_OUTSIDE, STR_TUTORIAL_GO_OUTSIDE, 1);\n        break;",
+          "completion_c": "if (MePlane == 1)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 6,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 120,
+              "anchor": "case 5:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 330,
+              "anchor": "case 5:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 6,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_SURFACE_VIEW, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 7,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 123,
+              "anchor": "case 6:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 333,
+              "anchor": "case 6:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 7,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_MOVE_ON_SURFACE, 1);\n        LessonTemp = MeLocY + MeLocX;\n        TimeTemp = MacTickCount() + 0x258L;\n        break;",
+          "completion_c": "if (MeLocY + MeLocX != LessonTemp && MeDis == 0 && MacTickCount() > TimeTemp)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 8,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 126,
+              "anchor": "case 7:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 334,
+              "anchor": "case 7:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 8,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_RECENTER_ON_ANT, 1);\n        LessonTemp = 0;\n        break;",
+          "completion_c": "if (LessonTemp != 0) return 1; return 0;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 9,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 131,
+              "anchor": "case 8:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 388,
+              "anchor": "case 8:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 9,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_SCROLL_SCREEN, 1);\n        LessonTemp = MapPnt.y + MapPnt.x;\n        TimeTemp = MacTickCount() + 0x258L;\n        break;",
+          "completion_c": "if (MapPnt.y + MapPnt.x != LessonTemp || MacTickCount() > TimeTemp)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 10,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 135,
+              "anchor": "case 9:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 337,
+              "anchor": "case 9:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 10,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_OPEN_MAP, 1);\n        break;",
+          "completion_c": "if (win_IsWinInFront(WIN_MAP) != 0)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 11,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 140,
+              "anchor": "case 10:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 340,
+              "anchor": "case 10:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 11,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_MAP_OVERVIEW, STR_TUTORIAL_MAP_OVERVIEW, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 12,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 143,
+              "anchor": "case 11:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 343,
+              "anchor": "case 11:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 12,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_RETURN_TO_EDIT, 1);\n        break;",
+          "completion_c": "if (win_IsWinInFront(WIN_EDIT) != 0)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 13,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 146,
+              "anchor": "case 12:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 344,
+              "anchor": "case 12:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 13,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_FOOD, STR_TUTORIAL_REACH_FOOD, 1);\n        break;",
+          "completion_c": "if (MePlane == 1 && MapA[MeLocX][MeLocY] > 0x47)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 14,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 149,
+              "anchor": "case 13:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 347,
+              "anchor": "case 13:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 14,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_FOOD, STR_TUTORIAL_EAT_FOOD, 1);\n        SetMyHealth(8);\n        break;",
+          "completion_c": "if (MeHealth > 0x5a)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 15,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 152,
+              "anchor": "case 14:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 350,
+              "anchor": "case 14:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 15,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_HEALTH_RESTORED, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 16,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 156,
+              "anchor": "case 15:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 353,
+              "anchor": "case 15:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 16,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_PICK_UP_FOOD, 1);\n        break;",
+          "completion_c": "if (MeType == 0x18)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 17,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 159,
+              "anchor": "case 16:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 354,
+              "anchor": "case 16:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 17,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_HEALTH_SETPOINT, STR_TUTORIAL_FOOD_HEALTH_SETPOINT, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 18,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 162,
+              "anchor": "case 17:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 357,
+              "anchor": "case 17:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 18,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_RETURN_TO_NEST, STR_TUTORIAL_RETURN_TO_NEST, 1);\n        break;",
+          "completion_c": "if (MePlane == 2)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 19,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 165,
+              "anchor": "case 18:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 358,
+              "anchor": "case 18:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 19,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_DROP_FOOD, 1);\n        break;",
+          "completion_c": "if (MeType == 0x10)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 20,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 168,
+              "anchor": "case 19:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 361,
+              "anchor": "case 19:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 20,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_RETURN_TO_SURFACE, 1);\n        break;",
+          "completion_c": "if (MePlane == 1)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 21,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 171,
+              "anchor": "case 20:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 364,
+              "anchor": "case 20:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 21,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_PICK_UP_ROCK, STR_TUTORIAL_PICK_UP_ROCK, 1);\n        break;",
+          "completion_c": "if (MeType == 0x28)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 22,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 174,
+              "anchor": "case 21:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 367,
+              "anchor": "case 21:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 22,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_DROP_ROCK, 1);\n        break;",
+          "completion_c": "if (MeType == 0x10)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 23,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 177,
+              "anchor": "case 22:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 370,
+              "anchor": "case 22:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 23,
+          "on_issue_c": "AddBlackAnts(10);\n        PictStrnDialog(PIC_NONE, STR_TUTORIAL_PEBBLE_WALLS, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 24,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 180,
+              "anchor": "case 23:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 373,
+              "anchor": "case 23:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 24,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_RECRUIT_TEN, 1);\n        break;",
+          "completion_c": "if (ModePopB[5] > 1)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 25,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 184,
+              "anchor": "case 24:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 374,
+              "anchor": "case 24:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 25,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_RECRUITED_ANTS, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 26,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 187,
+              "anchor": "case 25:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 377,
+              "anchor": "case 25:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 26,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_FOLLOWERS, 1);\n        LessonTemp = MeLocY + MeLocX;\n        TimeTemp = MacTickCount() + 0x258L;\n        break;",
+          "completion_c": "if (MeLocY + MeLocX != LessonTemp && MeDis == 0 && MacTickCount() > TimeTemp)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 27,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 190,
+              "anchor": "case 26:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 378,
+              "anchor": "case 26:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 27,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_MOVE_WITH_ALARM, 1);\n        LessonTemp = MeLocY + MeLocX;\n        break;",
+          "completion_c": "if (MeLocY + MeLocX != LessonTemp && MeDropAlarm != 0 && MeDis == 0)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 28,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 195,
+              "anchor": "case 27:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 381,
+              "anchor": "case 27:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 28,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_ALARM_SCENT, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 29,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 199,
+              "anchor": "case 28:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 384,
+              "anchor": "case 28:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 29,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_EXCHANGE_INTRO, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 30,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 202,
+              "anchor": "case 29:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 385,
+              "anchor": "case 29:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 30,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_SELECT_EXCHANGE, 1);\n        LessonTemp = 0;\n        break;",
+          "completion_c": "if (MeDropAlarm != 0) SetAlarmDropState(0, 1); /* fall through */ if (LessonTemp != 0) return 1; return 0;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 31,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 205,
+              "anchor": "case 30:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 386,
+              "anchor": "case 30:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 31,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_NOW_CONTROL_OTHER_ANT, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 32,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 209,
+              "anchor": "case 31:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 391,
+              "anchor": "case 31:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 32,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_RETURN_TO_MAP, 1);\n        break;",
+          "completion_c": "if (win_IsWinInFront(WIN_MAP) != 0)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 33,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 212,
+              "anchor": "case 32:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 392,
+              "anchor": "case 32:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 33,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_OPEN_YARD, STR_TUTORIAL_OPEN_YARD, 1);\n        break;",
+          "completion_c": "if (MapPlane == 0)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 34,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 215,
+              "anchor": "case 33:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 395,
+              "anchor": "case 33:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 34,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_CURRENT_PATCH, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 35,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 218,
+              "anchor": "case 34:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 398,
+              "anchor": "case 34:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 35,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_YARD_REPRODUCTION, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 36,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 221,
+              "anchor": "case 35:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 399,
+              "anchor": "case 35:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 36,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_OPEN_HOUSE, STR_TUTORIAL_OPEN_HOUSE, 1);\n        break;",
+          "completion_c": "if (YardMode == 1)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 37,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 224,
+              "anchor": "case 36:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 400,
+              "anchor": "case 36:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 37,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_HOUSE_OBJECTIVE, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 38,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 227,
+              "anchor": "case 37:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 403,
+              "anchor": "case 37:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 38,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_RETURN_TO_PATCH, STR_TUTORIAL_RETURN_TO_PATCH, 1);\n        break;",
+          "completion_c": "if (MapPlane == 1)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 39,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 230,
+              "anchor": "case 38:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 404,
+              "anchor": "case 38:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 39,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_BEHAVIOR, STR_TUTORIAL_OPEN_BEHAVIOR, 1);\n        break;",
+          "completion_c": "if (win_IsWinInFront(WIN_BEHAVIOR) != 0)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 40,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 233,
+              "anchor": "case 39:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 407,
+              "anchor": "case 39:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 40,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_BEHAVIOR, STR_TUTORIAL_BEHAVIOR_WINDOW, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 41,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 236,
+              "anchor": "case 40:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 410,
+              "anchor": "case 40:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 41,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_BEHAVIOR, STR_TUTORIAL_DRAG_BEHAVIOR_KNOB, 1);\n        LessonTemp = modeLevels[1] + modeLevels[0];\n        break;",
+          "completion_c": "if (modeLevels[1] + modeLevels[0] != LessonTemp)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 42,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 239,
+              "anchor": "case 41:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 411,
+              "anchor": "case 41:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 42,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_RETURN_TO_MAP_AGAIN, 1);\n        break;",
+          "completion_c": "if (win_IsWinInFront(WIN_MAP) != 0)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 43,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 243,
+              "anchor": "case 42:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 414,
+              "anchor": "case 42:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 43,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_HELP, STR_TUTORIAL_OPEN_HELP, 1);\n        LessonTemp = 0;\n        break;",
+          "completion_c": "if (LessonTemp != 0) return 1; return 0;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 44,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 246,
+              "anchor": "case 43:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 388,
+              "anchor": "case 43:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 44,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_HELP, STR_TUTORIAL_HELP_BUTTONS, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 45,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 250,
+              "anchor": "case 44:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 417,
+              "anchor": "case 44:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 45,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_COLONY_BARS, STR_TUTORIAL_COLONY_BARS, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 46,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 253,
+              "anchor": "case 45:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 418,
+              "anchor": "case 45:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 46,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_COLONY_BARS, STR_TUTORIAL_POPULATION_BREAKDOWN, 1);\n        LessonTemp = 0;\n        break;",
+          "completion_c": "if (LessonTemp != 0) return 1; return 0;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 47,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 256,
+              "anchor": "case 46:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 388,
+              "anchor": "case 46:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 47,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_CASTE, STR_TUTORIAL_OPEN_CASTE, 1);\n        break;",
+          "completion_c": "if (win_IsWinInFront(WIN_CASTE) != 0)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 48,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 260,
+              "anchor": "case 47:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 419,
+              "anchor": "case 47:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 48,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_CASTE, STR_TUTORIAL_CASTE_WINDOW, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 49,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 263,
+              "anchor": "case 48:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 422,
+              "anchor": "case 48:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 49,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_RETURN_TO_EDIT_AGAIN, 1);\n        AddBlackAnts(0x50);\n        for (row = 0; row < 64; row++)\n            for (col = 0; col < 32; col++)\n                PherMapA[row][col] = 0;\n        break;",
+          "completion_c": "if (win_IsWinInFront(WIN_EDIT) != 0)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 50,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 266,
+              "anchor": "case 49:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 423,
+              "anchor": "case 49:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 50,
+          "on_issue_c": "PictStrnDialog(PIC_TUTORIAL_CENTER_ON_ANT, STR_TUTORIAL_CENTER_ON_YELLOW_ANT, 1);\n        LessonTemp = 0;\n        break;",
+          "completion_c": "if (LessonTemp != 0) return 1; return 0;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 51,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 273,
+              "anchor": "case 50:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 388,
+              "anchor": "case 50:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 51,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_ATTACK_RED_COLONY, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 52,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 277,
+              "anchor": "case 51:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 426,
+              "anchor": "case 51:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 52,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_RECRUIT_FIFTY, 1);\n        break;",
+          "completion_c": "if (ModePopB[5] > 0x28)\n            return 1;\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 53,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 280,
+              "anchor": "case 52:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 427,
+              "anchor": "case 52:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 53,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_READY_TO_ATTACK, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 54,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 283,
+              "anchor": "case 53:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 430,
+              "anchor": "case 53:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 54,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_FIND_RED_NEST, 1);\n        break;",
+          "completion_c": "if (MePlane == 3) {\n            LessonTemp = 0;\n            return 1;\n        }\n        if (MePlane == 2) {\n            LessonTemp = 1;\n            return 1;\n        }\n        break;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 55,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 286,
+              "anchor": "case 54:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 431,
+              "anchor": "case 54:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 55,
+          "on_issue_c": "if (LessonTemp == 0)\n            PictStrnDialog(PIC_NONE, STR_TUTORIAL_ENTERED_RED_NEST, 1);\n        else\n            PictStrnDialog(PIC_NONE, STR_TUTORIAL_ATTACK_FAILED, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 56,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 289,
+              "anchor": "case 55:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 440,
+              "anchor": "case 55:",
+              "function": "LessonDone"
+            }
+          ]
+        },
+        {
+          "lesson": 56,
+          "on_issue_c": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_END, 1);\n        break;",
+          "completion_c": "return 1;",
+          "false_completion": "Any break falls through switch to final return0.",
+          "next_lesson": 57,
+          "citations": [
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 295,
+              "anchor": "case 56:",
+              "function": "GiveLesson"
+            },
+            {
+              "path": "src/simulation/tutorial.c",
+              "line": 441,
+              "anchor": "case 56:",
+              "function": "LessonDone"
+            }
+          ]
+        }
+      ],
+      "unhandled_after_last": "After lesson56 unconditional success,lesson57 gives no dialog,never completes; ordinary retry controller remains active."
+    },
+    {
+      "id": "strategy-selection",
+      "fields": [
+        "StrategicModeB",
+        "StrategicModeR",
+        "JustToBeMean"
+      ],
+      "states": {
+        "0": "attack",
+        "1": "default",
+        "2": "dug<2*pop",
+        "3": "dug<pop",
+        "4": "health<50",
+        "5": "health<30"
+      },
+      "evaluation_order": [
+        "GetStrategy computes black then red row, then caste/mode production.",
+        "Decision priorities are exact ordered source below; first return wins.",
+        "Red FlyAwayR trigger occurs BEFORE selecting strategy; red attack cooldown occurs before all health/area checks."
+      ],
+      "transitions": [],
+      "ordered_source_rules": [
+        {
+          "function": "GetStrategy",
+          "c": "void far GetStrategy(void)\n{\n    int dis;\n\n    ChaseSpid = 0;\n    if (MePlane == 1) {\n        FuzLocX = SRand1(5) + MeLocX - 2;\n        FuzLocY = SRand1(5) + MeLocY - 2;\n        if (FuzLocX < 0)\n            FuzLocX = 0;\n        if (FuzLocX > 127)\n            FuzLocX = 127;\n        if (FuzLocY < 0)\n            FuzLocY = 0;\n        if (FuzLocY > 63)\n            FuzLocY = 63;\n        if (SpidOn) {\n            dis = (int)GetDis(SpidX >> 4, SpidY >> 4, MeLocX, MeLocY);\n            if (dis < 100)\n                ChaseSpid = 1;\n        }\n    }\n    FuzLocX = MeLocX;\n    StrategicModeB = GstrB();\n    StrategicModeR = GstrR();\n    SetCasteProd();\n    SetModeProd();\n}",
+          "citations": [
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 97,
+              "anchor": "void far GetStrategy(void)\n{\n    int dis;\n\n    ChaseSpid = 0;\n    if (MePlane == 1) {\n        FuzLocX = SRand1(5) + MeLocX - 2;\n        FuzLocY = SRand1(5) + MeLocY - 2;\n        if (FuzLocX < 0)\n            FuzLocX = 0;\n        if (FuzLocX > 127)\n            FuzLocX = 127;\n        if (FuzLocY < 0)\n            FuzLocY = 0;\n        if (FuzLocY > 63)\n            FuzLocY = 63;\n        if (SpidOn) {\n            dis = (int)GetDis(SpidX >> 4, SpidY >> 4, MeLocX, MeLocY);\n            if (dis < 100)\n                ChaseSpid = 1;\n        }\n    }\n    FuzLocX = MeLocX;\n    StrategicModeB = GstrB();\n    StrategicModeR = GstrR();\n    SetCasteProd();\n    SetModeProd();\n}",
+              "function": "GetStrategy"
+            }
+          ]
+        },
+        {
+          "function": "GstrB",
+          "c": "int far GstrB(void)\n{\n    if (HealthB < 10 && (BpopT >> 1) > RpopT && RpopT > 0 && RedQueens > 0)\n        return 0;\n    if (HealthB < 30)\n        return 5;\n    if (HealthB < 50)\n        return 4;\n    if (TilesDugB < BpopT)\n        return 3;\n    if (TilesDugB < BpopT * 2)\n        return 2;\n    if (BpopT > 100 && RpopT > 0 && RedQueens > 0 && BpopT / 3 > RpopT)\n        return 0;\n    return 1;\n}",
+          "citations": [
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 126,
+              "anchor": "int far GstrB(void)\n{\n    if (HealthB < 10 && (BpopT >> 1) > RpopT && RpopT > 0 && RedQueens > 0)\n        return 0;\n    if (HealthB < 30)\n        return 5;\n    if (HealthB < 50)\n        return 4;\n    if (TilesDugB < BpopT)\n        return 3;\n    if (TilesDugB < BpopT * 2)\n        return 2;\n    if (BpopT > 100 && RpopT > 0 && RedQueens > 0 && BpopT / 3 > RpopT)\n        return 0;\n    return 1;\n}",
+              "function": "GstrB"
+            }
+          ]
+        },
+        {
+          "function": "GstrR",
+          "c": "int far GstrR(void)\n{\n    if (FlyAwayR == 0 && CastePopR[3] + CastePopR[4] > 20)\n        FlyAwayR = 200;\n    if (JustToBeMean) {\n        JustToBeMean--;\n        return 0;\n    }\n    if (HealthR < 10 && (RpopT >> 1) > BpopT && BpopT > 0 && BlkQueens > 0) {\n        StartAttack();\n        return 0;\n    }\n    if (HealthR < 30)\n        return 5;\n    if (HealthR < 50)\n        return 4;\n    if (TilesDugR < RpopT)\n        return 3;\n    if (TilesDugR < RpopT * 2)\n        return 2;\n    if (RpopT > 100 && BpopT > 0 && BlkQueens > 0 && RpopT / 3 > BpopT) {\n        StartAttack();\n        return 0;\n    }\n    if (SRand32() == 0 && RpopT > 20 && RpopT > BpopT && SRand128() == 0) {\n        StartAttack();\n        return 0;\n    }\n    return 1;\n}",
+          "citations": [
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 215,
+              "anchor": "int far GstrR(void)\n{\n    if (FlyAwayR == 0 && CastePopR[3] + CastePopR[4] > 20)\n        FlyAwayR = 200;\n    if (JustToBeMean) {\n        JustToBeMean--;\n        return 0;\n    }\n    if (HealthR < 10 && (RpopT >> 1) > BpopT && BpopT > 0 && BlkQueens > 0) {\n        StartAttack();\n        return 0;\n    }\n    if (HealthR < 30)\n        return 5;\n    if (HealthR < 50)\n        return 4;\n    if (TilesDugR < RpopT)\n        return 3;\n    if (TilesDugR < RpopT * 2)\n        return 2;\n    if (RpopT > 100 && BpopT > 0 && BlkQueens > 0 && RpopT / 3 > BpopT) {\n        StartAttack();\n        return 0;\n    }\n    if (SRand32() == 0 && RpopT > 20 && RpopT > BpopT && SRand128() == 0) {\n        StartAttack();\n        return 0;\n    }\n    return 1;\n}",
+              "function": "GstrR"
+            }
+          ]
+        },
+        {
+          "function": "StartAttack",
+          "c": "void far StartAttack(void)\n{\n    JustToBeMean = SRand1(100) + 30;\n    myBeginSong(SONG_START_ATTACK, 0x3f);\n    EditMessage(AdviceStrs[5], 120L, 0);\n}",
+          "citations": [
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 246,
+              "anchor": "void far StartAttack(void)\n{\n    JustToBeMean = SRand1(100) + 30;\n    myBeginSong(SONG_START_ATTACK, 0x3f);\n    EditMessage(AdviceStrs[5], 120L, 0);\n}",
+              "function": "StartAttack"
+            }
+          ]
+        },
+        {
+          "function": "SetCasteProd",
+          "c": "void far SetCasteProd(void)\n{\n    int i;\n    int diff;\n    int pct[5];\n    int want[5];\n\n    {\n        int total;\n        int ideal;\n\n        total = 0;\n        ideal = 0;\n        for (i = 0; i < 4; i++) {\n            total += CastePopB[i + 1];\n            ideal += IdealCaste[i];\n        }\n        for (i = 0; i < 4; i++) {\n            if (total <= 0)\n                pct[i] = 0;\n            else\n                pct[i] = 100L * CastePopB[i + 1] / total;\n            if (ideal <= 0)\n                want[i] = 0;\n            else\n                want[i] = 100L * IdealCaste[i] / ideal;\n        }\n    }\n    {\n        int best;\n        int chosen;\n\n        best = 0;\n        chosen = best;\n        for (i = 0; i < 4; i++) {\n            diff = pct[i] - want[i];\n            if (diff < best) {\n                best = diff;\n                chosen = i;\n            }\n        }\n        MakeMe = CasteTabB[chosen];\n    }\n}",
+          "citations": [
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 143,
+              "anchor": "void far SetCasteProd(void)\n{\n    int i;\n    int diff;\n    int pct[5];\n    int want[5];\n\n    {\n        int total;\n        int ideal;\n\n        total = 0;\n        ideal = 0;\n        for (i = 0; i < 4; i++) {\n            total += CastePopB[i + 1];\n            ideal += IdealCaste[i];\n        }\n        for (i = 0; i < 4; i++) {\n            if (total <= 0)\n                pct[i] = 0;\n            else\n                pct[i] = 100L * CastePopB[i + 1] / total;\n            if (ideal <= 0)\n                want[i] = 0;\n            else\n                want[i] = 100L * IdealCaste[i] / ideal;\n        }\n    }\n    {\n        int best;\n        int chosen;\n\n        best = 0;\n        chosen = best;\n        for (i = 0; i < 4; i++) {\n            diff = pct[i] - want[i];\n            if (diff < best) {\n                best = diff;\n                chosen = i;\n            }\n        }\n        MakeMe = CasteTabB[chosen];\n    }\n}",
+              "function": "SetCasteProd"
+            }
+          ]
+        },
+        {
+          "function": "SetModeProd",
+          "c": "void far SetModeProd(void)\n{\n    int scaled[6];\n    int diff[6];\n    int total;\n    int i;\n    int best;\n    int max;\n\n    total = 0;\n    for (i = 0; i < 3; i++)\n        total += ModePopB[i];\n    for (i = 0; i < 3; i++)\n        scaled[i] = (unsigned long)modeLevels[i] * (long)total / 65535UL;\n    for (i = 0; i < 3; i++)\n        diff[i] = scaled[i] - ModePopB[i];\n    max = 0;\n    best = 0;\n    for (i = 0; i < 3; i++) {\n        if (diff[i] > max) {\n            max = diff[i];\n            best = i;\n        }\n    }\n    ModeMe = ModeTabB[best];\n}",
+          "citations": [
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 188,
+              "anchor": "void far SetModeProd(void)\n{\n    int scaled[6];\n    int diff[6];\n    int total;\n    int i;\n    int best;\n    int max;\n\n    total = 0;\n    for (i = 0; i < 3; i++)\n        total += ModePopB[i];\n    for (i = 0; i < 3; i++)\n        scaled[i] = (unsigned long)modeLevels[i] * (long)total / 65535UL;\n    for (i = 0; i < 3; i++)\n        diff[i] = scaled[i] - ModePopB[i];\n    max = 0;\n    best = 0;\n    for (i = 0; i < 3; i++) {\n        if (diff[i] > max) {\n            max = diff[i];\n            best = i;\n        }\n    }\n    ModeMe = ModeTabB[best];\n}",
+              "function": "SetModeProd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history-and-score",
+      "fields": [
+        "HistStart",
+        "HistCnt",
+        "OverallScore",
+        "GameTime"
+      ],
+      "states": {
+        "ring": "64 slots,at most63 counted"
+      },
+      "evaluation_order": [
+        "ClearHistory zeros series/counters; only newGame==1 resets score/colony counts.",
+        "HistUpdate writes current cumulative values at HistStart, increments HistCnt only<63, then advances modulo64.",
+        "CalcScore walks counted ring beginning (HistStart-HistCnt)&63; sums remain signed16 where source uses int.",
+        "Eight score components use weights13,17,19,23,29,31,37,41; each contributes component*weight*51; base MeHealth.",
+        "Non-full: scale29/10 and time ramp q=max(GameTime/100,1)/41 below4100. Full: time ramp q/81 below8100 then multiply5. Return GameTime+score."
+      ],
+      "transitions": [],
+      "notes": [
+        "History deaths are truncated cumulative black32-bit counters, not period deltas.",
+        "Score house region is x<2 OR(y<5&&x<3), denominator37; yard region is complement denominator155. Simulation eviction instead counts x<2 OR(x==3&&y<5), either colour, skipping current."
+      ],
+      "components_c": "long far CalcScore(int far *scores)\n{\n    int i, j, k, n, t;\n    int sum, sum2;\n    long score, q;\n\n    for (i = 0; i < 8; i++)\n        scores[i] = 0;\n\n    k = (HistStart - HistCnt) & 0x3f;\n    sum = 0;\n    for (i = 0; i < HistCnt; i++) {\n        sum += H_BHeal[k];\n        k = (k + 1) & 0x3f;\n    }\n    if (i > 0)\n        scores[0] = sum / i;\n    else\n        scores[0] = 0;\n\n    {\n        int historyIndex;\n        historyIndex = (HistStart - HistCnt) & 0x3f;\n        sum = sum2 = 0;\n        for (k = 0; k < HistCnt; k++) {\n            sum += H_BFood[historyIndex];\n            sum2 += H_RFood[historyIndex];\n            historyIndex = (historyIndex + 1) & 0x3f;\n        }\n        historyIndex = sum2 + sum;\n        if (historyIndex > 0)\n            scores[1] = (long)sum * 100 / historyIndex;\n        else\n            scores[1] = 0;\n    }\n\n    if (TotalEggsLaidB > 0)\n        scores[2] = (TotalEggsLaidB - TotalEggsDiedB) * 100 / TotalEggsLaidB;\n    else\n        scores[2] = 100;\n\n    n = BlackLost + RedLost;\n    if (n > 0)\n        scores[3] = BlackLost * 100 / n;\n    else\n        scores[3] = 100;\n\n    if (CurGameType == 2 || CurGameType == 3) {\n        n = RColoniesStarted + BColoniesStarted;\n        if (n > 0)\n            scores[4] = (long)BColoniesStarted * 100 / n;\n        else\n            scores[4] = 100;\n        n = BColoniesKilled + BColoniesStarted;\n        if (n > 0)\n            scores[5] = (long)BColoniesStarted * 100 / n;\n        else\n            scores[5] = 100;\n\n        sum = 0;\n        for (j = 0; j < 16; j++)\n            for (k = j < 5 ? 3 : 2; k < 12; k++)\n                if (YMapPopB[k][j])\n                    sum++;\n        if (sum > 0)\n            scores[6] = (long)sum * 100 / 155;\n        else\n            scores[6] = 0;\n\n        sum = 0;\n        for (j = 0; j < 16; j++)\n            for (k = 0; k < 2 || (j < 5 && k < 3); k++)\n                if (YMapPopB[k][j])\n                    sum++;\n        if (sum > 0)\n            scores[7] = (long)sum * 100 / 37;\n        else\n            scores[7] = 0;\n    }\n\n    score = MeHealth;\n    for (k = 0; k < 8; k++)\n        score += (long)scores[k] * weights[k] * 51;\n\n    if (CurGameType != 2) {\n        score = score * 29 / 10;\n        if (GameTime < 4100) {\n            q = GameTime / 100;\n            if (q <= 0)\n                q = 1;\n            score = q * score / 41;\n        }\n    } else {\n        if (GameTime < 8100) {\n            q = GameTime / 100;\n            if (q <= 0)\n                q = 1;\n            score = q * score / 81;\n        }\n        score *= 5;\n    }\n    return GameTime + score;\n}",
+      "citations": [
+        {
+          "path": "src/ui/scenario_dialogs.c",
+          "line": 61,
+          "anchor": "long far CalcScore(int far *scores)\n{\n    int i, j, k, n, t;\n    int sum, sum2;\n    long score, q;\n\n    for (i = 0; i < 8; i++)\n        scores[i] = 0;\n\n    k = (HistStart - HistCnt) & 0x3f;\n    sum = 0;\n    for (i = 0; i < HistCnt; i++) {\n        sum += H_BHeal[k];\n        k = (k + 1) & 0x3f;\n    }\n    if (i > 0)\n        scores[0] = sum / i;\n    else\n        scores[0] = 0;\n\n    {\n        int historyIndex;\n        historyIndex = (HistStart - HistCnt) & 0x3f;\n        sum = sum2 = 0;\n        for (k = 0; k < HistCnt; k++) {\n            sum += H_BFood[historyIndex];\n            sum2 += H_RFood[historyIndex];\n            historyIndex = (historyIndex + 1) & 0x3f;\n        }\n        historyIndex = sum2 + sum;\n        if (historyIndex > 0)\n            scores[1] = (long)sum * 100 / historyIndex;\n        else\n            scores[1] = 0;\n    }\n\n    if (TotalEggsLaidB > 0)\n        scores[2] = (TotalEggsLaidB - TotalEggsDiedB) * 100 / TotalEggsLaidB;\n    else\n        scores[2] = 100;\n\n    n = BlackLost + RedLost;\n    if (n > 0)\n        scores[3] = BlackLost * 100 / n;\n    else\n        scores[3] = 100;\n\n    if (CurGameType == 2 || CurGameType == 3) {\n        n = RColoniesStarted + BColoniesStarted;\n        if (n > 0)\n            scores[4] = (long)BColoniesStarted * 100 / n;\n        else\n            scores[4] = 100;\n        n = BColoniesKilled + BColoniesStarted;\n        if (n > 0)\n            scores[5] = (long)BColoniesStarted * 100 / n;\n        else\n            scores[5] = 100;\n\n        sum = 0;\n        for (j = 0; j < 16; j++)\n            for (k = j < 5 ? 3 : 2; k < 12; k++)\n                if (YMapPopB[k][j])\n                    sum++;\n        if (sum > 0)\n            scores[6] = (long)sum * 100 / 155;\n        else\n            scores[6] = 0;\n\n        sum = 0;\n        for (j = 0; j < 16; j++)\n            for (k = 0; k < 2 || (j < 5 && k < 3); k++)\n                if (YMapPopB[k][j])\n                    sum++;\n        if (sum > 0)\n            scores[7] = (long)sum * 100 / 37;\n        else\n            scores[7] = 0;\n    }\n\n    score = MeHealth;\n    for (k = 0; k < 8; k++)\n        score += (long)scores[k] * weights[k] * 51;\n\n    if (CurGameType != 2) {\n        score = score * 29 / 10;\n        if (GameTime < 4100) {\n            q = GameTime / 100;\n            if (q <= 0)\n                q = 1;\n            score = q * score / 41;\n        }\n    } else {\n        if (GameTime < 8100) {\n            q = GameTime / 100;\n            if (q <= 0)\n                q = 1;\n            score = q * score / 81;\n        }\n        score *= 5;\n    }\n    return GameTime + score;\n}",
+          "function": "CalcScore"
+        },
+        {
+          "path": "src/ui/history_window.c",
+          "line": 297,
+          "anchor": "void far HistUpdate(void)\n{\n    H_BPop[HistStart] = BpopT;\n    H_RPop[HistStart] = RpopT;\n    H_BFood[HistStart] = FoodB;\n    H_RFood[HistStart] = FoodR;\n    H_BHeal[HistStart] = HealthB;\n    H_RHeal[HistStart] = HealthR;\n    H_FoodA[HistStart] = FoodA;\n    H_ADead[HistStart] = (int)BAntsExpired;\n    H_PDead[HistStart] = (int)BAntsEaten;\n    H_FDead[HistStart] = (int)BAntsKilled;\n    if (HistCnt < 0x3f)\n        HistCnt++;\n    HistStart = (HistStart + 1) & 0x3f;\n    if (win_IsWinOpen(WIN_HISTORY)) {\n        clip_SetWin(WIN_HISTORY);\n        win_DrawHistoryWindow(3);\n        clip_Off();\n    }\n}",
+          "function": "HistUpdate"
+        },
+        {
+          "path": "src/ui/history_window.c",
+          "line": 134,
+          "anchor": "void far ClearHistory(int newGame)\n{\n    int i;\n\n    for (i = 0; i < 64; i++) {\n        H_BPop[i] = 0;\n        H_RPop[i] = 0;\n        H_BFood[i] = 0;\n        H_RFood[i] = 0;\n        H_BHeal[i] = 0;\n        H_RHeal[i] = 0;\n        H_FoodA[i] = 0;\n        H_ADead[i] = 0;\n        H_PDead[i] = 0;\n        H_FDead[i] = 0;\n    }\n    if (newGame == 1) {\n        OverallScore = 0;\n        BColoniesStarted = 1;\n        RColoniesStarted = 1;\n        BColoniesKilled = 0;\n        RColoniesKilled = 0;\n    }\n    HistStart = 0x3f;\n    HistCnt = 0;\n    BAntsEaten = 0;\n    BAntsExpired = 0;\n    BAntsKilled = 0;\n    RAntsEaten = 0;\n    RAntsExpired = 0;\n    RAntsKilled = 0;\n    TotalEggsLaidB = 0;\n    TotalEggsDiedB = 0;\n}",
+          "function": "ClearHistory"
+        }
+      ]
+    },
+    {
+      "id": "spider-commands",
+      "fields": [
+        "SMode",
+        "MeSMode",
+        "Starg",
+        "SuserX",
+        "SuserY"
+      ],
+      "states": {
+        "0": "normal",
+        "6": "clicked prey",
+        "7": "long hunt",
+        "8": "laser"
+      },
+      "evaluation_order": [
+        "processSpider interprets shift/mode and CurGameTool before looking for clicked life.",
+        "Control exchange and keyboard stop commands can reset SMode independently of MoveSpider."
+      ],
+      "transitions": [
+        {
+          "from_state": "*",
+          "to_state": "idle/destination",
+          "condition": "processSpider:mode<1 && CurGameTool!=11",
+          "actions": "Clear target/identity,SMode0;destination click,MeCmd=mode;return.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 252,
+              "anchor": "if (mode < 1 && CurGameTool != 11)",
+              "function": "processSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "pursue",
+          "condition": "Clicked LifeA nonzero and FindAntIndex>=0",
+          "actions": "Set prey+identity,SMode2. If target tool11:command6,ack,EndTargetMode.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 265,
+              "anchor": "StargLife = life;",
+              "function": "processSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "same",
+          "condition": "No clicked prey and CurGameTool11",
+          "actions": "Reject sound,return with old target/destination.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 276,
+              "anchor": "if (CurGameTool == 11) {\n        myBeginSound",
+              "function": "processSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "idle/destination",
+          "condition": "No clicked prey and not target tool11",
+          "actions": "Clear target/identity,SMode0;destination click,MeCmd=mode.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 280,
+              "anchor": "Starg = -2;\n    StargLife = -1;",
+              "function": "processSpider"
+            }
+          ]
+        },
+        {
+          "from_state": "command7",
+          "to_state": "command0",
+          "condition": "YellowCommand11 while already7",
+          "actions": "Toggle off; otherwise command7.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 1025,
+              "anchor": "if (MeSMode == 7)",
+              "function": "YellowCommand"
+            }
+          ]
+        },
+        {
+          "from_state": "command8",
+          "to_state": "command0",
+          "condition": "YellowCommand12 while already8",
+          "actions": "Toggle off; otherwise command8.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 1034,
+              "anchor": "if (MeSMode == 8)",
+              "function": "YellowCommand"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "command8",
+          "condition": "MysteryButton case14",
+          "actions": "Set laser modifier directly.",
+          "citations": [
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 645,
+              "anchor": "MeSMode = 8;",
+              "function": "MysteryButton"
+            }
+          ]
+        },
+        {
+          "from_state": "controlled spider",
+          "to_state": "idle",
+          "condition": "YellowCommandKey case0x88, no shift flags, destination differs from player tile",
+          "actions": "Destination=MeLoc;SMode0; if already equal invokes existing reset helper.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 947,
+              "anchor": "SuserX = fd_50F6_047C;",
+              "function": "YellowCommandKey"
+            }
+          ]
+        },
+        {
+          "from_state": "*",
+          "to_state": "controlled spider/idle",
+          "condition": "Successful DoLifeExchange empty surface point, squared fixed-point distance<512, and old ant successfully inserted",
+          "actions": "Clear target,command0,SMode0;destination spider tile;MeMode1;reset health. Full AddAntToList failure guards retained in exact source citation.",
+          "citations": [
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 630,
+              "anchor": "Starg = -2;",
+              "function": "DoLifeExchange"
+            }
+          ]
+        },
+        {
+          "from_state": "controlled spider",
+          "to_state": "ant-controlled",
+          "condition": "Successful DoLifeExchange into admissible ant target",
+          "actions": "MeMode0,MeSMode0; target admissibility/caste and modifier checks belong to ant-family; exact body retained by citation.",
+          "citations": [
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 731,
+              "anchor": "MeMode = 0;\n    MeSMode = 0;",
+              "function": "DoLifeExchange"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scenario-outcome",
+      "fields": [
+        "CurGameType",
+        "IsGameOver",
+        "BlackWon",
+        "ForSaleState"
+      ],
+      "states": {
+        "running": "IsGameOver0",
+        "win": "1/BlackWon1",
+        "loss": "1/BlackWon0"
+      },
+      "evaluation_order": [
+        "New game clears outcome flags.",
+        "CountAnts checks black queen loss then red queen loss; both can run in one census, so red win assignment can overwrite black loss.",
+        "SimColonies Full Game checks win before no-breeders loss.",
+        "YellowDeath searches replacement life before ending/transferring."
+      ],
+      "transitions": [
+        {
+          "from_state": "running",
+          "to_state": "loss",
+          "condition": "CountAnts: prior CastePopB[5]!=0 && TemCensus[12]==0 && JustXfered==0 && CurGameType<=1",
+          "actions": "Set IsGameOver1,BlackWon0.",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 138,
+              "anchor": "if (CastePopB[5] && TemCensus[12] == 0 && JustXfered == 0)",
+              "function": "CountAnts"
+            }
+          ]
+        },
+        {
+          "from_state": "running/loss",
+          "to_state": "win",
+          "condition": "CountAnts: prior CastePopR[5]!=0 && TemCensus[28]==0 && JustXfered==0 && CurGameType<=1",
+          "actions": "Set IsGameOver1,BlackWon1. Full Game instead may reseed red20 at(x2..7,y0) when sole red colony is current(11,8), using red-view tail fd_3D57_0184.",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 153,
+              "anchor": "if (CastePopR[5] && TemCensus[28] == 0 && JustXfered == 0)",
+              "function": "CountAnts"
+            }
+          ]
+        },
+        {
+          "from_state": "running",
+          "to_state": "loss",
+          "condition": "YellowDeath: no replacement life and CurGameType<=1",
+          "actions": "Set1/0,return.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 645,
+              "anchor": "if (CurGameType <= 1)",
+              "function": "YellowDeath"
+            }
+          ]
+        },
+        {
+          "from_state": "running",
+          "to_state": "loss/patch selection",
+          "condition": "YellowDeath: no replacement life,CurGameType2",
+          "actions": "If ColonyTotalBlack<2 set1/0; else SpecialXfer requests another colony. Return.",
+          "citations": [
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 650,
+              "anchor": "if (ColonyTotalBlack < 2)",
+              "function": "YellowDeath"
+            }
+          ]
+        },
+        {
+          "from_state": "running",
+          "to_state": "win/loss",
+          "condition": "Full Game colony-sweep predicates",
+          "actions": "Use ordered yard-colonies transitions; no queen-death terminal check in Full Game census.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 1225,
+              "anchor": "if (CurGameType != 2)",
+              "function": "SimColonies"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "surface-hazards",
+      "fields": [
+        "FootX",
+        "FootY",
+        "SuserX",
+        "SuserY",
+        "SpidOn"
+      ],
+      "states": {
+        "event": "foot/mower hit"
+      },
+      "evaluation_order": [
+        "FootFall and MowerFall preserve original bounds and argument use; they are not geometrically corrected."
+      ],
+      "transitions": [
+        {
+          "from_state": "life",
+          "to_state": "squashed",
+          "condition": "FootFall: footprint width16,height6 for odd BoyDir,else6x16",
+          "actions": "Iterate footprint; guard BOTH axes0..127 although LifeA y extent64. Ordinary ant: corpse+AlistT0 (LifeA not explicitly cleared here); yellow:YellowDeath5.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 1033,
+              "anchor": "if (i >= 0 && i <= 127 && j >= 0 && j <= 127)",
+              "function": "FootFall"
+            }
+          ]
+        },
+        {
+          "from_state": "spider",
+          "to_state": "dying",
+          "condition": "FootFall: SuserX/Y destination lies in footprint rectangle",
+          "actions": "KillSpider regardless SpidOn; if controlled YellowDeath5. Tests user destination, not actual fixed-point spider coordinates.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 1047,
+              "anchor": "if (SuserX >= x && SuserX < x2 && SuserY >= y && SuserY < y2)",
+              "function": "FootFall"
+            }
+          ]
+        },
+        {
+          "from_state": "surface population",
+          "to_state": "stochastic deaths",
+          "condition": "MowerFall: CurGameType!=0",
+          "actions": "For EVERY nonzero AlistT slot,SRand4()!=0 clears slot+LifeA; same3/4 chance KillSpider if on; same3/4 YellowDeath6 if MeMode<=1 && MePlane1. x/y parameters unused.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 1064,
+              "anchor": "if (CurGameType == 0)",
+              "function": "MowerFall"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yard-expansion-migration-transfer",
+      "fields": [
+        "YMapPopB",
+        "YMapPopR",
+        "CurYardPnt",
+        "MigrateX",
+        "MigrateY",
+        "QueenStorageB",
+        "QueenStorageR"
+      ],
+      "states": {
+        "patch": "x0..11,y0..15"
+      },
+      "evaluation_order": [
+        "Reproduce chooses signed offsets independently for x/y; this is NOT restricted to immediately adjacent cells.",
+        "Start/EndMigrate retain original screen-coordinate divisions and invalid-read ordering.",
+        "Full Game transfer regenerates the detailed world from seed and approximate population; it does not persist192 detailed maps."
+      ],
+      "transitions": [
+        {
+          "from_state": "colony patch",
+          "to_state": "destination intensity+1",
+          "condition": "Reproduce: nx=clamp(x+SGSRand(4),0,11),ny=clamp(y+SGSRand(4),0,15); destination differs",
+          "actions": "SGSRand(4) takes min(two draws0..3) with random sign, so offsets-3..3. Increment started counter only if destination byte0; then byte++ without250 clamp (may wrap255->0). Colony arg0 black,nonzero red.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 1290,
+              "anchor": "nx = SGSRand(4) + x;",
+              "function": "Reproduce"
+            }
+          ]
+        },
+        {
+          "from_state": "migration absent",
+          "to_state": "selected/invalid source",
+          "condition": "StartMigrate(x,y)",
+          "actions": "Source y=(y-66)/10,x=(x+y-238)/28. Invalid bounds set x=-1; THEN still reads YMapPopB[x][y]; zero byte sets x=-1. No y clear.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 1319,
+              "anchor": "MigrateY = (y - 0x42) / 10;",
+              "function": "StartMigrate"
+            }
+          ]
+        },
+        {
+          "from_state": "selected source",
+          "to_state": "half population moved",
+          "condition": "EndMigrate: source x>=0 and destination valid",
+          "actions": "Remove source floor(pop/2),add to destination,saturate250. Does not increment started/killed counters.",
+          "citations": [
+            {
+              "path": "src/simulation/yard.c",
+              "line": 1340,
+              "anchor": "half = YMapPopB[MigrateX][MigrateY] >> 1;",
+              "function": "EndMigrate"
+            }
+          ]
+        },
+        {
+          "from_state": "current detailed patch",
+          "to_state": "new detailed patch",
+          "condition": "XferPatch destination differs; Full Game; not(ColonyTotalBlack<=1&&BpopT<=1); destination black byte>0 OR player unnested queen",
+          "actions": "Set CurYardPnt,clear both swarms and queen stores,JustXfered1,MeNestStarted1; RandWorld(seed[y][x],black[x][y],red[x][y],x,y);if red byte0 HealthR0.",
+          "citations": [
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 426,
+              "anchor": "CurYardPnt.x = x;",
+              "function": "XferPatch"
+            }
+          ]
+        },
+        {
+          "from_state": "stored queen",
+          "to_state": "manual destination intensity+1",
+          "condition": "PlaceQueenInYard valid selected patch in clamped +/-3 current-patch rectangle,not current",
+          "actions": "Consumes one queen,byte++ and started++ even if already occupied; automatic mode is disabled on entering manual placement.",
+          "citations": [
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 552,
+              "anchor": "QueenStorageB--;",
+              "function": "PlaceQueenInYard"
+            }
+          ]
+        }
+      ],
+      "random_offset_definition": {
+        "c": "int far SGSRand(int range)\n{\n    int first;\n    int second;\n\n    first = SRand1(range);\n    second = SRand1(range);\n    if (second > first)\n        second = first;\n    if (SRand2())\n        second = -second;\n    return second;\n}",
+        "citations": [
+          {
+            "path": "src/simulation/random.c",
+            "line": 51,
+            "anchor": "int far SGSRand(int range)\n{\n    int first;\n    int second;\n\n    first = SRand1(range);\n    second = SRand1(range);\n    if (second > first)\n        second = first;\n    if (SRand2())\n        second = -second;\n    return second;\n}",
+            "function": "SGSRand"
+          }
+        ]
+      }
+    }
+  ]
+}

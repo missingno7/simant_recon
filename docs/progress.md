@@ -10,8 +10,8 @@ Validation: **PASS** (2026-12-04)
 | exact_c_bytes | 250,181 |
 | historical_exact_source_rebuilt_function_count | 0 |
 | behavior_exact_confirmed_functions | 6 |
-| canonical_translation_units | 200 |
-| canonical_storage_units | 73 |
+| canonical_translation_units | 212 |
+| canonical_storage_units | 85 |
 | exact_asm_bytes | 50,441 |
 | exact_code_segment_data_bytes | 1,481 |
 | historical_runtime_bytes_accepted | 12,339 |
@@ -52,7 +52,7 @@ Validation: **PASS** (2026-12-04)
 | data_bytes_opaque_unmarked | 6,273 |
 | runtime_oracle_derived_words | 244 |
 
-Manifest: `da4d9faee06b23178a68d0d1f0e8e85a6950a468bc8bb4f8572b68a0d4a57c2a`
+Manifest: `3938508cc27a3664a5d826184d290e54b6e9d15dc6e74b0564df940e432ff8f1`
 
 Complete TUs with cross-function relocation order pending (record breaks between functions differ; see docs/codegen-rules.md ZI-1): S00:31AD, root:1B73
 

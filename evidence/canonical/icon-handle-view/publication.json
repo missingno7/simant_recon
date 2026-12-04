@@ -19429,25 +19429,25 @@
         },
         {
           "module": "source-owned:remaining-ant-state",
-          "path": "src/unresolved/state/remaining_ant_state.c",
+          "path": "src/ui/state/balloon_events.c",
           "kind": "descriptive",
           "why": "Bundles balloon points and planes, yellow ant modes, game time and several opaque words. The consumers span rendering, editing and simulation without a sufficiently established common file purpose."
         },
         {
           "module": "source-owned:remaining-far-state-words",
-          "path": "src/unresolved/state/remaining_far_state_words.c",
+          "path": "src/ui/state/scroll_bounds.c",
           "kind": "descriptive",
           "why": "Bundles view row and column counts with three address named words. Their uses span startup, yard simulation and view bounds."
         },
         {
           "module": "source-owned:remaining-history-words",
-          "path": "src/unresolved/state/remaining_history_words.c",
+          "path": "src/simulation/state/spider_motion.c",
           "kind": "descriptive",
           "why": "Bundles game type, balloon counts, spider and rebirth coordinates and scroll limits. Despite the current filename, it is not confined to history storage."
         },
         {
           "module": "source-owned:remaining-misc-storage",
-          "path": "src/unresolved/state/remaining_misc_storage.c",
+          "path": "src/ui/state/tile_cache.c",
           "kind": "descriptive",
           "why": "Bundles yard and balloon positions with pointers, a byte buffer and a tile invalidation array. The file crosses several unrelated functional roles."
         },
@@ -19459,31 +19459,31 @@
         },
         {
           "module": "source-owned:remaining-scalar-tail",
-          "path": "src/unresolved/state/remaining_scalar_tail.c",
+          "path": "src/simulation/state/red_initiator.c",
           "kind": "descriptive",
           "why": "Bundles player, spider, dog, swarm and balloon state words with a long timer. Several fields remain address named and no coherent historical grouping is established."
         },
         {
           "module": "source-owned:remaining-sound-storage",
-          "path": "src/unresolved/state/remaining_sound_storage.c",
+          "path": "src/sound/state/midi_channels.c",
           "kind": "descriptive",
           "why": "Bundles MIDI scheduler state with font pointers, an animation object pointer and a window geometry point. The current sound label does not describe the whole file."
         },
         {
           "module": "source-owned:remaining-ui-state",
-          "path": "src/unresolved/state/remaining_ui_state.c",
+          "path": "src/ui/state/tile_resources.c",
           "kind": "descriptive",
           "why": "Bundles balloon, tutorial, bird, strategy and tile view state. Several resource handles and dimensions are still identified only by address."
         },
         {
           "module": "source-owned:remaining-window-state",
-          "path": "src/unresolved/state/remaining_window_state.c",
+          "path": "src/ui/state/map_rendering.c",
           "kind": "descriptive",
           "why": "Bundles tile drawing state, display callbacks, colony control resources, map cursor geometry and dialog handles. Its address named fields cover more than the generic window library."
         },
         {
           "module": "source-owned:remaining-world-state",
-          "path": "src/unresolved/state/remaining_world_state.c",
+          "path": "src/simulation/state/tutorial.c",
           "kind": "descriptive",
           "why": "Bundles tutorial and music timing, animal state, pause flags, view state and the dead ant ring index. Several fields are still address named."
         },
@@ -19567,7 +19567,7 @@
         },
         {
           "module": "source-owned:ui-resource-scalars",
-          "path": "src/unresolved/state/ui_resource_scalars.c",
+          "path": "src/window/state/resource_counts.c",
           "kind": "descriptive",
           "why": "Bundles window resource counts, an EMS cache pointer, a sprite callback and a clip stack handle. The contents cross the window, database and graphics interfaces."
         },
@@ -37378,7 +37378,7 @@
             {
               "path": "src/program.json#/modules",
               "module": "source-owned:remaining-ant-state",
-              "source": "src/unresolved/state/remaining_ant_state.c",
+              "source": "src/ui/state/balloon_events.c",
               "reviewed_source_sha256": "06442b50e2778fc47ef60dd39643f4ceaae1976d507a2304e5039e6202c6d311",
               "link_facts": {
                 "reference_part": "resident data extension",
@@ -37406,7 +37406,7 @@
               "groups": []
             },
             {
-              "path": "src/unresolved/state/remaining_ant_state.c",
+              "path": "src/ui/state/balloon_events.c",
               "prior_leading_comment": "Source-derived 18-owner natural provider candidate; scratch only, root_accepted=false.",
               "retained_comment": "",
               "comment_review": "Retain technical evidence; general header facts are stated above."
@@ -37431,7 +37431,7 @@
             {
               "path": "src/program.json#/modules",
               "module": "source-owned:remaining-far-state-words",
-              "source": "src/unresolved/state/remaining_far_state_words.c",
+              "source": "src/ui/state/scroll_bounds.c",
               "reviewed_source_sha256": "0624b849e40963259c20982aa4f0424778bb9eeb22ab77c394f03f2ccb4e9c76",
               "link_facts": {
                 "reference_part": "resident data extension",
@@ -37459,7 +37459,7 @@
               "groups": []
             },
             {
-              "path": "src/unresolved/state/remaining_far_state_words.c",
+              "path": "src/ui/state/scroll_bounds.c",
               "prior_leading_comment": "",
               "retained_comment": "",
               "comment_review": "Retain technical evidence; general header facts are stated above."
@@ -37484,7 +37484,7 @@
             {
               "path": "src/program.json#/modules",
               "module": "source-owned:remaining-history-words",
-              "source": "src/unresolved/state/remaining_history_words.c",
+              "source": "src/simulation/state/spider_motion.c",
               "reviewed_source_sha256": "928bbd2f3c615d557f263cc6808867181e39fbc79ade52589fccece24a0ea6c7",
               "link_facts": {
                 "reference_part": "resident data extension",
@@ -37512,7 +37512,7 @@
               "groups": []
             },
             {
-              "path": "src/unresolved/state/remaining_history_words.c",
+              "path": "src/simulation/state/spider_motion.c",
               "prior_leading_comment": "Source-only data candidate; root review pending; no historical TU identity claim.",
               "retained_comment": "",
               "comment_review": "Retain technical evidence; general header facts are stated above."
@@ -37537,7 +37537,7 @@
             {
               "path": "src/program.json#/modules",
               "module": "source-owned:remaining-misc-storage",
-              "source": "src/unresolved/state/remaining_misc_storage.c",
+              "source": "src/ui/state/tile_cache.c",
               "reviewed_source_sha256": "c28ec07a8fd9722b4c87a98e17661575cd01c2b717b76162043ff84ba4a4212b",
               "link_facts": {
                 "reference_part": "resident data extension",
@@ -37565,7 +37565,7 @@
               "groups": []
             },
             {
-              "path": "src/unresolved/state/remaining_misc_storage.c",
+              "path": "src/ui/state/tile_cache.c",
               "prior_leading_comment": "",
               "retained_comment": "",
               "comment_review": "Retain technical evidence; general header facts are stated above."
@@ -37643,7 +37643,7 @@
             {
               "path": "src/program.json#/modules",
               "module": "source-owned:remaining-scalar-tail",
-              "source": "src/unresolved/state/remaining_scalar_tail.c",
+              "source": "src/simulation/state/red_initiator.c",
               "reviewed_source_sha256": "8dbce2ecb7fd6f79fcda195a8e8ac68e26f7db80c3f92887c77cec8e783b3bc6",
               "link_facts": {
                 "reference_part": "resident data extension",
@@ -37671,7 +37671,7 @@
               "groups": []
             },
             {
-              "path": "src/unresolved/state/remaining_scalar_tail.c",
+              "path": "src/simulation/state/red_initiator.c",
               "prior_leading_comment": "",
               "retained_comment": "",
               "comment_review": "Retain technical evidence; general header facts are stated above."
@@ -37696,7 +37696,7 @@
             {
               "path": "src/program.json#/modules",
               "module": "source-owned:remaining-sound-storage",
-              "source": "src/unresolved/state/remaining_sound_storage.c",
+              "source": "src/sound/state/midi_channels.c",
               "reviewed_source_sha256": "984e0db28de921d9d4ccd1e0be9f73e40a2880d1786f6222cc1718d2f4e90aec",
               "link_facts": {
                 "reference_part": "resident data extension",
@@ -37724,7 +37724,7 @@
               "groups": []
             },
             {
-              "path": "src/unresolved/state/remaining_sound_storage.c",
+              "path": "src/sound/state/midi_channels.c",
               "prior_leading_comment": "",
               "retained_comment": "",
               "comment_review": "Retain technical evidence; general header facts are stated above."
@@ -37749,7 +37749,7 @@
             {
               "path": "src/program.json#/modules",
               "module": "source-owned:remaining-ui-state",
-              "source": "src/unresolved/state/remaining_ui_state.c",
+              "source": "src/ui/state/tile_resources.c",
               "reviewed_source_sha256": "9fccfb3ffa51bfefdbba9700ac6b7b794e63538e12c8f43357527d78a387f661",
               "link_facts": {
                 "reference_part": "resident data extension",
@@ -37777,7 +37777,7 @@
               "groups": []
             },
             {
-              "path": "src/unresolved/state/remaining_ui_state.c",
+              "path": "src/ui/state/tile_resources.c",
               "prior_leading_comment": "",
               "retained_comment": "",
               "comment_review": "Retain technical evidence; general header facts are stated above."
@@ -37802,7 +37802,7 @@
             {
               "path": "src/program.json#/modules",
               "module": "source-owned:remaining-window-state",
-              "source": "src/unresolved/state/remaining_window_state.c",
+              "source": "src/ui/state/map_rendering.c",
               "reviewed_source_sha256": "88199f16f26ef96c91f1f5f0942957dfff68c14cd9b8cc869d1afc8d30d1f197",
               "link_facts": {
                 "reference_part": "resident data extension",
@@ -37830,7 +37830,7 @@
               "groups": []
             },
             {
-              "path": "src/unresolved/state/remaining_window_state.c",
+              "path": "src/ui/state/map_rendering.c",
               "prior_leading_comment": "",
               "retained_comment": "",
               "comment_review": "Retain technical evidence; general header facts are stated above."
@@ -37855,7 +37855,7 @@
             {
               "path": "src/program.json#/modules",
               "module": "source-owned:remaining-world-state",
-              "source": "src/unresolved/state/remaining_world_state.c",
+              "source": "src/simulation/state/tutorial.c",
               "reviewed_source_sha256": "f27888e828659b3fdd7bebc84bef7f2d3bb36d31efc68316f0335020f5498cd7",
               "link_facts": {
                 "reference_part": "resident data extension",
@@ -37883,7 +37883,7 @@
               "groups": []
             },
             {
-              "path": "src/unresolved/state/remaining_world_state.c",
+              "path": "src/simulation/state/tutorial.c",
               "prior_leading_comment": "",
               "retained_comment": "",
               "comment_review": "Retain technical evidence; general header facts are stated above."
@@ -38597,7 +38597,7 @@
             {
               "path": "src/program.json#/modules",
               "module": "source-owned:ui-resource-scalars",
-              "source": "src/unresolved/state/ui_resource_scalars.c",
+              "source": "src/window/state/resource_counts.c",
               "reviewed_source_sha256": "936c6fd4cfe5d394a699374e321287720f7872ea158ec6e2c745e225ed69e619",
               "link_facts": {
                 "reference_part": "resident data extension",
@@ -38625,7 +38625,7 @@
               "groups": []
             },
             {
-              "path": "src/unresolved/state/ui_resource_scalars.c",
+              "path": "src/window/state/resource_counts.c",
               "prior_leading_comment": "SOURCE_ONLY_DOS data owner candidate: closed scalar/pointer subfamily only.\nUI resource arrays with unresolved caps are intentionally not defined here.",
               "retained_comment": "SOURCE_ONLY_DOS data owner candidate: closed scalar/pointer subfamily only.\nUI resource arrays with unresolved caps are intentionally not defined here.",
               "comment_review": "Retain technical evidence; general header facts are stated above."

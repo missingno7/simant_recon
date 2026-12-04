@@ -229,7 +229,7 @@ def static_facts(texts: dict[str, str], program: dict) -> dict:
     stores = re.findall(r"fd_50F6_3B60 \[ [^\]]+ \] = f_171C_1A9E", normalized(clip))
     assert len(stores) == 2 and all(s in body_038E for s in stores)
     stack_rows = census(texts, "fd_50F6_3B5C")
-    assert {r[0] for r in stack_rows} == {"src/graphics/clip_regions.c", "src/unresolved/state/ui_resource_scalars.c"}
+    assert {r[0] for r in stack_rows} == {"src/graphics/clip_regions.c", "src/window/state/resource_counts.c"}
     assert sorted({r[2] for r in stack_rows if r[0] == "src/graphics/clip_regions.c"} - {"<file scope>"}) == ["clip_Pop", "clip_Push"]
     out_rows = census(texts, "g_574A")
     assert {r[0] for r in out_rows} == {"src/graphics/clip_regions.c"}

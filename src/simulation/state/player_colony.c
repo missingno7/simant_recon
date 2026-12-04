@@ -1,6 +1,5 @@
 /*
- * Defines six player and colony state words. They cover fuzzy location, yellow ant health,
- * automatic mode, black colony strategy and the red digging count.
+ * Defines player and colony strategy, health, eating and flight state with fuzzy location and the red digging count.
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS references: resident data extension (section 27), registered frames 50F6. Source-owned
  * storage; original placement, owning file and completeness are unproven.
@@ -14,3 +13,10 @@ int far MeHealth;
 int far ModeAuto;
 int far StrategicModeB;
 int far TilesDugR;
+
+
+int far StrategicModeR;
+int far EatCountB;
+int far EatCountR;
+int far FlyAwayB;
+int far FlyAwayR;

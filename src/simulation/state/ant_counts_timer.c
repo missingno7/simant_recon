@@ -1,6 +1,5 @@
 /*
- * Defines the two eaten ant counters and one long timer used by balloon drawing. The counter and
- * display timer storage remain bundled in this modern file.
+ * Defines ant-eating totals, the queen balloon deadline and game time. GameTime retains the signed and unsigned long views used by consumers.
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS references: resident data extension (section 27), registered frames 50F6. Source-owned
  * storage; original placement, owning file and completeness are unproven.
@@ -11,3 +10,7 @@
 long far BAntsEaten;
 long far RAntsEaten;
 long far QueenBalloonTicks;
+
+typedef union { long signed_view; unsigned long unsigned_view; } CountViews;
+
+CountViews far GameTime;

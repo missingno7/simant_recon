@@ -1,6 +1,5 @@
 /*
- * Defines the scalar state initialized by InitSimYard. It includes boy, bird, dog and foot
- * positions, animation values and counters alongside address named fields.
+ * Defines yard creature coordinates, animation counters and timing shared by initialization, movement and drawing. GlobalKey has no established DOS writer.
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS references: resident data extension (section 27), registered frames 50F6. Source-owned
  * storage; original placement, owning file and completeness are unproven.
@@ -33,3 +32,16 @@ int far BirdFrame;
 int far BirdOn;
 int far BoyMessOn;
 int far BoyMsgOffset;
+
+
+int far DogPx;
+int far DogPy;
+long far DogBarkDelay;
+int far BirdX;
+int far BirdY;
+int far BirdGoalX;
+int far BirdGoalY;
+int far LastMowX;
+int far LastMowY;
+/* Yard movement tests this word against 0xa8 and 0x8d; no DOS writer is established. */
+int far GlobalKey;

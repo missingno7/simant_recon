@@ -1,6 +1,5 @@
 /*
- * Defines arrays used for yard animation and drawing. The yard update and Draw_SimYard routines
- * index these work tables.
+ * Defines yard animation indices, the animation-set handle and swarm drawing offsets.
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS references: resident data extension (section 27), registered frames 50F6. Source-owned
  * storage; original placement, owning file and completeness are unproven.
@@ -21,3 +20,9 @@ int far yard_black_swarm_anim_indices[17];
  * Red swarm animation indices; minus one means no object.
  */
 int far yard_red_swarm_anim_indices[17];
+
+typedef char far * far *Handle;
+
+int far SwarmCentX;
+int far SwarmCentY;
+Handle far yardAnimHandle;

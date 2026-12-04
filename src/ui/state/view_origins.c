@@ -1,6 +1,5 @@
 /*
- * Defines the active map origin and the remembered surface, nest and yard view origins. The
- * scroll and world setup routines use signed coordinate pairs.
+ * Defines active and remembered map origins and the previous non-yard map plane.
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS references: resident data extension (section 27), registered frames 50F6. Source-owned
  * storage; original placement, owning file and completeness are unproven.
@@ -21,3 +20,6 @@ Point far AMapPnt;
 Point far BMapPnt;
 Point far RMapPnt;
 Point far YMapPnt;
+
+
+int far OldMapPlane;

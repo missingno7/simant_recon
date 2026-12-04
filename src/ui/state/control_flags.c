@@ -1,6 +1,5 @@
 /*
- * Defines percentage display and the mode and caste button state words. initControls initializes
- * the flags used by the colony control windows.
+ * Defines percentage display, mode and caste buttons, and the edit-mode word.
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS references: resident data extension (section 27), registered frames 50F6. Source-owned
  * storage; original placement, owning file and completeness are unproven.
@@ -11,3 +10,6 @@
 int far ShowPercentMode;
 int far modeButtonState;
 int far casteButtonState;
+
+
+int far CurEditMode;

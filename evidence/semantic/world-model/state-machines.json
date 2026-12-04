@@ -1,0 +1,1196 @@
+{
+  "schema": "simant-world-model-transitions-v1",
+  "policy": "Local transformations and world initialization order. Exact guards/formulas take priority over an abstract state label; this is not complete game state closure.",
+  "machines": [
+    {
+      "id": "life-access",
+      "states": [
+        "stored-empty",
+        "ordinary-attribute",
+        "player-head",
+        "player-tail"
+      ],
+      "transitions": [
+        {
+          "when": "GetLife sees invalid location/unsupported switch plane or stored zero",
+          "effect": "returns -1; otherwise zero-extends stored byte"
+        },
+        {
+          "when": "SetLife valid plane 2/3 with value>0 and IsItDigable",
+          "effect": "store byte, DigMyTile, SND_DIG, invalidate tile"
+        },
+        {
+          "when": "SetMyLife type==0x60",
+          "effect": "also SetQueenTail at direction^4; player 0xff converts to tail 0xfe"
+        },
+        {
+          "when": "ClearLife expected value matches GetLife",
+          "effect": "SetLife(...,0); no change if occupied by a different value"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "GetLife",
+          "anchors": [],
+          "normalized_tokens_sha256": "b9904e6e060a82f808e25fbe4d4764e51b6aedef0a418e4b3356ac44a3f7c041"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "SetLife",
+          "anchors": [],
+          "normalized_tokens_sha256": "555ee9215f6eb577fe3cb16d9bc266e42afb2e26b550560dbae81c183984dbf8"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "SetMyLife",
+          "anchors": [],
+          "normalized_tokens_sha256": "80aa4aac72d7a6cc1b37c5e5d4dffbf9040141502778ce6b7c5c700e9c871084"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "SetQueenTail",
+          "anchors": [],
+          "normalized_tokens_sha256": "40df02739bee6a7ca34ec17b5b17b87fad02fe490c048716b2253f0319070d62"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "ClearLife",
+          "anchors": [],
+          "normalized_tokens_sha256": "88aa37bc4b5bae85c0afe3559478f5d1d7d1116fd9557149d808edaa17da7e1d"
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "life-load-rebuild",
+      "states": [
+        "cleared",
+        "list-rebuilt",
+        "player-overlaid"
+      ],
+      "transitions": [
+        {
+          "when": "successful LoadGame invokes DoLoadInitializations",
+          "effect": "clear all LifeA/B/R cells; these arrays are not SaveRec payloads"
+        },
+        {
+          "when": "each list rebuild",
+          "effect": "for i=ListIndex down through0 inclusive, assign Life[listX[i]][listY[i]]=listT[i]. The count entry is read, not only count-1..0; coordinate validity is not checked here"
+        },
+        {
+          "when": "MeMode==0",
+          "effect": "SetMyLife(MePlane,MeLocX,MeLocY,MeType,MeDir,255) overlays player marker and possible queen tail"
+        },
+        {
+          "when": "after occupancy rebuild",
+          "effect": "FullCount and UI initialization helpers run; terrain tile set is reloaded before the grid clears"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/ui/save_load.c",
+          "function": "DoLoadInitializations",
+          "anchors": [],
+          "normalized_tokens_sha256": "294f97f28916e346d553dab08f5bebdc85847c6d9684efd3ec49d5fe31719111"
+        },
+        {
+          "path": "src/ui/save_load.c",
+          "function": "LoadGame",
+          "anchors": [],
+          "normalized_tokens_sha256": "bbba023385216f6b70f0f513a3529638da067634424074750b1c2e35a38b5304"
+        },
+        {
+          "path": "src/simulation/maps_lists.c",
+          "anchors": [
+            "unsigned char far AlistX[1001]",
+            "unsigned char far BlistX[501]",
+            "unsigned char far RlistX[501]"
+          ]
+        }
+      ],
+      "limits": [
+        "S09 saves1000 surface/500 nest list entries, while canonical storage has one extra slot. At full capacity the inclusive rebuild reads an unsaved slot. Its zero/staleness invariant belongs to the ant-list protocol and is not proved here."
+      ]
+    },
+    {
+      "id": "entrance-creation",
+      "states": [
+        "unrecorded",
+        "recorded-open",
+        "pebble-blocked"
+      ],
+      "transitions": [
+        {
+          "when": "CreateNewHole x<1 or x>=127 or y<1 or y>=63",
+          "effect": "no effect (caller DigMyNewHole can nevertheless have returned success at its looser outer boundary)"
+        },
+        {
+          "when": "CreateNewHole interior, TERRAINset==0",
+          "effect": "MapA=0x50; HoleBorder alters neighbors <0x50"
+        },
+        {
+          "when": "CreateNewHole interior, TERRAINset!=0",
+          "effect": "MapA=0x59 directly; note IsItHole house test accepts only 0x80..0x8f"
+        },
+        {
+          "when": "CreateNewHole interior",
+          "effect": "x<64 selects B otherwise R; HoleMap[y]=x; DigTile(y,1); LastNewHole=(x,y); LastNewExit=(y,0)"
+        },
+        {
+          "when": "MakeNewHole B/R search",
+          "effect": "start=SRand1(31); 34 attempts over 32 candidates. B surface x=2+(start+i)%32, R x=126-(start+i)%32. House uses CanBeHouseHole; yard uses IsClear3x3; first success records mapping and digs nest (inputColumn,1). Failure leaves mapping/last targets unchanged."
+        },
+        {
+          "when": "DropPebble at a hole",
+          "effect": "surface tile 0x51 and nest top 0x31 block the connection, while HoleMap remains recorded"
+        },
+        {
+          "when": "FillHoles BN/RN",
+          "effect": "for each nonzero mapping, seed scent to 255 unless surface tile exactly 0x51, then zero"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/digging.c",
+          "function": "DigMyNewHole",
+          "anchors": [],
+          "normalized_tokens_sha256": "b04a102ca7abc67f052b7ac2f63f7dc2f823502a7d7882aab0db3aa1953e454a"
+        },
+        {
+          "path": "src/simulation/digging.c",
+          "function": "CreateNewHole",
+          "anchors": [],
+          "normalized_tokens_sha256": "4db033870674a039d1941072866067372de41b3fcfc0be4b30151083c905997b"
+        },
+        {
+          "path": "src/simulation/digging.c",
+          "function": "MakeNewHoleB",
+          "anchors": [],
+          "normalized_tokens_sha256": "a021c28f84e4b2bdc791efe31444d403edd2a55a8fbf3f1b0376e29ba4d149c1"
+        },
+        {
+          "path": "src/simulation/digging.c",
+          "function": "MakeNewHoleR",
+          "anchors": [],
+          "normalized_tokens_sha256": "7cb5a867b81e0ae6227a0be73cfa3e09e9b825efccfed323eab1896d17259e8f"
+        },
+        {
+          "path": "src/simulation/digging.c",
+          "function": "CanBeHouseHole",
+          "anchors": [],
+          "normalized_tokens_sha256": "adb10a755dee87ca4428ce4eaf624fdad3546860034b5b6851159977d79a73d3"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "IsItHole",
+          "anchors": [],
+          "normalized_tokens_sha256": "c8ed51afc65f0293f33edcfe47e4a649f5d17c1f863c5c82eed0b1f47a10ee58"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "DropPebble",
+          "anchors": [],
+          "normalized_tokens_sha256": "ae5393afe8900ba4217fe32cf98ae00c4d0116fdf92c9280bc3ba45b96cb043a"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "FillHolesBN",
+          "anchors": [],
+          "normalized_tokens_sha256": "d0cfb0b7c743b0133b5064e50f17f446e614af170c0f63b4e84d6686b0c940cc"
+        }
+      ],
+      "limits": [
+        "The direct house creation value 0x59 does not satisfy the house-hole predicate; preserved as an observed discrepancy, not renamed to house-open-hole."
+      ]
+    },
+    {
+      "id": "tunnel-smoothing",
+      "states": [
+        "unchanged",
+        "dry-mask",
+        "wet-mask",
+        "random-floor",
+        "open-water",
+        "top-hole"
+      ],
+      "transitions": [
+        {
+          "when": "x<0 or x>63 or y>63",
+          "effect": "return; there is no y<0 guard"
+        },
+        {
+          "when": "y==0",
+          "effect": "if tile<0x30 write 0x18; always return"
+        },
+        {
+          "when": "other y, tile<0x20 OR 0x2f<tile<0x4f",
+          "effect": "unchanged"
+        },
+        {
+          "when": "eligible tile",
+          "effect": "wetOffset = tile>0x4d ? 0x2f : 0; build N/E/S/W bits 1/2/4/8 from RIsItDirt neighbors or borders (N forced for y<2)"
+        },
+        {
+          "when": "bits != 0",
+          "effect": "tile = bits + wetOffset + 0x1f"
+        },
+        {
+          "when": "bits == 0 and wetOffset==0",
+          "effect": "tile=SRand8()"
+        },
+        {
+          "when": "bits == 0 and wetOffset!=0",
+          "effect": "tile=0x4e"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/digging.c",
+          "function": "SmoothEdgesB",
+          "anchors": [],
+          "normalized_tokens_sha256": "6db10a235504a1df8f68685fe5badcaef8fa2b5c34f9b835113d263f05dde9ed"
+        },
+        {
+          "path": "src/simulation/digging.c",
+          "function": "SmoothEdgesR",
+          "anchors": [],
+          "normalized_tokens_sha256": "e3201f8acc400f269fcde24dbb0056706b3f7663f0c9c851d1b8336c3d0d9311"
+        },
+        {
+          "path": "src/simulation/digging.c",
+          "function": "RIsItDirt",
+          "anchors": [],
+          "normalized_tokens_sha256": "e0657d07eb402bf9d322d45a5de760e84d3e75361c2adfd77efce4e6b7abbf76"
+        }
+      ],
+      "limits": [
+        "RIsItDirt accepts 0x20..0x2f and >=0x4f, broader than IsItDirt 0x20..0x2e.",
+        "Negative y can access preceding bytes. The reachable caller-domain proof is not supplied; this is a layout/pointer obligation, not silently clamped."
+      ]
+    },
+    {
+      "id": "dig-accounting",
+      "states": [
+        "eligible-dirt",
+        "other-tile",
+        "accepted-autodig",
+        "rejected-autodig"
+      ],
+      "transitions": [
+        {
+          "when": "DigTileB/R input IsItDirt",
+          "effect": "replace with SRand8; add x,y to long totals; increment signed count; update cached quotients iff count>0"
+        },
+        {
+          "when": "DigTileB y>53 and SRand1(64)==0 after digging dirt",
+          "effect": "MapB=0x14; DigTileR(x,y); MapR=0x14 (cross-nest connection)"
+        },
+        {
+          "when": "DigTileB/R regardless of initial tile",
+          "effect": "smooth four cardinal neighbors then FixExitMap at the dug cell"
+        },
+        {
+          "when": "DigTileThem: y<63 and below not IsItDirt, OR y>2 and above not dirt, OR x==0 or x>62",
+          "effect": "return 0 unchanged"
+        },
+        {
+          "when": "DigTileThem accepted",
+          "effect": "y==0: hole and MakeNewHole; else random floor. Increment totals/count regardless of prior tile; update mean iff count>0; smooth four neighbors; FixExitMap; return 1"
+        },
+        {
+          "when": "FillDirtB/R",
+          "effect": "write terrain0x2e and empty life; if count>1 subtract x/y from totals with floor zero and decrement count; smooth four neighbors; clear exit potential; cached mean not recalculated"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/digging.c",
+          "function": "DigTileB",
+          "anchors": [],
+          "normalized_tokens_sha256": "b885114b67d55cbf1cad25a24626afbb86a00ee2d83cdd20822cdf57e630e26d"
+        },
+        {
+          "path": "src/simulation/digging.c",
+          "function": "DigTileR",
+          "anchors": [],
+          "normalized_tokens_sha256": "01b63f280cd1cf3eaf6e85491e0f436234e0420ac11dfd3af82f1e19f1a6f96f"
+        },
+        {
+          "path": "src/simulation/digging.c",
+          "function": "DigTileThemB",
+          "anchors": [],
+          "normalized_tokens_sha256": "4935bd089347e9631d56f3660feb08841acf59097c12fbd53c73321c74d7e3bb"
+        },
+        {
+          "path": "src/simulation/digging.c",
+          "function": "DigTileThemR",
+          "anchors": [],
+          "normalized_tokens_sha256": "0889f888404e945867e9d8805decd5b0d023baf767af85b7d0cbe42395f1224b"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "FillDirtB",
+          "anchors": [],
+          "normalized_tokens_sha256": "952b1fa97dc21cc7b54fd51488cd90726e6eab366e441f8c2231b18fe334ace9"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "FillDirtR",
+          "anchors": [],
+          "normalized_tokens_sha256": "adbb97c1e9d5495a40688e79b5d8d7eed29bdab92d0e78f7841f5bd49d5d7728"
+        }
+      ],
+      "limits": [
+        "No count-versus-current-area equivalence is claimed."
+      ]
+    },
+    {
+      "id": "exit-potential",
+      "states": [
+        "top-seed",
+        "interior-zero",
+        "interior-positive"
+      ],
+      "transitions": [
+        {
+          "when": "RandWorld",
+          "effect": "clear grid then set every y=0 to 255"
+        },
+        {
+          "when": "FixExitMap y<2",
+          "effect": "255 if tile==0x18, otherwise 254"
+        },
+        {
+          "when": "FixExitMap y>=2",
+          "effect": "max valid eight-neighbor exit potential minus 1, or zero when maximum zero"
+        },
+        {
+          "when": "GetExitDir y==1",
+          "effect": "return 1 if Map[x][0]==0x18 else random 3 or 7"
+        },
+        {
+          "when": "GetExitDir deeper",
+          "effect": "choose strict largest neighbor >0 excluding dir^4; return index+1 or 0 if none"
+        },
+        {
+          "when": "GetEnterDir",
+          "effect": "exclude reverse and zero neighbors; choose smaller/equal potential than current, random ties; return zero-based direction or -1"
+        },
+        {
+          "when": "DoDigOutB selected in-bounds neighbor y>=1 has terrain>=0x30",
+          "effect": "decrement ExitMapB[x][y] as byte unconditionally, including 0->255"
+        },
+        {
+          "when": "DoDigOutR selected in-bounds neighbor y>=1 has terrain>=0x30",
+          "effect": "decrement ExitMapR[x][y] only if nonzero; red does not wrap zero here"
+        },
+        {
+          "when": "GetOutB/R top tile !=0x18",
+          "effect": "decrement ExitMap[x][0] only if nonzero, before attempting side digging/movement"
+        },
+        {
+          "when": "FillDirtB/R",
+          "effect": "sets addressed exit cell to zero; ClrArrays clears entire grids"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/digging.c",
+          "function": "FixExitMapB",
+          "anchors": [],
+          "normalized_tokens_sha256": "b6f7ff2cd498aef85f3cba87f47ad8bfd0bdb79ff6d832ca0cdc16c4ee0a091b"
+        },
+        {
+          "path": "src/simulation/digging.c",
+          "function": "FixExitMapR",
+          "anchors": [],
+          "normalized_tokens_sha256": "bc387ef8d2d31833dc288071849a607d317aa7e2daa760e6cc57ba46b91571f2"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "RandWorld",
+          "anchors": [],
+          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "GetExitDirB",
+          "anchors": [],
+          "normalized_tokens_sha256": "4a824084e0ad2ccf89d443c0fddd39708171150310487527d09af3f3a80f7bbc"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "GetEnterDirB",
+          "anchors": [],
+          "normalized_tokens_sha256": "c7e3f8e6233e2fdb5ff3e30d1bfd73b8a367de180b23d72fa06338e43594117b"
+        },
+        {
+          "path": "src/simulation/black_nest.c",
+          "function": "DoDigOutB",
+          "anchors": [
+            "fd_3E1D_4180[x][y]--;"
+          ],
+          "normalized_tokens_sha256": "07fda55740f89fff4a49d8d9e0ed65853a78f0d9c5bc440eddf0eca7898ef750"
+        },
+        {
+          "path": "src/simulation/red_nest.c",
+          "function": "DoDigOutR",
+          "anchors": [
+            "if (ExitMapR[x][y] != 0)"
+          ],
+          "normalized_tokens_sha256": "fa091b0ca26a09d4aa0654d1285ed9df7c6aba7a6749fc9b0383ef0da747e050"
+        },
+        {
+          "path": "src/simulation/black_nest.c",
+          "function": "GetOutB",
+          "anchors": [],
+          "normalized_tokens_sha256": "7edb52593cbba7e0f4bde350704899872a0ab7d0d6d9dfff94c52370722f8947"
+        },
+        {
+          "path": "src/simulation/red_nest.c",
+          "function": "GetOutR",
+          "anchors": [],
+          "normalized_tokens_sha256": "65f999b6455c94dec258f617e07a36f3c6311af701c9bcc35b3471c2caaecec4"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "FillDirtB",
+          "anchors": [],
+          "normalized_tokens_sha256": "952b1fa97dc21cc7b54fd51488cd90726e6eab366e441f8c2231b18fe334ace9"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "FillDirtR",
+          "anchors": [],
+          "normalized_tokens_sha256": "adbb97c1e9d5495a40688e79b5d8d7eed29bdab92d0e78f7841f5bd49d5d7728"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "ClrArrays",
+          "anchors": [],
+          "normalized_tokens_sha256": "2481d5d30cc00810eb0f12c9ea24005273480d850f22a8956249399c39bc6895"
+        }
+      ],
+      "limits": [
+        "All direct writer conditions are recorded above; surrounding ant behavior remains ant-model scope. No global convergence/reachability bound."
+      ]
+    },
+    {
+      "id": "scent-intensity",
+      "states": [
+        "zero",
+        "positive"
+      ],
+      "transitions": [
+        {
+          "when": "JamScent BN/RN/BT/RT",
+          "effect": "at surface x>>1,y>>1 store supplied scent iff greater than old level; byte narrowing is preserved"
+        },
+        {
+          "when": "FillHoles BN/RN nonzero HoleMap entry",
+          "effect": "overwrite 255 unless MapA tile exactly 0x51 then zero; entries with no mapping untouched"
+        },
+        {
+          "when": "ColonySmell BN/RN level>0",
+          "effect": "subtract one"
+        },
+        {
+          "when": "ColonySmell BT/RT level<8",
+          "effect": "zero; otherwise level-(level>>1) = ceil(level/2)"
+        },
+        {
+          "when": "DecTSmell",
+          "effect": "red!=0 selects RT else BT; nonzero cell decremented by one"
+        },
+        {
+          "when": "GetSmellT half-grid neighbor outside 0..63,0..31",
+          "effect": "returns zero; otherwise RT for red!=0 else BT"
+        },
+        {
+          "when": "PlaceDrop on MapA<14",
+          "effect": "clear A,F,BT,RT; subtract 20 saturating at zero from BN,RN"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "JamScentBN",
+          "anchors": [],
+          "normalized_tokens_sha256": "b5928b2e125521e2cd89c84ade4cf038a46a5475e27254ea6584e570a2fab417"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "JamScentBT",
+          "anchors": [],
+          "normalized_tokens_sha256": "f4d564a2975b65c183fe2695d3ab74a2c87be6f55c81efb4aabed873227e40b7"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "ColonySmellBN",
+          "anchors": [],
+          "normalized_tokens_sha256": "495bf85e76c61c07142946c5c599fa127cbb11b7e8314ee35cfb94a8b3a20647"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "ColonySmellRN",
+          "anchors": [],
+          "normalized_tokens_sha256": "36605efc7cb7b47e1e63cb6e0093b6ac9551a1f7c0b8c8e13b6590152c2e16bc"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "ColonySmellBT",
+          "anchors": [],
+          "normalized_tokens_sha256": "5013531865094a67fa15299e6c127d45c22af52974ca028b095e57acb97bbaff"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "ColonySmellRT",
+          "anchors": [],
+          "normalized_tokens_sha256": "2fb6eefd9f3af687105e16730bee49a047b9404220892916c4638f444a1613ea"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "DecTSmell",
+          "anchors": [],
+          "normalized_tokens_sha256": "b5d2f3338c83c98d952e6e64f5d3ac52e394e1c0fa7e3b540c7bd6107b02224d"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "GetSmellT",
+          "anchors": [],
+          "normalized_tokens_sha256": "7d3e8109c0b8b05ab7a5bcc99e4285dc9e1bb00cfffcb037f758051c77c52cc8"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "PlaceDrop",
+          "anchors": [],
+          "normalized_tokens_sha256": "6fed62379cb6b591630af097b8861ee15990d5d0c5349737e85fb107d57758c6"
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "alarm-diffusion",
+      "states": [
+        "snapshot",
+        "computed",
+        "zeroed"
+      ],
+      "transitions": [
+        {
+          "when": "AlarmHere",
+          "effect": "surface coordinates halve; v=old+level; cap only above 200; store as byte"
+        },
+        {
+          "when": "AlarmHere2",
+          "effect": "return if old>level; otherwise assign level as byte"
+        },
+        {
+          "when": "SmoothAlarm",
+          "effect": "copy whole A grid to snapshot; each cell: sum of existing cardinal neighbors (missing neighbors contribute zero); v=(self+(sum>>2))>>1; keep iff v>8 else zero. Division always by four, including edges."
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "AlarmHere",
+          "anchors": [],
+          "normalized_tokens_sha256": "aeb09fdf57a72fd0317446cf181a35055856b02c997f8764f0119c2bbe71e037"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "AlarmHere2",
+          "anchors": [],
+          "normalized_tokens_sha256": "0c9ea405952823bf7c691cda80d82b746b69f229ed31270dff67411edab95d7d"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "SmoothAlarm",
+          "anchors": [],
+          "normalized_tokens_sha256": "8acff8fb71b8620a10b1a75020dc4dc7efc5243b98d00c9799c23b471cf38328"
+        }
+      ],
+      "limits": [
+        "API parameter types allow diagnostic negative/oversized levels; no clamp below zero or whole-array bound of 200 exists."
+      ]
+    },
+    {
+      "id": "scent-scheduling",
+      "states": [
+        "phase0",
+        "phase1",
+        "phase2",
+        "phase3"
+      ],
+      "transitions": [
+        {
+          "when": "DoAntSim",
+          "effect": "increment Cycle; if >0x1000 reset to zero; only call DoSmells when (Cycle&0x1f)==0"
+        },
+        {
+          "when": "DoSmells phase=(Cycle&0x60)>>5 ==0 or2",
+          "effect": "calls SmoothAlarm (alias f_1496_025E), along with other simulation/count helpers"
+        },
+        {
+          "when": "phase==1",
+          "effect": "FillHolesBN, ColonySmellBN, ColonySmellBT in that order; open-hole BN seed255 therefore becomes254 in same call"
+        },
+        {
+          "when": "phase==3",
+          "effect": "FillHolesRN, ColonySmellRN, ColonySmellRT in that order; open-hole RN seed255 becomes254 in same call"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoAntSim",
+          "anchors": [
+            "if ((Cycle & 0x1f) == 0)"
+          ],
+          "normalized_tokens_sha256": "ccc5603317bb144237942dbef6ff51913b847362954874b76e1fb84cdb9a7e32"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoSmells",
+          "anchors": [],
+          "normalized_tokens_sha256": "7740c9ef357580937ec4c9a77d578e7898612d35f64135a7428b1ecb9abb5a4b"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "FillHolesBN",
+          "anchors": [],
+          "normalized_tokens_sha256": "d0cfb0b7c743b0133b5064e50f17f446e614af170c0f63b4e84d6686b0c940cc"
+        },
+        {
+          "path": "src/simulation/pheromones.c",
+          "function": "ColonySmellBN",
+          "anchors": [],
+          "normalized_tokens_sha256": "495bf85e76c61c07142946c5c599fa127cbb11b7e8314ee35cfb94a8b3a20647"
+        }
+      ],
+      "limits": [
+        "Cycle4096 and the following reset-to-zero iteration both dispatch phase0. Do not model this as an uninterrupted modulo128 clock through the4097-step wrap."
+      ]
+    },
+    {
+      "id": "scent-editor-selection",
+      "states": [
+        "BN",
+        "BT",
+        "RN",
+        "RT",
+        "alarm"
+      ],
+      "transitions": [
+        {
+          "when": "GetSM(x,y) invalid IsValidSLoc",
+          "effect": "return -1; valid coordinates are already half-resolution, not surface tile positions"
+        },
+        {
+          "when": "ExpSubStates[5] ==0,1,2,3,4",
+          "effect": "GetSM/SetSM select BN,BT,RN,RT,A respectively"
+        },
+        {
+          "when": "SetSM valid location",
+          "effect": "clamp val>255 to255; no lower clamp; selected byte assignment preserves negative-int narrowing"
+        },
+        {
+          "when": "selector outside0..4",
+          "effect": "SetSM stores nothing; GetSM has an uninitialized local result; no fallback is invented"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "GetSM",
+          "anchors": [],
+          "normalized_tokens_sha256": "428ed1da31ebca3b67d63ddd6725f60248c03c069bb16b06e830145d72e1da9d"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "SetSM",
+          "anchors": [],
+          "normalized_tokens_sha256": "d5ee27e51379ab92f5a339fc7db6ccd8677e0dc337e92d8e08c19bc84df96750"
+        }
+      ],
+      "limits": [
+        "The UI selector lifecycle and proof of selector validity are not established here."
+      ]
+    },
+    {
+      "id": "water-cycle",
+      "states": [
+        "dry",
+        "raining",
+        "clearing-drops",
+        "receding"
+      ],
+      "transitions": [
+        {
+          "when": "RainOn && TERRAINset==0",
+          "effect": "ClearRainFlag=1; with SRand1(10)==0 and WaterTable>4 decrement row then AddWater; each of 100 droplets advances 0x74..0x77 then resets to random 0..13 and PlaceDrop"
+        },
+        {
+          "when": "not raining and TERRAINset==0 and ClearRainFlag==1",
+          "effect": "clear flag; each tracked tile still 0x74..0x77 becomes random 0..13"
+        },
+        {
+          "when": "not raining yard, WaterTable<64 and SRand1(10)==0",
+          "effect": "DropWater(current row), increment row"
+        },
+        {
+          "when": "TERRAINset!=0",
+          "effect": "DoWater performs none of the yard water updates"
+        },
+        {
+          "when": "AddWater(y)",
+          "effect": "call f_0EC1_037B/f_0EC1_03D9; both nests: tile<0x20 ->0x4e; otherwise tile+0x2f, narrowed to byte; invalidate row cells"
+        },
+        {
+          "when": "DropWater(y)",
+          "effect": "both nests: tile==0x4e -> SRand1(8); else tile-0x2f, narrowed to byte"
+        },
+        {
+          "when": "FloodNestB",
+          "effect": "only B, y=3..63: 0x20..0x2d +=0x31; <=0x13 ->0x50; other cells unchanged"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "DoWater",
+          "anchors": [],
+          "normalized_tokens_sha256": "4e9dc6412ee13195588c38ac64968ca3dd784f10bc06dbf27af6c952905b537f"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "PlaceDrop",
+          "anchors": [],
+          "normalized_tokens_sha256": "6fed62379cb6b591630af097b8861ee15990d5d0c5349737e85fb107d57758c6"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "AddWater",
+          "anchors": [],
+          "normalized_tokens_sha256": "5a9e8fb44a2e886ea39a379a27afb38c2f116c47aa557598fa76f62abfb613cb"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "DropWater",
+          "anchors": [],
+          "normalized_tokens_sha256": "d3a1410a6b09805a5d659f2de0f31a637b357251cc4a89942dd1f7471cec8f67"
+        },
+        {
+          "path": "src/simulation/digging.c",
+          "function": "FloodNestB",
+          "anchors": [],
+          "normalized_tokens_sha256": "c9f57a221a7082e90f17f3fd839be32f49e4b685802ee7148174a98c3f19441f"
+        }
+      ],
+      "limits": [
+        "FloodNestB is a distinct transformation; do not unify with rain flooding. Auxiliary AddWater helpers handle ant drowning and are ant-model scope."
+      ]
+    },
+    {
+      "id": "food-encoding",
+      "states": [
+        "floor",
+        "one-unit",
+        "two-units",
+        "three-units",
+        "four-units"
+      ],
+      "transitions": [
+        {
+          "when": "nest pickup 0x10",
+          "effect": "random floor 0..7; counter decrement if >0"
+        },
+        {
+          "when": "nest pickup 0x11..0x13",
+          "effect": "tile--; counter decrement if >0"
+        },
+        {
+          "when": "yard pickup 0x48",
+          "effect": "random floor 0..15"
+        },
+        {
+          "when": "yard other recognized food",
+          "effect": "tile--; FoodA decrement if >0"
+        },
+        {
+          "when": "house pickup tile%4==0",
+          "effect": "restore (tile-0x18)>>2; otherwise tile--; FoodA decrement if >0"
+        },
+        {
+          "when": "DropFoodA TERRAINset==1",
+          "effect": "floor<4 ->(tile+6)<<2; floor 8..23 ->(((tile-8)>>2)+6)<<2; 24..38 increments tile; remaining <64 calls FoodFall; others reject"
+        },
+        {
+          "when": "DropFoodA TERRAINset!=1",
+          "effect": "tile<75: increment if >=72 else set 72; increment FoodA. Otherwise reject"
+        },
+        {
+          "when": "AddFood count<0",
+          "effect": "center=(64,SRand1(48)+8), count=200; otherwise random center; radius=SRand8()+5; count placement attempts at polar offsets; reject outside map or occupied LifeA"
+        },
+        {
+          "when": "AddFood house valid floor<24",
+          "effect": "if <4: (tile+6)<<2; else ((tile-8)&0xfc)+0x18; FoodA++"
+        },
+        {
+          "when": "AddFood house 24..39 and tile%4<3",
+          "effect": "increment tile and FoodA"
+        },
+        {
+          "when": "AddFood yard tile<24",
+          "effect": "set 72, FoodA++"
+        },
+        {
+          "when": "AddFood yard tile 72..74",
+          "effect": "increment tile, FoodA++"
+        },
+        {
+          "when": "AddFood house input tile4..7, valid empty life location",
+          "effect": "formula ((tile-8)&0xfc)+0x18 yields276 as int for all four inputs, narrows to byte0x14, and increments FoodA even though IsItFood rejects that output"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "PickupFoodA",
+          "anchors": [],
+          "normalized_tokens_sha256": "0ff623ab5f313989ee86bb4e6d2c6770eb1697e9f232dfb124ef6c4955f08c9e"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "PickupFoodB",
+          "anchors": [],
+          "normalized_tokens_sha256": "7469b34402cd24363ed721ad56a86e11c7a6b8565554864260e45f12d4964c83"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "PickupFoodR",
+          "anchors": [],
+          "normalized_tokens_sha256": "8d9be24d1af7b23f3c46c7621c6397d1941f8128539528fadad1373defdb3318"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "DropFoodA",
+          "anchors": [],
+          "normalized_tokens_sha256": "d76f173e75304e01e386d56de792a168db74715e0d1be9682e5bab9a203dfa63"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "FoodFall",
+          "anchors": [],
+          "normalized_tokens_sha256": "602b543576e56a12e24dc98f1adc8876ac632cbf30f083213badbdf2fdeaebdf"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "AddFood",
+          "anchors": [],
+          "normalized_tokens_sha256": "3592a303ffef5ba34edc4802325278aef1bf3a708d865641f1b9d5cff18b1f3c"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "DropMyFood",
+          "anchors": [],
+          "normalized_tokens_sha256": "ea13c79d1bbbd605e429c13b21dc8e71fe717a927d16fbd3cd0aa4ff28f05ed2"
+        }
+      ],
+      "limits": [
+        "For input8..23 the two house floor-group formulas are algebraically equivalent; their domains and saturation checks differ. The4..7 mapping is preserved and covered by oracle_checks.py. Full editor/feeding exception reconciliation remains open."
+      ]
+    },
+    {
+      "id": "patch-selection",
+      "states": [
+        "house",
+        "yard"
+      ],
+      "transitions": [
+        {
+          "when": "MakeMap(x,y)",
+          "effect": "n=(x<<4)+y; n>0x25 -> MakeYardPatch; otherwise MakeHousePatch(n)"
+        },
+        {
+          "when": "MakeHousePatch TERRAINset!=1",
+          "effect": "set CurGndTileID=TILESET_HOUSE; OverlayTileSet(0,...); initialize no antlions and pillar"
+        },
+        {
+          "when": "MakeYardPatch TERRAINset!=0",
+          "effect": "set CurGndTileID=TILESET_YARD; OverlayTileSet; fill random floor; rocks; antlions SRand4()+1; pillar; bounded decor attempts"
+        },
+        {
+          "when": "FloorTiles",
+          "effect": "16x16 checker pattern then grid/edge tiles; DROPdir=0"
+        },
+        {
+          "when": "CarpetFloorL/R, MakeKitchenWall",
+          "effect": "tile construction preserved in canonical source; set DROPdir to 1/3/2 respectively"
+        },
+        {
+          "when": "rock stamp candidate",
+          "effect": "reject whole stamp if any nontransparent source cell has destination>0x10; otherwise copy only nonzero source cells"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/map_patches.c",
+          "function": "MakeMap",
+          "anchors": [],
+          "normalized_tokens_sha256": "2a67b42cf4d6e84a859829f15a90c0a760a2b3563af708bd9d653a88b8b81369"
+        },
+        {
+          "path": "src/simulation/map_patches.c",
+          "function": "MakeHousePatch",
+          "anchors": [],
+          "normalized_tokens_sha256": "1bda024d08db9c2a76151d4fdb1d86891ef454ddd7512c4b4523a944b22f973f"
+        },
+        {
+          "path": "src/simulation/map_patches.c",
+          "function": "MakeYardPatch",
+          "anchors": [],
+          "normalized_tokens_sha256": "5558f4ec930469a57d30b1fb5c4aa2d075f0992a02e90dcee97cb5d028be11dc"
+        },
+        {
+          "path": "src/simulation/map_patches.c",
+          "function": "FloorTiles",
+          "anchors": [],
+          "normalized_tokens_sha256": "43e9232611d06904bf4af164eb170d3727c7d2052bb8e34b51594e52ad27bf8d"
+        },
+        {
+          "path": "src/simulation/map_patches.c",
+          "function": "AddRock3",
+          "anchors": [],
+          "normalized_tokens_sha256": "c725f92c4068f6ff5bee13c55a1692c7ca1bc48e8fcde78c174df5aae0d85187"
+        },
+        {
+          "path": "src/simulation/map_patches.c",
+          "function": "AddRock5",
+          "anchors": [],
+          "normalized_tokens_sha256": "ac22baf6631d86d4c359c39b1b5ad00772e1dcc2074c5d66a60bd994553fd7fc"
+        }
+      ],
+      "limits": [
+        "House case-to-fixture layout remains source-defined; no artwork-name claim is made for every literal."
+      ],
+      "house_dispatch": {
+        "0": [
+          "MakeKitchenWall()",
+          "MakeSink()"
+        ],
+        "1": [
+          "MakeKitchenWall()"
+        ],
+        "2": [
+          "FloorTiles()"
+        ],
+        "3": [
+          "FloorTiles()"
+        ],
+        "4": [
+          "CarpetFloorL()"
+        ],
+        "5": [
+          "CarpetFloorL()",
+          "FillMap(0x18,0x46,0x14,0x3f,2)",
+          "MakePenny(0x28,0x2d)"
+        ],
+        "6": [
+          "CarpetFloorL()",
+          "FillMap(0x18,0x46,0,0x3f,2)",
+          "MakePenny(0x20,0x14)",
+          "MakeClip(0x26,0x37)"
+        ],
+        "7": [
+          "CarpetFloorL()",
+          "FillMap(0x18,0x46,0,0x14,2)",
+          "MakeClip(0x2a,0x0a)"
+        ],
+        "8": [
+          "CarpetFloorL()",
+          "FillMapLegs(0x18,0x36,0x0f,0x2d,2)",
+          "MakeClip(0x1c,0x22)"
+        ],
+        "9": [
+          "FillMap(0,0x7f,0,0x3f,3)",
+          "DROPdir=2"
+        ],
+        "10": [
+          "CarpetFloorL()"
+        ],
+        "11": [
+          "CarpetFloorL()"
+        ],
+        "12": [
+          "CarpetFloorL()",
+          "FillMapLegs(0x2d,0x5f,8,0x2e,2)"
+        ],
+        "13": [
+          "CarpetFloorL()"
+        ],
+        "14": [
+          "CarpetFloorL()"
+        ],
+        "15": [
+          "CarpetFloorL()",
+          "FillMapLegs(0x32,0x64,0x0a,0x2d,2)",
+          "MakePenny(0x4b,0x22)"
+        ],
+        "16": [
+          "MakeKitchenWall()"
+        ],
+        "17": [
+          "FloorTiles()"
+        ],
+        "18": [
+          "FloorTiles()"
+        ],
+        "19": [
+          "FloorTiles()"
+        ],
+        "20": [
+          "CarpetFloorR()"
+        ],
+        "21": [
+          "CarpetFloorR()"
+        ],
+        "22": [
+          "CarpetFloorR()"
+        ],
+        "23": [
+          "CarpetFloorR()"
+        ],
+        "24": [
+          "CarpetFloorR()"
+        ],
+        "25": [
+          "CarpetFloorR()"
+        ],
+        "26": [
+          "CarpetFloorR()"
+        ],
+        "27": [
+          "CarpetFloorR()"
+        ],
+        "28": [
+          "CarpetFloorR()"
+        ],
+        "29": [
+          "CarpetFloorR()"
+        ],
+        "30": [
+          "CarpetFloorR()"
+        ],
+        "31": [
+          "CarpetFloorR()"
+        ],
+        "32": [
+          "MakeKitchenWall()"
+        ],
+        "33": [
+          "FloorTiles()"
+        ],
+        "34": [
+          "FloorTiles()"
+        ],
+        "35": [
+          "FloorTiles()"
+        ],
+        "36": [
+          "FillMap(0,0x7f,0,0x3f,0)",
+          "DROPdir=2"
+        ],
+        "37": [
+          "FillMap(0,0x7f,0,0x3f,0)",
+          "DROPdir=2"
+        ]
+      }
+    },
+    {
+      "id": "world-generation-order",
+      "states": [
+        "clear",
+        "surface-built",
+        "nest-initialized",
+        "ants-seeded",
+        "entrances",
+        "excavation",
+        "queens-player",
+        "food",
+        "ready"
+      ],
+      "transitions": [
+        {
+          "when": "RandWorld entry",
+          "effect": "seed RNG; f_0CDB_0000; MakeMap alias o18_384C_0000(mapWidth,mapKind); sizes += sizes>>2"
+        },
+        {
+          "when": "after surface creation",
+          "effect": "nest fill=0x2e; clear exit/life; random nest top grass; top exit=255; clear six scent arrays"
+        },
+        {
+          "when": "surface ant attempts",
+          "effect": "biased x: black SGRand(128), red 127-SGRand(128); require terrain<0x50 and empty occupancy; occupied retries stop after shared tries reaches 50; blocked terrain consumes attempt"
+        },
+        {
+          "when": "entrances",
+          "effect": "clear HoleMaps; B entrance column32 if gameType!=2 OR adjusted blackSize>=1; R if adjusted redSize>=1"
+        },
+        {
+          "when": "before DigOut",
+          "effect": "zero excavation totals/counts/means AFTER entrance dig; WaterTable=64; adjusted sizes>1 dig size<<4 attempts"
+        },
+        {
+          "when": "remaining initialization",
+          "effect": "rebuild lists; reset queen/egg sentinels; place queens; InitYelloAnt; food counters zero; AddFood(-1,0) unless gameType==3; health=100; outcome/cycle zero; count and invalidate viewport"
+        },
+        {
+          "when": "GrabMap out of surface bounds",
+          "effect": "wrap each coordinate independently to opposite edge (one-step boundary selection, not arbitrary modulo)"
+        },
+        {
+          "when": "RandYard",
+          "effect": "ClrArrays and yard init; generate all 192 seeds; call RandWorld with selected seed and initial sizes depending on gameType; set active view target from player"
+        }
+      ],
+      "citations": [
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "RandWorld",
+          "anchors": [],
+          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "RandYard",
+          "anchors": [],
+          "normalized_tokens_sha256": "25dd226630ada8368817d118a9c0aa381b1a73911063b53745c2fcc9fbb66de1"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "GrabMap",
+          "anchors": [],
+          "normalized_tokens_sha256": "36b83d87545d2d4b104af86ca58447c36eedc234c40d1a005219238b8a70e39b"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "DigOutBNest",
+          "anchors": [],
+          "normalized_tokens_sha256": "964e41286b3a20923019f29fee99d9591dc3670849909ee78acd2fa5d35c8885"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "DigOutRNest",
+          "anchors": [],
+          "normalized_tokens_sha256": "22a62612d4da5ebfb9a401ea03030242b757e10c74e2bf6728329bc03edbbe44"
+        }
+      ],
+      "limits": [
+        "Broader creature/yard generation and ant caste transitions belong to the other families."
+      ]
+    }
+  ]
+}

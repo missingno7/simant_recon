@@ -230,8 +230,8 @@ def main():
     inputs=["src/program.json","src/window/move_resize.c","src/ui/edit_view.c","src/startup/application_windows.c","src/window/lifecycle.c",
             "src/window/locking.c","src/window/object_geometry.c","src/window/events.c","src/window/menu_helpers.c","src/platform/input_timer.asm",
             "src/window/text_bitmap_helpers.c","src/window/object_attributes.c","src/ui/view_dialog_helpers.c","src/ui/save_load.c",
-            "src/platform/video/planar_raster.asm","src/platform/video/planar_mode_blits.asm","src/unresolved/state/remaining_misc_storage.c",
-            "src/unresolved/state/remaining_ui_state.c","src/unresolved/state/remaining_window_state.c","src/window/state/hooks_offsets.c",
+            "src/platform/video/planar_raster.asm","src/platform/video/planar_mode_blits.asm","src/ui/state/tile_cache.c",
+            "src/ui/state/tile_resources.c","src/ui/state/map_rendering.c","src/window/state/hooks_offsets.c",
             "tools/behavior.py","tools/compiler.py","tools/modctx.py","tools/match.py",
             "layout/toolchain.json","layout/oracle.lock.json","assets/HCEGANT.DAT","assets/HCEGANT.NDX",
             "assets/SHARED.DAT","assets/SHARED.NDX"]

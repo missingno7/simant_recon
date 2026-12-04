@@ -1,6 +1,5 @@
 /*
- * Defines the paired dead ant coordinate arrays. DeadAntHere uses these positions while the save
- * loader restores their state.
+ * Defines the dead-ant coordinate ring and its current index.
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS references: resident data extension (section 27), registered frames 50F6. Source-owned
  * storage; original placement, owning file and completeness are unproven.
@@ -10,3 +9,6 @@
 
 unsigned char far DeadX[100];
 unsigned char far DeadY[100];
+
+
+int far DdPtr;

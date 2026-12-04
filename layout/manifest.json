@@ -40034,54 +40034,16 @@
   },
   "source-owned:ant-counters-timer": {
    "source": "src/simulation/state/ant_counts_timer.c",
-   "summary": "Defines the two eaten ant counters and one long timer used by balloon drawing. The counter and display timer storage remain bundled in this modern file.",
+   "summary": "Defines ant-eating totals, the queen balloon deadline and game time. GameTime retains the signed and unsigned long views used by consumers.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines the two eaten ant counters and one long timer used by balloon drawing. The counter and\ndisplay timer storage remain bundled in this modern file.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Defines ant-eating totals, the queen balloon deadline and game time. GameTime retains the signed and unsigned long views used by consumers.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
     "name_kind": "descriptive",
-    "why": "Defines the two eaten ant counters and one long timer used by balloon drawing. The counter and display timer storage remain bundled in this modern file. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:ant-counters-timer",
-      "summary": "Defines the two eaten ant counters and one long timer used by balloon drawing. The counter and display timer storage remain bundled in this modern file.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:ant-counters-timer",
-      "source": "src/simulation/state/ant_counts_timer.c",
-      "reviewed_source_sha256": "ca5eb0d24c723abf646adcb03a1afacfc0d5000e13136ec7807a764c8e567a5f",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/simulation/state/ant_counts_timer.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -40142,162 +40104,48 @@
   },
   "source-owned:ant-movement-words": {
    "source": "src/simulation/state/yellow_movement.c",
-   "summary": "Defines yellow ant direction, scent, appearance and target state. It also stores the previous position, movement goal and alarm or fight flags.",
+   "summary": "Defines yellow ant movement, modes, health progression, appearance and target state.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines yellow ant direction, scent, appearance and target state. It also stores the previous\nposition, movement goal and alarm or fight flags.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Defines yellow ant movement, modes, health progression, appearance and target state.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
     "name_kind": "descriptive",
-    "why": "Defines yellow ant direction, scent, appearance and target state. It also stores the previous position, movement goal and alarm or fight flags. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:ant-movement-words",
-      "summary": "Defines yellow ant direction, scent, appearance and target state. It also stores the previous position, movement goal and alarm or fight flags.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:ant-movement-words",
-      "source": "src/simulation/state/yellow_movement.c",
-      "reviewed_source_sha256": "27e45cd116ee7817a7f09c5708c20450ec71375cc19028f091b562a8f20b5810",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/simulation/state/yellow_movement.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
   },
   "source-owned:ant-player-state": {
    "source": "src/simulation/state/player_colony.c",
-   "summary": "Defines six player and colony state words. They cover fuzzy location, yellow ant health, automatic mode, black colony strategy and the red digging count.",
+   "summary": "Defines player and colony strategy, health, eating and flight state with fuzzy location and the red digging count.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines six player and colony state words. They cover fuzzy location, yellow ant health,\nautomatic mode, black colony strategy and the red digging count.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Defines player and colony strategy, health, eating and flight state with fuzzy location and the red digging count.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
     "name_kind": "descriptive",
-    "why": "Defines six player and colony state words. They cover fuzzy location, yellow ant health, automatic mode, black colony strategy and the red digging count. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:ant-player-state",
-      "summary": "Defines six player and colony state words. They cover fuzzy location, yellow ant health, automatic mode, black colony strategy and the red digging count.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:ant-player-state",
-      "source": "src/simulation/state/player_colony.c",
-      "reviewed_source_sha256": "df1e92794d57c8fa0a602102b4d18fa8d42c2d1d9be1c87b3047de5fa8da7006",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/simulation/state/player_colony.c",
-      "prior_leading_comment": "Candidate source-functional owner for six persistent ant/player state words.",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
   },
   "source-owned:ant-ui-control-state": {
    "source": "src/ui/state/colony_controls.c",
-   "summary": "Defines mode and caste control levels and triangle geometry. The control window initializer and drawing handlers use the dimensions, points and knob size.",
+   "summary": "Defines mode and caste triangle geometry, values, animation sets and knob object indices.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines mode and caste control levels and triangle geometry. The control window initializer\nand drawing handlers use the dimensions, points and knob size.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.\n\nThe functional ownership and OMF/runtime probes do not establish an\noriginal object boundary, address, segment order or initial bytes.",
+    "text": "Defines mode and caste triangle geometry, values, animation sets and knob object indices.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.\n\nThe functional ownership and OMF/runtime probes do not establish an\noriginal object boundary, address, segment order or initial bytes.",
     "name_kind": "descriptive",
-    "why": "Defines mode and caste control levels and triangle geometry. The control window initializer and drawing handlers use the dimensions, points and knob size. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:ant-ui-control-state",
-      "summary": "Defines mode and caste control levels and triangle geometry. The control window initializer and drawing handlers use the dimensions, points and knob size.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:ant-ui-control-state",
-      "source": "src/ui/state/colony_controls.c",
-      "reviewed_source_sha256": "c9457e4a6c711c889e9be3bc57bf38f86aea710f78297caf4b998f208e5a6c20",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/ui/state/colony_controls.c",
-      "prior_leading_comment": "Functional source-only owner candidate for the control state used by root:0798.\nThis is a scratch source for ownership and OMF/runtime probes; it does not\nclaim a historical object boundary, address, segment order, or initial bytes.",
-      "retained_comment": "The functional ownership and OMF/runtime probes do not establish an\noriginal object boundary, address, segment order or initial bytes.",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -40466,54 +40314,16 @@
   },
   "source-owned:clip-pointer": {
    "source": "src/graphics/state/clip_pointer.c",
-   "summary": "Defines the near pointer to the active clipping rectangle list. Drawing and dialog code temporarily replace or traverse this list.",
+   "summary": "Defines the active clipping-list pointer and head handle of saved clipping states.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines the near pointer to the active clipping rectangle list. Drawing and dialog code\ntemporarily replace or traverse this list.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 55B3. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Defines the active clipping-list pointer and head handle of saved clipping states.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 55B3 and 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
     "name_kind": "descriptive",
-    "why": "Defines the near pointer to the active clipping rectangle list. Drawing and dialog code temporarily replace or traverse this list. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:clip-pointer",
-      "summary": "Defines the near pointer to the active clipping rectangle list. Drawing and dialog code temporarily replace or traverse this list.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:clip-pointer",
-      "source": "src/graphics/state/clip_pointer.c",
-      "reviewed_source_sha256": "fa8ff59a015c5078ce7b0d9c80a7a6c1d79539caac12a13b5b726069557fe48d",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "55B3"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/graphics/state/clip_pointer.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -40577,105 +40387,29 @@
    "summary": "Defines cat, rain and foot state together with the two colony totals. Yard simulation, drawing and save loading share these eight scalar objects.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines cat, rain and foot state together with the two colony totals. Yard simulation, drawing\nand save loading share these eight scalar objects.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.\n\nConsumers use signed 16-bit scalars; SaveRec stores one two-byte view\nat each registered base. Original owner, order and values remain unproven.",
+    "text": "Defines cat, rain and foot state together with the two colony totals. Yard simulation, drawing and save loading share these eight scalar objects.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.\n\nConsumers use signed 16-bit scalars; SaveRec stores one two-byte view\nat each registered base. Original owner, order and values remain unproven.",
     "name_kind": "descriptive",
-    "why": "Defines cat, rain and foot state together with the two colony totals. Yard simulation, drawing and save loading share these eight scalar objects. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:colony-simulation-words",
-      "summary": "Defines cat, rain and foot state together with the two colony totals. Yard simulation, drawing and save loading share these eight scalar objects.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:colony-simulation-words",
-      "source": "src/simulation/state/yard_creature_flags.c",
-      "reviewed_source_sha256": "aad9c9890c80d9a08f536af21ada25f6d14d450ffbd88917fd20acc5b44de2d2",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/simulation/state/yard_creature_flags.c",
-      "prior_leading_comment": "Review-only typed storage candidate for eight source-bounded simulation words.\nCanonical consumers use two-byte int scalars; the SaveRec table stores one\ntwo-byte view at each exact base. No historical owner, order, or value claim.",
-      "retained_comment": "Consumers use signed 16-bit scalars; SaveRec stores one two-byte view\nat each registered base. Original owner, order and values remain unproven.",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
   },
   "source-owned:control-flag-words": {
    "source": "src/ui/state/control_flags.c",
-   "summary": "Defines percentage display and the mode and caste button state words. initControls initializes the flags used by the colony control windows.",
+   "summary": "Defines percentage display, mode and caste buttons, and the edit-mode word.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines percentage display and the mode and caste button state words. initControls initializes\nthe flags used by the colony control windows.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Defines percentage display, mode and caste buttons, and the edit-mode word.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
     "name_kind": "descriptive",
-    "why": "Defines percentage display and the mode and caste button state words. initControls initializes the flags used by the colony control windows. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:control-flag-words",
-      "summary": "Defines percentage display and the mode and caste button state words. initControls initializes the flags used by the colony control windows.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:control-flag-words",
-      "source": "src/ui/state/control_flags.c",
-      "reviewed_source_sha256": "92566cefa74f669e633c07ea46d93a6d29a5847f60a29c9d45a51173710162ca",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/ui/state/control_flags.c",
-      "prior_leading_comment": "Scratch-only natural data owner candidate for three control-state words.",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -40898,54 +40632,16 @@
   },
   "source-owned:dead-ant-coordinate-rings": {
    "source": "src/simulation/state/dead_ant_positions.c",
-   "summary": "Defines the paired dead ant coordinate arrays. DeadAntHere uses these positions while the save loader restores their state.",
+   "summary": "Defines the dead-ant coordinate ring and its current index.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines the paired dead ant coordinate arrays. DeadAntHere uses these positions while the save\nloader restores their state.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Defines the dead-ant coordinate ring and its current index.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
     "name_kind": "descriptive",
-    "why": "Defines the paired dead ant coordinate arrays. DeadAntHere uses these positions while the save loader restores their state. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:dead-ant-coordinate-rings",
-      "summary": "Defines the paired dead ant coordinate arrays. DeadAntHere uses these positions while the save loader restores their state.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:dead-ant-coordinate-rings",
-      "source": "src/simulation/state/dead_ant_positions.c",
-      "reviewed_source_sha256": "7668e0c65ae093e58fb075da2cbd5df6d6ce974cc1dab6650d21ca2618a7bd8a",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/simulation/state/dead_ant_positions.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -41006,54 +40702,16 @@
   },
   "source-owned:driver-callback-table": {
    "source": "src/platform/video/state/driver_callbacks.c",
-   "summary": "Defines the functional near table of far callback pointers used for display driver dispatch. The assembly screen and raster entry points are selected through this table.",
+   "summary": "Defines the near display-dispatch table and separate far bitmap-buffer callback cells.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines the functional near table of far callback pointers used for display driver dispatch.\nThe assembly screen and raster entry points are selected through this table.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS: original segment and resident/overlay assignment are unknown. Source-owned storage;\noriginal placement, owning file and completeness are unproven. Some storage addresses remain\nunregistered.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Defines the near display-dispatch table and separate far bitmap-buffer callback cells.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS: original segment and resident/overlay assignment are unknown. Source-owned storage;\noriginal placement, owning file and completeness are unproven. Some storage addresses remain\nunregistered.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
     "name_kind": "descriptive",
-    "why": "Defines the functional near table of far callback pointers used for display driver dispatch. The assembly screen and raster entry points are selected through this table. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:driver-callback-table",
-      "summary": "Defines the functional near table of far callback pointers used for display driver dispatch. The assembly screen and raster entry points are selected through this table.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:driver-callback-table",
-      "source": "src/platform/video/state/driver_callbacks.c",
-      "reviewed_source_sha256": "0768e9340f7d062ca81979e97abeeed70f083232963649b4d20d0ceeda0fdcf7",
-      "link_facts": {
-       "reference_part": "unknown",
-       "reference_section": null,
-       "storage_reference_frames": [],
-       "unregistered_storage": [
-        "driver_callback_table"
-       ],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/platform/video/state/driver_callbacks.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -41708,54 +41366,16 @@
   },
   "source-owned:menu-title-state": {
    "source": "src/window/state/menu_titles.c",
-   "summary": "Defines the two menu title geometry arrays. Menu initialization and tracking use the five functional title slots.",
+   "summary": "Defines functional menu title geometry and the menu-bar pixel bounds.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines the two menu title geometry arrays. Menu initialization and tracking use the five\nfunctional title slots.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.\n\nSupported five-title shipped menu geometry, with static storage duration.\nFunctional source ownership; no historical producer or capacity claim.",
+    "text": "Defines functional menu title geometry and the menu-bar pixel bounds.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.\n\nSupported five-title shipped menu geometry, with static storage duration.\nFunctional source ownership; no historical producer or capacity claim.\nLeft pixel coordinate of each menu-bar title.",
     "name_kind": "descriptive",
-    "why": "Defines the two menu title geometry arrays. Menu initialization and tracking use the five functional title slots. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:menu-title-state",
-      "summary": "Defines the two menu title geometry arrays. Menu initialization and tracking use the five functional title slots.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:menu-title-state",
-      "source": "src/window/state/menu_titles.c",
-      "reviewed_source_sha256": "b5c1a04a326889db2f1972dde689258c036d414bdfe3a190c0cbb9fedbacada7",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/window/state/menu_titles.c",
-      "prior_leading_comment": "Supported five-title shipped menu geometry, with static storage duration.\nFunctional source ownership; no historical producer or capacity claim.",
-      "retained_comment": "Supported five-title shipped menu geometry, with static storage duration.\nFunctional source ownership; no historical producer or capacity claim.",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -42032,54 +41652,16 @@
   },
   "source-owned:point-state": {
    "source": "src/ui/state/view_origins.c",
-   "summary": "Defines the active map origin and the remembered surface, nest and yard view origins. The scroll and world setup routines use signed coordinate pairs.",
+   "summary": "Defines active and remembered map origins and the previous non-yard map plane.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines the active map origin and the remembered surface, nest and yard view origins. The\nscroll and world setup routines use signed coordinate pairs.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.\n\nConsumers use signed 16-bit x/y pairs; SaveRec stores four bytes at each\nregistered base. Original COMMON order, padding and values remain unproven.",
+    "text": "Defines active and remembered map origins and the previous non-yard map plane.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.\n\nConsumers use signed 16-bit x/y pairs; SaveRec stores four bytes at each\nregistered base. Original COMMON order, padding and values remain unproven.",
     "name_kind": "descriptive",
-    "why": "Defines the active map origin and the remembered surface, nest and yard view origins. The scroll and world setup routines use signed coordinate pairs. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:point-state",
-      "summary": "Defines the active map origin and the remembered surface, nest and yard view origins. The scroll and world setup routines use signed coordinate pairs.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:point-state",
-      "source": "src/ui/state/view_origins.c",
-      "reviewed_source_sha256": "8c69a6c305d15b8a35b0cc0834029f04396224ff33cafabe614a7ce4be2dffe6",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/ui/state/view_origins.c",
-      "prior_leading_comment": "Review-only source storage candidate for five source-bounded point objects.\nThe source consumers use signed 16-bit x/y pairs; SaveRec stores four bytes\nat each exact base. This does not claim the historical compiler's original\nowner module, COMMON order, padding, or values.",
-      "retained_comment": "Consumers use signed 16-bit x/y pairs; SaveRec stores four bytes at each\nregistered base. Original COMMON order, padding and values remain unproven.",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -42139,217 +41721,65 @@
    }
   },
   "source-owned:remaining-ant-state": {
-   "source": "src/unresolved/state/remaining_ant_state.c",
-   "summary": "Bundles balloon points and planes, yellow ant modes, game time and several opaque words. The consumers span rendering, editing and simulation without a sufficiently established common file purpose.",
+   "source": "src/ui/state/balloon_events.c",
+   "summary": "Pending and current message-balloon locations, plane selectors, counts and message indices used by edit_view.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Bundles balloon points and planes, yellow ant modes, game time and several opaque words. The\nconsumers span rendering, editing and simulation without a sufficiently established common\nfile purpose.\nThe opaque or residual file name is retained; folder placement is ours (inferred).\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Pending and current message-balloon locations, plane selectors, counts and message indices used by edit_view.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
     "name_kind": "descriptive",
-    "why": "Retain the existing opaque/residual identifier; lower-case/underscore spelling and unresolved placement only. No new semantic name is assigned. Folder placement is inferred.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:remaining-ant-state",
-      "summary": "Bundles balloon points and planes, yellow ant modes, game time and several opaque words. The consumers span rendering, editing and simulation without a sufficiently established common file purpose.",
-      "name_kind": "keep",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:remaining-ant-state",
-      "source": "src/unresolved/state/remaining_ant_state.c",
-      "reviewed_source_sha256": "06442b50e2778fc47ef60dd39643f4ceaae1976d507a2304e5039e6202c6d311",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/unresolved/state/remaining_ant_state.c",
-      "prior_leading_comment": "Source-derived 18-owner natural provider candidate; scratch only, root_accepted=false.",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
   },
   "source-owned:remaining-far-state-words": {
-   "source": "src/unresolved/state/remaining_far_state_words.c",
-   "summary": "Bundles view row and column counts with three address named words. Their uses span startup, yard simulation and view bounds.",
+   "source": "src/ui/state/scroll_bounds.c",
+   "summary": "Visible tile counts and scrolling limits used by the editor and map views.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Bundles view row and column counts with three address named words. Their uses span startup,\nyard simulation and view bounds.\nThe opaque or residual file name is retained; folder placement is ours (inferred).\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Visible tile counts and scrolling limits used by the editor and map views.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nUpper vertical scroll bound; no DOS writer is established.\nWindows: unknown; no historical storage-TU pairing is claimed.",
     "name_kind": "descriptive",
-    "why": "Retain the existing opaque/residual identifier; lower-case/underscore spelling and unresolved placement only. No new semantic name is assigned. Folder placement is inferred.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:remaining-far-state-words",
-      "summary": "Bundles view row and column counts with three address named words. Their uses span startup, yard simulation and view bounds.",
-      "name_kind": "keep",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:remaining-far-state-words",
-      "source": "src/unresolved/state/remaining_far_state_words.c",
-      "reviewed_source_sha256": "0624b849e40963259c20982aa4f0424778bb9eeb22ab77c394f03f2ccb4e9c76",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/unresolved/state/remaining_far_state_words.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
   },
   "source-owned:remaining-history-words": {
-   "source": "src/unresolved/state/remaining_history_words.c",
-   "summary": "Bundles game type, balloon counts, spider and rebirth coordinates and scroll limits. These fields serve several simulation and view tasks.",
+   "source": "src/simulation/state/spider_motion.c",
+   "summary": "Spider activation, position and direction storage.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Bundles game type, balloon counts, spider and rebirth coordinates and scroll limits. These\nfields serve several simulation and view tasks.\nThe opaque or residual file name is retained; folder placement is ours (inferred).\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Spider activation, position and direction storage.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
     "name_kind": "descriptive",
-    "why": "Retain the existing opaque/residual identifier; lower-case/underscore spelling and unresolved placement only. No new semantic name is assigned. Folder placement is inferred.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:remaining-history-words",
-      "summary": "Bundles game type, balloon counts, spider and rebirth coordinates and scroll limits. These fields serve several simulation and view tasks.",
-      "name_kind": "keep",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:remaining-history-words",
-      "source": "src/unresolved/state/remaining_history_words.c",
-      "reviewed_source_sha256": "928bbd2f3c615d557f263cc6808867181e39fbc79ade52589fccece24a0ea6c7",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/unresolved/state/remaining_history_words.c",
-      "prior_leading_comment": "Source-only data candidate; root review pending; no historical TU identity claim.",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
   },
   "source-owned:remaining-misc-storage": {
-   "source": "src/unresolved/state/remaining_misc_storage.c",
-   "summary": "Bundles yard and balloon positions with pointers, a byte buffer and a tile invalidation array. The file crosses several unrelated functional roles.",
+   "source": "src/ui/state/tile_cache.c",
+   "summary": "Previous terrain and life tiles for the editor redraw cache.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Bundles yard and balloon positions with pointers, a byte buffer and a tile invalidation array.\nThe file crosses several unrelated functional roles.\nThe opaque or residual file name is retained; folder placement is ours (inferred).\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Previous terrain and life tiles for the editor redraw cache.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nPrevious terrain tile byte for each visible cache slot.\nWindows: unknown; no historical storage-TU pairing is claimed.",
     "name_kind": "descriptive",
-    "why": "Retain the existing opaque/residual identifier; lower-case/underscore spelling and unresolved placement only. No new semantic name is assigned. Folder placement is inferred.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:remaining-misc-storage",
-      "summary": "Bundles yard and balloon positions with pointers, a byte buffer and a tile invalidation array. The file crosses several unrelated functional roles.",
-      "name_kind": "keep",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:remaining-misc-storage",
-      "source": "src/unresolved/state/remaining_misc_storage.c",
-      "reviewed_source_sha256": "c28ec07a8fd9722b4c87a98e17661575cd01c2b717b76162043ff84ba4a4212b",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/unresolved/state/remaining_misc_storage.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -42409,271 +41839,81 @@
    }
   },
   "source-owned:remaining-scalar-tail": {
-   "source": "src/unresolved/state/remaining_scalar_tail.c",
-   "summary": "Bundles player, spider, dog, swarm and balloon state words with a long timer. Several fields remain address named and no coherent historical grouping is established.",
+   "source": "src/simulation/state/red_initiator.c",
+   "summary": "Red initiator destination and task storage.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Bundles player, spider, dog, swarm and balloon state words with a long timer. Several fields\nremain address named and no coherent historical grouping is established.\nThe opaque or residual file name is retained; folder placement is ours (inferred).\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Red initiator destination and task storage.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
     "name_kind": "descriptive",
-    "why": "Retain the existing opaque/residual identifier; lower-case/underscore spelling and unresolved placement only. No new semantic name is assigned. Folder placement is inferred.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:remaining-scalar-tail",
-      "summary": "Bundles player, spider, dog, swarm and balloon state words with a long timer. Several fields remain address named and no coherent historical grouping is established.",
-      "name_kind": "keep",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:remaining-scalar-tail",
-      "source": "src/unresolved/state/remaining_scalar_tail.c",
-      "reviewed_source_sha256": "8dbce2ecb7fd6f79fcda195a8e8ac68e26f7db80c3f92887c77cec8e783b3bc6",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/unresolved/state/remaining_scalar_tail.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
   },
   "source-owned:remaining-sound-storage": {
-   "source": "src/unresolved/state/remaining_sound_storage.c",
-   "summary": "Bundles MIDI scheduler state with font pointers, an animation object pointer and a window geometry point. These independent fields have no established historical grouping.",
+   "source": "src/sound/state/midi_channels.c",
+   "summary": "Active MIDI song handle, timing conversion and per-channel instrument and priority views.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Bundles MIDI scheduler state with font pointers, an animation object pointer and a window\ngeometry point. These independent fields have no established historical grouping.\nThe opaque or residual file name is retained; folder placement is ours (inferred).\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Active MIDI song handle, timing conversion and per-channel instrument and priority views.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nHandle for the active song data used by the MIDI decoder.\nWindows: unknown; no historical storage-TU pairing is claimed.",
     "name_kind": "descriptive",
-    "why": "Retain the existing opaque/residual identifier; lower-case/underscore spelling and unresolved placement only. No new semantic name is assigned. Folder placement is inferred.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:remaining-sound-storage",
-      "summary": "Bundles MIDI scheduler state with font pointers, an animation object pointer and a window geometry point. These independent fields have no established historical grouping.",
-      "name_kind": "keep",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:remaining-sound-storage",
-      "source": "src/unresolved/state/remaining_sound_storage.c",
-      "reviewed_source_sha256": "984e0db28de921d9d4ccd1e0be9f73e40a2880d1786f6222cc1718d2f4e90aec",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/unresolved/state/remaining_sound_storage.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
   },
   "source-owned:remaining-ui-state": {
-   "source": "src/unresolved/state/remaining_ui_state.c",
-   "summary": "Bundles balloon, tutorial, bird, strategy and tile view state. Several resource handles and dimensions are still identified only by address.",
+   "source": "src/ui/state/tile_resources.c",
+   "summary": "Tile resource handles and renderer dispatch selector maintained by edit_view.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Bundles balloon, tutorial, bird, strategy and tile view state. Several resource handles and\ndimensions are still identified only by address.\nThe opaque or residual file name is retained; folder placement is ours (inferred).\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Tile resource handles and renderer dispatch selector maintained by edit_view.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
     "name_kind": "descriptive",
-    "why": "Retain the existing opaque/residual identifier; lower-case/underscore spelling and unresolved placement only. No new semantic name is assigned. Folder placement is inferred.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:remaining-ui-state",
-      "summary": "Bundles balloon, tutorial, bird, strategy and tile view state. Several resource handles and dimensions are still identified only by address.",
-      "name_kind": "keep",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:remaining-ui-state",
-      "source": "src/unresolved/state/remaining_ui_state.c",
-      "reviewed_source_sha256": "9fccfb3ffa51bfefdbba9700ac6b7b794e63538e12c8f43357527d78a387f661",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/unresolved/state/remaining_ui_state.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
   },
   "source-owned:remaining-window-state": {
-   "source": "src/unresolved/state/remaining_window_state.c",
-   "summary": "Bundles tile drawing state, display callbacks, colony control resources, map cursor geometry and dialog handles. Its address named fields cover more than the generic window library.",
+   "source": "src/ui/state/map_rendering.c",
+   "summary": "Map image buffer, map and minimap geometry, scale and row-conversion callbacks.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Bundles tile drawing state, display callbacks, colony control resources, map cursor geometry\nand dialog handles. Its address named fields cover more than the generic window library.\nThe opaque or residual file name is retained; folder placement is ours (inferred).\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Map image buffer, map and minimap geometry, scale and row-conversion callbacks.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
     "name_kind": "descriptive",
-    "why": "Retain the existing opaque/residual identifier; lower-case/underscore spelling and unresolved placement only. No new semantic name is assigned. Folder placement is inferred.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:remaining-window-state",
-      "summary": "Bundles tile drawing state, display callbacks, colony control resources, map cursor geometry and dialog handles. Its address named fields cover more than the generic window library.",
-      "name_kind": "keep",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:remaining-window-state",
-      "source": "src/unresolved/state/remaining_window_state.c",
-      "reviewed_source_sha256": "88199f16f26ef96c91f1f5f0942957dfff68c14cd9b8cc869d1afc8d30d1f197",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/unresolved/state/remaining_window_state.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
   },
   "source-owned:remaining-world-state": {
-   "source": "src/unresolved/state/remaining_world_state.c",
-   "summary": "Bundles tutorial and music timing, animal state, pause flags, view state and the dead ant ring index. Several fields are still address named.",
+   "source": "src/simulation/state/tutorial.c",
+   "summary": "Tutorial scratch state and wait counter.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Bundles tutorial and music timing, animal state, pause flags, view state and the dead ant ring\nindex. Several fields are still address named.\nThe opaque or residual file name is retained; folder placement is ours (inferred).\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Tutorial scratch state and wait counter.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
     "name_kind": "descriptive",
-    "why": "Retain the existing opaque/residual identifier; lower-case/underscore spelling and unresolved placement only. No new semantic name is assigned. Folder placement is inferred.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:remaining-world-state",
-      "summary": "Bundles tutorial and music timing, animal state, pause flags, view state and the dead ant ring index. Several fields are still address named.",
-      "name_kind": "keep",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:remaining-world-state",
-      "source": "src/unresolved/state/remaining_world_state.c",
-      "reviewed_source_sha256": "f27888e828659b3fdd7bebc84bef7f2d3bb36d31efc68316f0335020f5498cd7",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/unresolved/state/remaining_world_state.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -43166,54 +42406,16 @@
   },
   "source-owned:spider-image": {
    "source": "src/ui/state/spider_image.c",
-   "summary": "Defines the functional spider composition bitmap for the supported VGA view. The object contains dimensions followed by the pixel buffer.",
+   "summary": "Defines the functional spider composition bitmap, its pixel rectangle and seven-tile redraw origin.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines the functional spider composition bitmap for the supported VGA view. The object\ncontains dimensions followed by the pixel buffer.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Defines the functional spider composition bitmap, its pixel rectangle and seven-tile redraw origin.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
     "name_kind": "descriptive",
-    "why": "Defines the functional spider composition bitmap for the supported VGA view. The object contains dimensions followed by the pixel buffer. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:spider-image",
-      "summary": "Defines the functional spider composition bitmap for the supported VGA view. The object contains dimensions followed by the pixel buffer.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:spider-image",
-      "source": "src/ui/state/spider_image.c",
-      "reviewed_source_sha256": "eaf37467a31bcf31395410a84e7995a87de5942d9d5430721f5f2f593101707f",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/ui/state/spider_image.c",
-      "prior_leading_comment": "Functional FAR_BSS owner for the supported VGA spider composition buffer.",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -43381,55 +42583,17 @@
    }
   },
   "source-owned:ui-resource-scalars": {
-   "source": "src/unresolved/state/ui_resource_scalars.c",
-   "summary": "Bundles window resource counts, an EMS cache pointer, a sprite callback and a clip stack handle. The contents cross the window, database and graphics interfaces.",
+   "source": "src/window/state/resource_counts.c",
+   "summary": "Defines the three counts decoded from the window resource header.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Bundles window resource counts, an EMS cache pointer, a sprite callback and a clip stack\nhandle. The contents cross the window, database and graphics interfaces.\nThe opaque or residual file name is retained; folder placement is ours (inferred).\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.\n\nSOURCE_ONLY_DOS data owner candidate: closed scalar/pointer subfamily only.\nUI resource arrays with unresolved caps are intentionally not defined here.",
+    "text": "Defines the three counts decoded from the window resource header.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
     "name_kind": "descriptive",
-    "why": "Retain the existing opaque/residual identifier; lower-case/underscore spelling and unresolved placement only. No new semantic name is assigned. Folder placement is inferred.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:ui-resource-scalars",
-      "summary": "Bundles window resource counts, an EMS cache pointer, a sprite callback and a clip stack handle. The contents cross the window, database and graphics interfaces.",
-      "name_kind": "keep",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:ui-resource-scalars",
-      "source": "src/unresolved/state/ui_resource_scalars.c",
-      "reviewed_source_sha256": "936c6fd4cfe5d394a699374e321287720f7872ea158ec6e2c745e225ed69e619",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/unresolved/state/ui_resource_scalars.c",
-      "prior_leading_comment": "SOURCE_ONLY_DOS data owner candidate: closed scalar/pointer subfamily only.\nUI resource arrays with unresolved caps are intentionally not defined here.",
-      "retained_comment": "SOURCE_ONLY_DOS data owner candidate: closed scalar/pointer subfamily only.\nUI resource arrays with unresolved caps are intentionally not defined here.",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -43760,108 +42924,32 @@
   },
   "source-owned:yard-animation-arrays": {
    "source": "src/ui/state/yard_animation.c",
-   "summary": "Defines arrays used for yard animation and drawing. The yard update and Draw_SimYard routines index these work tables.",
+   "summary": "Defines yard animation indices, the animation-set handle and swarm drawing offsets.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines arrays used for yard animation and drawing. The yard update and Draw_SimYard routines\nindex these work tables.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Defines yard animation indices, the animation-set handle and swarm drawing offsets.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
     "name_kind": "descriptive",
-    "why": "Defines arrays used for yard animation and drawing. The yard update and Draw_SimYard routines index these work tables. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:yard-animation-arrays",
-      "summary": "Defines arrays used for yard animation and drawing. The yard update and Draw_SimYard routines index these work tables.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:yard-animation-arrays",
-      "source": "src/ui/state/yard_animation.c",
-      "reviewed_source_sha256": "43bf01f2b11fa24353a86aa277aba03f066dcff8265222bdb7542397706eaeed",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/ui/state/yard_animation.c",
-      "prior_leading_comment": "",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
   },
   "source-owned:yard-init-state": {
    "source": "src/simulation/state/yard_initialization.c",
-   "summary": "Defines the scalar state initialized by InitSimYard. It includes boy, bird, dog and foot positions, animation values and counters alongside address named fields.",
+   "summary": "Defines yard creature coordinates, animation counters and timing shared by initialization, movement and drawing. GlobalKey has no established DOS writer.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines the scalar state initialized by InitSimYard. It includes boy, bird, dog and foot\npositions, animation values and counters alongside address named fields.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Defines yard creature coordinates, animation counters and timing shared by initialization, movement and drawing. GlobalKey has no established DOS writer.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
     "name_kind": "descriptive",
-    "why": "Defines the scalar state initialized by InitSimYard. It includes boy, bird, dog and foot positions, animation values and counters alongside address named fields. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:yard-init-state",
-      "summary": "Defines the scalar state initialized by InitSimYard. It includes boy, bird, dog and foot positions, animation values and counters alongside address named fields.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
-     {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:yard-init-state",
-      "source": "src/simulation/state/yard_initialization.c",
-      "reviewed_source_sha256": "291827f30f22de0a926a3b87e6f25018a301dae2b9236c42434d210a2fe80d9d",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
-     {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
-     {
-      "path": "src/simulation/state/yard_initialization.c",
-      "prior_leading_comment": "Data-only source functional owner candidate: InitSimYard scalars.",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }
@@ -43871,51 +42959,205 @@
    "summary": "Defines yard mode, current game tool, colony setup and outcome state. RandYard initializes the words and the yard simulation updates them during play.",
    "windows_group": "unknown",
    "file_header": {
-    "text": "Defines yard mode, current game tool, colony setup and outcome state. RandYard initializes the\nwords and the yard simulation updates them during play.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
+    "text": "Defines yard mode, current game tool, colony setup and outcome state. RandYard initializes the words and the yard simulation updates them during play.\nFile name and folder are ours, inferred from the DOS routines or storage defined here.\nDOS references: resident data extension (section 27), registered frames 50F6. Source-owned\nstorage; original placement, owning file and completeness are unproven.\nWindows: unknown; this storage file has no functions to pair.\nBuild profile: msc600ax; /AL /Os /Gs.",
     "name_kind": "descriptive",
-    "why": "Defines yard mode, current game tool, colony setup and outcome state. RandYard initializes the words and the yard simulation updates them during play. File name and folder are our inferred organization.",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
     "evidence": [
      {
-      "path": "build/workers/module-names/proposal.json#/source-owned:yard-scalars",
-      "summary": "Defines yard mode, current game tool, colony setup and outcome state. RandYard initializes the words and the yard simulation updates them during play.",
-      "name_kind": "descriptive",
-      "organization": "inferred"
-     },
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-list-arrows": {
+   "source": "src/window/state/list_arrows.c",
+   "summary": "Bitmap 0x6f dimensions used for list scrollbar layout and hit testing.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Bitmap 0x6f dimensions used for list scrollbar layout and hit testing.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
      {
-      "path": "src/program.json#/modules",
-      "module": "source-owned:yard-scalars",
-      "source": "src/simulation/state/yard_game_state.c",
-      "reviewed_source_sha256": "14f28c39d8a0a1cec24de0d5d622987a4612210988b56b9ba6f42ea1038081ed",
-      "link_facts": {
-       "reference_part": "resident data extension",
-       "reference_section": 27,
-       "storage_reference_frames": [
-        "50F6"
-       ],
-       "unregistered_storage": [],
-       "translation_unit": "unknown original owner"
-      },
-      "not_exact": [],
-      "steered": [],
-      "profile": "msc600ax",
-      "flags": [
-       "/AL",
-       "/Os",
-       "/Gs"
-      ]
-     },
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-loop-control": {
+   "source": "src/startup/state/loop_control.c",
+   "summary": "Main-loop cadence, map redraw gate and pause state shared with game commands.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Main-loop cadence, map redraw gate and pause state shared with game commands.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nSimulation phase, wrapped to six bits by the main loop.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
      {
-      "path": "D:/Prog/simantw_recon/evidence/symbols/inventory.json",
-      "sha256": "b0effa8ba7e5d1ee17dbae5e31635d1ed5aadd646d9d600af007ab31883ad759",
-      "scope": "CONFIRMED and HIGH decisions; confidence retained for each pair. No pair does not establish DOS-only code or data.",
-      "pairs": [],
-      "groups": []
-     },
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-configuration": {
+   "source": "src/startup/state/configuration.c",
+   "summary": "Startup directory and memory observations retained for file dialogs and diagnostics.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Startup directory and memory observations retained for file dialogs and diagnostics.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nAllocated startup working-directory string used to restore the path.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
      {
-      "path": "src/simulation/state/yard_game_state.c",
-      "prior_leading_comment": "Candidate source-functional storage provider for RandYard's eight FAR_BSS words.",
-      "retained_comment": "",
-      "comment_review": "Retain technical evidence; general header facts are stated above."
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-executable-info": {
+   "source": "src/startup/state/executable_info.c",
+   "summary": "Executable descriptor and decoded introduction information block.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Executable descriptor and decoded introduction information block.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
+     {
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-customer-strings": {
+   "source": "src/ui/state/customer_strings.c",
+   "summary": "Three allocated strings decoded from the introduction block and displayed by scenario dialogs.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Three allocated strings decoded from the introduction block and displayed by scenario dialogs.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
+     {
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-fonts": {
+   "source": "src/graphics/state/fonts.c",
+   "summary": "Four loaded font pointers selected by font number minus two.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Four loaded font pointers selected by font number minus two.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
+     {
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-animation-object": {
+   "source": "src/graphics/state/animation_object.c",
+   "summary": "Last animation object retained so its identifier can be assigned.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Last animation object retained so its identifier can be assigned.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
+     {
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-ems-slots": {
+   "source": "src/resources/state/ems_slots.c",
+   "summary": "Handle to database EMS cache slot records.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Handle to database EMS cache slot records.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
+     {
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-world-hex-resource": {
+   "source": "src/resources/state/world_hex_resource.c",
+   "summary": "Pointer to resource 1000 of kind 9, word-flipped at startup and indexed by world generation.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Pointer to resource 1000 of kind 9, word-flipped at startup and indexed by world generation.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nResource 1000/kind 9 pointer; fracSIN reads it as int[64]. The loader uses a char-pointer view.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
+     {
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-cheat-prefix": {
+   "source": "src/ui/state/cheat_prefix.c",
+   "summary": "Four complemented keystrokes used to match the cheat table.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Four complemented keystrokes used to match the cheat table.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nUp to four complemented keys being matched against cheat entries.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
+     {
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-experiment-phase": {
+   "source": "src/ui/state/experiment_phase.c",
+   "summary": "Byte toggled during continuous experiment-tool application; its read-modify-write is the only established use.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Byte toggled during continuous experiment-tool application; its read-modify-write is the only established use.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nNo independent DOS reader is established.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
+     {
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
+     }
+    ]
+   }
+  },
+  "source-owned:storage-theme-clock": {
+   "source": "src/sound/state/theme_clock.c",
+   "summary": "Tick timestamp used to space theme-song requests in food_water_counts.",
+   "windows_group": "unknown",
+   "file_header": {
+    "text": "Tick timestamp used to space theme-song requests in food_water_counts.\nLogical grouping is ours, inferred from DOS consumers; historical TU ownership\nand original allocation extents remain unproven. No initial values are added.\nPer-object evidence: evidence/canonical/storage.json.\nWindows: unknown; no historical storage-TU pairing is claimed.",
+    "name_kind": "descriptive",
+    "why": "Inferred logical ownership from DOS consumers; whole storage contract and original-TU uncertainty preserved.",
+    "evidence": [
+     {
+      "path": "evidence/canonical/storage.json",
+      "organization": "logical_only"
      }
     ]
    }

@@ -28,6 +28,15 @@ class SemanticEvidence(unittest.TestCase):
         result = run(ROOT / 'evidence/semantic/ant-model/verify.py', *extra)
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
+    def test_world_model_registries(self):
+        result = run(ROOT / 'evidence/semantic/world-model/verify.py')
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
+    def test_yard_model_registries(self):
+        extra = ['--original'] if ORACLE.exists() else []
+        result = run(ROOT / 'evidence/semantic/yard-model/verify.py', *extra)
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
     def test_adjacency_classification(self):
         result = run(ROOT / 'evidence/semantic/adjacency/verify.py')
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])

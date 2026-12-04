@@ -1,6 +1,5 @@
 /*
- * Defines yellow ant direction, scent, appearance and target state. It also stores the previous
- * position, movement goal and alarm or fight flags.
+ * Defines yellow ant movement, modes, health progression, appearance and target state.
  * File name and folder are ours, inferred from the DOS routines or storage defined here.
  * DOS references: resident data extension (section 27), registered frames 50F6. Source-owned
  * storage; original placement, owning file and completeness are unproven.
@@ -24,3 +23,17 @@ int far MeGoalY;
 int far MeGoalPlane;
 int far MeDropAlarm;
 int far MeStartedFight;
+
+
+int far MeMode;
+int far MeCrazyCnt;
+int far MeCrazyDir;
+int far MeCrazyRot;
+int far RebornX;
+int far RebornY;
+int far YellowDied;
+int far MeEgg;
+int far MeSMode;
+int far MeHealthCntDwn;
+int far MeWantFood;
+int far MeBase;

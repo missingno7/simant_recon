@@ -14,7 +14,7 @@ Last gate result: **PASS** (2026-12-04).
 | --- | --- | --- |
 | 1. Code exact | 1,638 of 1,644 game functions | 6 functions, 2,421 bytes; 5 of 122 code modules are not yet complete translation units |
 | 2. No unexplained steering | 12 exact functions depend on a steering construct | 6,715 bytes |
-| 3. Data: one owner, type, size | 113,900 initialised bytes exact | 73 storage units of our own (411 objects, 16,330 bytes) without a proven owning file; uninitialised far data sizes unverified for 14,928 of 19,408 bytes; 6,273 exact bytes with no known meaning; 113 bytes unresolved |
+| 3. Data: one owner, type, size | 113,900 initialised bytes exact | 85 storage units of our own (411 objects, 16,330 bytes) without a proven owning file; uninitialised far data sizes unverified for 14,928 of 19,408 bytes; 6,273 exact bytes with no known meaning; 113 bytes unresolved |
 | 4. Layout assumptions explained | 81 dependencies on neighbouring data, residue or undeclared results are catalogued in [data-adjacency.md](data-adjacency.md) | none is yet confirmed by a reproduced layout; 30 unattributed bytes in 5 ranges |
 | 5. Layout reproduced | not reproduced: the working DOS build orders data its own way | relocation order inside a group unproven for 2 functions |
 | 6. Whole executable | not built | the linker release is not in hand (bracketed to RTLink/Plus 5.00 or 4.15, see [toolchain](toolchain-fingerprint.md)); its 17,001-byte overlay manager is not reproduced |
@@ -75,32 +75,32 @@ original source file from first byte to last.
 
 ## Data we defined ourselves
 
-73 storage units hold 411 objects whose owning source file is not
+85 storage units hold 411 objects whose owning source file is not
 recovered. They exist so the working DOS build links. Their sizes are lower bounds from
 use, not original sizes.
 
 | Unit | Objects | Bytes |
 | --- | ---: | ---: |
 | `ant-class-histogram` | 1 | 64 |
-| `ant-counters-timer` | 3 | 12 |
+| `ant-counters-timer` | 4 | 16 |
 | `ant-list-counts` | 3 | 6 |
-| `ant-movement-words` | 16 | 32 |
-| `ant-player-state` | 6 | 12 |
-| `ant-ui-control-state` | 12 | 60 |
+| `ant-movement-words` | 28 | 56 |
+| `ant-player-state` | 11 | 22 |
+| `ant-ui-control-state` | 16 | 72 |
 | `audio-track-state` | 2 | 50 |
 | `balloon-buffer-tables` | 4 | 72 |
 | `balloon-deadline-timers` | 4 | 16 |
-| `clip-pointer` | 1 | 4 |
+| `clip-pointer` | 2 | 8 |
 | `clip-rect-buffer` | 1 | 2048 |
-| `colony-simulation-words` | 8 | 16 |
-| `control-flag-words` | 3 | 6 |
+| `colony-simulation-words` | 9 | 18 |
+| `control-flag-words` | 4 | 8 |
 | `count-ants-transition-word` | 1 | 2 |
 | `critical-selector-byte` | 1 | 1 |
 | `database-index-state` | 2 | 6 |
 | `database-record-state` | 2 | 504 |
-| `dead-ant-coordinate-rings` | 2 | 200 |
+| `dead-ant-coordinate-rings` | 3 | 202 |
 | `display-mode-selector` | 1 | 0 |
-| `driver-callback-table` | 1 | 100 |
+| `driver-callback-table` | 5 | 116 |
 | `event-records` | 2 | 32 |
 | `experiment-anchor` | 1 | 4 |
 | `floor-task-words` | 2 | 4 |
@@ -113,24 +113,24 @@ use, not original sizes.
 | `lion-sow-pillar` | 12 | 90 |
 | `memory-far-state` | 5 | 14 |
 | `memory-state` | 5 | 16 |
-| `menu-title-state` | 2 | 20 |
+| `menu-title-state` | 3 | 28 |
 | `mode-population-vectors` | 4 | 104 |
 | `mono-pattern-prefix` | 1 | 24 |
 | `mono-pattern-vga-linkage` | 1 | 1 |
 | `mouse-words` | 3 | 6 |
 | `player-locations` | 6 | 12 |
-| `point-state` | 5 | 20 |
+| `point-state` | 6 | 22 |
 | `population-work-arrays` | 2 | 24 |
-| `remaining-ant-state` | 18 | 46 |
-| `remaining-far-state-words` | 5 | 10 |
-| `remaining-history-words` | 18 | 36 |
-| `remaining-misc-storage` | 9 | 3628 |
+| `remaining-ant-state` | 33 | 82 |
+| `remaining-far-state-words` | 6 | 12 |
+| `remaining-history-words` | 4 | 8 |
+| `remaining-misc-storage` | 2 | 3600 |
 | `remaining-preparestrings-string-pointers` | 13 | 52 |
-| `remaining-scalar-tail` | 19 | 40 |
-| `remaining-sound-storage` | 9 | 92 |
-| `remaining-ui-state` | 20 | 51 |
-| `remaining-window-state` | 29 | 116 |
-| `remaining-world-state` | 17 | 38 |
+| `remaining-scalar-tail` | 3 | 6 |
+| `remaining-sound-storage` | 6 | 68 |
+| `remaining-ui-state` | 5 | 18 |
+| `remaining-window-state` | 11 | 46 |
+| `remaining-world-state` | 3 | 8 |
 | `render-delay-word` | 1 | 2 |
 | `render-scalars` | 4 | 7 |
 | `sample-free-list` | 1 | 156 |
@@ -140,20 +140,32 @@ use, not original sizes.
 | `sound-record-arrays` | 2 | 534 |
 | `spider-controls` | 6 | 12 |
 | `spider-counters` | 7 | 14 |
-| `spider-image` | 1 | 6276 |
+| `spider-image` | 4 | 6288 |
+| `storage-animation-object` | 1 | 4 |
+| `storage-cheat-prefix` | 1 | 4 |
+| `storage-configuration` | 3 | 10 |
+| `storage-customer-strings` | 3 | 12 |
+| `storage-ems-slots` | 1 | 4 |
+| `storage-executable-info` | 2 | 6 |
+| `storage-experiment-phase` | 1 | 1 |
+| `storage-fonts` | 1 | 16 |
+| `storage-list-arrows` | 1 | 4 |
+| `storage-loop-control` | 6 | 14 |
+| `storage-theme-clock` | 1 | 4 |
+| `storage-world-hex-resource` | 1 | 4 |
 | `swarm-serialized-buffers` | 4 | 200 |
 | `terrain-state-words` | 2 | 4 |
 | `ui-geometry-state` | 4 | 32 |
-| `ui-resource-scalars` | 6 | 18 |
+| `ui-resource-scalars` | 3 | 6 |
 | `window-clip-handles` | 1 | 180 |
 | `window-handles` | 1 | 136 |
 | `window-initialized-views` | 2 | 540 |
 | `window-palette` | 1 | 96 |
 | `window-ralloc-handles` | 2 | 8 |
 | `world-output-state` | 16 | 42 |
-| `yard-animation-arrays` | 4 | 122 |
-| `yard-init-state` | 25 | 56 |
-| `yard-scalars` | 8 | 16 |
+| `yard-animation-arrays` | 7 | 130 |
+| `yard-init-state` | 35 | 78 |
+| `yard-scalars` | 12 | 26 |
 
 ## Bytes nobody owns
 
