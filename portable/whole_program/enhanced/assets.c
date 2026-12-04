@@ -79,7 +79,9 @@ static int database(const char *root,const char *stem,unsigned *found)
     for (unsigned i=0;i<le(ndx);++i) {
         const uint8_t *r=ndx+20+i*8; unsigned id=le(r+4),kind=r[6],flags=r[7];
         size_t off=14+(size_t)le32(r),n; const uint8_t *p; uint8_t *decoded=NULL;
-        if (kind!=2 && kind!=10 && kind!=17 && kind!=19 && kind!=21 && !(found && kind==9 && (id==9 || id==10 || id==13 || id==14))) continue;
+        int window_record=found && ((kind==0 && (id<45 || id==0x80 || id==0x81 || id==0x83)) ||
+                                    (kind==9 && id<9));
+        if (!window_record && kind!=2 && kind!=10 && kind!=17 && kind!=19 && kind!=21 && !(found && kind==9 && (id==9 || id==10 || id==13 || id==14))) continue;
         if (off+10>ds || (n=le(dat+off+6))>ds-off-10) goto done;
         p=dat+off+10;
         if ((flags&1) && !(flags&4) && n) {
@@ -90,7 +92,7 @@ static int database(const char *root,const char *stem,unsigned *found)
             decoded=malloc(n+2); if (!decoded) goto done;
             decoded[0]=decoded[1]=255; memcpy(decoded+2,p,n); p=decoded; n+=2;
         }
-        if(kind==10 || kind==17 || kind==19 || kind==21) {
+        if(window_record || kind==10 || kind==17 || kind==19 || kind==21) {
             if(resource_count==2048){free(decoded);goto done;}
             uint8_t *copy=malloc(n+1);if(!copy){free(decoded);goto done;}
             memcpy(copy,p,n);copy[n]=0;
@@ -122,6 +124,9 @@ int enhanced_assets_load(const char *root)
         26+(size_t)be(font+24)*2*be(font+14)+258*4>font_size) {
         snprintf(error,sizeof(error),"Native asset catalog: invalid/missing FONT2");goto failed;
     }
+    if (!enhanced_objects_load()) {
+        snprintf(error,sizeof(error),"Native asset catalog: invalid window/object database");goto failed;
+    }
     ready=1;error[0]=0;atexit(enhanced_assets_free);
     fprintf(stderr,"Enhanced immutable catalog: 2 terrain sets, 2 life banks, %u pictures, FONT2; native ownership\n",art_count);
     return 1;
@@ -131,6 +136,7 @@ failed:
 const char *enhanced_assets_error(void) { return error; }
 void enhanced_assets_free(void)
 {
+    enhanced_objects_free();
     for (unsigned i=0;i<art_count;++i) free((void *)art[i].pixels);
     art_count=0;free(font);font=NULL;ready=0;
     for(unsigned i=0;i<resource_count;++i)free(resources[i].data);

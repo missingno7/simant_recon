@@ -1,0 +1,2894 @@
+[
+  {
+    "window": "0x0000",
+    "code": "0x0000",
+    "role": "type 15 owner outline and frame-control layout",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "owner geometry and chrome",
+        "rule": "Outline uses palette 2 and payload width 2. Draw owner chrome after objects: Close picture 100 and Lower picture 105 on all three. Game also draws Resize picture 112 and Zoom picture 102 (zoomed) or 103.",
+        "source_vars": [
+          "Obj[0].rect",
+          "Win.flags"
+        ],
+        "snapshot_field": "logical_order (open membership only)"
+      }
+    ],
+    "action": {
+      "event": "0x0000",
+      "gesture": "Frame hotboxes handle press or resize drag",
+      "route": "Native window frame and host layout",
+      "notes": "Frame controls use F083 Close and F082 Lower. Game also has F084 Resize and F085 Zoom. Object 0 can receive its own inert hit code. Separate frame hotboxes handle frame actions."
+    },
+    "tooltip": "Game window",
+    "evidence": [
+      "src/window/drawing.c:265",
+      "src/window/drawing.c:334",
+      "src/window/object_geometry.c:365",
+      "src/window/events.c:167",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0001",
+    "role": "formatted window title above viewport",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "formatted title",
+        "rule": "SetEditWinTitle assigns SimAnt + MiscStrs[15] + ScenarioNameStrs[CurGameType]. Palette 1, win_RectFill with mode-specific background and one-pixel foreground bottom rule, centered font 0.",
+        "source_vars": [
+          "Obj.text_handle",
+          "CurGameType",
+          "MiscStrs[15]",
+          "ScenarioNameStrs"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0001",
+      "gesture": "Press and drag window title",
+      "route": "Native caption/window move",
+      "notes": "Type 18 invokes win_track_move with this object event when the owner has TITLE_DRAG. F081 is the generic keyboard window-move event."
+    },
+    "tooltip": "Game title",
+    "evidence": [
+      "src/window/events.c:53",
+      "src/window/drawing.c:274",
+      "src/window/drawing.c:290",
+      "src/ui/edit_view.c:1053",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/move_resize.c:200"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0002",
+    "role": "help overlay picture outside normal strip paint",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "temporary help artwork",
+        "rule": "Normal visibility bit clear. DoWinHelp explicitly draws picture 15001 at this object's top-left, inhibits auto-dismiss, deactivates pointer regions while waiting, then redraws the owner.",
+        "source_vars": [
+          "Obj.flags & 0x0001",
+          "Win.flags & 0x0040"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Invoked by 0006. No selectable bit or own dispatched action."
+    },
+    "tooltip": "Game Help",
+    "evidence": [
+      "src/ui/scenario_dialogs.c:218",
+      "src/window/drawing.c:327",
+      "src/window/pictures.c:104",
+      "src/ui/edit_view.c:491",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0003",
+    "role": "left strip background picture 15000",
+    "static_only": true,
+    "state": [],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Paint once at object top-left under owner clip and this object's CLIP_CONTENT flag. Bitmap is 48x252; the object is taller at the reference layout. Object 0014 supplies the static lower fill below the bitmap."
+    },
+    "tooltip": "Game controls",
+    "evidence": [
+      "src/window/drawing.c:229",
+      "src/window/drawing.c:251",
+      "src/window/pictures.c:104",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0004",
+    "role": "world viewport and primary tile hit region",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "world viewport",
+        "rule": "Edit draw renders terrain, life, sprites/balloons; status text at viewport top+4 in colour row 3, font 2 (font 0 at 320), until source expiry.",
+        "source_vars": [
+          "MapPlane",
+          "MapPnt",
+          "ELayerMode",
+          "editMessage",
+          "edit_message_deadline"
+        ],
+        "snapshot_field": "world (viewport, cell layers and status)"
+      }
+    ],
+    "action": {
+      "event": "0x0004",
+      "gesture": "Press, double click, context hold or tool drag",
+      "route": "Game canvas -> enhanced_submit_pointer(4,...) (P01) and source processEdit",
+      "notes": "Canvas boundary record. Device hold, target and tool behavior belongs to processEdit, processExp and their trackers."
+    },
+    "tooltip": "Game view",
+    "evidence": [
+      "src/ui/edit_view.c:484",
+      "src/ui/edit_view.c:644",
+      "src/ui/edit_view.c:933",
+      "src/ui/yellow_commands.c:73",
+      "portable/whole_program/platform/sdl3/native_workspace.c:1191",
+      "portable/whole_program/enhanced/actions.c:442",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0005",
+    "role": "MAP proximity/minimap launcher",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0005",
+      "gesture": "Press, release over initial minimap, or second press and drag",
+      "route": "Ant Control 0005, LButtonDown subclass -> enhanced_submit_event(5,0,0,0) (N10); native_minimap.inc bridges held/click-then-click and dismiss",
+      "notes": "DOS opens 1400. If initiating button is still down, waits for release; release inside miniMapRect closes and raises/opens Map or Yard. Otherwise, an in-rect event starts viewport tracking while myButton is down; release of that later drag stops tracking. Popup remains until closed."
+    },
+    "tooltip": "Map / Minimap",
+    "evidence": [
+      "src/ui/edit_view.c:488",
+      "src/ui/minimap.c:304",
+      "portable/whole_program/platform/sdl3/native_workspace.c:942",
+      "portable/whole_program/platform/sdl3/native_minimap.inc:58",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:63"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0006",
+    "role": "Game question mark",
+    "static_only": true,
+    "state": [],
+    "action": {
+      "event": "0x0006",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0006,0,0,0)",
+      "notes": "DoWinHelp(0002) shows the help overlay and waits; normal button art stays static. F1 is a native shortcut."
+    },
+    "tooltip": "World Help",
+    "evidence": [
+      "src/ui/edit_view.c:491",
+      "src/ui/scenario_dialogs.c:218",
+      "portable/whole_program/platform/sdl3/native_workspace.c:440",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "portable/whole_program/platform/sdl3/native_workspace.c:85",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0007",
+    "role": "Game tool popup",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "tool picture",
+        "rule": "Full draw places normal picture 5107 unless CurGameType == 3, then 5100 + CurExpTool. Position is the object's live left/top, original image 16x16; no stretch. Successful Experimental tool choice immediately redraws both open strips with 5100 + tool even when Return to Game sets type to Quick (tool 7 gives 5107).",
+        "source_vars": [
+          "CurGameType",
+          "CurExpTool"
+        ],
+        "snapshot_field": "panels.game_type and panels.experiment_tool"
+      }
+    ],
+    "action": {
+      "event": "0x0007",
+      "gesture": "Left or right press; held proximity or click selection in popup",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0007,0,0,0)",
+      "notes": "Tutorial has no switch case. Quick offers experiment gate (0A00), Full restriction (0B00), Experimental tool/submenus incl. Return to Game (0900). Source Quick acceptance changes CurGameType to 3; it does not draw an icon in that branch. Popup anchored (right+2,top)."
+    },
+    "tooltip": "World Tools",
+    "evidence": [
+      "src/ui/edit_view.c:494",
+      "src/ui/edit_view.c:668",
+      "src/ui/editor_menus.c:68",
+      "src/ui/experiment_menu.c:43",
+      "src/window/object_attributes.c:595",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:83",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0008",
+    "role": "Game plane selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "selection inversion",
+        "rule": "Sticky exclusive group 1. SetMapPlaneLocation selects this for plane 1; plane 0 does not touch Game group 1, so the prior button can stay selected in Yard. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapPlane"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0008",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0008,0,0,0)",
+      "notes": "SetMapPlane(1); updates both hosts' plane-selection groups. Menu equivalent FD26. Native selected() derives from the current plane and misses the retained highlight at plane 0."
+    },
+    "tooltip": "Surface",
+    "evidence": [
+      "src/ui/edit_view.c:497",
+      "src/ui/view_commands.c:221",
+      "src/ui/view_commands.c:260",
+      "portable/whole_program/platform/sdl3/native_workspace.c:550",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:65",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0009",
+    "role": "Game plane selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "selection inversion",
+        "rule": "Sticky exclusive group 1. SetMapPlaneLocation selects this for plane 2; plane 0 does not touch Game group 1, so the prior button can stay selected in Yard. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapPlane"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0009",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0009,0,0,0)",
+      "notes": "SetMapPlane(2); updates both hosts' plane-selection groups. Menu equivalent FD27. Native selected() derives from the current plane and misses the retained highlight at plane 0."
+    },
+    "tooltip": "Black Nest",
+    "evidence": [
+      "src/ui/edit_view.c:500",
+      "src/ui/view_commands.c:221",
+      "src/ui/view_commands.c:260",
+      "portable/whole_program/platform/sdl3/native_workspace.c:550",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:67",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x000A",
+    "role": "Game plane selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "selection inversion",
+        "rule": "Sticky exclusive group 1. SetMapPlaneLocation selects this for plane 3; plane 0 does not touch Game group 1, so the prior button can stay selected in Yard. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapPlane"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x000A",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x000A,0,0,0)",
+      "notes": "SetMapPlane(3); updates both hosts' plane-selection groups. Menu equivalent FD28. Native selected() derives from the current plane and misses the retained highlight at plane 0."
+    },
+    "tooltip": "Red Nest",
+    "evidence": [
+      "src/ui/edit_view.c:503",
+      "src/ui/view_commands.c:221",
+      "src/ui/view_commands.c:260",
+      "portable/whole_program/platform/sdl3/native_workspace.c:550",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:69",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x000B",
+    "role": "one-shot camera/plane jump",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x000B",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x000B,0,0,0)",
+      "notes": "LessonTemp=1. Experimental rejects with sound; otherwise GotoMapPoint(MePlane,MeLocX,MeLocY). No persistent button selection or follow state."
+    },
+    "tooltip": "Go to Yellow Ant",
+    "evidence": [
+      "src/ui/view_commands.c:341",
+      "src/ui/edit_view.c:506",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:71",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x000C",
+    "role": "one-shot camera/plane jump",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x000C",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x000C,0,0,0)",
+      "notes": "If SpidOn is zero, reject with sound; otherwise center surface at (SpidX>>4,SpidY>>4). No persistent button selection or follow state."
+    },
+    "tooltip": "Go to Spider",
+    "evidence": [
+      "src/ui/view_commands.c:354",
+      "src/ui/edit_view.c:506",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:73",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x000D",
+    "role": "one-shot camera/plane jump",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x000D",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x000D,0,0,0)",
+      "notes": "GotoMapPoint(2,LastBlackEgg.x,LastBlackEgg.y) without an availability gate here. No persistent button selection or follow state."
+    },
+    "tooltip": "Go to Black Queen",
+    "evidence": [
+      "src/ui/view_commands.c:364",
+      "src/ui/edit_view.c:506",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:75",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x000E",
+    "role": "one-shot camera/plane jump",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x000E",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x000E,0,0,0)",
+      "notes": "GotoMapPoint(3,LastRedEgg.x,LastRedEgg.y) without an availability gate here. No persistent button selection or follow state."
+    },
+    "tooltip": "Go to Red Queen",
+    "evidence": [
+      "src/ui/view_commands.c:371",
+      "src/ui/edit_view.c:506",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:77",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x000F",
+    "role": "pause toggle",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "selection inversion",
+        "rule": "SetPause sets selection from GamePaused. Resource has TOGGLE_SELECT but lacks CLICK_FEEDBACK, so generic dispatch does not toggle it. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "GamePaused"
+        ],
+        "snapshot_field": "panels.paused"
+      }
+    ],
+    "action": {
+      "event": "0x000F",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x000F,0,0,0)",
+      "notes": "SetPause(GamePaused==0); updates actual pause, prompt and menus; unpausing ends active transfer/target modes. FD41 is the separate menu equivalent."
+    },
+    "tooltip": "Pause / Unpause",
+    "evidence": [
+      "src/ui/edit_view.c:518",
+      "src/ui/game_menu.c:47",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:79",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0010",
+    "role": "world scent proximity popup",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "On accepted popup result r, select when ELayerMode = r-1 is not -1. SetAlarmDropState also sets/clears selection; generic click flash runs before the popup. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "ELayerMode"
+        ],
+        "snapshot_field": "world.world_layer"
+      }
+    ],
+    "action": {
+      "event": "0x0010",
+      "gesture": "Press; pointer-tracked proximity release or popup item press",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0010,0,0,0)",
+      "notes": "WIN_SCENT_MENU 0600 starts with item ELayerMode+1; return -1 cancels. Channels Off / Alarm / Black Nest / Black Trail / Red Nest / Red Trail. Nest drawing ignores surface scent; strip selection may persist."
+    },
+    "tooltip": "World Scent",
+    "evidence": [
+      "src/ui/editor_menus.c:28",
+      "src/ui/edit_view.c:521",
+      "src/window/object_attributes.c:595",
+      "src/window/events.c:107",
+      "src/ui/yellow_commands.c:875",
+      "src/ui/edit_view.c:767",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:81",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0011",
+    "role": "health bar and yellow warning input",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "vertical health bar",
+        "rule": "Fill upward in the object rectangle, using 16.16 fraction (MeHealth<<16)/100 and integer truncation. Palette row 4 foreground is yellow in the reference; remainder is that row's mode-specific background. Monochrome yellow filled segment gets width-1 outline with attributes (0,0,0). Shipped palette FG/BG color-mode indices are 1/12.",
+        "source_vars": [
+          "MeHealth",
+          "gfx_display_mode"
+        ],
+        "snapshot_field": "panels.health_yellow"
+      },
+      {
+        "visual": "warning marker",
+        "rule": "Row Y = top + (100-MeWarnHealth)*height/100, height 1, full object width; paint ConvColor(15). No threshold clamp in source draw.",
+        "source_vars": [
+          "MeWarnHealth"
+        ],
+        "snapshot_field": "panels.warning_yellow"
+      }
+    ],
+    "action": {
+      "event": "0x0011",
+      "gesture": "Single press samples event screen Y; no held drag/repeat",
+      "route": "Ant and Yard Control 0xE310 -> warning_command -> enhanced_submit_event(17,percent,-1,0) (P11); queue projects percent into live Game object rect",
+      "notes": "DOS writes (bottom-v)*100/height and calls UpdateEdit. Both mouse buttons use the same path. Native captures horizontally and commits on release; Home/End, arrows, digits, Space also route P11."
+    },
+    "tooltip": "Yellow Health / Warning Threshold",
+    "evidence": [
+      "src/ui/editor_menus.c:286",
+      "src/ui/edit_view.c:524",
+      "src/ui/edit_view.c:1000",
+      "portable/whole_program/platform/sdl3/native_workspace.c:497",
+      "portable/whole_program/platform/sdl3/native_workspace.c:962",
+      "portable/whole_program/enhanced/actions.c:567",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0012",
+    "role": "health bar and black warning input",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "vertical health bar",
+        "rule": "Fill upward in the object rectangle, using 16.16 fraction (HealthB<<16)/100 and integer truncation. Palette row 9 foreground is black in the reference; remainder is that row's mode-specific background. Shipped palette FG/BG color-mode indices are 15/12.",
+        "source_vars": [
+          "HealthB",
+          "gfx_display_mode"
+        ],
+        "snapshot_field": "panels.health_black"
+      },
+      {
+        "visual": "warning marker",
+        "rule": "Row Y = top + (100-BlkWarnHealth)*height/100, height 1, full object width; invert indexed pixels (GRectInv) of the row over fill/background. No threshold clamp in source draw.",
+        "source_vars": [
+          "BlkWarnHealth"
+        ],
+        "snapshot_field": "panels.warning_black"
+      }
+    ],
+    "action": {
+      "event": "0x0012",
+      "gesture": "Single press samples event screen Y; no held drag/repeat",
+      "route": "Ant and Yard Control 0xE311 -> warning_command -> enhanced_submit_event(18,percent,-1,0) (P11); queue projects percent into live Game object rect",
+      "notes": "DOS writes (bottom-v)*100/height and calls UpdateEdit. Both mouse buttons use the same path. Native captures horizontally and commits on release; Home/End, arrows, digits, Space also route P11."
+    },
+    "tooltip": "Black Health / Warning Threshold",
+    "evidence": [
+      "src/ui/editor_menus.c:275",
+      "src/ui/edit_view.c:524",
+      "src/ui/edit_view.c:1000",
+      "portable/whole_program/platform/sdl3/native_workspace.c:497",
+      "portable/whole_program/platform/sdl3/native_workspace.c:962",
+      "portable/whole_program/enhanced/actions.c:567",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0013",
+    "role": "red health meter; selectable hit region without gameplay action",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "vertical health bar",
+        "rule": "Fill upward in the object rectangle, using 16.16 fraction (HealthR<<16)/100 and integer truncation. Palette row 10 foreground is red in the reference; remainder is that row's mode-specific background. Raw source value, including red when RpopT is zero. Shipped palette FG/BG color-mode indices are 3/12.",
+        "source_vars": [
+          "HealthR",
+          "gfx_display_mode"
+        ],
+        "snapshot_field": "panels.health_red"
+      }
+    ],
+    "action": {
+      "event": "0x0013",
+      "gesture": "Press has no game-side effect",
+      "route": "No dedicated native strip action",
+      "notes": "No ProcEditEvent case or warning marker. Native red meters are read-only."
+    },
+    "tooltip": "Red Health",
+    "evidence": [
+      "src/ui/edit_view.c:480",
+      "src/ui/edit_view.c:1000",
+      "portable/whole_program/platform/sdl3/native_workspace.c:780",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0014",
+    "role": "type 2 lower Game-strip fill",
+    "static_only": true,
+    "state": [],
+    "action": {
+      "event": "0x0014",
+      "gesture": "Press has no game-side effect",
+      "route": "No dedicated native strip action",
+      "notes": "Selectable 0014 has no game case and no click-feedback. Palette row 9 fill. Y/B/R label art is on 15000 near its bottom."
+    },
+    "tooltip": "Health panel background",
+    "evidence": [
+      "src/ui/edit_view.c:480",
+      "src/window/drawing.c:237",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0015",
+    "role": "alternate world-input area below primary world rect",
+    "static_only": true,
+    "state": [],
+    "action": {
+      "event": "0x0015",
+      "gesture": "Same source input dispatch as 0004",
+      "route": "Native Game canvas adapts to 0004",
+      "notes": "Visible bit clear; selectable bit set. ProcEditEvent passes code 0015 to processEdit; no own draw or persistent selection."
+    },
+    "tooltip": "Game view",
+    "evidence": [
+      "src/ui/edit_view.c:484",
+      "src/ui/yellow_commands.c:73",
+      "portable/whole_program/platform/sdl3/native_workspace.c:1191",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0000",
+    "code": "0x0016",
+    "role": "one-pixel type 2 strip/edge fill",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0016",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "No dedicated native strip action",
+      "notes": "Selectable 0016 reaches generic flash and no game case. Fill uses color row 6 (win_RectFill mixed path with 15/14 backgrounds in color, fill 15 directly in mono); the setter GRectInv supplies the transient even for type 2. Purpose of the hit area is unresolved."
+    },
+    "tooltip": "Game panel edge",
+    "evidence": [
+      "src/ui/edit_view.c:480",
+      "src/window/drawing.c:237",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "src/window/drawing.c:132"
+    ],
+    "confidence": "draw and inert dispatch proven; intended role unresolved"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0100",
+    "role": "type 15 owner outline and frame-control layout",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "owner geometry and chrome",
+        "rule": "Outline uses palette 2 and payload width 2. Draw owner chrome after objects: Close picture 100 and Lower picture 105 on all three. Game also draws Resize picture 112 and Zoom picture 102 (zoomed) or 103.",
+        "source_vars": [
+          "Obj[0].rect",
+          "Win.flags"
+        ],
+        "snapshot_field": "logical_order (open membership only)"
+      }
+    ],
+    "action": {
+      "event": "0x0100",
+      "gesture": "Frame hotboxes handle press or resize drag",
+      "route": "Native window frame and host layout",
+      "notes": "Frame controls use F083 Close and F082 Lower. Game also has F084 Resize and F085 Zoom. Object 0 can receive its own inert hit code. Separate frame hotboxes handle frame actions."
+    },
+    "tooltip": "Map window",
+    "evidence": [
+      "src/window/drawing.c:265",
+      "src/window/drawing.c:334",
+      "src/window/object_geometry.c:365",
+      "src/window/events.c:167",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0101",
+    "role": "formatted window title above viewport",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "formatted title",
+        "rule": "SetMapTitle uses MwinTitle[MapMode]. Palette 1, win_RectFill with mode-specific background and one-pixel foreground bottom rule, centered font 0.",
+        "source_vars": [
+          "Obj.text_handle",
+          "MapMode",
+          "MwinTitle"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0101",
+      "gesture": "Press and drag window title",
+      "route": "Native caption/window move",
+      "notes": "Type 18 invokes win_track_move with this object event when the owner has TITLE_DRAG. F081 is the generic keyboard window-move event."
+    },
+    "tooltip": "Map title",
+    "evidence": [
+      "src/window/events.c:53",
+      "src/window/drawing.c:274",
+      "src/window/drawing.c:290",
+      "src/ui/view_dialog_helpers.c:68",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/move_resize.c:200"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0102",
+    "role": "map viewport and pointer surface",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "map viewport",
+        "rule": "Map render changes terrain/life/scent basis, margins, cursor and message; message colour row 3 at viewport top+4, font 2 or font 0 on 320, while source deadline is active.",
+        "source_vars": [
+          "MapMode",
+          "MapPlane",
+          "g_2994",
+          "mapMessage",
+          "map_message_deadline"
+        ],
+        "snapshot_field": "overview (map_mode, map_cells, map_frozen, tiles, message)"
+      }
+    ],
+    "action": {
+      "event": "0x0102",
+      "gesture": "Press-and-drag centers Game; double click raises Game; right click/double click delegates to processEdit",
+      "route": "Overview canvas -> enhanced_submit_pointer(0x0102,...) (N04)",
+      "notes": "Canvas boundary record. Right press 0x0800 or right double 0x4000 projects into Game tiles and rewrites flags to their left equivalents."
+    },
+    "tooltip": "Map view",
+    "evidence": [
+      "src/ui/map_window.c:126",
+      "src/ui/map_window.c:474",
+      "src/ui/map_window.c:519",
+      "src/ui/minimap.c:174",
+      "portable/whole_program/enhanced/actions.c:375",
+      "portable/whole_program/enhanced/actions.c:442",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0103",
+    "role": "help overlay picture outside normal strip paint",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "temporary help artwork",
+        "rule": "Normal visibility bit clear. DoWinHelp explicitly draws picture 14001 at this object's top-left, inhibits auto-dismiss, deactivates pointer regions while waiting, then redraws the owner.",
+        "source_vars": [
+          "Obj.flags & 0x0001",
+          "Win.flags & 0x0040"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Invoked by 0116. No selectable bit or own dispatched action."
+    },
+    "tooltip": "Map Help",
+    "evidence": [
+      "src/ui/scenario_dialogs.c:218",
+      "src/window/drawing.c:327",
+      "src/window/pictures.c:104",
+      "src/ui/map_window.c:144",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0104",
+    "role": "Map bottom bar picture 14000",
+    "static_only": true,
+    "state": [],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Full unscaled 512x46 bitmap starts at live object top-left. Palette index selection applies to separately drawn hit objects."
+    },
+    "tooltip": "Map controls",
+    "evidence": [
+      "src/window/drawing.c:251",
+      "src/window/pictures.c:104",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0105",
+    "role": "Map plane or Yard selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetMapPlaneLocation selects group 1 entry for plane 0. For a scent layer, group 1 Surface may stay selected together with group 2. Shipped 0x0C23 lacks TOGGLE_SELECT, so transient flash precedes the handler's persistent update. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapPlane",
+          "MapMode"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0105",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0105,0,0,0)",
+      "notes": "MapToYard swaps an open Map to Yard. MapPlane=0 selects 0105 before/while the Map leaves."
+    },
+    "tooltip": "Yard",
+    "evidence": [
+      "src/ui/map_window.c:127",
+      "src/ui/view_commands.c:221",
+      "src/ui/view_dialog_helpers.c:310",
+      "portable/whole_program/platform/sdl3/native_workspace.c:563",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:87",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0106",
+    "role": "Map plane or Yard selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetMapPlaneLocation selects group 1 entry for plane 1. For a scent layer, group 1 Surface may stay selected together with group 2. Shipped 0x0C23 lacks TOGGLE_SELECT, so transient flash precedes the handler's persistent update. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapPlane",
+          "MapMode"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0106",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0106,0,0,0)",
+      "notes": "Clears group 2 and sets plane 1."
+    },
+    "tooltip": "Surface",
+    "evidence": [
+      "src/ui/map_window.c:128",
+      "src/ui/view_commands.c:221",
+      "src/ui/view_dialog_helpers.c:310",
+      "portable/whole_program/platform/sdl3/native_workspace.c:563",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:89",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0107",
+    "role": "Map plane or Yard selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetMapPlaneLocation selects group 1 entry for plane 2. For a scent layer, group 1 Surface may stay selected together with group 2. Shipped 0x0C23 lacks TOGGLE_SELECT, so transient flash precedes the handler's persistent update. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapPlane",
+          "MapMode"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0107",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0107,0,0,0)",
+      "notes": "Clears group 2 and sets plane 2."
+    },
+    "tooltip": "Black Nest",
+    "evidence": [
+      "src/ui/map_window.c:129",
+      "src/ui/view_commands.c:221",
+      "src/ui/view_dialog_helpers.c:310",
+      "portable/whole_program/platform/sdl3/native_workspace.c:563",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:91",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0108",
+    "role": "Map plane or Yard selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetMapPlaneLocation selects group 1 entry for plane 3. For a scent layer, group 1 Surface may stay selected together with group 2. Shipped 0x0C23 lacks TOGGLE_SELECT, so transient flash precedes the handler's persistent update. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapPlane",
+          "MapMode"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0108",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0108,0,0,0)",
+      "notes": "Clears group 2, sets plane 3, raises Map."
+    },
+    "tooltip": "Red Nest",
+    "evidence": [
+      "src/ui/map_window.c:130",
+      "src/ui/view_commands.c:221",
+      "src/ui/view_dialog_helpers.c:310",
+      "portable/whole_program/platform/sdl3/native_workspace.c:563",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:93",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0109",
+    "role": "Map scent-layer selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetMapModeAnt selects group 2 entry when MapMode=4; clicking same active scent reverts to mode 1 and clears group 2. Plane modes clear group 2. Surface group selection remains independent. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapMode",
+          "MapPlane"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0109",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0109,0,0,0)",
+      "notes": "Uses SetMapModeAnt(4); ensures plane 1 before selecting the scent layer. Also raises Map."
+    },
+    "tooltip": "Black Nest Scent",
+    "evidence": [
+      "src/ui/map_window.c:131",
+      "src/ui/view_commands.c:105",
+      "src/ui/view_commands.c:116",
+      "src/ui/view_dialog_helpers.c:139",
+      "portable/whole_program/platform/sdl3/native_workspace.c:567",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:95",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x010A",
+    "role": "Map scent-layer selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetMapModeAnt selects group 2 entry when MapMode=5; clicking same active scent reverts to mode 1 and clears group 2. Plane modes clear group 2. Surface group selection remains independent. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapMode",
+          "MapPlane"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x010A",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x010A,0,0,0)",
+      "notes": "Uses SetMapModeAnt(5); ensures plane 1 before selecting the scent layer."
+    },
+    "tooltip": "Black Trail Scent",
+    "evidence": [
+      "src/ui/map_window.c:132",
+      "src/ui/view_commands.c:105",
+      "src/ui/view_commands.c:116",
+      "src/ui/view_dialog_helpers.c:139",
+      "portable/whole_program/platform/sdl3/native_workspace.c:567",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:97",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x010B",
+    "role": "Map scent-layer selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetMapModeAnt selects group 2 entry when MapMode=8; clicking same active scent reverts to mode 1 and clears group 2. Plane modes clear group 2. Surface group selection remains independent. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapMode",
+          "MapPlane"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x010B",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x010B,0,0,0)",
+      "notes": "Uses SetMapModeAnt(8); ensures plane 1 before selecting the scent layer."
+    },
+    "tooltip": "Alarm Scent",
+    "evidence": [
+      "src/ui/map_window.c:133",
+      "src/ui/view_commands.c:105",
+      "src/ui/view_commands.c:116",
+      "src/ui/view_dialog_helpers.c:139",
+      "portable/whole_program/platform/sdl3/native_workspace.c:567",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:99",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x010C",
+    "role": "Map scent-layer selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetMapModeAnt selects group 2 entry when MapMode=6; clicking same active scent reverts to mode 1 and clears group 2. Plane modes clear group 2. Surface group selection remains independent. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapMode",
+          "MapPlane"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x010C",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x010C,0,0,0)",
+      "notes": "Uses SetMapModeAnt(6); ensures plane 1 before selecting the scent layer."
+    },
+    "tooltip": "Red Nest Scent",
+    "evidence": [
+      "src/ui/map_window.c:134",
+      "src/ui/view_commands.c:105",
+      "src/ui/view_commands.c:116",
+      "src/ui/view_dialog_helpers.c:139",
+      "portable/whole_program/platform/sdl3/native_workspace.c:567",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:101",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x010D",
+    "role": "Map scent-layer selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetMapModeAnt selects group 2 entry when MapMode=7; clicking same active scent reverts to mode 1 and clears group 2. Plane modes clear group 2. Surface group selection remains independent. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "MapMode",
+          "MapPlane"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x010D",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x010D,0,0,0)",
+      "notes": "Uses SetMapModeAnt(7); ensures plane 1 before selecting the scent layer."
+    },
+    "tooltip": "Red Trail Scent",
+    "evidence": [
+      "src/ui/map_window.c:135",
+      "src/ui/view_commands.c:105",
+      "src/ui/view_commands.c:116",
+      "src/ui/view_dialog_helpers.c:139",
+      "portable/whole_program/platform/sdl3/native_workspace.c:567",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:103",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x010E",
+    "role": "map background/fresh toggle",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x010E",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x010E,0,0,0)",
+      "notes": "Toggles g_2994 (published as overview.map_frozen) for the Map viewport; selects fresh-mode map generation and suppresses map spider/foot overlays. Button only flashes. Source rectangle is the ants/trails tile left of the player icon; the percent tile is 0114. No persistent button inversion."
+    },
+    "tooltip": "Map Background",
+    "evidence": [
+      "src/ui/map_window.c:136",
+      "src/ui/map_window.c:303",
+      "src/ui/map_window.c:390",
+      "src/ui/map_window.c:543",
+      "src/ui/map_window.c:569",
+      "portable/whole_program/enhanced/snapshot.c:157",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:109",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x010F",
+    "role": "Map command button",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x010F",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x010F,0,0,0)",
+      "notes": "Opens Behavior (1200); FD13 menu equivalent."
+    },
+    "tooltip": "Behavior",
+    "evidence": [
+      "src/ui/map_window.c:137",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:111",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0110",
+    "role": "camera jump and BIOS-modified action",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0110",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0110,0,0,0)",
+      "notes": "Without Ctrl, GotoMyAnt. Ctrl adds food; Ctrl+Alt removes food. Ctrl+either Shift adds ants for the clicked half (left=1 black, right=0 red); Ctrl+Shift+Alt kills ants for that half. Reads live BIOS flags, not Event.modifiers. Current native panel submits h=v=modifiers=0 and does not encode the half or a BIOS Shift/Alt/Ctrl variant."
+    },
+    "tooltip": "Map to Yellow Ant",
+    "evidence": [
+      "src/ui/map_window.c:138",
+      "src/ui/map_window.c:677",
+      "src/ui/view_commands.c:22",
+      "src/ui/view_commands.c:49",
+      "portable/whole_program/platform/sdl3/native_workspace.c:929",
+      "portable/whole_program/enhanced/actions.c:209",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:125",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0111",
+    "role": "Map command button",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0111",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0111,0,0,0)",
+      "notes": "Opens Caste (1300); FD14 menu equivalent."
+    },
+    "tooltip": "Caste",
+    "evidence": [
+      "src/ui/map_window.c:139",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:113",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0112",
+    "role": "Map command button",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0112",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0112,0,0,0)",
+      "notes": "MysteryButton chooses one of 15 source outcomes; Normal DOS slot is blank in the reference."
+    },
+    "tooltip": "Mystery",
+    "evidence": [
+      "src/ui/map_window.c:140",
+      "src/ui/view_commands.c:585",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:121",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0113",
+    "role": "Map command button",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0113",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0113,0,0,0)",
+      "notes": "Opens History (1500); FD15 menu equivalent."
+    },
+    "tooltip": "History",
+    "evidence": [
+      "src/ui/map_window.c:141",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:115",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0114",
+    "role": "Map command button",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0114",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0114,0,0,0)",
+      "notes": "Percent tile -> ScoreDialog (1800); FD17 menu equivalent."
+    },
+    "tooltip": "Status",
+    "evidence": [
+      "src/ui/map_window.c:142",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:119",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0115",
+    "role": "Map command button",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x0115",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0115,0,0,0)",
+      "notes": "Opens Info (0500); FD16 menu equivalent. Reference DOS tile has information artwork."
+    },
+    "tooltip": "Info",
+    "evidence": [
+      "src/ui/map_window.c:143",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:117",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0116",
+    "role": "Map question mark",
+    "static_only": true,
+    "state": [],
+    "action": {
+      "event": "0x0116",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0116,0,0,0)",
+      "notes": "LessonTemp=1; DoWinHelp(0103) shows overlay, waits then restores owner. Native F1 is a shortcut."
+    },
+    "tooltip": "Map Help",
+    "evidence": [
+      "src/ui/map_window.c:144",
+      "src/ui/scenario_dialogs.c:218",
+      "portable/whole_program/platform/sdl3/native_workspace.c:440",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "portable/whole_program/platform/sdl3/native_workspace.c:105",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0117",
+    "role": "Map tool popup",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "tool picture",
+        "rule": "Full draw places normal picture 5107 unless CurGameType == 3, then 5100 + CurExpTool. Position is the object's live left/top, original image 16x16; no stretch. Successful Experimental tool choice immediately redraws both open strips with 5100 + tool even when Return to Game sets type to Quick (tool 7 gives 5107).",
+        "source_vars": [
+          "CurGameType",
+          "CurExpTool"
+        ],
+        "snapshot_field": "panels.game_type and panels.experiment_tool"
+      }
+    ],
+    "action": {
+      "event": "0x0117",
+      "gesture": "Left or right press; held proximity or click selection in popup",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0117,0,0,0)",
+      "notes": "Same scenario branches as Game tools. DOS anchors above the Map tool button, centered relative to that button based on popup width."
+    },
+    "tooltip": "Map Tools",
+    "evidence": [
+      "src/ui/map_window.c:145",
+      "src/ui/map_window.c:590",
+      "src/ui/minimap.c:117",
+      "src/ui/experiment_menu.c:43",
+      "src/window/object_attributes.c:595",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:107",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0118",
+    "role": "whole BLACK/RED population box",
+    "static_only": true,
+    "state": [],
+    "action": {
+      "event": "0x0118",
+      "gesture": "Press opens detail; source tracks initiating release or subsequent popup event",
+      "route": "Ant Control buttons[] -> panel_command -> enhanced_submit_event(0x0118,0,0,0)",
+      "notes": "DrawCastePopUp opens 1700, draws CastePopB/R rows, then pumps ButtonHeld/window events. Objects 0119?011E are nonselectable and lie inside this single hit region."
+    },
+    "tooltip": "Population",
+    "evidence": [
+      "src/ui/map_window.c:146",
+      "src/ui/scenario_dialogs.c:321",
+      "src/ui/scenario_dialogs.c:385",
+      "src/window/menu_helpers.c:357",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "portable/whole_program/platform/sdl3/native_workspace.c:123",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x0119",
+    "role": "population number within 0118",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "population number",
+        "rule": "DrawMapData prints %-d, centered and clipped in its object; font 3 at reference size, font 0 at width 320. Clear left and right remainder on the glyph-height row. Row 3 FG 15, BG 0 in color mode. In mono, background selects palette byte 3 (row 3: 0, row 14: 1).",
+        "source_vars": [
+          "gfx_screen_width_pixels",
+          "BpopT"
+        ],
+        "snapshot_field": "panels.population_black"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Readout nonselectable; clicks here hit 0118 underneath."
+    },
+    "tooltip": "Black Population",
+    "evidence": [
+      "src/ui/map_window.c:447",
+      "src/window/object_attributes.c:395",
+      "src/window/object_attributes.c:664",
+      "src/window/text_bitmap_helpers.c:86",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x011A",
+    "role": "population number within 0118",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "population number",
+        "rule": "DrawMapData prints %-d, centered and clipped in its object; font 3 at reference size, font 0 at width 320. Clear left and right remainder on the glyph-height row. Row 14 FG 3, BG 0 in color mode. In mono, background selects palette byte 3 (row 3: 0, row 14: 1).",
+        "source_vars": [
+          "gfx_screen_width_pixels",
+          "RpopT"
+        ],
+        "snapshot_field": "panels.population_red"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Readout nonselectable; clicks here hit 0118 underneath."
+    },
+    "tooltip": "Red Population",
+    "evidence": [
+      "src/ui/map_window.c:447",
+      "src/window/object_attributes.c:395",
+      "src/window/object_attributes.c:664",
+      "src/window/text_bitmap_helpers.c:86",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x011B",
+    "role": "horizontal Map H/P readout within 0118",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "horizontal bar",
+        "rule": "Construct truncated 16.16 fraction HealthB / 100. Fill left to left+trunc(width*fraction/65536) with foreground; fill remainder with background. Palette row 3, FG 15 and BG 0 in color mode. No warning marker or source rounding-to-nearest. In mono, background selects palette byte 3 (row 3: 0, row 14: 1).",
+        "source_vars": [
+          "HealthB"
+        ],
+        "snapshot_field": "panels.health_black"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Readout nonselectable; clicks hit 0118 underneath."
+    },
+    "tooltip": "Black Colony Health",
+    "evidence": [
+      "src/ui/map_window.c:447",
+      "src/window/object_attributes.c:674",
+      "src/window/drawing.c:113",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x011C",
+    "role": "horizontal Map H/P readout within 0118",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "horizontal bar",
+        "rule": "Construct truncated 16.16 fraction (RpopT==0 ? 0 : HealthR) / 100. Fill left to left+trunc(width*fraction/65536) with foreground; fill remainder with background. Palette row 14, FG 3 and BG 0 in color mode. No warning marker or source rounding-to-nearest. In mono, background selects palette byte 3 (row 3: 0, row 14: 1).",
+        "source_vars": [
+          "HealthR",
+          "RpopT"
+        ],
+        "snapshot_field": "panels.health_red and panels.population_red"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Readout nonselectable; clicks hit 0118 underneath."
+    },
+    "tooltip": "Red Colony Health",
+    "evidence": [
+      "src/ui/map_window.c:447",
+      "src/window/object_attributes.c:674",
+      "src/window/drawing.c:113",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x011D",
+    "role": "horizontal Map H/P readout within 0118",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "horizontal bar",
+        "rule": "Construct truncated 16.16 fraction BpopT / max(1,BpopT,RpopT). Fill left to left+trunc(width*fraction/65536) with foreground; fill remainder with background. Palette row 3, FG 15 and BG 0 in color mode. No warning marker or source rounding-to-nearest. In mono, background selects palette byte 3 (row 3: 0, row 14: 1).",
+        "source_vars": [
+          "BpopT",
+          "RpopT"
+        ],
+        "snapshot_field": "panels.population_black and panels.population_red"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Readout nonselectable; clicks hit 0118 underneath."
+    },
+    "tooltip": "Black Population",
+    "evidence": [
+      "src/ui/map_window.c:447",
+      "src/window/object_attributes.c:674",
+      "src/window/drawing.c:113",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x0100",
+    "code": "0x011E",
+    "role": "horizontal Map H/P readout within 0118",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "horizontal bar",
+        "rule": "Construct truncated 16.16 fraction RpopT / max(1,BpopT,RpopT). Fill left to left+trunc(width*fraction/65536) with foreground; fill remainder with background. Palette row 14, FG 3 and BG 0 in color mode. No warning marker or source rounding-to-nearest. In mono, background selects palette byte 3 (row 3: 0, row 14: 1).",
+        "source_vars": [
+          "BpopT",
+          "RpopT"
+        ],
+        "snapshot_field": "panels.population_black and panels.population_red"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Readout nonselectable; clicks hit 0118 underneath."
+    },
+    "tooltip": "Red Population",
+    "evidence": [
+      "src/ui/map_window.c:447",
+      "src/window/object_attributes.c:674",
+      "src/window/drawing.c:113",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1900",
+    "role": "type 15 owner outline and frame-control layout",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "owner geometry and chrome",
+        "rule": "Outline uses palette 2 and payload width 2. Draw owner chrome after objects: Close picture 100 and Lower picture 105 on all three. Game also draws Resize picture 112 and Zoom picture 102 (zoomed) or 103.",
+        "source_vars": [
+          "Obj[0].rect",
+          "Win.flags"
+        ],
+        "snapshot_field": "logical_order (open membership only)"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "Owner Close/Lower frame hotboxes use separate F0xx events",
+      "route": "Native window frame and host layout",
+      "notes": "Frame controls use F083 Close and F082 Lower. Game also has F084 Resize and F085 Zoom. Object 0 has no gameplay case; Yard object 0 lacks the selectable bit."
+    },
+    "tooltip": "Yard window",
+    "evidence": [
+      "src/window/drawing.c:265",
+      "src/window/drawing.c:334",
+      "src/window/object_geometry.c:365",
+      "src/window/events.c:167",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1901",
+    "role": "formatted window title above viewport",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "formatted title",
+        "rule": "SetMapTitle uses MwinTitle[YardMode+9]. Palette 1, win_RectFill with mode-specific background and one-pixel foreground bottom rule, centered font 0.",
+        "source_vars": [
+          "Obj.text_handle",
+          "YardMode",
+          "MwinTitle"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x1901",
+      "gesture": "Press and drag window title",
+      "route": "Native caption/window move",
+      "notes": "Type 18 invokes win_track_move with this object event when the owner has TITLE_DRAG. F081 is the generic keyboard window-move event."
+    },
+    "tooltip": "Yard title",
+    "evidence": [
+      "src/window/events.c:53",
+      "src/window/drawing.c:274",
+      "src/window/drawing.c:290",
+      "src/ui/view_dialog_helpers.c:68",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/move_resize.c:200"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1902",
+    "role": "Yard canvas hit rectangle (type 6, initial picture 7002, invisible)",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "yard viewport",
+        "rule": "Source content and cursor are drawn by flag-dependent Yard draw hooks; the hit record remains selectable while its normal bitmap is invisible.",
+        "source_vars": [
+          "YardMode",
+          "YMapPnt",
+          "CurYardPnt",
+          "g_2A52"
+        ],
+        "snapshot_field": "overview (yard_mode, yard_selection, current_patch, actors)"
+      }
+    ],
+    "action": {
+      "event": "0x1902",
+      "gesture": "Press selects a patch; double click attempts transfer; press supplies coordinates during queen wait",
+      "route": "Yard canvas -> enhanced_submit_pointer(0x1902,...) (Y01 or current Y04 transaction)",
+      "notes": "Viewport boundary record. YardArea accepts mapped 12x16 coordinates. XferPatch requires Full Game and checks colony availability; PlaceQueenInYard consumes this object directly while waiting."
+    },
+    "tooltip": "Yard view",
+    "evidence": [
+      "src/ui/yard_window.c:73",
+      "src/ui/yard_window.c:859",
+      "src/ui/view_commands.c:407",
+      "src/ui/view_commands.c:506",
+      "portable/whole_program/enhanced/actions.c:442",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1903",
+    "role": "mode-dependent canvas picture preceding bottom controls",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "picture and visibility",
+        "rule": "Show in YardMode 0/1 and set picture 7000+YardMode. Hide in 2/3. Changes reclip/repaint the canvas; 7010 stays in place.",
+        "source_vars": [
+          "YardMode",
+          "Obj.flags & 0x0001",
+          "Obj.payload28"
+        ],
+        "snapshot_field": "overview.yard_mode (predictor)"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": ""
+    },
+    "tooltip": "Yard / House Background",
+    "evidence": [
+      "src/ui/view_commands.c:164",
+      "src/window/drawing.c:251",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1904",
+    "role": "bottom bar picture 7010",
+    "static_only": true,
+    "state": [],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Paint 512x46 source bitmap at live 1904 top-left. House label belongs to the static artwork; 1908 is the sole Yard/House toggle hit rectangle."
+    },
+    "tooltip": "Yard controls",
+    "evidence": [
+      "src/window/drawing.c:251",
+      "src/window/pictures.c:104",
+      "src/ui/yard_window.c:79",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1905",
+    "role": "type 21 fill and left/right outline adjacent to 7010",
+    "static_only": true,
+    "state": [],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Palette row 15, one object pass; geometry anchored to 1902. Type 21 calls win_RectHOutline, whose implementation sets left/right sides. Standalone semantic meaning remains unresolved."
+    },
+    "tooltip": "Yard lower canvas frame",
+    "evidence": [
+      "src/window/drawing.c:172",
+      "src/window/drawing.c:300",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "draw proven; intended role unresolved"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1906",
+    "role": "help overlay picture outside normal strip paint",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "temporary help artwork",
+        "rule": "Normal visibility bit clear. DoWinHelp explicitly draws picture 7011 at this object's top-left, inhibits auto-dismiss, deactivates pointer regions while waiting, then redraws the owner.",
+        "source_vars": [
+          "Obj.flags & 0x0001",
+          "Win.flags & 0x0040"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": "Invoked by 1911. No selectable bit or own dispatched action."
+    },
+    "tooltip": "Yard Help",
+    "evidence": [
+      "src/ui/scenario_dialogs.c:218",
+      "src/window/drawing.c:327",
+      "src/window/pictures.c:104",
+      "src/ui/yard_window.c:121",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1907",
+    "role": "Yard-to-Map transition",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x1907",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Yard Control buttons[] -> panel_command -> enhanced_submit_event(0x1907,0,0,0)",
+      "notes": "Calls YardToMap, clears Map scent buttons, switches to surface and swaps out Yard if it is open. Does not itself transfer to a different patch."
+    },
+    "tooltip": "Patch",
+    "evidence": [
+      "src/ui/yard_window.c:76",
+      "src/ui/view_dialog_helpers.c:297",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:127",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1908",
+    "role": "Yard view selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetYardMode selects this group 3 entry for YardMode 0 or 1. Resource lacks TOGGLE_SELECT; flash precedes handler selection. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "YardMode"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x1908",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Yard Control buttons[] -> panel_command -> enhanced_submit_event(0x1908,0,0,0)",
+      "notes": "YardMode 0/1 toggles via XOR 1; from 2/3 returns to 0. Native adds a separate FD22 House control."
+    },
+    "tooltip": "Yard / House",
+    "evidence": [
+      "src/ui/yard_window.c:79",
+      "src/ui/view_commands.c:145",
+      "src/ui/view_commands.c:196",
+      "portable/whole_program/platform/sdl3/native_workspace.c:577",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:129",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1909",
+    "role": "Yard view selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetYardMode selects this group 3 entry for YardMode 2. Resource lacks TOGGLE_SELECT; flash precedes handler selection. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "YardMode"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x1909",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Yard Control buttons[] -> panel_command -> enhanced_submit_event(0x1909,0,0,0)",
+      "notes": "Calls SetYardMode(2); corresponding menu action FD23."
+    },
+    "tooltip": "Strategic",
+    "evidence": [
+      "src/ui/yard_window.c:85",
+      "src/ui/view_commands.c:145",
+      "src/ui/view_commands.c:196",
+      "portable/whole_program/platform/sdl3/native_workspace.c:577",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:133",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x190A",
+    "role": "Yard view selector",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "SetYardMode selects this group 3 entry for YardMode 3. Resource lacks TOGGLE_SELECT; flash precedes handler selection. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "YardMode"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x190A",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Yard Control buttons[] -> panel_command -> enhanced_submit_event(0x190A,0,0,0)",
+      "notes": "Calls SetYardMode(3); corresponding menu action FD24."
+    },
+    "tooltip": "Graphic",
+    "evidence": [
+      "src/ui/yard_window.c:88",
+      "src/ui/view_commands.c:145",
+      "src/ui/view_commands.c:196",
+      "portable/whole_program/platform/sdl3/native_workspace.c:577",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:135",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x190B",
+    "role": "start mating flight",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x190B",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Yard Control buttons[] -> panel_command -> enhanced_submit_event(0x190B,0,0,0)",
+      "notes": "Non-Full games get reject sound/prompt. Full checks CastePopB[3]+CastePopB[4] minus the player if MeType is 0x40/0x20; reject if <=0, else FlyAwayB=200 and prompt. No persistent selection/disabled appearance in DOS. Native currently disables in non-Full."
+    },
+    "tooltip": "Mate",
+    "evidence": [
+      "src/ui/yard_window.c:91",
+      "portable/whole_program/platform/sdl3/native_workspace.c:1638",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:137",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x190C",
+    "role": "formatted Yard strip number",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "number",
+        "rule": "yard_draw_content_totals passes QueenStorageB to win_ObjFormatPrint, stores formatted %d text and centers/clips using payload font 3 and palette row 3 (FG 15, BG 0 in color). Clear the side remainder on the glyph-height band.",
+        "source_vars": [
+          "QueenStorageB",
+          "Obj.text_handle"
+        ],
+        "snapshot_field": "overview.stored_queens"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": ""
+    },
+    "tooltip": "Stored Queens",
+    "evidence": [
+      "src/ui/yard_window.c:175",
+      "src/window/object_attributes.c:407",
+      "src/window/text_bitmap_helpers.c:86",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x190D",
+    "role": "queen-placement mode toggle",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "selection inversion",
+        "rule": "Sticky exclusive group 2; 190D starts selected. Click dispatcher selects this entry; 1910 explicitly selects Manual before checking stored queens. Read flags for visual truth even when LayDownQueenMode disagrees. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "LayDownQueenMode"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x190D",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Yard Control buttons[] -> panel_command -> enhanced_submit_event(0x190D,0,0,0)",
+      "notes": "Sets LayDownQueenMode=1. Native derives selection from overview.placement_auto."
+    },
+    "tooltip": "Automatic Queen Drop",
+    "evidence": [
+      "src/ui/yard_window.c:108",
+      "src/ui/yard_window.c:114",
+      "src/window/events.c:59",
+      "portable/whole_program/platform/sdl3/native_workspace.c:559",
+      "src/ui/view_commands.c:475",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:143",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x190E",
+    "role": "queen-placement mode toggle",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "selection inversion",
+        "rule": "Sticky exclusive group 2; 190D starts selected. Click dispatcher selects this entry; 1910 explicitly selects Manual before checking stored queens. Read flags for visual truth even when LayDownQueenMode disagrees. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "LayDownQueenMode"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x190E",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Yard Control buttons[] -> panel_command -> enhanced_submit_event(0x190E,0,0,0)",
+      "notes": "Sets LayDownQueenMode=0. Native derives selection from overview.placement_auto."
+    },
+    "tooltip": "Manual Queen Drop",
+    "evidence": [
+      "src/ui/yard_window.c:111",
+      "src/ui/yard_window.c:114",
+      "src/window/events.c:59",
+      "portable/whole_program/platform/sdl3/native_workspace.c:559",
+      "src/ui/view_commands.c:475",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:145",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x190F",
+    "role": "auxiliary right-side Yard/House canvas bitmap 7003",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "mode visibility",
+        "rule": "At widths other than 320, show in mode 0/1, hide in 2/3. At 320 the mode code leaves this object's shipped visible bit alone. Bitmap id remains 7003.",
+        "source_vars": [
+          "YardMode",
+          "gfx_screen_width_pixels",
+          "Obj.flags & 0x0001"
+        ],
+        "snapshot_field": "overview.yard_mode (predictor at current width)"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": ""
+    },
+    "tooltip": "Yard background extension",
+    "evidence": [
+      "src/ui/view_commands.c:170",
+      "src/ui/view_commands.c:181",
+      "src/window/drawing.c:251",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1910",
+    "role": "manual placement transaction",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      },
+      {
+        "visual": "selection inversion",
+        "rule": "Handler selects Place for the duration of PlaceQueenInYard and UpdateYard, then unselects; it also selects Manual first, even on an empty-store rejection. Selected type 1 XORs the indexed pixels of the whole object rectangle.",
+        "source_vars": [
+          "Obj.flags & 0x0004",
+          "QueenStorageB",
+          "LayDownQueenMode",
+          "PlaceQueenInYard call lifetime"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x1910",
+      "gesture": "Press then pointer-tracked patch selection; Shift allows another placement while stock remains",
+      "route": "Yard Control buttons[] -> panel_command -> enhanced_submit_event(0x1910,0,0,0)",
+      "notes": "Empty stock rejects with mode-specific prompt. Available queen sets manual if needed and waits for 1902; tracks/inverts candidates within clamped ?3 patches and cancels when Yard loses front. Accepted in-bounds press consumes a queen and increments patch/colony state. The outer loop repeats only while either BIOS Shift bit is set and stock remains; an out-of-bounds click rejects and can also retry with Shift. The hover inversion omits the current patch, which still passes the inclusive coordinate check at acceptance. Native disables at zero queens; panels.yard_wait includes a distinct transfer wait."
+    },
+    "tooltip": "Place Queen",
+    "evidence": [
+      "src/ui/yard_window.c:114",
+      "src/ui/view_commands.c:465",
+      "src/ui/view_commands.c:506",
+      "src/ui/view_commands.c:550",
+      "portable/whole_program/platform/sdl3/native_workspace.c:1639",
+      "portable/whole_program/enhanced/actions.c:37",
+      "portable/whole_program/enhanced/actions.c:442",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:139",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309",
+      "src/ui/view_commands.c:550"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1911",
+    "role": "Yard question mark",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "click inversion",
+        "rule": "Transient GRectInv of the full live object rectangle at dispatch and again after timer_wait_countdown(5). Exclusive groups clear peers on each setter call.",
+        "source_vars": [
+          "Obj.flags & 0x0800",
+          "Obj.flags & 0x0004",
+          "window_current_event.code"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": "0x1911",
+      "gesture": "One press (left or right), no held repeat",
+      "route": "Yard Control buttons[] -> panel_command -> enhanced_submit_event(0x1911,0,0,0)",
+      "notes": "This Help has click feedback, then DoWinHelp(1906) draws transient overlay. F1 is a native shortcut."
+    },
+    "tooltip": "Yard Help",
+    "evidence": [
+      "src/ui/yard_window.c:121",
+      "src/ui/scenario_dialogs.c:218",
+      "portable/whole_program/platform/sdl3/native_workspace.c:440",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409",
+      "src/window/events.c:59",
+      "src/window/object_attributes.c:231",
+      "src/window/drawing.c:309",
+      "src/graphics/screen_rects.c:161",
+      "portable/whole_program/platform/sdl3/native_workspace.c:141",
+      "portable/whole_program/platform/sdl3/native_workspace.c:917",
+      "portable/whole_program/enhanced/actions.c:309"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1912",
+    "role": "formatted Yard strip number",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "number",
+        "rule": "yard_draw_content_totals passes ColonyTotalBlack to win_ObjFormatPrint, stores formatted %d text and centers/clips using payload font 3 and palette row 3 (FG 15, BG 0 in color). Clear the side remainder on the glyph-height band.",
+        "source_vars": [
+          "ColonyTotalBlack",
+          "Obj.text_handle"
+        ],
+        "snapshot_field": "overview.colonies_black"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": ""
+    },
+    "tooltip": "Black Colonies",
+    "evidence": [
+      "src/ui/yard_window.c:175",
+      "src/window/object_attributes.c:407",
+      "src/window/text_bitmap_helpers.c:86",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1913",
+    "role": "formatted Yard strip number",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "number",
+        "rule": "yard_draw_content_totals passes ColonyTotalRed to win_ObjFormatPrint, stores formatted %d text and centers/clips using payload font 3 and palette row 3 (FG 15, BG 0 in color). Clear the side remainder on the glyph-height band.",
+        "source_vars": [
+          "ColonyTotalRed",
+          "Obj.text_handle"
+        ],
+        "snapshot_field": "overview.colonies_red"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": ""
+    },
+    "tooltip": "Red Colonies",
+    "evidence": [
+      "src/ui/yard_window.c:175",
+      "src/window/object_attributes.c:407",
+      "src/window/text_bitmap_helpers.c:86",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1914",
+    "role": "type 2 prelude/background for canvas message",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "message and background",
+        "rule": "Normal visible bit clear. Code explicitly draws palette row 11 fill in larger color strategic/graphic mode and on pending message-area refresh. yard_update_message draws row-3 text centered in viewport at top+4 for YardMode>1 until source expiry; tracks dirty state.",
+        "source_vars": [
+          "YardMode",
+          "mapMessage",
+          "map_message_deadline",
+          "map_yard_redraw_pending",
+          "gfx_display_mode",
+          "gfx_screen_width_pixels"
+        ],
+        "snapshot_field": "overview.message and overview.yard_mode"
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": ""
+    },
+    "tooltip": "Yard message area",
+    "evidence": [
+      "src/ui/yard_window.c:154",
+      "src/ui/yard_window.c:198",
+      "src/ui/yard_window.c:232",
+      "src/ui/ribbon_messages.c:22",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  },
+  {
+    "window": "0x1900",
+    "code": "0x1915",
+    "role": "type 19 left/right canvas outline",
+    "static_only": false,
+    "state": [
+      {
+        "visual": "frame drawing",
+        "rule": "Normal object pass has visible bit set. Type 19 outlines left/right sides with payload width and palette row 15; win_DrawYardWindow also explicitly draws it after strategic/graphic background pieces on the larger color path.",
+        "source_vars": [
+          "YardMode",
+          "gfx_screen_width_pixels",
+          "gfx_display_mode",
+          "map_yard_redraw_pending",
+          "g_2A54"
+        ],
+        "snapshot_field": null
+      }
+    ],
+    "action": {
+      "event": null,
+      "gesture": "None",
+      "route": "No dedicated native strip action",
+      "notes": ""
+    },
+    "tooltip": "Yard message frame",
+    "evidence": [
+      "src/ui/yard_window.c:198",
+      "src/window/drawing.c:172",
+      "src/window/drawing.c:294",
+      "src/window/drawing.c:321",
+      "src/window/object_geometry.c:409"
+    ],
+    "confidence": "source + shipped object"
+  }
+]

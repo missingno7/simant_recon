@@ -25,6 +25,15 @@ The [Classic / Native follow-up](enhanced-mode/classic-look.md) adds a live Look
 choice (Classic default), matching menu measurement after scale/DPI changes,
 full picture captions and reachable caption cascades on small work areas.
 
+Next direction (owner, 2026-12-04): the control panels keep the DOS strip layout and
+artwork, handled natively, instead of picture crops inside captioned native buttons.
+Groundwork only so far: `portable/whole_program/enhanced/objects.c` decodes the game's
+window/object database (HCEGANT kind 0) natively, proven against the source's loaded
+windows by `portable/tests/enhanced/objects.py` ([report](../evidence/enhanced-mode/panels-objects/RESULT.md)).
+Source censuses of the Game/Map/Yard strips ([strips](../evidence/enhanced-mode/panels-strips/RESULT.md))
+and of the content windows and DOS-hosted dialogs ([content](../evidence/enhanced-mode/panels-content/RESULT.md))
+record each object's drawing rule, state source and action route. No renderer uses them yet.
+
 The [UI scale and panel follow-up](enhanced-mode/ui-scale.md) makes fixed-client
 content authoritative for first open/reset, adds live Options > UI Scale and
 `--ui-scale`, and keeps the original panel artwork at its intended aspect ratio.
