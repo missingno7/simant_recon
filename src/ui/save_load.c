@@ -104,6 +104,12 @@ unsigned char g_2776[128] = {
 };
 
 /* Failure may follow RandYard and partial record stores; zero does not mean rollback. */
+/*
+ * Prompt for unsaved changes, choose a file, run RandYard reset/RNG generation, then read
+ * the 307 SaveRec ranges in order. Failure can leave reset/partially loaded state and an
+ * invalid game type; success forces pause and rebuilds Life/views without restoring live
+ * RNG state.
+ */
 int far LoadGame(void)
 {
     struct SaveRec far *p;
@@ -156,6 +162,11 @@ done:
 }
 
 /* SaveGame */
+/*
+ * Write the 307 SaveRec ranges to a chosen/reused filename and clear the dirty flag on
+ * reported success; neither live RNG state is serialized. Only -1 writes fail, so short
+ * writes are accepted; a detected write failure removes the target file.
+ */
 int far SaveGame(int useLast)
 {
     struct SaveRec far *p;
@@ -554,6 +565,11 @@ void far save_normalize_basename(char far *name)
 }
 
 /* reset the yard before a saved game is read in */
+/*
+ * Mark a transfer, reset theme/message timing fields and regenerate the yard before
+ * reading save records; the generation consumes/sets RNG and changes live state even if
+ * the later load fails.
+ */
 void far DoPreLoadInits(void)
 {
     JustXfered = 1;
@@ -564,6 +580,11 @@ void far DoPreLoadInits(void)
 }
 
 /* rebuild the life maps from the loaded lists */
+/*
+ * Select terrain resources/Barrier, clear and rebuild all three Life grids from inclusive
+ * list walks and the player marker, then recount and restore camera/windows/prompts.
+ * Census feedback/tutorial and view redraw effects remain active.
+ */
 void far DoLoadInitializations(void)
 {
     int x;

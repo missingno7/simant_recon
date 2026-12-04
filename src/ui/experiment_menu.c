@@ -41,6 +41,10 @@ extern int near gfx_screen_width_pixels;
 extern int far ButtonHeld(void);
 extern void far ButtonHeldEnd(void);
 
+/*
+ * Track Experimental tool/submenu selection until release, accept or cancel; retain per-
+ * tool submenu choices and return the tool index or -1.
+ */
 int far DoExpMenu(int x, int y)
 {
     int cur;

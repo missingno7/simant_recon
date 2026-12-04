@@ -2924,19 +2924,19 @@
       "citations": [
         {
           "path": "src/ui/scenario_dialogs.c",
-          "line": 64,
+          "line": 68,
           "anchor": "long far CalcScore(int far *scores)\n{\n    int i, j, k, n, t;\n    int sum, sum2;\n    long score, q;\n\n    for (i = 0; i < 8; i++)\n        scores[i] = 0;\n\n    k = (HistStart - HistCnt) & 0x3f;\n    sum = 0;\n    for (i = 0; i < HistCnt; i++) {\n        sum += H_BHeal[k];\n        k = (k + 1) & 0x3f;\n    }\n    if (i > 0)\n        scores[0] = sum / i;\n    else\n        scores[0] = 0;\n\n    {\n        int historyIndex;\n        historyIndex = (HistStart - HistCnt) & 0x3f;\n        sum = sum2 = 0;\n        for (k = 0; k < HistCnt; k++) {\n            sum += H_BFood[historyIndex];\n            sum2 += H_RFood[historyIndex];\n            historyIndex = (historyIndex + 1) & 0x3f;\n        }\n        historyIndex = sum2 + sum;\n        if (historyIndex > 0)\n            scores[1] = (long)sum * 100 / historyIndex;\n        else\n            scores[1] = 0;\n    }\n\n    if (TotalEggsLaidB > 0)\n        scores[2] = (TotalEggsLaidB - TotalEggsDiedB) * 100 / TotalEggsLaidB;\n    else\n        scores[2] = 100;\n\n    n = BlackLost + RedLost;\n    if (n > 0)\n        scores[3] = BlackLost * 100 / n;\n    else\n        scores[3] = 100;\n\n    if (CurGameType == GAME_TYPE_FULL || CurGameType == GAME_TYPE_EXPERIMENT) {\n        n = RColoniesStarted + BColoniesStarted;\n        if (n > 0)\n            scores[4] = (long)BColoniesStarted * 100 / n;\n        else\n            scores[4] = 100;\n        n = BColoniesKilled + BColoniesStarted;\n        if (n > 0)\n            scores[5] = (long)BColoniesStarted * 100 / n;\n        else\n            scores[5] = 100;\n\n        sum = 0;\n        for (j = 0; j < 16; j++)\n            for (k = j < 5 ? 3 : 2; k < 12; k++)\n                if (YMapPopB[k][j])\n                    sum++;\n        if (sum > 0)\n            scores[6] = (long)sum * 100 / 155;\n        else\n            scores[6] = 0;\n\n        sum = 0;\n        for (j = 0; j < 16; j++)\n            for (k = 0; k < 2 || (j < 5 && k < 3); k++)\n                if (YMapPopB[k][j])\n                    sum++;\n        if (sum > 0)\n            scores[7] = (long)sum * 100 / 37;\n        else\n            scores[7] = 0;\n    }\n\n    score = MeHealth;\n    for (k = 0; k < 8; k++)\n        score += (long)scores[k] * weights[k] * 51;\n\n    if (CurGameType != GAME_TYPE_FULL) {\n        score = score * 29 / 10;\n        if (GameTime < 4100) {\n            q = GameTime / 100;\n            if (q <= 0)\n                q = 1;\n            score = q * score / 41;\n        }\n    } else {\n        if (GameTime < 8100) {\n            q = GameTime / 100;\n            if (q <= 0)\n                q = 1;\n            score = q * score / 81;\n        }\n        score *= 5;\n    }\n    return GameTime + score;\n}",
           "function": "CalcScore"
         },
         {
           "path": "src/ui/history_window.c",
-          "line": 297,
+          "line": 324,
           "anchor": "void far HistUpdate(void)\n{\n    H_BPop[HistStart] = BpopT;\n    H_RPop[HistStart] = RpopT;\n    H_BFood[HistStart] = FoodB;\n    H_RFood[HistStart] = FoodR;\n    H_BHeal[HistStart] = HealthB;\n    H_RHeal[HistStart] = HealthR;\n    H_FoodA[HistStart] = FoodA;\n    H_ADead[HistStart] = (int)BAntsExpired;\n    H_PDead[HistStart] = (int)BAntsEaten;\n    H_FDead[HistStart] = (int)BAntsKilled;\n    if (HistCnt < 0x3f)\n        HistCnt++;\n    HistStart = (HistStart + 1) & 0x3f;\n    if (win_IsWinOpen(WIN_HISTORY)) {\n        clip_SetWin(WIN_HISTORY);\n        win_DrawHistoryWindow(3);\n        clip_Off();\n    }\n}",
           "function": "HistUpdate"
         },
         {
           "path": "src/ui/history_window.c",
-          "line": 134,
+          "line": 149,
           "anchor": "void far ClearHistory(int newGame)\n{\n    int i;\n\n    for (i = 0; i < 64; i++) {\n        H_BPop[i] = 0;\n        H_RPop[i] = 0;\n        H_BFood[i] = 0;\n        H_RFood[i] = 0;\n        H_BHeal[i] = 0;\n        H_RHeal[i] = 0;\n        H_FoodA[i] = 0;\n        H_ADead[i] = 0;\n        H_PDead[i] = 0;\n        H_FDead[i] = 0;\n    }\n    if (newGame == 1) {\n        OverallScore = 0;\n        BColoniesStarted = 1;\n        RColoniesStarted = 1;\n        BColoniesKilled = 0;\n        RColoniesKilled = 0;\n    }\n    HistStart = 0x3f;\n    HistCnt = 0;\n    BAntsEaten = 0;\n    BAntsExpired = 0;\n    BAntsKilled = 0;\n    RAntsEaten = 0;\n    RAntsExpired = 0;\n    RAntsKilled = 0;\n    TotalEggsLaidB = 0;\n    TotalEggsDiedB = 0;\n}",
           "function": "ClearHistory"
         }
@@ -2970,7 +2970,7 @@
           "citations": [
             {
               "path": "src/ui/yellow_commands.c",
-              "line": 255,
+              "line": 268,
               "anchor": "if (mode < 1 && CurGameTool != GAME_TOOL_SPIDER_TARGET)",
               "function": "processSpider"
             }
@@ -2984,7 +2984,7 @@
           "citations": [
             {
               "path": "src/ui/yellow_commands.c",
-              "line": 268,
+              "line": 281,
               "anchor": "StargLife = life;",
               "function": "processSpider"
             }
@@ -2998,7 +2998,7 @@
           "citations": [
             {
               "path": "src/ui/yellow_commands.c",
-              "line": 279,
+              "line": 292,
               "anchor": "if (CurGameTool == GAME_TOOL_SPIDER_TARGET) {\n        myBeginSound",
               "function": "processSpider"
             }
@@ -3012,7 +3012,7 @@
           "citations": [
             {
               "path": "src/ui/yellow_commands.c",
-              "line": 283,
+              "line": 296,
               "anchor": "Starg = -2;\n    StargLife = -1;",
               "function": "processSpider"
             }
@@ -3026,7 +3026,7 @@
           "citations": [
             {
               "path": "src/ui/yellow_commands.c",
-              "line": 1028,
+              "line": 1089,
               "anchor": "if (MeSMode == 7)",
               "function": "YellowCommand"
             }
@@ -3040,7 +3040,7 @@
           "citations": [
             {
               "path": "src/ui/yellow_commands.c",
-              "line": 1037,
+              "line": 1098,
               "anchor": "if (MeSMode == 8)",
               "function": "YellowCommand"
             }
@@ -3054,7 +3054,7 @@
           "citations": [
             {
               "path": "src/ui/view_commands.c",
-              "line": 652,
+              "line": 716,
               "anchor": "MeSMode = 8;",
               "function": "MysteryButton"
             }
@@ -3068,7 +3068,7 @@
           "citations": [
             {
               "path": "src/ui/yellow_commands.c",
-              "line": 950,
+              "line": 1006,
               "anchor": "SuserX = MeLocX;",
               "function": "YellowCommandKey"
             }
@@ -3160,7 +3160,7 @@
           "citations": [
             {
               "path": "src/ui/yellow_commands.c",
-              "line": 648,
+              "line": 680,
               "anchor": "if (CurGameType <= GAME_TYPE_QUICK)",
               "function": "YellowDeath"
             }
@@ -3174,7 +3174,7 @@
           "citations": [
             {
               "path": "src/ui/yellow_commands.c",
-              "line": 653,
+              "line": 685,
               "anchor": "if (ColonyTotalBlack < 2)",
               "function": "YellowDeath"
             }
@@ -3326,7 +3326,7 @@
           "citations": [
             {
               "path": "src/ui/view_commands.c",
-              "line": 433,
+              "line": 488,
               "anchor": "CurYardPnt.x = x;",
               "function": "XferPatch"
             }
@@ -3340,7 +3340,7 @@
           "citations": [
             {
               "path": "src/ui/view_commands.c",
-              "line": 559,
+              "line": 619,
               "anchor": "QueenStorageB--;",
               "function": "PlaceQueenInYard"
             }

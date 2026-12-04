@@ -8,7 +8,7 @@
       "id": "routine-word-CalcScore",
       "function": "CalcScore",
       "source": "src/ui/scenario_dialogs.c",
-      "source_sha256": "77dca04e63b528c78f9b1f6ff91a9741d677295cc99519d4221157bfcb34c498",
+      "source_sha256": "003c4977a1a4e45d8e56552054e8cef16313657f8ed2d20ac438fa89f9c73715",
       "original_address": "S14:384C:0000",
       "summary": "The word product is narrowed before signed word division; long-cast score products keep both DX:AX words.",
       "sites": [
@@ -58,7 +58,7 @@
       "id": "routine-word-BoundEditPosition",
       "function": "BoundEditPosition",
       "source": "src/ui/edit_view.c",
-      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
+      "source_sha256": "6f40e426594d0cc3860f2088b04f59aa55b324d76a0255c076abafb5e956a5eb",
       "original_address": "root:0250:0F2C",
       "summary": "Signed comparisons consume the low word sums; clamped stores already narrow through int16 storage.",
       "sites": [
@@ -88,7 +88,7 @@
       "id": "routine-word-BalloonIsVisible",
       "function": "BalloonIsVisible",
       "source": "src/ui/edit_view.c",
-      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
+      "source_sha256": "6f40e426594d0cc3860f2088b04f59aa55b324d76a0255c076abafb5e956a5eb",
       "original_address": "root:0250:4225",
       "summary": "Viewport sums and y-3 are signed low words before comparisons. The published failing witness is an X-sum wrap, not a y-3 wrap.",
       "sites": [
@@ -126,7 +126,7 @@
       "id": "routine-word-BoundPointToTri",
       "function": "BoundPointToTri",
       "source": "src/ui/colony_controls.c",
-      "source_sha256": "7f9d9b0e77a87096ad95e4c3fb0b29a805a3053d4961bddf5fbdadeab8054a25",
+      "source_sha256": "2e8bf94ebbcf8462f3ee9449a7de652da257fcc23f3dc52b79a910c4c80ff6f0",
       "original_address": "root:0798:0691",
       "summary": "Midpoint sums and interpolation operands are words; IMUL keeps the full long product, long division follows, then ADD AX,left / ADD DI,mid narrows the stored edge. The failing witness first diverges at the midpoint sum.",
       "sites": [

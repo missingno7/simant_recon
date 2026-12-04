@@ -49,6 +49,11 @@ extern void far PlaceEggB(int x, int y, int type);
 extern void far PlaceEggR(int x, int y, int type);
 extern void far DrawSimPayoff(void);
 
+/*
+ * Accumulate a four-key cheat and apply its health, colony, terrain or player change. Egg
+ * cheats take 32 S(8) and 16 R(6) draws; mixed yard colonies take 192 S coins. Called
+ * generators and payoff redraws have their own effects.
+ */
 void far CheatKeys(int key)
 {
     int i, j, k;

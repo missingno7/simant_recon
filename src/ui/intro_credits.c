@@ -52,6 +52,10 @@ extern int _fastcall win_DrawBitMap(int x, int y, int id);
 extern int far DialogAbortOrCont(void);
 extern void _fastcall win_Close(int win);
 
+/*
+ * Force the graphical Yard/plane, redraw it and run the timed victory panel/song sequence.
+ * The saved view changes and preceding rain/swarm/speech updates survive the animation.
+ */
 void far DrawSimPayoff(void)
 {
     struct Rect rect;
@@ -140,6 +144,10 @@ extern void far clip_Off(void);
 extern void far free(void far * p);
 extern void far db_PurgeObject(int object, int kind);
 
+/*
+ * Scroll the credits text on software-tick deadlines until dismissal, then release the
+ * string resource and flush input.
+ */
 void far AboutDialog(void)
 {
     long count;
@@ -239,6 +247,10 @@ extern Handle far mem_Unlock(Handle h);
 extern void far mem_Free(Handle h);
 extern int _fastcall win_IsWinOpen(int win);
 
+/*
+ * Display the startup panel/song and decode customer strings/ID from the optional
+ * executable information block, freeing it before waiting for dismissal.
+ */
 void far ShowIntro(void)
 {
     char far *p;

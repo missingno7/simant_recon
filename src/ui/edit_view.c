@@ -62,6 +62,11 @@ int g_19E2[8] = { 4, 0, 5, 1, 6, 2, 7, 3 };
  * largest flat invalidation index is 1155. Synthetic index 1201 aliases
  * the spider image header outside that domain.
  */
+/*
+ * Invalidate the Life render cache for a visible tile using the supplied coordinates
+ * directly as cache indices; it does not subtract the camera origin. The existing
+ * adjacency note bounds the supported viewport domain.
+ */
 void far ZapEuMapAt(int plane, int x, int y)
 {
     int h;
@@ -77,6 +82,11 @@ void far ZapEuMapAt(int plane, int x, int y)
     }
 }
 
+/*
+ * Invalidate cached Life rendering over an inclusive viewport-relative tile rectangle; the
+ * cache has a fixed 40-word row stride and writes are gated by current viewport
+ * dimensions.
+ */
 void far InvalEuMap(int left, int top, int right, int bottom)
 {
     int x;
@@ -122,6 +132,10 @@ extern void far ems_set_handle_name(int handle, char far *name);
 extern int far atexit(void (far *func)(void));
 
 /*C*/
+/*
+ * Reuse an existing tile EMS handle or allocate eight pages with EMS 4.0+, retain its page
+ * frame/name and register shutdown cleanup; return whether EMS tile storage is available.
+ */
 int far edit_alloc_tile_ems(void)
 {
     int ok;
@@ -148,6 +162,9 @@ extern Handle far edit_life_alt_tiles_handle;
 extern void far db_ReleaseHandle(char far * handle);
 extern Handle far edit_life_tiles_handle;
 
+/*
+ * Release both retained Life tile resources and clear their handles.
+ */
 void far edit_release_life_tiles(void)
 {
     if (edit_life_alt_tiles_handle) {
@@ -173,6 +190,11 @@ extern Handle far edit_terrain_tiles_handle;
 extern void far mem_Free(Handle h);
 extern void far db_UnhookObject(int object, int kind);
 
+/*
+ * When the cached selector changes, store TERRAINset and load/upload the matching terrain
+ * artwork. TERRAINset is also read by game rules, so this resource operation changes
+ * logical terrain state.
+ */
 void far edit_load_terrain_tiles(int set)
 {
     int i;
@@ -199,6 +221,10 @@ void far edit_load_terrain_tiles(int set)
 
 extern int far Barrier;
 
+/*
+ * For terrain overlays, select house/yard resources and set the movement Barrier to
+ * 0x90/0x50 respectively; the resource selector and collision threshold are coupled.
+ */
 void far OverlayTileSet(int type, int id)
 {
     if (type == 0) {
@@ -225,6 +251,10 @@ extern char far * far ems_page_frame_pointer;
 extern void far ems_restore_handle_map(int handle);
 extern Handle far mem_Unlock(Handle h);
 
+/*
+ * Initialize terrain/Life tile handles and select the display renderer; planar modes may
+ * stage six Life resources in EMS, while Tandy sets 12-pixel tiles.
+ */
 void far LoadTiles(void)
 {
     int i;
@@ -282,6 +312,10 @@ void far LoadTiles(void)
 
 extern void far * far _fmemset(void far *dest, int c, unsigned n);
 
+/*
+ * Mark all 1,200 cached Life tile words invalid so subsequent Edit rendering reconstructs
+ * them.
+ */
 void far edit_invalidate_life_cache(void)
 {
     _fmemset(edit_cached_life_tiles, -1, 0x960);
@@ -303,12 +337,19 @@ void far edit_map_tile_ems_for_plane(void)
     }
 }
 
+/*
+ * Restore the prior EMS mapping when the tile EMS handle is present.
+ */
 void far edit_restore_tile_ems_map(void)
 {
     if (g_19D0)
         ems_restore_handle_map(g_19D0);
 }
 
+/*
+ * Choose surface or nest Life tile resources when EMS is absent, releasing the other set;
+ * otherwise map the plane's EMS tile pages.
+ */
 void far edit_prepare_life_tiles(int which)
 {
     if (g_19D0 == 0) {
@@ -395,6 +436,11 @@ extern void far gfx_planar_compose_life_hires(int col, int row, char far *p, int
 extern void far gfx_tandy_compose_life_tile(char far *tile, char far *life, int mask);
 extern void far gfx_mono_compose_life_tile(char far *tile, char far *life, int n);
 
+/*
+ * Decode the current Life sprite index into its resource/flip/mask and compose it with the
+ * current terrain tile in the display scratch buffer; normalize the shared Life index as
+ * part of drawing.
+ */
 void far edit_compose_life_tile(void)
 {
     static int masks[3] = { 0, 3, 1 };
@@ -467,6 +513,10 @@ void far edit_draw_ground_tile(int x, int y)
 extern void far gfx_planar_read_tile_plane(int row, int col);
 extern char near gfx_row_scratch[];
 
+/*
+ * Copy the current terrain tile into the display scratch buffer through planar readback or
+ * packed-memory copying.
+ */
 void far edit_copy_ground_tile(void)
 {
     switch (edit_tile_renderer_kind) {
@@ -499,6 +549,11 @@ extern void far DoHealthSetY(struct Event far *event);
 extern void far DoWarnSetB(struct Event far *event);
 extern void far clip_Off(void);
 
+/*
+ * Dispatch Edit clicks to player/tool actions, minimap/help, planes, focus, pause, scent
+ * and warning thresholds. Called actions may alter simulation state and redraw-admitted
+ * RNG.
+ */
 void far ProcEditEvent(struct Event far *event)
 {
     clip_SetWin(WIN_EDIT);
@@ -555,6 +610,9 @@ void far ProcEditEvent(struct Event far *event)
 
 int far edit_scroll_and_redraw(int a, int b);
 
+/*
+ * Apply a relative tile scroll through edit_scroll_and_redraw, discarding its result.
+ */
 void far edit_scroll_delta(int a, int b)
 {
     edit_scroll_and_redraw(a, b);
@@ -572,6 +630,11 @@ extern struct Rect far editTileRect;
 extern void _fastcall win_GetObjRect(int obj, struct Rect far *rect);
 extern Pnt far MapPnt;
 
+/*
+ * Apply a nonzero tile delta to MapPnt, clamp the saved origin and update Edit; return one
+ * for any nonzero request even when clamping prevents displacement. Redraw logical effects
+ * remain active.
+ */
 int far edit_scroll_and_redraw(int dx, int dy)
 {
     unsigned long error;
@@ -629,6 +692,10 @@ int far edit_scroll_and_redraw(int dx, int dy)
     }
 }
 
+/*
+ * Recompute Edit's pixel/tile geometry, invalidate its Life cache, mark ribbon dirty and
+ * clamp the saved camera origin.
+ */
 void far win_EditChanged(void)
 {
     win_GetObjRect(4, &editTileRect);
@@ -641,17 +708,28 @@ void far win_EditChanged(void)
 
 extern void far win_Open(int win, ...);
 
+/*
+ * Open the Edit window with its retained plane and camera.
+ */
 void far OpenEditWindow(void)
 {
     win_Open(WIN_EDIT);
 }
 
+/*
+ * Invalidate all cached Life tiles and run the ordinary Edit update, including redraw-
+ * admitted spider/balloon RNG and ribbon expiry.
+ */
 void far ForceUpdateEdit(void)
 {
     edit_invalidate_life_cache();
     UpdateEdit();
 }
 
+/*
+ * Force a complete Edit refresh, retaining its logical presentation/RNG effects during
+ * modal animations.
+ */
 void far DoEditUpdateDraw(void)
 {
     ForceUpdateEdit();
@@ -661,6 +739,11 @@ extern int _fastcall win_IsWinOpen(int win);
 void far edit_render_viewport(void);
 void far DrawEditGraphs(void);
 
+/*
+ * When Edit is open, regenerate its viewport and health bars; viewport rendering runs
+ * spider/balloon selection and message expiry, so redraw admission affects shared S and
+ * presentation state.
+ */
 void far UpdateEdit(void)
 {
     if (win_IsWinOpen(WIN_EDIT)) {
@@ -671,11 +754,17 @@ void far UpdateEdit(void)
     }
 }
 
+/*
+ * Run the ordinary open-window Edit update and its logical presentation effects.
+ */
 void far UpdateEditWindow(void)
 {
     UpdateEdit();
 }
 
+/*
+ * Empty DOS post-Edit-update hook with no additional state or RNG effect.
+ */
 void far edit_post_update_noop(void)
 {
 }
@@ -685,6 +774,10 @@ extern int far CurExpTool;
 extern void _fastcall win_SetColorFromObjNum(int obj);
 extern void _fastcall win_DrawBitMapAtObjNum(int obj, int id);
 
+/*
+ * On content flag 2, recompute/invalidate Edit geometry around viewport rendering and draw
+ * the tool icon; rendering retains shared-S speech/palp selection and ribbon expiry.
+ */
 void far win_DrawEditWindow(int flags)
 {
     int id;
@@ -702,6 +795,10 @@ void far win_DrawEditWindow(int flags)
     }
 }
 
+/*
+ * Clamp the saved Edit origin to the viewport within 128 by 64 surface/Yard or 64 by 64
+ * nest coordinates.
+ */
 void far BoundEditPosition(void)
 {
     int limit;
@@ -726,6 +823,10 @@ void far BoundEditPosition(void)
         MapPnt.y = ylimit - edit_view_rows_tiles;
 }
 
+/*
+ * Scroll toward a tile-centered Edit origin and clamp it; a nonzero scroll invokes
+ * UpdateEdit and its logical presentation effects.
+ */
 void far CenterEdit(int x, int y)
 {
     int width;
@@ -770,6 +871,11 @@ extern void (far * far gfx_mask_to_buffer_hook)(char far *src, char far *dst, in
 extern int far FootX;
 extern int far FootY;
 
+/*
+ * Resolve viewport-relative coordinates to terrain and Life sprite indices, including
+ * surface scent overlays and player head/tail/egg frames. Write render selectors only; no
+ * RNG is consumed.
+ */
 void far DoCalcTile(int x, int y)
 {
     int v;
@@ -939,6 +1045,11 @@ extern void far clip_Pop(void);
 /* px and py are never read: their stepping keeps the dead loads of editRect.left/top (and of
  * tileHeight) alive.  The px step constant is not decided by the bytes (px += 16 is a hypothesis;
  * px++ compiles identically).  balloon = spider = 0 stores spider first (worker resG). */
+/*
+ * Expire the Edit ribbon, prepare/select spider and ant speech, composite overlays and
+ * repaint changed tiles. Drawing can advance shared S through DrawSpider/DrawCurBalloons
+ * even when no simulation step runs; their pause/option/visibility gates remain in force.
+ */
 void far edit_render_viewport(void)
 {
     int spider;
@@ -1017,6 +1128,10 @@ extern void far GRectInv(struct Rect far *rect);
  * __aFlmul argument list (after the 0x10000L and frac pushes) as in the original.  The three
  * vals[] stores and paired rectangle-edge stores share lines so the /Zi flush
  * falls after 16BA (FORBID (1680,16BA]); this layout is inferred, not unique. */
+/*
+ * Paint player and colony health bars and the saved player/black warning thresholds; this
+ * reads health without changing it or drawing random values.
+ */
 void far DrawEditGraphs(void)
 {
     static int objs[3] = { 0x11, 0x12, 0x13 };
@@ -1069,6 +1184,9 @@ extern char far * far * far ScenarioNameStrs;
 extern void far win_SetObjFormatStr(int obj, char far *text);
 extern void _fastcall win_DrawTitle(int obj);
 
+/*
+ * Build the Edit title from the game type and redraw it if open.
+ */
 void far SetEditWinTitle(void)
 {
     char buf[80];
@@ -1089,6 +1207,10 @@ extern int far SpidOn;
 extern int far SpidX;
 extern int far SpidY;
 
+/*
+ * Admit a live surface spider whose scaled anchor lies within inclusive viewport edges;
+ * prepare its seven-tile composite bounds or leave the 500 sentinel disabling it.
+ */
 void far PreDrawSpider(void)
 {
     int x, y, px, py;
@@ -1154,6 +1276,12 @@ void far AddMsgBalloon(int x, int y, int plane, int style, char far *msg);
 /* OPEN: residue register/slot allocation (px in SI, lx/ly in [bp-2]/[bp-4]), statement
  * scheduling of the SpidX/SpidY block and TickCount()/fd_098E compare operand order.
  * NOTE: its local identifier count is load-bearing for later claims (keep 18). */
+/*
+ * Composite the visible spider over terrain/Life and update its speech. DrawPalps may take
+ * one S(4). With Silly enabled, an unpaused expired speech deadline takes SRand64 then
+ * SRand2; an independent changed-mode or mode>4 branch takes SRand32, even paused. Store
+ * speech flags, variant, last mode and software deadlines as part of redraw.
+ */
 void far DrawSpider(void)
 {
     int py;
@@ -1310,6 +1438,9 @@ void far edit_draw_foot_mower_overlays(void)
     }
 }
 
+/*
+ * Store the spider-buffer line pen position, scaling coordinates by 3/4 in Tandy mode.
+ */
 void far ed_MoveTo(int x, int y)
 {
     if (gfx_display_mode == 2) {
@@ -1322,6 +1453,10 @@ void far ed_MoveTo(int x, int y)
 
 extern void far gfx_buffer_line(int x0, int y0, int x1, int y1, int color);
 
+/*
+ * Draw from the retained pen to the supplied spider-buffer point and advance the pen,
+ * scaling by 3/4 in Tandy mode.
+ */
 void far ed_LineTo(int x, int y)
 {
     if (gfx_display_mode == 2) {
@@ -1344,6 +1479,10 @@ extern signed char far PyD[4];
 extern signed char far PxD[4];
 extern signed char far PyD2[4];
 extern signed char far PxD2[4];
+/*
+ * Draw two spider palp paths, using variant zero when SMode<=1 and MeSMode<6, otherwise
+ * one shared-S S(4) draw per call. The randomized branch also runs during pause.
+ */
 void far DrawPalps(int x, int y, int dir)
 {
     int r;
@@ -1460,6 +1599,10 @@ extern signed char far D4yA[8];
 extern signed char far D4xA[8];
 extern signed char far D4yB[8];
 extern signed char far D4xB[8];
+/*
+ * Draw eight spider leg paths from direction/frame tables, phasing opposite legs four
+ * frames apart; no RNG draw occurs here.
+ */
 void far DrawLegs(int x, int y, int dir, int frame)
 {
     int other;
@@ -1691,6 +1834,10 @@ void far edit_invalidate_spider_area(void)
 
 /* OPEN: residue as edit_draw_foot_mower_overlays: original keeps MapPnt.x in AX after the compare and adds
  * EditColumns; this compiles to load EditColumns then add the [bp-2] CSE temp. */
+/*
+ * Accept a tile only on the selected plane and within the Edit viewport, requiring three
+ * rows above its anchor for speech; this tests logical camera bounds, not window openness.
+ */
 int far BalloonIsVisible(int plane, int x, int y)
 {
     if (plane != MapPlane)
@@ -1708,6 +1855,11 @@ extern int far CurEggPlane;
 extern Pnt far LastEggPnt;
 extern int far LastEggPlane;
 
+/*
+ * Track a visible egg-speech candidate for the next redraw, incrementing the current
+ * candidate count when it matches the retained target; selection/RNG is deferred to
+ * DrawCurBalloons.
+ */
 void far EggBalloons(int x, int y, int plane)
 {
     if (EggBalloonCnt != 0)
@@ -1729,6 +1881,11 @@ extern int far CurFightPlane;
 extern Pnt far LastFightPnt;
 extern int far LastFightPlane;
 
+/*
+ * Track a visible fight-speech candidate for the next redraw, incrementing the current
+ * candidate count on a retained-target match; selection/RNG is deferred to
+ * DrawCurBalloons.
+ */
 void far FightBalloons(int x, int y, int plane)
 {
     if (FightBalloonCnt != 0)
@@ -1750,6 +1907,11 @@ extern int far CurQueenPlane;
 extern Pnt far LastQueenPnt;
 extern int far LastQueenPlane;
 
+/*
+ * Track a visible queen-speech candidate for the next redraw, incrementing the current
+ * candidate count on a retained-target match; selection/RNG is deferred to
+ * DrawCurBalloons.
+ */
 void far QueenBalloons(int x, int y, int plane)
 {
     if (QueenBalloonCnt != 0)
@@ -1771,6 +1933,11 @@ extern int far CurRestPlane;
 extern Pnt far LastRestPnt;
 extern int far LastRestPlane;
 
+/*
+ * Track a visible resting-ant speech candidate for the next redraw, incrementing the
+ * current candidate count on a retained-target match; selection/RNG is deferred to
+ * DrawCurBalloons.
+ */
 void far RestBalloons(int x, int y, int plane)
 {
     if (RestBalloonCnt != 0)
@@ -1792,6 +1959,11 @@ extern int far CurBalloonPlane[];
 extern int far CurBalloonFlags[];
 extern char far * far CurBalloonMsgs[];
 
+/*
+ * Queue at most six visible balloons, retaining plane/style/text and converting tile
+ * anchors to pixels; spider style supplies pixel coordinates directly. This queues without
+ * drawing or taking RNG.
+ */
 void far AddMsgBalloon(int x, int y, int plane, int style, char far *msg)
 {
     int tx;
@@ -1845,6 +2017,13 @@ extern void (far * far gfx_buffer_intersection_hook)(void far *a, void far *b, v
 /* The nested egg guards add three /Zi line entries before the queen timer.
  * With the earlier rectangle grouping, the flush falls at 49B5, before the
  * forbidden interval (49B8,4AFC]. Grouping is inferred, not recovered. */
+/*
+ * Adopt visible speech candidates and update black fight, red fight, egg, queen, rest
+ * channels in that order; require Silly and no scent overlay. Each unpaused expired
+ * channel takes two S draws: fights SRand32/SRand2 with +60 ticks, egg SRand32/SRand4 with
+ * +170, queen SRand32/SRand4 with +180, rest SRand64/SRand2 with +120. Store deadlines,
+ * message indices/flags and queue enabled balloons.
+ */
 void far DrawCurBalloons(void)
 {
     if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)
@@ -1947,6 +2126,10 @@ void far DrawCurBalloons(void)
     }
 }
 
+/*
+ * Incomplete DOS entry: checks balloon visibility/message and clears two local buffers,
+ * but produces no balloon or persistent state change.
+ */
 void far EditMsgBalloon(int x, int y, int plane, int style, char far *msg)
 {
     char line1[256];
@@ -1958,6 +2141,10 @@ void far EditMsgBalloon(int x, int y, int plane, int style, char far *msg)
     }
 }
 
+/*
+ * Run the five-channel speech update/queue operation in DrawCurBalloons, retaining its
+ * option, scent, candidate, pause and shared-S draw gates.
+ */
 void far PreDrawBalloons(void)
 {
     DrawCurBalloons();
@@ -1966,6 +2153,11 @@ void far PreDrawBalloons(void)
 
 /* OPEN: residue frame layout (0x58), i in DI, pic pointer in memory; logic complete. */
 
+/*
+ * Composite at most one visible queued balloon over terrain/Life and any spider buffer,
+ * invalidate covered tiles, then clear the entire queue. This stage takes no RNG;
+ * DrawCurBalloons already made the speech choices.
+ */
 void far DrawBalloons(void)
 {
     int idx;
@@ -2077,6 +2269,10 @@ void far DrawBalloons(void)
 extern struct Rect far edit_object15_rect;
 extern void far clip_intersect_rect_list(struct Rect far *rects);
 
+/*
+ * Intersect the active clip with the Edit tile rectangle plus object 0x15, retaining the
+ * latter's screen rectangle.
+ */
 void far edit_set_viewport_clip(void)
 {
     struct Rect rects[3];

@@ -62,6 +62,11 @@ extern void far InitApplicationWindows(void);
 extern int far WaitedEnough(long far *timer, int delay);
 extern void far win_redraw_desktop_menu(void);
 
+/*
+ * Read DOS configuration/overrides, select databases/video/input/menu resources,
+ * initialize game state and windows, and hold the startup image for 72 software ticks.
+ * Game initialization performs the RNG seeding.
+ */
 void far IBMInitStuff(int argc, char far * far *argv)
 {
     int i;
@@ -186,6 +191,10 @@ void far IBMInitStuff(int argc, char far * far *argv)
 
 extern int far read(int fd, char far *buf, unsigned n);
 
+/*
+ * Consume one whitespace-delimited configuration token and append a null byte; the caller
+ * must supply space and valid input because EOF and length are not checked safely.
+ */
 void far ReadWord(int fd, char far *buf)
 {
     char c;
@@ -198,6 +207,10 @@ void far ReadWord(int fd, char far *buf)
     *buf = 0;
 }
 
+/*
+ * Discard the requested number of configuration tokens through the fixed 30-byte ReadWord
+ * buffer.
+ */
 void far SkipWords(int fd, int n)
 {
     char buf[30];
@@ -210,6 +223,10 @@ extern char far * far startup_config_path;
 extern char far * far startup_missing_config_message;
 extern int far puts(char far *s);
 
+/*
+ * Read display and sound-driver selectors from the DOS configuration; missing/invalid
+ * display settings print a diagnostic and terminate.
+ */
 void far ReadConfig(void)
 {
     char mode;

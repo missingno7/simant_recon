@@ -28,6 +28,10 @@ extern void far clip_SetWin(int win);
 extern void _fastcall win_SetObjSelectedState(int obj, int state);
 extern void far ForceUpdateEdit(void);
 
+/*
+ * Select the saved Edit scent layer and force regeneration, including any redraw-admitted
+ * balloon or spider updates.
+ */
 void far EditScentMenu(void)
 {
     int r;
@@ -68,6 +72,10 @@ extern void _fastcall win_DrawBitMapAtObjNum(int obj, int id);
 extern void far clip_Pop(void);
 extern int _fastcall win_IsWinOpen(int win);
 
+/*
+ * Switch between ant play and Experimental tools, removing or restoring the player's Life
+ * footprint and initializing the spider or yellow ant on the corresponding transition.
+ */
 void far EditToolsMenu(void)
 {
     struct Rect r;
@@ -151,6 +159,10 @@ extern int far ButtonHeld(void);
 extern void far ButtonHeldEnd(void);
 extern void _fastcall win_Close(int win);
 
+/*
+ * Inspect a tile's Life caste and list activity while the button is held; return its Life
+ * byte, or -1 for an empty tile.
+ */
 int far MagnifyMenu(int x, int y, int plane)
 {
     int k;
@@ -218,6 +230,10 @@ int far MagnifyMenu(int x, int y, int plane)
 }
 
 
+/*
+ * Choose commands for the controlled ant, unestablished queen or spider; keyboard
+ * modifiers expose larger recruitment and laser commands.
+ */
 int far AntMenu(struct Event far *ev)
 {
     static char antCmds[4] = { YELLOW_CMD_QUEEN_DROP_OR_LIFT, YELLOW_CMD_QUEEN_BECOME_WORKER, YELLOW_CMD_HELP, YELLOW_CMD_HELP };
@@ -267,6 +283,9 @@ int far AntMenu(struct Event far *ev)
     return r;
 }
 
+/*
+ * Store the selected Experimental tool for subsequent clicks and drags.
+ */
 void far SetExpTool(int tool)
 {
     CurExpTool = tool;
@@ -275,6 +294,10 @@ void far SetExpTool(int tool)
 extern int far BlkWarnHealth;
 extern void far UpdateEdit(void);
 
+/*
+ * Convert the warning-bar click height to the saved black-colony health threshold, then
+ * update Edit.
+ */
 void far DoWarnSetB(struct Event far *ev)
 {
     struct Rect r;
@@ -286,6 +309,10 @@ void far DoWarnSetB(struct Event far *ev)
 
 extern int far MeWarnHealth;
 
+/*
+ * Convert the warning-bar click height to the saved player health threshold, then update
+ * Edit.
+ */
 void far DoHealthSetY(struct Event far *ev)
 {
     struct Rect r;
@@ -299,6 +326,9 @@ extern int _fastcall win_IsWinInFront(int win);
 extern void far OpenMapYard(void);
 extern void far OpenEditWindow(void);
 
+/*
+ * Bring forward Map/Yard when Edit is in front, otherwise open Edit.
+ */
 void far DoTab(void)
 {
     if (win_IsWinInFront(WIN_EDIT))

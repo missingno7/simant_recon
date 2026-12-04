@@ -60,6 +60,10 @@ extern unsigned far triWidthL;
 extern unsigned far triHeight;
 extern long far leftYSlope;
 
+/*
+ * Derive triangle vertices, dimensions and an 8-bit fractional side slope from the control
+ * object's pixel rectangle.
+ */
 void far InitTriVars(int obj, struct TriPoints far *tri)
 {
     struct Rect rect;
@@ -85,6 +89,10 @@ extern struct TriLevel far casteLevels;
 extern struct Pt far caste_knob_center;
 void far win_CasteControlClosed(void);
 
+/*
+ * Recompute caste-control geometry and knob position, discarding the previous knob
+ * animation.
+ */
 void far win_CasteControlChanged(void)
 {
     InitTriVars(OBJ_CASTE_TRIANGLE, &casteVerts);
@@ -97,6 +105,10 @@ extern struct TriLevel far modeLevels;
 extern struct Pt far mode_knob_center;
 void far win_ModeControlClosed(void);
 
+/*
+ * Recompute behavior-control geometry and knob position, discarding the previous knob
+ * animation.
+ */
 void far win_ModeControlChanged(void)
 {
     InitTriVars(OBJ_BEHAVIOR_TRIANGLE, &modeVerts);
@@ -106,12 +118,18 @@ void far win_ModeControlChanged(void)
 
 extern void far win_Open(int win);
 
+/*
+ * Refresh caste triangle geometry before opening its allocation window.
+ */
 void far OpenCasteWindow(void)
 {
     win_CasteControlChanged();
     win_Open(WIN_CASTE);
 }
 
+/*
+ * Refresh behavior triangle geometry before opening its allocation window.
+ */
 void far OpenModeWindow(void)
 {
     win_ModeControlChanged();
@@ -137,6 +155,11 @@ void far cvtLevels2IdealCaste(int far *ideal);
 extern int far IdealCaste[4];
 extern void far clip_Off(void);
 
+/*
+ * Handle automatic/manual caste allocation, presets and triangle drags; persist
+ * levels/presets and convert a completed drag into IdealCaste targets. Help and
+ * count/percent display are also handled here.
+ */
 void far ProcCasteEvent(struct CtlMsg far *msg)
 {
     struct Rect rect;
@@ -205,6 +228,10 @@ extern int far ModeAuto;
 extern struct TriLevel far modeSetLevels[];
 void far win_DrawModeWindow(int flags);
 
+/*
+ * Handle automatic/manual behavior allocation, presets and triangle drags; persist
+ * levels/presets used by colony strategy, with help and count/percent display toggles.
+ */
 void far ProcModeEvent(struct CtlMsg far *msg)
 {
     struct Rect rect;
@@ -268,6 +295,10 @@ void far ProcModeEvent(struct CtlMsg far *msg)
     clip_Off();
 }
 
+/*
+ * Test a screen point against the triangle's sloping sides; the top is included and the
+ * bottom row excluded.
+ */
 int far IsPointInIsoTri(struct Pt far *pt, struct Rect far *r)
 {
     int top;
@@ -294,6 +325,9 @@ int far IsPointInIsoTri(struct Pt far *pt, struct Rect far *r)
     return 1;
 }
 
+/*
+ * Clamp a dragged screen point to the control triangle, using bottom-1 as its lowest row.
+ */
 void far BoundPointToTri(struct Pt far *pt, struct Rect far *r)
 {
     int top;
@@ -337,6 +371,10 @@ extern int far mode_knob_anim_index;
 extern void far hanim_SetObjectPos(int x, int y, int pic, Handle h, int id, int pri);
 extern void far hanim_RenderAnimSet(Handle h);
 
+/*
+ * Draw allocation bars and create or move the behavior triangle knob when content flag 2
+ * is set; no random selection occurs here.
+ */
 void far win_DrawModeWindow(int flags)
 {
     if (flags & 1) {
@@ -359,6 +397,9 @@ void far win_DrawModeWindow(int flags)
 
 extern void far hanim_RemoveAnimSet(Handle h);
 
+/*
+ * Dispose of the behavior knob animation and clear its handle.
+ */
 void far win_ModeControlClosed(void)
 {
     if (modeAnimHandle) {
@@ -370,6 +411,10 @@ void far win_ModeControlClosed(void)
 extern Handle far casteAnimHandle;
 extern int far caste_knob_anim_object_id;
 
+/*
+ * Draw allocation bars and create or move the caste triangle knob when content flag 2 is
+ * set; no random selection occurs here.
+ */
 void far win_DrawCasteWindow(int flags)
 {
     if (flags & 1) {
@@ -390,6 +435,9 @@ void far win_DrawCasteWindow(int flags)
     hanim_RenderAnimSet(casteAnimHandle);
 }
 
+/*
+ * Dispose of the caste knob animation and clear its handle.
+ */
 void far win_CasteControlClosed(void)
 {
     if (casteAnimHandle) {
@@ -409,6 +457,10 @@ extern void far GRectFill(struct Rect far *r, int color);
 extern void (far * near gfx_set_attributes_hook)(int fore, int back, int pattern);
 extern void far GRectOutline(struct Rect far *r, int width);
 
+/*
+ * Draw three allocation bars and labels as percentages or scaled population counts from
+ * unsigned 0..65535 weights.
+ */
 void far DrawControlLevels(int win, int unused, int percent)
 {
     struct Rect rect;
@@ -469,6 +521,10 @@ void far DrawControlLevels(int win, int unused, int percent)
  * This declaration placement is inferred, not a recovered header boundary. */
 extern void far gr_BitMapSize(struct Pt far *size, int id);
 
+/*
+ * Convert caste triangle weights into four percentage targets, splitting the apex
+ * allocation equally between the last two targets.
+ */
 void far cvtLevels2IdealCaste(int far *ideal)
 {
     ideal[0] = (100UL * (&casteLevels.frac)[1] + 0x3fff) / 0xffff;
@@ -477,6 +533,10 @@ void far cvtLevels2IdealCaste(int far *ideal)
     ideal[3] = (50UL * (&casteLevels.frac)[0] + 0x3fff) / 0xffff;
 }
 
+/*
+ * Convert a control point to three unsigned weights summing to 65535, with special
+ * handling near the triangle apex and edges.
+ */
 void far GetTriLatDist(struct TriLevel far *level, struct TriPoints far *tri, struct Pt far *pt)
 {
     int dx;
@@ -505,6 +565,10 @@ void far GetTriLatDist(struct TriLevel far *level, struct TriPoints far *tri, st
     level->mid = 0xffff - level->weight - level->frac;
 }
 
+/*
+ * Project unsigned triangle weights back to a screen knob center using the current shared
+ * triangle geometry.
+ */
 void far SetTriLatPoint(struct TriLevel far *level, struct TriPoints far *tri, struct Pt far *out)
 {
     unsigned w;
@@ -526,6 +590,10 @@ extern int far casteButtonState;
 extern int far modeLevelDefaults[3];
 extern int far casteLevelDefaults[3];
 
+/*
+ * Initialize automatic allocation, display flags, default triangle weights and first
+ * presets, rebuild geometry, and derive the saved IdealCaste targets.
+ */
 void far initControls(void)
 {
     struct Rect rect;

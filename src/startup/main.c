@@ -80,6 +80,12 @@ extern void far UpdateEdit(void);
 extern void far edit_post_update_noop(void);
 extern void far ui_pump_events_edge_scroll(void);
 
+/*
+ * Initialize DOS/resources/audio and choose a session, then service sound, step
+ * simulation, redraw Map/Yard/Edit and pump input in that order. Pause admits a full step
+ * for a moving player with a normal tool; Ultra redraws one pass in four. Tick-based waits
+ * and redraw RNG/state effects are part of this schedule.
+ */
 void main(int argc, char far * far *argv)
 {
     long i;
@@ -167,6 +173,9 @@ void main(int argc, char far * far *argv)
     }
 }
 
+/*
+ * Empty DOS outer-loop hook; performs no state update or random draw.
+ */
 void far app_iteration_hook_noop(void)
 {
 }

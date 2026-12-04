@@ -44,6 +44,11 @@ extern int far tileHeight;
 extern int far CurExpTool;
 extern unsigned char far experiment_repeat_phase;
 
+/*
+ * Apply the selected tool at the initial tile and during a held drag; scent/kill tools
+ * repeat at stationary positions. Advance interaction phases and redraw with the ordinary
+ * logical presentation effects.
+ */
 void far processExp(int x, int y, int shift)
 {
     int nx;
@@ -96,6 +101,10 @@ void far ExpAddFood(int x, int y);
 void far ExpIncSmell(int x, int y);
 void far ExpKillAnts(int x, int y);
 
+/*
+ * Dispatch the selected Experimental tile action on the current plane; each action owns
+ * its terrain, Life, scent and RNG changes.
+ */
 void far DoTool(int x, int y)
 {
     switch (CurExpTool) {
@@ -131,6 +140,10 @@ extern int _fastcall win_IsWinOpen(int win);
 extern void far MakeDMap(int mode);
 extern void far DrawMap(void);
 
+/*
+ * Refresh the foreground view on each tool pass and the other open view every fourth pass;
+ * Edit/Yard redraw effects remain admitted by the called updates.
+ */
 void far ReDrawMapEdit(int flags)
 {
     if (win_IsWinInFront(WIN_EDIT)) {
@@ -166,6 +179,11 @@ extern int far GetDir(int x1, int y1, int x2, int y2);
 extern signed char far Dx9[];
 extern signed char far Dy9[];
 
+/*
+ * Walk a surface path, adding or removing wall tiles and reconnecting neighbors. Removal
+ * takes S(16) per removed tile; loose placement takes S(3) per eligible tile and S(10000)
+ * for sound per visited tile.
+ */
 void far DropWall(int fromX, int fromY, int tx, int ty)
 {
     int x;
@@ -215,6 +233,11 @@ extern unsigned char far LifeR[64][64];
 void far ClearLifeR(int x, int y);
 void far FillDirtR(int x, int y);
 
+/*
+ * Walk a dig/fill path on the current plane; Alt reverses the tool. Nest filling removes
+ * occupants and exit scent, while digging can create surface entrances through the called
+ * terrain routines.
+ */
 void far ExpDig(int fromX, int fromY, int tx, int ty)
 {
     int x;
@@ -291,6 +314,10 @@ extern unsigned char far BlistT[];
 extern unsigned char far BlistX[];
 extern unsigned char far BlistY[];
 
+/*
+ * Mark every black-nest list entry at this tile empty and clear its Life byte; list
+ * compaction and population recount are deferred.
+ */
 void far ClearLifeB(int x, int y)
 {
     int i;
@@ -309,6 +336,10 @@ extern unsigned char far RlistT[];
 extern unsigned char far RlistX[];
 extern unsigned char far RlistY[];
 
+/*
+ * Mark every red-nest list entry at this tile empty and clear its Life byte; list
+ * compaction and population recount are deferred.
+ */
 void far ClearLifeR(int x, int y)
 {
     int i;
@@ -329,6 +360,10 @@ extern void far AddAntToBList(int x, int y, int type, int a, int b);
 extern unsigned char far MapR[64][64];
 extern void far AddAntToRList(int x, int y, int type, int a, int b);
 
+/*
+ * Take one S(8) direction/attribute draw before placement guards, select the tool's color,
+ * and add an ant to the current plane, excavating nest terrain if needed.
+ */
 void far ExpAddAnt(int x, int y)
 {
     int amt;
@@ -371,6 +406,10 @@ void far ExpAddAnt(int x, int y)
 
 int far IncFoodHere(int x, int y);
 
+/*
+ * Apply food at one tile or 20 scattered attempts. Scatter takes two S(9) coordinate draws
+ * per attempt; each successful Alt removal additionally draws in IncFoodHere.
+ */
 void far ExpAddFood(int x, int y)
 {
     int i;
@@ -395,6 +434,10 @@ int far GetSM(int x, int y);
 void far SetSM(int x, int y, int val);
 void far SmoothMany(int x, int y);
 
+/*
+ * Change the selected surface scent cell by +70 or Alt -40, clamp to 0..255, and smooth it
+ * and its cardinal neighbors in order.
+ */
 void far ExpIncSmell(int x, int y)
 {
     int sx;
@@ -431,6 +474,11 @@ extern void far KillAntLion(int index);
 extern int far FindInBList(int x, int y, int life);
 extern int far FindInRList(int x, int y, int life);
 
+/*
+ * Make eight kill attempts at one tile or scattered positions, removing list/Life
+ * occupants and surface predators. Scatter takes two S(9) coordinates and one S(1000)
+ * sound draw on each attempt.
+ */
 void far ExpKillAnts(int x, int y)
 {
     int n;
@@ -501,6 +549,11 @@ extern void far SetMap(int plane, int x, int y, int value);
 void far ConnectWall(int x, int y);
 int far IsItWall(int value);
 
+/*
+ * Raise a tile's food level or Alt-remove food with one S(8) ground draw; update the plane
+ * food counters as written. The unbraced removal tests bind the else clauses to the inner
+ * counter tests.
+ */
 int far IncFoodHere(int x, int y)
 {
     int base;
@@ -545,6 +598,9 @@ int far IncFoodHere(int x, int y)
 }
 
 
+/*
+ * Recompute connected-wall shapes for the tile and each valid cardinal neighbor.
+ */
 void far ConnectAll(int x, int y)
 {
     ConnectWall(x, y);
@@ -565,12 +621,19 @@ static unsigned char wallShape[16] = {
     0x63, 0x63, 0x60, 0x60, 0x67, 0x67, 0x67, 0x67
 };
 
+/*
+ * Replace a connected surface wall's shape from its four-neighbor wall mask.
+ */
 void far ConnectWall(int x, int y)
 {
     if (IsItWall(MapA[x][y]))
         MapA[x][y] = wallShape[WallNeighbors(x, y, 1)];
 }
 
+/*
+ * Return wall-presence bits west, south, east, north as bits 3..0 using the requested
+ * plane's tile reads.
+ */
 int far WallNeighbors(int x, int y, int plane)
 {
     int n;
@@ -590,6 +653,9 @@ int far WallNeighbors(int x, int y, int plane)
     return n;
 }
 
+/*
+ * Recognize connected-wall terrain values 0x60..0x67.
+ */
 int far IsItWall(int value)
 {
     return value >= 0x60 && value <= 0x67;
@@ -601,6 +667,10 @@ extern long far TileTotYB;
 extern void far SmoothEdgesB(int x, int y);
 extern unsigned char far ExitMapB[64][64];
 
+/*
+ * Fill a black-nest tile with dirt, clear Life and exit scent, adjust excavated-tile
+ * centroid totals when count exceeds one, and smooth adjacent edges.
+ */
 void far FillDirtB(int x, int y)
 {
     MapB[x][y] = '.';
@@ -630,6 +700,10 @@ extern long far TileTotYR;
 extern void far SmoothEdgesR(int x, int y);
 extern unsigned char far ExitMapR[64][64];
 
+/*
+ * Fill a red-nest tile with dirt, clear Life and exit scent, adjust excavated-tile
+ * centroid totals when count exceeds one, and smooth adjacent edges.
+ */
 void far FillDirtR(int x, int y)
 {
     MapR[x][y] = '.';
@@ -655,6 +729,10 @@ void far FillDirtR(int x, int y)
 
 void far SmoothACell(int x, int y);
 
+/*
+ * Smooth the selected scent cell, north/east/south/west neighbors, then the center again;
+ * later averages see earlier writes.
+ */
 void far SmoothMany(int x, int y)
 {
     SmoothACell(x, y);
@@ -665,6 +743,10 @@ void far SmoothMany(int x, int y)
     SmoothACell(x, y);
 }
 
+/*
+ * Average the four cardinal scent reads, then average that result with the center and
+ * write it through SetSM; out-of-range reads contribute -1.
+ */
 void far SmoothACell(int x, int y)
 {
     int v;
@@ -677,6 +759,9 @@ void far SmoothACell(int x, int y)
     SetSM(x, y, v);
 }
 
+/*
+ * Accept coordinates in the 64 by 32 surface pheromone grid.
+ */
 int far IsValidSLoc(int x, int y)
 {
     if (x >= 0 && x <= 63 && y >= 0 && y <= 31)
@@ -691,6 +776,10 @@ extern unsigned char far PherMapRT[64][32];
 extern unsigned char far PherMapA[64][32];
 
 /* Experiment scent order differs from ELayerMode: alarm is last here. */
+/*
+ * Read the Experimental tool's selected surface scent byte, or return -1 outside the 64 by
+ * 32 grid. The submenu scent order places alarm last, unlike ELayerMode.
+ */
 int far GetSM(int x, int y)
 {
     int v;
@@ -717,6 +806,10 @@ int far GetSM(int x, int y)
     return v;
 }
 
+/*
+ * Write the Experimental tool's selected surface scent byte when coordinates are valid;
+ * clamp above 255 only, leaving negative values to byte conversion.
+ */
 void far SetSM(int x, int y, int val)
 {
     if (IsValidSLoc(x, y)) {

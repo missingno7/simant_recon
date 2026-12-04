@@ -220,7 +220,7 @@
       "rng_sites": [
         {
           "caller": "DrawPalps",
-          "line": 1354,
+          "line": 1493,
           "callee": "SRand1"
         }
       ]
@@ -395,17 +395,17 @@
       "rng_sites": [
         {
           "caller": "DrawSpider",
-          "line": 1251,
+          "line": 1379,
           "callee": "SRand64"
         },
         {
           "caller": "DrawSpider",
-          "line": 1252,
+          "line": 1380,
           "callee": "SRand2"
         },
         {
           "caller": "DrawSpider",
-          "line": 1264,
+          "line": 1392,
           "callee": "SRand32"
         }
       ]
@@ -593,52 +593,52 @@
       "rng_sites": [
         {
           "caller": "DrawCurBalloons",
-          "line": 1862,
+          "line": 2041,
           "callee": "SRand32"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1863,
+          "line": 2042,
           "callee": "SRand2"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1871,
+          "line": 2050,
           "callee": "SRand32"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1872,
+          "line": 2051,
           "callee": "SRand2"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1897,
+          "line": 2076,
           "callee": "SRand32"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1898,
+          "line": 2077,
           "callee": "SRand4"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1917,
+          "line": 2096,
           "callee": "SRand32"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1918,
+          "line": 2097,
           "callee": "SRand4"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1937,
+          "line": 2116,
           "callee": "SRand64"
         },
         {
           "caller": "DrawCurBalloons",
-          "line": 1938,
+          "line": 2117,
           "callee": "SRand2"
         }
       ]
@@ -775,12 +775,12 @@
       "rng_sites": [
         {
           "caller": "DrawRain",
-          "line": 626,
+          "line": 699,
           "callee": "SRand1"
         },
         {
           "caller": "DrawRain",
-          "line": 627,
+          "line": 700,
           "callee": "SRand1"
         }
       ]
@@ -920,32 +920,32 @@
       "rng_sites": [
         {
           "caller": "DrawSwarm",
-          "line": 665,
+          "line": 744,
           "callee": "SRand16"
         },
         {
           "caller": "DrawSwarm",
-          "line": 666,
+          "line": 745,
           "callee": "SRand16"
         },
         {
           "caller": "DrawSwarm",
-          "line": 668,
+          "line": 747,
           "callee": "SRand1"
         },
         {
           "caller": "DrawSwarm",
-          "line": 670,
+          "line": 749,
           "callee": "SRand1"
         },
         {
           "caller": "DrawSwarm",
-          "line": 693,
+          "line": 772,
           "callee": "SRand1"
         },
         {
           "caller": "DrawSwarm",
-          "line": 695,
+          "line": 774,
           "callee": "SRand1"
         }
       ]
@@ -2653,12 +2653,12 @@
         },
         {
           "caller": "DropWall",
-          "line": 191,
+          "line": 209,
           "callee": "SRand1"
         },
         {
           "caller": "ExpKillAnts",
-          "line": 451,
+          "line": 499,
           "callee": "SRand1"
         }
       ]
@@ -3483,52 +3483,52 @@
       "rng_sites": [
         {
           "caller": "EndGameDialog",
-          "line": 552,
+          "line": 589,
           "callee": "SRand2"
         },
         {
           "caller": "SpiderDialog",
-          "line": 601,
+          "line": 642,
           "callee": "SRand1"
         },
         {
           "caller": "YellowDeath",
-          "line": 519,
+          "line": 551,
           "callee": "SRand1"
         },
         {
           "caller": "YellowDeath",
-          "line": 526,
+          "line": 558,
           "callee": "SRand1"
         },
         {
           "caller": "YellowDeath",
-          "line": 532,
+          "line": 564,
           "callee": "SRand1"
         },
         {
           "caller": "YellowDeath",
-          "line": 548,
+          "line": 580,
           "callee": "SRand1"
         },
         {
           "caller": "YellowDeath",
-          "line": 554,
+          "line": 586,
           "callee": "SRand1"
         },
         {
           "caller": "YellowDeath",
-          "line": 560,
+          "line": 592,
           "callee": "SRand1"
         },
         {
           "caller": "YellowDeath",
-          "line": 566,
+          "line": 598,
           "callee": "SRand1"
         },
         {
           "caller": "YellowDeath",
-          "line": 572,
+          "line": 604,
           "callee": "SRand1"
         }
       ]
@@ -4062,7 +4062,7 @@
       "citations": [
         {
           "file": "src/startup/main.c",
-          "line": 129,
+          "line": 135,
           "anchor": "main_iteration_count++;"
         }
       ],
@@ -4289,17 +4289,17 @@
       "citations": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 269,
+          "line": 285,
           "anchor": "OverallScore = CalcScore(scores);"
         },
         {
           "file": "src/ui/history_window.c",
-          "line": 151,
+          "line": 166,
           "anchor": "OverallScore = 0;"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 942,
+          "line": 963,
           "anchor": "{ 4, 1, (void far *)&OverallScore },"
         }
       ],
@@ -4478,7 +4478,7 @@
       "citations": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 555,
+          "line": 592,
           "anchor": "if (NewGame(0) < 0)"
         }
       ],

@@ -73,6 +73,11 @@ extern int far IsLiftable(int plane, int x, int y);
 extern void far ExchangeLives(int plane, int x, int y);
 void far processSpider(int x, int y, int mode);
 
+/*
+ * Translate an Edit click/double click into player movement, interaction, body exchange,
+ * spider targeting or an Experimental action. Store goals/target identity and MeMoveMe;
+ * that flag can admit simulation while paused.
+ */
 void far processEdit(struct Event far *ePtr)
 {
     struct Event ev;
@@ -186,6 +191,10 @@ extern int far mapYsize;
 extern int far map_yard_redraw_pending;
 extern void far clip_Pop(void);
 
+/*
+ * Draw the spider laser in open surface views from pixel coordinates, request its sound
+ * and invalidate those views; damage is handled by the caller.
+ */
 void far DoLaserFire(int x1, int y1, int x2, int y2)
 {
     int sx;
@@ -247,6 +256,10 @@ extern unsigned char far LifeA[64][64];
 extern int far MeSMode;
 extern void far EndTargetMode(void);
 
+/*
+ * Store a controlled-spider destination or resolve a clicked ant into a hunt target;
+ * accepted explicit targeting sets MeSMode=6 and exits target mode.
+ */
 void far processSpider(int x, int y, int mode)
 {
     int life;
@@ -300,6 +313,10 @@ int far MePrevDis;
 int far MeSteps;
 extern int far MeCrazyCnt;
 
+/*
+ * Place the player's current, previous and goal coordinates on one plane, stop
+ * movement/commands, clear distance/step counters and reset the madness counter to -2.
+ */
 void far ResetYellowVars(int plane, int x, int y)
 {
     MePlane = plane;
@@ -318,6 +335,10 @@ void far ResetYellowVars(int plane, int x, int y)
     MeCrazyCnt = -2;
 }
 
+/*
+ * Store the player's goal tile and plane (Yard maps to surface), resetting MeCrazyCnt to
+ * -2 without starting movement itself.
+ */
 void far SetGoalsY(int plane, int x, int y)
 {
     if (plane == 0)
@@ -363,6 +384,11 @@ extern int far mySoundIsDone(void);
 extern void far SetSimCursor(int a);
 void far YellowDialog(int bitmap, int promptIndex);
 
+/*
+ * Animate player hatching or queen replacement while committing egg/Life frames, player
+ * reset/health and nest-start state; replacement also changes queen and caste/population
+ * counts. Waits/redraws admit their usual logical presentation effects.
+ */
 void far YellowBirth(int plane, int x, int y, int type, int mode)
 {
     long t;
@@ -491,6 +517,12 @@ extern int far BlackWon;
 extern int far ColonyTotalBlack;
 void far SpecialXfer(void);
 
+/*
+ * Record cause-specific losses, remove/release the old player and seek a black egg, then a
+ * black adult in nest/surface/red-nest order, or end/transfer the game. Causes 0,1,2,5..9
+ * each take one S(5) death-song draw; animations, SpiderDialog and redraws add their own
+ * draws/state effects.
+ */
 void far YellowDeath(int cause)
 {
     int save;
@@ -691,6 +723,10 @@ extern int far yard_screen_origin[2];
 extern int far YMapPnt[2];
 extern void far XferPatch(void);
 
+/*
+ * Clear the lost patch's black population and require selection of another black colony,
+ * then transfer through XferPatch; logical view and redraw state change while choosing.
+ */
 void far SpecialXfer(void)
 {
     struct Event ev;
@@ -755,6 +791,10 @@ extern struct Pt far LionTrapPnts[];
 extern void _fastcall win_UnlockWin(int win);
 extern void _fastcall win_Close(int win);
 
+/*
+ * Show the optional timed antlion death animation and sounds, ending on input, closure or
+ * the Mac-tick deadline.
+ */
 void far LionDialog(void)
 {
     struct Rect rect;
@@ -808,6 +848,10 @@ extern int far kbd_poll_bios_key(void);
 extern void far DialogWaitInit(int mode);
 extern int far DialogAbortOrCont(void);
 
+/*
+ * Show optional player birth/death/eating feedback with timed waits and sounds; flush
+ * input before closing.
+ */
 void far YellowDialog(int bitmap, int promptIndex)
 {
     struct Rect rect;
@@ -857,6 +901,10 @@ extern int far GetDir(int x1, int y1, int x2, int y2);
 extern void far MoveMyLife(int plane, int x, int y, int type, int dir);
 extern void far EatMyFood(int kind);
 
+/*
+ * Move the player's Life footprint beside the food source, redraw Edit, then feed through
+ * EatMyFood.
+ */
 void far DoTroph(int x, int y, int index)
 {
     int newX;
@@ -875,6 +923,10 @@ extern int far EditRows;
 extern int far EditColumns;
 extern void far InvalEuMap(int left, int top, int right, int bottom);
 
+/*
+ * Enable alarm deposition only for a surface ant, or disable it; store MeDropAlarm and
+ * scent-layer selection, update the button and invalidate Edit.
+ */
 void far SetAlarmDropState(int state, int quiet)
 {
     if (state) {
@@ -898,6 +950,10 @@ void far SetAlarmDropState(int state, int quiet)
 
 void far YellowCommand(int cmd);
 
+/*
+ * Map player command keys to context-specific ant/queen/spider actions, including stopping
+ * or centering the player; return whether the key was handled.
+ */
 int far YellowCommandKey(int key)
 {
     int handled;
@@ -975,6 +1031,11 @@ extern void far StartLifeTransfer(void);
 extern int far TryMyDropOrLift(int plane, int x, int y);
 extern void far TargetAnt(void);
 
+/*
+ * Execute recruitment/release, body exchange, alarm, queen or spider commands. Store
+ * spider hunt/laser mode directly; delegated births and tool transitions own their
+ * additional state effects.
+ */
 void far YellowCommand(int cmd)
 {
     if (MeMode > 1)
@@ -1045,6 +1106,10 @@ void far YellowCommand(int cmd)
     }
 }
 
+/*
+ * Choose ant, queen or spider instructions from the controlled body and display them until
+ * dismissal or the help delay.
+ */
 void far YellowHelp(void)
 {
     struct Event ev;

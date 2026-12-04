@@ -69,6 +69,11 @@ extern int far edit_scroll_and_redraw(int dx, int dy);
 extern int far kbd_poll_bios_key(void);
 void far input_dispatch_game_key(void);
 
+/*
+ * Guard against reentry, execute a deferred file/quit action, dispatch one queued event,
+ * process held Ctrl scrolling, then one BIOS key. Delegated commands may change
+ * simulation, persistence and redraw RNG state.
+ */
 int far DoEvent(void)
 {
     struct Event ev;
@@ -179,6 +184,10 @@ extern void far ui_message_transient(char far *msg);
 extern void far input_enqueue_event_args();
 extern int far YellowCommandKey(int key);
 
+/*
+ * Consume a BIOS key, feed cheat recognition first, then handle diagnostics, queue a
+ * shortcut event or dispatch a player command.
+ */
 void far input_dispatch_game_key(void)
 {
     int key;
@@ -236,6 +245,10 @@ extern void far YardToMap(void);
 extern void far YellowCommand(int cmd);
 extern void far DoTab(void);
 
+/*
+ * Interpret modifier/scan events as view shortcuts, mass recruitment, player-stop/center
+ * or Tab actions, queuing menu events where required.
+ */
 void far input_translate_special_key(struct Event far *ev)
 {
     int cmd;

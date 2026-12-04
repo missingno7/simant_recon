@@ -1326,7 +1326,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 816,
+          "line": 922,
           "spelling": "MapA",
           "role": "read",
           "anchor": "edit_current_terrain_tile = MapA[mx][my];"
@@ -1334,7 +1334,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 180,
+          "line": 198,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[x][y] > 0x50 && MapA[x][y] < 0x68)"
@@ -1342,7 +1342,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 180,
+          "line": 198,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[x][y] > 0x50 && MapA[x][y] < 0x68)"
@@ -1350,7 +1350,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 181,
+          "line": 199,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = SRand1(16);"
@@ -1358,7 +1358,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 184,
+          "line": 202,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[x][y] < 0x50 && LifeA[x][y] == 0)"
@@ -1366,7 +1366,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 185,
+          "line": 203,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = 0x60;"
@@ -1374,7 +1374,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 189,
+          "line": 207,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (MapA[x][y] < 0x50 && LifeA[x][y] == 0)"
@@ -1382,7 +1382,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 190,
+          "line": 208,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = SRand1(3) + 0x51;"
@@ -1390,7 +1390,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 466,
+          "line": 514,
           "spelling": "MapA",
           "role": "read",
           "anchor": "v = MapA[kx][ky];"
@@ -1398,7 +1398,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ConnectWall",
-          "line": 570,
+          "line": 629,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (IsItWall(MapA[x][y]))"
@@ -1406,7 +1406,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ConnectWall",
-          "line": 571,
+          "line": 630,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[x][y] = wallShape[WallNeighbors(x, y, 1)];"
@@ -1414,7 +1414,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 320,
+          "line": 351,
           "spelling": "MapA",
           "role": "address_escape",
           "anchor": "q = &MapA[0][0];"
@@ -1422,7 +1422,7 @@
         {
           "path": "src/ui/view_commands.c",
           "function": "SubtractFood",
-          "line": 95,
+          "line": 107,
           "spelling": "MapA",
           "role": "read",
           "anchor": "if (IsItFood(MapA[row][column]) == 1)"
@@ -1430,7 +1430,7 @@
         {
           "path": "src/ui/view_commands.c",
           "function": "SubtractFood",
-          "line": 96,
+          "line": 108,
           "spelling": "MapA",
           "role": "write",
           "anchor": "MapA[row][column] = SRand16();"
@@ -1620,27 +1620,27 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 751,
+          "line": 852,
           "declaration": "extern unsigned char far MapA[128][64];"
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 159,
+          "line": 172,
           "declaration": "extern unsigned char far MapA[128][64];"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 182,
+          "line": 198,
           "declaration": "extern unsigned char far MapA[128][64];"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 613,
+          "line": 634,
           "declaration": "extern unsigned char far MapA[];"
         },
         {
           "path": "src/ui/view_commands.c",
-          "line": 84,
+          "line": 92,
           "declaration": "extern unsigned char far MapA[128][64];"
         }
       ],
@@ -2223,7 +2223,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 833,
+          "line": 939,
           "spelling": "MapB",
           "role": "read",
           "anchor": "edit_current_terrain_tile = MapB[mx][my] - 0x70;"
@@ -2231,7 +2231,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpAddAnt",
-          "line": 350,
+          "line": 385,
           "spelling": "MapB",
           "role": "read",
           "anchor": "if (MapB[x][y] >= 0x1c)"
@@ -2239,7 +2239,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtB",
-          "line": 606,
+          "line": 676,
           "spelling": "MapB",
           "role": "write",
           "anchor": "MapB[x][y] = '.';"
@@ -2247,7 +2247,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 411,
+          "line": 450,
           "spelling": "MapB",
           "role": "address_escape",
           "anchor": "q = &MapB[0][0];"
@@ -2340,22 +2340,22 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 757,
+          "line": 858,
           "declaration": "extern unsigned char far MapB[64][64];"
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 327,
+          "line": 358,
           "declaration": "extern unsigned char far MapB[64][64];"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 193,
+          "line": 209,
           "declaration": "extern unsigned char far MapB[64][64];"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 614,
+          "line": 635,
           "declaration": "extern unsigned char far MapB[];"
         }
       ],
@@ -2946,7 +2946,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 854,
+          "line": 960,
           "spelling": "MapR",
           "role": "read",
           "anchor": "edit_current_terrain_tile = MapR[mx][my] - 0x70;"
@@ -2954,7 +2954,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpAddAnt",
-          "line": 360,
+          "line": 395,
           "spelling": "MapR",
           "role": "read",
           "anchor": "if (MapR[x][y] >= 0x1c)"
@@ -2962,7 +2962,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtR",
-          "line": 635,
+          "line": 709,
           "spelling": "MapR",
           "role": "write",
           "anchor": "MapR[x][y] = '.';"
@@ -2970,7 +2970,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 408,
+          "line": 447,
           "spelling": "MapR",
           "role": "address_escape",
           "anchor": "q = &MapR[0][0];"
@@ -3069,22 +3069,22 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 759,
+          "line": 860,
           "declaration": "extern unsigned char far MapR[64][64];"
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 329,
+          "line": 360,
           "declaration": "extern unsigned char far MapR[64][64];"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 191,
+          "line": 207,
           "declaration": "extern unsigned char far MapR[64][64];"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 615,
+          "line": 636,
           "declaration": "extern unsigned char far MapR[];"
         }
       ],
@@ -4063,7 +4063,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 817,
+          "line": 923,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "v = LifeA[mx][my];"
@@ -4071,7 +4071,7 @@
         {
           "path": "src/ui/editor_menus.c",
           "function": "MagnifyMenu",
-          "line": 166,
+          "line": 178,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "t = LifeA[x][y];"
@@ -4079,7 +4079,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 184,
+          "line": 202,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "if (MapA[x][y] < 0x50 && LifeA[x][y] == 0)"
@@ -4087,7 +4087,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 189,
+          "line": 207,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "if (MapA[x][y] < 0x50 && LifeA[x][y] == 0)"
@@ -4095,7 +4095,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 456,
+          "line": 504,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "if (LifeA[kx][ky]) {"
@@ -4103,7 +4103,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 461,
+          "line": 509,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[kx][ky] = 0;"
@@ -4111,7 +4111,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 319,
+          "line": 350,
           "spelling": "LifeA",
           "role": "address_escape",
           "anchor": "p = &LifeA[0][0];"
@@ -4119,7 +4119,7 @@
         {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
-          "line": 580,
+          "line": 601,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[x][y] = 0;"
@@ -4127,7 +4127,7 @@
         {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
-          "line": 588,
+          "line": 609,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[AlistX[i]][AlistY[i]] = AlistT[i];"
@@ -4135,7 +4135,7 @@
         {
           "path": "src/ui/yellow_commands.c",
           "function": "processSpider",
-          "line": 264,
+          "line": 277,
           "spelling": "LifeA",
           "role": "read",
           "anchor": "life = LifeA[x][y];"
@@ -4143,7 +4143,7 @@
         {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 624,
+          "line": 656,
           "spelling": "LifeA",
           "role": "write",
           "anchor": "LifeA[RebornX = AlistX[i]][RebornY = AlistY[i]] ="
@@ -4265,22 +4265,22 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 752,
+          "line": 853,
           "declaration": "extern unsigned char far LifeA[128][64];"
         },
         {
           "path": "src/ui/editor_menus.c",
-          "line": 119,
+          "line": 127,
           "declaration": "extern unsigned char far LifeA[128][64];"
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 163,
+          "line": 176,
           "declaration": "extern unsigned char far LifeA[128][64];"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 181,
+          "line": 197,
           "declaration": "extern unsigned char far LifeA[128][64];"
         },
         {
@@ -4290,7 +4290,7 @@
         },
         {
           "path": "src/ui/yellow_commands.c",
-          "line": 246,
+          "line": 255,
           "declaration": "extern unsigned char far LifeA[64][64];"
         }
       ],
@@ -4821,7 +4821,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 834,
+          "line": 940,
           "spelling": "LifeB",
           "role": "read",
           "anchor": "v = LifeB[mx][my];"
@@ -4829,7 +4829,7 @@
         {
           "path": "src/ui/editor_menus.c",
           "function": "MagnifyMenu",
-          "line": 168,
+          "line": 180,
           "spelling": "LifeB",
           "role": "read",
           "anchor": "t = LifeB[x][y];"
@@ -4837,7 +4837,7 @@
         {
           "path": "src/ui/editor_menus.c",
           "function": "MagnifyMenu",
-          "line": 196,
+          "line": 208,
           "spelling": "LifeB",
           "role": "read",
           "anchor": "if ((i = FindInBList(x, y, LifeB[x][y])) >= 0)"
@@ -4845,7 +4845,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpDig",
-          "line": 268,
+          "line": 291,
           "spelling": "LifeB",
           "role": "read",
           "anchor": "if (LifeB[x][y])"
@@ -4853,7 +4853,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ClearLifeB",
-          "line": 304,
+          "line": 331,
           "spelling": "LifeB",
           "role": "write",
           "anchor": "LifeB[x][y] = 0;"
@@ -4861,7 +4861,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 471,
+          "line": 519,
           "spelling": "LifeB",
           "role": "read",
           "anchor": "v = LifeB[kx][ky];"
@@ -4869,7 +4869,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 476,
+          "line": 524,
           "spelling": "LifeB",
           "role": "write",
           "anchor": "LifeB[kx][ky] = 0;"
@@ -4877,7 +4877,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtB",
-          "line": 607,
+          "line": 677,
           "spelling": "LifeB",
           "role": "write",
           "anchor": "LifeB[x][y] = 0;"
@@ -4885,7 +4885,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 410,
+          "line": 449,
           "spelling": "LifeB",
           "role": "address_escape",
           "anchor": "p = &LifeB[0][0];"
@@ -4893,7 +4893,7 @@
         {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
-          "line": 583,
+          "line": 604,
           "spelling": "LifeB",
           "role": "write",
           "anchor": "LifeB[x][y] = 0;"
@@ -4901,7 +4901,7 @@
         {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
-          "line": 590,
+          "line": 611,
           "spelling": "LifeB",
           "role": "write",
           "anchor": "LifeB[BlistX[i]][BlistY[i]] = BlistT[i];"
@@ -4909,7 +4909,7 @@
         {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 598,
+          "line": 630,
           "spelling": "LifeB",
           "role": "write",
           "anchor": "LifeB[RebornX = BlistX[i]][RebornY = BlistY[i]] = BlistT[i] = 0;"
@@ -4917,7 +4917,7 @@
         {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 610,
+          "line": 642,
           "spelling": "LifeB",
           "role": "write",
           "anchor": "LifeB[RebornX = BlistX[i]][RebornY = BlistY[i]] ="
@@ -5013,22 +5013,22 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 758,
+          "line": 859,
           "declaration": "extern unsigned char far LifeB[64][64];"
         },
         {
           "path": "src/ui/editor_menus.c",
-          "line": 120,
+          "line": 128,
           "declaration": "extern unsigned char far LifeB[64][64];"
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 211,
+          "line": 229,
           "declaration": "extern unsigned char far LifeB[64][64];"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 192,
+          "line": 208,
           "declaration": "extern unsigned char far LifeB[64][64];"
         },
         {
@@ -5038,7 +5038,7 @@
         },
         {
           "path": "src/ui/yellow_commands.c",
-          "line": 479,
+          "line": 505,
           "declaration": "extern unsigned char far LifeB[64][64];"
         }
       ],
@@ -5505,7 +5505,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 855,
+          "line": 961,
           "spelling": "LifeR",
           "role": "read",
           "anchor": "v = LifeR[mx][my];"
@@ -5513,7 +5513,7 @@
         {
           "path": "src/ui/editor_menus.c",
           "function": "MagnifyMenu",
-          "line": 170,
+          "line": 182,
           "spelling": "LifeR",
           "role": "read",
           "anchor": "t = LifeR[x][y];"
@@ -5521,7 +5521,7 @@
         {
           "path": "src/ui/editor_menus.c",
           "function": "MagnifyMenu",
-          "line": 202,
+          "line": 214,
           "spelling": "LifeR",
           "role": "read",
           "anchor": "if ((i = FindInRList(x, y, LifeR[x][y])) >= 0)"
@@ -5529,7 +5529,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpDig",
-          "line": 276,
+          "line": 299,
           "spelling": "LifeR",
           "role": "read",
           "anchor": "if (LifeR[x][y])"
@@ -5537,7 +5537,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ClearLifeR",
-          "line": 322,
+          "line": 353,
           "spelling": "LifeR",
           "role": "write",
           "anchor": "LifeR[x][y] = 0;"
@@ -5545,7 +5545,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 481,
+          "line": 529,
           "spelling": "LifeR",
           "role": "read",
           "anchor": "v = LifeR[kx][ky];"
@@ -5553,7 +5553,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 486,
+          "line": 534,
           "spelling": "LifeR",
           "role": "write",
           "anchor": "LifeR[kx][ky] = 0;"
@@ -5561,7 +5561,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtR",
-          "line": 636,
+          "line": 710,
           "spelling": "LifeR",
           "role": "write",
           "anchor": "LifeR[x][y] = 0;"
@@ -5569,7 +5569,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 407,
+          "line": 446,
           "spelling": "LifeR",
           "role": "address_escape",
           "anchor": "p = &LifeR[0][0];"
@@ -5577,7 +5577,7 @@
         {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
-          "line": 586,
+          "line": 607,
           "spelling": "LifeR",
           "role": "write",
           "anchor": "LifeR[x][y] = 0;"
@@ -5585,7 +5585,7 @@
         {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
-          "line": 592,
+          "line": 613,
           "spelling": "LifeR",
           "role": "write",
           "anchor": "LifeR[RlistX[i]][RlistY[i]] = RlistT[i];"
@@ -5593,7 +5593,7 @@
         {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 638,
+          "line": 670,
           "spelling": "LifeR",
           "role": "write",
           "anchor": "LifeR[RebornX = RlistX[i]][RebornY = RlistY[i]] ="
@@ -5683,22 +5683,22 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 760,
+          "line": 861,
           "declaration": "extern unsigned char far LifeR[64][64];"
         },
         {
           "path": "src/ui/editor_menus.c",
-          "line": 121,
+          "line": 129,
           "declaration": "extern unsigned char far LifeR[64][64];"
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 214,
+          "line": 232,
           "declaration": "extern unsigned char far LifeR[64][64];"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 190,
+          "line": 206,
           "declaration": "extern unsigned char far LifeR[64][64];"
         },
         {
@@ -5708,7 +5708,7 @@
         },
         {
           "path": "src/ui/yellow_commands.c",
-          "line": 488,
+          "line": 514,
           "declaration": "extern unsigned char far LifeR[64][64];"
         }
       ],
@@ -5889,7 +5889,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtB",
-          "line": 624,
+          "line": 694,
           "spelling": "ExitMapB",
           "role": "write",
           "anchor": "ExitMapB[x][y] = 0;"
@@ -5946,12 +5946,12 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 602,
+          "line": 668,
           "declaration": "extern unsigned char far ExitMapB[64][64];"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 616,
+          "line": 637,
           "declaration": "extern unsigned char far ExitMapB[];"
         }
       ],
@@ -6140,7 +6140,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtR",
-          "line": 653,
+          "line": 727,
           "spelling": "ExitMapR",
           "role": "write",
           "anchor": "ExitMapR[x][y] = 0;"
@@ -6202,12 +6202,12 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 631,
+          "line": 701,
           "declaration": "extern unsigned char far ExitMapR[64][64];"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 617,
+          "line": 638,
           "declaration": "extern unsigned char far ExitMapR[];"
         }
       ],
@@ -6385,7 +6385,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 793,
+          "line": 899,
           "spelling": "PherMapA",
           "role": "read",
           "anchor": "v = PherMapA[mx >> 1][my >> 1];"
@@ -6393,7 +6393,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "GetSM",
-          "line": 714,
+          "line": 803,
           "spelling": "PherMapA",
           "role": "read",
           "anchor": "v = PherMapA[x][y];"
@@ -6401,7 +6401,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "SetSM",
-          "line": 739,
+          "line": 832,
           "spelling": "PherMapA",
           "role": "write",
           "anchor": "PherMapA[x][y] = val;"
@@ -6409,7 +6409,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 522,
+          "line": 570,
           "spelling": "PherMapA",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapA);"
@@ -6417,7 +6417,7 @@
         {
           "path": "src/ui/minimap.c",
           "function": "Mini_DrawMapI",
-          "line": 282,
+          "line": 298,
           "spelling": "PherMapA",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapA);"
@@ -6497,17 +6497,17 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 746,
+          "line": 847,
           "declaration": "extern unsigned char far PherMapA[64][32];"
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 691,
+          "line": 776,
           "declaration": "extern unsigned char far PherMapA[64][32];"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 210,
+          "line": 226,
           "declaration": "extern unsigned char far PherMapA[];"
         },
         {
@@ -6517,7 +6517,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 624,
+          "line": 645,
           "declaration": "extern unsigned char far PherMapA[];"
         }
       ],
@@ -6695,7 +6695,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 796,
+          "line": 902,
           "spelling": "PherMapBN",
           "role": "read",
           "anchor": "v = PherMapBN[mx >> 1][my >> 1];"
@@ -6703,7 +6703,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "GetSM",
-          "line": 702,
+          "line": 791,
           "spelling": "PherMapBN",
           "role": "read",
           "anchor": "v = PherMapBN[x][y];"
@@ -6711,7 +6711,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "SetSM",
-          "line": 727,
+          "line": 820,
           "spelling": "PherMapBN",
           "role": "write",
           "anchor": "PherMapBN[x][y] = val;"
@@ -6719,7 +6719,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 510,
+          "line": 558,
           "spelling": "PherMapBN",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapBN);"
@@ -6727,7 +6727,7 @@
         {
           "path": "src/ui/minimap.c",
           "function": "Mini_DrawMapI",
-          "line": 270,
+          "line": 286,
           "spelling": "PherMapBN",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapBN);"
@@ -6800,17 +6800,17 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 747,
+          "line": 848,
           "declaration": "extern unsigned char far PherMapBN[64][32];"
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 687,
+          "line": 772,
           "declaration": "extern unsigned char far PherMapBN[64][32];"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 206,
+          "line": 222,
           "declaration": "extern unsigned char far PherMapBN[];"
         },
         {
@@ -6820,7 +6820,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 625,
+          "line": 646,
           "declaration": "extern unsigned char far PherMapBN[];"
         }
       ],
@@ -6998,7 +6998,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 802,
+          "line": 908,
           "spelling": "PherMapRN",
           "role": "read",
           "anchor": "v = PherMapRN[mx >> 1][my >> 1];"
@@ -7006,7 +7006,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "GetSM",
-          "line": 708,
+          "line": 797,
           "spelling": "PherMapRN",
           "role": "read",
           "anchor": "v = PherMapRN[x][y];"
@@ -7014,7 +7014,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "SetSM",
-          "line": 733,
+          "line": 826,
           "spelling": "PherMapRN",
           "role": "write",
           "anchor": "PherMapRN[x][y] = val;"
@@ -7022,7 +7022,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 516,
+          "line": 564,
           "spelling": "PherMapRN",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapRN);"
@@ -7030,7 +7030,7 @@
         {
           "path": "src/ui/minimap.c",
           "function": "Mini_DrawMapI",
-          "line": 276,
+          "line": 292,
           "spelling": "PherMapRN",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapRN);"
@@ -7103,17 +7103,17 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 749,
+          "line": 850,
           "declaration": "extern unsigned char far PherMapRN[64][32];"
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 689,
+          "line": 774,
           "declaration": "extern unsigned char far PherMapRN[64][32];"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 208,
+          "line": 224,
           "declaration": "extern unsigned char far PherMapRN[];"
         },
         {
@@ -7123,7 +7123,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 627,
+          "line": 648,
           "declaration": "extern unsigned char far PherMapRN[];"
         }
       ],
@@ -7285,7 +7285,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 799,
+          "line": 905,
           "spelling": "PherMapBT",
           "role": "read",
           "anchor": "v = PherMapBT[mx >> 1][my >> 1];"
@@ -7293,7 +7293,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "GetSM",
-          "line": 705,
+          "line": 794,
           "spelling": "PherMapBT",
           "role": "read",
           "anchor": "v = PherMapBT[x][y];"
@@ -7301,7 +7301,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "SetSM",
-          "line": 730,
+          "line": 823,
           "spelling": "PherMapBT",
           "role": "write",
           "anchor": "PherMapBT[x][y] = val;"
@@ -7309,7 +7309,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 513,
+          "line": 561,
           "spelling": "PherMapBT",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapBT);"
@@ -7317,7 +7317,7 @@
         {
           "path": "src/ui/minimap.c",
           "function": "Mini_DrawMapI",
-          "line": 273,
+          "line": 289,
           "spelling": "PherMapBT",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapBT);"
@@ -7384,17 +7384,17 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 748,
+          "line": 849,
           "declaration": "extern unsigned char far PherMapBT[64][32];"
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 688,
+          "line": 773,
           "declaration": "extern unsigned char far PherMapBT[64][32];"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 207,
+          "line": 223,
           "declaration": "extern unsigned char far PherMapBT[];"
         },
         {
@@ -7404,7 +7404,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 626,
+          "line": 647,
           "declaration": "extern unsigned char far PherMapBT[];"
         }
       ],
@@ -7566,7 +7566,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DoCalcTile",
-          "line": 805,
+          "line": 911,
           "spelling": "PherMapRT",
           "role": "read",
           "anchor": "v = PherMapRT[mx >> 1][my >> 1];"
@@ -7574,7 +7574,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "GetSM",
-          "line": 711,
+          "line": 800,
           "spelling": "PherMapRT",
           "role": "read",
           "anchor": "v = PherMapRT[x][y];"
@@ -7582,7 +7582,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "SetSM",
-          "line": 736,
+          "line": 829,
           "spelling": "PherMapRT",
           "role": "write",
           "anchor": "PherMapRT[x][y] = val;"
@@ -7590,7 +7590,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_render_immediate",
-          "line": 519,
+          "line": 567,
           "spelling": "PherMapRT",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapRT);"
@@ -7598,7 +7598,7 @@
         {
           "path": "src/ui/minimap.c",
           "function": "Mini_DrawMapI",
-          "line": 279,
+          "line": 295,
           "spelling": "PherMapRT",
           "role": "read",
           "anchor": "map_expand_scent_colours(PherMapRT);"
@@ -7665,17 +7665,17 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 750,
+          "line": 851,
           "declaration": "extern unsigned char far PherMapRT[64][32];"
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 690,
+          "line": 775,
           "declaration": "extern unsigned char far PherMapRT[64][32];"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 209,
+          "line": 225,
           "declaration": "extern unsigned char far PherMapRT[];"
         },
         {
@@ -7685,7 +7685,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 628,
+          "line": 649,
           "declaration": "extern unsigned char far PherMapRT[];"
         }
       ],
@@ -8156,7 +8156,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 629,
+          "line": 650,
           "declaration": "extern unsigned char far HoleMapB[];"
         }
       ],
@@ -8412,7 +8412,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 630,
+          "line": 651,
           "declaration": "extern unsigned char far HoleMapR[];"
         }
       ],
@@ -8671,7 +8671,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 659,
+          "line": 680,
           "declaration": "extern unsigned char far LastNewHoleB[];"
         }
       ],
@@ -8902,7 +8902,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 657,
+          "line": 678,
           "declaration": "extern unsigned char far LastNewExitB[];"
         }
       ],
@@ -9139,7 +9139,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 660,
+          "line": 681,
           "declaration": "extern unsigned char far LastNewHoleR[];"
         }
       ],
@@ -9338,7 +9338,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 658,
+          "line": 679,
           "declaration": "extern unsigned char far LastNewExitR[];"
         }
       ],
@@ -9444,7 +9444,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 656,
+          "line": 677,
           "declaration": "extern unsigned char far LastFoodDrop[];"
         }
       ],
@@ -9524,7 +9524,7 @@
         {
           "path": "src/ui/view_commands.c",
           "function": "XferPatch",
-          "line": 443,
+          "line": 498,
           "spelling": "YMapSeeds",
           "role": "read",
           "anchor": "RandWorld(YMapSeeds[y][x], YMapPopB[x][y], YMapPopR[x][y], x, y);"
@@ -9563,12 +9563,12 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 633,
+          "line": 654,
           "declaration": "extern unsigned char far YMapSeeds[];"
         },
         {
           "path": "src/ui/view_commands.c",
-          "line": 409,
+          "line": 459,
           "declaration": "extern int far YMapSeeds[][12];"
         }
       ],
@@ -10238,7 +10238,7 @@
         {
           "path": "src/ui/cheats.c",
           "function": "CheatKeys",
-          "line": 117,
+          "line": 122,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "PlaceEggB(Dx8[SRand8()] + MeLocX, Dy8[SRand8()] + MeLocY, RRand(6) + 1);"
@@ -10246,7 +10246,7 @@
         {
           "path": "src/ui/cheats.c",
           "function": "CheatKeys",
-          "line": 121,
+          "line": 126,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "PlaceEggR(Dx8[SRand8()] + MeLocX, Dy8[SRand8()] + MeLocY, RRand(6) + 0x81);"
@@ -10254,7 +10254,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DrawSpider",
-          "line": 1261,
+          "line": 1389,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, BALLOON_SPIDER_PIXELS,"
@@ -10262,7 +10262,7 @@
         {
           "path": "src/ui/yellow_commands.c",
           "function": "DoTroph",
-          "line": 865,
+          "line": 913,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "newX = Dx8[index] + x;"
@@ -10270,7 +10270,7 @@
         {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommand",
-          "line": 1019,
+          "line": 1080,
           "spelling": "Dx8",
           "role": "read",
           "anchor": "YellowBirth(MePlane, MeLocX + Dx8[MeDir ^ 4] * 2,"
@@ -10434,12 +10434,12 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 1149,
+          "line": 1271,
           "declaration": "extern signed char far Dx8[8];"
         },
         {
           "path": "src/ui/yellow_commands.c",
-          "line": 854,
+          "line": 898,
           "declaration": "extern signed char far Dx8[8];"
         }
       ],
@@ -11109,7 +11109,7 @@
         {
           "path": "src/ui/cheats.c",
           "function": "CheatKeys",
-          "line": 117,
+          "line": 122,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "PlaceEggB(Dx8[SRand8()] + MeLocX, Dy8[SRand8()] + MeLocY, RRand(6) + 1);"
@@ -11117,7 +11117,7 @@
         {
           "path": "src/ui/cheats.c",
           "function": "CheatKeys",
-          "line": 121,
+          "line": 126,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "PlaceEggR(Dx8[SRand8()] + MeLocX, Dy8[SRand8()] + MeLocY, RRand(6) + 0x81);"
@@ -11125,7 +11125,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "DrawSpider",
-          "line": 1261,
+          "line": 1389,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, BALLOON_SPIDER_PIXELS,"
@@ -11133,7 +11133,7 @@
         {
           "path": "src/ui/yellow_commands.c",
           "function": "DoTroph",
-          "line": 866,
+          "line": 914,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "newY = Dy8[index] + y;"
@@ -11141,7 +11141,7 @@
         {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommand",
-          "line": 1020,
+          "line": 1081,
           "spelling": "Dy8",
           "role": "read",
           "anchor": "MeLocY + Dy8[MeDir ^ 4] * 2, 0x10, 1);"
@@ -11305,12 +11305,12 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 1148,
+          "line": 1270,
           "declaration": "extern signed char far Dy8[8];"
         },
         {
           "path": "src/ui/yellow_commands.c",
-          "line": 855,
+          "line": 899,
           "declaration": "extern signed char far Dy8[8];"
         }
       ],
@@ -11374,7 +11374,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 194,
+          "line": 212,
           "spelling": "Dx9",
           "role": "read",
           "anchor": "if (Dx9[dir])"
@@ -11382,7 +11382,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 195,
+          "line": 213,
           "spelling": "Dx9",
           "role": "read",
           "anchor": "x += Dx9[dir];"
@@ -11390,7 +11390,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpDig",
-          "line": 284,
+          "line": 307,
           "spelling": "Dx9",
           "role": "read",
           "anchor": "x += Dx9[dir];"
@@ -11428,7 +11428,7 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 166,
+          "line": 179,
           "declaration": "extern signed char far Dx9[];"
         }
       ],
@@ -11492,7 +11492,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "DropWall",
-          "line": 197,
+          "line": 215,
           "spelling": "Dy9",
           "role": "read",
           "anchor": "y += Dy9[dir];"
@@ -11500,7 +11500,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpDig",
-          "line": 285,
+          "line": 308,
           "spelling": "Dy9",
           "role": "read",
           "anchor": "y += Dy9[dir];"
@@ -11538,7 +11538,7 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 167,
+          "line": 180,
           "declaration": "extern signed char far Dy9[];"
         }
       ],
@@ -12137,7 +12137,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 332,
+          "line": 363,
           "spelling": "CTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = CTab[*q]; else buf++;"
@@ -12162,7 +12162,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 186,
+          "line": 202,
           "declaration": "extern unsigned char far CTab[];"
         }
       ],
@@ -12206,7 +12206,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 326,
+          "line": 357,
           "spelling": "HTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = HTab[*q]; else buf++;"
@@ -12231,7 +12231,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 185,
+          "line": 201,
           "declaration": "extern unsigned char far HTab[];"
         }
       ],
@@ -12275,7 +12275,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 436,
+          "line": 475,
           "spelling": "CTabR",
           "role": "read",
           "anchor": "if (!fresh) *buf++ = CTabR[*q >> 2]; else buf++;"
@@ -12300,7 +12300,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 195,
+          "line": 211,
           "declaration": "extern unsigned char far CTabR[];"
         }
       ],
@@ -12344,7 +12344,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 346,
+          "line": 377,
           "spelling": "bw_CTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_CTab[*q]; else buf++;"
@@ -12369,7 +12369,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 189,
+          "line": 205,
           "declaration": "extern unsigned char far bw_CTab[];"
         }
       ],
@@ -12413,7 +12413,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 340,
+          "line": 371,
           "spelling": "bw_HTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_HTab[*q]; else buf++;"
@@ -12438,7 +12438,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 188,
+          "line": 204,
           "declaration": "extern unsigned char far bw_HTab[];"
         }
       ],
@@ -12482,7 +12482,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_nest_colours",
-          "line": 419,
+          "line": 458,
           "spelling": "bw_CTabR",
           "role": "read",
           "anchor": "if (!fresh) *buf++ = bw_CTabR[*q >> 2]; else buf++;"
@@ -12507,7 +12507,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 194,
+          "line": 210,
           "declaration": "extern unsigned char far bw_CTabR[];"
         }
       ],
@@ -12551,7 +12551,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 326,
+          "line": 357,
           "spelling": "LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = HTab[*q]; else buf++;"
@@ -12559,7 +12559,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 332,
+          "line": 363,
           "spelling": "LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = LTab[c >> 3]; else if (!fresh) *buf++ = CTab[*q]; else buf++;"
@@ -12584,7 +12584,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 184,
+          "line": 200,
           "declaration": "extern unsigned char far LTab[];"
         }
       ],
@@ -12628,7 +12628,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 340,
+          "line": 371,
           "spelling": "bw_LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_HTab[*q]; else buf++;"
@@ -12636,7 +12636,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 346,
+          "line": 377,
           "spelling": "bw_LTab",
           "role": "read",
           "anchor": "if (c) *buf++ = bw_LTab[c >> 3]; else if (!fresh) *buf++ = bw_CTab[*q]; else buf++;"
@@ -12661,7 +12661,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/map_window.c",
-          "line": 187,
+          "line": 203,
           "declaration": "extern unsigned char far bw_LTab[];"
         }
       ],
@@ -12921,7 +12921,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "edit_load_terrain_tiles",
-          "line": 183,
+          "line": 205,
           "spelling": "TERRAINset",
           "role": "write",
           "anchor": "TERRAINset = set;"
@@ -12929,7 +12929,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 322,
+          "line": 353,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset == 1) {"
@@ -12937,7 +12937,7 @@
         {
           "path": "src/ui/map_window.c",
           "function": "map_generate_surface_colours",
-          "line": 336,
+          "line": 367,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset == 1) {"
@@ -12945,7 +12945,7 @@
         {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
-          "line": 573,
+          "line": 594,
           "spelling": "TERRAINset",
           "role": "read",
           "anchor": "if (TERRAINset != 1)"
@@ -13048,12 +13048,12 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 165,
+          "line": 182,
           "declaration": "extern int far TERRAINset;"
         },
         {
           "path": "src/ui/map_window.c",
-          "line": 183,
+          "line": 199,
           "declaration": "extern int far TERRAINset;"
         },
         {
@@ -13189,7 +13189,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "OverlayTileSet",
-          "line": 207,
+          "line": 233,
           "spelling": "Barrier",
           "role": "write",
           "anchor": "Barrier = 0x90;"
@@ -13197,7 +13197,7 @@
         {
           "path": "src/ui/edit_view.c",
           "function": "OverlayTileSet",
-          "line": 210,
+          "line": 236,
           "spelling": "Barrier",
           "role": "write",
           "anchor": "Barrier = 0x50;"
@@ -13250,12 +13250,12 @@
         },
         {
           "path": "src/ui/edit_view.c",
-          "line": 200,
+          "line": 222,
           "declaration": "extern int far Barrier;"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 708,
+          "line": 729,
           "declaration": "extern unsigned char far Barrier[];"
         }
       ],
@@ -15421,7 +15421,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 457,
+          "line": 505,
           "spelling": "Tindex",
           "role": "write",
           "anchor": "Tindex = FindInAList(kx, ky);"
@@ -15429,7 +15429,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 458,
+          "line": 506,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "if (Tindex >= 0) {"
@@ -15437,7 +15437,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 459,
+          "line": 507,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "DeadAntHere(kx, ky, AlistT[Tindex] & 0x80);"
@@ -15445,7 +15445,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 460,
+          "line": 508,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "AlistT[Tindex] = 0;"
@@ -15453,7 +15453,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 473,
+          "line": 521,
           "spelling": "Tindex",
           "role": "write",
           "anchor": "Tindex = FindInBList(kx, ky, v);"
@@ -15461,7 +15461,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 474,
+          "line": 522,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "if (Tindex >= 0) {"
@@ -15469,7 +15469,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 475,
+          "line": 523,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "BlistT[Tindex] = 0;"
@@ -15477,7 +15477,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 483,
+          "line": 531,
           "spelling": "Tindex",
           "role": "write",
           "anchor": "Tindex = FindInRList(kx, ky, v);"
@@ -15485,7 +15485,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 484,
+          "line": 532,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "if (Tindex >= 0) {"
@@ -15493,7 +15493,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 485,
+          "line": 533,
           "spelling": "Tindex",
           "role": "read",
           "anchor": "RlistT[Tindex] = 0;"
@@ -15577,7 +15577,7 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 423,
+          "line": 466,
           "declaration": "extern int far Tindex;"
         }
       ],
@@ -15669,7 +15669,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtB",
-          "line": 610,
+          "line": 680,
           "spelling": "TileTotXB",
           "role": "read_write",
           "anchor": "TileTotXB -= x;"
@@ -15677,7 +15677,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtB",
-          "line": 611,
+          "line": 681,
           "spelling": "TileTotXB",
           "role": "read",
           "anchor": "if (TileTotXB < 0)"
@@ -15685,7 +15685,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtB",
-          "line": 612,
+          "line": 682,
           "spelling": "TileTotXB",
           "role": "write",
           "anchor": "TileTotXB = 0;"
@@ -15733,12 +15733,12 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 599,
+          "line": 665,
           "declaration": "extern long far TileTotXB;"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 646,
+          "line": 667,
           "declaration": "extern unsigned char far TileTotXB[];"
         }
       ],
@@ -15858,7 +15858,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 866,
+          "line": 887,
           "declaration": "extern unsigned char far TileMassXB[];"
         }
       ],
@@ -15950,7 +15950,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtB",
-          "line": 613,
+          "line": 683,
           "spelling": "TileTotYB",
           "role": "read_write",
           "anchor": "TileTotYB -= y;"
@@ -15958,7 +15958,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtB",
-          "line": 614,
+          "line": 684,
           "spelling": "TileTotYB",
           "role": "read",
           "anchor": "if (TileTotYB < 0)"
@@ -15966,7 +15966,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtB",
-          "line": 615,
+          "line": 685,
           "spelling": "TileTotYB",
           "role": "write",
           "anchor": "TileTotYB = 0;"
@@ -16014,12 +16014,12 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 600,
+          "line": 666,
           "declaration": "extern long far TileTotYB;"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 648,
+          "line": 669,
           "declaration": "extern unsigned char far TileTotYB[];"
         }
       ],
@@ -16139,7 +16139,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 868,
+          "line": 889,
           "declaration": "extern unsigned char far TileMassYB[];"
         }
       ],
@@ -16327,7 +16327,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtB",
-          "line": 609,
+          "line": 679,
           "spelling": "TilesDugB",
           "role": "read",
           "anchor": "if (TilesDugB > 1) {"
@@ -16335,7 +16335,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtB",
-          "line": 616,
+          "line": 686,
           "spelling": "TilesDugB",
           "role": "read_write",
           "anchor": "--TilesDugB;"
@@ -16397,12 +16397,12 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 598,
+          "line": 664,
           "declaration": "extern int far TilesDugB;"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 870,
+          "line": 891,
           "declaration": "extern unsigned char far TilesDugB[];"
         }
       ],
@@ -16494,7 +16494,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtR",
-          "line": 639,
+          "line": 713,
           "spelling": "TileTotXR",
           "role": "read_write",
           "anchor": "TileTotXR -= x;"
@@ -16502,7 +16502,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtR",
-          "line": 640,
+          "line": 714,
           "spelling": "TileTotXR",
           "role": "read",
           "anchor": "if (TileTotXR < 0)"
@@ -16510,7 +16510,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtR",
-          "line": 641,
+          "line": 715,
           "spelling": "TileTotXR",
           "role": "write",
           "anchor": "TileTotXR = 0;"
@@ -16558,12 +16558,12 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 628,
+          "line": 698,
           "declaration": "extern long far TileTotXR;"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 647,
+          "line": 668,
           "declaration": "extern unsigned char far TileTotXR[];"
         }
       ],
@@ -16683,7 +16683,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 867,
+          "line": 888,
           "declaration": "extern unsigned char far TileMassXR[];"
         }
       ],
@@ -16775,7 +16775,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtR",
-          "line": 642,
+          "line": 716,
           "spelling": "TileTotYR",
           "role": "read_write",
           "anchor": "TileTotYR -= y;"
@@ -16783,7 +16783,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtR",
-          "line": 643,
+          "line": 717,
           "spelling": "TileTotYR",
           "role": "read",
           "anchor": "if (TileTotYR < 0)"
@@ -16791,7 +16791,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtR",
-          "line": 644,
+          "line": 718,
           "spelling": "TileTotYR",
           "role": "write",
           "anchor": "TileTotYR = 0;"
@@ -16839,12 +16839,12 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 629,
+          "line": 699,
           "declaration": "extern long far TileTotYR;"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 649,
+          "line": 670,
           "declaration": "extern unsigned char far TileTotYR[];"
         }
       ],
@@ -16964,7 +16964,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 869,
+          "line": 890,
           "declaration": "extern unsigned char far TileMassYR[];"
         }
       ],
@@ -17104,7 +17104,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtR",
-          "line": 638,
+          "line": 712,
           "spelling": "TilesDugR",
           "role": "read",
           "anchor": "if (TilesDugR > 1) {"
@@ -17112,7 +17112,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "FillDirtR",
-          "line": 645,
+          "line": 719,
           "spelling": "TilesDugR",
           "role": "read_write",
           "anchor": "--TilesDugR;"
@@ -17166,12 +17166,12 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 627,
+          "line": 697,
           "declaration": "extern int far TilesDugR;"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 871,
+          "line": 892,
           "declaration": "extern unsigned char far TilesDugR[];"
         }
       ],
@@ -17319,7 +17319,7 @@
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 876,
+          "line": 897,
           "declaration": "extern unsigned char far WaterTable[];"
         }
       ],
@@ -17477,7 +17477,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "IncFoodHere",
-          "line": 521,
+          "line": 574,
           "spelling": "FoodA",
           "role": "read",
           "anchor": "if (FoodA > 0)"
@@ -17485,7 +17485,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "IncFoodHere",
-          "line": 522,
+          "line": 575,
           "spelling": "FoodA",
           "role": "read_write",
           "anchor": "FoodA--;"
@@ -17493,7 +17493,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "IncFoodHere",
-          "line": 537,
+          "line": 590,
           "spelling": "FoodA",
           "role": "read_write",
           "anchor": "FoodA++;"
@@ -17501,7 +17501,7 @@
         {
           "path": "src/ui/history_window.c",
           "function": "HistUpdate",
-          "line": 305,
+          "line": 332,
           "spelling": "FoodA",
           "role": "read",
           "anchor": "H_FoodA[HistStart] = FoodA;"
@@ -17509,7 +17509,7 @@
         {
           "path": "src/ui/view_commands.c",
           "function": "SubtractFood",
-          "line": 97,
+          "line": 109,
           "spelling": "FoodA",
           "role": "write",
           "anchor": "FoodA = 0;"
@@ -17569,22 +17569,22 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 496,
+          "line": 544,
           "declaration": "extern int far FoodA;"
         },
         {
           "path": "src/ui/history_window.c",
-          "line": 294,
+          "line": 316,
           "declaration": "extern int far FoodA;"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 760,
+          "line": 781,
           "declaration": "extern unsigned char far FoodA[];"
         },
         {
           "path": "src/ui/view_commands.c",
-          "line": 87,
+          "line": 95,
           "declaration": "extern int far FoodA;"
         }
       ],
@@ -17734,7 +17734,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "IncFoodHere",
-          "line": 524,
+          "line": 577,
           "spelling": "FoodB",
           "role": "read",
           "anchor": "if (FoodB > 0)"
@@ -17742,7 +17742,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "IncFoodHere",
-          "line": 525,
+          "line": 578,
           "spelling": "FoodB",
           "role": "read_write",
           "anchor": "FoodB--;"
@@ -17750,7 +17750,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "IncFoodHere",
-          "line": 539,
+          "line": 592,
           "spelling": "FoodB",
           "role": "read_write",
           "anchor": "FoodB++;"
@@ -17758,7 +17758,7 @@
         {
           "path": "src/ui/history_window.c",
           "function": "HistUpdate",
-          "line": 301,
+          "line": 328,
           "spelling": "FoodB",
           "role": "read",
           "anchor": "H_BFood[HistStart] = FoodB;"
@@ -17817,17 +17817,17 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 497,
+          "line": 545,
           "declaration": "extern int far FoodB;"
         },
         {
           "path": "src/ui/history_window.c",
-          "line": 290,
+          "line": 312,
           "declaration": "extern int far FoodB;"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 761,
+          "line": 782,
           "declaration": "extern unsigned char far FoodB[];"
         }
       ],
@@ -17977,7 +17977,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "IncFoodHere",
-          "line": 527,
+          "line": 580,
           "spelling": "FoodR",
           "role": "read",
           "anchor": "if (FoodR > 0)"
@@ -17985,7 +17985,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "IncFoodHere",
-          "line": 528,
+          "line": 581,
           "spelling": "FoodR",
           "role": "read_write",
           "anchor": "FoodR--;"
@@ -17993,7 +17993,7 @@
         {
           "path": "src/ui/experiment_tools.c",
           "function": "IncFoodHere",
-          "line": 541,
+          "line": 594,
           "spelling": "FoodR",
           "role": "read_write",
           "anchor": "FoodR++;"
@@ -18001,7 +18001,7 @@
         {
           "path": "src/ui/history_window.c",
           "function": "HistUpdate",
-          "line": 302,
+          "line": 329,
           "spelling": "FoodR",
           "role": "read",
           "anchor": "H_RFood[HistStart] = FoodR;"
@@ -18065,17 +18065,17 @@
         },
         {
           "path": "src/ui/experiment_tools.c",
-          "line": 498,
+          "line": 546,
           "declaration": "extern int far FoodR;"
         },
         {
           "path": "src/ui/history_window.c",
-          "line": 291,
+          "line": 313,
           "declaration": "extern int far FoodR;"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 762,
+          "line": 783,
           "declaration": "extern unsigned char far FoodR[];"
         }
       ],
@@ -18178,7 +18178,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/save_load.c",
-          "line": 676,
+          "line": 697,
           "declaration": "extern unsigned char far RxTab[];"
         }
       ],
@@ -18281,7 +18281,7 @@
       "consumer_declarations": [
         {
           "path": "src/ui/save_load.c",
-          "line": 677,
+          "line": 698,
           "declaration": "extern unsigned char far RyTab[];"
         }
       ],

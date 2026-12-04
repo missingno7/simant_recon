@@ -28,6 +28,10 @@ extern int far hScrollMax;
 extern Point far MapPnt;
 extern void far ui_right_step_noop(void);
 
+/*
+ * Increase the saved Edit origin by n tiles, clamp at hScrollMax and finish the horizontal
+ * redraw; return one only when the requested origin did not exceed the bound.
+ */
 int far goStepRight(int n)
 {
     register int moved;
@@ -47,6 +51,10 @@ int far goStepRight(int n)
 
 extern void far ui_left_step_noop(void);
 
+/*
+ * Decrease the saved Edit origin by n tiles, clamp at zero and finish the horizontal
+ * redraw; return one only when the requested origin did not cross the bound.
+ */
 int far goStepLeft(int n)
 {
     register int moved;
@@ -67,6 +75,10 @@ int far goStepLeft(int n)
 extern int far vScrollMax;
 extern void far ui_down_step_noop(void);
 
+/*
+ * Increase the saved Edit origin by n rows, clamp at vScrollMax and finish the vertical
+ * redraw; return one only when the requested origin did not exceed the bound.
+ */
 int far goStepDown(int n)
 {
     register int moved;
@@ -86,6 +98,10 @@ int far goStepDown(int n)
 
 extern void far ui_up_step_noop(void);
 
+/*
+ * Decrease the saved Edit origin by n rows, clamp at zero and finish the vertical redraw;
+ * return one only when the requested origin did not cross the bound.
+ */
 int far goStepUp(int n)
 {
     register int moved;
@@ -106,6 +122,10 @@ int far goStepUp(int n)
 extern void far ui_ne_y_step_noop(void);
 extern void far ui_diag_x_step_noop(void);
 
+/*
+ * Move the saved Edit origin one tile northeast, clamping each axis; step controls hook
+ * calls, not distance. Return whether either axis avoided clamping, then redraw.
+ */
 int far goStepNE(int step)
 {
     register int moved;
@@ -132,6 +152,10 @@ int far goStepNE(int step)
 
 extern void far ui_diag_y_step_noop(void);
 
+/*
+ * Move the saved Edit origin one tile southeast, clamping each axis; step controls hook
+ * calls, not distance. Return whether either axis avoided clamping, then redraw.
+ */
 int far goStepSE(int step)
 {
     register int moved;
@@ -157,6 +181,10 @@ int far goStepSE(int step)
     return moved;
 }
 
+/*
+ * Move the saved Edit origin one tile southwest, clamping each axis; step controls hook
+ * calls, not distance. Return whether either axis avoided clamping, then redraw.
+ */
 int far goStepSW(int step)
 {
     register int moved;
@@ -181,6 +209,10 @@ int far goStepSW(int step)
     return moved;
 }
 
+/*
+ * Move the saved Edit origin one tile northwest, clamping each axis; step controls hook
+ * calls, not distance. Return whether either axis avoided clamping, then redraw.
+ */
 int far goStepNW(int step)
 {
     register int moved;
@@ -213,6 +245,10 @@ extern Point far RMapPnt;
 extern void far UpdateEdit(void);
 extern void far edit_post_update_noop(void);
 
+/*
+ * Store both camera-center coordinates for the selected surface/nest plane and update
+ * Edit; redraw-admitted RNG/speech effects remain active.
+ */
 void far FinishDiagStep(void)
 {
     switch (MapPlane) {
@@ -233,6 +269,10 @@ void far FinishDiagStep(void)
     edit_post_update_noop();
 }
 
+/*
+ * Store the horizontal camera center for the selected surface/nest plane and update Edit;
+ * redraw-admitted RNG/speech effects remain active.
+ */
 void far FinishHorzStep(void)
 {
     switch (MapPlane) {
@@ -250,6 +290,10 @@ void far FinishHorzStep(void)
     edit_post_update_noop();
 }
 
+/*
+ * Store the vertical camera center for the selected surface/nest plane and update Edit;
+ * redraw-admitted RNG/speech effects remain active.
+ */
 void far FinishVertStep(void)
 {
     switch (MapPlane) {

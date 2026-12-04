@@ -45,6 +45,11 @@ extern long far map_message_deadline;
 extern char far * far mapMessage;
 extern int far map_yard_redraw_pending;
 
+/*
+ * Post the same ribbon to Edit and Map, honoring non-forced message suppression;
+ * nonnegative duration sets software deadlines to TickCount()+duration*3/2, negative
+ * duration makes them indefinite. Changed pointers mark redraw state.
+ */
 void far EditMessage(char far *message, long duration, int mode)
 {
     if (mode == 0 && (OptionStates[OPTION_MESSAGES] == 0 || editMessage != 0L)) {

@@ -116,6 +116,10 @@ void far OpenMiniMapWin(void);
 void far DrawMiniMapCursor(void);
 void far EraseMiniMapCursor(void);
 
+/*
+ * Select Experimental tools or switch Quick/Experimental play in place, updating player
+ * Life, mode, spider state and tool icons in both views.
+ */
 void far MapToolsMenu(void)
 {
     struct Rect r;
@@ -173,6 +177,10 @@ void far MapToolsMenu(void)
 }
 
 
+/*
+ * Convert Map pixels to tile/click commands or drag the Edit camera, persisting its origin
+ * and admitting Edit redraw effects; double click opens Edit.
+ */
 void far MapAreaEvent(struct Event far *ev)
 {
     struct Pt last;
@@ -217,6 +225,10 @@ void far MapAreaEvent(struct Event far *ev)
 }
 
 
+/*
+ * Convert one generated map row to the selected display's minimap bitmap packing, using
+ * multiplier for surface/nest width.
+ */
 void far Mini_MakeTable(char far *src, char far *dst, int y)
 {
     switch (gfx_display_mode) {
@@ -243,6 +255,10 @@ void far Mini_MakeTable(char far *src, char far *dst, int y)
 }
 
 
+/*
+ * Generate and paint 64 minimap rows from Life/terrain or selected scent, using shared map
+ * buffers and allocating temporary ones when mapMem is zero.
+ */
 void far Mini_DrawMapI(void)
 {
     char far *table;
@@ -303,6 +319,10 @@ void far Mini_DrawMapI(void)
 }
 
 
+/*
+ * Open the scaled minimap and track camera dragging until closure; convert pixels to
+ * tiles, update saved Edit origin and run ordinary Edit redraw effects.
+ */
 void far OpenMiniMapWin(void)
 {
     struct Pt pt;
@@ -355,6 +375,10 @@ void far OpenMiniMapWin(void)
 }
 
 
+/*
+ * Compute and invert the Edit viewport outline in minimap pixels, retaining its rectangle
+ * and visible flag.
+ */
 void far DrawMiniMapCursor(void)
 {
     miniMapCursorRect.left = MapPnt[0] * minimap_x_scale + miniMapRect.left + minimap_side_margin_pixels;
@@ -365,6 +389,10 @@ void far DrawMiniMapCursor(void)
     miniCursorOn = 1;
 }
 
+/*
+ * Invert the retained minimap viewport outline again and clear its visible flag; callers
+ * must ensure it was drawn.
+ */
 void far EraseMiniMapCursor(void)
 {
     GRectInvOutline(&miniMapCursorRect, 1);

@@ -17,6 +17,7 @@ except for a recorded rename. Review pins (`path` + `sha256`) are only reported.
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import re
@@ -67,6 +68,22 @@ class Sources:
                                   capture_output=True).stdout
             self.old[path] = data.decode('utf-8', errors='replace').splitlines() if data else None
         return self.old[path]
+
+    def line_map(self, path):
+        """1-based REV line -> current line, for lines a line diff keeps unchanged."""
+        if not hasattr(self, 'maps'):
+            self.maps = {}
+        if path not in self.maps:
+            old, new = self.at_revision(path), self.lines(path)
+            mapping = {}
+            if old is not None and new is not None:
+                matcher = difflib.SequenceMatcher(None, old, new, autojunk=False)
+                for tag, i1, i2, j1, _ in matcher.get_opcodes():
+                    if tag == 'equal':
+                        for k in range(i2 - i1):
+                            mapping[i1 + k + 1] = j1 + k + 1
+            self.maps[path] = mapping
+        return self.maps[path]
 
     def normalized(self, text, renamed):
         """Compare spellings: expand include/*_ids.h macros, apply renames, normalize ints."""
@@ -133,6 +150,12 @@ def nearest(lines, text, line):
 def repair(obj, path_key, text_key, sources, renamed):
     path, line, text = obj[path_key], obj['line'], obj[text_key]
     lines = sources.lines(path)
+    if lines and sources.since:
+        # Exact transport first: a repeated anchor text may also occur at the old line number.
+        old = sources.at_revision(path)
+        mapped = sources.line_map(path).get(line)
+        if old and 0 < line <= len(old) and at(old, line, text) and mapped and at(lines, mapped, text):
+            return ('ok', None) if mapped == line else ('moved', {path_key: path, 'line': mapped, text_key: text})
     if lines and at(lines, line, text):
         return 'ok', None
     if lines is None and not sources.ours(path):
@@ -224,7 +247,42 @@ def repair_range(obj, sources, renamed):
             start = min(hits, key=lambda n: (abs(n - first), n))
             return 'respelled', {'first': start, 'last': start + span - 1,
                                  'sha256': block_hash(lines[start - 1:start - 1 + span])}
+        # Comments inserted inside the range: its code lines must reappear unchanged
+        # (after normalization) and consecutively among the current code lines.
+        old_code = [sources.normalized(line, renamed) for _, line in code_lines(old[first - 1:last])]
+        current = code_lines(lines)
+        keys_now = [sources.normalized(line, renamed) for _, line in current]
+        size = len(old_code)
+        hits = [k for k in range(len(keys_now) - size + 1) if size and keys_now[k:k + size] == old_code]
+        if hits:
+            k = min(hits, key=lambda h: (abs(current[h][0] + 1 - first), h))
+            start, end = current[k][0] + 1, current[k + size - 1][0] + 1
+            return 'respelled', {'first': start, 'last': end, 'sha256': block_hash(lines[start - 1:end])}
     return 'missing', None
+
+
+def code_lines(lines):
+    """(index, line) of lines that are not blank, comment-only or inside a block comment."""
+    result, inside = [], False
+    for index, line in enumerate(lines):
+        text = line.strip()
+        if inside:
+            if '*/' in text:
+                inside = False
+                rest = text.split('*/', 1)[1].strip()
+                if rest:
+                    result.append((index, line))
+            continue
+        if not text or text.startswith('//'):
+            continue
+        if text.startswith('/*'):
+            if '*/' not in text:
+                inside = True
+            elif text.split('*/', 1)[1].strip():
+                result.append((index, line))
+            continue
+        result.append((index, line))
+    return result
 
 
 def walk(obj, visit):

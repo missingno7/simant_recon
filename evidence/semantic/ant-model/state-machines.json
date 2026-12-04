@@ -125,12 +125,12 @@
           "citations": [
             {
               "path": "src/ui/save_load.c",
-              "line": 587,
+              "line": 608,
               "text": "for (i = ListIndexA; i >= 0; i--)"
             },
             {
               "path": "src/ui/save_load.c",
-              "line": 593,
+              "line": 614,
               "text": "if (MeMode == 0)"
             }
           ]
@@ -496,7 +496,7 @@
           "citations": [
             {
               "path": "src/ui/yard_window.c",
-              "line": 119,
+              "line": 123,
               "text": "FlyAwayB = 200;"
             }
           ]
@@ -1153,7 +1153,7 @@
           "citations": [
             {
               "path": "src/ui/yellow_commands.c",
-              "line": 124,
+              "line": 129,
               "text": "MeCmd = ((MeColor ^ life) & 0x80) ? 3 : 4;"
             }
           ]
@@ -2197,12 +2197,12 @@
       ],
       [
         "Surface handlers",
-        "GoInNest â†’ AddAntToBList/AddAntToRList",
+        "GoInNest \u0102\u02d8\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 AddAntToBList/AddAntToRList",
         "Caller found an applicable hole. x<64 chooses B, else R, independent of colony. Compact if full, abort if still full. At (surface y,1) preserve M and S and packed upper T; direction becomes 4. Clear A T and Life after add."
       ],
       [
         "Nest handlers",
-        "GetOutB/GetOutR â†’ ExitHole",
+        "GetOutB/GetOutR \u0102\u02d8\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 ExitHole",
         "TryMoveDir, DoDigIn, DoDigOut and black DoFoodIn can reach top with candidate y<1. The row-zero tile must equal 0x18. Temporarily clear nest T, create missing hole, append in first valid MapA<0x50 neighbour. Preserve M and upper T, choose SRand8 direction. On exit failure restore original T and force M0 with S unchanged. A full surface may write slot 1000 and report success despite no iterated slot."
       ],
       [
@@ -2211,28 +2211,28 @@
         "After accepted move, target MapR==0x14 moves the ant via the underground link. Clear R T/Life; replace type with red worker if (newattr&0x7f)<0x30 else red soldier, randomize direction, set M3,S0; LifeB is written even when the add was at capacity."
       ],
       [
-        "TallyModePop â†’ MakeRedInitiator",
-        "DoRedInitiator â†’ GetNewRedTask â†’ UnRecruitRed/RecruitRed",
+        "TallyModePop \u0102\u02d8\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 MakeRedInitiator",
+        "DoRedInitiator \u0102\u02d8\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 GetNewRedTask \u0102\u02d8\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 UnRecruitRed/RecruitRed",
         "Tally from dispatch-entry modes, before DoAntMoveY. If TemRModePop[19]<1 and BpopT>=30, highest-index red A slot becomes caste6, M19,S0. New red task first releases live red M6 surface to M0 preserving S. RecruitRed descends A, takes only red caste 2/6 excluding M6 and M19 while need>0, sets M6,S0. Task 2 uses player location and ModePopB[5]; otherwise food-target task takes red worker+soldier count divided by 4 if below 20 or 8 otherwise."
       ],
       [
-        "YellowCommand 1â€“3",
+        "YellowCommand 1\u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u015b3",
         "Recruit",
         "MeMode<=1. Descend A then B for counts 5/10/1000, selecting live black caste2/6 with M!=6; M6,S0. No R list recruitment."
       ],
       [
-        "YellowCommand 4â€“5 or YellowDeath",
+        "YellowCommand 4\u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u015b5 or YellowDeath",
         "UnRecruit",
         "Budget is TemBModePop[6]/2 for cmd4 or TemBModePop[6]+100 for cmd5/death. Descend A,B,R. On live black M6 release to M0 in A/B or M7 in R. Preserve S and T."
       ],
       [
         "processEdit tool 10",
-        "ExchangeLives â†’ DoLifeExchange",
+        "ExchangeLives \u0102\u02d8\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 DoLifeExchange",
         "Ordinary ant target must exist and be a non-yellow list entry. Red targets need Alt and Shift; caste0,10,11,14,15 also need debug enable. Queen-tail selection resolves the paired head; target slot(s) clear. Previous player ant is re-added in mode0 or mode9 for exact MeType==0x60; dirt is stripped, carried-egg S can be preserved, and head may add a tail. For the spider target branch, surface empty/nonpositive Life and distance<0x200 permit release and MeMode1. Earlier writes are not rolled back if a later add fails."
       ],
       [
-        "DoAntSim â†’ DoAntMoveY",
-        "GetAntIndex â†’ SetAntIndex",
+        "DoAntSim \u0102\u02d8\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 DoAntMoveY",
+        "GetAntIndex \u0102\u02d8\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 SetAntIndex",
         "MeMoveMe and MeCmd>=3 validate target plane, index and T high nibble. Command4 completion with GetDir-1>=0 and (tattr&0x70)!=0x60 pastes target X,Y,M,S and T with replaced direction into list MePlane, using the target slot index. Command3 calls YellowFight instead."
       ],
       [
@@ -2246,7 +2246,7 @@
         "After SRand32()==0 and colony swarm count<50, remove A slot and Life. CurGameType==2 increments colony count, then SRand16()==0 adds queen storage. No list record, caste, mode or S is stored in the swarm. Yard population and patch world generation create new list records rather than restore flying ones."
       ],
       [
-        "DoAntSim â†’ DoWater â†’ AddWater",
+        "DoAntSim \u0102\u02d8\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 DoWater \u0102\u02d8\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 AddWater",
         "DrownBList/DrownRList",
         "On newly flooded row, for each live ant of caste1..11 with matching Y set M17, preserving S/T. Same-colony dispatch treats M17 as drowning. Invading ants use the foreign dispatch path independent of this mode."
       ],
@@ -2569,12 +2569,12 @@
       "citations": [
         {
           "path": "src/ui/save_load.c",
-          "line": 136,
+          "line": 142,
           "text": "if ((r = read(fd, p->data, n = p->count * p->size)) != n)"
         },
         {
           "path": "src/ui/save_load.c",
-          "line": 587,
+          "line": 608,
           "text": "for (i = ListIndexA; i >= 0; i--)"
         }
       ],
@@ -19349,7 +19349,7 @@
         "site": {
           "path": "src/ui/editor_menus.c",
           "function": "EditToolsMenu",
-          "line": 84,
+          "line": 92,
           "column": 9,
           "kind": "store",
           "targets": [
@@ -19384,7 +19384,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ClearLifeB",
-          "line": 302,
+          "line": 329,
           "column": 13,
           "kind": "store",
           "targets": [
@@ -19410,7 +19410,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ClearLifeR",
-          "line": 320,
+          "line": 351,
           "column": 13,
           "kind": "store",
           "targets": [
@@ -19436,7 +19436,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 460,
+          "line": 508,
           "column": 25,
           "kind": "store",
           "targets": [
@@ -19480,7 +19480,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 475,
+          "line": 523,
           "column": 25,
           "kind": "store",
           "targets": [
@@ -19524,7 +19524,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpKillAnts",
-          "line": 485,
+          "line": 533,
           "column": 25,
           "kind": "store",
           "targets": [
@@ -19568,7 +19568,7 @@
         "site": {
           "path": "src/ui/minimap.c",
           "function": "MapToolsMenu",
-          "line": 134,
+          "line": 138,
           "column": 9,
           "kind": "store",
           "targets": [
@@ -19603,7 +19603,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "KillSomeAnts",
-          "line": 65,
+          "line": 73,
           "column": 17,
           "kind": "store",
           "targets": [
@@ -19634,7 +19634,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "KillSomeAnts",
-          "line": 73,
+          "line": 81,
           "column": 21,
           "kind": "store",
           "targets": [
@@ -19670,7 +19670,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowBirth",
-          "line": 376,
+          "line": 402,
           "column": 5,
           "kind": "store",
           "targets": [
@@ -19685,7 +19685,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 509,
+          "line": 541,
           "column": 13,
           "kind": "store",
           "targets": [
@@ -19711,7 +19711,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 598,
+          "line": 630,
           "column": 63,
           "kind": "store",
           "targets": [
@@ -19737,7 +19737,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 611,
+          "line": 643,
           "column": 40,
           "kind": "store",
           "targets": [
@@ -19768,7 +19768,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 625,
+          "line": 657,
           "column": 40,
           "kind": "store",
           "targets": [
@@ -19804,7 +19804,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 639,
+          "line": 671,
           "column": 40,
           "kind": "store",
           "targets": [
@@ -19845,7 +19845,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 666,
+          "line": 698,
           "column": 13,
           "kind": "store",
           "targets": [
@@ -19891,7 +19891,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 669,
+          "line": 701,
           "column": 9,
           "kind": "store",
           "targets": [
@@ -28936,7 +28936,7 @@
         "site": {
           "path": "src/startup/game_session.c",
           "function": "NewGame",
-          "line": 275,
+          "line": 305,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -28961,7 +28961,7 @@
         "site": {
           "path": "src/startup/game_session.c",
           "function": "NewGame",
-          "line": 303,
+          "line": 333,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -28991,7 +28991,7 @@
         "site": {
           "path": "src/startup/main.c",
           "function": "main",
-          "line": 118,
+          "line": 124,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -29005,7 +29005,7 @@
         "site": {
           "path": "src/startup/main.c",
           "function": "main",
-          "line": 134,
+          "line": 140,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29025,7 +29025,7 @@
         "site": {
           "path": "src/ui/cheats.c",
           "function": "CheatKeys",
-          "line": 110,
+          "line": 115,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -29058,7 +29058,7 @@
         "site": {
           "path": "src/ui/cheats.c",
           "function": "CheatKeys",
-          "line": 113,
+          "line": 118,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -29091,7 +29091,7 @@
         "site": {
           "path": "src/ui/cheats.c",
           "function": "CheatKeys",
-          "line": 117,
+          "line": 122,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29129,7 +29129,7 @@
         "site": {
           "path": "src/ui/cheats.c",
           "function": "CheatKeys",
-          "line": 121,
+          "line": 126,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29167,7 +29167,7 @@
         "site": {
           "path": "src/ui/edit_view.c",
           "function": "ProcEditEvent",
-          "line": 508,
+          "line": 563,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -29191,7 +29191,7 @@
         "site": {
           "path": "src/ui/edit_view.c",
           "function": "ProcEditEvent",
-          "line": 517,
+          "line": 572,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -29214,7 +29214,7 @@
         "site": {
           "path": "src/ui/editor_menus.c",
           "function": "EditToolsMenu",
-          "line": 98,
+          "line": 106,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29253,7 +29253,7 @@
         "site": {
           "path": "src/ui/editor_menus.c",
           "function": "EditToolsMenu",
-          "line": 100,
+          "line": 108,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -29297,7 +29297,7 @@
         "site": {
           "path": "src/ui/editor_menus.c",
           "function": "AntMenu",
-          "line": 265,
+          "line": 281,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -29317,7 +29317,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "processExp",
-          "line": 59,
+          "line": 64,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29342,7 +29342,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "processExp",
-          "line": 79,
+          "line": 84,
           "column": 21,
           "kind": "call",
           "targets": [
@@ -29377,7 +29377,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "processExp",
-          "line": 82,
+          "line": 87,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -29407,7 +29407,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "DoTool",
-          "line": 111,
+          "line": 120,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -29430,7 +29430,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "DoTool",
-          "line": 114,
+          "line": 123,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -29453,7 +29453,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "DoTool",
-          "line": 123,
+          "line": 132,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -29476,7 +29476,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpDig",
-          "line": 269,
+          "line": 292,
           "column": 21,
           "kind": "call",
           "targets": [
@@ -29525,7 +29525,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpDig",
-          "line": 277,
+          "line": 300,
           "column": 21,
           "kind": "call",
           "targets": [
@@ -29574,7 +29574,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpAddAnt",
-          "line": 343,
+          "line": 378,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29602,7 +29602,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpAddAnt",
-          "line": 353,
+          "line": 388,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29641,7 +29641,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpAddAnt",
-          "line": 355,
+          "line": 390,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29680,7 +29680,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpAddAnt",
-          "line": 363,
+          "line": 398,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29719,7 +29719,7 @@
         "site": {
           "path": "src/ui/experiment_tools.c",
           "function": "ExpAddAnt",
-          "line": 365,
+          "line": 400,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29758,7 +29758,7 @@
         "site": {
           "path": "src/ui/game_events.c",
           "function": "DoEvent",
-          "line": 84,
+          "line": 89,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -29791,7 +29791,7 @@
         "site": {
           "path": "src/ui/game_events.c",
           "function": "DoEvent",
-          "line": 84,
+          "line": 89,
           "column": 74,
           "kind": "call",
           "targets": [
@@ -29829,7 +29829,7 @@
         "site": {
           "path": "src/ui/game_events.c",
           "function": "DoEvent",
-          "line": 105,
+          "line": 110,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29867,7 +29867,7 @@
         "site": {
           "path": "src/ui/game_events.c",
           "function": "DoEvent",
-          "line": 108,
+          "line": 113,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29905,7 +29905,7 @@
         "site": {
           "path": "src/ui/game_events.c",
           "function": "DoEvent",
-          "line": 126,
+          "line": 131,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -29943,7 +29943,7 @@
         "site": {
           "path": "src/ui/game_events.c",
           "function": "DoEvent",
-          "line": 168,
+          "line": 173,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -29978,7 +29978,7 @@
         "site": {
           "path": "src/ui/game_events.c",
           "function": "input_dispatch_game_key",
-          "line": 188,
+          "line": 197,
           "column": 5,
           "kind": "call",
           "targets": [
@@ -29992,7 +29992,7 @@
         "site": {
           "path": "src/ui/game_events.c",
           "function": "input_dispatch_game_key",
-          "line": 214,
+          "line": 223,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30017,7 +30017,7 @@
         "site": {
           "path": "src/ui/game_events.c",
           "function": "input_translate_special_key",
-          "line": 280,
+          "line": 293,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -30050,7 +30050,7 @@
         "site": {
           "path": "src/ui/game_events.c",
           "function": "input_translate_special_key",
-          "line": 286,
+          "line": 299,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -30083,7 +30083,7 @@
         "site": {
           "path": "src/ui/game_menu.c",
           "function": "ProcMenu",
-          "line": 108,
+          "line": 119,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30106,7 +30106,7 @@
         "site": {
           "path": "src/ui/map_window.c",
           "function": "ProcMapEvent",
-          "line": 143,
+          "line": 156,
           "column": 30,
           "kind": "call",
           "targets": [
@@ -30129,7 +30129,7 @@
         "site": {
           "path": "src/ui/map_window.c",
           "function": "ProcMapEvent",
-          "line": 145,
+          "line": 158,
           "column": 27,
           "kind": "call",
           "targets": [
@@ -30152,7 +30152,7 @@
         "site": {
           "path": "src/ui/map_window.c",
           "function": "ProcMapEvent",
-          "line": 150,
+          "line": 163,
           "column": 25,
           "kind": "call",
           "targets": [
@@ -30175,7 +30175,7 @@
         "site": {
           "path": "src/ui/map_window.c",
           "function": "MapToYellowAnt",
-          "line": 693,
+          "line": 761,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -30205,7 +30205,7 @@
         "site": {
           "path": "src/ui/map_window.c",
           "function": "MapToYellowAnt",
-          "line": 695,
+          "line": 763,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -30235,7 +30235,7 @@
         "site": {
           "path": "src/ui/minimap.c",
           "function": "MapToolsMenu",
-          "line": 150,
+          "line": 154,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -30274,7 +30274,7 @@
         "site": {
           "path": "src/ui/minimap.c",
           "function": "MapToolsMenu",
-          "line": 152,
+          "line": 156,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -30318,7 +30318,7 @@
         "site": {
           "path": "src/ui/minimap.c",
           "function": "MapAreaEvent",
-          "line": 194,
+          "line": 202,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30343,7 +30343,7 @@
         "site": {
           "path": "src/ui/save_load.c",
           "function": "LoadGame",
-          "line": 134,
+          "line": 140,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -30373,7 +30373,7 @@
         "site": {
           "path": "src/ui/save_load.c",
           "function": "LoadGame",
-          "line": 150,
+          "line": 156,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -30408,7 +30408,7 @@
         "site": {
           "path": "src/ui/save_load.c",
           "function": "DoPreLoadInits",
-          "line": 563,
+          "line": 579,
           "column": 5,
           "kind": "call",
           "targets": [
@@ -30422,7 +30422,7 @@
         "site": {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
-          "line": 594,
+          "line": 615,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30442,7 +30442,7 @@
         "site": {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
-          "line": 595,
+          "line": 616,
           "column": 5,
           "kind": "call",
           "targets": [
@@ -30456,7 +30456,7 @@
         "site": {
           "path": "src/ui/scenario_dialogs.c",
           "function": "EndGameDialog",
-          "line": 555,
+          "line": 592,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30470,7 +30470,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "AddSomeAnts",
-          "line": 32,
+          "line": 36,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -30500,7 +30500,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "AddSomeAnts",
-          "line": 36,
+          "line": 40,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -30530,7 +30530,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "AddSomeAnts",
-          "line": 41,
+          "line": 45,
           "column": 5,
           "kind": "call",
           "targets": [
@@ -30544,7 +30544,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "KillSomeAnts",
-          "line": 57,
+          "line": 65,
           "column": 5,
           "kind": "call",
           "targets": [
@@ -30558,7 +30558,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "KillSomeAnts",
-          "line": 58,
+          "line": 66,
           "column": 5,
           "kind": "call",
           "targets": [
@@ -30572,7 +30572,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "KillSomeAnts",
-          "line": 80,
+          "line": 88,
           "column": 5,
           "kind": "call",
           "targets": [
@@ -30586,7 +30586,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "KillSomeAnts",
-          "line": 81,
+          "line": 89,
           "column": 5,
           "kind": "call",
           "targets": [
@@ -30600,7 +30600,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "XferPatch",
-          "line": 443,
+          "line": 498,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30635,7 +30635,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "MysteryButton",
-          "line": 599,
+          "line": 663,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30659,7 +30659,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "MysteryButton",
-          "line": 600,
+          "line": 664,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30683,7 +30683,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "MysteryButton",
-          "line": 603,
+          "line": 667,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30706,7 +30706,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "MysteryButton",
-          "line": 604,
+          "line": 668,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30729,7 +30729,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "MysteryButton",
-          "line": 607,
+          "line": 671,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30752,7 +30752,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "MysteryButton",
-          "line": 608,
+          "line": 672,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30775,7 +30775,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "MysteryButton",
-          "line": 611,
+          "line": 675,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30798,7 +30798,7 @@
         "site": {
           "path": "src/ui/view_commands.c",
           "function": "MysteryButton",
-          "line": 612,
+          "line": 676,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30821,7 +30821,7 @@
         "site": {
           "path": "src/ui/view_dialog_helpers.c",
           "function": "ui_pump_events_edge_scroll",
-          "line": 147,
+          "line": 164,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30841,7 +30841,7 @@
         "site": {
           "path": "src/ui/yard_window.c",
           "function": "Draw_SimYard",
-          "line": 582,
+          "line": 646,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30861,7 +30861,7 @@
         "site": {
           "path": "src/ui/yard_window.c",
           "function": "YardArea",
-          "line": 896,
+          "line": 990,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -30886,7 +30886,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "processEdit",
-          "line": 103,
+          "line": 108,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30911,7 +30911,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "processEdit",
-          "line": 112,
+          "line": 117,
           "column": 21,
           "kind": "call",
           "targets": [
@@ -30959,7 +30959,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "processEdit",
-          "line": 162,
+          "line": 167,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -30992,7 +30992,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowBirth",
-          "line": 379,
+          "line": 405,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31012,7 +31012,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowBirth",
-          "line": 382,
+          "line": 408,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31032,7 +31032,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowBirth",
-          "line": 411,
+          "line": 437,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -31062,7 +31062,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowBirth",
-          "line": 424,
+          "line": 450,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31087,7 +31087,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowBirth",
-          "line": 428,
+          "line": 454,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -31117,7 +31117,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowBirth",
-          "line": 431,
+          "line": 457,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -31147,7 +31147,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowBirth",
-          "line": 434,
+          "line": 460,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31172,7 +31172,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 508,
+          "line": 540,
           "column": 14,
           "kind": "call",
           "targets": [
@@ -31192,7 +31192,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 515,
+          "line": 547,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31212,7 +31212,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 527,
+          "line": 559,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31235,7 +31235,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 533,
+          "line": 565,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31258,7 +31258,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 579,
+          "line": 611,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31281,7 +31281,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 590,
+          "line": 622,
           "column": 5,
           "kind": "call",
           "targets": [
@@ -31295,7 +31295,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 667,
+          "line": 699,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31335,7 +31335,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowDeath",
-          "line": 670,
+          "line": 702,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31375,7 +31375,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "SpecialXfer",
-          "line": 735,
+          "line": 771,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -31410,7 +31410,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommandKey",
-          "line": 908,
+          "line": 964,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31433,7 +31433,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommandKey",
-          "line": 913,
+          "line": 969,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -31466,7 +31466,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommandKey",
-          "line": 915,
+          "line": 971,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -31499,7 +31499,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommandKey",
-          "line": 917,
+          "line": 973,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -31527,7 +31527,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommandKey",
-          "line": 922,
+          "line": 978,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -31560,7 +31560,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommandKey",
-          "line": 924,
+          "line": 980,
           "column": 17,
           "kind": "call",
           "targets": [
@@ -31593,7 +31593,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommandKey",
-          "line": 926,
+          "line": 982,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -31621,7 +31621,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommandKey",
-          "line": 929,
+          "line": 985,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31644,7 +31644,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommandKey",
-          "line": 932,
+          "line": 988,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31667,7 +31667,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommandKey",
-          "line": 936,
+          "line": 992,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31691,7 +31691,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommandKey",
-          "line": 959,
+          "line": 1015,
           "column": 13,
           "kind": "call",
           "targets": [
@@ -31719,7 +31719,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommand",
-          "line": 988,
+          "line": 1049,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31747,7 +31747,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommand",
-          "line": 992,
+          "line": 1053,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31775,7 +31775,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommand",
-          "line": 996,
+          "line": 1057,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31803,7 +31803,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommand",
-          "line": 1000,
+          "line": 1061,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31831,7 +31831,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommand",
-          "line": 1004,
+          "line": 1065,
           "column": 9,
           "kind": "call",
           "targets": [
@@ -31859,7 +31859,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommand",
-          "line": 1013,
+          "line": 1074,
           "column": 29,
           "kind": "call",
           "targets": [
@@ -31892,7 +31892,7 @@
         "site": {
           "path": "src/ui/yellow_commands.c",
           "function": "YellowCommand",
-          "line": 1019,
+          "line": 1080,
           "column": 13,
           "kind": "call",
           "targets": [

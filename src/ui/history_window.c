@@ -15,6 +15,9 @@
 
 extern void far win_Open();
 
+/*
+ * Open the history window using its retained graph-selection state.
+ */
 void far OpenHistoryWindow(void)
 {
     win_Open(WIN_HISTORY);
@@ -36,6 +39,10 @@ extern int far StillDown(void);
 void far win_DrawHistoryWindow(int flags);
 extern void far clip_Off(void);
 
+/*
+ * Handle history help, temporary numeric graph labels while held, and graph-selection
+ * buttons.
+ */
 void far ProcHistoryEvent(struct Event far *ev)
 {
     int i;
@@ -65,6 +72,10 @@ void far ProcHistoryEvent(struct Event far *ev)
 extern void far * far _fmemmove(void far *dst, void far *src, unsigned n);
 extern void _fastcall win_MakeObjUnselected(int obj);
 
+/*
+ * Toggle a retained history series, maintaining at most four displayed graphs and
+ * allocating/releasing their four colors; redraw afterward.
+ */
 void far ToggleHistButton(int item)
 {
     int i;
@@ -131,6 +142,10 @@ extern long far RAntsKilled;
 extern long far TotalEggsLaidB;
 extern long far TotalEggsDiedB;
 
+/*
+ * Zero history samples and loss/egg counters; newGame==1 additionally resets OverallScore
+ * and colony-start/kill statistics. Reset the ring to start=63 and count=0.
+ */
 void far ClearHistory(int newGame)
 {
     int i;
@@ -166,6 +181,9 @@ void far ClearHistory(int newGame)
     TotalEggsDiedB = 0;
 }
 
+/*
+ * Clear and repaint up to four selected graph series when content flag 2 is set.
+ */
 void far win_DrawHistoryWindow(int flags)
 {
     int i;
@@ -195,6 +213,10 @@ extern int far font_StringWidth(char far *text);
 extern void far GBoxOutline(int, int, int, int, int);
 
 
+/*
+ * Scale and draw a 64-slot history series, using its paired series for the common vertical
+ * range; label with the series name or current value.
+ */
 void far drawHistGraph(int graph, int hilite, int slot)
 {
     struct Rect r;
@@ -294,6 +316,11 @@ extern int far HealthR;
 extern int far FoodA;
 extern int _fastcall win_IsWinOpen(int win);
 
+/*
+ * Append current population, food, health and black loss totals to the saved 64-slot
+ * history ring, cap count at 63, advance the write index and repaint an open history
+ * window.
+ */
 void far HistUpdate(void)
 {
     H_BPop[HistStart] = BpopT;

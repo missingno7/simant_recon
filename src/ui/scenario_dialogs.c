@@ -61,6 +61,10 @@ extern long far GameTime;
 
 static char weights[8] = { 13, 17, 19, 23, 29, 31, 37, 41 };
 
+/*
+ * Fill eight history/colony percentage components and return the time-weighted score plus
+ * GameTime; compute without updating the saved OverallScore cache.
+ */
 long far CalcScore(int far *scores)
 {
     int i, j, k, n, t;
@@ -180,6 +184,10 @@ extern int far DialogAbort(void);
 extern void _fastcall win_Close(int win);
 extern int far WinPrintf(char far * format, ...);
 
+/*
+ * Wait for a scenario-window event and return its object code; abort returns the cancel
+ * object.
+ */
 int far DoScenario(void)
 {
     struct Event ev;
@@ -218,6 +226,10 @@ extern int _fastcall win_clear_flag_0040(int win);
 extern void far clip_Off(void);
 extern void _fastcall win_UnlockWin(int win);
 
+/*
+ * Temporarily expose a window's help object, suppress its pointer regions, and
+ * restore/redraw the window on dismissal.
+ */
 void far DoWinHelp(int win)
 {
     int shown;
@@ -259,6 +271,10 @@ extern void far win_PrintfAtObj(int obj, char far *format, ...);
 extern char far * far * far MiscStrs;
 extern char far * far * far ScenarioNameStrs;
 
+/*
+ * Recalculate and write the saved OverallScore on entry, then display component
+ * percentages and wait for dismissal; opening this dialog changes persistent score state.
+ */
 void far ScoreDialog(void)
 {
     int scores[8];
@@ -321,6 +337,10 @@ extern void far font_PrintStr(int x, int y, char far *text);
 extern int near _foreColor;
 extern void (far * near gfx_fill_rect_hook)(int, int, int, int, int);
 
+/*
+ * Mark LessonTemp and show cached black/red caste populations and bars while held; this is
+ * a tutorial observation, not a population recount.
+ */
 void far DrawCastePopUp(void)
 {
     struct Rect r;
@@ -398,6 +418,10 @@ extern int far GamePaused;
 extern int far CurGameTool;
 extern void far EditMessage(char far * text, long pos, int mode);
 
+/*
+ * Restore the ribbon text for running, paused, body-exchange or spider-target mode,
+ * passing the caller's redraw flag to EditMessage.
+ */
 void far SetDefaultWindPrompt(int mode)
 {
     if (GamePaused == GAME_RUNNING)
@@ -415,6 +439,10 @@ extern char far * far * far LoadStringAnt(int object);
 extern void far free(void far * block);
 extern void far db_PurgeObject(int object, int kind);
 
+/*
+ * Load a string list and show its picture/text dialog when forced or Events is enabled,
+ * then release the strings and resource.
+ */
 void far PictStrnDialog(int picture, int object, int force)
 {
     int count;
@@ -443,6 +471,10 @@ extern void far gr_CenterStrInRect(struct Rect far *rect, char far *text);
 extern void far DialogWaitInit(int);
 extern int far DialogAbortOrCont(void);
 
+/*
+ * Size and center a modal from its picture and text lines, then wait for input or the
+ * 15-second dialog timeout.
+ */
 void far PictureDialog(char far * far *strings, int count, int picture, int force)
 {
     struct Pt size;
@@ -505,6 +537,11 @@ extern int far SRand2(void);
 extern int far NewGame(int a);
 extern int far MenuQuit(void);
 
+/*
+ * Display the calculated result/rating and start a new game or quit. Once the current song
+ * completes, take at most one S SRand2 draw for a theme; NewGame owns subsequent RNG/state
+ * changes.
+ */
 void far EndGameDialog(void)
 {
     int scores[8];
@@ -563,6 +600,10 @@ extern int far AnTab[];
 extern void far myDelay(long ticks);
 extern int far SRand1(unsigned range);
 
+/*
+ * Animate the spider death panel until dismissal, then take one S(2) draw for the death
+ * text; this modal consumes the shared simulation stream.
+ */
 void far SpiderDialog(void)
 {
     struct Rect r;
@@ -618,6 +659,10 @@ extern void far kbd_read_key_code(void);
 extern char far * far * far mem_Unlock(char far * far * handle);
 extern void far db_ReleaseHandle(char far * handle);
 
+/*
+ * Lock customer/registration text resources, display six lines, then perform the DOS
+ * unlock/release sequence.
+ */
 void far CustomerIDDialog(void)
 {
     char far * far *h83;

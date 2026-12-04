@@ -26,14 +26,14 @@
       "dos": [
         {
           "file": "src/startup/main.c",
-          "line": 132,
+          "line": 138,
           "anchor": "if (GamePaused == 0",
           "symbol": "main",
           "address": "root:15F8:0004"
         },
         {
           "file": "src/startup/main.c",
-          "line": 162,
+          "line": 168,
           "anchor": "ui_pump_events_edge_scroll();",
           "symbol": "main",
           "address": "root:15F8:0004"
@@ -109,14 +109,14 @@
       "dos": [
         {
           "file": "src/startup/main.c",
-          "line": 133,
+          "line": 139,
           "anchor": "i += game_speed_delay_table[GameSpeed];",
           "symbol": "main",
           "address": "root:15F8:0004"
         },
         {
           "file": "src/startup/main.c",
-          "line": 163,
+          "line": 169,
           "anchor": "while (MacTickCount() < i);",
           "symbol": "main",
           "address": "root:15F8:0004"
@@ -232,14 +232,14 @@
       "dos": [
         {
           "file": "src/startup/main.c",
-          "line": 132,
+          "line": 138,
           "anchor": "MeMoveMe != 0 && CurGameTool < 10",
           "symbol": "main",
           "address": "root:15F8:0004"
         },
         {
           "file": "src/startup/main.c",
-          "line": 136,
+          "line": 142,
           "anchor": "GameSpeed != 3 || (main_cycle_phase & 3) == 0",
           "symbol": "main",
           "address": "root:15F8:0004"
@@ -333,14 +333,14 @@
       "dos": [
         {
           "file": "src/startup/main.c",
-          "line": 134,
+          "line": 140,
           "anchor": "DoAntSim();",
           "symbol": "main",
           "address": "root:15F8:0004"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 119,
+          "line": 125,
           "anchor": "r = ui_prompt_save_discard_cancel(SAVE_PROMPT_BEFORE_LOAD);",
           "symbol": "LoadGame",
           "address": "S09:35F5:0000"
@@ -396,14 +396,14 @@
       "dos": [
         {
           "file": "src/startup/main.c",
-          "line": 136,
+          "line": 142,
           "anchor": "GameSpeed != 3 || (main_cycle_phase & 3) == 0",
           "symbol": "main",
           "address": "root:15F8:0004"
         },
         {
           "file": "src/startup/main.c",
-          "line": 151,
+          "line": 157,
           "anchor": "WaitedEnough(&stamp, 0x48) || YardMode <= 2",
           "symbol": "main",
           "address": "root:15F8:0004"
@@ -539,7 +539,7 @@
         },
         {
           "file": "src/ui/view_dialog_helpers.c",
-          "line": 195,
+          "line": 227,
           "anchor": "return TickCount() * 3;",
           "symbol": "MacTickCount",
           "address": "root:00F8:02BE"
@@ -594,7 +594,7 @@
       "dos": [
         {
           "file": "src/startup/main.c",
-          "line": 157,
+          "line": 163,
           "anchor": "UpdateEdit();",
           "symbol": "main",
           "address": "root:15F8:0004"
@@ -2018,14 +2018,14 @@
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 129,
+          "line": 133,
           "anchor": "scores[6] = (long)sum * 100 / 155;",
           "symbol": "CalcScore",
           "address": "S14:384C:0000"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 157,
+          "line": 161,
           "anchor": "if (GameTime < 8100) {",
           "symbol": "CalcScore",
           "address": "S14:384C:0000"
@@ -2187,7 +2187,7 @@
       "dos": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 269,
+          "line": 285,
           "anchor": "OverallScore = CalcScore(scores);",
           "symbol": "ScoreDialog",
           "address": "S14:384C:05C6"
@@ -2292,7 +2292,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 924,
+          "line": 1030,
           "anchor": "void far DrawSpider(void);",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
@@ -2361,7 +2361,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1130,
+          "line": 1252,
           "anchor": "void far DrawPalps(int x, int y, int dir);",
           "symbol": "DrawPalps",
           "address": "root:0250:2166"
@@ -2394,7 +2394,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1850,
+          "line": 2029,
           "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)",
           "symbol": "DrawCurBalloons",
           "address": "root:0250:454D"
@@ -2499,7 +2499,7 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 626,
+          "line": 699,
           "anchor": "x = SRand1(400) + 50;",
           "symbol": "DrawRain",
           "address": "S13:384C:0E11"
@@ -2540,7 +2540,7 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 662,
+          "line": 741,
           "anchor": "if (i >= 16 || QueenStorageB <= i)",
           "symbol": "DrawSwarm",
           "address": "S13:384C:0EE0"
@@ -2639,7 +2639,7 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 574,
+          "line": 638,
           "anchor": "if (RainOn)",
           "symbol": "Draw_SimYard",
           "address": "S13:384C:0B07"
@@ -2696,7 +2696,7 @@
       "dos": [
         {
           "file": "src/ui/yard_window.c",
-          "line": 320,
+          "line": 359,
           "anchor": "if (GamePaused == GAME_RUNNING && MacTickCount() > BoyMsgCnt)",
           "symbol": "DrawSimKid",
           "address": "S13:384C:047E"
@@ -2733,14 +2733,14 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 965,
+          "line": 1076,
           "anchor": "PreDrawBalloons();",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 966,
+          "line": 1077,
           "anchor": "if (spider_redraw_tile_left != 500)",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
@@ -2832,14 +2832,14 @@
       "dos": [
         {
           "file": "src/ui/save_load.c",
-          "line": 201,
+          "line": 212,
           "anchor": "if (write(fd, p->data, p->count * p->size) == -1) {",
           "symbol": "SaveGame",
           "address": "S09:35F5:0188"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 1003,
+          "line": 1024,
           "anchor": "{ 2, 10, (void far *)(HistGraphColors + 20) },",
           "symbol": "SaveGame",
           "address": "S09:35F5:0188"
@@ -2984,21 +2984,21 @@
       "dos": [
         {
           "file": "src/ui/save_load.c",
-          "line": 904,
+          "line": 925,
           "anchor": "{ 1, 8192, (void far *)&MapA },",
           "symbol": "SaveGame",
           "address": "S09:35F5:0188"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 912,
+          "line": 933,
           "anchor": "{ 1, 1000, (void far *)&AlistT },",
           "symbol": "SaveGame",
           "address": "S09:35F5:0188"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 923,
+          "line": 944,
           "anchor": "{ 1, 500, (void far *)&RlistS },",
           "symbol": "SaveGame",
           "address": "S09:35F5:0188"
@@ -3040,21 +3040,21 @@
       "dos": [
         {
           "file": "src/ui/save_load.c",
-          "line": 134,
+          "line": 140,
           "anchor": "DoPreLoadInits();",
           "symbol": "LoadGame",
           "address": "S09:35F5:0000"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 150,
+          "line": 156,
           "anchor": "DoLoadInitializations();",
           "symbol": "LoadGame",
           "address": "S09:35F5:0000"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 595,
+          "line": 616,
           "anchor": "FullCount();",
           "symbol": "DoLoadInitializations",
           "address": "S09:35F5:0DBB"
@@ -3157,7 +3157,7 @@
       "dos": [
         {
           "file": "src/ui/save_load.c",
-          "line": 124,
+          "line": 130,
           "anchor": "if (FileSelect(name, \"Load Game\", \"LOAD\", FILE_SELECT_LOAD) != 0) {",
           "symbol": "LoadGame",
           "address": "S09:35F5:0000"
@@ -3347,14 +3347,14 @@
       "dos": [
         {
           "file": "src/ui/save_load.c",
-          "line": 271,
+          "line": 282,
           "anchor": "int far FileSelect(char far *name, char far *title, char far *verb, int save)",
           "symbol": "FileSelect",
           "address": "S09:35F5:03C6"
         },
         {
           "file": "src/ui/save_load.c",
-          "line": 119,
+          "line": 125,
           "anchor": "r = ui_prompt_save_discard_cancel(SAVE_PROMPT_BEFORE_LOAD);",
           "symbol": "LoadGame",
           "address": "S09:35F5:0000"
@@ -3545,7 +3545,7 @@
       "dos": [
         {
           "file": "src/startup/main.c",
-          "line": 162,
+          "line": 168,
           "anchor": "ui_pump_events_edge_scroll();",
           "symbol": "main",
           "address": "root:15F8:0004"
@@ -3630,7 +3630,7 @@
       "dos": [
         {
           "file": "src/startup/main.c",
-          "line": 162,
+          "line": 168,
           "anchor": "ui_pump_events_edge_scroll();",
           "symbol": "main",
           "address": "root:15F8:0004"
@@ -3724,7 +3724,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 952,
+          "line": 1063,
           "anchor": "clip_Push();",
           "symbol": "edit_render_viewport",
           "address": "root:0250:13A6"
@@ -3770,7 +3770,7 @@
       "dos": [
         {
           "file": "src/startup/main.c",
-          "line": 128,
+          "line": 134,
           "anchor": "snd_service_pending();",
           "symbol": "main",
           "address": "root:15F8:0004"
@@ -3837,7 +3837,7 @@
       "dos": [
         {
           "file": "src/startup/main.c",
-          "line": 134,
+          "line": 140,
           "anchor": "DoAntSim();",
           "symbol": "main",
           "address": "root:15F8:0004"
@@ -4760,14 +4760,14 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1124,
+          "line": 1246,
           "anchor": "spider_redraw_tile_left = SpidX / 16 - x - 3;",
           "symbol": "PreDrawSpider",
           "address": "root:0250:179F"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1212,
+          "line": 1340,
           "anchor": "for (idx = ty * 40 + (tx = spider_redraw_tile_left), n = 0; n < 7; n++, tx++, p += w, idx++) {",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
@@ -4842,14 +4842,14 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1125,
+          "line": 1247,
           "anchor": "spider_redraw_tile_top = SpidY / 16 - y - 3;",
           "symbol": "PreDrawSpider",
           "address": "root:0250:179F"
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1212,
+          "line": 1340,
           "anchor": "for (idx = ty * 40 + (tx = spider_redraw_tile_left), n = 0; n < 7; n++, tx++, p += w, idx++) {",
           "symbol": "DrawSpider",
           "address": "root:0250:18E7"
@@ -4924,7 +4924,7 @@
       "dos": [
         {
           "file": "src/ui/edit_view.c",
-          "line": 1497,
+          "line": 1640,
           "anchor": "ed_MoveTo(x + spider_diagonal_leg_anchor_x[0], y + Dy[0]);",
           "symbol": "DrawLegs",
           "address": "root:0250:2744"
@@ -4984,7 +4984,7 @@
       "dos": [
         {
           "file": "src/ui/view_commands.c",
-          "line": 30,
+          "line": 34,
           "anchor": "if (fd_3D57_0798 == 1) {",
           "symbol": "AddSomeAnts",
           "address": "root:015B:000E"
@@ -5163,7 +5163,7 @@
         },
         {
           "file": "src/ui/edit_view.c",
-          "line": 1850,
+          "line": 2029,
           "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)",
           "symbol": "DrawCurBalloons",
           "address": "root:0250:454D"
@@ -5642,7 +5642,7 @@
       "dos": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 227,
+          "line": 239,
           "anchor": "shown = win_set_flag_0040(win);",
           "symbol": "DoWinHelp",
           "address": "S14:384C:04FB"
@@ -5678,7 +5678,7 @@
       "dos": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 190,
+          "line": 198,
           "anchor": "if (win_GetEvent(&ev) && (ev.code >> 8) == 2) {",
           "symbol": "DoScenario",
           "address": "S14:384C:0491"
@@ -6110,7 +6110,7 @@
         },
         {
           "file": "src/startup/main.c",
-          "line": 129,
+          "line": 135,
           "anchor": "main_iteration_count++;",
           "symbol": "main",
           "address": "root:15F8:0004"

@@ -21,6 +21,10 @@ extern void far AddBlackAnts(int count);
 extern void far AddRedAnts(int count);
 extern void far FullCount(void);
 
+/*
+ * Add surface ants of the selected color in batches of 32 or up to the 1,000-entry limit,
+ * then recount populations; ant creation draws occur in the callees.
+ */
 void far AddSomeAnts(int kind)
 {
     int count;
@@ -48,6 +52,10 @@ extern unsigned char far AlistY[];
 extern unsigned char far AlistX[];
 extern int far IsItYellow(int level, int x, int y);
 
+/*
+ * Remove up to 51 surface list entries of the selected color, protecting the yellow ant on
+ * the red branch, then compact and recount.
+ */
 void far KillSomeAnts(int mode)
 {
     int i;
@@ -86,6 +94,10 @@ extern int far IsItFood(int tile);
 extern int far SRand16(void);
 extern int far FoodA;
 
+/*
+ * Replace each surface food tile with one S SRand16 ground variant and reset the saved
+ * surface food counter.
+ */
 void far SubtractFood(void)
 {
     int row, column;
@@ -116,6 +128,10 @@ extern void far SetMapTitle(void);
 extern void _fastcall win_MakeObjSelected(int obj);
 extern void _fastcall win_MakeGroupUnselected(int win, int group);
 
+/*
+ * Select the saved map rendering mode; selecting the active scent again returns to
+ * surface. Scent modes force the surface plane and update button/title state.
+ */
 void far SetMapModeAnt(int mode)
 {
     if (MapMode == mode && mode >= MAP_MODE_BLACK_NEST_SCENT && mode <= MAP_MODE_ALARM_SCENT)
@@ -164,6 +180,10 @@ extern void far clip_Pop(void);
 extern void far win_Swap(int from, int to);
 extern void far DrawYard(void);
 
+/*
+ * Select the saved graphical/strategic/colony Yard view or restore the old map plane; swap
+ * windows and redraw. Graphical redraws retain rain/swarm RNG and saved-state effects.
+ */
 void far SetYardMode(int newMode)
 {
     if (newMode == YARD_VIEW_RESTORE_MAP) {
@@ -225,6 +245,11 @@ extern Point far CurYardPnt;
 extern Point far YMapPnt;
 extern void far clip_Off(void);
 
+/*
+ * Store the logical plane, bound horizontal scrolling, center the Edit camera or select
+ * the current yard patch, and synchronize view buttons. Edit updates can run presentation-
+ * coupled logical effects.
+ */
 void far SetMapPlaneLocation(int plane, int x, int y)
 {
     int win, obj;
@@ -279,6 +304,10 @@ void far SetMapPlaneLocation(int plane, int x, int y)
 
 extern int far map_background_redraw_phase;
 
+/*
+ * Center the current plane's camera or switch plane and center there; reset map redraw
+ * phase when staying on the same non-yard plane.
+ */
 void far GotoMapPoint(int plane, int x, int y)
 {
     if (MapPlane == plane && plane > MAP_PLANE_YARD) {
@@ -294,6 +323,10 @@ extern Point far AMapPnt;
 extern Point far BMapPnt;
 extern Point far RMapPnt;
 
+/*
+ * Restore the selected plane's saved camera and edit mode, then update views. Entering
+ * Yard stores OldMapPlane twice through SetMapPlaneLocation, leaving it zero.
+ */
 void far SetMapPlane(int plane)
 {
     Point pt;
@@ -334,6 +367,9 @@ extern int far MePlane;
 extern int far MeLocY;
 extern int far MeLocX;
 
+/*
+ * Mark the tutorial observation and center Edit on the player, switching planes if needed.
+ */
 void far CenterAnt(void)
 {
     LessonTemp = 1;
@@ -345,6 +381,10 @@ void far CenterAnt(void)
 extern int far CurGameType;
 extern void far myBeginSound(int a, int b, int c);
 
+/*
+ * Mark the tutorial observation and focus the player's tile; reject this action in
+ * Experimental mode.
+ */
 void far GotoMyAnt(void)
 {
     LessonTemp = 1;
@@ -358,6 +398,10 @@ extern int far SpidOn;
 extern int far SpidY;
 extern int far SpidX;
 
+/*
+ * Focus the surface camera on the live spider's fixed-point position, or sound rejection
+ * when it is absent.
+ */
 void far GotoSpider(void)
 {
     if (SpidOn == 0)
@@ -368,6 +412,9 @@ void far GotoSpider(void)
 
 extern Point far LastBlackEgg;
 
+/*
+ * Focus the black nest camera at the last black egg position.
+ */
 void far GotoBQueen(void)
 {
     GotoMapPoint(MAP_PLANE_BLACK_NEST, LastBlackEgg.x, LastBlackEgg.y);
@@ -375,6 +422,9 @@ void far GotoBQueen(void)
 
 extern Point far LastRedEgg;
 
+/*
+ * Focus the red nest camera at the last red egg position.
+ */
 void far GotoRQueen(void)
 {
     GotoMapPoint(MAP_PLANE_RED_NEST, LastRedEgg.x, LastRedEgg.y);
@@ -411,6 +461,11 @@ extern unsigned char far YMapPopR[][16];
 extern void far RandWorld(unsigned seed, int blackSize, int redSize, int x, int y);
 extern int far HealthR;
 
+/*
+ * Validate a Full Game colony transfer, select the patch, clear queen/swarm stocks and
+ * regenerate its world from the saved patch seed/populations. RandWorld supplies the RNG
+ * and simulation changes.
+ */
 void far XferPatch(void)
 {
     int x, y;
@@ -469,6 +524,11 @@ extern void far MakeDMap(int);
 extern void far UpdateYard(void);
 extern void far myDelay(long);
 
+/*
+ * Interactively spend stored black queens to seed yard colonies within three patches of
+ * the current one; update selection, populations, started count and colony redraw flag.
+ * Redraws can advance presentation-coupled RNG.
+ */
 void far PlaceQueenInYard(void)
 {
     int x, y;
@@ -589,6 +649,10 @@ extern int far Invincible;
 extern int far RevSpider;
 extern int far MeSMode;
 
+/*
+ * Take one R RRand(15) choice and apply its ant, food, hole, health, cheat or spider-mode
+ * effect. Selected generators and redraws may consume additional random values.
+ */
 void far MysteryButton(void)
 {
     int i;

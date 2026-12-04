@@ -81,6 +81,10 @@ void far UpdateYard(void);
 extern void _fastcall win_MakeObjUnselected(int obj);
 extern void far DoWinHelp(int win);
 
+/*
+ * Dispatch Yard view/patch/queen controls; a valid Full Game mating request sets
+ * FlyAwayB=200, while placement spends queen stock through PlaceQueenInYard.
+ */
 void far ProcYardEvent(struct Event far *ev)
 {
     int n;
@@ -143,6 +147,9 @@ void far ProcYardEvent(struct Event far *ev)
 extern int far CurYardPnt[2];
 void far InvertPatch(int x, int y);
 
+/*
+ * Invert the current simulated patch's Yard polygon once and mark the cursor shown.
+ */
 void far DrawYardCursor(void)
 {
     if (!g_2A52) {
@@ -151,6 +158,10 @@ void far DrawYardCursor(void)
     }
 }
 
+/*
+ * Invert the current simulated patch's Yard polygon again when shown and clear the cursor
+ * flag.
+ */
 void far EraseYardCursor(void)
 {
     if (g_2A52) {
@@ -167,6 +178,10 @@ extern void _fastcall win_SetColorNum(int color);
 extern struct Rect far map_viewport_rect;
 extern void far ui_draw_centered_clipped_text(long msg, struct Rect far *rect, int y);
 
+/*
+ * Expire the shared Map/Yard ribbon after its software deadline, marking redraw; draw
+ * active text in strategic/colony views.
+ */
 void far yard_update_message(void)
 {
     if (mapMessage) {
@@ -188,6 +203,10 @@ extern void far win_ObjFormatPrint(int obj, ...);
 extern int far ColonyTotalBlack;
 extern int far ColonyTotalRed;
 
+/*
+ * Update the ribbon, draw the selected Yard contents and print queen/colony totals;
+ * graphical content retains rain/swarm RNG, speech expiry and mower sound effects.
+ */
 void far yard_draw_content_totals(void)
 {
     yard_update_message();
@@ -205,6 +224,11 @@ extern int _fastcall win_DrawBitMap(int x, int y, int id);
 extern void far gr_BitMapSize(struct Pt far *size, int id);
 extern int far newMapForce;
 
+/*
+ * Repaint Yard background/content according to flags and mode, maintain dirty/cursor state
+ * and call graphical or colony drawing. Content drawing can consume S, expire speech and
+ * clear ColonyUpdateFlag.
+ */
 void far win_DrawYardWindow(int flags)
 {
     struct Rect r;
@@ -245,6 +269,10 @@ extern int _fastcall win_IsWinOpen(int win);
 extern void far clip_SetWin(int win);
 extern void far clip_Off(void);
 
+/*
+ * Refresh a dirty open Yard ribbon without a full scene update, applying message expiry
+ * and clearing the shared redraw request.
+ */
 void far yard_refresh_message_area(void)
 {
     if (win_IsWinOpen(WIN_YARD) && map_yard_redraw_pending) {
@@ -258,6 +286,10 @@ void far yard_refresh_message_area(void)
     }
 }
 
+/*
+ * Render an open Yard with flags 7; graphical content invokes shared-S rain/swarm updates
+ * and speech expiry, while strategic/colony content clears the saved colony flag.
+ */
 void far DrawYard(void)
 {
     if (win_IsWinOpen(WIN_YARD)) {
@@ -267,6 +299,9 @@ void far DrawYard(void)
     }
 }
 
+/*
+ * Run the ordinary Yard redraw and its mode-dependent logical presentation effects.
+ */
 void far UpdateYard(void)
 {
     DrawYard();
@@ -290,6 +325,10 @@ extern long far MakeBalloon(char far *msg, int flags);
 extern int far BoyMsgOffset;
 extern char far * far * far BoyMsgs;
 
+/*
+ * Position the human sprite and rebuild its speech bitmap; while running, an expired Mac-
+ * tick deadline clears saved BoyMessOn. No RNG is drawn here.
+ */
 void far DrawSimKid(void)
 {
     struct Pt sz;
@@ -350,6 +389,10 @@ extern int far DogY;
 extern int far ForSaleState;
 extern int far DogFrame;
 
+/*
+ * Position the dog's current animation frame in Yard when ForSaleState is zero; movement
+ * and bark decisions happen elsewhere.
+ */
 void far DrawDog(void)
 {
     int x, y;
@@ -381,6 +424,10 @@ extern int far BirdX;
 extern int far BirdY;
 extern int far BirdFrame;
 
+/*
+ * Position the bird's current frame in Yard from its saved location and frame offset; no
+ * flight decision or RNG draw occurs here.
+ */
 void far DrawSimBird(void)
 {
     int x, y;
@@ -407,6 +454,10 @@ extern int far CatX;
 extern int far CatY;
 extern int far CatFrame;
 
+/*
+ * Position the cat's current Yard animation frame from saved location/frame offsets;
+ * walking/meow decisions occur in the simulation step.
+ */
 void far DrawSimCat(void)
 {
     int x, y;
@@ -434,6 +485,9 @@ void far DrawSimCat(void)
         g_2A2C = hanim_AddAnimObject(yardAnimHandle, x, y, CatFrame + PIC_YARD_CAT_FRAME_BASE, -1);
 }
 
+/*
+ * Place or update the for-sale sign at the display-specific Yard position.
+ */
 void far DrawForSale(void)
 {
     int x, y;
@@ -456,6 +510,11 @@ extern int far BoyHere;
 
 /* DrawMower: the final position goes to separate h, v; x and y then die before the call and
  * x is allocated to BX (frame 8 keeps the h/v homes), as in the original (worker resF). */
+/*
+ * Position the parked or active mower sprite; while running with BoyHere 3/4, request
+ * mower sound on every admitted draw, including frames that then remove the sprite. Audio
+ * requests therefore depend on redraw cadence.
+ */
 void far DrawMower(void)
 {
     int frame, x, y, h, v;
@@ -521,6 +580,11 @@ void far DrawSwarm(void);
 void far DrawSimColonies(int mode);
 void far DrawColonyBars(int mode);
 
+/*
+ * Assemble graphical Yard/house sprites, rain, swarm and messages, or draw colony views
+ * and clear saved ColonyUpdateFlag. Graphical calls retain S-stream consumption, human
+ * speech expiry and redraw-based mower audio; force is unused.
+ */
 void far Draw_SimYard(int mode, int force)
 {
     int i;
@@ -595,6 +659,10 @@ void far Draw_SimYard(int mode, int force)
 extern long far font_make_display_bitmap(long text);
 extern int far out_buffer;
 
+/*
+ * Replace the graphical Yard ribbon's text bitmap and animation object from mapMessage;
+ * expiry is handled before this call.
+ */
 void far DrawAnimYardMessage(void)
 {
     if (g_2A40 != -1) {
@@ -617,6 +685,11 @@ void far DrawAnimYardMessage(void)
 
 extern int far SRand1(int range);
 
+/*
+ * Choose 14 redraw-only drop positions, taking S(400) then S(150) for each, and update
+ * their sprite objects. These 28 shared-S draws occur even while paused when the caller
+ * admits drawing.
+ */
 void far DrawRain(void)
 {
     int x, y, i;
@@ -651,6 +724,12 @@ extern int far QueenStorageR;
 extern signed char far SwarmXR[];
 extern signed char far SwarmYR[];
 
+/*
+ * With MapMode zero, write the saved swarm center and walk at most min(count, queen stock,
+ * 16) offsets per color. Each particle takes two S(3) draws; out-of-range black offsets
+ * first take two SRand16 draws, while red offsets reset to zero. Redraw cadence changes
+ * saved offsets and S.
+ */
 void far DrawSwarm(void)
 {
     int i, x, y;
@@ -713,6 +792,9 @@ void far DrawSwarm(void)
     }
 }
 
+/*
+ * Report whether either swarm offset lies outside the inclusive -15..15 range.
+ */
 int far TooFar(int x, int y)
 {
     if (x > 15 || x < -15 || y > 15 || y < -15)
@@ -787,6 +869,10 @@ void far InvertPatch(int x, int y)
 
 
 
+/*
+ * Paint all 12 by 16 patch polygons in strategic mode from black/red colony presence;
+ * colors distinguish empty, black, red and shared patches.
+ */
 void far DrawSimColonies(int mode)
 {
     struct Pt pts[4];
@@ -825,6 +911,10 @@ void far DrawSimColonies(int mode)
 
 
 
+/*
+ * Paint per-patch black/red population bars with heights derived from (population+3)/4 and
+ * display scaling; mode is unused.
+ */
 void far DrawColonyBars(int mode)
 {
     struct Rect r;
@@ -875,6 +965,10 @@ void far DrawColonyBars(int mode)
 
 
 
+/*
+ * Convert a Yard click to a bounded patch selection and store YMapPnt; double click
+ * attempts XferPatch, which may regenerate simulation state.
+ */
 void far YardArea(struct Event far *ev)
 {
     int x, y;

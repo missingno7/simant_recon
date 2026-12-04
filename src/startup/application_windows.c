@@ -46,6 +46,10 @@ extern Handle far mem_Unlock(Handle h);
 extern void far mem_Free(Handle h);
 extern Handle far startup_info_block_handle;
 
+/*
+ * Load window resources, install game drawing/layout hooks and align Yard with Map; if an
+ * executable descriptor is supplied, read its 256-byte customer-information block.
+ */
 void far InitApplicationWindows(void)
 {
     struct WinFileHeader hdr;
@@ -83,6 +87,10 @@ void far InitApplicationWindows(void)
 
 extern void far initStuff(void);
 
+/*
+ * Initialize game resources/state through initStuff, including its S then R seeding
+ * sequence; SeedRRand reseeds S and warms R as specified in the RNG registry.
+ */
 void far InitApplicationStuff(void)
 {
     initStuff();

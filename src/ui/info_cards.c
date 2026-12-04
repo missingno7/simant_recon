@@ -14,6 +14,9 @@ int g_2E04[16] = { 0 };
 int g_2E24 = 0;
 int g_2E26 = 0x80;
 
+/*
+ * Swap the two 16-bit halves of a resource long after per-word byte swapping.
+ */
 void far XFlipLong(unsigned far *words)
 {
     unsigned first = words[0];
@@ -21,6 +24,10 @@ void far XFlipLong(unsigned far *words)
     words[1] = first;
 }
 
+/*
+ * Swap bytes in each two-byte resource word in place; length must be even because the
+ * final pair is not separately bounded.
+ */
 void far FlipWords(unsigned char far *bytes, long length)
 {
     long i;
@@ -89,6 +96,9 @@ struct TextRez far fd_4EE5_0500[] = {
     { "NOP", 0 }
 };
 
+/*
+ * Redraw the retained information card when content flag 2 is set.
+ */
 void far win_DrawInfoWindow(int flags)
 {
     if (flags & 2)
@@ -111,6 +121,10 @@ extern int far _fstrcmp(char far *a, char far *b);
 extern int far font_CharWidth(int c);
 
 
+/*
+ * Wrap resource text using two style-selected fonts and draw within the requested line
+ * range; optionally record recognized styled phrases as clickable popup rectangles.
+ */
 void far win_PrintStyleTextInRect(char far *text, int far *styl, struct Rect far *rect,
                                   int firstLine, int font1, int font2, int record)
 {
@@ -250,6 +264,10 @@ void far win_PrintStyleTextInRect(char far *text, int far *styl, struct Rect far
 extern char far * far res_load_with_alloc_type(int, int, int);
 extern char far * far mem_Lock(char far * far * handle);
 
+/*
+ * Measure wrapped resource text height in pixels using the greater of the two font heights
+ * and style-run face selection.
+ */
 int far win_GetStyleTextHeight(char far *text, int far *styl, int width, int font1, int font2)
 {
     int w;
@@ -531,6 +549,10 @@ extern int near gfx_screen_width_pixels;
 extern int _fastcall win_GetEvent(struct Event far *ev);
 void far ProcInfoEvent(struct Event far *ev);
 
+/*
+ * Open information browsing, initializing card/history to 0x80 on first open; the
+ * 320-pixel display runs a modal card-event loop.
+ */
 void far OpenInfoWindow(void)
 {
     struct Event ev;
@@ -559,6 +581,10 @@ extern int far win_Events(void);
 extern void far gfx_restore_and_free_rect(struct Rect far *, char far *);
 extern void far clip_Pop(void);
 
+/*
+ * Load styled explanatory text, measure and place a popup inside the information view,
+ * then restore its saved screen rectangle after mouse release.
+ */
 void far PopUpInfoWindow(int x, int top, int bottom, int rez)
 {
     int k;
@@ -645,6 +671,10 @@ void far PopUpInfoWindow(int x, int top, int bottom, int rez)
 extern int far PointInRect(struct Point far *pt, struct Rect far *rect);
 extern void _fastcall win_DrawWindow(int win);
 
+/*
+ * Resolve picture/text link hit rectangles to card navigation, back history or a held
+ * explanatory popup; maintain the 16-slot browsing history.
+ */
 void far ProcInfoEvent(struct Event far *ev)
 {
     struct Rect wr;

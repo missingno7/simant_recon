@@ -34,6 +34,11 @@ extern unsigned char near mono_pattern_inverted_prefix[];
 extern void far db_PurgeObject(int object, int kind);
 extern unsigned char near mono_minimap_pattern_data[];
 
+/*
+ * Load and invert the monochrome terrain/minimap pattern resources into shared buffers;
+ * the second signed header controls its byte count, whose full destination extent remains
+ * unproven.
+ */
 void far LoadMonoPats(void)
 {
     Handle h;
@@ -65,6 +70,10 @@ void far LoadMonoPats(void)
     db_PurgeObject(0x271a, 0x16);
 }
 
+/*
+ * Query BIOS disk status for drives 0x80..0x8B and reset each drive whose status call
+ * clears carry.
+ */
 void far bios_probe_reset_disks(void)
 {
     int drive;
@@ -96,6 +105,10 @@ extern int far puts(char far *s);
 extern void far pascal app_exit_hook_noop(int code);
 extern void far exit(int code);
 
+/*
+ * Advance a cleanup phase guard, optionally dump the heap, stop sound/input and restore
+ * text mode, print the message and exit with DOS status zero.
+ */
 void far app_cleanup_and_exit(char far *msg, int flag)
 {
     mem_debug_option_noop(0);
@@ -124,6 +137,10 @@ extern int far gGameNeedsSaving;
 int far ui_prompt_save_discard_cancel(int which);
 extern int far SaveGame(int flag);
 
+/*
+ * Offer save/discard/cancel for a dirty game, retry a failed chosen save, and clean up on
+ * acceptance; cancel returns zero.
+ */
 int far MenuQuit(void)
 {
     int r;
@@ -187,6 +204,10 @@ extern int far MeLocY;
 extern int far MeLocX;
 extern void far CenterEdit(int x, int y);
 extern void far UpdateEdit(void);
+/*
+ * Show the context-specific unsaved-game prompt and return Save, Discard or Cancel from
+ * mouse/keyboard input; Enter chooses Discard.
+ */
 int far ui_prompt_save_discard_cancel(int which)
 {
     struct Event ev;
@@ -249,6 +270,10 @@ done:
 }
 
 
+/*
+ * Open colony controls and Edit, restore plane/title state and ensure Map is open;
+ * delegated view updates retain their logical presentation effects.
+ */
 void far SetDefaultWindows(void)
 {
     OpenCasteWindow();
@@ -262,6 +287,11 @@ void far SetDefaultWindows(void)
 }
 
 
+/*
+ * Choose or load a session, generate the selected mode through RandYard, establish
+ * tutorial state and restore views; clear the dirty flag and return -1 on cancel.
+ * Generation and redraw callees own RNG/state effects.
+ */
 int far NewGame(int flag)
 {
     int r;

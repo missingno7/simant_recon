@@ -50,6 +50,10 @@ long map_message_deadline = 0;
 int map_yard_redraw_pending = 0;
 static int g_29A4 = 0;
 
+/*
+ * Empty DOS map shutdown entry; the retained generated-buffer allocation is not released
+ * here.
+ */
 void far DeinitMapFunctions(void)
 {
 }
@@ -72,6 +76,10 @@ extern void far WindowsMono_MakeTable4x4b();
 extern void far gfx_planar_map128_pack4();
 extern void far gfx_planar_map64_pack4();
 
+/*
+ * Allocate the retained 8,192-byte map color buffer and choose per-display tile scale and
+ * wide/narrow row converters.
+ */
 void far InitMapFunctions(void)
 {
     WinPrintf("\nFREE+SOFT AT INITMAP=%ld", RallocMemoryFree() + RallocMemorySoft());
@@ -125,6 +133,11 @@ extern void far DoWinHelp(int win);
 extern void far MapToolsMenu(void);
 extern void far DrawCastePopUp(void);
 
+/*
+ * Dispatch Map clicks to plane/scent selection, camera/player commands, tools and dialogs.
+ * Mystery/score actions can change simulation or saved score, and view changes admit their
+ * normal redraw effects.
+ */
 void far ProcMapEvent(struct Event far *ev)
 {
     switch (ev->code) {
@@ -154,6 +167,9 @@ void far ProcMapEvent(struct Event far *ev)
 
 extern void far win_Open(int win, ...);
 
+/*
+ * Open the Map window with its retained mode and camera.
+ */
 void far OpenMapWindow(void)
 {
     win_Open(WIN_MAP);
@@ -239,6 +255,10 @@ extern void far AddSomeAnts(int side);
 extern void far SubtractFood(void);
 extern void far GotoMyAnt(void);
 extern void _fastcall win_GetObjRect(int obj, struct Rect far *rect);
+/*
+ * Invert the Edit viewport outline in an open Map only when not already shown; retain its
+ * pixel rectangle for erasure.
+ */
 void far DrawMapCursor(void)
 {
     if (!win_IsWinOpen(0x100) || g_298E != 0)
@@ -256,6 +276,9 @@ void far DrawMapCursor(void)
 
 
 
+/*
+ * Erase the retained Map viewport outline by inverting it again when marked visible.
+ */
 void far EraseMapCursor(void)
 {
     if (!win_IsWinOpen(WIN_MAP) || g_298E != 1)
@@ -267,6 +290,9 @@ void far EraseMapCursor(void)
     clip_Pop();
 }
 
+/*
+ * Alternate between showing and erasing the retained Edit viewport outline on Map.
+ */
 void far ToggleMapCursor(void)
 {
     if (g_298E)
@@ -297,6 +323,11 @@ void far map_notify_view_changed(void)
 }
 
 
+/*
+ * Project surface Life and terrain to map color indices, optionally retaining cached
+ * empty-tile background; map-mode changes invalidate the view. No RNG or simulation
+ * mutation occurs here.
+ */
 void far map_generate_surface_colours(void)
 {
     int fresh;
@@ -351,6 +382,10 @@ void far map_generate_surface_colours(void)
 }
 
 
+/*
+ * Expand the 64 by 32 pheromone bytes to a 128 by 64 map image with 2 by 2 blocks and
+ * display-specific intensity colors.
+ */
 void far map_expand_scent_colours(unsigned char far *src)
 {
     unsigned char far *buf;
@@ -384,6 +419,10 @@ void far map_expand_scent_colours(unsigned char far *src)
 }
 
 
+/*
+ * Project the selected nest's Life/terrain to map colors, identifying player markers
+ * separately; optionally retain cached empty-tile background.
+ */
 void far map_generate_nest_colours(void)
 {
     int fresh;
@@ -449,6 +488,10 @@ void far map_generate_nest_colours(void)
 }
 
 
+/*
+ * Display cached black/red populations and relative population/health bars, showing red
+ * health as zero when no red ants remain.
+ */
 void far DrawMapData(void)
 {
     int popMax, redHealth;
@@ -476,6 +519,11 @@ extern void (far * near gfx_put_picture_hook)(int x, int y, char far *image, int
 void far DrawMapSpider(int x, int y, int kind);
 void far DrawMapFoot(void);
 
+/*
+ * Build and draw changed map rows, expire the map ribbon on its software deadline, overlay
+ * spider/foot and restore the cursor; Yard mode instead opens Yard. Render buffers and
+ * dirty flags are updated here.
+ */
 void far map_render_immediate(void)
 {
     int n, row, off, y, sx, sy;
@@ -581,6 +629,10 @@ void far map_render_immediate(void)
 
 
 
+/*
+ * When Map is open, render its image and colony statistics under the window clip;
+ * rendering can expire its ribbon.
+ */
 void far DrawMap(void)
 {
     if (win_IsWinOpen(WIN_MAP)) {
@@ -592,6 +644,10 @@ void far DrawMap(void)
 }
 
 
+/*
+ * On content flag 2, redirect Yard mode or invalidate/render Map and draw the selected
+ * tool icon; map rendering retains ribbon expiry.
+ */
 void far win_DrawMapWindow(int flags)
 {
     int id;
@@ -612,6 +668,10 @@ void far win_DrawMapWindow(int flags)
 }
 
 
+/*
+ * Draw the directional spider icon at tile coordinates and invalidate five cached map rows
+ * for its next redraw.
+ */
 void far DrawMapSpider(int x, int y, int kind)
 {
     int ys;
@@ -640,6 +700,10 @@ void far DrawMapSpider(int x, int y, int kind)
 }
 
 
+/*
+ * Draw active foot/mower icons, invalidate eight cached map rows and force another map
+ * redraw; no movement or damage is applied here.
+ */
 void far DrawMapFoot(void)
 {
     int x, y, end;
@@ -679,6 +743,10 @@ void far DrawMapFoot(void)
 }
 
 
+/*
+ * Normally focus the player; Ctrl modifiers instead add/remove food or ants using the
+ * clicked button half for color. Those delegated actions retain their RNG/state effects.
+ */
 void far MapToYellowAnt(struct Event far *ev)
 {
     struct Rect r;

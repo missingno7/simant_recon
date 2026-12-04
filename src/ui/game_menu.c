@@ -18,6 +18,9 @@ extern int far GamePaused;
 extern void far SetMenuOptionText(int id, char far *text);
 extern int far OptionStates[];
 
+/*
+ * Synchronize speed checks, pause text and option checks with the saved game settings.
+ */
 void far SetMenuEntries(void)
 {
     int item;
@@ -32,6 +35,9 @@ void far SetMenuEntries(void)
 
 void far SetPause(int value);
 
+/*
+ * Apply the ordinary pause transition, including special-tool exit when resuming.
+ */
 void far PauseGame(int value)
 {
     SetPause(value);
@@ -92,6 +98,11 @@ extern int _fastcall win_IsWinOpen(int win);
 extern void far MapToYard(void);
 extern void far StopSong(void);
 
+/*
+ * Dispatch game/menu commands, storing speed, pause, options and logical view changes;
+ * defer file/quit actions through ui_pending_menu_item. New-game and redraw callees retain
+ * their simulation/RNG effects.
+ */
 void far ProcMenu(struct Event far *ev)
 {
     int item;
