@@ -59,7 +59,7 @@ def inventory(project=ROOT, oracle_root=ROOT, dos_report=None, native_build=None
             text_owner=next((row for row in facts['numeric']
                              if row.get('name')=='text_bitmap_pixels'),None)
             if text_owner is not None:
-                for alias,view in (('text_bitmap_string_copy','string'),('g_5F1D','terminator')):
+                for alias,view in (('text_bitmap_string_copy','string'),('text_bitmap_string_terminator','terminator')):
                     if alias in result and view in text_owner['alias_layout']:
                         source_view=text_owner['alias_layout'][view]
                         result[alias].update(owner='text_bitmap_pixels',offset=source_view['offset'],

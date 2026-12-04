@@ -103,9 +103,9 @@ static void test_f_1FBD_writes_canonical_owner(void)
     assert(text_bitmap_height == 14);
     assert(text_bitmap_pixels.aliases.text_bitmap_pixels[0] == 0x80);
     assert(text_bitmap_pixels.aliases.text_bitmap_string_copy[0] == 'A');
-    assert(text_bitmap_pixels.aliases.g_5F1D == 0);
+    assert(text_bitmap_pixels.aliases.text_bitmap_string_terminator == 0);
     assert(text_bitmap_string_copy[0] == 'A');
-    assert(g_5F1D == 0);
+    assert(text_bitmap_string_terminator == 0);
     assert(callback_seen);
     assert((uint8_t)callback_bitmap_expected == text_bitmap_pixels.aliases.text_bitmap_pixels[0]);
     assert(gfx_text_pen_x.x == 8 && gfx_text_pen_x.y == 5);

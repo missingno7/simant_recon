@@ -131,7 +131,7 @@ int main(void)
 #include "portable/whole_program/enhanced/runtime.h"
 extern int32_t main_iteration_count;
 extern int16_t MapMode,MapPlane,GamePaused;
-extern void **fd_50F6_10E2;
+extern void **map_generated_buffer_handle;
 extern uint32_t dos_crt_rng_state(void);
 extern uint32_t GetSRandSeed(void);
 extern void __real_enhanced_execute_next(void);
@@ -143,7 +143,7 @@ static HWND map,footer;
 static unsigned cache_marks(void)
 {
     const uint8_t *cells=NULL;size_t size=0;unsigned count=0;
-    if(sim_handles_global_resolve_payload(fd_50F6_10E2,&cells,&size)&&size>=8192)
+    if(sim_handles_global_resolve_payload(map_generated_buffer_handle,&cells,&size)&&size>=8192)
         for(unsigned i=0;i<8192;++i) if(cells[i]==255)++count;
     return count;
 }
@@ -155,7 +155,7 @@ void __wrap_ProcMapEvent(struct Event *e)
         ++event_count;
         fprintf(stderr,"FROZEN_EVENT %u iteration=%ld cache_marks=%u\n",event_count,(long)main_iteration_count,cache_marks());
         const uint8_t *cells=NULL;size_t size=0;
-        if(sim_handles_global_resolve_payload(fd_50F6_10E2,&cells,&size)&&size>=8192)
+        if(sim_handles_global_resolve_payload(map_generated_buffer_handle,&cells,&size)&&size>=8192)
             for(unsigned i=0;i<8192;++i)if(cells[i]==255)fprintf(stderr,"FROZEN_DIRTY %u\n",i);
     }
     __real_ProcMapEvent(e);
@@ -165,7 +165,7 @@ static void before_conversion(struct ConversionState *state)
 {
     const uint8_t *cells=NULL;size_t size=0;
     state->crt=dos_crt_rng_state();state->srand=GetSRandSeed();
-    state->has_cache=sim_handles_global_resolve_payload(fd_50F6_10E2,&cells,&size)&&size>=8192;
+    state->has_cache=sim_handles_global_resolve_payload(map_generated_buffer_handle,&cells,&size)&&size>=8192;
     if(state->has_cache)memcpy(state->cache,cells,8192);
 }
 static void record(unsigned transform,unsigned profile,char *s,char *d,unsigned n,unsigned z,

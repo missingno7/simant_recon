@@ -74,7 +74,7 @@ PortableSourceGraphicsResourcesStatus portable_source_graphics_resources_bind(
         resources->bios_fonts.font_8x14_size);
     if (graphics_status == SIM_GRAPHICS_OK)
         graphics_status = sim_graphics_set_pattern_source(
-            graphics, g_41D0, sizeof(g_41D0));
+            graphics, gfx_planar_fill_patterns, sizeof(gfx_planar_fill_patterns));
     if (graphics_status != SIM_GRAPHICS_OK) {
         restore_graphics_state(resources, graphics);
         portable_bios_fonts_free(&resources->bios_fonts);

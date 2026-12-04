@@ -105,8 +105,7 @@ def main():
     assets = (args.assets_copy or out / 'a').absolute()
     if assets.resolve() == out.resolve() or not assets.resolve().is_relative_to(out.resolve()):
         raise ValueError('disposable resource copy must be inside the fresh output directory')
-    if len(str(assets / 'a.ant')) > 67:
-        raise ValueError('asset path exceeds original FileSelect domain; use a shorter --out')
+    # FileSelect observes virtual DOS C:, independently of the host path length.
     script, trace = FIXTURES / 'save-load-game.txt', FIXTURES / 'load_trace.py'
     fixture_pins = {path.name: runtime.sha(path) for path in
                     (script, trace, Path(__file__), FIXTURES / 'run.py')}
@@ -146,7 +145,7 @@ def main():
     events = [json.loads(line) for line in event_path.read_text().splitlines()] if event_path.is_file() else []
     saves = [event for event in events if event['event'] == 'SaveGame-return']
     loads = [event for event in events if event['event'] == 'LoadGame-return']
-    selectors = [event for event in events if event['event'] == 'o09_35F5_03C6-return']
+    selectors = [event for event in events if event['event'] == 'FileSelect-return']
     reads = [event for event in events if event['event'] == 'LoadGame-read-entry']
     read_returns = {event['call']: event for event in events if event['event'] == 'LoadGame-read-return'}
     exits = [event for event in events if event['event'] == 'inferior-exit']

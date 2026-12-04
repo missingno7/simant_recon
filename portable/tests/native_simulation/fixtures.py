@@ -41,9 +41,9 @@ def case_for(seed, mode, x, y, goal_x, goal_y, terrain=0, obstacles=(),
         life[x * 64 + y] = 0
     callbacks = {
         name: behavior.Callback(stack_words=words, handler=lambda machine, args: None)
-        for name, words in (("DoEditUpdateDraw", 0), ("f_015B_06A2", 0),
-            ("f_00DF_00E8", 3), ("myBeginSound", 3),
-            ("o22_39C7_07FD", 3), ("o22_39C7_0D21", 1),
+        for name, words in (("DoEditUpdateDraw", 0), ("GotoMyAnt", 0),
+            ("myBeginSound", 3), ("myBeginSound", 3),
+            ("ResetYellowVars", 3), ("YellowDeath", 1),
             ("myBeginSong", 2), ("EditMessage", 3))
     }
     def tick_count(machine, _args):
@@ -64,16 +64,16 @@ def case_for(seed, mode, x, y, goal_x, goal_y, terrain=0, obstacles=(),
         word_write("MeWarnHealth", 45), word_write("NeverHungry", 0),
         word_write("MeDropAlarm", 0), word_write("MeScent", 0),
         word_write("MeColor", 0), word_write("MapPlane", plane),
-        word_write("TERRAINset", terrain), word_write("fd_50F6_0F24", 0),
+        word_write("TERRAINset", terrain), word_write("TERRAINset", 0),
         word_write("OptionStates", 0), word_write("MeTargLifePlane", 2),
         word_write("MeTargIndex", 0), word_write("MeTargLife", 0),
         word_write("MeTargLifeX", goal_x), word_write("MeTargLifeY", goal_y),
         word_write("MeNestStarted", 0), word_write("AlwaysHealthy", 0),
-        word_write("fd_50F6_10BE", 0),
+        word_write("HealthB", 0),
         word_write("LastThemeTime", theme_last, 4),
         word_write("LastThemeSong", theme_index),
         map_write("HoleMapB", bytes(64)), map_write("HoleMapR", bytes(64)),
-        word_write("g_8BA2", 0xbeef),
+        word_write("simulation_lfsr_state", 0xbeef),
         map_write("MapA", bytes(surface)), map_write("MapB", bytes(nest_b)),
         map_write("MapR", bytes(nest_r)), map_write("LifeA", bytes(life)),
         map_write("LifeB", bytes(life_b)), map_write("LifeR", bytes(life_r)),
@@ -119,7 +119,7 @@ def case_for(seed, mode, x, y, goal_x, goal_y, terrain=0, obstacles=(),
                          ("LastNewHoleB", 5, 62), ("LastNewHoleR", 58, 62)):
         writes.append((behavior.symbol_address(name),
                        int(px).to_bytes(2, "little") + int(py).to_bytes(2, "little")))
-    writes.extend([word_write("fd_50F6_048C", plane),
+    writes.extend([word_write("MePlane", plane),
                    word_write("MeCmd", mode),
                    word_write("MeMoveMe", 1)])
     observe_names = ["MeMoveMe", "MeCmd", "MePlane", "MeLocX", "MeLocY",
@@ -127,7 +127,7 @@ def case_for(seed, mode, x, y, goal_x, goal_y, terrain=0, obstacles=(),
         "MeGoalY", "MeLastX", "MeLastY", "MeCrazyRot",
         "MeCrazyDir", "MeCrazyCnt", "MeSteps", "MeHealth",
         "MeWantFood", "MeTargLifePlane", "MeTargIndex", "MeTargLife",
-        "LastThemeSong", "g_8BA2", "MapPlane"]
+        "LastThemeSong", "simulation_lfsr_state", "MapPlane"]
     observe = [behavior.Range(n, behavior.symbol_address(n), 2) for n in observe_names]
     observe.append(behavior.Range("LastThemeTime", behavior.symbol_address("LastThemeTime"), 4))
     observe += [behavior.Range(name, behavior.symbol_address(name), size) for name, size in

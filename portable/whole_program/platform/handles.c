@@ -536,7 +536,7 @@ void RallocSetType(char **h,int16_t flags) {
 char **mem_unlock_encoded_handle(char **h) {
  return mem_Unlock(h);
  }
-void f_171C_0676(void) {
+void mem_debug_option_noop(void) {
  /* The original entry is explicitly empty. */ }
 void mem_discard_soft_blocks(void){
     SimHandleManager *m=global_manager();
@@ -658,13 +658,13 @@ char *mem_malloc(uint16_t size,char *name) {
 char *mem_malloc_bridge(uint16_t size) {
  return (char *)dos_malloc(size);
  }
-char **f_2CFB_0002(int32_t size,int16_t flags,char *name) {
+char **mem_hook_ralloc(int32_t size,int16_t flags,char *name) {
  return Ralloc(size,flags,name);
  }
-void f_2CFB_0007(char **handle) {
+void mem_hook_rallocfree(char **handle) {
  RallocFree(handle);
  }
-void f_2CFB_002F(char **handle,int16_t flags) {
+void mem_hook_rallocsettype(char **handle,int16_t flags) {
  RallocSetType(handle,flags);
  }
 

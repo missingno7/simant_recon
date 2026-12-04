@@ -2,7 +2,7 @@ from __future__ import annotations
 import hashlib
 import re
 from typing import Any
-DEPENDENCY_ANCHORS = {'src/sound/midi_player.c': [{'path': 'src/sound/resource_loading.c', 'role': 'snd_load_song_resources obtains the song resource, locks its handle, and stores the handle in Song.data before m284A reads it'}, {'path': 'src/memory/ralloc.c', 'role': "mem_Size returns the handle size as long; m284A's own int declaration/store retain the low 16-bit source-visible bound"}], 'src/sound/device_channels.c': [{'path': 'src/sound/instruments.c', 'role': 'struct Instr declares void *p and the referenced 56-entry voice tables use that native pointer member'}], 'src/sound/sample_voices.c': [{'path': 'src/sound/resource_loading.c', 'role': 'snd_load_sample_resource stores the kind-5 decoded sample Handle in Sample.data; the native hardware ISR dereferences that canonical handle without copied voice state'}, {'path': 'src/sound/instruments.c', 'role': 'fd_55B3_0C42 and mode-specific sibling tables bind type-1 instrument entries to source Sample records consumed by snd_start_sample_note'}]}
+DEPENDENCY_ANCHORS = {'src/sound/midi_player.c': [{'path': 'src/sound/resource_loading.c', 'role': 'snd_load_song_resources obtains the song resource, locks its handle, and stores the handle in Song.data before m284A reads it'}, {'path': 'src/memory/ralloc.c', 'role': "mem_Size returns the handle size as long; m284A's own int declaration/store retain the low 16-bit source-visible bound"}], 'src/sound/device_channels.c': [{'path': 'src/sound/instruments.c', 'role': 'struct Instr declares void *p and the referenced 56-entry voice tables use that native pointer member'}], 'src/sound/sample_voices.c': [{'path': 'src/sound/resource_loading.c', 'role': 'snd_load_sample_resource stores the kind-5 decoded sample Handle in Sample.data; the native hardware ISR dereferences that canonical handle without copied voice state'}, {'path': 'src/sound/instruments.c', 'role': 'snd_speaker_instruments and mode-specific sibling tables bind type-1 instrument entries to source Sample records consumed by snd_start_sample_note'}]}
 
 def _sha(text: str) -> str:
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
@@ -38,23 +38,23 @@ def _convert_284a(source: str) -> tuple[str, dict[str, Any]]:
     if original_songp != 6:
         raise ValueError(f'm284A: expected six SONGP source forms, found {original_songp}')
     output = source
-    output = _replace_once(output, '#define SONGP(off) ((unsigned char _based(g_8DFC) *)(off))\n#define SONG(off) (*SONGP(off))', '#define SONG(off) (*dos_audio_song_span((uint8_t *)g_8DFC, (size_t)(uint16_t)midi_song_data_bytes, (uint16_t)(off), 1u))', 'm284A based song macros')
+    output = _replace_once(output, '#define SONGP(off) ((unsigned char _based(midi_song_data_segment) *)(off))\n#define SONG(off) (*SONGP(off))', '#define SONG(off) (*dos_audio_song_span((uint8_t *)midi_song_data_segment, (size_t)(uint16_t)midi_song_data_bytes, (uint16_t)(off), 1u))', 'm284A based song macros')
     output = output.replace('SONGP(*midi_active_offset_pointer)[1]', '((SONG(*midi_active_offset_pointer + 1)))')
     output = output.replace('SONGP(pos)[0]', 'SONG(pos)')
     output = output.replace('SONGP(pos)[1]', 'SONG(pos + 1)')
     output = output.replace('SONGP(pos)[2]', 'SONG(pos + 2)')
     if 'SONGP(' in output:
         raise AssertionError('m284A SONGP access was not explicitly converted')
-    output = _replace_once(output, 'static _segment g_8DFC;', 'static unsigned char *g_8DFC;', 'm284A song base')
-    segment_assignment = 'g_8DFC = ((_segment far *)midi_song_data_handle)[1];'
+    output = _replace_once(output, 'static _segment midi_song_data_segment;', 'static unsigned char *midi_song_data_segment;', 'm284A song base')
+    segment_assignment = 'midi_song_data_segment = ((_segment far *)midi_song_data_handle)[1];'
     if output.count(segment_assignment) != 2:
         raise ValueError('m284A: expected two assignments from the locked handle segment')
-    output = output.replace(segment_assignment, 'g_8DFC = (unsigned char *)(*midi_song_data_handle);')
-    output = _replace_once(output, 'WinPrintf("Seg=%x, buf=%p, handle=%p", g_8DFC, *midi_song_data_handle, midi_song_data_handle);', 'WinPrintf("Song data=%p, handle=%p", g_8DFC, midi_song_data_handle);', 'm284A segment diagnostic')
-    if '_segment' in output or '_based' in output:
+    output = output.replace(segment_assignment, 'midi_song_data_segment = (unsigned char *)(*midi_song_data_handle);')
+    output = _replace_once(output, 'WinPrintf("Seg=%x, buf=%p, handle=%p", midi_song_data_segment, *midi_song_data_handle, midi_song_data_handle);', 'WinPrintf("Song data=%p, handle=%p", midi_song_data_segment, midi_song_data_handle);', 'm284A segment diagnostic')
+    if re.search(r'\b(?:_segment|_based)\b', output):
         raise AssertionError('m284A segment-only pointer residue')
     output = '#include "portable/whole_program/platform/audio.h"\n\n' + output
-    return (output, {'transformed_accesses': original_songp, 'handle_base': 'g_8DFC is the native pointer stored in *midi_song_data_handle after snd_load_song_resources locks the handle', 'record_bound': 'mem_Size returns long in m171C, but m284A declares the call as int and stores it in int midi_song_data_bytes; the source-visible bound is therefore the returned low 16 bits. The host span uses that same uint16_t size and checks each source offset at width 1.', 'invalid_offset_boundary': 'dos_audio_host_song_bounds_fault is called instead of dereferencing outside the recorded song allocation', 'leaves_unprovided': ['dos_audio_host_song_bounds_fault']})
+    return (output, {'transformed_accesses': original_songp, 'handle_base': 'midi_song_data_segment is the native pointer stored in *midi_song_data_handle after snd_load_song_resources locks the handle', 'record_bound': 'mem_Size returns long in m171C, but m284A declares the call as int and stores it in int midi_song_data_bytes; the source-visible bound is therefore the returned low 16 bits. The host span uses that same uint16_t size and checks each source offset at width 1.', 'invalid_offset_boundary': 'dos_audio_host_song_bounds_fault is called instead of dereferencing outside the recorded song allocation', 'leaves_unprovided': ['dos_audio_host_song_bounds_fault']})
 
 def _convert_277e_pointer(source: str) -> tuple[str, dict[str, Any]]:
     output = _replace_once(source, 'struct Voice {\n    int a;\n    long b;\n};', 'struct Voice {\n    int a;\n    void *b;\n};', 'm277E voice table pointer')
@@ -69,7 +69,7 @@ def _convert_277e_pointer(source: str) -> tuple[str, dict[str, Any]]:
     if '_asm' in output:
         raise AssertionError('m277E hardware assembly residue')
     output = '#include "portable/whole_program/platform/audio.h"\n\n' + output
-    return (output, {'field': 'Voice.b', 'source_basis': 'DATA fd_55B3_0C42 and sibling tables are arrays of {int kind, void *p}; m277E copies the second member verbatim in snd_copy_instrument_table and does not perform arithmetic on it', 'native_representation': 'void * in both the source table projection and copied runtime table; target int remains a 16-bit word after standard whole-program lowering', 'source_behavior_changed': False, 'hardware_services': ['dos_audio_host_bios_int1a_8100', 'dos_audio_host_read_far_u8', 'dos_audio_host_read_far_u16', 'dos_audio_host_in8', 'dos_audio_host_out8'], 'host_services_unprovided': True})
+    return (output, {'field': 'Voice.b', 'source_basis': 'DATA snd_speaker_instruments and sibling tables are arrays of {int kind, void *p}; m277E copies the second member verbatim in snd_copy_instrument_table and does not perform arithmetic on it', 'native_representation': 'void * in both the source table projection and copied runtime table; target int remains a 16-bit word after standard whole-program lowering', 'source_behavior_changed': False, 'hardware_services': ['dos_audio_host_bios_int1a_8100', 'dos_audio_host_read_far_u8', 'dos_audio_host_read_far_u16', 'dos_audio_host_in8', 'dos_audio_host_out8'], 'host_services_unprovided': True})
 
 def _convert_29d6(source: str) -> tuple[str, dict[str, Any]]:
     output = _replace_once(source, '    int n;\n    int f;', '    int f;', 'm29D6 dead local')

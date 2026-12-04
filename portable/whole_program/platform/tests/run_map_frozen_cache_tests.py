@@ -148,7 +148,7 @@ def producer_checks(native, original):
                       ('BoyDir', 0), ('multiplier', width), ('gfx_screen_width_pixels', 640),
                       ('newMapForce', 0)]
             writes = [(b.symbol_address(n), b.words(v)) for n,v in values]
-            writes += [(b.symbol_address('fd_50F6_10E2'), b.words(1,1)),
+            writes += [(b.symbol_address('map_generated_buffer_handle'), b.words(1,1)),
                        (b.symbol_address('map_viewport_rect'), b.words(64,82,576,338)),
                        (0x71000, bytes([11])*8192)]
             result = machine.run(b.Case(f'{entry}-{width}-{y}-{enabled}',

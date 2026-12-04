@@ -255,7 +255,7 @@ def adapt_reference_residue(source,canonical_source,enabled=True):
     root=Path(__file__).resolve().parents[2]
     evidence=root/'evidence/canonical/uninitialised-locals/stamp-origin.json'
     digest=hashlib.sha256(evidence.read_bytes()).hexdigest()
-    if digest!='05ee29c6cedf95acddc4a22cce6c8fbc304a26a324f54fa2a915005359febd63':
+    if digest!='7823ff3fb7d4da7702758ff7e5cc0f541ca7094d83ac58ef997eede21c67590e':
         raise ValueError('uninitialised stamp evidence changed; review reference environment')
     contract=json.loads(evidence.read_text())
     if hashlib.sha256((root/canonical_source).read_bytes()).hexdigest()!=contract['source_sha256']:

@@ -115,7 +115,7 @@ static int source_queue_dispatch(void *context, uint16_t source_status)
 {
     (void)context;
     if (((uint8_t)(source_status >> 8) &
-         (uint8_t)((uint16_t)g_5FF2.r.bottom >> 8)) == 0)
+         (uint8_t)((uint16_t)input_event_ring_state.r.bottom >> 8)) == 0)
         return 1;
     return portable_m1b73_queue_dispatch() == PORTABLE_M1B73_QUEUE_OK;
 }

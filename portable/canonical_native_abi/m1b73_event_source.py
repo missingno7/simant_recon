@@ -9,7 +9,7 @@ CONTEXT_MODULES = {'src/startup/main.c', 'src/ui/view_dialog_helpers.c'}
 HEADER = '#include "portable/whole_program/platform/m1b73_event_enqueue.h"\n'
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACT = ROOT / 'evidence/canonical/event-omitted-word/caller-frames.json'
-CONTRACT_SHA256 = '0df92e8b8004e1f5e526c4de0e839bc7f6140029b000cdfc30426828e335a5ca'
+CONTRACT_SHA256 = 'be3f8d5600f392818f5c6b259579e0dac67f01ea69b96f0cfde0db3a89da406b'
 
 @lru_cache(maxsize=1)
 def _contracts():

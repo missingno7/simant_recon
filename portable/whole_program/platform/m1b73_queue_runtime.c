@@ -14,8 +14,8 @@ extern int16_t mouse_default_cursor_thunk(int16_t mode);
 #include "portable/whole_program/types/input_queue.h"
 
 static PortableM1B73QueueRuntime *active_runtime;
-extern uint8_t g_4362, g_4363, g_4364, g_4368, g_4369;
-extern uint8_t g_53BD;
+extern uint8_t kbd_pointer_dx, kbd_pointer_dy, kbd_pointer_accel_shift, kbd_pointer_dx_bias, kbd_pointer_dy_bias;
+extern uint8_t kbd_clear_numlock_on_poll;
 
 static int runtime_mouse_ready(const PortableM1B73MouseProvider *mouse)
 {
@@ -141,7 +141,7 @@ static int prepare_cursor_change(void *context)
     /* ASM's `jg` admits 1..127. Negative signed byte values reach Punt. */
     if (level >= UINT8_C(0x80))
         return 0;
-    ++g_434E;
+    ++mouse_hide_transition_count;
     if (!render_cursor(runtime, PORTABLE_M1B73_CURSOR_HIDE))
         return 0;
     *state->cursor_show_level = (uint8_t)(level - 1u);
@@ -166,7 +166,7 @@ static int warp_source_pointer(void *context, int16_t x, int16_t y)
         state->button_state == NULL || state->cursor_show_level == NULL ||
         state->mouse_mode == NULL)
         return 0;
-    /* The source calls INT 33h function 4 only when g_4DA4 is nonzero. It
+    /* The source calls INT 33h function 4 only when mouse_driver_type is nonzero. It
      * still updates the source-coordinate callback state when the mouse is
      * in its non-warp mode. */
     if (*state->mouse_mode != 0 &&
@@ -196,7 +196,7 @@ static int set_keyboard_hook(void *context, int enabled)
 {
     (void)require_runtime(context);
     kbd_hook_on = (uint8_t)(enabled != 0);
-    g_53BD = kbd_hook_on;
+    kbd_clear_numlock_on_poll = kbd_hook_on;
     return 1;
 }
 
@@ -354,13 +354,13 @@ int portable_m1b73_queue_runtime_scan_byte(
         if (make && (flags & 0x0c)) break;
         if (scan == 0x48 || scan == 0x50) {
             uint8_t step = (uint8_t)((height >> 7) + 1);
-            g_4363 = make ? (scan == 0x48 ? (uint8_t)-step : step) : 0;
+            kbd_pointer_dy = make ? (scan == 0x48 ? (uint8_t)-step : step) : 0;
         } else {
             uint8_t step = (uint8_t)((width >> 7) | 1);
-            g_4362 = make ? (scan == 0x4b ? (uint8_t)-step : step) : 0;
+            kbd_pointer_dx = make ? (scan == 0x4b ? (uint8_t)-step : step) : 0;
         }
         tick_phase = 0;
-        g_4364 = 0;
+        kbd_pointer_accel_shift = 0;
         carry = 0;
         break;
     case 0x4c: /* keypad 5 centers on both make and break */
@@ -444,17 +444,17 @@ int portable_m1b73_queue_runtime_cursor_tick(PortableM1B73QueueRuntime *runtime)
         g_4332 >>= 1;
         if (!g_4332) {
             g_4332 = 1;
-            if ((cursor_drawn_flag || !g_4366) &&
+            if ((cursor_drawn_flag || !kbd_pointer_suppressed) &&
                 !(runtime->mouse->display_busy && *runtime->mouse->display_busy) && !cursor_update_lock)
                 mouse_show_cursor();
         }
     }
-    sx = (uint8_t)(g_4362 + g_4368);
-    sy = (uint8_t)(g_4363 + g_4369);
+    sx = (uint8_t)(kbd_pointer_dx + kbd_pointer_dx_bias);
+    sy = (uint8_t)(kbd_pointer_dy + kbd_pointer_dy_bias);
     if (!(sx | sy)) goto done;
-    if (tick_phase == 4 || tick_phase == 10 || tick_phase == 28) ++g_4364;
-    sx = g_4364 >= 8 ? 0 : (uint8_t)(sx << g_4364);
-    sy = g_4364 >= 8 ? 0 : (uint8_t)(sy << g_4364);
+    if (tick_phase == 4 || tick_phase == 10 || tick_phase == 28) ++kbd_pointer_accel_shift;
+    sx = kbd_pointer_accel_shift >= 8 ? 0 : (uint8_t)(sx << kbd_pointer_accel_shift);
+    sy = kbd_pointer_accel_shift >= 8 ? 0 : (uint8_t)(sy << kbd_pointer_accel_shift);
     x = (int16_t)((uint16_t)mouse_x_pixels + (int8_t)sx);
     y = (int16_t)((uint16_t)mouse_y_pixels + (int8_t)sy);
     if (x < 0) x = 0;

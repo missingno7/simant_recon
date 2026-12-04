@@ -3,8 +3,8 @@
 #include <string.h>
 #include <SDL3/SDL.h>
 /* The existing native alias inventory exports snd_requested_driver_mode as
- * g_610A (the same storage read by converted snd_init_driver_once). */
-extern int16_t g_610A, snd_interface_initialized;
+ * snd_requested_driver_mode (the same storage read by converted snd_init_driver_once). */
+extern int16_t snd_requested_driver_mode, snd_interface_initialized;
 static void observe_playback(void *context,uint64_t ns,unsigned kind,unsigned channel,unsigned object) {
     PortableSdl3WholeAudio *a=context;
     portable_sdl3_audio_trigger(&a->output,ns,kind,channel,object);
@@ -29,7 +29,7 @@ PortableSdl3WholeAudioStatus portable_sdl3_whole_audio_pump(PortableSdl3WholeAud
      * core, PCM generation or device is needed by deterministic/headless runs.
      * Read-only source playback observations do not need a renderer either. */
     int audible=!host_virtual_clock_enabled() &&
-        (g_610A || snd_interface_initialized || a->provider.armed) &&
+        (snd_requested_driver_mode || snd_interface_initialized || a->provider.armed) &&
         (!SDL_GetCurrentVideoDriver() || strcmp(SDL_GetCurrentVideoDriver(),"dummy"));
     if(!audible) {
         ++a->silent_advances;

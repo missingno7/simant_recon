@@ -246,7 +246,7 @@ SimGraphicsStatus sim_graphics_g9128(SimGraphicsDriver *graphics,
     if (graphics == NULL || graphics->pixel_storage == NULL)
         return SIM_GRAPHICS_INVALID_ARGUMENT;
     _foreColor = (uint8_t)foreground;
-    g_3DE2 = (uint8_t)background;
+    gfx_background_colour = (uint8_t)background;
     return SIM_GRAPHICS_OK;
 }
 
@@ -256,7 +256,7 @@ SimGraphicsStatus sim_graphics_g9134(SimGraphicsDriver *graphics,
                                      int16_t color)
 {
     int32_t x, y, l = left, r = right, top_y = top, b = bottom;
-    uint8_t op = (uint8_t)g_3DD2, c = (uint8_t)color & 15u;
+    uint8_t op = (uint8_t)gfx_raster_operation, c = (uint8_t)color & 15u;
     if (!graphics || !graphics->pixel_storage) return SIM_GRAPHICS_INVALID_ARGUMENT;
     if (l > r) { x = l; l = r; r = x; }
     if (top_y > b) { y = top_y; top_y = b; b = y; }
@@ -304,7 +304,7 @@ SimGraphicsStatus sim_graphics_g9138_pattern_rect(SimGraphicsDriver *graphics,
             uint8_t bit = (uint8_t)((bits >> (7u - ((uint32_t)x & 7u))) & 1u);
             sim_graphics_vga_put(graphics, x, y,
                                bit ? (uint8_t)(_foreColor & 0x0fu) :
-                                     (uint8_t)(g_3DE2 & 0x0fu));
+                                     (uint8_t)(gfx_background_colour & 0x0fu));
         }
     }
     return SIM_GRAPHICS_OK;
@@ -314,11 +314,11 @@ SimGraphicsStatus sim_graphics_g913C_xor_rect(SimGraphicsDriver *graphics,
                                                int16_t left, int16_t top,
                                                int16_t right, int16_t bottom)
 {
-    int16_t old = g_3DD2;
+    int16_t old = gfx_raster_operation;
     SimGraphicsStatus result;
-    g_3DD2 = 24;
+    gfx_raster_operation = 24;
     result = sim_graphics_g9134(graphics, left, top, right, bottom, 15);
-    g_3DD2 = old;
+    gfx_raster_operation = old;
     return result;
 }
 
@@ -424,13 +424,13 @@ SimGraphicsStatus sim_graphics_g9170_line(SimGraphicsDriver *graphics,
     int written;
     if (graphics == NULL || graphics->pixel_storage == NULL)
         return SIM_GRAPHICS_INVALID_ARGUMENT;
-    if (g_3DD2 != 0 && g_3DD2 != 0x08 &&
-        g_3DD2 != 0x10 && g_3DD2 != 0x18)
+    if (gfx_raster_operation != 0 && gfx_raster_operation != 0x08 &&
+        gfx_raster_operation != 0x10 && gfx_raster_operation != 0x18)
         return SIM_GRAPHICS_UNSUPPORTED_MODE;
     /* S00 receives an already mapped source color and does not read gfx_colour_translation. */
     raster.graphics = graphics;
     raster.color = (uint8_t)((uint16_t)color & 0x0fu);
-    raster.operation = (uint8_t)g_3DD2;
+    raster.operation = (uint8_t)gfx_raster_operation;
     written = sim_graphics_line_1499_pixels(x0, y0, x1, y1,
                                              sim_graphics_1499_put_pixel,
                                              &raster);
@@ -473,7 +473,7 @@ SimGraphicsStatus sim_graphics_g9154(SimGraphicsDriver *graphics,
     if (graphics == NULL || graphics->pixel_storage == NULL || bitmap == NULL ||
         width == 0 || height == 0 || row_bytes > SIZE_MAX / height)
         return SIM_GRAPHICS_INVALID_ARGUMENT;
-    operation = (uint8_t)g_3DD2;
+    operation = (uint8_t)gfx_raster_operation;
     if (operation != 0 && operation != 0x08u && operation != 0x10u &&
         operation != 0x18u)
         return SIM_GRAPHICS_UNSUPPORTED_MODE;
@@ -490,7 +490,7 @@ SimGraphicsStatus sim_graphics_g9154(SimGraphicsDriver *graphics,
             uint8_t bit = (uint8_t)((row >> (7u - (px & 7u))) & 1u);
             int32_t dx = (int32_t)x + (int32_t)px;
             int32_t dy = (int32_t)y + (int32_t)py;
-            uint8_t color = bit ? _foreColor : g_3DE2;
+            uint8_t color = bit ? _foreColor : gfx_background_colour;
             if (operation != 0) {
                 uint8_t old = sim_graphics_vga_get(graphics, dx, dy);
                 color = operation == 8 ? (old & color) : operation == 16 ? (old | color) : (old ^ color);

@@ -21,8 +21,8 @@ uint8_t portable_canonical_volume_tables[2048];
 uint16_t snd_volume_table_offset=0x6ca3;
 int16_t midi_service_countdown,snd_sample_output_routine=5,snd_sb_dsp_write_port=0x22c;
 int16_t snd_speaker_output_pointer=1,snd_sb_output_pointer=5;
-int16_t g_610A=6,snd_interface_initialized;
-#define snd_requested_driver_mode g_610A
+int16_t snd_requested_driver_mode=6,snd_interface_initialized;
+#define snd_requested_driver_mode snd_requested_driver_mode
 static unsigned sequencer_calls;
 int16_t snd_song_process_due_events(void) { ++sequencer_calls;return 2; }
 typedef struct Result { uint64_t frames,time,irq,fraction;unsigned calls;int16_t divider; } Result;

@@ -82,9 +82,9 @@ extern int16_t snd_driver_capabilities[7];
  * zero-type sentinel/available rows consumed by m295C's original scan.
  */
 extern PortableWholeAudioRuntimeChannel snd_voice_slots[33];
-extern int16_t fd_50F6_4A46;
+extern int16_t snd_regchip_base_plus_two;
 extern int16_t snd_sample_channel_count;
-extern int16_t fd_50F6_4A4A;
+extern int16_t snd_tandy_dac_enabled;
 extern int16_t snd_voice_build_index;
 extern int16_t snd_device_io_base;
 extern int16_t snd_opl_volume_bias;

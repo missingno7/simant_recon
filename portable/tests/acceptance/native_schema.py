@@ -131,7 +131,7 @@ def native_views(executable, specs, span_path):
                 size = spec['bytes']  # explicitly normalized source word width
             else:
                 owner = spec.get('owner', name)
-                owner = 'seed' if name == 'g_8BA2' else owner
+                owner = 'simulation_lfsr_state' if name == 'simulation_lfsr_state' else owner
                 if name in spans:
                     # The generated packed group is real DWARF storage; follow
                     # its member expression rather than assuming host adjacency.

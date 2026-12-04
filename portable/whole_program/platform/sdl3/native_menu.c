@@ -59,11 +59,11 @@ static struct {
     HMENU bar;
     char labels[512][192]; unsigned label_count;
     HMENU scales,looks;
-    char ***built;                 /* g_6054 the bar was built from */
+    char ***built;                 /* menu_resource_tables the bar was built from */
 } m;
 
 static void build(void);
-void native_menu_remeasure(void){if(m.hwnd&&g_6054)build();}
+void native_menu_remeasure(void){if(m.hwnd&&menu_resource_tables)build();}
 static const int ui_scales[]={0,100,125,150,175,200,250,300};
 static void scale_checks(void){
     const Workspace *w=native_workspace_layout();if(!w||!m.scales)return;
@@ -132,7 +132,7 @@ static void item_label(char *text,size_t size,const char *source,unsigned id){
 }
 static void refresh(HMENU popup, int menu)
 {
-    char **items = g_6054 ? g_6054[menu + 1] : NULL;
+    char **items = menu_resource_tables ? menu_resource_tables[menu + 1] : NULL;
     int k;
     for (k = 0; items && items[k] && k < MENU_ITEMS; ++k) {
         unsigned char state = (unsigned char)items[k][0];
@@ -168,13 +168,13 @@ static LRESULT CALLBACK menu_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpa
 
 static void build(void)
 {
-    char **titles = g_6054[0];
+    char **titles = menu_resource_tables[0];
     char text[192];
     int menu, k;
     m.label_count=0;m.scales=m.looks=NULL;
     HMENU bar = CreateMenu();
     for (menu = 0; titles[menu] && menu < MENU_TITLES; ++menu) {
-        char **items = g_6054[menu + 1];
+        char **items = menu_resource_tables[menu + 1];
         HMENU popup = CreatePopupMenu();
         for (k = 0; items && items[k] && k < MENU_ITEMS; ++k) {
             if (items[k][1] == '-') AppendMenuA(popup, MF_SEPARATOR, 0, NULL);
@@ -205,7 +205,7 @@ static void build(void)
     SetMenu(m.hwnd, bar);
     if (m.bar) DestroyMenu(m.bar);
     m.bar = bar;
-    m.built = g_6054;
+    m.built = menu_resource_tables;
     DrawMenuBar(m.hwnd);
     fprintf(stderr, "Native menu bar: %d menus from the game's menu resource\n", menu);
 }
@@ -222,10 +222,10 @@ int native_menu_init(SDL_Window *root)
 
 int native_menu_sync(void)
 {
-    if (m.hwnd == NULL || g_6054 == NULL) return m.bar != NULL;
-    if(g_6054!=m.built)build();
-    for(int i=0;g_6054[0]&&g_6054[0][i]&&i<MENU_TITLES;++i){
-        unsigned flag=((unsigned char)g_6054[0][i][0]&0x80)?MF_GRAYED:MF_ENABLED;
+    if (m.hwnd == NULL || menu_resource_tables == NULL) return m.bar != NULL;
+    if(menu_resource_tables!=m.built)build();
+    for(int i=0;menu_resource_tables[0]&&menu_resource_tables[0][i]&&i<MENU_TITLES;++i){
+        unsigned flag=((unsigned char)menu_resource_tables[0][i][0]&0x80)?MF_GRAYED:MF_ENABLED;
         if((GetMenuState(m.bar,i,MF_BYPOSITION)&MF_GRAYED)!=flag){EnableMenuItem(m.bar,i,MF_BYPOSITION|flag);DrawMenuBar(m.hwnd);}
         refresh(GetSubMenu(m.bar,i),i);
     }

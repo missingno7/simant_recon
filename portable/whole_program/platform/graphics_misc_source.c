@@ -39,7 +39,7 @@ SimGraphicsStatus sim_graphics_s00_masked_rect(SimGraphicsDriver *g,
     if (!g || !g->pixel_storage) return SIM_GRAPHICS_INVALID_ARGUMENT;
     if (!g->pattern_source || g->pattern_source_size < 256)
         return SIM_GRAPHICS_PATTERN_SOURCE_UNBOUND;
-    operation = (uint16_t)g_3DD2;
+    operation = (uint16_t)gfx_raster_operation;
     if (operation != 0 && operation != 8 && operation != 16 && operation != 24)
         return SIM_GRAPHICS_UNSUPPORTED_MODE;
     if (l > r) { x = l; l = r; r = x; }

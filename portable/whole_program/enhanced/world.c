@@ -77,7 +77,7 @@ EnhancedRect enhanced_world_draw(const EnhancedWorldSnapshot *w,uint8_t *p,int w
     return c.bounds;
 }
 static void diamond(Canvas *c,int x,int y,int color,int fill) {
-    /* DOS yard projection g_2A42 and DrawSimColonies, in native picture units. */
+    /* DOS yard projection yard_screen_origin and DrawSimColonies, in native picture units. */
     for(int row=0;row<=7;++row) {
         int l=x-row,r=l+24;if(fill)line(c,l,y+row,r,y+row,color);
         else {pixel(c,l,y+row,color);pixel(c,r,y+row,color);}

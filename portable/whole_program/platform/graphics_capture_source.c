@@ -213,7 +213,7 @@ static void source_g9148_capture(int16_t left, int16_t top,
                 fprintf(stderr, "S00 capture requires bound source cursor-redraw service\n");
                 exit(70);
             }
-        } else if (g_4366 == 0 && !sim_graphics_cursor_hooks_update()) {
+        } else if (kbd_pointer_suppressed == 0 && !sim_graphics_cursor_hooks_update()) {
             graphics->last_status = SIM_GRAPHICS_UNSUPPORTED_MODE;
             fprintf(stderr, "S00 capture requires bound source cursor-update service\n");
             exit(70);

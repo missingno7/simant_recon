@@ -162,7 +162,7 @@ static SimGraphicsTileUploadStatus source_cursor_after_tile(void)
     if (cursor_show_level != 0 && cursor_drawn_flag != 0) {
         if (!sim_graphics_cursor_hooks_redraw_if_shown())
             return SIM_GRAPHICS_TILE_UPLOAD_CURSOR_SERVICE_FAILED;
-    } else if (cursor_show_level == 0 && g_4366 == 0) {
+    } else if (cursor_show_level == 0 && kbd_pointer_suppressed == 0) {
         if (!sim_graphics_cursor_hooks_update())
             return SIM_GRAPHICS_TILE_UPLOAD_CURSOR_SERVICE_FAILED;
     }

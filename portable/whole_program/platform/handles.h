@@ -121,7 +121,7 @@ void RallocSetType(char **handle, int16_t flags);
 char **mem_unlock_encoded_handle(char **handle);
 char *mem_malloc(uint16_t size, char *name);
 char *mem_malloc_bridge(uint16_t size);
-void f_171C_0676(void);
+void mem_debug_option_noop(void);
 SimHandleStatus sim_handles_global_last_status(void);
 SimHandleStatus sim_handles_global_configure(size_t capacity_bytes, size_t max_handles);
 /* Read-only resource views: no extra lock or ownership transfer. */
@@ -132,9 +132,9 @@ int sim_handles_global_measure_payload(const void *address, size_t *remaining);
  * DOS paragraph ordering and addresses are unavailable in this provider. */
 int sim_handles_dump(const char *path, const char *where);
 void mem_dump_heap(char *where);
-char **f_2CFB_0002(int32_t size, int16_t flags, char *name);
-void f_2CFB_0007(char **handle);
-void f_2CFB_002F(char **handle, int16_t flags);
+char **mem_hook_ralloc(int32_t size, int16_t flags, char *name);
+void mem_hook_rallocfree(char **handle);
+void mem_hook_rallocsettype(char **handle, int16_t flags);
 
 #ifdef __cplusplus
 }

@@ -363,10 +363,10 @@ EnhancedActionResult enhanced_submit(const EnhancedIntent * intent) {
 }
 static int menu_enabled(int16_t event) {
     unsigned cmd = (uint16_t) event & 0xff, menu = (cmd - 1) >> 4, item = (cmd - 1) & 15;
-    if (menu + 1 >= g_menu_view.table_count || item >= 16 || ! g_6054 || ! g_6054 [menu + 1]) return 0;
+    if (menu + 1 >= g_menu_view.table_count || item >= 16 || ! menu_resource_tables || ! menu_resource_tables [menu + 1]) return 0;
     /* Native menu uses the same source tables: titles at [0], items at [menu+1]. */
-    if (! g_6054 [0] || ! g_6054 [0] [menu] || ((uint8_t) g_6054 [0] [menu] [0] & 0x80)) return 0;
-    char * * items = g_6054 [menu + 1];
+    if (! menu_resource_tables [0] || ! menu_resource_tables [0] [menu] || ((uint8_t) menu_resource_tables [0] [menu] [0] & 0x80)) return 0;
+    char * * items = menu_resource_tables [menu + 1];
     for (unsigned i = 0; i <= item; ++ i) if (! items [i]) return 0;
     return((uint8_t) items [item] [0] & 0x80) == 0;
 }

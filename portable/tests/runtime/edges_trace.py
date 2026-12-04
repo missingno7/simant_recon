@@ -60,7 +60,7 @@ class Observe(gdb.Breakpoint):
             elif self.kind == 'map':
                 origin = (value('MapPnt.x'), value('MapPnt.y'))
                 width = 128 if value('MapPlane') <= 1 else 64
-                limit = (width - value('fd_50F6_10E0'), 64 - value('fd_50F6_10DE'))
+                limit = (width - value('edit_view_columns_tiles'), 64 - value('edit_view_rows_tiles'))
                 if (origin[0] == 0 or origin[1] == 0 or
                         origin[0] == limit[0] or origin[1] == limit[1]):
                     map_edges.add(origin)

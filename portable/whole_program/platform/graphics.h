@@ -96,7 +96,7 @@ typedef struct SimGraphicsDriver {
     uint16_t glyph_bytes_per_character;
     uint8_t glyph_width;
     uint8_t glyph_height;
-    const uint8_t *pattern_source; /* caller-owned view of source g_41D0 pattern data */
+    const uint8_t *pattern_source; /* caller-owned view of source gfx_planar_fill_patterns pattern data */
     size_t pattern_source_size;
     const uint8_t *custom_font_source; /* caller-owned gfx_primary_font_offset:gfx_primary_font_segment font view */
     size_t custom_font_source_size;
@@ -180,7 +180,7 @@ SimGraphicsStatus sim_graphics_g9134(SimGraphicsDriver *graphics,
                                      int16_t left, int16_t top,
                                      int16_t right, int16_t bottom,
                                      int16_t color);
-/* S00 `_013A` uses a caller-owned view of the original 256-byte g_41D0
+/* S00 `_013A` uses a caller-owned view of the original 256-byte gfx_planar_fill_patterns
  * pattern region. The view is not copied into the platform source. */
 SimGraphicsStatus sim_graphics_set_pattern_source(SimGraphicsDriver *graphics,
                                                   const uint8_t *bytes,
@@ -205,7 +205,7 @@ SimGraphicsStatus sim_graphics_set_bios_font_sources(SimGraphicsDriver *graphics
                                                      const uint8_t *font_8x14,
                                                      size_t font_8x14_size);
 /* S00 slot g9170/gfx_planar_draw_line_raw; source-derived 640x480-domain walk and the
- * reviewed indexed logic operations in g_3DD2 are supported. */
+ * reviewed indexed logic operations in gfx_raster_operation are supported. */
 SimGraphicsStatus sim_graphics_g9170_line(SimGraphicsDriver *graphics,
                                           int16_t x0, int16_t y0,
                                           int16_t x1, int16_t y1,

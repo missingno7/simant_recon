@@ -197,6 +197,6 @@ None.
 
 ## Upper layers
 
-The SDL3 port and the native presentation are not maintained while this layer is being
-completed and may be stale. The port records 9 known
+The SDL3 port is maintained as a reference and diagnostic vehicle; the enhanced Windows
+presentation is frozen. The port records 9 known
 differences from DOS behaviour in `portable/platform.json`.

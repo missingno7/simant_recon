@@ -8,7 +8,7 @@ extern void (*driver_callback_table[25])();
 #include <string.h>
 #include <stdlib.h>
 
-/* Proven symbolic targets of the two words read at g_1F9E + FC:
+/* Proven symbolic targets of the two words read at gfx_planar_pack2_patterns + FC:
  * DispatchS00[0].segment and DispatchS00[1].offset. The canonical value is
  * the fresh working link documented in the map-cache investigation, not an
  * alternative original oracle. No executable data or host pointer is read. */

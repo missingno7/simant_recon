@@ -85,7 +85,7 @@ class Returned(gdb.FinishBreakpoint):
         try:
             fields = dict(self.fields)
             result = int(self.return_value)
-            if self.function == 'o09_35F5_03C6':
+            if self.function == 'FileSelect':
                 pointer = fields.pop('name_pointer')
                 fields['selected_path'] = cstring(pointer) if result else None
             if self.function in ('SaveGame', 'LoadGame') and result == 1:
@@ -106,7 +106,7 @@ class Entry(gdb.Breakpoint):
         calls[self.function] = calls.get(self.function, 0) + 1
         fields = {}
         try:
-            if self.function == 'o09_35F5_03C6':
+            if self.function == 'FileSelect':
                 fields.update(title=cstring(int(gdb.parse_and_eval('title'))),
                               verb=cstring(int(gdb.parse_and_eval('verb'))),
                               save=int(gdb.parse_and_eval('save')),
@@ -128,7 +128,7 @@ def exited(event):
          calls=calls, load_reads=load_reads)
 
 
-for function in ('SaveGame', 'o09_35F5_03C6', 'LoadGame'):
+for function in ('SaveGame', 'FileSelect', 'LoadGame'):
     Entry(function)
 gdb.events.exited.connect(exited)
 emit('trace-installed', scope='Read-only breakpoints, source return values and file hashes; '

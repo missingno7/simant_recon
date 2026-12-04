@@ -26,7 +26,7 @@ def adapt(unit: str, source: str) -> tuple[str, dict | None]:
             raise ValueError('m24AB: expected font table declaration')
         changes.extend(['curFontPtr source definition retained as typed struct Font* owner', 'font_loaded_font_pointers declaration -> four-slot source-used native Font* table'])
     elif unit == 'src/graphics/balloons.c':
-        declaration = 'extern\\s+void\\s+far\\s*\\*\\s*far\\s+curFontPtr\\s*;'
+        declaration = 'extern\\s+void\\s+far\\s*\\*\\s*curFontPtr\\s*;'
         (text, count) = re.subn(declaration, '', text)
         if count != 1:
             raise ValueError('m1629: expected current-font pointer alias declaration')

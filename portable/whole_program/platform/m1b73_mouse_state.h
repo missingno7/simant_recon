@@ -17,13 +17,13 @@ typedef struct PortableM1B73MouseAsmState {
     uint16_t *cursor_right; /* source cursor_drawn_right; _0DA4's right edge */
     uint16_t *cursor_bottom; /* source cursor_drawn_bottom; _0DA4's bottom edge */
     uint16_t *cursor_width, *cursor_height; /* source cursor_bitmap_width/cursor_bitmap_height */
-    uint32_t *callback_count;       /* source g_4352 */
-    uint32_t *mouse_event_count;    /* source g_4356 */
-    uint16_t *cursor_initialized;   /* source g_435A */
-    uint8_t *saved_keyboard_flags;  /* source g_433E, NumLock bit is used */
+    uint32_t *callback_count;       /* source mouse_show_call_count */
+    uint32_t *mouse_event_count;    /* source mouse_refresh_call_count */
+    uint16_t *cursor_initialized;   /* source mouse_cursor_initialized */
+    uint8_t *saved_keyboard_flags;  /* source kbd_saved_bios_bit_20, NumLock bit is used */
     uint8_t *cursor_show_level;     /* source cursor_show_level */
-    uint8_t *hook_depth;            /* source g_53BC */
-    uint8_t *mouse_mode;            /* source g_4DA4 */
+    uint8_t *hook_depth;            /* source input_hook_install_depth */
+    uint8_t *mouse_mode;            /* source mouse_driver_type */
     const uint8_t **cursor_image;   /* sidecar for source far pointer cursor_putimg_bitmap_pointer */
     const uint8_t **cursor_mask;    /* sidecar for source far pointer cursor_putpic_bitmap_pointer */
     uint32_t active_hotbox_token; /* native token replacing a far record pointer */
@@ -42,11 +42,11 @@ extern int16_t mouse_y_pixels;
  * the ASM-owned status word; it avoids a cross-TU uint8_t/uint16_t object type
  * mismatch while retaining the single uint16_t owner. */
 uint8_t portable_m1b73_g9120_low_byte(void);
-extern uint8_t cursor_drawn_flag, g_4332, cursor_update_lock, g_433E, cursor_show_level, g_53BC, g_4DA4;
+extern uint8_t cursor_drawn_flag, g_4332, cursor_update_lock, kbd_saved_bios_bit_20, cursor_show_level, input_hook_install_depth, mouse_driver_type;
 extern uint16_t cursor_alternate_rect_active; /* source hide-rectangle active word */
 extern int16_t cursor_alternate_rect_left[4]; /* contiguous left,top,right,bottom source words */
-extern uint16_t cursor_drawn_left, cursor_drawn_top, cursor_drawn_bottom, cursor_drawn_right, cursor_bitmap_width, cursor_bitmap_height, g_435A;
-extern uint32_t g_4352, g_4356;
-extern uint8_t g_4366;
+extern uint16_t cursor_drawn_left, cursor_drawn_top, cursor_drawn_bottom, cursor_drawn_right, cursor_bitmap_width, cursor_bitmap_height, mouse_cursor_initialized;
+extern uint32_t mouse_show_call_count, mouse_refresh_call_count;
+extern uint8_t kbd_pointer_suppressed;
 
 #endif

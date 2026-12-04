@@ -18,7 +18,7 @@ extern Handle clip_window_list_handles[45];
 extern int16_t gfx_screen_height_pixels;
 extern int16_t gfx_screen_row_bytes;
 extern struct Rect menu_bar_rect;           /* menu bar; windows stay below it */
-extern void (*g_62EC)(int16_t win);         /* window geometry changed hook */
+extern void (*win_layout_change_hook)(int16_t win);         /* window geometry changed hook */
 extern Handle mem_Alloc(int32_t size, int16_t flags, char *name);
 extern char *mem_Lock(Handle h);
 extern Handle mem_Unlock(Handle h);
@@ -52,7 +52,7 @@ extern void __real_clip_lower_window(int16_t win);
 extern void __real_win_raise_and_reclip(int16_t win);
 extern void __real_clip_KillWin(int16_t win);
 extern void __real_win_DrawTitle(int16_t win);
-extern void __real_f_1B28_0069(void);
+extern void __real_ui_pre_event_hook_noop(void);
 extern char *__real_GSaveRect(struct Rect *r);
 extern void __real_gfx_restore_and_free_rect(struct Rect *r, char *buf);
 extern void __real_GRectInvOutline(struct Rect *r, int16_t width);
@@ -449,9 +449,9 @@ int sim_window_hosting_map_cursor_shown(void) { return s.map_cursor_owned && s.m
 
 /* The game's event pump (win_translate_pending_event calls this empty stub first): native
  * window actions run here, where Win16 dispatched window messages. */
-void __wrap_f_1B28_0069(void)
+void __wrap_ui_pre_event_hook_noop(void)
 {
-    __real_f_1B28_0069();
+    __real_ui_pre_event_hook_noop();
     if (s.enabled && s.pump) s.pump();
     enhanced_source_poll();
 }
@@ -514,7 +514,7 @@ int sim_window_hosting_resize(int16_t id, int width, int height)
     win_Recalc(id);
     win_UnlockWin(id);
     win_rebuild_visible_clips();
-    (*g_62EC)(id);
+    (*win_layout_change_hook)(id);
     exposed.left = orig.left < r.left ? orig.left : r.left;
     exposed.top = orig.top < r.top ? orig.top : r.top;
     exposed.right = orig.right > r.right ? orig.right : r.right;

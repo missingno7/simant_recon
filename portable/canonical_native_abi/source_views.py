@@ -52,7 +52,7 @@ def discard_callback_declarations(text, names):
 
 def menu_resource_view(text, rel):
     if rel == 'src/window/menu_setup.c':
-        text = text.replace('g_6054 = portable_menu_source_record_tables(&g_menu_view);', 'g_6054 = (char ***)&g_menu_view.titles;')
+        text = text.replace('menu_resource_tables = portable_menu_source_record_tables(&g_menu_view);', 'menu_resource_tables = (char ***)&g_menu_view.titles;')
     return text
 
 
@@ -158,11 +158,11 @@ def canonical_interior_views(text):
     if n:
         text = lexical.rename(text, {'RedInitOn': 'NextFeed.bytes[2]'})
         used = True
-    screen = '(?m)^\\s*extern\\s+int16_t\\s+fd_55B3_5AA0\\[2\\]\\s*;\\s*\\n'
+    screen = '(?m)^\\s*extern\\s+int16_t\\s+menu_screen_right_bottom\\[2\\]\\s*;\\s*\\n'
     (text, n) = re.subn(screen, 'extern struct Rect gfx_screen_clip_list[2];\n', text)
     if n:
-        text = re.sub('\\bfd_55B3_5AA0\\[\\s*0\\s*\\]', 'gfx_screen_clip_list[0].right', text)
-        text = re.sub('\\bfd_55B3_5AA0\\[\\s*1\\s*\\]', 'gfx_screen_clip_list[0].bottom', text)
+        text = re.sub('\\bmenu_screen_right_bottom\\[\\s*0\\s*\\]', 'gfx_screen_clip_list[0].right', text)
+        text = re.sub('\\bmenu_screen_right_bottom\\[\\s*1\\s*\\]', 'gfx_screen_clip_list[0].bottom', text)
     if used:
         text = '#include "canonical_data_views.h"\n' + text
     return text
@@ -170,16 +170,16 @@ def canonical_interior_views(text):
 def audio_overlap_views(text, rel):
     if rel == 'src/sound/midi_voices.c':
         text = re.sub('struct Snd\\s*\\{[^{}]*\\};', '', text, flags=re.S)
-        text = re.sub('(?m)^\\s*extern\\s+PortableWholeAudioVoiceSlot\\s+fd_55B3_6B4E\\[\\s*\\]\\s*;\\s*\\n', '', text)
+        text = re.sub('(?m)^\\s*extern\\s+PortableWholeAudioVoiceSlot\\s+snd_sample_voice_status_views\\[\\s*\\]\\s*;\\s*\\n', '', text)
         text = re.sub('\\bstruct\\s+Snd\\b', 'PortableWholeAudioSample', text)
         text = text.replace('s->state', 's->loaded')
-        text = re.sub('fd_55B3_6B4E\\[([^]]+)\\]\\.busy\\s*==\\s*0', 'snd_sample_channel_records[\\1].snd == NULL', text)
-        text = re.sub('fd_55B3_6B4E\\[([^]]+)\\]\\.snd', 'snd_sample_channel_records[\\1].owner', text)
+        text = re.sub('snd_sample_voice_status_views\\[([^]]+)\\]\\.busy\\s*==\\s*0', 'snd_sample_channel_records[\\1].snd == NULL', text)
+        text = re.sub('snd_sample_voice_status_views\\[([^]]+)\\]\\.snd', 'snd_sample_channel_records[\\1].owner', text)
     if rel == 'src/sound/opl2_voices.c':
         text = re.sub('(?m)^\\s*extern\\s+int16_t\\s+snd_opl_volume_curve\\[\\s*\\]\\s*;\\s*\\n', '', text)
         text = re.sub('snd_opl_volume_curve\\[([^]]+)\\]', 'snd_opl_volume_curve[2 * (\\1)]', text)
     return text
-GRAPHICS_SCALARS = ('gfx_screen_width_pixels', 'gfx_screen_height_pixels', 'gfx_screen_row_bytes', 'g_3DD2', 'gfx_font_glyph_stride', 'gfx_font_height_pixels', 'fontWidth', '_foreColor', 'g_3DE2', 'g_3DE4')
+GRAPHICS_SCALARS = ('gfx_screen_width_pixels', 'gfx_screen_height_pixels', 'gfx_screen_row_bytes', 'gfx_raster_operation', 'gfx_font_glyph_stride', 'gfx_font_height_pixels', 'fontWidth', '_foreColor', 'gfx_background_colour', 'gfx_fill_pattern')
 
 def graphics_canonical_views(text, rel):
     """Convert canonical TU declarations to typed views of canonical ASM data."""

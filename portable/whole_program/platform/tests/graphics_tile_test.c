@@ -12,7 +12,7 @@ void (*driver_callback_table[25])();
 int16_t gfx_screen_row_bytes = 80;
 char gfx_row_scratch[128];
 uint16_t gfx_cursor_draw_lock;
-uint8_t cursor_drawn_flag, cursor_update_lock, cursor_show_level, g_4366;
+uint8_t cursor_drawn_flag, cursor_update_lock, cursor_show_level, kbd_pointer_suppressed;
 uint16_t cursor_drawn_left, cursor_drawn_top, cursor_drawn_bottom, cursor_drawn_right;
 struct Rect *clip_active_list_offset;
 static struct Rect clips[2];

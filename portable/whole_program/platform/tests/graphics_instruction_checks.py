@@ -90,7 +90,7 @@ def tile_checks(native, b, functions, rng):
                 (b.symbol_address('cursor_update_lock'),b'\x01'),
                 (b.symbol_address('clip_active_list_offset'),b.words(0,0x7300 if clip else 0)),
                 (0x73000,struct.pack('<8h',0,0,640,480,0,-32768,0,0)),
-                (b.symbol_address('g_3DFC'),b.words(*(row*80 for row in range(480))))]
+                (b.symbol_address('gfx_screen_row_offsets'),b.words(*(row*80 for row in range(480))))]
         result=machine.run(b.Case('tile',args=[x,y,offset],writes=writes,
             callbacks={'gfx_planar_gputpics':b.Callback(6,handler=bitmap)},
             observe=[b.Range('busy',b.symbol_address('gfx_cursor_draw_lock'),2)],return_kind='void',

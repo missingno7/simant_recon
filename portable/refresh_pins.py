@@ -13,7 +13,9 @@ canonical source text so that a change under them is noticed:
 
 A refresh is accepted only when the pinned facts themselves are unchanged: every
 span keeps the same consumer occurrences per file and owner (only line numbers
-may move), and every pinned routine is token-identical to the committed one.
+and registered spellings may move), and every pinned routine is token-identical
+to its actual pinned revision after recorded renames and literal-id expansion.
+Owners are found in the current inventory, including split storage modules.
 Anything else is a real change to a port contract and is reported, not rewritten.
 """
 import collections
@@ -22,6 +24,7 @@ import json
 import re
 import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,9 +33,66 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from canonical_native_abi import semantic_spans  # noqa: E402
 import canonical  # noqa: E402
 import csrc  # noqa: E402
+from canonical_native_abi.lexical import rename  # noqa: E402
+from canonical_native_abi.source_views import top_level_statements  # noqa: E402
 
 SPANS = ROOT / 'portable/semantic-spans.json'
 WORDS = ROOT / 'evidence/canonical/native-word-intermediates/contracts.json'
+
+
+@lru_cache(None)
+def pinned_source(path, digest, text_hash=False):
+    """Find the actual pinned input, never substitute HEAD for an old review."""
+    revisions = subprocess.check_output(['git', 'log', '--format=%H', '--', path],
+                                        cwd=ROOT, text=True).split()
+    for revision in revisions:
+        result = subprocess.run(['git', 'show', revision + ':' + path], cwd=ROOT,
+                                capture_output=True)
+        data = result.stdout
+        normalized = data.replace(b'\r\n', b'\n')
+        # Git may store LF while a Windows review hashed its CRLF checkout.
+        candidates = [normalized] if text_hash else [data, normalized, normalized.replace(b'\n', b'\r\n')]
+        if result.returncode == 0:
+            for candidate in candidates:
+                if hashlib.sha256(candidate).hexdigest() == digest:
+                    return revision, candidate.decode('latin1')
+    raise ValueError('pinned source unavailable in git history: ' + path + ' ' + digest)
+
+
+@lru_cache(None)
+def recorded_renames(revision):
+    """Follow registered DOS identities, including retired aliases at that address."""
+    old = json.loads(subprocess.check_output(['git', 'show', revision + ':layout/symbols.json'], cwd=ROOT))
+    current = json.loads((ROOT / 'layout/symbols.json').read_text())
+    result = {}
+    for section in ('code', 'data'):
+        def identity(record):
+            return tuple(record.get(k) for k in ('unit', 'seg', 'off') if k != 'unit' or section == 'code')
+        targets = collections.defaultdict(list)
+        for name, record in current[section].items():
+            if not record.get('alias_of'):
+                targets[identity(record)].append(name)
+        for name, record in old[section].items():
+            if name in current[section]:
+                continue
+            names = targets[identity(record)]
+            if len(names) == 1:
+                result[name] = names[0]
+    return result
+
+
+def owner_sources(texts, names):
+    """Locate definitions in the current inventory; externs are not owners."""
+    found = collections.defaultdict(list)
+    for path, text in texts.items():
+        for lo, hi in top_level_statements(text):
+            tokens = [t for t in csrc.tokenize(text[lo:hi]) if t.kind not in {'ws', 'nl', 'cmt', 'pp'}]
+            if any(t.text in {'extern', 'typedef'} for t in tokens):
+                continue
+            end = next((i for i, t in enumerate(tokens) if t.text == '='), len(tokens))
+            for name in {t.text for t in tokens[:end]} & names:
+                found[name].append(path)
+    return found
 
 
 def sha_file(rel):
@@ -68,12 +128,59 @@ def refresh_spans(check):
     texts = {m['source']: (ROOT / m['source']).read_text(encoding='latin1')
              for m in program['modules'] if m['lang'] == 'c'}
     changed, problems = [], []
-    for name, fact in document['owner_layout'].items():
-        current = sha_text(fact['source'])
+    # Resolve each old spelling from its pinned registry, not a nearest-address guess.
+    mappings = {}
+    for fact in document['owner_layout'].values():
+        if (ROOT / fact['source']).is_file() and sha_text(fact['source']) == fact['source_sha256']:
+            continue
+        try:
+            revision, _ = pinned_source(fact['source'], fact['source_sha256'], True)
+            mappings.update(recorded_renames(revision))
+        except ValueError as exc:
+            problems.append(str(exc))
+    # These old canonical definition spellings predate the symbol registry.
+    # The span contract already records their zero-offset public-name views.
+    symbols = json.loads((ROOT / 'layout/symbols.json').read_text())['data']
+    existing = owner_sources(texts, set(document['owner_layout']))
+    for alias, fact in document['aliases'].items():
+        if fact['offset'] == 0 and alias in symbols and not existing[fact['owner']]:
+            mappings[fact['owner']] = mappings.get(alias, alias)
+    # layout/symbols.json: clip_window_handles_initialized history explicitly
+    # binds the former TU-local s_584C to the DOS 55B3:584C object (g_584C).
+    if 's_584C' in document['owner_layout']:
+        mappings['s_584C'] = 'clip_window_handles_initialized'
+    definitions = owner_sources(texts, {mappings.get(n, n) for n in document['owner_layout']})
+    layout = {}
+    for old_name, fact in document['owner_layout'].items():
+        name = mappings.get(old_name, old_name)
+        paths = definitions[name]
+        if len(paths) != 1:
+            problems.append(f'owner {name}: expected one definition, found {paths}')
+            continue
+        path = paths[0]
+        if name != old_name or path != fact['source']:
+            changed.append(f'owner identity {old_name} -> {name} in {path}')
+        fact['source'] = path
+        current = sha_text(path)
         if current != fact['source_sha256']:
             fact['source_sha256'] = current
             changed.append('owner source ' + fact['source'])
+        layout[name] = fact
+    document['owner_layout'] = layout
+    aliases = {}
+    for name, fact in document['aliases'].items():
+        fact['owner'] = mappings.get(fact['owner'], fact['owner'])
+        # A retired zero-offset alias is now spelled by its actual owner.
+        if mappings.get(name, name) == fact['owner'] and fact['offset'] == 0:
+            changed.append('retired span alias ' + name)
+        else:
+            aliases[name] = fact
+    document['aliases'] = aliases
     for span in document['spans']:
+        for member in span['members']:
+            member['owner'] = mappings.get(member['owner'], member['owner'])
+        for consumer in span['consumers']:
+            consumer['owner'] = mappings.get(consumer['owner'], consumer['owner'])
         actual = semantic_spans.source_consumers(texts, {m['owner'] for m in span['members']})
         if actual == span['consumers']:
             continue
@@ -98,12 +205,14 @@ def refresh_words(check):
         current = sha_file(routine['source'])
         if current == routine['source_sha256']:
             continue
-        committed = subprocess.run(['git', 'show', 'HEAD:' + routine['source']], cwd=ROOT,
-                                   capture_output=True).stdout.decode('latin1')
         now = (ROOT / routine['source']).read_bytes().decode('latin1')
         try:
-            same = canonical.definition_sha(expand_literal_ids(committed), routine['function']) == \
-                canonical.definition_sha(expand_literal_ids(now), routine['function'])
+            revision, committed = pinned_source(routine['source'], routine['source_sha256'])
+            mapping = recorded_renames(revision)
+            committed = rename(committed, mapping)
+            name = mapping.get(routine['function'], routine['function'])
+            same = canonical.definition_sha(expand_literal_ids(committed), name) == \
+                canonical.definition_sha(expand_literal_ids(now), name)
         except Exception as exc:  # renamed or removed routine: a real contract change
             same = False
             problems.append(f"{routine['id']}: cannot compare {routine['function']}: {exc}")
@@ -111,6 +220,9 @@ def refresh_words(check):
             problems.append(f"{routine['id']}: definition of {routine['function']} changed; review its sites")
             continue
         routine['source_sha256'] = current
+        routine['function'] = name
+        for site in routine['sites']:
+            site['expression'] = rename(site['expression'], mapping)
         changed.append('word contract ' + routine['id'])
     if changed and not problems and not check:
         write_like(WORDS, document, raw)

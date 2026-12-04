@@ -689,8 +689,8 @@ def write_status():
     lines += ['', '## Relocation order still unproven', '',
               ', '.join(f'`{name}`' for _, name in order_pending) or 'None.', '',
               '## Upper layers', '',
-              'The SDL3 port and the native presentation are not maintained while this layer is being',
-              f'completed and may be stale. The port records {len(platform["preview_limitations"])} known',
+              'The SDL3 port is maintained as a reference and diagnostic vehicle; the enhanced Windows',
+              f'presentation is frozen. The port records {len(platform["preview_limitations"])} known',
               'differences from DOS behaviour in `portable/platform.json`.', '']
     (ROOT / 'docs/status.md').write_text('\n'.join(lines), encoding='utf-8', newline='\n')
 

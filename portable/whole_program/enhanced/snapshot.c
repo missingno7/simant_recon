@@ -13,7 +13,7 @@
  * than declaring a contradictory scalar object in another translation unit. */
 extern uint8_t MapA[], MapB[], MapR[], LifeA[], LifeB[], LifeR[];
 extern uint8_t PherMapA[], PherMapF[], PherMapBN[], PherMapBT[], PherMapRN[], PherMapRT[];
-extern uint8_t YMapPopB[], YMapPopR[], fd_3D57_0184[];
+extern uint8_t YMapPopB[], YMapPopR[], red_yard_population_tail[];
 extern uint8_t CasteAuto[], HistCnt[], LayDownQueenMode[], OptionStates[];
 extern uint8_t modeLevels[], casteLevels[];
 extern int16_t MapPlane, TERRAINset, YardMode;
@@ -32,7 +32,7 @@ extern int16_t g_2E26, g_2E04[16], g_2E24;
 extern int16_t H_BPop[64], H_RPop[64], H_BFood[64], H_RFood[64], H_BHeal[64], H_RHeal[64];
 extern int16_t H_FoodA[64], H_ADead[64], H_PDead[64], H_FDead[64], HistStart;
 extern int32_t OverallScore;
-extern char *g_19C6;
+extern char *editMessage;
 extern int16_t clip_window_z_order[32];
 
 static EnhancedSnapshot frames[2];
@@ -135,7 +135,7 @@ static void world_snapshot(EnhancedWorldSnapshot *w)
     w->player_type=MeType; w->player_dir=MeDir; w->player_base=MeBase;
     w->player_egg=MeEgg; w->player_mode=MeMode;
     enhanced_overlay_copy(w);
-    text_copy(w->status,sizeof(w->status),g_19C6,SIZE_MAX);
+    text_copy(w->status,sizeof(w->status),editMessage,SIZE_MAX);
     w->spider_on=SpidOn; w->spider_x=SpidX; w->spider_y=SpidY;
 }
 
@@ -150,9 +150,9 @@ static void overview_snapshot(EnhancedOverviewSnapshot *o)
     memcpy(o->house_colors,HTab,sizeof(o->house_colors));
     memcpy(o->life_colors,LTab,sizeof(o->life_colors));
     memcpy(o->nest_colors,CTabR,sizeof(o->nest_colors));
-    extern void **fd_50F6_10E2;extern int16_t SpidDir;
+    extern void **map_generated_buffer_handle;extern int16_t SpidDir;
     const uint8_t *cells;size_t size;unsigned extent=multiplier==64?4096:8192;
-    if(fd_50F6_10E2 && sim_handles_global_resolve_payload(fd_50F6_10E2,&cells,&size) && size>=extent){memcpy(o->map_cells,cells,extent);o->map_cells_available=1;}
+    if(map_generated_buffer_handle && sim_handles_global_resolve_payload(map_generated_buffer_handle,&cells,&size) && size>=extent){memcpy(o->map_cells,cells,extent);o->map_cells_available=1;}
     extern int16_t enhanced_read_map_frozen(void);
     o->map_frozen=enhanced_read_map_frozen();o->spider_direction=SpidDir;
     extern int16_t FootHere,FootX,FootY,BoyHere,BoyDir,MowX,MowY;
@@ -167,7 +167,7 @@ static void overview_snapshot(EnhancedOverviewSnapshot *o)
     memcpy(o->population_black,YMapPopB,192);
     /* Proven YMapPopR adjacency span, kept as its two actual owners. */
     memcpy(o->population_red,YMapPopR,32);
-    memcpy((uint8_t *)o->population_red+32,fd_3D57_0184,160);
+    memcpy((uint8_t *)o->population_red+32,red_yard_population_tail,160);
     o->stored_queens=QueenStorageB; o->placement_auto=word(LayDownQueenMode);
     o->colonies_black=ColonyTotalBlack; o->colonies_red=ColonyTotalRed;
 }
@@ -203,8 +203,8 @@ static void panels_snapshot(EnhancedPanelsSnapshot *p)
     p->health_yellow=MeHealth; p->health_black=HealthB; p->health_red=HealthR;
     p->warning_yellow=MeWarnHealth; p->warning_black=BlkWarnHealth;
     p->population_black=BpopT; p->population_red=RpopT;
-    /* editMessage is the proven alias of g_19C6 (semantic-spans.json). */
-    text_copy(p->prompt,sizeof(p->prompt),g_19C6,SIZE_MAX);p->yard_wait=enhanced_yard_wait();
+    /* editMessage is the proven alias of editMessage (semantic-spans.json). */
+    text_copy(p->prompt,sizeof(p->prompt),editMessage,SIZE_MAX);p->yard_wait=enhanced_yard_wait();
 }
 
 static void cards_snapshot(EnhancedCardsSnapshot *c)
@@ -221,7 +221,7 @@ static void history_snapshot(EnhancedHistorySnapshot *h)
     const int16_t *data[]={H_BPop,H_RPop,H_BFood,H_RFood,H_BHeal,H_RHeal,H_FoodA,H_ADead,H_PDead,H_FDead};
     for (unsigned i=0; i<10; ++i) memcpy(h->samples[i],data[i],sizeof(h->samples[i]));
     h->start=HistStart; h->count=word(HistCnt); h->last_overall_score=OverallScore;
-    h->status_truncated=text_copy(h->status,sizeof(h->status),g_19C6,SIZE_MAX);
+    h->status_truncated=text_copy(h->status,sizeof(h->status),editMessage,SIZE_MAX);
     enhanced_read_history_selection(h);
     h->score_metrics_available=(score_available&(CurGameType==2?255:15))==(CurGameType==2?255:15);
     memcpy(h->score_metrics,score_metrics,sizeof(score_metrics));

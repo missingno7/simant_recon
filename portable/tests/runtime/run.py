@@ -139,8 +139,8 @@ def main():
         raise ValueError('disposable resource copy must be inside the fresh output directory')
     if out in (project, project / 'build', build, FIXTURES):
         raise ValueError('runtime output must be a fresh disposable directory')
-    if args.flow == 'save' and len(str(assets / 'a.ant')) > 67:
-        raise ValueError('asset path exceeds original FileSelect domain; use a shorter --out')
+    # The host directory is behind virtual DOS C:. FileSelect receives C:\A.ANT,
+    # so its DOS path bound does not constrain the host staging directory.
     script = FIXTURES / ('full-game-vga.txt' if args.flow == 'vga' else 'save-game.txt')
     input_hash = sha(script)
     expected_events = expected_replay(script)

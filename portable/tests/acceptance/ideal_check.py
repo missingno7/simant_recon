@@ -87,7 +87,7 @@ def lane(scenario,reference,build,exe,out,timeout=600,steps=None,prepared=None,s
     scratch=scratch_root or ROOT/'build/scratch/ideal';scratch.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='a',dir=scratch) as resource:
         assets=Path(resource).resolve()
-        if len(str(assets/'A.ANT'))>67:raise ValueError('Original FileSelect path domain exceeded')
+        # Host staging is hidden behind virtual DOS C: (C:\A.ANT in FileSelect).
         shutil.copytree(build/'runtime-assets',assets,dirs_exist_ok=True)
         if sound_off:
             config_file=assets/'SIMANT.CFG'

@@ -158,11 +158,11 @@ void __wrap_enhanced_source_poll(void) {
         if(frame)fprintf(stderr,"ACTION_PROGRESS phase=%d iteration=%ld paused=%d owner=%04x modal=%d compatibility=%04x submitted=%llu delivered=%llu prepared=%llu\n",phase,(long)main_iteration_count,frame->panels.paused,(unsigned short)frame->dialogs.owner,frame->dialogs.modal,(unsigned short)enhanced_compatibility_owner(),(unsigned long long)log->submitted,(unsigned long long)log->delivered,(unsigned long long)log->prepared);
     }
     if(phase==2&&number==0xe518&&enhanced_queen_wait()){
-        extern int16_t QueenStorageB;extern EnhancedPoint CurYardPnt,g_2A42;extern EnhancedRect map_viewport_rect;
+        extern int16_t QueenStorageB;extern EnhancedPoint CurYardPnt,yard_screen_origin;extern EnhancedRect map_viewport_rect;
         static int previous;
         if(previous==QueenStorageB||QueenStorageB<=0){__real_enhanced_source_poll();return;}previous=QueenStorageB;
         int tx=CurYardPnt.x==11?10:CurYardPnt.x+1,ty=CurYardPnt.y;
-        int x=g_2A42.x+28*tx-10*ty+14,y=g_2A42.y+10*ty+5;
+        int x=yard_screen_origin.x+28*tx-10*ty+14,y=yard_screen_origin.y+10*ty+5;
         if(!strcmp(getenv("SIMANT_ACTION_MODE"),"original")){
             extern void portable_m1b73_semantic_pointer(int,int,int);portable_m1b73_semantic_pointer(map_viewport_rect.left+x,map_viewport_rect.top+y,0);
             portable_m1b73_try_enqueue_command(0x1902,0,0x200,map_viewport_rect.left+x,map_viewport_rect.top+y);

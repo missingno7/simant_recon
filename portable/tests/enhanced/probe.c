@@ -116,7 +116,7 @@ void __wrap_portable_test_step_boundary(unsigned step,unsigned phase)
                 memcpy(&enhanced_test_ui.object_flags[i][j],e->view.object_table[j]+0x24,2);
     }
     for (unsigned i=0; i<g_menu_view.table_count && i<17; ++i) {
-        char **row=g_6054 ? g_6054[i] : NULL;
+        char **row=menu_resource_tables ? menu_resource_tables[i] : NULL;
         for (unsigned j=0; row && j<16 && row[j]; ++j)
             enhanced_test_ui.menu_state[i][j]=(uint8_t)row[j][0];
     }

@@ -16,10 +16,10 @@
 /* Controlled source C owner views. ASM cells/queues come from the builder's
  * canonical_mouse_data.c, emitted from actual symbolic source directives. */
 uint16_t mouse_button_state;
-int16_t mouse_x_pixels, mouse_y_pixels, g_5FF0 = 7;
+int16_t mouse_x_pixels, mouse_y_pixels, input_event_ring_modulus = 7;
 struct Event input_queue[7];
-struct InputQueueDescriptor g_5FF2;
-extern uint8_t g_4362, g_4363, g_4364, g_4368, g_4369;
+struct InputQueueDescriptor input_event_ring_state;
+extern uint8_t kbd_pointer_dx, kbd_pointer_dy, kbd_pointer_accel_shift, kbd_pointer_dx_bias, kbd_pointer_dy_bias;
 struct Host { int unused; };
 static struct Host host;
 static HostEvent pending[32];
@@ -75,7 +75,7 @@ static int cursor_mode_callback(void *ctx, uint8_t mode, int16_t *ax)
 static int dispatch(void *ctx, uint16_t status)
 {
     (void)ctx;
-    if (!((status >> 8) & ((uint16_t)g_5FF2.r.bottom >> 8))) return 1;
+    if (!((status >> 8) & ((uint16_t)input_event_ring_state.r.bottom >> 8))) return 1;
     return portable_m1b73_queue_dispatch() == PORTABLE_M1B73_QUEUE_OK;
 }
 static int observe(void *ctx, const HostEvent *event)
@@ -86,7 +86,7 @@ static int observe(void *ctx, const HostEvent *event)
 static void clear_ring(void)
 {
     unsigned i;
-    g_5FF2.r.left = g_5FF2.r.top = g_5FF2.r.right = 0;
+    input_event_ring_state.r.left = input_event_ring_state.r.top = input_event_ring_state.r.right = 0;
     memset(input_queue, 0, sizeof(input_queue));
     for (i=0;i<7;++i) input_queue[i].pad00 = (int16_t)0x5a5a;
 }
@@ -96,14 +96,14 @@ static void reset(void)
     kbd_enable_mouse_emulation();
     kbd_last_scan=last_shift=shift_state=0;
     tick_phase=0; timer_busy=mouse_busy=0;
-    g_4362=g_4363=g_4364=g_4368=g_4369=0;
-    cursor_drawn_flag=g_4332=cursor_update_lock=cursor_show_level=g_4366=0;
+    kbd_pointer_dx=kbd_pointer_dy=kbd_pointer_accel_shift=kbd_pointer_dx_bias=kbd_pointer_dy_bias=0;
+    cursor_drawn_flag=g_4332=cursor_update_lock=cursor_show_level=kbd_pointer_suppressed=0;
     mouse_button_state=0; mouse_x_pixels=260; mouse_y_pixels=330;
     input.bios_keyboard_flags=input.bios_keyboard_flags_hi=0;
     input.key_head=input.key_count=input.event_head=input.event_count=0;
     input.suppress_bios_key=0;
     mouse.driver_buttons=0;
-    g_4DA4=2;
+    mouse_driver_type=2;
     mouse.event_pump_active=1; mouse.event_mask=0x7f;
     pending_head=pending_count=warps=renders=hits=0;
     hotbox_initialize_dispatch();
@@ -161,8 +161,8 @@ static void test_keys(void)
     reset();
     assert(scan(0x1e)==1); record(0,0,0x0302,0x5c2d,0xfa1e,0,0);
     assert(kbd_scan_state(0x1e)==0x80);
-    assert(scan(0x1e)==0 && g_5FF2.r.left==1); /* repeat suppressed/BIOS flushed */
-    assert(scan(0x9e)==1 && kbd_scan_code_state[0x1e]==0x80 && g_5FF2.r.left==1);
+    assert(scan(0x1e)==0 && input_event_ring_state.r.left==1); /* repeat suppressed/BIOS flushed */
+    assert(scan(0x9e)==1 && kbd_scan_code_state[0x1e]==0x80 && input_event_ring_state.r.left==1);
     assert(scan(0x2a)==1 && shift_state==2 && kbd_scan_code_state[0x2a]==0x80);
     assert(kbd_scan_state(0x2a)==0); /* held normal Shift leaves source cell up */
     shift_state |= 0x80;
@@ -171,13 +171,13 @@ static void test_keys(void)
     record(1,0,0x0300,0x5c2d,0xfa2a,0,0); /* E0 fake shift -> table */
     reset();
     input.bios_keyboard_flags=4; input.bios_keyboard_flags_hi=1;
-    assert(scan(0x19)==1 && g_5FF2.r.left==2);
+    assert(scan(0x19)==1 && input_event_ring_state.r.left==2);
     record(0,0,0x0302,0x5c2d,0xfa19,0,0x0104);
     record(1,0x8081,4,0x5c2d,0xf081,0,0x0104);
-    assert(scan(0x99)==1 && g_5FF2.r.left==2);
+    assert(scan(0x99)==1 && input_event_ring_state.r.left==2);
     reset(); assert(scan(0x4e)==1);
     record(1,0x8086,0,0x5c2d,0xf086,0,0);
-    reset(); input.bios_keyboard_flags=2; assert(scan(0x4e)==1 && g_5FF2.r.left==1);
+    reset(); input.bios_keyboard_flags=2; assert(scan(0x4e)==1 && input_event_ring_state.r.left==1);
     reset(); assert(scan(0x3b)==1 && shift_state==0x80 && warps==1);
     assert(scan(0xbb)==1 && shift_state==0x80 && warps==2);
     /* Successful mouse press clears latch after recording message|1. */
@@ -187,12 +187,12 @@ static void test_keys(void)
     for (i=0;i<sizeof(commands)/sizeof(commands[0]);++i) {
         uint8_t s=commands[i].scan, f=commands[i].flags, c=commands[i].command;
         reset(); input.bios_keyboard_flags=f;
-        assert(scan(s)==1 && g_5FF2.r.left==2);
+        assert(scan(s)==1 && input_event_ring_state.r.left==2);
         record(0,0,0x0302,0x5c2d,(uint16_t)(0xfa00|s),0,f);
         record(1,(uint16_t)(0x8080|c),f,0x5c2d,(uint16_t)(0xf080|c),0,f);
-        assert(scan((uint8_t)(s|0x80))==1 && g_5FF2.r.left==2);
+        assert(scan((uint8_t)(s|0x80))==1 && input_event_ring_state.r.left==2);
         reset(); input.bios_keyboard_flags=(uint8_t)(f|8);
-        assert(scan(s)==1 && g_5FF2.r.left==1); /* Alt negative control */
+        assert(scan(s)==1 && input_event_ring_state.r.left==1); /* Alt negative control */
     }
 }
 static void test_mouse(void)
@@ -200,14 +200,14 @@ static void test_mouse(void)
     HostEvent e = {0};
     reset(); mouse_initialize_driver();
     assert(mouse_button_state==0x0100 && mouse_x_pixels==240 && mouse_y_pixels==320 && cursor_drawn_flag==1);
-    assert(g_435A==1 && warps==1 && g_5FF2.r.left==0);
+    assert(mouse_cursor_initialized==1 && warps==1 && input_event_ring_state.r.left==0);
     mouse_button_state=0x0203; mouse_initialize_driver();
     assert(mouse_button_state==0x0103 && mouse.driver_buttons==0); /* 09F7 takes source BL */
     reset(); button_timer();
-    assert(scan(0x39)==0 && g_5FF2.r.left==2 && mouse_button_state==0x0201);
+    assert(scan(0x39)==0 && input_event_ring_state.r.left==2 && mouse_button_state==0x0201);
     record(0,0,0x0302,0x5c2d,0xfa39,0,0);
     record(1,0x0201,260,330,0xff00,0x0101,0);
-    assert(scan(0xb9)==0 && mouse_button_state==0x0400 && g_5FF2.r.left==3);
+    assert(scan(0xb9)==0 && mouse_button_state==0x0400 && input_event_ring_state.r.left==3);
     record(2,0x0400,260,330,0xff00,0x0101,0);
     reset(); button_timer();
     e.kind=HOST_EVENT_MOUSE_DOWN; e.button=1; e.x=260; e.y=330;
@@ -224,10 +224,10 @@ static void test_mouse(void)
     record(3,0x1000,260,330,0xff00,0x0101,0);
     e.kind=HOST_EVENT_MOUSE_DOWN; e.button=2;
     assert(portable_m1b73_mouse_consume_event(&mouse,&e)==PORTABLE_M1B73_MOUSE_OK);
-    assert(mouse_button_state==0x2004 && g_5FF2.r.left==4); /* global callback mask1F excludes middle */
+    assert(mouse_button_state==0x2004 && input_event_ring_state.r.left==4); /* global callback mask1F excludes middle */
     e.kind=HOST_EVENT_MOUSE_UP;
     assert(portable_m1b73_mouse_consume_event(&mouse,&e)==PORTABLE_M1B73_MOUSE_OK);
-    assert(mouse_button_state==0x4000 && g_5FF2.r.left==4);
+    assert(mouse_button_state==0x4000 && input_event_ring_state.r.left==4);
     e.kind=HOST_EVENT_MOUSE_DOWN;
     assert(portable_m1b73_mouse_consume_event(&mouse,&e)==PORTABLE_M1B73_MOUSE_OK);
     /* Physical driver BL replaces emulated left, not ORed with it. */
@@ -264,15 +264,15 @@ static void test_mouse(void)
 static void test_cursor(void)
 {
     unsigned i;
-    reset(); cursor_show_level=1; g_4366=1;
-    assert(scan(0x4d)==0 && g_4362==5 && !warps);
+    reset(); cursor_show_level=1; kbd_pointer_suppressed=1;
+    assert(scan(0x4d)==0 && kbd_pointer_dx==5 && !warps);
     for (i=0;i<3;++i) assert(portable_m1b73_queue_runtime_cursor_tick(&runtime));
-    assert(mouse_x_pixels==275 && g_4364==0 && tick_phase==3);
+    assert(mouse_x_pixels==275 && kbd_pointer_accel_shift==0 && tick_phase==3);
     assert(portable_m1b73_queue_runtime_cursor_tick(&runtime));
-    assert(mouse_x_pixels==285 && g_4364==1 && tick_phase==4);
-    assert(scan(0xcd)==0 && !g_4362 && !tick_phase && !g_4364);
-    input.bios_keyboard_flags=4; assert(scan(0x48)==1 && !g_4363);
-    assert(scan(0xc8)==0 && !g_4363);
+    assert(mouse_x_pixels==285 && kbd_pointer_accel_shift==1 && tick_phase==4);
+    assert(scan(0xcd)==0 && !kbd_pointer_dx && !tick_phase && !kbd_pointer_accel_shift);
+    input.bios_keyboard_flags=4; assert(scan(0x48)==1 && !kbd_pointer_dy);
+    assert(scan(0xc8)==0 && !kbd_pointer_dy);
     reset(); assert(scan(0x4c)==0 && mouse_x_pixels==320 && mouse_y_pixels==240);
     mouse_x_pixels=1; assert(scan(0xcc)==0 && mouse_x_pixels==320); /* both edges center */
     assert(scan(0x47)==0 && mouse_x_pixels==6); assert(scan(0xc7)==0);
@@ -281,16 +281,16 @@ static void test_cursor(void)
     assert(scan(0x4f)==0 && mouse_x_pixels==639);
     assert(scan(0x49)==0 && mouse_y_pixels==6);
     assert(scan(0x51)==0 && mouse_y_pixels==473);
-    reset(); mouse_x_pixels=638; g_4362=5; cursor_show_level=1;
+    reset(); mouse_x_pixels=638; kbd_pointer_dx=5; cursor_show_level=1;
     assert(portable_m1b73_queue_runtime_cursor_tick(&runtime) && mouse_x_pixels==639);
     reset(); cursor_update_lock=1; g_4332=2;
     assert(portable_m1b73_queue_runtime_cursor_tick(&runtime) && g_4332==1);
     assert(portable_m1b73_queue_runtime_cursor_tick(&runtime) && g_4332==1 && !renders);
-    reset(); cursor_show_level=1; g_4366=1; g_4362=5;
+    reset(); cursor_show_level=1; kbd_pointer_suppressed=1; kbd_pointer_dx=5;
     for(i=0;i<10;++i) assert(portable_m1b73_queue_runtime_cursor_tick(&runtime));
-    assert(g_4364==2 && tick_phase==10);
+    assert(kbd_pointer_accel_shift==2 && tick_phase==10);
     for(;i<28;++i) assert(portable_m1b73_queue_runtime_cursor_tick(&runtime));
-    assert(g_4364==3 && tick_phase==28);
+    assert(kbd_pointer_accel_shift==3 && tick_phase==28);
 }
 /* Corpus controls: FB09 release dispatch is valid with the menu's current
  * proximity row. A stale submenu row rejects the identical callback. This
@@ -305,16 +305,16 @@ static void test_proximity_release(void)
     reset();
     hotbox_append(&submenu,slot);
     assert(portable_m1b73_mouse_callback(&mouse,4,0,104,143)==PORTABLE_M1B73_MOUSE_OK);
-    assert(g_5FF2.r.left==0); /* negative: the stale row cannot emit FB09 */
+    assert(input_event_ring_state.r.left==0); /* negative: the stale row cannot emit FB09 */
     hotbox_remove_id((int16_t)0xfb11,slot);
     hotbox_prepend(&parent,slot);
     clear_ring();
     assert(portable_m1b73_mouse_callback(&mouse,4,0,104,143)==PORTABLE_M1B73_MOUSE_OK);
     record(0,0x0400,104,143,0xfb09,0,0);
-    assert(g_5FF2.r.left==1);
+    assert(input_event_ring_state.r.left==1);
     clear_ring();
     assert(portable_m1b73_mouse_callback(&mouse,4,0,160,143)==PORTABLE_M1B73_MOUSE_OK);
-    assert(g_5FF2.r.left==0); /* negative: one pixel beyond the inclusive edge */
+    assert(input_event_ring_state.r.left==0); /* negative: one pixel beyond the inclusive edge */
     hotbox_remove_id((int16_t)0xfb09,slot);
 }
 
@@ -322,24 +322,24 @@ static void test_cursor_service_counts(void)
 {
     uint32_t hides, shows, refreshes;
     reset();
-    hides=g_434E; shows=g_4352; refreshes=g_4356;
+    hides=mouse_hide_transition_count; shows=mouse_show_call_count; refreshes=mouse_refresh_call_count;
     mouse_hide_cursor();
-    assert(g_434E==hides); /* hidden already: hide is not counted */
+    assert(mouse_hide_transition_count==hides); /* hidden already: hide is not counted */
     mouse_show_cursor(); mouse_show_cursor();
-    assert(g_4352==shows+2 && cursor_show_level==1);
+    assert(mouse_show_call_count==shows+2 && cursor_show_level==1);
     mouse_hide_cursor(); mouse_hide_cursor();
-    assert(g_434E==hides+1 && cursor_show_level==0);
+    assert(mouse_hide_transition_count==hides+1 && cursor_show_level==0);
     mouse_show_cursor();
-    hides=g_434E; shows=g_4352;
+    hides=mouse_hide_transition_count; shows=mouse_show_call_count;
     mouse_refresh_cursor();
-    assert(g_4356==refreshes+1 && g_434E==hides && g_4352==shows);
+    assert(mouse_refresh_call_count==refreshes+1 && mouse_hide_transition_count==hides && mouse_show_call_count==shows);
     cursor_update_lock=1;
     assert(portable_m1b73_mouse_callback(&mouse,1,0,100,100)==PORTABLE_M1B73_MOUSE_OK);
-    assert(cursor_drawn_flag && g_4356==refreshes+1); /* busy defers drawing */
+    assert(cursor_drawn_flag && mouse_refresh_call_count==refreshes+1); /* busy defers drawing */
     cursor_update_lock=0;
     assert(portable_m1b73_mouse_callback(&mouse,1,0,101,100)==PORTABLE_M1B73_MOUSE_OK);
-    assert(!cursor_drawn_flag && g_4356==refreshes+2);
-    assert(g_434E==hides && g_4352==shows); /* redraw is not hide/show service */
+    assert(!cursor_drawn_flag && mouse_refresh_call_count==refreshes+2);
+    assert(mouse_hide_transition_count==hides && mouse_show_call_count==shows); /* redraw is not hide/show service */
 }
 static void test_bios(void)
 {
@@ -375,7 +375,7 @@ static void test_bios(void)
     reset(); kbd_disable_mouse_emulation();
     add_key(HOST_EVENT_KEY_DOWN,0x3920,0);
     assert(input.input_time.services.key_available(&input,&key)==1 && key==0x3920);
-    assert(kbd_scan_code_state[0x39]==0x80 && kbd_scan_state(0x39)==0 && g_5FF2.r.left==0);
+    assert(kbd_scan_code_state[0x39]==0x80 && kbd_scan_state(0x39)==0 && input_event_ring_state.r.left==0);
     reset(); kbd_disable_mouse_emulation();
     for(i=0;i<17;++i) add_key(HOST_EVENT_KEY_DOWN,0x1e61,0);
     assert(input.input_time.services.key_available(&input,&key)==1 && key==0x1e61);
@@ -386,12 +386,12 @@ static void test_ring(void)
     unsigned i;
     reset(); shift_state=0x80;
     for(i=0;i<6;++i) assert(portable_m1b73_event_enqueue_registers(&events,0,1,2,3,4));
-    assert(g_5FF2.r.left==6);
+    assert(input_event_ring_state.r.left==6);
     assert(!portable_m1b73_event_enqueue_registers(&events,0x0201,1,2,3,4));
-    assert(shift_state==0x80 && g_5FF2.r.left==6);
+    assert(shift_state==0x80 && input_event_ring_state.r.left==6);
     { struct Event e; assert(input_pop_event(&e)==5); }
     assert(portable_m1b73_event_enqueue_registers(&events,0x0201,1,2,3,4));
-    assert(shift_state==0 && g_5FF2.r.top==0);
+    assert(shift_state==0 && input_event_ring_state.r.top==0);
     record(6,0x0201,1,2,3,4,1);
 }
 static int delivery_if, refresh_calls;
@@ -447,7 +447,7 @@ static void matrix(void)
     static const uint16_t flags[] = {0,1,2,4,8,0x104};
     unsigned f,s,j,i,k;
     for(f=0;f<sizeof(flags)/sizeof(flags[0]);++f) for(s=0;s<128;++s) {
-        reset(); g_4DA4=0;
+        reset(); mouse_driver_type=0;
         input.bios_keyboard_flags=(uint8_t)flags[f];
         input.bios_keyboard_flags_hi=(uint8_t)(flags[f]>>8);
         for(i=0;i<7;++i) input_queue[i].pad00=0;
@@ -455,9 +455,9 @@ static void matrix(void)
             uint8_t raw=(uint8_t)(s|(j==2?0x80:0));
             int carry=scan(raw);
             printf("%u,%u,%u,%d,%u,%u,%u,%u,%u,%u,%u",flags[f],s,raw,carry,
-                (uint16_t)g_5FF2.r.left,shift_state,g_4362,g_4363,g_4364,
+                (uint16_t)input_event_ring_state.r.left,shift_state,kbd_pointer_dx,kbd_pointer_dy,kbd_pointer_accel_shift,
                 (uint16_t)mouse_x_pixels,(uint16_t)mouse_y_pixels);
-            for(i=0;i<(unsigned)g_5FF2.r.left;++i) {
+            for(i=0;i<(unsigned)input_event_ring_state.r.left;++i) {
                 uint16_t words[8]; memcpy(words,&input_queue[i],16);
                 for(k=0;k<8;++k) printf(",%u",words[k]);
             }
@@ -477,7 +477,7 @@ int main(int argc, char **argv)
     assert(portable_input_time_host_set_clock_refresh(&input,NULL,NULL)==PORTABLE_INPUT_TIME_OK);
     assert(portable_input_time_host_set_event_observer(&input,observe,NULL)==PORTABLE_INPUT_TIME_OK);
     assert(portable_input_time_host_bind(&input)==PORTABLE_INPUT_TIME_OK);
-    g_5FF2.records=input_queue;
+    input_event_ring_state.records=input_queue;
     assert(portable_m1b73_bind_source_main_input(&events,&input,&game_clock,&shift_state,input_queue,7));
     services.host_to_source=services.source_to_host=identity;
     services.cursor_header=header; services.hit_test=hit; services.render_cursor=render;

@@ -95,7 +95,7 @@ void portable_m1b73_sdl_application_input_set_quit_hook(
     PortableM1B73SdlApplicationInput *binding,
     PortableM1B73ApplicationQuitHook hook, void *context);
 
-/* Adapters for m208F's writes/read loops over fd_1B73_0006. A getter services
+/* Adapters for m208F's writes/read loops over timer_wait_countdown_units. A getter services
  * one shared input/render iteration, reads source TickCount, and applies the
  * 5-per-tick saturating ASM countdown. No fake storage is placed at code
  * offset 1B73:0006. */

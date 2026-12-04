@@ -49,7 +49,7 @@ void portable_input_time_init(PortableInputTime *input_time,
     if (input_time == NULL)
         return;
     memset(input_time, 0, sizeof(*input_time));
-    input_time->clear_numlock_policy = 1; /* original g_53BD initial datum */
+    input_time->clear_numlock_policy = 1; /* original kbd_clear_numlock_on_poll initial datum */
     if (services != NULL)
         input_time->services = *services;
 }

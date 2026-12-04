@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 /* Native Windows menu bar on the main window from the game's menu resource
- * (g_6054), as Win16 SimAnt's InitMenu. Returns 0 where the video driver has
+ * (menu_resource_tables), as Win16 SimAnt's InitMenu. Returns 0 where the video driver has
  * no native window (headless). */
 void native_menu_theme_item(void *menu,unsigned position,const char *label);
 int native_menu_theme_message(void *owner,unsigned message,intptr_t parameter);

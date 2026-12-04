@@ -22,6 +22,7 @@ are in `layout/repository.json`. It does not select
 historical candidate bodies or apply source correction/storage overlays.
 
 ```powershell
+python portable/refresh_pins.py
 python portable/build.py --out build/current/portable
 python portable/tests/native_database/run.py --conversion build/current/portable --out build/current/tests/database
 python portable/tests/native_rng/run.py --report build/current/portable/report.json --out build/current/tests/rng
@@ -33,6 +34,12 @@ python portable/tests/runtime/run_edge.py --report build/current/portable/report
 python portable/tests/audio/run.py
 python -m portable.tests.acceptance.run
 ```
+
+Pin refresh resolves storage definitions from the current program inventory and
+follows registered symbol identities across renames and retired aliases. Word
+contracts are compared with their actual pinned Git revision, after recorded
+renames and literal constant expansion. Changed consumer counts or executable
+tokens still require contract review; `--check` reports without writing.
 
 The upper-layer regression runs sound-off gameplay (18 lanes), sound-on
 gameplay (18 lanes), and playback (22 lanes) on the shared program-read clock.

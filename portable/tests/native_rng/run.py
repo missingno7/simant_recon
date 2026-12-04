@@ -114,7 +114,7 @@ def oracle(root, out):
     pair=SimpleNamespace(function=functions.get('SRand1'),
                          vectors={exe.MANAGER_SEG*16+v.offset:v for v in exe.load().vectors})
     machine=b.Machine(pair)
-    seed_at=b.symbol_address('g_8BA2')
+    seed_at=b.symbol_address('simulation_lfsr_state')
     rows=[]
     for index,c in enumerate(SCENARIOS):
         machine.run(b.Case('CRT seed',args=[1],return_kind='void'),original_entry=b.symbol('srand'))

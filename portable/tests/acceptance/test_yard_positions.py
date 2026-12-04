@@ -27,6 +27,7 @@ class YardPositions(unittest.TestCase):
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "game_ids.h"
 typedef char **Handle;
 struct Pt { int16_t x,y; };
 struct Rect { int16_t left,top,right,bottom; };
@@ -37,7 +38,7 @@ struct Rect { int16_t left,top,right,bottom; };
 static int16_t BoyX=100,BoyY=200,BoyFrame,DogX=100,DogY=200,DogFrame,CatX=100,CatY=200,CatFrame;
 static int16_t gfx_screen_width_pixels=640,GamePaused=1,BoyMessOn,BoyMsgOffset,ForSaleState;
 static int16_t g_2A2A=-1,g_2A30=-1,g_2A2C=-1,g_2A3E=-1;
-static int32_t BoyMsgCnt,g_2A36;
+static int32_t BoyMsgCnt,yardBalloon;
 static Handle yardAnimHandle;
 static char **BoyMsgs;
 static struct Rect map_viewport_rect={17,23,500,400};
@@ -89,7 +90,7 @@ int main(void) {
             for label, draw, expected in (('positive', functions, 0), ('split-control', negative, 1)):
                 source=Path(directory)/(label+'.c');exe=source.with_suffix('.exe')
                 source.write_text(convert(definitions+tables+draw)+checks)
-                run=subprocess.run([CC,'-std=c11','-O2',str(source),'-o',str(exe)],capture_output=True,text=True,timeout=30)
+                run=subprocess.run([CC,'-std=c11','-O2','-I'+str(ROOT/'include'),str(source),'-o',str(exe)],capture_output=True,text=True,timeout=30)
                 self.assertEqual(run.returncode,0,run.stderr)
                 self.assertEqual(subprocess.run([str(exe)],capture_output=True,timeout=10).returncode,expected,label)
 

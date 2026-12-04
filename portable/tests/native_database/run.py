@@ -206,7 +206,8 @@ def main():
         guarded_rows[0][10], old_rows[0][10]) != (-1, 2, 2, 2, 2, 2):
         raise ValueError('lookahead-hit return/cursor/home relation unexpected')
     recall_sources = [source(k) for k in ('root:19A9', 'root:19DC', 'root:1A28',
-        'source-owned:memory-far-state', 'source-owned:ui-resource-scalars')]
+        'source-owned:memory-far-state', 'source-owned:ui-resource-scalars',
+        'source-owned:storage-ems-slots')]
     recall_objects = compile_sources(index_sources + recall_sources + common_services +
                                       [HERE / 'recall_driver.c'], 'recall')
     recall_exe = link(recall_objects, 'recall')

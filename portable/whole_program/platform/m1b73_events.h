@@ -17,12 +17,12 @@ typedef struct Event PortableM1B73Event;
 typedef struct PortableM1B73Events {
     PortableInputTimeHost *input_host; /* borrowed shared event-queue owner */
     SimTimingClock *clock;             /* same application clock as TickCount */
-    int16_t *source_capacity;            /* borrowed typed alias of g_5FF0 */
-    int16_t *source_count;               /* g_5FF2.r.left */
-    int16_t *source_write_index;         /* g_5FF2.r.top */
-    int16_t *source_read_index;          /* g_5FF2.r.right */
+    int16_t *source_capacity;            /* borrowed typed alias of input_event_ring_modulus */
+    int16_t *source_count;               /* input_event_ring_state.r.left */
+    int16_t *source_write_index;         /* input_event_ring_state.r.top */
+    int16_t *source_read_index;          /* input_event_ring_state.r.right */
     uint8_t *source_shift_state;          /* m1B73 code-segment shift_state */
-    PortableM1B73Event *source_records; /* borrowed DS:[g_5FFE] record span */
+    PortableM1B73Event *source_records; /* borrowed DS:[input_event_buffer_offset] record span */
     uint16_t source_record_slots;
     uint8_t bound;
 } PortableM1B73Events;

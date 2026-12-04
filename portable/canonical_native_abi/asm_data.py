@@ -133,7 +133,7 @@ def emit_mouse(facts):
     # Host spelling is a view choice, while widths/counts/values below must all
     # be justified by actual symbolic ASM declarations, never native owners.
     grouped = {'cursor_alternate_rect_left': ('int16_t', 4), 'kbd_scan_code_state': ('uint8_t', 128)}
-    selected = ['g_432A', 'cursor_drawn_flag', 'g_4332', 'cursor_update_lock', 'cursor_alternate_rect_active', 'cursor_alternate_rect_left', 'g_433E', 'cursor_drawn_left', 'cursor_drawn_top', 'cursor_drawn_bottom', 'cursor_drawn_right', 'cursor_bitmap_width', 'cursor_bitmap_height', 'g_434E', 'g_4352', 'g_4356', 'g_435A', 'g_4362', 'g_4363', 'g_4364', 'cursor_show_level', 'g_4366', 'g_4368', 'g_4369', 'g_4DA4', 'g_53BC', 'g_53BD', 'kbd_scan_code_state']
+    selected = ['mouse_force_mickey_mode', 'cursor_drawn_flag', 'g_4332', 'cursor_update_lock', 'cursor_alternate_rect_active', 'cursor_alternate_rect_left', 'kbd_saved_bios_bit_20', 'cursor_drawn_left', 'cursor_drawn_top', 'cursor_drawn_bottom', 'cursor_drawn_right', 'cursor_bitmap_width', 'cursor_bitmap_height', 'mouse_hide_transition_count', 'mouse_show_call_count', 'mouse_refresh_call_count', 'mouse_cursor_initialized', 'kbd_pointer_dx', 'kbd_pointer_dy', 'kbd_pointer_accel_shift', 'cursor_show_level', 'kbd_pointer_suppressed', 'kbd_pointer_dx_bias', 'kbd_pointer_dy_bias', 'mouse_driver_type', 'input_hook_install_depth', 'kbd_clear_numlock_on_poll', 'kbd_scan_code_state']
     result = ['/* Generated only from src/platform/input_timer.asm symbolic data directives. */', '#include <stdint.h>', '']
     receipt = []
     for name in selected:
@@ -160,7 +160,7 @@ def emit_mouse(facts):
                 'timer_busy':('uint8_t','db')}
     header=['#ifndef SIMANT_CANONICAL_MOUSE_INPUT_DATA_H',
             '#define SIMANT_CANONICAL_MOUSE_INPUT_DATA_H','#include <stdint.h>',
-            'extern uint32_t g_434E;', 'extern uint8_t kbd_scan_code_state[128];']
+            'extern uint32_t mouse_hide_transition_count;', 'extern uint8_t kbd_scan_code_state[128];']
     for name,(ctype,directive) in code_cells.items():
         matches=[(n,re.fullmatch(r'\s*'+name+r'\s+(db|dw|dd)\s+(.+?)\s*',line.split(';',1)[0],re.I))
                  for n,line in enumerate(source.read_text(encoding='latin1').splitlines(),1)]
@@ -191,7 +191,7 @@ def emit_mouse_queues(facts):
     if directive['width'] != 1 or len(directive['values']) != 2596 or any(directive['values']):
         raise ValueError('SaveUnder source shape differs')
     segment = facts['segments']['QUEUE_DATA']
-    names = ['Queue0', '_fd_5071_0060', '_fd_5071_03C4', '_fd_5071_0728']
+    names = ['Queue0', '_input_proximity_regions', '_input_object_hit_regions', '_input_cursor_regions']
     header = ['#ifndef SIMANT_CANONICAL_MOUSE_QUEUE_DATA_H',
               '#define SIMANT_CANONICAL_MOUSE_QUEUE_DATA_H', '#include <stdint.h>',
               'extern uint8_t SaveUnder[2596];']
@@ -294,24 +294,24 @@ def emit_numeric(facts):
     emit(graphics, 'gfx_secondary_font', 'char *', initializer='NULL')
     emit(graphics, 'gfx_primary_font_offset', 'char *', 1, initializer='NULL', source_width=2)
     if words(by_source[graphics], '_DATA', '_gfx_primary_font_offset', 2, 2)[0] != [0,0]: raise ValueError('font pointer is not all-zero')
-    for name in ['gfx_screen_width_pixels','gfx_screen_height_pixels','gfx_screen_row_bytes','g_3DD2','gfx_cursor_draw_lock','gfx_font_glyph_stride','gfx_font_height_pixels','fontWidth','gfx_clip_left_pixels','gfx_clip_right_pixels']:
+    for name in ['gfx_screen_width_pixels','gfx_screen_height_pixels','gfx_screen_row_bytes','gfx_raster_operation','gfx_cursor_draw_lock','gfx_font_glyph_stride','gfx_font_height_pixels','fontWidth','gfx_clip_left_pixels','gfx_clip_right_pixels']:
         emit(graphics,name,'int16_t')
     emit(graphics,'gfx_colour_translation','uint8_t',16)
     data=by_source[graphics]['segments']['_DATA']
-    start=data['labels']['_g_41D0']['offset']
+    start=data['labels']['_gfx_planar_fill_patterns']['offset']
     end=max(d['offset']+d['width']*len(d['values']) for d in data['directives'])
     count=end-start
-    if data['labels']['_g_4220']['offset']-start!=80:
+    if data['labels']['_gfx_mono_fill_patterns']['offset']-start!=80:
         raise ValueError('canonical g4220 pattern view differs')
-    values,lines=byte_range(by_source[graphics],'_DATA','_g_41D0',count)
-    result.append('uint8_t g_41D0['+str(count)+'] = { '+', '.join(hex(v) for v in values)+' };')
-    receipt.append({'name':'g_41D0','source':graphics,'source_lines':lines,
+    values,lines=byte_range(by_source[graphics],'_DATA','_gfx_planar_fill_patterns',count)
+    result.append('uint8_t gfx_planar_fill_patterns['+str(count)+'] = { '+', '.join(hex(v) for v in values)+' };')
+    receipt.append({'name':'gfx_planar_fill_patterns','source':graphics,'source_lines':lines,
                     'source_width':1,'source_count':count,'native_count':count,
                     'values':values,'native_type':'uint8_t',
-                    'interior_view':{'g_4220':'g_41D0+80'},
+                    'interior_view':{'gfx_mono_fill_patterns':'gfx_planar_fill_patterns+80'},
                     'native_consumed_domain':'S00 pattern index&15,16bytes each;first256bytes'})
     receipt.append({'name':'gfx_text_pen_y','source':graphics,'source_lines':[19],'no_storage':'same second DW already owned by gfx_text_pen_x Point.y','native_view':'gfx_text_pen_x.y'})
-    for name in ['_foreColor','g_3DE2','g_3DE4']:
+    for name in ['_foreColor','gfx_background_colour','gfx_fill_pattern']:
         values, lines = byte_range(by_source[graphics], '_DATA', '_' + name, 2)
         result.append(f'int16_t {name} = {values[0] | values[1]<<8}; /* two source DB cells, lines {lines} */')
         receipt.append({'name':name,'source':graphics,'source_lines':lines,'values':values,'view':'word over labelled low byte and next labelled high byte; byte consumers select representation byte 0'})
@@ -320,7 +320,7 @@ def emit_numeric(facts):
     emit(ems,'ems_page_frame_pointer','char *',initializer='NULL')
     emit(ems,'ems_free_page_count','int16_t'); emit(ems,'ems_total_page_count','int16_t')
     for name in ['source_bitmap_width','dest_bitmap_width']:emit('src/graphics/glyph_blit.asm',name,'int16_t')
-    emit('src/platform/video/vga8_raster.asm','g_21A4','uint16_t')
+    emit('src/platform/video/vga8_raster.asm','gfx_saved_rect_transfer_active','uint16_t')
     text_source='src/graphics/bitmap_text.asm'
     text_facts=by_source[text_source]
     text_data=text_facts['segments']['_DATA']
@@ -328,11 +328,11 @@ def emit_numeric(facts):
     text_start=text_labels['_text_bitmap_pixels']['offset']
     text_end=text_start+1280
     pixel_count=text_labels['_text_bitmap_string_copy']['offset']-text_start
-    string_count=text_labels['_g_5F1D']['offset']-text_labels['_text_bitmap_string_copy']['offset']
+    string_count=text_labels['_text_bitmap_string_terminator']['offset']-text_labels['_text_bitmap_string_copy']['offset']
     terminator=next(d for d in text_data['directives']
-                    if d['offset']==text_labels['_g_5F1D']['offset'])
+                    if d['offset']==text_labels['_text_bitmap_string_terminator']['offset'])
     if terminator['width']!=1 or len(terminator['values'])!=1:
-        raise ValueError('g_5F1D source terminator shape differs')
+        raise ValueError('text_bitmap_string_terminator source terminator shape differs')
     tail_count=text_end-(terminator['offset']+terminator['width'])
     if (text_labels['_text_bitmap_height']['offset']!=text_labels['_text_bitmap_width']['offset']+2 or
         text_start!=text_labels['_text_bitmap_width']['offset']+4 or
@@ -346,16 +346,16 @@ def emit_numeric(facts):
     result.append(f'uint16_t text_bitmap_height = {hex(height_values[0])}; /* canonical source line {height_lines[0]} */')
     result.append('CanonicalTextBitmapStorage text_bitmap_pixels = {0}; /* one 1280-byte clear span with exact ASM interior views */')
     result.append(f'__asm__(".globl text_bitmap_string_copy; .set text_bitmap_string_copy, text_bitmap_pixels+{pixel_count}");')
-    result.append(f'__asm__(".globl g_5F1D; .set g_5F1D, text_bitmap_pixels+{pixel_count+string_count}");')
+    result.append(f'__asm__(".globl text_bitmap_string_terminator; .set text_bitmap_string_terminator, text_bitmap_pixels+{pixel_count+string_count}");')
     result.append('_Static_assert(sizeof(text_bitmap_pixels) == 1280u, "source text clear extent");')
     result.append(f'_Static_assert(offsetof(CanonicalTextBitmapAliases, text_bitmap_string_copy) == {pixel_count}u, "source text string alias offset");')
-    result.append(f'_Static_assert(offsetof(CanonicalTextBitmapAliases, g_5F1D) == {pixel_count+string_count}u, "source text terminator alias offset");')
+    result.append(f'_Static_assert(offsetof(CanonicalTextBitmapAliases, text_bitmap_string_terminator) == {pixel_count+string_count}u, "source text terminator alias offset");')
     result.append(f'_Static_assert(offsetof(CanonicalTextBitmapAliases, anonymous) == {pixel_count+string_count+1}u, "source text trailing extent");')
-    receipt.append({'name':'text_bitmap_pixels','source':text_source,'source_lines':lines,'count':1280,'native_type':'CanonicalTextBitmapStorage','view':'text_bitmap_pixels.clear_span covers the exact 1040 + 79 + 1 + 160 source span','alias_layout':{'width':'text_bitmap_width','height':'text_bitmap_height','pixels':{'field':'aliases.text_bitmap_pixels','offset':0,'count':pixel_count},'string':{'field':'aliases.text_bitmap_string_copy','offset':pixel_count,'count':string_count},'terminator':{'field':'aliases.g_5F1D','offset':pixel_count+string_count,'count':1},'anonymous':{'field':'aliases.anonymous','offset':pixel_count+string_count+1,'count':tail_count}}})
+    receipt.append({'name':'text_bitmap_pixels','source':text_source,'source_lines':lines,'count':1280,'native_type':'CanonicalTextBitmapStorage','view':'text_bitmap_pixels.clear_span covers the exact 1040 + 79 + 1 + 160 source span','alias_layout':{'width':'text_bitmap_width','height':'text_bitmap_height','pixels':{'field':'aliases.text_bitmap_pixels','offset':0,'count':pixel_count},'string':{'field':'aliases.text_bitmap_string_copy','offset':pixel_count,'count':string_count},'terminator':{'field':'aliases.text_bitmap_string_terminator','offset':pixel_count+string_count,'count':1},'anonymous':{'field':'aliases.anonymous','offset':pixel_count+string_count+1,'count':tail_count}}})
     receipt.append({'name':'text_bitmap_width','source':text_source,'source_lines':width_lines,'count':1,'native_type':'uint16_t','owner':'canonical ASM text width cell'})
     receipt.append({'name':'text_bitmap_height','source':text_source,'source_lines':height_lines,'count':1,'native_type':'uint16_t','owner':'canonical ASM text height cell'})
     receipt.append({'name':'text_bitmap_string_copy','source':text_source,'source_lines':[text_labels['_text_bitmap_string_copy']['line']],'count':string_count,'native_view':'text_bitmap_pixels.aliases.text_bitmap_string_copy','native_symbol':'text_bitmap_string_copy','native_symbol_offset':pixel_count,'owner':'text_bitmap_pixels'})
-    receipt.append({'name':'g_5F1D','source':text_source,'source_lines':[text_labels['_g_5F1D']['line']],'count':1,'native_view':'text_bitmap_pixels.aliases.g_5F1D','native_symbol':'g_5F1D','native_symbol_offset':pixel_count+string_count,'owner':'text_bitmap_pixels'})
+    receipt.append({'name':'text_bitmap_string_terminator','source':text_source,'source_lines':[text_labels['_text_bitmap_string_terminator']['line']],'count':1,'native_view':'text_bitmap_pixels.aliases.text_bitmap_string_terminator','native_symbol':'text_bitmap_string_terminator','native_symbol_offset':pixel_count+string_count,'owner':'text_bitmap_pixels'})
     (WORK/'canonical_asm_numeric_data.c').write_text('\n'.join(result)+'\n')
     return receipt
 
@@ -400,7 +400,7 @@ def emit_audio(facts):
     values,lines=byte_range(f,'_DATA','_snd_sample_channel_records',4*20)
     if any(values):raise ValueError('sample records have nonzero source initializer')
     result.append('PortableWholeAudioRuntimeSample snd_sample_channel_records[4] = {{0}};')
-    receipt.append({'name':'snd_sample_channel_records','source_lines':lines,'source_byte_extent':80,'record_stride':20,'count':4,'native_type':'PortableWholeAudioRuntimeSample[4]','initializer':'every source record field is zero/null','no_owner_for':'fd_55B3_6B4E EQU g_6B4C+2; consumer fields are typed views'})
+    receipt.append({'name':'snd_sample_channel_records','source_lines':lines,'source_byte_extent':80,'record_stride':20,'count':4,'native_type':'PortableWholeAudioRuntimeSample[4]','initializer':'every source record field is zero/null','no_owner_for':'snd_sample_voice_status_views EQU g_6B4C+2; consumer fields are typed views'})
     # Its source value is an OFFSET relocation; the target DGROUP placement
     # provides historical logical address metadata, without host-address casts.
     label=f['segments']['_DATA']['labels']['_snd_volume_table_offset']; fix=fixes[label['offset']]

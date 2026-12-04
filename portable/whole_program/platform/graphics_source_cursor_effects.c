@@ -59,7 +59,7 @@ int sim_graphics_source_cursor_effects_end(void)
         if (cursor_show_level != 0) {
             if (cursor_drawn_flag != 0)
                 ok = sim_graphics_cursor_hooks_redraw_if_shown();
-        } else if (g_4366 == 0) {
+        } else if (kbd_pointer_suppressed == 0) {
             ok = sim_graphics_cursor_hooks_update();
         }
     }

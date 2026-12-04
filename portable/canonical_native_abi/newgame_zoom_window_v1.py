@@ -19,7 +19,7 @@ def adapt_postword(source: str, rel: str, original_source: str | bytes) -> tuple
     declaration_counts = {}
     call_counts = {}
     for (name, result_type) in (('win_is_zoomed', 'int16_t'), ('win_toggle_zoom', 'void')):
-        declaration = re.compile('(?m)^(\\s*extern\\s+' + result_type + '\\s+)' + re.escape(name) + '\\s*\\(\\s*(?:void)?\\s*\\)\\s*;')
+        declaration = re.compile('(?m)^(\\s*extern\\s+' + result_type + '\\s+)' + re.escape(name) + '\\s*\\(\\s*int16_t\\s*\\)\\s*;')
         (output, declaration_counts[name]) = declaration.subn('\\1' + name + '(int16_t win);', output)
         if name == 'win_is_zoomed':
             call = re.compile('(?<![\\w])' + re.escape(name) + '\\s*\\(\\s*\\)')

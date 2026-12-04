@@ -5,6 +5,7 @@ Only instruction-proven contracts in the evidence inventory are projected;
 unknown residue is never assigned a convenient native constant.
 """
 import json
+import re
 from pathlib import Path
 from .lexical import function_heads
 from .tokenizer import tokenize
@@ -32,4 +33,11 @@ def adapt(source, path, contracts=None):
                             instruction_evidence=row['instruction_evidence']))
     for start,end,value in reversed(sorted(edits)):
         source = source[:start]+value+source[end:]
+    # Canonical declaration unification retains DOS void register-return
+    # entries. Native callers need the same evidenced result as the definition.
+    for row in contracts:
+        if re.match(r'void\b', row['native_before']):
+            result = row['native_after'].split()[0]
+            source = re.sub(r'(\bextern\s+)void(\s+' + re.escape(row['function']) + r'\s*\()',
+                            r'\g<1>' + result + r'\2', source)
     return source,receipt

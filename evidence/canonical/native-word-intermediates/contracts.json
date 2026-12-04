@@ -8,7 +8,7 @@
       "id": "routine-word-CalcScore",
       "function": "CalcScore",
       "source": "src/ui/scenario_dialogs.c",
-      "source_sha256": "962c1a3f710e0206f26dcfd24b704ca3adbb65ebd89b656e920bc9070b871d46",
+      "source_sha256": "77dca04e63b528c78f9b1f6ff91a9741d677295cc99519d4221157bfcb34c498",
       "original_address": "S14:384C:0000",
       "summary": "The word product is narrowed before signed word division; long-cast score products keep both DX:AX words.",
       "sites": [
@@ -28,7 +28,7 @@
       "id": "routine-word-GetDis",
       "function": "GetDis",
       "source": "src/simulation/food_water_counts.c",
-      "source_sha256": "700277338453dc391a07a1ffb8d9c6e0de363bb08fd30c6894a39170e04c3319",
+      "source_sha256": "c0c7600cd1fa594a6c74526e5fac51378b22afcd002bf818f2963b65faa9d1b4",
       "original_address": "root:0BE8:0B83",
       "summary": "Subtract each coordinate in a word, sign-extend the low word, then multiply as signed long. CSE reuses the same word difference for both source occurrences.",
       "sites": [
@@ -58,12 +58,12 @@
       "id": "routine-word-BoundEditPosition",
       "function": "BoundEditPosition",
       "source": "src/ui/edit_view.c",
-      "source_sha256": "f93dc7c09d5d3d30798d69f3afe2ad7a9a2556580171f4399801540888224738",
+      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
       "original_address": "root:0250:0F2C",
       "summary": "Signed comparisons consume the low word sums; clamped stores already narrow through int16 storage.",
       "sites": [
         {
-          "expression": "MapPnt.x + fd_50F6_10E0",
+          "expression": "MapPnt.x + edit_view_columns_tiles",
           "count": 1,
           "instructions": [
             "root:0250:0F6F MOV AX,ES:[10E0h]",
@@ -73,7 +73,7 @@
           ]
         },
         {
-          "expression": "MapPnt.y + fd_50F6_10DE",
+          "expression": "MapPnt.y + edit_view_rows_tiles",
           "count": 1,
           "instructions": [
             "root:0250:0FA4 MOV AX,ES:[10DEh]",
@@ -88,12 +88,12 @@
       "id": "routine-word-BalloonIsVisible",
       "function": "BalloonIsVisible",
       "source": "src/ui/edit_view.c",
-      "source_sha256": "f93dc7c09d5d3d30798d69f3afe2ad7a9a2556580171f4399801540888224738",
+      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
       "original_address": "root:0250:4225",
       "summary": "Viewport sums and y-3 are signed low words before comparisons. The published failing witness is an X-sum wrap, not a y-3 wrap.",
       "sites": [
         {
-          "expression": "MapPnt.x + fd_50F6_10E0",
+          "expression": "MapPnt.x + edit_view_columns_tiles",
           "count": 1,
           "instructions": [
             "root:0250:4252 ADD AX,ES:[10E0h]",
@@ -112,7 +112,7 @@
           ]
         },
         {
-          "expression": "MapPnt.y + fd_50F6_10DE",
+          "expression": "MapPnt.y + edit_view_rows_tiles",
           "count": 1,
           "instructions": [
             "root:0250:4275 ADD AX,ES:[10DEh]",
@@ -126,7 +126,7 @@
       "id": "routine-word-BoundPointToTri",
       "function": "BoundPointToTri",
       "source": "src/ui/colony_controls.c",
-      "source_sha256": "2e96314a80693f20e4da536d0a9df88296bc447da44db7d0c820212ee099ca5a",
+      "source_sha256": "e5ef9b1df0af02dad8996f793d096c9b17086d948f378c6cae69fa63a4a302fa",
       "original_address": "root:0798:0691",
       "summary": "Midpoint sums and interpolation operands are words; IMUL keeps the full long product, long division follows, then ADD AX,left / ADD DI,mid narrows the stored edge. The failing witness first diverges at the midpoint sum.",
       "sites": [

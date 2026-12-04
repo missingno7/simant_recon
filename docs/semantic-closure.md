@@ -343,3 +343,15 @@ canonical build passes all three 12-seed cohorts and a perturbed food stock fail
 while its cached caste counts lag the live lists between censuses (a finding, not a failure).
 The behavioural classification is now reviewed for every function except 20 unknowns and
 covers 529 callback edges; `docs/status.md` reports unknown, provisional and reviewed counts.
+
+### SDL3 port restored as a reference (2026-12-04)
+
+The port builds again from the current canonical source with no source change: pins
+refreshed (`python portable/refresh_pins.py --check`), adapters updated for the storage
+moves, renames and constant headers. Its database, RNG, simulation, VGA, save/load,
+edge-scroll, audio, input-IRQ, desktop and virtual-clock suites pass. `.gitattributes` now
+pins the line endings of the recorded scenario files so a fresh checkout reproduces their
+recorded identities. Open: the three acceptance lanes and enhanced invariance stop before a
+gameplay verdict because their immutable references predate the current inventory (1,032
+retained observation views versus 1,013 now); a faithful address/extent migration is in
+progress. Enhanced mode remains frozen.

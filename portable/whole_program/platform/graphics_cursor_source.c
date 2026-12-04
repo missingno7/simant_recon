@@ -165,11 +165,11 @@ static int source_status_ok(SimGraphicsCursorSource *cursor)
 static int draw_saved_cursor(SimGraphicsCursorSource *cursor)
 {
     PortableM1B73MouseAsmState *mouse = &portable_m1b73_mouse_asm_state;
-    uint8_t old_display_lock = (uint8_t)g_21A4;
-    g_21A4 = 1;
+    uint8_t old_display_lock = (uint8_t)gfx_saved_rect_transfer_active;
+    gfx_saved_rect_transfer_active = 1;
     GPutPic((int16_t)mouse->cursor_x[0], (int16_t)mouse->cursor_y[0],
                 (char *)SaveUnder);
-    g_21A4 = (char)old_display_lock;
+    gfx_saved_rect_transfer_active = (char)old_display_lock;
     return source_status_ok(cursor);
 }
 
@@ -201,12 +201,12 @@ static int draw_active_cursor(SimGraphicsCursorSource *cursor)
     *mouse->cursor_y = (uint16_t)y;
     *mouse->cursor_right = (uint16_t)right;
     *mouse->cursor_bottom = (uint16_t)bottom;
-    old_display_lock = (uint8_t)g_21A4;
-    g_21A4 = 1;
+    old_display_lock = (uint8_t)gfx_saved_rect_transfer_active;
+    gfx_saved_rect_transfer_active = 1;
     if (sim_graphics_source_capture_cursor_buffer(
             SaveUnder,
             sizeof(SaveUnder)) != SIM_GRAPHICS_OK) {
-        g_21A4 = (char)old_display_lock;
+        gfx_saved_rect_transfer_active = (char)old_display_lock;
         cursor->bindings.graphics->last_status = SIM_GRAPHICS_INVALID_ARGUMENT;
         return 0;
     }
@@ -215,24 +215,24 @@ static int draw_active_cursor(SimGraphicsCursorSource *cursor)
     sim_graphics_source_capture_cursor_buffer_clear(
         SaveUnder);
     if (!source_status_ok(cursor)) {
-        g_21A4 = (char)old_display_lock;
+        gfx_saved_rect_transfer_active = (char)old_display_lock;
         return 0;
     }
     (*( SimGraphicsAttrCallback *)(void *)&driver_callback_table[0])((int16_t)UINT16_C(0xff0f), 0, 0);
     if (!source_status_ok(cursor)) {
-        g_21A4 = (char)old_display_lock;
+        gfx_saved_rect_transfer_active = (char)old_display_lock;
         return 0;
     }
     (*( SimGraphicsFontCallback *)(void *)&driver_callback_table[15])();
-    g_21A4 = 0;
+    gfx_saved_rect_transfer_active = 0;
     GPutImg(draw_x, y, (char *)first);
     if (!source_status_ok(cursor)) {
-        g_21A4 = (char)old_display_lock;
+        gfx_saved_rect_transfer_active = (char)old_display_lock;
         return 0;
     }
     (*( SimGraphicsFontCallback *)(void *)&driver_callback_table[14])();
     GPutPic(draw_x, y, (char *)second);
-    g_21A4 = (char)old_display_lock;
+    gfx_saved_rect_transfer_active = (char)old_display_lock;
     return source_status_ok(cursor);
 }
 
@@ -255,10 +255,10 @@ int portable_m1b73_graphics_cursor_mode(void *context, uint8_t mode,
     old_clip = *clip_slot;
     old_left_cut = gfx_clip_left_pixels;
     old_right_cut = gfx_clip_right_pixels;
-    old_logic = g_3DD2;
+    old_logic = gfx_raster_operation;
     old_foreground = _foreColor;
-    old_background = g_3DE2;
-    old_pattern = g_3DE4;
+    old_background = gfx_background_colour;
+    old_pattern = gfx_fill_pattern;
 
     /* `_0122` temporarily makes g5A9C the active full-screen clip entry.
      * Its native owner is one Rect, while m1D8E walks a sentinel-terminated

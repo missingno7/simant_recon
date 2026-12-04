@@ -1180,7 +1180,7 @@
       "function": "DrawSpider",
       "kind": "arguments",
       "expression": "anim_bitmap_to_buffer(lx = ((lx * 3) / 4) + modx, ly = ((ly * 3) / 4) + mody, (char *) (&spider_composite_bitmap), SpidDir + 0x3e8)",
-      "source_sha256": "f93dc7c09d5d3d30798d69f3afe2ad7a9a2556580171f4399801540888224738",
+      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
       "events": [
         "lx = ((lx * 3) / 4) + modx",
         "ly = ((ly * 3) / 4) + mody",
@@ -1198,7 +1198,7 @@
         2
       ],
       "module": "root:0250",
-      "object_sha256": "48bad5a99e59b3b852f0a3449b4f565f09673de0cb55571ea77568915acd6556",
+      "object_sha256": "1dac5accc7f51d1f109a22965e579c01803a1a853d207b4257559f45c16ac90b",
       "instructions": [
         {
           "event": 1,
@@ -1577,7 +1577,7 @@
       "function": "DrawSpider",
       "kind": "binary:+",
       "expression": "TickCount() + SRand64()",
-      "source_sha256": "f93dc7c09d5d3d30798d69f3afe2ad7a9a2556580171f4399801540888224738",
+      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
       "events": [
         "TickCount()",
         "SRand64()"
@@ -1592,7 +1592,7 @@
         1
       ],
       "module": "root:0250",
-      "object_sha256": "48bad5a99e59b3b852f0a3449b4f565f09673de0cb55571ea77568915acd6556",
+      "object_sha256": "1dac5accc7f51d1f109a22965e579c01803a1a853d207b4257559f45c16ac90b",
       "instructions": [
         {
           "event": 0,
@@ -1998,7 +1998,7 @@
       "function": "DrawSpider",
       "kind": "binary:+",
       "expression": "TickCount() + SRand32()",
-      "source_sha256": "f93dc7c09d5d3d30798d69f3afe2ad7a9a2556580171f4399801540888224738",
+      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
       "events": [
         "TickCount()",
         "SRand32()"
@@ -2013,7 +2013,7 @@
         1
       ],
       "module": "root:0250",
-      "object_sha256": "48bad5a99e59b3b852f0a3449b4f565f09673de0cb55571ea77568915acd6556",
+      "object_sha256": "1dac5accc7f51d1f109a22965e579c01803a1a853d207b4257559f45c16ac90b",
       "instructions": [
         {
           "event": 0,
@@ -2386,7 +2386,7 @@
       "function": "DrawCurBalloons",
       "kind": "binary:+",
       "expression": "TickCount() + SRand32()",
-      "source_sha256": "f93dc7c09d5d3d30798d69f3afe2ad7a9a2556580171f4399801540888224738",
+      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
       "events": [
         "TickCount()",
         "SRand32()"
@@ -2401,7 +2401,7 @@
         1
       ],
       "module": "root:0250",
-      "object_sha256": "48bad5a99e59b3b852f0a3449b4f565f09673de0cb55571ea77568915acd6556",
+      "object_sha256": "1dac5accc7f51d1f109a22965e579c01803a1a853d207b4257559f45c16ac90b",
       "instructions": [
         {
           "event": 0,
@@ -2796,7 +2796,7 @@
       "function": "DrawCurBalloons",
       "kind": "binary:+",
       "expression": "TickCount() + SRand32()",
-      "source_sha256": "f93dc7c09d5d3d30798d69f3afe2ad7a9a2556580171f4399801540888224738",
+      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
       "events": [
         "TickCount()",
         "SRand32()"
@@ -2811,7 +2811,7 @@
         1
       ],
       "module": "root:0250",
-      "object_sha256": "48bad5a99e59b3b852f0a3449b4f565f09673de0cb55571ea77568915acd6556",
+      "object_sha256": "1dac5accc7f51d1f109a22965e579c01803a1a853d207b4257559f45c16ac90b",
       "instructions": [
         {
           "event": 0,
@@ -3228,7 +3228,7 @@
       "function": "DrawCurBalloons",
       "kind": "binary:+",
       "expression": "TickCount() + SRand32()",
-      "source_sha256": "f93dc7c09d5d3d30798d69f3afe2ad7a9a2556580171f4399801540888224738",
+      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
       "events": [
         "TickCount()",
         "SRand32()"
@@ -3243,7 +3243,7 @@
         1
       ],
       "module": "root:0250",
-      "object_sha256": "48bad5a99e59b3b852f0a3449b4f565f09673de0cb55571ea77568915acd6556",
+      "object_sha256": "1dac5accc7f51d1f109a22965e579c01803a1a853d207b4257559f45c16ac90b",
       "instructions": [
         {
           "event": 0,
@@ -3265,7 +3265,7 @@
           "context": [
             {
               "offset": 18462,
-              "asm": "jmp\t$I1185",
+              "asm": "jmp\t$I1187",
               "line": 2676,
               "fixups": []
             },
@@ -3368,7 +3368,7 @@
             },
             {
               "offset": 18493,
-              "asm": "jmp\t$I1186",
+              "asm": "jmp\t$I1188",
               "line": 2677,
               "fixups": []
             },
@@ -3397,7 +3397,7 @@
             },
             {
               "offset": 18503,
-              "asm": "jae\t$I1186",
+              "asm": "jae\t$I1188",
               "line": 2677,
               "fixups": []
             },
@@ -3532,7 +3532,7 @@
             },
             {
               "offset": 18493,
-              "asm": "jmp\t$I1186",
+              "asm": "jmp\t$I1188",
               "line": 2677,
               "fixups": []
             },
@@ -3561,7 +3561,7 @@
             },
             {
               "offset": 18503,
-              "asm": "jae\t$I1186",
+              "asm": "jae\t$I1188",
               "line": 2677,
               "fixups": []
             },
@@ -3638,7 +3638,7 @@
       "function": "DrawCurBalloons",
       "kind": "binary:+",
       "expression": "TickCount() + SRand32()",
-      "source_sha256": "f93dc7c09d5d3d30798d69f3afe2ad7a9a2556580171f4399801540888224738",
+      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
       "events": [
         "TickCount()",
         "SRand32()"
@@ -3653,7 +3653,7 @@
         1
       ],
       "module": "root:0250",
-      "object_sha256": "48bad5a99e59b3b852f0a3449b4f565f09673de0cb55571ea77568915acd6556",
+      "object_sha256": "1dac5accc7f51d1f109a22965e579c01803a1a853d207b4257559f45c16ac90b",
       "instructions": [
         {
           "event": 0,
@@ -3675,7 +3675,7 @@
           "context": [
             {
               "offset": 18814,
-              "asm": "jmp\t$I1192",
+              "asm": "jmp\t$I1195",
               "line": 2696,
               "fixups": []
             },
@@ -3778,7 +3778,7 @@
             },
             {
               "offset": 18845,
-              "asm": "jmp\t$I1193",
+              "asm": "jmp\t$I1196",
               "line": 2697,
               "fixups": []
             },
@@ -3807,7 +3807,7 @@
             },
             {
               "offset": 18855,
-              "asm": "jae\t$I1193",
+              "asm": "jae\t$I1196",
               "line": 2697,
               "fixups": []
             },
@@ -3942,7 +3942,7 @@
             },
             {
               "offset": 18845,
-              "asm": "jmp\t$I1193",
+              "asm": "jmp\t$I1196",
               "line": 2697,
               "fixups": []
             },
@@ -3971,7 +3971,7 @@
             },
             {
               "offset": 18855,
-              "asm": "jae\t$I1193",
+              "asm": "jae\t$I1196",
               "line": 2697,
               "fixups": []
             },
@@ -4048,7 +4048,7 @@
       "function": "DrawCurBalloons",
       "kind": "binary:+",
       "expression": "TickCount() + SRand64()",
-      "source_sha256": "f93dc7c09d5d3d30798d69f3afe2ad7a9a2556580171f4399801540888224738",
+      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
       "events": [
         "TickCount()",
         "SRand64()"
@@ -4063,7 +4063,7 @@
         1
       ],
       "module": "root:0250",
-      "object_sha256": "48bad5a99e59b3b852f0a3449b4f565f09673de0cb55571ea77568915acd6556",
+      "object_sha256": "1dac5accc7f51d1f109a22965e579c01803a1a853d207b4257559f45c16ac90b",
       "instructions": [
         {
           "event": 0,
@@ -4188,7 +4188,7 @@
             },
             {
               "offset": 19197,
-              "asm": "jmp\t$I1200",
+              "asm": "jmp\t$I1203",
               "line": 2717,
               "fixups": []
             },
@@ -4217,7 +4217,7 @@
             },
             {
               "offset": 19207,
-              "asm": "jae\t$I1200",
+              "asm": "jae\t$I1203",
               "line": 2717,
               "fixups": []
             },
@@ -4352,7 +4352,7 @@
             },
             {
               "offset": 19197,
-              "asm": "jmp\t$I1200",
+              "asm": "jmp\t$I1203",
               "line": 2717,
               "fixups": []
             },
@@ -4381,7 +4381,7 @@
             },
             {
               "offset": 19207,
-              "asm": "jae\t$I1200",
+              "asm": "jae\t$I1203",
               "line": 2717,
               "fixups": []
             },
@@ -4458,7 +4458,7 @@
       "function": "DrawControlLevels",
       "kind": "arguments",
       "expression": "(*driver_callback_table[0])(ConvColor(15), ConvColor(15), 0)",
-      "source_sha256": "2e96314a80693f20e4da536d0a9df88296bc447da44db7d0c820212ee099ca5a",
+      "source_sha256": "e5ef9b1df0af02dad8996f793d096c9b17086d948f378c6cae69fa63a4a302fa",
       "events": [
         "ConvColor(15)",
         "ConvColor(15)",
@@ -4476,7 +4476,7 @@
         2
       ],
       "module": "root:0798",
-      "object_sha256": "57b0c7401a53a336cf5a662880c29cf4f6d67e05e68e8a38804878ac32a7b2b5",
+      "object_sha256": "cd3869e5acc3d4be564ac9ced95251f13696c25f6a1fa155bfb44d10e95c4e08",
       "instructions": [
         {
           "event": 1,
@@ -4943,7 +4943,7 @@
       "function": "AddRandAntLion",
       "kind": "binary:+",
       "expression": "SRand1(0x40) + SRand1(0x41)",
-      "source_sha256": "95a844aa025d12a399fd87d23346ba2c518dc22b96bed8fb9d73a56930530cb5",
+      "source_sha256": "dbda63a8b325f9f544c6516a8154ea8541e984f63d7d1d2da68d6579ae0fbc8a",
       "events": [
         "SRand1(0x40)",
         "SRand1(0x41)"
@@ -4958,7 +4958,7 @@
         0
       ],
       "module": "root:0AD9",
-      "object_sha256": "30d052bb6883dae3f69e564bb03ed0077fcb15cb88c0ae160891b8b337ed84b5",
+      "object_sha256": "fe39c022e9146107989df4bc9bbeb191e5a8933178c3022799ef1b18e863c13c",
       "instructions": [
         {
           "event": 1,
@@ -5237,7 +5237,7 @@
       "function": "AddRandAntLion",
       "kind": "binary:+",
       "expression": "SRand1(0x20) + SRand1(0x21)",
-      "source_sha256": "95a844aa025d12a399fd87d23346ba2c518dc22b96bed8fb9d73a56930530cb5",
+      "source_sha256": "dbda63a8b325f9f544c6516a8154ea8541e984f63d7d1d2da68d6579ae0fbc8a",
       "events": [
         "SRand1(0x20)",
         "SRand1(0x21)"
@@ -5252,7 +5252,7 @@
         0
       ],
       "module": "root:0AD9",
-      "object_sha256": "30d052bb6883dae3f69e564bb03ed0077fcb15cb88c0ae160891b8b337ed84b5",
+      "object_sha256": "fe39c022e9146107989df4bc9bbeb191e5a8933178c3022799ef1b18e863c13c",
       "instructions": [
         {
           "event": 1,
@@ -5559,7 +5559,7 @@
       "function": "MakeBalloon",
       "kind": "arguments",
       "expression": "MoveTextToBalloon(font_MakeImage(lines[i], ((uint16_t) ((-font_StringWidth(lines[i], curFontPtr)) & 6)) >> 1, curFontPtr), p + 8, 1, (_font_FontHeight(curFontPtr) * i) + 6)",
-      "source_sha256": "2b33bcf6a141157268d7108af2f37ae82e12bb9e5715fe8ac0c183d51d217b2a",
+      "source_sha256": "77d81d23f42b85382e91936a703b87ec05423b0817ee6e656d59204d1daa0895",
       "events": [
         "font_StringWidth(lines[i], curFontPtr)",
         "font_MakeImage(lines[i], ((uint16_t) ((-font_StringWidth(lines[i], curFontPtr)) & 6)) >> 1, curFontPtr)",
@@ -5580,7 +5580,7 @@
         3
       ],
       "module": "root:1629",
-      "object_sha256": "daf5c56f9faf57352c276314dc78d565a5eeb1079a4fd044e0c6d6756f9acf60",
+      "object_sha256": "8f81f9438d807acb1ff1a6807c63cf127f25e66254e1f2e1ee853a0cb678ca1d",
       "instructions": [
         {
           "event": 2,
@@ -6141,7 +6141,7 @@
       "function": "ch_GetPrime",
       "kind": "assignment",
       "expression": "primes[nprimes++] = (prime = cand)",
-      "source_sha256": "3f25bcf84ee8f9f64bc3e5eb6cbf6107685260aaf5e36f4cabd27ed70ff53782",
+      "source_sha256": "08a64ac8df0acda9509078780e61a2dfaaad80ffc60318c75b78bb1cd5377281",
       "events": [
         "nprimes++",
         "prime = cand",
@@ -6159,7 +6159,7 @@
         0
       ],
       "module": "root:1A96",
-      "object_sha256": "e9a22c406a5fcd445db93bf0fc2a5a65579c0406bf6819966ebd5b8a5b0e5d4a",
+      "object_sha256": "228a0577f4b3dcd3945c0f4e1c3aa34e9af867b680a141bebde80c531276daad",
       "instructions": [
         {
           "event": 1,
@@ -6872,7 +6872,7 @@
       "function": "MakeBark",
       "kind": "binary:+",
       "expression": "MacTickCount() + SRand1(30)",
-      "source_sha256": "596a7763cd1077c76198d803ec9ff0211b60abcb0ed7bf75a7184a667040aaca",
+      "source_sha256": "8281d4c1ace1b8242d58f138870e442f619cefdc3785341f7084a4f7b22e13bf",
       "events": [
         "MacTickCount()",
         "SRand1(30)"
@@ -6887,7 +6887,7 @@
         1
       ],
       "module": "S06:35F5",
-      "object_sha256": "dde9444bd3ada611c9f289a0e2083356025f0652db215353a369c087bb51af1e",
+      "object_sha256": "7feba892442b2313e9305e3149e1a92d9c5e7da7146a17353da61cf295a4996d",
       "instructions": [
         {
           "event": 0,
@@ -6969,7 +6969,7 @@
             },
             {
               "offset": 7033,
-              "asm": "call\tFAR PTR _f_00DF_00E8",
+              "asm": "call\tFAR PTR _myBeginSound",
               "line": 1675,
               "fixups": [
                 {
@@ -6979,7 +6979,7 @@
                   "loc": "pointer32",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_f_00DF_00E8",
+                  "target": "_myBeginSound",
                   "displacement": 0
                 }
               ]
@@ -7077,7 +7077,7 @@
             },
             {
               "offset": 7033,
-              "asm": "call\tFAR PTR _f_00DF_00E8",
+              "asm": "call\tFAR PTR _myBeginSound",
               "line": 1675,
               "fixups": [
                 {
@@ -7087,7 +7087,7 @@
                   "loc": "pointer32",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_f_00DF_00E8",
+                  "target": "_myBeginSound",
                   "displacement": 0
                 }
               ]
@@ -7183,7 +7183,7 @@
       "function": "CheatKeys",
       "kind": "arguments",
       "expression": "PlaceEggB(Dx8[SRand8()] + MeLocX, Dy8[SRand8()] + MeLocY, RRand(6) + 1)",
-      "source_sha256": "0d6ceee872be57940227b69665abb735f42d378de3193f03a6e79780ac816ba7",
+      "source_sha256": "12e74f9a33526b9ee242d9e2973f61d83d9562d6f693ac5e4195213bfac97fa0",
       "events": [
         "SRand8()",
         "SRand8()",
@@ -7204,7 +7204,7 @@
         3
       ],
       "module": "S07:35F5",
-      "object_sha256": "6c0c7102b86321b5bdae3b5b19331ee56095cfabe19eb5cf6ebb3734c208e369",
+      "object_sha256": "ddeb473933a725ee742dd673a51db46ed3d8e9285f00c5bc0b33777106639d4f",
       "instructions": [
         {
           "event": 2,
@@ -7985,7 +7985,7 @@
       "function": "CheatKeys",
       "kind": "arguments",
       "expression": "PlaceEggR(Dx8[SRand8()] + MeLocX, Dy8[SRand8()] + MeLocY, RRand(6) + 0x81)",
-      "source_sha256": "0d6ceee872be57940227b69665abb735f42d378de3193f03a6e79780ac816ba7",
+      "source_sha256": "12e74f9a33526b9ee242d9e2973f61d83d9562d6f693ac5e4195213bfac97fa0",
       "events": [
         "SRand8()",
         "SRand8()",
@@ -8006,7 +8006,7 @@
         3
       ],
       "module": "S07:35F5",
-      "object_sha256": "6c0c7102b86321b5bdae3b5b19331ee56095cfabe19eb5cf6ebb3734c208e369",
+      "object_sha256": "ddeb473933a725ee742dd673a51db46ed3d8e9285f00c5bc0b33777106639d4f",
       "instructions": [
         {
           "event": 2,
@@ -8743,7 +8743,7 @@
       "function": "InitYelloAnt",
       "kind": "binary:-",
       "expression": "SRand16() - SRand16()",
-      "source_sha256": "6eb5a32c327d12788fe62d629464df8845e2d56cfbc3f020aae7b2ce4fa3c1eb",
+      "source_sha256": "ae8b7112930ebfe20794180d5c9e1ca9d51429cae084d7f1a4ced7312d73a021",
       "events": [
         "SRand16()",
         "SRand16()"
@@ -8758,7 +8758,7 @@
         0
       ],
       "module": "S08:35F5",
-      "object_sha256": "334c1d3c9d3bf8c5389e3151d752a4f2250f45ccf037f17267f538a88f2094bb",
+      "object_sha256": "c69b7124926162ef2bb1ad037eaeaf2a5b6437aadee611e70968a11a177702be",
       "instructions": [
         {
           "event": 1,
@@ -9098,7 +9098,7 @@
       "function": "InitYelloAnt",
       "kind": "binary:-",
       "expression": "SRand8() - SRand8()",
-      "source_sha256": "6eb5a32c327d12788fe62d629464df8845e2d56cfbc3f020aae7b2ce4fa3c1eb",
+      "source_sha256": "ae8b7112930ebfe20794180d5c9e1ca9d51429cae084d7f1a4ced7312d73a021",
       "events": [
         "SRand8()",
         "SRand8()"
@@ -9113,7 +9113,7 @@
         0
       ],
       "module": "S08:35F5",
-      "object_sha256": "334c1d3c9d3bf8c5389e3151d752a4f2250f45ccf037f17267f538a88f2094bb",
+      "object_sha256": "c69b7124926162ef2bb1ad037eaeaf2a5b6437aadee611e70968a11a177702be",
       "instructions": [
         {
           "event": 1,
@@ -9442,7 +9442,7 @@
       "function": "ui_edit_text_at_cells",
       "kind": "arguments",
       "expression": "ui_edit_text_field(col = (col >> 8) + (((int8_t) ((uint8_t) fontWidth)) * (col & 0xff)), row = (((int8_t) ((uint8_t) gfx_font_height_pixels)) * (row & 0xff)) + ((((char) (row >> 8)) * ((int8_t) ((uint8_t) gfx_font_height_pixels))) / 14), text, maxLen, flags)",
-      "source_sha256": "7945674cafb6a3c35833f9682644234087c9e1bbdac7de1373a267b7c4508e9f",
+      "source_sha256": "4824a16124467593ec16edab739234e85b493af25ad6572c9abd2880f24846c2",
       "events": [
         "col = (col >> 8) + (((int8_t) ((uint8_t) fontWidth)) * (col & 0xff))",
         "row = (((int8_t) ((uint8_t) gfx_font_height_pixels)) * (row & 0xff)) + ((((char) (row >> 8)) * ((int8_t) ((uint8_t) gfx_font_height_pixels))) / 14)",
@@ -9460,7 +9460,7 @@
         2
       ],
       "module": "S09:36EE",
-      "object_sha256": "ca72c299ac0fda1b279081754402e246ce1142986209dc776cd338b92d1f1690",
+      "object_sha256": "3be6b128c0f41805a07c1765bd3a1c1f3b34a42cba228200260246095c409eeb",
       "instructions": [
         {
           "event": 1,
@@ -9839,7 +9839,7 @@
       "function": "InitMapFunctions",
       "kind": "binary:+",
       "expression": "RallocMemoryFree() + RallocMemorySoft()",
-      "source_sha256": "9969d5b4d55e8cfe2270b18bef5f18a9d50b431907d0a7121c959be8e4d42924",
+      "source_sha256": "398247ac0830dece884ac4c06115a03247e13517c1839d0fa0d0d08d8def9f66",
       "events": [
         "RallocMemoryFree()",
         "RallocMemorySoft()"
@@ -9854,7 +9854,7 @@
         1
       ],
       "module": "S12:384C",
-      "object_sha256": "00e318424fa1fe14221456eb15d3983284760846815218c95f0d3580fdf79749",
+      "object_sha256": "ad10231c0d9cf77cf4b893d7bf28ee8cfb6b1d56a45cde4e3e0614c46f80f971",
       "instructions": [
         {
           "event": 0,
@@ -10083,7 +10083,7 @@
       "function": "DrawSimColonies",
       "kind": "arguments",
       "expression": "TrapFill(pts, ConvColor(g_2ACA[color]), ConvColor(g_2AD2[color]))",
-      "source_sha256": "32f83fd882761487aefbab306223e6b2fcbad193d27b67243e22b0846350d2b4",
+      "source_sha256": "69cd614a2d11b4d5b7f03092be365eb956515a423bd2b9161900f7ea5b505b56",
       "events": [
         "ConvColor(g_2ACA[color])",
         "ConvColor(g_2AD2[color])",
@@ -10101,7 +10101,7 @@
         2
       ],
       "module": "S13:384C",
-      "object_sha256": "d7d0b5391e4a18642ffa179ffbd3930817d078d6d014e3eea4fde03ef1e8ac06",
+      "object_sha256": "702fa774cbd82e130f1952853647079db7324ce4da30df4568f6791186ee01b7",
       "instructions": [
         {
           "event": 1,
@@ -10123,7 +10123,7 @@
           "context": [
             {
               "offset": 5291,
-              "asm": "mov\tax,WORD PTR _g_2A42[si]",
+              "asm": "mov\tax,WORD PTR _yard_screen_origin[si]",
               "line": 2073,
               "fixups": [
                 {
@@ -10152,7 +10152,7 @@
             },
             {
               "offset": 5301,
-              "asm": "mov\tax,WORD PTR _g_2A42[si+2]",
+              "asm": "mov\tax,WORD PTR _yard_screen_origin[si+2]",
               "line": 2074,
               "fixups": [
                 {
@@ -10612,7 +10612,7 @@
       "function": "LoadMonoPats",
       "kind": "assignment",
       "expression": "*(dst++) = ~(*(src++))",
-      "source_sha256": "b606a8e61d42aa94e92c942c8c6dcd5316eda6c0943daf2bb6b21f2a3f7fe5a6",
+      "source_sha256": "45f75832dc9dcda215afb634b1234a6c3fbfcf2d99304f3067ad85062d953901",
       "events": [
         "dst++",
         "src++",
@@ -10630,7 +10630,7 @@
         2
       ],
       "module": "S15:384C",
-      "object_sha256": "4e1e131a4a2d3007caf8f5a82435e33316992ef0d74cb8fde8d47bef7d4dcdbc",
+      "object_sha256": "7a2312b4aa38cddd83cd68cb9822478940849e1b2e67549639551052991171d8",
       "instructions": [
         {
           "event": 1,
@@ -10677,7 +10677,7 @@
             },
             {
               "offset": 102,
-              "asm": "mov\tWORD PTR [bp-14],OFFSET _g_8EC0\t;dst",
+              "asm": "mov\tWORD PTR [bp-14],OFFSET _mono_pattern_inverted_prefix\t;dst",
               "line": 619,
               "fixups": [
                 {
@@ -10687,7 +10687,7 @@
                   "loc": "offset16",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_g_8EC0",
+                  "target": "_mono_pattern_inverted_prefix",
                   "displacement": 0
                 }
               ]
@@ -10769,7 +10769,7 @@
             },
             {
               "offset": 102,
-              "asm": "mov\tWORD PTR [bp-14],OFFSET _g_8EC0\t;dst",
+              "asm": "mov\tWORD PTR [bp-14],OFFSET _mono_pattern_inverted_prefix\t;dst",
               "line": 619,
               "fixups": [
                 {
@@ -10779,7 +10779,7 @@
                   "loc": "offset16",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_g_8EC0",
+                  "target": "_mono_pattern_inverted_prefix",
                   "displacement": 0
                 }
               ]
@@ -10879,7 +10879,7 @@
             },
             {
               "offset": 102,
-              "asm": "mov\tWORD PTR [bp-14],OFFSET _g_8EC0\t;dst",
+              "asm": "mov\tWORD PTR [bp-14],OFFSET _mono_pattern_inverted_prefix\t;dst",
               "line": 619,
               "fixups": [
                 {
@@ -10889,7 +10889,7 @@
                   "loc": "offset16",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_g_8EC0",
+                  "target": "_mono_pattern_inverted_prefix",
                   "displacement": 0
                 }
               ]
@@ -10987,7 +10987,7 @@
       "function": "LoadMonoPats",
       "kind": "assignment",
       "expression": "*(dst++) = ~(*(src++))",
-      "source_sha256": "b606a8e61d42aa94e92c942c8c6dcd5316eda6c0943daf2bb6b21f2a3f7fe5a6",
+      "source_sha256": "45f75832dc9dcda215afb634b1234a6c3fbfcf2d99304f3067ad85062d953901",
       "events": [
         "dst++",
         "src++",
@@ -11005,7 +11005,7 @@
         2
       ],
       "module": "S15:384C",
-      "object_sha256": "4e1e131a4a2d3007caf8f5a82435e33316992ef0d74cb8fde8d47bef7d4dcdbc",
+      "object_sha256": "7a2312b4aa38cddd83cd68cb9822478940849e1b2e67549639551052991171d8",
       "instructions": [
         {
           "event": 1,
@@ -11052,7 +11052,7 @@
             },
             {
               "offset": 226,
-              "asm": "mov\tWORD PTR [bp-14],OFFSET _g_8ED8\t;dst",
+              "asm": "mov\tWORD PTR [bp-14],OFFSET _mono_minimap_pattern_data\t;dst",
               "line": 629,
               "fixups": [
                 {
@@ -11062,7 +11062,7 @@
                   "loc": "offset16",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_g_8ED8",
+                  "target": "_mono_minimap_pattern_data",
                   "displacement": 0
                 }
               ]
@@ -11144,7 +11144,7 @@
             },
             {
               "offset": 226,
-              "asm": "mov\tWORD PTR [bp-14],OFFSET _g_8ED8\t;dst",
+              "asm": "mov\tWORD PTR [bp-14],OFFSET _mono_minimap_pattern_data\t;dst",
               "line": 629,
               "fixups": [
                 {
@@ -11154,7 +11154,7 @@
                   "loc": "offset16",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_g_8ED8",
+                  "target": "_mono_minimap_pattern_data",
                   "displacement": 0
                 }
               ]
@@ -11254,7 +11254,7 @@
             },
             {
               "offset": 226,
-              "asm": "mov\tWORD PTR [bp-14],OFFSET _g_8ED8\t;dst",
+              "asm": "mov\tWORD PTR [bp-14],OFFSET _mono_minimap_pattern_data\t;dst",
               "line": 629,
               "fixups": [
                 {
@@ -11264,7 +11264,7 @@
                   "loc": "offset16",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_g_8ED8",
+                  "target": "_mono_minimap_pattern_data",
                   "displacement": 0
                 }
               ]
@@ -11362,7 +11362,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock5(SRand1(0x7a), SRand1(0x3a), 0)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7a)",
         "SRand1(0x3a)",
@@ -11380,7 +11380,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -11814,7 +11814,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock5(SRand1(0x7a), SRand1(0x3a), 1)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7a)",
         "SRand1(0x3a)",
@@ -11832,7 +11832,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -12288,7 +12288,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock5(SRand1(0x7a), SRand1(0x3a), 2)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7a)",
         "SRand1(0x3a)",
@@ -12306,7 +12306,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -12762,7 +12762,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock5(SRand1(0x7a), SRand1(0x3a), 3)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7a)",
         "SRand1(0x3a)",
@@ -12780,7 +12780,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -13236,7 +13236,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock5(SRand1(0x7a), SRand1(0x3a), 4)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7a)",
         "SRand1(0x3a)",
@@ -13254,7 +13254,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -13710,7 +13710,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock5(SRand1(0x7a), SRand1(0x3a), 5)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7a)",
         "SRand1(0x3a)",
@@ -13728,7 +13728,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -14184,7 +14184,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock3(SRand1(0x7c), SRand1(0x3c), 0)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7c)",
         "SRand1(0x3c)",
@@ -14202,7 +14202,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -14636,7 +14636,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock3(SRand1(0x7c), SRand1(0x3c), 1)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7c)",
         "SRand1(0x3c)",
@@ -14654,7 +14654,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -15110,7 +15110,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock3(SRand1(0x7c), SRand1(0x3c), 2)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7c)",
         "SRand1(0x3c)",
@@ -15128,7 +15128,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -15584,7 +15584,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock3(SRand1(0x7c), SRand1(0x3c), 3)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7c)",
         "SRand1(0x3c)",
@@ -15602,7 +15602,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -16058,7 +16058,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock3(SRand1(0x7c), SRand1(0x3c), 4)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7c)",
         "SRand1(0x3c)",
@@ -16076,7 +16076,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -16532,7 +16532,7 @@
       "function": "AddRocks",
       "kind": "arguments",
       "expression": "AddRock3(SRand1(0x7c), SRand1(0x3c), 5)",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "events": [
         "SRand1(0x7c)",
         "SRand1(0x3c)",
@@ -16550,7 +16550,7 @@
         2
       ],
       "module": "S18:384C",
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "instructions": [
         {
           "event": 1,
@@ -17006,7 +17006,7 @@
       "function": "ui_show_memory_statistics",
       "kind": "arguments",
       "expression": "dos_sprintf(buf, \"%ld bytes @ startup\\n %ld bytes free now\\n %ld bytes discardable stuff\\n %ld AVAILABLE\", startup_free_memory_bytes, RallocMemoryFree(), RallocMemorySoft(), RallocMemoryFree() + RallocMemorySoft())",
-      "source_sha256": "269bce94ce88cd95294d53b1cebf0567d947f26c4e923175e432730912aaf4b8",
+      "source_sha256": "6e41fc7a3e493fd89200229261b29e0f8eb91449855f977930ef8c4f2a5742b7",
       "events": [
         "RallocMemoryFree()",
         "RallocMemorySoft()",
@@ -17030,7 +17030,7 @@
         4
       ],
       "module": "S19:384C",
-      "object_sha256": "8e0c87338aceeb19c7ade255414cfab3b178789d88b610c945baf2e5fd0c63f6",
+      "object_sha256": "6a0dabd1797df75991e578fa74fd259b78a0ebc28610bf872a94462ed112ec60",
       "instructions": [
         {
           "event": 2,
@@ -17807,7 +17807,7 @@
       "function": "YellowDeath",
       "kind": "assignment",
       "expression": "LifeB[RebornX = BlistX[i]][RebornY = BlistY[i]] = (BlistT[i] = 0)",
-      "source_sha256": "2aef7a33f2575255e731277fe86d2d1d1e2524ec83b8a234d231156dc0c477cb",
+      "source_sha256": "8f5e4af5e78cc857168d04042a7f8812d01fdb697f8e1e20e5b177aa8354a9f3",
       "events": [
         "RebornX = BlistX[i]",
         "RebornY = BlistY[i]",
@@ -17828,7 +17828,7 @@
         3
       ],
       "module": "S22:39C7",
-      "object_sha256": "64fe499dc852b7509282a0bb49ffe578148b6ae5a3ed02979d4478857921c438",
+      "object_sha256": "b97cca7bf0bf632ceb70c746c74c86144f8e29951f0ff379d3ba4d782981b7e7",
       "instructions": [
         {
           "event": 1,
@@ -18640,7 +18640,7 @@
             },
             {
               "offset": 4642,
-              "asm": "mov\tWORD PTR es:_fd_50F6_048C,2",
+              "asm": "mov\tWORD PTR es:_MePlane,2",
               "line": 2667,
               "fixups": [
                 {
@@ -18650,7 +18650,7 @@
                   "loc": "offset16",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_fd_50F6_048C",
+                  "target": "_MePlane",
                   "displacement": 0
                 }
               ]
@@ -18665,7 +18665,7 @@
       "function": "YellowDeath",
       "kind": "assignment",
       "expression": "LifeB[RebornX = BlistX[i]][RebornY = BlistY[i]] = (life = BlistT[i], BlistT[i] = 0)",
-      "source_sha256": "2aef7a33f2575255e731277fe86d2d1d1e2524ec83b8a234d231156dc0c477cb",
+      "source_sha256": "8f5e4af5e78cc857168d04042a7f8812d01fdb697f8e1e20e5b177aa8354a9f3",
       "events": [
         "RebornX = BlistX[i]",
         "RebornY = BlistY[i]",
@@ -18689,7 +18689,7 @@
         4
       ],
       "module": "S22:39C7",
-      "object_sha256": "64fe499dc852b7509282a0bb49ffe578148b6ae5a3ed02979d4478857921c438",
+      "object_sha256": "b97cca7bf0bf632ceb70c746c74c86144f8e29951f0ff379d3ba4d782981b7e7",
       "instructions": [
         {
           "event": 1,
@@ -19578,7 +19578,7 @@
             },
             {
               "offset": 4768,
-              "asm": "mov\tax,SEG _fd_50F6_048C",
+              "asm": "mov\tax,SEG _MePlane",
               "line": 2680,
               "fixups": [
                 {
@@ -19588,7 +19588,7 @@
                   "loc": "base16",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_fd_50F6_048C",
+                  "target": "_MePlane",
                   "displacement": 0
                 }
               ]
@@ -19609,7 +19609,7 @@
       "function": "YellowDeath",
       "kind": "assignment",
       "expression": "LifeA[RebornX = AlistX[i]][RebornY = AlistY[i]] = (life = AlistT[i], AlistT[i] = 0)",
-      "source_sha256": "2aef7a33f2575255e731277fe86d2d1d1e2524ec83b8a234d231156dc0c477cb",
+      "source_sha256": "8f5e4af5e78cc857168d04042a7f8812d01fdb697f8e1e20e5b177aa8354a9f3",
       "events": [
         "RebornX = AlistX[i]",
         "RebornY = AlistY[i]",
@@ -19633,7 +19633,7 @@
         4
       ],
       "module": "S22:39C7",
-      "object_sha256": "64fe499dc852b7509282a0bb49ffe578148b6ae5a3ed02979d4478857921c438",
+      "object_sha256": "b97cca7bf0bf632ceb70c746c74c86144f8e29951f0ff379d3ba4d782981b7e7",
       "instructions": [
         {
           "event": 1,
@@ -20522,7 +20522,7 @@
             },
             {
               "offset": 4907,
-              "asm": "mov\tax,SEG _fd_50F6_048C",
+              "asm": "mov\tax,SEG _MePlane",
               "line": 2694,
               "fixups": [
                 {
@@ -20532,7 +20532,7 @@
                   "loc": "base16",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_fd_50F6_048C",
+                  "target": "_MePlane",
                   "displacement": 0
                 }
               ]
@@ -20553,7 +20553,7 @@
       "function": "YellowDeath",
       "kind": "assignment",
       "expression": "LifeR[RebornX = RlistX[i]][RebornY = RlistY[i]] = (life = RlistT[i], RlistT[i] = 0)",
-      "source_sha256": "2aef7a33f2575255e731277fe86d2d1d1e2524ec83b8a234d231156dc0c477cb",
+      "source_sha256": "8f5e4af5e78cc857168d04042a7f8812d01fdb697f8e1e20e5b177aa8354a9f3",
       "events": [
         "RebornX = RlistX[i]",
         "RebornY = RlistY[i]",
@@ -20577,7 +20577,7 @@
         4
       ],
       "module": "S22:39C7",
-      "object_sha256": "64fe499dc852b7509282a0bb49ffe578148b6ae5a3ed02979d4478857921c438",
+      "object_sha256": "b97cca7bf0bf632ceb70c746c74c86144f8e29951f0ff379d3ba4d782981b7e7",
       "instructions": [
         {
           "event": 1,
@@ -21466,7 +21466,7 @@
             },
             {
               "offset": 5048,
-              "asm": "mov\tax,SEG _fd_50F6_048C",
+              "asm": "mov\tax,SEG _MePlane",
               "line": 2708,
               "fixups": [
                 {
@@ -21476,7 +21476,7 @@
                   "loc": "base16",
                   "self_relative": false,
                   "target_kind": "external",
-                  "target": "_fd_50F6_048C",
+                  "target": "_MePlane",
                   "displacement": 0
                 }
               ]
@@ -21497,7 +21497,7 @@
       "function": "AnimYellowInsane",
       "kind": "arguments",
       "expression": "GetBestDir(plane, x, y, (RRand(7) + x) - 3, (RRand(7) + y) - 3)",
-      "source_sha256": "b83a21727495112442251bbea806c6bda9496514c46c39ff0354260972bd8eae",
+      "source_sha256": "4021360df38a67a85e3d7cfd6fc322e0ab1f35d3c7d4a689f9e5f4753804c63a",
       "events": [
         "RRand(7)",
         "RRand(7)",
@@ -21515,7 +21515,7 @@
         2
       ],
       "module": "S25:3BA4",
-      "object_sha256": "2f4f43f624c943bb89875555a8595182c9ce4472b6e3e42ad04991008a425184",
+      "object_sha256": "45985c57ff4a8fce589e67105a45f6256ddf487ff79ba1da3d527a66fa4df603",
       "instructions": [
         {
           "event": 1,
@@ -21938,7 +21938,7 @@
       "function": "GetMyDis",
       "kind": "binary:+",
       "expression": "GetDis(x1, y1, LastNewHoleB[0], LastNewHoleB[1]) + GetDis(LastNewExitB[0], LastNewExitB[1], x2, y2)",
-      "source_sha256": "b83a21727495112442251bbea806c6bda9496514c46c39ff0354260972bd8eae",
+      "source_sha256": "4021360df38a67a85e3d7cfd6fc322e0ab1f35d3c7d4a689f9e5f4753804c63a",
       "events": [
         "GetDis(x1, y1, LastNewHoleB[0], LastNewHoleB[1])",
         "GetDis(LastNewExitB[0], LastNewExitB[1], x2, y2)"
@@ -21953,7 +21953,7 @@
         1
       ],
       "module": "S25:3BA4",
-      "object_sha256": "2f4f43f624c943bb89875555a8595182c9ce4472b6e3e42ad04991008a425184",
+      "object_sha256": "45985c57ff4a8fce589e67105a45f6256ddf487ff79ba1da3d527a66fa4df603",
       "instructions": [
         {
           "event": 0,
@@ -22349,7 +22349,7 @@
       "function": "GetMyDis",
       "kind": "binary:+",
       "expression": "GetDis(x1, y1, LastNewHoleR[0], LastNewHoleR[1]) + GetDis(LastNewExitB[0], LastNewExitB[1], x2, y2)",
-      "source_sha256": "b83a21727495112442251bbea806c6bda9496514c46c39ff0354260972bd8eae",
+      "source_sha256": "4021360df38a67a85e3d7cfd6fc322e0ab1f35d3c7d4a689f9e5f4753804c63a",
       "events": [
         "GetDis(x1, y1, LastNewHoleR[0], LastNewHoleR[1])",
         "GetDis(LastNewExitB[0], LastNewExitB[1], x2, y2)"
@@ -22364,7 +22364,7 @@
         1
       ],
       "module": "S25:3BA4",
-      "object_sha256": "2f4f43f624c943bb89875555a8595182c9ce4472b6e3e42ad04991008a425184",
+      "object_sha256": "45985c57ff4a8fce589e67105a45f6256ddf487ff79ba1da3d527a66fa4df603",
       "instructions": [
         {
           "event": 0,
@@ -22760,7 +22760,7 @@
       "function": "GetMyDis",
       "kind": "binary:+",
       "expression": "GetDis(x1, y1, LastNewExitB[0], LastNewExitB[1]) + GetDis(LastNewHoleB[0], LastNewHoleB[1], x2, y2)",
-      "source_sha256": "b83a21727495112442251bbea806c6bda9496514c46c39ff0354260972bd8eae",
+      "source_sha256": "4021360df38a67a85e3d7cfd6fc322e0ab1f35d3c7d4a689f9e5f4753804c63a",
       "events": [
         "GetDis(x1, y1, LastNewExitB[0], LastNewExitB[1])",
         "GetDis(LastNewHoleB[0], LastNewHoleB[1], x2, y2)"
@@ -22775,7 +22775,7 @@
         1
       ],
       "module": "S25:3BA4",
-      "object_sha256": "2f4f43f624c943bb89875555a8595182c9ce4472b6e3e42ad04991008a425184",
+      "object_sha256": "45985c57ff4a8fce589e67105a45f6256ddf487ff79ba1da3d527a66fa4df603",
       "instructions": [
         {
           "event": 0,
@@ -23160,7 +23160,7 @@
       "function": "GetMyDis",
       "kind": "binary:+",
       "expression": "GetDis(x1, y1, LastNewExitR[0], LastNewExitR[1]) + GetDis(LastNewHoleR[0], LastNewHoleR[1], x2, y2)",
-      "source_sha256": "b83a21727495112442251bbea806c6bda9496514c46c39ff0354260972bd8eae",
+      "source_sha256": "4021360df38a67a85e3d7cfd6fc322e0ab1f35d3c7d4a689f9e5f4753804c63a",
       "events": [
         "GetDis(x1, y1, LastNewExitR[0], LastNewExitR[1])",
         "GetDis(LastNewHoleR[0], LastNewHoleR[1], x2, y2)"
@@ -23175,7 +23175,7 @@
         1
       ],
       "module": "S25:3BA4",
-      "object_sha256": "2f4f43f624c943bb89875555a8595182c9ce4472b6e3e42ad04991008a425184",
+      "object_sha256": "45985c57ff4a8fce589e67105a45f6256ddf487ff79ba1da3d527a66fa4df603",
       "instructions": [
         {
           "event": 0,
@@ -23570,7 +23570,7 @@
       "function": "GetMyDis",
       "kind": "binary:+",
       "expression": "(GetDis(x1, y1, LastNewExitB[0], LastNewExitB[1]) + GetDis(LastNewHoleB[0], LastNewHoleB[1], LastNewHoleR[0], LastNewHoleR[1])) + GetDis(LastNewExitR[0], LastNewExitR[1], x2, y2)",
-      "source_sha256": "b83a21727495112442251bbea806c6bda9496514c46c39ff0354260972bd8eae",
+      "source_sha256": "4021360df38a67a85e3d7cfd6fc322e0ab1f35d3c7d4a689f9e5f4753804c63a",
       "events": [
         "GetDis(x1, y1, LastNewExitB[0], LastNewExitB[1])",
         "GetDis(LastNewHoleB[0], LastNewHoleB[1], LastNewHoleR[0], LastNewHoleR[1])",
@@ -23588,7 +23588,7 @@
         2
       ],
       "module": "S25:3BA4",
-      "object_sha256": "2f4f43f624c943bb89875555a8595182c9ce4472b6e3e42ad04991008a425184",
+      "object_sha256": "45985c57ff4a8fce589e67105a45f6256ddf487ff79ba1da3d527a66fa4df603",
       "instructions": [
         {
           "event": 0,
@@ -24198,7 +24198,7 @@
       "function": "GetMyDis",
       "kind": "binary:+",
       "expression": "(GetDis(x1, y1, LastNewExitR[0], LastNewExitR[1]) + GetDis(LastNewHoleR[0], LastNewHoleR[1], LastNewHoleB[0], LastNewHoleB[1])) + GetDis(LastNewExitB[0], LastNewExitB[1], x2, y2)",
-      "source_sha256": "b83a21727495112442251bbea806c6bda9496514c46c39ff0354260972bd8eae",
+      "source_sha256": "4021360df38a67a85e3d7cfd6fc322e0ab1f35d3c7d4a689f9e5f4753804c63a",
       "events": [
         "GetDis(x1, y1, LastNewExitR[0], LastNewExitR[1])",
         "GetDis(LastNewHoleR[0], LastNewHoleR[1], LastNewHoleB[0], LastNewHoleB[1])",
@@ -24216,7 +24216,7 @@
         2
       ],
       "module": "S25:3BA4",
-      "object_sha256": "2f4f43f624c943bb89875555a8595182c9ce4472b6e3e42ad04991008a425184",
+      "object_sha256": "45985c57ff4a8fce589e67105a45f6256ddf487ff79ba1da3d527a66fa4df603",
       "instructions": [
         {
           "event": 0,
@@ -25991,7 +25991,7 @@
     {
       "module": "root:0250",
       "source": "src/ui/edit_view.c",
-      "source_sha256": "f93dc7c09d5d3d30798d69f3afe2ad7a9a2556580171f4399801540888224738",
+      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26008,14 +26008,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "48bad5a99e59b3b852f0a3449b4f565f09673de0cb55571ea77568915acd6556",
+      "object_sha256": "1dac5accc7f51d1f109a22965e579c01803a1a853d207b4257559f45c16ac90b",
       "manifest_object_sha256": "48bad5a99e59b3b852f0a3449b4f565f09673de0cb55571ea77568915acd6556",
       "exact_object": true
     },
     {
       "module": "root:0798",
       "source": "src/ui/colony_controls.c",
-      "source_sha256": "2e96314a80693f20e4da536d0a9df88296bc447da44db7d0c820212ee099ca5a",
+      "source_sha256": "e5ef9b1df0af02dad8996f793d096c9b17086d948f378c6cae69fa63a4a302fa",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26030,14 +26030,14 @@
         "/Og",
         "/Fc"
       ],
-      "object_sha256": "57b0c7401a53a336cf5a662880c29cf4f6d67e05e68e8a38804878ac32a7b2b5",
+      "object_sha256": "cd3869e5acc3d4be564ac9ced95251f13696c25f6a1fa155bfb44d10e95c4e08",
       "manifest_object_sha256": "57b0c7401a53a336cf5a662880c29cf4f6d67e05e68e8a38804878ac32a7b2b5",
       "exact_object": true
     },
     {
       "module": "root:0AD9",
       "source": "src/simulation/yard_creatures.c",
-      "source_sha256": "95a844aa025d12a399fd87d23346ba2c518dc22b96bed8fb9d73a56930530cb5",
+      "source_sha256": "dbda63a8b325f9f544c6516a8154ea8541e984f63d7d1d2da68d6579ae0fbc8a",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26054,14 +26054,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "30d052bb6883dae3f69e564bb03ed0077fcb15cb88c0ae160891b8b337ed84b5",
+      "object_sha256": "fe39c022e9146107989df4bc9bbeb191e5a8933178c3022799ef1b18e863c13c",
       "manifest_object_sha256": "30d052bb6883dae3f69e564bb03ed0077fcb15cb88c0ae160891b8b337ed84b5",
       "exact_object": true
     },
     {
       "module": "root:1629",
       "source": "src/graphics/balloons.c",
-      "source_sha256": "2b33bcf6a141157268d7108af2f37ae82e12bb9e5715fe8ac0c183d51d217b2a",
+      "source_sha256": "77d81d23f42b85382e91936a703b87ec05423b0817ee6e656d59204d1daa0895",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26078,14 +26078,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "daf5c56f9faf57352c276314dc78d565a5eeb1079a4fd044e0c6d6756f9acf60",
+      "object_sha256": "8f81f9438d807acb1ff1a6807c63cf127f25e66254e1f2e1ee853a0cb678ca1d",
       "manifest_object_sha256": "daf5c56f9faf57352c276314dc78d565a5eeb1079a4fd044e0c6d6756f9acf60",
       "exact_object": true
     },
     {
       "module": "root:1A96",
       "source": "src/resources/object_cache.c",
-      "source_sha256": "3f25bcf84ee8f9f64bc3e5eb6cbf6107685260aaf5e36f4cabd27ed70ff53782",
+      "source_sha256": "08a64ac8df0acda9509078780e61a2dfaaad80ffc60318c75b78bb1cd5377281",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26102,7 +26102,7 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "e9a22c406a5fcd445db93bf0fc2a5a65579c0406bf6819966ebd5b8a5b0e5d4a",
+      "object_sha256": "228a0577f4b3dcd3945c0f4e1c3aa34e9af867b680a141bebde80c531276daad",
       "manifest_object_sha256": "e9a22c406a5fcd445db93bf0fc2a5a65579c0406bf6819966ebd5b8a5b0e5d4a",
       "exact_object": true
     },
@@ -26133,7 +26133,7 @@
     {
       "module": "S06:35F5",
       "source": "src/simulation/yard.c",
-      "source_sha256": "596a7763cd1077c76198d803ec9ff0211b60abcb0ed7bf75a7184a667040aaca",
+      "source_sha256": "8281d4c1ace1b8242d58f138870e442f619cefdc3785341f7084a4f7b22e13bf",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26150,14 +26150,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "dde9444bd3ada611c9f289a0e2083356025f0652db215353a369c087bb51af1e",
+      "object_sha256": "7feba892442b2313e9305e3149e1a92d9c5e7da7146a17353da61cf295a4996d",
       "manifest_object_sha256": "dde9444bd3ada611c9f289a0e2083356025f0652db215353a369c087bb51af1e",
       "exact_object": true
     },
     {
       "module": "S07:35F5",
       "source": "src/ui/cheats.c",
-      "source_sha256": "0d6ceee872be57940227b69665abb735f42d378de3193f03a6e79780ac816ba7",
+      "source_sha256": "12e74f9a33526b9ee242d9e2973f61d83d9562d6f693ac5e4195213bfac97fa0",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26174,14 +26174,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "6c0c7102b86321b5bdae3b5b19331ee56095cfabe19eb5cf6ebb3734c208e369",
+      "object_sha256": "ddeb473933a725ee742dd673a51db46ed3d8e9285f00c5bc0b33777106639d4f",
       "manifest_object_sha256": "6c0c7102b86321b5bdae3b5b19331ee56095cfabe19eb5cf6ebb3734c208e369",
       "exact_object": true
     },
     {
       "module": "S08:35F5",
       "source": "src/simulation/world_generation.c",
-      "source_sha256": "6eb5a32c327d12788fe62d629464df8845e2d56cfbc3f020aae7b2ce4fa3c1eb",
+      "source_sha256": "ae8b7112930ebfe20794180d5c9e1ca9d51429cae084d7f1a4ced7312d73a021",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26198,14 +26198,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "334c1d3c9d3bf8c5389e3151d752a4f2250f45ccf037f17267f538a88f2094bb",
+      "object_sha256": "c69b7124926162ef2bb1ad037eaeaf2a5b6437aadee611e70968a11a177702be",
       "manifest_object_sha256": "334c1d3c9d3bf8c5389e3151d752a4f2250f45ccf037f17267f538a88f2094bb",
       "exact_object": true
     },
     {
       "module": "S09:36EE",
       "source": "src/window/text_entry.c",
-      "source_sha256": "7945674cafb6a3c35833f9682644234087c9e1bbdac7de1373a267b7c4508e9f",
+      "source_sha256": "4824a16124467593ec16edab739234e85b493af25ad6572c9abd2880f24846c2",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26222,14 +26222,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "ca72c299ac0fda1b279081754402e246ce1142986209dc776cd338b92d1f1690",
+      "object_sha256": "3be6b128c0f41805a07c1765bd3a1c1f3b34a42cba228200260246095c409eeb",
       "manifest_object_sha256": "ca72c299ac0fda1b279081754402e246ce1142986209dc776cd338b92d1f1690",
       "exact_object": true
     },
     {
       "module": "S12:384C",
       "source": "src/ui/map_window.c",
-      "source_sha256": "9969d5b4d55e8cfe2270b18bef5f18a9d50b431907d0a7121c959be8e4d42924",
+      "source_sha256": "398247ac0830dece884ac4c06115a03247e13517c1839d0fa0d0d08d8def9f66",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26246,14 +26246,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "00e318424fa1fe14221456eb15d3983284760846815218c95f0d3580fdf79749",
+      "object_sha256": "ad10231c0d9cf77cf4b893d7bf28ee8cfb6b1d56a45cde4e3e0614c46f80f971",
       "manifest_object_sha256": "00e318424fa1fe14221456eb15d3983284760846815218c95f0d3580fdf79749",
       "exact_object": true
     },
     {
       "module": "S13:384C",
       "source": "src/ui/yard_window.c",
-      "source_sha256": "32f83fd882761487aefbab306223e6b2fcbad193d27b67243e22b0846350d2b4",
+      "source_sha256": "69cd614a2d11b4d5b7f03092be365eb956515a423bd2b9161900f7ea5b505b56",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26270,14 +26270,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "d7d0b5391e4a18642ffa179ffbd3930817d078d6d014e3eea4fde03ef1e8ac06",
+      "object_sha256": "702fa774cbd82e130f1952853647079db7324ce4da30df4568f6791186ee01b7",
       "manifest_object_sha256": "d7d0b5391e4a18642ffa179ffbd3930817d078d6d014e3eea4fde03ef1e8ac06",
       "exact_object": true
     },
     {
       "module": "S15:384C",
       "source": "src/startup/game_session.c",
-      "source_sha256": "b606a8e61d42aa94e92c942c8c6dcd5316eda6c0943daf2bb6b21f2a3f7fe5a6",
+      "source_sha256": "45f75832dc9dcda215afb634b1234a6c3fbfcf2d99304f3067ad85062d953901",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26294,14 +26294,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "4e1e131a4a2d3007caf8f5a82435e33316992ef0d74cb8fde8d47bef7d4dcdbc",
+      "object_sha256": "7a2312b4aa38cddd83cd68cb9822478940849e1b2e67549639551052991171d8",
       "manifest_object_sha256": "4e1e131a4a2d3007caf8f5a82435e33316992ef0d74cb8fde8d47bef7d4dcdbc",
       "exact_object": true
     },
     {
       "module": "S18:384C",
       "source": "src/simulation/map_patches.c",
-      "source_sha256": "bb1f9e42e1be50918f7e39447408e1222689cc950b5773ece401f42f90287e14",
+      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26318,14 +26318,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
+      "object_sha256": "0144703c05e208245b976ba9149e3b5535adc4908c8d53b71645b7ba47961dd1",
       "manifest_object_sha256": "bf371716ef2424a32fac8e3f5bb02054391b583332fd523acb3ae2352cd29f90",
       "exact_object": true
     },
     {
       "module": "S19:384C",
       "source": "src/ui/game_events.c",
-      "source_sha256": "269bce94ce88cd95294d53b1cebf0567d947f26c4e923175e432730912aaf4b8",
+      "source_sha256": "6e41fc7a3e493fd89200229261b29e0f8eb91449855f977930ef8c4f2a5742b7",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26342,14 +26342,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "8e0c87338aceeb19c7ade255414cfab3b178789d88b610c945baf2e5fd0c63f6",
+      "object_sha256": "6a0dabd1797df75991e578fa74fd259b78a0ebc28610bf872a94462ed112ec60",
       "manifest_object_sha256": "8e0c87338aceeb19c7ade255414cfab3b178789d88b610c945baf2e5fd0c63f6",
       "exact_object": true
     },
     {
       "module": "S22:39C7",
       "source": "src/ui/yellow_commands.c",
-      "source_sha256": "2aef7a33f2575255e731277fe86d2d1d1e2524ec83b8a234d231156dc0c477cb",
+      "source_sha256": "8f5e4af5e78cc857168d04042a7f8812d01fdb697f8e1e20e5b177aa8354a9f3",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26366,14 +26366,14 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "64fe499dc852b7509282a0bb49ffe578148b6ae5a3ed02979d4478857921c438",
+      "object_sha256": "b97cca7bf0bf632ceb70c746c74c86144f8e29951f0ff379d3ba4d782981b7e7",
       "manifest_object_sha256": "64fe499dc852b7509282a0bb49ffe578148b6ae5a3ed02979d4478857921c438",
       "exact_object": true
     },
     {
       "module": "S25:3BA4",
       "source": "src/simulation/yellow_ant.c",
-      "source_sha256": "b83a21727495112442251bbea806c6bda9496514c46c39ff0354260972bd8eae",
+      "source_sha256": "4021360df38a67a85e3d7cfd6fc322e0ab1f35d3c7d4a689f9e5f4753804c63a",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26390,7 +26390,7 @@
         "/Zi",
         "/Fc"
       ],
-      "object_sha256": "2f4f43f624c943bb89875555a8595182c9ce4472b6e3e42ad04991008a425184",
+      "object_sha256": "45985c57ff4a8fce589e67105a45f6256ddf487ff79ba1da3d527a66fa4df603",
       "manifest_object_sha256": "2f4f43f624c943bb89875555a8595182c9ce4472b6e3e42ad04991008a425184",
       "exact_object": true
     }

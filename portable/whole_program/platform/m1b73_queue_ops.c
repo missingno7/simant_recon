@@ -20,10 +20,10 @@ static PortableM1B73QueueOpsServices active_ops;
 static uint8_t ops_bound;
 
 /* Source ASM globals consumed by the keyboard/cursor navigation paths. */
-extern uint8_t g_4362;
-extern uint8_t g_4363;
-extern uint8_t g_4368;
-extern uint8_t g_4369;
+extern uint8_t kbd_pointer_dx;
+extern uint8_t kbd_pointer_dy;
+extern uint8_t kbd_pointer_dx_bias;
+extern uint8_t kbd_pointer_dy_bias;
 
 static void require_ops(void)
 {
@@ -291,8 +291,8 @@ int16_t hotbox_contains_pointer(int16_t id, PortableM1B73Queue *slot)
 
 int16_t hotbox_pointer_hit_id(void)
 {
-    /* `les di, _g_5484+12`: descriptor 2, the object hot boxes (fd_5071_03C4),
-     * not the cursor hover boxes of _g_549A (queue 3). */
+    /* `les di, _input_hotbox_dispatch_table+12`: descriptor 2, the object hot boxes (input_object_hit_regions),
+     * not the cursor hover boxes of _cursor_region_queue_pointer (queue 3). */
     PortableM1B73Queue *queue = &portable_m1b73_queue_set.queues[2];
     uint8_t i;
     validate_queue(queue, 2);
@@ -309,8 +309,8 @@ int16_t hotbox_pointer_hit_id(void)
 
 void hotbox_center_pointer(int16_t id)
 {
-    /* `les di, _g_5484+12`: descriptor 2, the object hot boxes (fd_5071_03C4),
-     * not the cursor hover boxes of _g_549A (queue 3). */
+    /* `les di, _input_hotbox_dispatch_table+12`: descriptor 2, the object hot boxes (input_object_hit_regions),
+     * not the cursor hover boxes of _cursor_region_queue_pointer (queue 3). */
     PortableM1B73Queue *queue = &portable_m1b73_queue_set.queues[2];
     uint8_t i;
     validate_queue(queue, 2);
@@ -356,10 +356,10 @@ void kbd_disable_mouse_emulation(void)
         abort();
     mouse_button_state = buttons;
     *active_ops.events->source_shift_state = 0;
-    g_4362 = 0;
-    g_4363 = 0;
-    g_4368 = 0;
-    g_4369 = 0;
+    kbd_pointer_dx = 0;
+    kbd_pointer_dy = 0;
+    kbd_pointer_dx_bias = 0;
+    kbd_pointer_dy_bias = 0;
 }
 
 int16_t mouse_default_cursor_thunk(int16_t mode_arg)

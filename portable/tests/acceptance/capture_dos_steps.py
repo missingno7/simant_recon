@@ -144,7 +144,7 @@ def main():
         if sample.mnemonic!='mov' or not sample.op_str.startswith('ax, word ptr ['):raise ValueError('Queue count sample binding differs')
         pump_pc=sample.address
         points.append(('P',pump_pc))
-        points.append(('W',base+addresses['f_1B28_0069']))
+        points.append(('W',base+addresses['ui_pre_event_hook_noop']))
         points.append(('S',base+addresses['DoAntSim']))
         for name,kind in [('kbd_poll_bios_key','A'),('kbd_read_bios_char','G')]:
             start=base+addresses[name]
@@ -221,7 +221,7 @@ def main():
         if ideal:
             rule=out.with_suffix('.clock')
             clock=['1000000',f'A {base+addresses["main"]:X} attach',
-                   'QUEUE '+' '.join(f'{base+addresses[n]:X}' for n in ('g_5FF0','g_5FF4','g_5FF6'))]
+                   'QUEUE '+' '.join(f'{base+addresses[n]:X}' for n in ('input_event_ring_modulus','input_event_write_index','input_event_read_index'))]
             for name,service in [('TickCount','TickCount'),('timer_bios_tick_count','host_ticks'),('input_event_count','input_event_count'),('kbd_scan_state','kbd_scan_state'),('kbd_scroll_lock_state','kbd_scroll_lock_state'),('mouse_refresh_cursor','mouse_refresh_cursor'),('mouse_initialize_driver','portable_input_time_host_get_input_state')]:
                 clock.append(f'{"M" if name=="mouse_initialize_driver" else "R"} {base+addresses[name]:X} {service}')
             clock.append(f'E {base+addresses["input_enqueue_event"]:X} host_ticks')

@@ -23,7 +23,7 @@ typedef struct PortableInputTimeServices {
     /* Blocking source read: returns 1 with a BIOS AX word or -1 on failure.
      * It must not synthesize an empty key when the host has no input. */
     int (*read_key_blocking)(void *context, uint16_t *bios_key);
-    /* Clear BIOS NumLock state when the source g_53BD policy byte is nonzero. */
+    /* Clear BIOS NumLock state when the source kbd_clear_numlock_on_poll policy byte is nonzero. */
     int (*clear_numlock_state)(void *context);
     /* Atomically install/restore the caller's Ctrl-Break vector. A failed
      * install must leave the current vector unchanged. Vectors are
@@ -42,7 +42,7 @@ typedef struct PortableInputTime {
     uint16_t pending_key;
     uint16_t second_pending_key;
     uint32_t saved_ctrl_break_vector;
-    uint8_t clear_numlock_policy; /* source g_53BD */
+    uint8_t clear_numlock_policy; /* source kbd_clear_numlock_on_poll */
     uint8_t ctrl_break_installed;
     uint8_t ctrl_break_saved_valid;
     PortableInputTimeStatus cleanup_status;

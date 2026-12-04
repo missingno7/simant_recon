@@ -5,7 +5,7 @@ from dataclasses import dataclass
 SOURCE_RELATIVE = 'src/ui/edit_view.c'
 OWNER = 'spider_composite_bitmap'
 _DECL = re.compile('^extern Pnt far spider_composite_bitmap;\\r?$', re.MULTILINE)
-_F2662_PROTO = 'extern void far anim_bitmap_to_buffer(int x, int y, Pnt far *buf, int id);'
+_F2662_PROTO = 'extern void far anim_bitmap_to_buffer(int x, int y, char far * buf, int id);'
 _F16B5_PROTO = 'extern void far gfx_buffer_line_target(Pnt far *buf, int mode);'
 _F0008_PROTO = 'extern void far gfx_buffer_line(int x0, int y0, int x1, int y1, int color);'
 _F2662_NATIVE_PROTO = 'extern void far anim_bitmap_to_buffer(int x, int y, char far *buf, int id);'

@@ -12,15 +12,15 @@ typedef struct { int16_t x, y; } ModernPoint;
 /* Canonical owners (root m0250, m015B, m00F8, S12 m384C). */
 extern int16_t MapPlane;
 extern int16_t TERRAINset;
-extern int16_t g_19BE, g_19C0;
+extern int16_t tileWidth, tileHeight;
 extern ModernPoint MapPnt;              /* MapPnt */
-extern int16_t fd_50F6_10E0, fd_50F6_10DE;    /* editWidth, editHeight */
+extern int16_t edit_view_columns_tiles, edit_view_rows_tiles;    /* editWidth, editHeight */
 extern ModernRect editTileRect;               /* editTileRect */
 extern uint8_t edit_current_terrain_tile;                        /* edit-draw scratch: ground tile */
 extern uint16_t edit_current_life_tile;                       /* edit-draw scratch: life code */
 extern Handle edit_life_tiles_handle, edit_life_alt_tiles_handle;     /* life sprite banks: objects 13, 14 */
-extern int16_t fd_50F6_37D2, fd_50F6_37D4;    /* spider cells, 500 = none */
-extern char *g_19C6;                          /* edit view status message */
+extern int16_t spider_redraw_tile_left, spider_redraw_tile_top;    /* spider cells, 500 = none */
+extern char *editMessage;                          /* edit view status message */
 extern ModernRect map_viewport_rect;               /* mapTileRect */
 extern int16_t mapXsize, mapYsize;    /* mapXsize, mapYsize */
 extern int16_t map_side_margin_pixels;                  /* just */
@@ -44,13 +44,13 @@ void modern_world_view(ModernWorldView *view)
     view->plane = MapPlane;
     view->columns = MapPlane < 2 ? 128 : 64;
     view->rows = 64;
-    view->tile_width = g_19BE;
-    view->tile_height = g_19C0;
+    view->tile_width = tileWidth;
+    view->tile_height = tileHeight;
     view->terrain_set = TERRAINset;
     view->origin_x = MapPnt.x;
     view->origin_y = MapPnt.y;
-    view->view_columns = fd_50F6_10E0;
-    view->view_rows = fd_50F6_10DE;
+    view->view_columns = edit_view_columns_tiles;
+    view->view_rows = edit_view_rows_tiles;
     view->view_rect = editTileRect;
 }
 
@@ -125,14 +125,14 @@ int modern_world_cell_pixels(const ModernCell *cell, uint8_t pixels[256])
 const char *modern_world_status_message(void)
 {
     if(enhanced_world_enabled()) {const EnhancedSnapshot *f=enhanced_snapshot();return f&&f->world.status[0]?f->world.status:NULL;}
-    return g_19C6;
+    return editMessage;
 }
 
 int modern_world_spider_cells(int *left, int *top)
 {
-    if (fd_50F6_37D2 == 500 || MapPlane != 1) return 0;
-    *left = fd_50F6_37D2;
-    *top = fd_50F6_37D4;
+    if (spider_redraw_tile_left == 500 || MapPlane != 1) return 0;
+    *left = spider_redraw_tile_left;
+    *top = spider_redraw_tile_top;
     return 1;
 }
 

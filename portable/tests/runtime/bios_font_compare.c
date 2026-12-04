@@ -40,7 +40,7 @@ static size_t differing_bytes(const uint8_t *left, const uint8_t *right,
 }
 
 /* Test-owned stand-ins for the canonical text owners (text_bitmap_width/text_bitmap_height
- * dimensions, the 1040-byte text_bitmap_pixels pixel view, text_bitmap_string_copy string, g_5F1D). */
+ * dimensions, the 1040-byte text_bitmap_pixels pixel view, text_bitmap_string_copy string, text_bitmap_string_terminator). */
 typedef struct TestTextOwners {
     uint16_t width, height;
     uint8_t pixels[1040];

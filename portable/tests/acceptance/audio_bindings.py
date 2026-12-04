@@ -144,7 +144,7 @@ def timer_binding(memory, base, addresses):
                for ins in bodies['snd_timer_mix_two_channels'][:8]):
         raise ValueError('Fast sound timer reentrant exit branch differs')
 
-    old_vector = base + addresses['f_28BC_0000'] - code_frame
+    old_vector = base + addresses['snd_timer_code_state'] - code_frame
     irets = []
     chains = []
     for ins in instructions:

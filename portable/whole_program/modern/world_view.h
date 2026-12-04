@@ -11,7 +11,7 @@
  *
  * Names follow the Win16 reconstruction where the pairing is proven by the
  * shared formulas (MapPnt = MapPnt, editWidth/editHeight =
- * fd_50F6_10E0/10DE, editTileRect = editTileRect, mapTileRect = map_viewport_rect,
+ * edit_view_columns_tiles/10DE, editTileRect = editTileRect, mapTileRect = map_viewport_rect,
  * mapXsize/mapYsize = mapXsize/3858, just = map_side_margin_pixels). */
 
 enum { MODERN_TILE_SIZE = 16 };
@@ -22,7 +22,7 @@ typedef struct ModernWorldView {
     int plane;               /* MapPlane: 0 yard (the edit view shows the surface),
                                 1 surface, 2 black nest, 3 red nest */
     int columns, rows;       /* world tiles: 128x64 for planes 0/1, else 64x64 (BoundEditPosition) */
-    int tile_width, tile_height;   /* g_19BE/g_19C0: 16 in the supported EGA/VGA modes */
+    int tile_width, tile_height;   /* tileWidth/tileHeight: 16 in the supported EGA/VGA modes */
     int terrain_set;         /* TERRAINset (OverlayTileSet) */
     /* The canonical edit view: the game's camera. */
     int origin_x, origin_y;  /* MapPnt, in tiles */
@@ -47,10 +47,10 @@ int modern_world_cell_pixels(const ModernCell *cell, uint8_t pixels[256]);
 uint32_t modern_world_cell_key(const ModernCell *cell);
 
 /* Edit-view cells the spider composite covered on the last canonical draw
- * (PreDrawSpider: 7x7 cells at fd_50F6_37D2/37D4, view-relative). */
+ * (PreDrawSpider: 7x7 cells at spider_redraw_tile_left/37D4, view-relative). */
 int modern_world_spider_cells(int *left, int *top);
 
-/* The edit view's status message (g_19C6, e.g. "Game Paused"), drawn by
+/* The edit view's status message (editMessage, e.g. "Game Paused"), drawn by
  * edit_render_viewport centred in editTileRect at top+4 until it expires; NULL when
  * none. It belongs to the view, not to the world. */
 const char *modern_world_status_message(void);

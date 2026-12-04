@@ -200,7 +200,7 @@ def main():
     event_definition=re.search(r'struct Event\s*\{[^{}]*\};',source_texts['src/window/menu_helpers.c'],re.S).group(0)
     queue_header=OUT/'include/portable/whole_program/types/input_queue.h'
     queue_header.parent.mkdir(parents=True,exist_ok=True)
-    queue_header.write_text('#ifndef SIMANT_CANONICAL_INPUT_QUEUE_NATIVE_ABI_H\n#define SIMANT_CANONICAL_INPUT_QUEUE_NATIVE_ABI_H\n#include "portable/whole_program/types/timer.h"\n'+scalar.convert(event_definition)+'\n#pragma pack(push,2)\nstruct InputQueueDescriptor { struct Rect r; void (*fn)(void); uint16_t callback_segment_word; struct Event *records; char a,b,c,d; };\n#pragma pack(pop)\nextern struct InputQueueDescriptor g_5FF2;\nextern struct Event input_queue[7];\n#endif\n')
+    queue_header.write_text('#ifndef SIMANT_CANONICAL_INPUT_QUEUE_NATIVE_ABI_H\n#define SIMANT_CANONICAL_INPUT_QUEUE_NATIVE_ABI_H\n#include "portable/whole_program/types/timer.h"\n'+scalar.convert(event_definition)+'\n#pragma pack(push,2)\nstruct InputQueueDescriptor { struct Rect r; void (*fn)(void); uint16_t callback_segment_word; struct Event *records; char a,b,c,d; };\n#pragma pack(pop)\nextern struct InputQueueDescriptor input_event_ring_state;\nextern struct Event input_queue[7];\n#endif\n')
     scalar_header=OUT/'dos_types.h';scalar_header.write_text('#include <stdint.h>\n#include <stddef.h>\nuint8_t dos_keyboard_modifiers(void);\nvoid *dos_malloc(uint16_t);\nvoid dos_free(void *);\nvoid *dos_realloc(void *,uint16_t);\nstruct Event; struct Point; struct Rect;\n')
     (OUT/'canonical_data_views.h').write_text('#ifndef SIMANT_CANONICAL_DATA_VIEWS_H\n#define SIMANT_CANONICAL_DATA_VIEWS_H\n#include <stdint.h>\nunion CanonicalWordBytes14 { uint8_t bytes[14]; int16_t words[7]; };\nunion CanonicalWordBytes4 { uint8_t bytes[4]; int16_t words[2]; };\nextern union CanonicalWordBytes14 GameSpeed;\nextern union CanonicalWordBytes4 NextFeed;\nextern void *HistGraphs[20];\nextern char *startup_config_strings[5];\n#endif\n')
     (OUT/'canonical_graphics_data.h').write_text('#ifndef SIMANT_CANONICAL_GRAPHICS_DATA_H\n#define SIMANT_CANONICAL_GRAPHICS_DATA_H\n#include <stdint.h>\ntypedef struct CanonicalAsmPoint { int16_t x,y; } CanonicalAsmPoint;\nextern CanonicalAsmPoint gfx_text_pen_x;\n'+'\n'.join('extern int16_t '+n+';' for n in GRAPHICS_SCALARS)+'\nextern uint8_t gfx_colour_translation[16];\nextern char gfx_row_scratch[128];\n#endif\n')
@@ -221,13 +221,13 @@ def main():
         if unit['lang']=='asm':
             row['status']='NEEDS_SYMBOLIC_ASM_TRANSLATION_OR_PLATFORM_REPLACEMENT';rows.append(row);continue
         original=raw_source_texts[rel];text=native_source_texts[rel]
-        if unit['module']=='source-owned:event-records':
-            # The storage-only unit still declares the old Event word names.
-            # Its eight-word storage is viewed through the consumers' current
-            # canonical record, including the unsigned action code at +0x0c.
-            text,count=re.subn(r'struct Event\s*\{[^{}]*\};',
-                lambda _:expand_shared_headers('#include "event.h"'),text,count=1,flags=re.S)
-            if count!=1:raise ValueError('event storage record declaration changed')
+        # Event storage and consumers now share canonical event.h. Keep its
+        # expanded definition; reinserting the guarded header suppresses it.
+        if rel in {'src/ui/minimap.c','src/ui/editor_menus.c'}:
+            # SetEditWinTitle has no parameters. DOS callers pushed two unused
+            # zero words; no expression or register result is consumed here.
+            text,count=re.subn(r'\bSetEditWinTitle\(0, 0\)', 'SetEditWinTitle()', text)
+            if count!=2:raise ValueError('unused title argument call inventory changed: '+rel)
         if rel in native_startups:text=native_startups[rel]
         if rel=='src/simulation/random.c':text=apply('rng','adapt',text,text)
         if rel=='src/ui/edit_view.c':
@@ -237,8 +237,8 @@ def main():
             text=apply('timer','adapt',text,text)
             text=apply('m1b73_queue_source','adapt',text,text,rel)
             text=re.sub(r'struct Event\s*\{[^{}]*\};','',text,count=1,flags=re.S)
-            initializer=r'struct Timer g_5FF2\s*=\s*\{\s*\{\s*0,\s*0,\s*0,\s*0xff\s*\},\s*0,\s*\(int\)\(struct Event\s+near\s*\*\)input_queue,\s*5,\s*0,\s*10,\s*0\s*\};'
-            text,count=re.subn(initializer,'struct InputQueueDescriptor g_5FF2 = { {0,0,0,0xff},0,0,input_queue,5,0,10,0 };',text)
+            initializer=r'struct Timer input_event_ring_state\s*=\s*\{\s*\{\s*0,\s*0,\s*0,\s*0xff\s*\},\s*0,\s*\(int\)\(struct Event\s+near\s*\*\)input_queue,\s*5,\s*0,\s*10,\s*0\s*\};'
+            text,count=re.subn(initializer,'struct InputQueueDescriptor input_event_ring_state = { {0,0,0,0xff},0,0,input_queue,5,0,10,0 };',text)
             if count!=1:errors.append({'source':rel,'stage':'canonical input queue native pointer','error':'initializer shape differs'})
             text='#include "portable/whole_program/types/input_queue.h"\n'+text
         if rel in abis['audio_shared_state_preword'].SOURCE_MODULES:
@@ -277,7 +277,7 @@ def main():
         text=graphics_canonical_views(text,rel)
         text=menu_resource_view(text,rel)
         text=screen_clip_canonical_views(text,rel)
-        text=re.sub(r'(?m)^\s*extern\s+(?:PortableWholeAudioVoiceSlot\s+fd_55B3_6B4E\[33\]|int16_t\s+snd_opl_volume_curve\[128\])\s*;\s*\n','',text)
+        text=re.sub(r'(?m)^\s*extern\s+(?:PortableWholeAudioVoiceSlot\s+snd_sample_voice_status_views\[33\]|int16_t\s+snd_opl_volume_curve\[128\])\s*;\s*\n','',text)
         text=edit_cache_view(text)
         text=callback_views(text,callback_slots)
         text=apply('countdown_host','adapt',text,text,rel)
@@ -348,7 +348,7 @@ def main():
     facts=[asm_data.data_facts(ROOT/p) for p in paths]
     asm_receipt={'modules':facts,'mouse':asm_data.emit_mouse(facts[0]),'queues':asm_data.emit_mouse_queues(facts[0]),'numeric':asm_data.emit_numeric(facts),'audio':asm_data.emit_audio(facts)}
     (OUT/'asm-data-facts.json').write_text(json.dumps(asm_receipt,indent=2)+'\n')
-    patterns=next(r for r in asm_receipt['numeric'] if r['name']=='g_41D0')
+    patterns=next(r for r in asm_receipt['numeric'] if r['name']=='gfx_planar_fill_patterns')
     graphics_header=OUT/'canonical_graphics_data.h'
     text_owner=next(r for r in asm_receipt['numeric'] if r['name']=='text_bitmap_pixels')
     aliases=text_owner['alias_layout']
@@ -356,11 +356,11 @@ def main():
     string_count=aliases['string']['count']
     tail_count=aliases['anonymous']['count']
     text_header=(
-        'extern uint8_t g_41D0['+str(patterns['native_count'])+'];\n'
+        'extern uint8_t gfx_planar_fill_patterns['+str(patterns['native_count'])+'];\n'
         'typedef struct CanonicalTextBitmapAliases {\n'
         '    uint8_t text_bitmap_pixels['+str(pixel_count)+'];\n'
         '    uint8_t text_bitmap_string_copy['+str(string_count)+'];\n'
-        '    uint8_t g_5F1D;\n'
+        '    uint8_t text_bitmap_string_terminator;\n'
         '    uint8_t anonymous['+str(tail_count)+'];\n'
         '} CanonicalTextBitmapAliases;\n'
         'typedef union CanonicalTextBitmapStorage {\n'
@@ -370,10 +370,10 @@ def main():
         'extern uint16_t text_bitmap_width, text_bitmap_height;\n'
         'extern CanonicalTextBitmapStorage text_bitmap_pixels;\n'
         'extern uint8_t text_bitmap_string_copy['+str(string_count)+'];\n'
-        'extern uint8_t g_5F1D;\n'
+        'extern uint8_t text_bitmap_string_terminator;\n'
         '#define CANONICAL_TEXT_BITMAP_PIXELS (text_bitmap_pixels.aliases.text_bitmap_pixels)\n'
         '#define CANONICAL_TEXT_BITMAP_STRING (text_bitmap_pixels.aliases.text_bitmap_string_copy)\n'
-        '#define CANONICAL_TEXT_BITMAP_TERMINATOR (&text_bitmap_pixels.aliases.g_5F1D)\n'
+        '#define CANONICAL_TEXT_BITMAP_TERMINATOR (&text_bitmap_pixels.aliases.text_bitmap_string_terminator)\n'
         '#define CANONICAL_TEXT_BITMAP_CLEAR_SPAN (text_bitmap_pixels.clear_span)\n'
         '#define CANONICAL_TEXT_BITMAP_BITS ((char *)CANONICAL_TEXT_BITMAP_CLEAR_SPAN)\n'
     )

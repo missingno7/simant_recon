@@ -68,7 +68,7 @@ def _adapt_s17_body(body: str) -> str:
 
 def adapt_s17_source(source: str) -> str:
     """Adapt canonical S17 TU while preserving all unrelated source text."""
-    (source, count) = re.subn('(?m)^extern\\s+long\\s+far\\s+\\*\\s+far\\s+\\*\\s+far\\s+db_LoadObject\\(int\\s+object,\\s*int\\s+kind\\);$', 'extern SimHandle db_LoadObject(int object, int kind);', source, count=1)
+    (source, count) = re.subn('(?m)^extern\\s+char\\s+far\\s+\\*\\s+far\\s+db_LoadObject\\(int\\s+object,\\s*int\\s+kind\\);$', 'extern SimHandle db_LoadObject(int object, int kind);', source, count=1)
     if count != 1:
         raise ValueError('S17 db_LoadObject source declaration changed')
     (source, count) = re.subn('(?m)^extern\\s+long\\s+far\\s+\\*\\s+far\\s+menu_resource_tables;$', 'extern char ***menu_resource_tables;', source, count=1)

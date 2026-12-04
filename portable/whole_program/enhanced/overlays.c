@@ -10,7 +10,7 @@
 typedef char **Handle;
 extern EnhancedPoint MapPnt;
 extern struct Rect editTileRect,map_viewport_rect;
-extern int16_t MapPlane,SpidX,SpidY,message_balloon_count,g_3DD2;
+extern int16_t MapPlane,SpidX,SpidY,message_balloon_count,gfx_raster_operation;
 extern EnhancedPoint CurBalloonPnts[];
 extern int16_t CurBalloonPlane[],CurBalloonFlags[];
 extern char *CurBalloonMsgs[];
@@ -81,7 +81,7 @@ Handle __wrap_MakeBalloon(char *text,int16_t tail)
 void enhanced_overlay_rect(int16_t x0,int16_t y0,int16_t x1,int16_t y1,int16_t color)
 {
     if(active && ((color&0xf0)==0x10 || (color&0xf0)==0x20) && staging.rect_count<4)
-        staging.rects[staging.rect_count++]=(EnhancedOverlayRect){{x0+origin_x,y0+origin_y,x1+origin_x,y1+origin_y},color,g_3DD2};
+        staging.rects[staging.rect_count++]=(EnhancedOverlayRect){{x0+origin_x,y0+origin_y,x1+origin_x,y1+origin_y},color,gfx_raster_operation};
 }
 void enhanced_overlay_copy(EnhancedWorldSnapshot *world) {world->overlays=selected;world->overlays_available=selected.available;}
 

@@ -58,7 +58,7 @@ int16_t sim_window_hosting_top(void);
 int sim_window_hosting_is_hosted(int16_t id);
 
 /* Presentation's handler for the game's event pump (win_translate_pending_event -> the
- * empty f_1B28_0069 stub), where Win16 dispatched window messages. Only the
+ * empty ui_pre_event_hook_noop stub), where Win16 dispatched window messages. Only the
  * pump may call the actions below; they run the canonical window code. */
 void sim_window_hosting_set_pump(void (*pump)(void));
 int sim_window_hosting_close(int16_t id);                   /* WM_CLOSE */

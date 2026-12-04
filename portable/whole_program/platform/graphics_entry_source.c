@@ -12,9 +12,9 @@ static void set_operation_low_byte(uint8_t value)
 {
     SimGraphicsDriver *graphics = sim_graphics_source_owner();
     uint16_t bits;
-    memcpy(&bits, &g_3DD2, sizeof(bits));
+    memcpy(&bits, &gfx_raster_operation, sizeof(bits));
     bits = (uint16_t)((bits & 0xff00u) | value);
-    memcpy(&g_3DD2, &bits, sizeof(bits));
+    memcpy(&gfx_raster_operation, &bits, sizeof(bits));
     graphics->last_status = SIM_GRAPHICS_OK;
 }
 

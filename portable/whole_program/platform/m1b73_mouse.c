@@ -265,7 +265,7 @@ PortableM1B73MouseStatus portable_m1b73_mouse_callback(
             return status;
         }
     }
-    /* 0445 invokes g_5FFA after 04BB has shown the cursor. */
+    /* 0445 invokes mouse_event_near_callback after 04BB has shown the cursor. */
     status = dispatch_selected_event(provider, *s->button_state);
     --mouse_busy;
     return status;

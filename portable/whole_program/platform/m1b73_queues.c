@@ -113,6 +113,6 @@ void hotbox_initialize_dispatch(void)
 {
     (*portable_m1b73_queue_set.queues[0].count) = 0;
     (*portable_m1b73_queue_set.queues[1].count) = 0;
-    g_5FF2.r.bottom = (int16_t)0x1f00;
-    g_5FF2.fn = hotbox_dispatch_event;
+    input_event_ring_state.r.bottom = (int16_t)0x1f00;
+    input_event_ring_state.fn = hotbox_dispatch_event;
 }

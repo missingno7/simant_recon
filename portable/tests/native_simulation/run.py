@@ -84,7 +84,7 @@ def tick_cases():
                 (16,63,0x60,0x8000),(17,1,0x10,0x3f),(16,0,0x10,0x21)):
             case=fixtures.case_for(seed,0,32,32,38,32,plane=plane,ant_type=ant_type)
             replacements={b.symbol_address('MeHealth'):(health&0xffff).to_bytes(2,'little'),
-                          b.symbol_address('g_8BA2'):seed.to_bytes(2,'little')}
+                          b.symbol_address('simulation_lfsr_state'):seed.to_bytes(2,'little')}
             case.writes=[(a,replacements.get(a,d)) for a,d in case.writes]
             case.writes.extend([fixtures.word_write('MeMode',0),
                 fixtures.word_write('Cycle',phase,1),fixtures.word_write('MeHealthCntDwn',99)])
@@ -212,7 +212,7 @@ def build_native(build,out,mutation=None):
 
 def bindings(lib,program,cases):
     aliases={x['alias'].lstrip('_@'):x for x in program['aliases'] if x['kind']!='code'}
-    sizes={r.name:r.size for c in cases for r in c.observe if r.name!='g_8BA2'}
+    sizes={r.name:r.size for c in cases for r in c.observe if r.name!='simulation_lfsr_state'}
     sizes['Cycle']=1
     sizes['MeMode']=2
     sizes['MeEggCarried']=2
@@ -222,7 +222,7 @@ def bindings(lib,program,cases):
     sizes['LastThemeTime']=4
     result={}
     for name,size in sizes.items():
-        if name=='g_8BA2':continue
+        if name=='simulation_lfsr_state':continue
         spec=aliases.get(name); owner=spec.get('target',spec.get('owner')).lstrip('_@') if spec else name
         offset=spec.get('offset',0) if spec else 0
         native=ct.addressof(ct.c_uint8.in_dll(lib,owner))+offset
@@ -232,7 +232,7 @@ def bindings(lib,program,cases):
 
 def native_run(lib,case,storage):
     for spec in storage.values():ct.memmove(spec['native'],spec['baseline'],spec['size'])
-    seed_address=b.symbol_address('g_8BA2')
+    seed_address=b.symbol_address('simulation_lfsr_state')
     seed=None
     for address,data in case.writes:
         if address==seed_address:
@@ -245,7 +245,7 @@ def native_run(lib,case,storage):
     lib.SetSRandSeed(ct.c_int16(seed).value)
     lib.native_fixture_reset(case.state['tick'])
     getattr(lib,case.metadata.get('target','DoAntMoveY'))()
-    ranges={r.name:(lib.GetSRandSeed()&0xffff).to_bytes(2,'little').hex() if r.name=='g_8BA2'
+    ranges={r.name:(lib.GetSRandSeed()&0xffff).to_bytes(2,'little').hex() if r.name=='simulation_lfsr_state'
         else ct.string_at(storage[r.name]['native'],storage[r.name]['size']).hex() for r in case.observe}
     events=[]
     for e in lib.native_fixture_events()[:lib.native_fixture_event_count()]:
@@ -277,7 +277,7 @@ def main():
     code_aliases={x['alias'].lstrip('_@'):x.get('target',x.get('owner')).lstrip('_@') for x in program['aliases'] if x['kind']=='code'}
     storage=bindings(lib,program,cases)
     owned_addresses={a for s in storage.values() for a in range(s['dos'],s['dos']+s['size'])}
-    owned_addresses.update(range(b.symbol_address('g_8BA2'),b.symbol_address('g_8BA2')+2))
+    owned_addresses.update(range(b.symbol_address('simulation_lfsr_state'),b.symbol_address('simulation_lfsr_state')+2))
     machines={name:b.Machine(SimpleNamespace(function=functions.get(name),
         vectors={b.exe.MANAGER_SEG*16+v.offset:v for v in b.exe.load().vectors},delegate={}))
         for name in ('DoAntMoveY','DoAntSimY')}
@@ -299,7 +299,7 @@ def main():
             if expected_events!=native['events']:diff['ordered_callbacks']={'oracle':expected_events,'native':native['events']}
             ledger.append({'case':case.label,'target':target,'input':case.metadata['input'],'diff':diff,
                 'oracle_events':expected_events,'native_events':native['events'],
-                'RNG_before':case.metadata.get('RNG_seed',0xbeef),'RNG_after':int.from_bytes(bytes.fromhex(native['ranges']['g_8BA2']),'little'),
+                'RNG_before':case.metadata.get('RNG_seed',0xbeef),'RNG_after':int.from_bytes(bytes.fromhex(native['ranges']['simulation_lfsr_state']),'little'),
                 'oracle_state_sha256':hashlib.sha256(json.dumps(oracle['ranges'],sort_keys=True).encode()).hexdigest()})
             if diff:failures.append(ledger[-1]);break
             matched+=1

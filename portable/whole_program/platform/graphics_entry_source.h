@@ -21,7 +21,7 @@ typedef struct SimGraphicsPaletteServices {
 } SimGraphicsPaletteServices;
 
 /* Cursor renderer logic slots from S00 DispatchS00. Their writes target the
- * source driver's one g_3DD2 word through its existing graphics owner. */
+ * source driver's one gfx_raster_operation word through its existing graphics owner. */
 SimGraphicsStatus sim_graphics_source_entry_bind(SimGraphicsDriver *graphics);
 void sim_graphics_source_entry_unbind(void);
 SimGraphicsStatus sim_graphics_source_palette_bind(
