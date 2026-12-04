@@ -457,3 +457,17 @@ were kept and 57 globals stay uncommented, each listed with the evidence it lack
 (`build/workers/global-meaning/RESULT.md` in the working tree that produced it). Registry
 citations were carried across the inserted comment lines; `tools/citations.py` now also
 re-points hash-pinned line ranges.
+
+### DOS, Win16 and Macintosh rules (2026-12-04)
+
+[mac-comparison.md](mac-comparison.md) compares the game rules on all three platforms in 163
+records (`evidence/semantic/mac/differences.json`, verified against 187 DOS citations, 668
+Win16 and 1,848 Mac instructions): 120 identical within scope, 9 different in algorithm, 3 in
+constants, 31 open. All mode slots have mapped handlers on each side. The Mac shares the S
+LFSR but takes R from Toolbox `Random`, draws the first rain roll from S, scatters yard
+features over wider coordinate ranges (S(127)/S(63) against DOS S(125)/S(61)), schedules the
+bird retry on TickCount+180 rather than outer passes, and lacks the yard-terrain guard in
+`DoWater`. Its 49,152-byte save stores both live RNG states, so the original platform treated
+live RNG state as part of a saved game. Open: full movement and creature paths, the rest of
+the Mac save block, whether the wider Mac scatter can write out of range in ordinary
+generation.

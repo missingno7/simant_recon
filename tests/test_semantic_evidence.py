@@ -56,6 +56,12 @@ class SemanticEvidence(unittest.TestCase):
         result = run(ROOT / 'evidence/semantic/presentation/verify.py')
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
+    def test_mac_comparison(self):
+        win16 = Path('D:/Prog/simantw_recon')
+        extra = ['--win-root', str(win16)] if (win16 / 'src/recovery.json').is_file() else []
+        result = run(ROOT / 'evidence/semantic/mac/verify.py', *extra)
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
     def test_adjacency_classification(self):
         result = run(ROOT / 'evidence/semantic/adjacency/verify.py')
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
