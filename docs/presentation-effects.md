@@ -42,6 +42,32 @@ ordering. Each alternative describes an independent design choice.
 | Score dialog | Rule | User opens score. Score inputs at entry | 0 to 27,578 at step 29. Control stayed at 0 | Architectural UI-owned cache. Mac also saves, restores and resets the stored score | Explicit calculation timing or DOS command-triggered persistence |
 | Result dialog commands | Rule | Explicit New Game, Load or Quit | Calls session operations with their ordinary RNG and SaveRec effects | Authored commands. Win changes dialog/file routing. Mac keeps a scenario-or-exit path | Invoke the same domain actions from semantic commands |
 
+## Logical updates with a passive renderer
+
+The [operation contracts](../evidence/semantic/logical-ops/operations.json) describe
+which state each update reads and writes, when DOS admits it, and the order and
+range of its RNG calls. An admitted redraw can select rain positions, advance swarm
+offsets or expire speech before the renderer reads the resulting snapshot. The
+reference schedule can issue those redraw events even when no pixels are painted.
+Animation frames likewise commit Life and terrain updates before the edit redraw.
+
+The cat's walking branch reads the selected Map and Yard modes. Map mode zero
+selects Yard, and Yard modes zero and one select the graphical yard and the cutaway
+house. The strategic map and colony bars exclude the meow roll. This predicate
+uses two saved words and applies even when the Yard window is closed. A zero
+meow roll skips both the sit and chase checks. Win16 and Macintosh retain that
+early return in the cat step. [Cat contract](../evidence/semantic/logical-ops/operations.json)
+
+Win16 ribbon drawing uses the map deadline to clear both text pointers. The
+Macintosh posting routine stores one deadline and shares a string between two
+QuickDraw destinations. Its reviewed painter checks string length, while
+automatic expiry remains open. [Platform evidence](../evidence/semantic/logical-ops/operations.json)
+
+`python evidence/semantic/logical-ops/verify.py` compares directed fixtures
+against the original DOS executable. It compares projected state, emitted
+requests and frame snapshots, clock samples and original RNG calls. Each
+contract gives its tested scope and the paths still supported by static evidence.
+
 ## Rule details
 
 ### Animal rates under the ideal clock

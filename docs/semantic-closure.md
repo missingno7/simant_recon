@@ -433,3 +433,18 @@ result (omitting surface Life or S diverges at step 17). The candidate is explic
 **incomplete**: a Full Game transfer stalled at step 135 with the clip workspace and the
 allocator free-list cursor already differing, so heap, pending input and clock state still
 need closure.
+
+### Logical operations behind presentation code (2026-12-04)
+
+`evidence/semantic/logical-ops/operations.json` decomposes all 27 presentation-coupled effect
+families into pixel drawing, logical presentation updates, animation transitions, RNG
+consumption, gameplay effects and admission conditions, and states each meaningful part as an
+explicit operation (inputs, admission condition, exact RNG calls in order and range, state
+changes) that a passive renderer does not need. `verify.py` (run by
+`tests/test_logical_operations.py`) evaluates the specifications independently and matches 256
+directed DOS cases and 608 original RNG calls with no failure (verification levels 1 and 2).
+The cat's gate is a logical game condition: `MapMode == 0 && YardMode < 2` reads two saved
+words selecting the graphical yard or the cutaway house, and applies even when the Yard window
+is closed; a zero meow roll skips both the sit and chase checks, and Win16 and Macintosh keep
+that early return. Open: automatic Mac ribbon expiry, red-nest birth placement and
+special-tool exits lack direct comparison.
