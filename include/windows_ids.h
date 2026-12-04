@@ -299,54 +299,54 @@
 #define OBJ_HISTORY_HELP_PICTURE (WIN_HISTORY | 0xf)
 
 /* ASCII drive letter plus this gives the matching drive button. Evidence: src/ui/save_load.c:260
- * (o09_35F5_03C6); HCEGANT kind 0 ID 0x16 obj 0xb. */
+ * (FileSelect); HCEGANT kind 0 ID 0x16 obj 0xb. */
 #define FILE_DRIVE_LETTER_OBJECT_BIAS (OBJ_FILE_SELECT_DRIVE_A - 'A')
 
-/* Packed window ID; resource 22. Evidence: HCEGANT kind 0 ID 0x16; src/ui/save_load.c:260 (o09_35F5_03C6). */
+/* Packed window ID; resource 22. Evidence: HCEGANT kind 0 ID 0x16; src/ui/save_load.c:260 (FileSelect). */
 #define WIN_FILE_SELECT 0x1600
 
 /* Receives selector title. Evidence: HCEGANT kind 0 ID 0x16 obj 0x1; src/ui/save_load.c:260
- * (o09_35F5_03C6). */
+ * (FileSelect). */
 #define OBJ_FILE_SELECT_TITLE (WIN_FILE_SELECT | 0x1)
 
 /* Layout rectangle collapsed when filename input is disabled. Evidence: HCEGANT kind 0 ID 0x16 obj 0x2;
- * src/ui/save_load.c:260 (o09_35F5_03C6). */
+ * src/ui/save_load.c:260 (FileSelect). */
 #define OBJ_FILE_SELECT_NAME_GROUP_LAYOUT (WIN_FILE_SELECT | 0x2)
 
 /* Drawn frame and rectangle surrounding the filename input. Evidence: HCEGANT kind 0 ID 0x16 obj 0x3;
- * src/ui/save_load.c:260 (o09_35F5_03C6). */
+ * src/ui/save_load.c:260 (FileSelect). */
 #define OBJ_FILE_SELECT_NAME_FRAME (WIN_FILE_SELECT | 0x3)
 
 /* Click enters filename editing. Evidence: HCEGANT kind 0 ID 0x16 obj 0x4; src/ui/save_load.c:260
- * (o09_35F5_03C6). */
+ * (FileSelect). */
 #define OBJ_FILE_SELECT_NAME_INPUT (WIN_FILE_SELECT | 0x4)
 
 /* Receives current directory path; resource label Path:. Evidence: HCEGANT kind 0 ID 0x16 obj 0x6;
- * src/ui/save_load.c:260 (o09_35F5_03C6). */
+ * src/ui/save_load.c:260 (FileSelect). */
 #define OBJ_FILE_SELECT_PATH (WIN_FILE_SELECT | 0x6)
 
 /* Type-8 scrollbar next to type-4 file list in resource. Evidence: HCEGANT kind 0 ID 0x16 obj 0x8;
- * src/ui/save_load.c:260 (o09_35F5_03C6). */
+ * src/ui/save_load.c:260 (FileSelect). */
 #define OBJ_FILE_SELECT_SCROLLBAR (WIN_FILE_SELECT | 0x8)
 
 /* File and directory list populated by list_replace_text. Evidence: HCEGANT kind 0 ID 0x16 obj 0x9;
- * src/ui/save_load.c:260 (o09_35F5_03C6). */
+ * src/ui/save_load.c:260 (FileSelect). */
 #define OBJ_FILE_SELECT_LIST (WIN_FILE_SELECT | 0x9)
 
 /* Resource button A:; first drive event. Evidence: HCEGANT kind 0 ID 0x16 obj 0xb; src/ui/save_load.c:260
- * (o09_35F5_03C6). */
+ * (FileSelect). */
 #define OBJ_FILE_SELECT_DRIVE_A (WIN_FILE_SELECT | 0xb)
 
 /* Resource button H:; last drive event. Evidence: HCEGANT kind 0 ID 0x16 obj 0x12; src/ui/save_load.c:260
- * (o09_35F5_03C6). */
+ * (FileSelect). */
 #define OBJ_FILE_SELECT_DRIVE_H (WIN_FILE_SELECT | 0x12)
 
 /* Accepts selection; text comes from verb. Evidence: HCEGANT kind 0 ID 0x16 obj 0x13;
- * src/ui/save_load.c:260 (o09_35F5_03C6). */
+ * src/ui/save_load.c:260 (FileSelect). */
 #define OBJ_FILE_SELECT_ACCEPT (WIN_FILE_SELECT | 0x13)
 
 /* Cancels selector; resource CANCEL. Evidence: HCEGANT kind 0 ID 0x16 obj 0x14; src/ui/save_load.c:260
- * (o09_35F5_03C6). */
+ * (FileSelect). */
 #define OBJ_FILE_SELECT_CANCEL (WIN_FILE_SELECT | 0x14)
 
 /* Packed window ID; resource 23. Evidence: HCEGANT kind 0 ID 0x17; src/ui/scenario_dialogs.c:316

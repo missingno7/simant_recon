@@ -385,6 +385,69 @@ class TransactionControls(unittest.TestCase):
         self.assertEqual(self.verifier.call_args_list[1].args[1]['flags'], ['/AL', '/Os', '/Zi'])
         self.assertEqual(self.verifier.call_args_list[1].args[1]['extent'], self.module['extent'])
 
+    def test_address_alias_retirement_rewrites_references_and_removes_alias_records(self):
+        alias_name = 'f_0001_0003'
+        self.text += (f'extern int peer(void);\nextern int {alias_name}(void);\n'
+                      f'int alias_user(void) {{ return {alias_name}(); }}\n')
+        self.module['source_sha256'] = canonical.sha(self.text.encode())
+        self.program['modules'][0]['source_sha256'] = self.module['source_sha256']
+        self.program['aliases'].append({'alias': '_' + alias_name, 'target': '_peer', 'offset': 0,
+            'kind': 'code', 'view': {'kind': 'same_function_identifier'}})
+        self.syms['code'][alias_name] = {'unit': 'root', 'seg': 1, 'off': 3, 'alias_of': 'peer'}
+        self.write(self.source, self.text)
+        self.write('include/aliases.h', f'extern int {alias_name}(void);\n')
+        self.persist()
+
+        code, output = self.run_batch([row(alias_name, 'peer')])
+
+        self.assertEqual(code, 0, output)
+        rewritten = (self.root / self.source).read_text()
+        self.assertIn('return peer();', rewritten)
+        self.assertNotIn(alias_name, rewritten)
+        self.assertIn('extern int peer(void);', (self.root / 'include/aliases.h').read_text())
+        self.assertNotIn(alias_name, self.read('layout/symbols.json')['code'])
+        self.assertFalse(any(alias['alias'] == '_' + alias_name
+                             for alias in self.read('src/program.json')['aliases']))
+        self.assertEqual(self.read('layout/symbols.json')['code']['peer']['off'], 3)
+
+    def test_same_storage_owner_can_be_renamed_to_existing_named_alias(self):
+        owner = 'g_1234'
+        self.text += f'int {owner} = 7;\nint owner_user(void) {{ return {owner} + value; }}\n'
+        self.module['source_sha256'] = canonical.sha(self.text.encode())
+        self.program['modules'][0]['source_sha256'] = self.module['source_sha256']
+        self.program['aliases'].append({'alias': '_value', 'target': '_' + owner, 'offset': 0,
+            'kind': 'data', 'view': {'kind': 'same_storage_identifier'}})
+        self.write(self.source, self.text)
+        self.persist()
+
+        code, output = self.run_batch([row(owner, 'value')])
+
+        self.assertEqual(code, 0, output)
+        rewritten = (self.root / self.source).read_text()
+        self.assertIn('int value = 7;', rewritten)
+        self.assertNotIn(owner, rewritten)
+        self.assertTrue(any(alias['alias'] == '_view' for alias in self.read('src/program.json')['aliases']))
+        self.assertFalse(any(alias['target'] == '_' + owner
+                             for alias in self.read('src/program.json')['aliases']))
+
+    def test_external_comment_rewrite_preserves_pinned_header_code(self):
+        self.write('include/ids.h', '/* Evidence: FileSelect owns this resource. */\n'
+                   'extern int FileSelect(void);\n')
+        self.write('layout/toolchain.json', json.dumps({'profiles': {'test': {'include_files': {
+            'repo:include/ids.h': '0' * 64}}}}))
+        row_ = {'comments': 'include/ids.h', 'old': 'FileSelect', 'new': 'o09_35F5_03C6',
+                'kind': 'descriptive', 'why': 'restore an identifier mention in a pinned comment'}
+
+        code, output = self.run_batch([row_])
+
+        self.assertEqual(code, 0, output)
+        actual = (self.root / 'include/ids.h').read_text()
+        self.assertIn('/* Evidence: o09_35F5_03C6 owns this resource. */', actual)
+        self.assertIn('extern int FileSelect(void);', actual)
+        pin = self.read('layout/toolchain.json')['profiles']['test']['include_files']['repo:include/ids.h']
+        self.assertEqual(pin, canonical.sha(actual.encode()))
+        self.assertEqual(self.verifier.call_count, 0)
+
     def test_collision_in_local_registry_runtime_and_keywords(self):
         for new in ('value', 'peer', 'malloc', 'int', 'x' * 32, 'bad-name'):
             before = self.snapshot()

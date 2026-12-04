@@ -47,7 +47,7 @@ void far ui_edit_text_at_cells(int col, int row, char far *text, int maxLen, int
 extern int clip_window_z_order;
 extern char kbd_pointer_suppressed;
 extern int _fastcall win_GetEvent(struct Event far *ev);
-extern int far f_1FD2_0542(void);
+extern int far StillDown(void);
 extern void far kbd_disable_mouse_emulation(void);
 extern void far kbd_drain_bios_chars(void);
 extern unsigned far _fstrlen(char far *s);
@@ -80,7 +80,7 @@ int far ui_edit_text_field(int x, int y, char far *text, int maxLen, int flags)
     blink = 0;
     cnt = 0;
     saved = clip_window_z_order;
-    while (win_GetEvent(&ev) || f_1FD2_0542())
+    while (win_GetEvent(&ev) || StillDown())
         ;
     kbd_disable_mouse_emulation();
     kbd_drain_bios_chars();

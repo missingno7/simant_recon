@@ -28,7 +28,7 @@
 
 #include "ant_ids.h"
 extern int far ListIndexB;
-extern int far fd_50F6_0F18;
+extern int far Tindex;
 extern unsigned char far BlistX[];
 extern unsigned char far BlistY[];
 extern unsigned char far BlistT[];
@@ -40,12 +40,12 @@ void far DoAntSimB(void)
     int y;
     int attr;
 
-    fd_50F6_0F18 = ListIndexB;
-    while (fd_50F6_0F18 > 0) {
-        --fd_50F6_0F18;
-        x = BlistX[fd_50F6_0F18];
-        y = BlistY[fd_50F6_0F18] & 0xff;
-        attr = BlistT[fd_50F6_0F18];
+    Tindex = ListIndexB;
+    while (Tindex > 0) {
+        --Tindex;
+        x = BlistX[Tindex];
+        y = BlistY[Tindex] & 0xff;
+        attr = BlistT[Tindex];
         if (attr != 0)
             DoNestAntB(x, y, attr);
     }
@@ -55,8 +55,8 @@ extern unsigned char far BlistM[];
 extern int far TemBModePop[];
 extern int far SRand256(void);
 extern int far SRand32(void);
-extern int far fd_50F6_10BE;
-extern unsigned char far fd_3E1D_8180[64][64];
+extern int far HealthB;
+extern unsigned char far LifeB[64][64];
 extern long far BAntsExpired;
 void far DoRandB(int x, int y, int attr, int caste);
 void far DoNestingB(int x, int y, int attr, int caste);
@@ -71,13 +71,13 @@ extern int far FlyAwayB;
 void far DoDigOutB(int x, int y, int attr);
 void far DoDrownB(int x, int y, int attr);
 extern int far TemRModePop[];
-extern int far f_10F7_003A(int value);
+extern int far IsYellowAnt(int value);
 extern int far MeColor;
 extern void far YellowFight(int list, int index);
 extern int far FindInBList(int x, int y, int life);
 void far KillTailB(int index);
 extern long far TotalEggsDiedB;
-extern int far f_0894_1E34(int a, int b);
+extern int far GetWinner(int a, int b);
 extern unsigned char far BlistS[];
 void far RaidInB(int x, int y, int attr);
 void far RaidOutB(int x, int y, int attr);
@@ -91,11 +91,11 @@ void far DoNestAntB(int x, int y, int attr)
 
     caste = (attr & ANT_CASTE_MASK) >> 3;
     if (!(attr & ANT_COLONY_RED_BIT)) {
-        t = BlistM[fd_50F6_0F18];
+        t = BlistM[Tindex];
         TemBModePop[t]++;
-        if (SRand256() == 0 && t != 9 && SRand32() > fd_50F6_10BE) {
-            BlistT[fd_50F6_0F18] = 0;
-            fd_3E1D_8180[x][y] = 0;
+        if (SRand256() == 0 && t != 9 && SRand32() > HealthB) {
+            BlistT[Tindex] = 0;
+            LifeB[x][y] = 0;
             BAntsExpired++;
             return;
         }
@@ -143,7 +143,7 @@ void far DoNestAntB(int x, int y, int attr)
         case ANT_MODE_REPRODUCTIVE_LOITER:
             DoRandB(x, y, attr, caste);
             if (FlyAwayB > 100)
-                BlistM[fd_50F6_0F18] = ANT_MODE_REPRODUCTIVE_EXIT;
+                BlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;
             break;
         case ANT_MODE_REPRODUCTIVE_EXIT:
         case ANT_MODE_REPRODUCTIVE_FLY:
@@ -157,32 +157,32 @@ void far DoNestAntB(int x, int y, int attr)
             break;
         }
     } else {
-        task = BlistM[fd_50F6_0F18];
+        task = BlistM[Tindex];
         TemRModePop[task]++;
         if (attr > 0xef) {
             DoNestFightB(x, y);
             return;
         }
-        caste = fd_3E1D_8180[x][y];
-        if (f_10F7_003A(caste) == 1 && MeColor == 0) {
-            YellowFight(2, fd_50F6_0F18);
+        caste = LifeB[x][y];
+        if (IsYellowAnt(caste) == 1 && MeColor == 0) {
+            YellowFight(2, Tindex);
             return;
         }
         if (caste > 0 && caste < 0x68 && (i = FindInBList(x, y, caste)) >= 0) {
             if (caste > 0x5f)
                 KillTailB(i);
             if (caste < 8) {
-                BlistM[fd_50F6_0F18] = ANT_MODE_RETURN_FOOD;
-                BlistT[fd_50F6_0F18] |= 8;
-                fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];
+                BlistM[Tindex] = ANT_MODE_RETURN_FOOD;
+                BlistT[Tindex] |= 8;
+                LifeB[x][y] = BlistT[Tindex];
                 BlistT[i] = 0;
                 TotalEggsDiedB++;
             } else {
-                t = f_0894_1E34(BlistT[i], attr);
-                BlistT[fd_50F6_0F18] = 0;
+                t = GetWinner(BlistT[i], attr);
+                BlistT[Tindex] = 0;
                 BlistS[i] = t;
                 BlistT[i] = (t & ANT_COLONY_RED_BIT) + 0x70;
-                fd_3E1D_8180[x][y] = BlistT[i];
+                LifeB[x][y] = BlistT[i];
                 BlistM[i] = ANT_MODE_FIGHT;
             }
             return;
@@ -198,27 +198,27 @@ void far DoNestAntB(int x, int y, int attr)
     }
 }
 
-extern unsigned char far fd_3E1D_2180[64][64];
+extern unsigned char far MapB[64][64];
 void far StealFoodB(int x, int y);
 extern int far SRand1(int range);
 int far TryMoveDirB(int x, int y, int dir);
 extern int far GetEnterDirB(int x, int y, int dir);
-extern int far f_0BE8_0C0F(int x, int y, int limit);
+extern int far GetExitDirB(int x, int y, int limit);
 extern int far SRand8(void);
 int far CheckNestFightB(int x, int y, int attacker);
-extern int far f_1383_0976(int caste, int type);
+extern int far GetNewMode(int caste, int type);
 extern int far OptionStates[];
-extern void far f_0250_43F2(int x, int y, int plane);
+extern void far RestBalloons(int x, int y, int plane);
 
 void far RaidInB(int x, int y, int dirHint)
 {
     int dir;
 
-    if (fd_3E1D_2180[x][y] >= 0x10 && fd_3E1D_2180[x][y] <= 0x13) {
+    if (MapB[x][y] >= 0x10 && MapB[x][y] <= 0x13) {
         StealFoodB(x, y);
-        BlistM[fd_50F6_0F18] = ANT_MODE_RETURN_FOOD;
-        BlistT[fd_50F6_0F18] |= 8;
-        fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];
+        BlistM[Tindex] = ANT_MODE_RETURN_FOOD;
+        BlistT[Tindex] |= 8;
+        LifeB[x][y] = BlistT[Tindex];
         return;
     }
     dir = (SRand1(3) + dirHint - 2) & 7;
@@ -229,22 +229,22 @@ void far RaidInB(int x, int y, int dirHint)
         dir = SRand1(8);
     if (TryMoveDirB(x, y, dir) != 0)
         return;
-    BlistM[fd_50F6_0F18] = ANT_MODE_NEST;
-    fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];
+    BlistM[Tindex] = ANT_MODE_NEST;
+    LifeB[x][y] = BlistT[Tindex];
 }
 
 void far RaidOutB(int x, int y, int attr)
 {
     int dir;
 
-    dir = f_0BE8_0C0F(x, y, 8);
+    dir = GetExitDirB(x, y, 8);
     if (dir == 0)
         dir = SRand8();
     else
         dir--;
     if (TryMoveDirB(x, y, dir) == 0) {
         if (TryMoveDirB(x, y, SRand8()) == 0)
-            fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];
+            LifeB[x][y] = BlistT[Tindex];
     }
 }
 
@@ -254,32 +254,32 @@ void far DoRestB(int x, int y, int attacker)
 
     if (CheckNestFightB(x, y, attacker) == 1)
         return;
-    fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];
+    LifeB[x][y] = BlistT[Tindex];
     if (SRand1(20) == 0) {
-        type = BlistT[fd_50F6_0F18];
-        BlistM[fd_50F6_0F18] = f_1383_0976((type & ANT_CASTE_MASK) >> 3, type);
+        type = BlistT[Tindex];
+        BlistM[Tindex] = GetNewMode((type & ANT_CASTE_MASK) >> 3, type);
         return;
     }
     if (OptionStates[5] == 1)
-        f_0250_43F2(x, y, 2);
+        RestBalloons(x, y, 2);
 }
 
-extern int far f_1383_099B(int caste);
+extern int far GetNewModeB(int caste);
 extern long far RAntsExpired;
-extern int far fd_50F6_048C;
+extern int far MePlane;
 
 void far DoDrownB(int x, int y, int attr)
 {
-    if (fd_3E1D_2180[x][y] < 0x14) {
-        BlistM[fd_50F6_0F18] = f_1383_099B((attr & ANT_CASTE_MASK) >> 3);
+    if (MapB[x][y] < 0x14) {
+        BlistM[Tindex] = GetNewModeB((attr & ANT_CASTE_MASK) >> 3);
         return;
     }
     attr = ((SRand1(3) + attr - 1) & 7) | (attr & ANT_TYPE_WITHOUT_DIRECTION_MASK);
-    BlistT[fd_50F6_0F18] = attr;
-    fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];
+    BlistT[Tindex] = attr;
+    LifeB[x][y] = BlistT[Tindex];
     if (SRand1(100) == 0) {
-        fd_3E1D_8180[x][y] = 0;
-        BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y];
+        LifeB[x][y] = 0;
+        BlistT[Tindex] = LifeB[x][y];
         if (attr & ANT_COLONY_RED_BIT)
             RAntsExpired++;
         else
@@ -290,7 +290,7 @@ void far DoDrownB(int x, int y, int attr)
 void far DoRandB(int x, int y, int attr, int caste)
 {
     if (SRand32() == 0)
-        BlistM[fd_50F6_0F18] = f_1383_099B(caste);
+        BlistM[Tindex] = GetNewModeB(caste);
     if (CheckNestFightB(x, y, attr) == 1)
         return;
     if (TryMoveDirB(x, y, attr & ANT_DIRECTION_MASK) != 0)
@@ -300,7 +300,7 @@ void far DoRandB(int x, int y, int attr, int caste)
 
 void far DoRecruitN(int x, int y, int attr)
 {
-    if (fd_50F6_048C != 2) {
+    if (MePlane != 2) {
         DoDigOutB(x, y, attr);
         return;
     }
@@ -313,24 +313,24 @@ void far DoRecruitN(int x, int y, int attr)
 
 extern int far SRand16(void);
 void far MakeNewTailB(int index);
-extern void far f_0250_4302(int x, int y, int plane);
-extern int far fd_50F6_1050;
+extern void far FightBalloons(int x, int y, int plane);
+extern int far FoodB;
 
 void far DoNestFightB(int x, int y)
 {
-    BlistT[fd_50F6_0F18] = (BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);
-    fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];
+    BlistT[Tindex] = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);
+    LifeB[x][y] = BlistT[Tindex];
     if (SRand16() == 0) {
-        fd_3E1D_8180[x][y] = BlistS[fd_50F6_0F18];
-        BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y];
-        if ((BlistT[fd_50F6_0F18] & ANT_CASTE_MASK) == 0x60)
-            MakeNewTailB(fd_50F6_0F18);
-        if (BlistT[fd_50F6_0F18] & ANT_COLONY_RED_BIT)
-            BlistM[fd_50F6_0F18] = ANT_MODE_ATTACK;
+        LifeB[x][y] = BlistS[Tindex];
+        BlistT[Tindex] = LifeB[x][y];
+        if ((BlistT[Tindex] & ANT_CASTE_MASK) == 0x60)
+            MakeNewTailB(Tindex);
+        if (BlistT[Tindex] & ANT_COLONY_RED_BIT)
+            BlistM[Tindex] = ANT_MODE_ATTACK;
         else
-            BlistM[fd_50F6_0F18] = f_1383_0976((BlistT[fd_50F6_0F18] & ANT_CASTE_MASK) >> 3, BlistT[fd_50F6_0F18]);
+            BlistM[Tindex] = GetNewMode((BlistT[Tindex] & ANT_CASTE_MASK) >> 3, BlistT[Tindex]);
     } else if (OptionStates[5] == 1)
-        f_0250_4302(x, y, 2);
+        FightBalloons(x, y, 2);
 }
 
 int far CheckNestFightB(int x, int y, int attacker)
@@ -339,16 +339,16 @@ int far CheckNestFightB(int x, int y, int attacker)
     int index;
     int winner;
 
-    ant = fd_3E1D_8180[x][y];
-    if (f_10F7_003A(ant) == 1 && MeColor != 0) {
-        YellowFight(2, fd_50F6_0F18);
+    ant = LifeB[x][y];
+    if (IsYellowAnt(ant) == 1 && MeColor != 0) {
+        YellowFight(2, Tindex);
         return 1;
     }
     if (ant > 0x87 && ant < 0xe8 && (index = FindInBList(x, y, ant)) >= 0) {
-        winner = f_0894_1E34(ant, attacker);
+        winner = GetWinner(ant, attacker);
         BlistS[index] = winner;
         BlistT[index] = (winner & ANT_COLONY_RED_BIT) + 0x70;
-        fd_3E1D_8180[x][y] = BlistT[index];
+        LifeB[x][y] = BlistT[index];
         BlistM[index] = ANT_MODE_FIGHT;
         return 1;
     }
@@ -361,27 +361,27 @@ int far DropFoodB(int x, int y)
     int food;
 
     result = 0;
-    food = fd_3E1D_2180[x][y];
+    food = MapB[x][y];
     if (food < 0x10) {
-        fd_3E1D_2180[x][y] = 0x10;
+        MapB[x][y] = 0x10;
         result = 1;
     } else if (food < 0x13) {
-        fd_3E1D_2180[x][y]++;
+        MapB[x][y]++;
         result = 1;
     }
-    fd_50F6_1050++;
-    if (BlistT[fd_50F6_0F18] & 8)
-        BlistT[fd_50F6_0F18] -= 8;
+    FoodB++;
+    if (BlistT[Tindex] & 8)
+        BlistT[Tindex] -= 8;
     return result;
 }
 
 extern int far BpopT;
-extern int far fd_50F6_0F08;
+extern int far Cycle;
 extern int far ModeAuto;
-extern int far f_0093_002B(int range);
+extern int far SGRand(int range);
 extern unsigned int far modeLevels[3];
 extern int far MakeMe;
-extern void far f_0250_428A(int x, int y, int plane);
+extern void far EggBalloons(int x, int y, int plane);
 
 void far SimEggB(int x, int y)
 {
@@ -389,22 +389,22 @@ void far SimEggB(int x, int y)
     int mode;
     int mask;
 
-    attr = BlistT[fd_50F6_0F18];
+    attr = BlistT[Tindex];
     mode = -1;
     if (BpopT <= 2)
         mask = 0x1f;
     else
         mask = 0x7f;
-    if (!(fd_50F6_0F08 & mask)) {
+    if (!(Cycle & mask)) {
         attr++;
         if ((attr & 0xf) == 8) {
-            if (ModeAuto != 0 || (int)(modeLevels[2] >> 7) >= f_0093_002B(255)) {
+            if (ModeAuto != 0 || (int)(modeLevels[2] >> 7) >= SGRand(255)) {
                 mode = MakeMe;
                 attr = (mode << 3) + 2;
                 if (mode == 2)
-                    BlistM[fd_50F6_0F18] = ANT_MODE_NEST;
+                    BlistM[Tindex] = ANT_MODE_NEST;
                 else
-                    BlistM[fd_50F6_0F18] = f_1383_099B(mode);
+                    BlistM[Tindex] = GetNewModeB(mode);
             } else {
                 attr = 0;
                 TotalEggsDiedB++;
@@ -412,25 +412,25 @@ void far SimEggB(int x, int y)
         }
     }
     if (OptionStates[5] != 0 && mode < 0)
-        f_0250_428A(x, y, 2);
-    fd_3E1D_8180[x][y] = attr;
-    BlistT[fd_50F6_0F18] = attr;
-    BlistS[fd_50F6_0F18] = 0;
+        EggBalloons(x, y, 2);
+    LifeB[x][y] = attr;
+    BlistT[Tindex] = attr;
+    BlistS[Tindex] = 0;
 }
 
 extern int far SRand64(void);
-extern void far o14_384C_0B6A(int a, int b, int c);
+extern void far PictStrnDialog(int a, int b, int c);
 int far QueenMoveB(int x, int y, int dirHint);
 int far LostTailB(int x, int y, int attr);
 extern int far BlkQueens;
-extern void far f_0250_437A(int x, int y, int plane);
+extern void far QueenBalloons(int x, int y, int plane);
 int far LostHeadB(int x, int y, int attr);
-extern signed char far fd_3D57_0008[];
-extern signed char far fd_3D57_0000[];
-extern int far f_0BE8_0BC1(int x, int y);
+extern signed char far Dy8[];
+extern signed char far Dx8[];
+extern int far InNestBounds(int x, int y);
 extern int far LastBlackEgg[2];
 extern int far SRand128(void);
-extern void far f_0BE8_0A5B(int x, int y, int type);
+extern void far PlaceEggB(int x, int y, int type);
 void far DecEatB(void);
 extern long far TotalEggsLaidB;
 
@@ -442,40 +442,40 @@ void far SimQueenB(int x, int y, int caste, int attr)
 
     if (caste == ANT_CASTE_QUEEN_HEAD) {
         if (SRand64() == 0) {
-            if (fd_50F6_10BE == 0) {
-                BlistT[fd_50F6_0F18] = 0;
-                fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];
-                o14_384C_0B6A(0, STR_BLACK_QUEEN_STARVED, 1);
+            if (HealthB == 0) {
+                BlistT[Tindex] = 0;
+                LifeB[x][y] = BlistT[Tindex];
+                PictStrnDialog(0, STR_BLACK_QUEEN_STARVED, 1);
                 return;
             }
             if (QueenMoveB(x, y, attr) != 0)
                 return;
         }
-        t = BlistT[fd_50F6_0F18];
+        t = BlistT[Tindex];
         if (LostTailB(x, y, t) != 0) {
             t = 0;
-            BlistT[fd_50F6_0F18] = 0;
+            BlistT[Tindex] = 0;
             BlkQueens--;
         }
-        fd_3E1D_8180[x][y] = t;
+        LifeB[x][y] = t;
         if (OptionStates[5] != 0)
-            f_0250_437A(x, y, 2);
+            QueenBalloons(x, y, 2);
     } else if (caste == ANT_CASTE_QUEEN_TAIL) {
-        t = BlistT[fd_50F6_0F18];
-        fd_3E1D_8180[x][y] = t;
+        t = BlistT[Tindex];
+        LifeB[x][y] = t;
         if (BlkQueens > 0 && LostHeadB(x, y, t) != 0) {
             BlkQueens--;
-            BlistT[fd_50F6_0F18] = 0;
-            fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];
+            BlistT[Tindex] = 0;
+            LifeB[x][y] = BlistT[Tindex];
             return;
         }
-        nx = fd_3D57_0000[(attr ^ 4) & 7] + x;
-        ny = fd_3D57_0008[(attr ^ 4) & 7] + y;
-        if (f_0BE8_0BC1(nx, ny)) {
+        nx = Dx8[(attr ^ 4) & 7] + x;
+        ny = Dy8[(attr ^ 4) & 7] + y;
+        if (InNestBounds(nx, ny)) {
             LastBlackEgg[0] = nx;
             LastBlackEgg[1] = ny;
-            if (!(fd_50F6_0F08 & 0xf) && SRand128() <= fd_50F6_10BE) {
-                f_0BE8_0A5B(nx, ny, 1);
+            if (!(Cycle & 0xf) && SRand128() <= HealthB) {
+                PlaceEggB(nx, ny, 1);
                 DecEatB();
                 TotalEggsLaidB++;
             }
@@ -483,12 +483,12 @@ void far SimQueenB(int x, int y, int caste, int attr)
     }
 }
 
-extern long far f_0BE8_0B83(int x1, int y1, int x2, int y2);
+extern long far GetDis(int x1, int y1, int x2, int y2);
 extern int far GetMap(int plane, int x, int y);
 extern int far IsNotObstacle(int plane, int x, int y);
 extern int far IsThisPebble(int plane, int tile);
-extern int far f_10F7_07C7(int plane, int x, int y);
-extern int far f_10F7_04EC(int plane, int x, int y);
+extern int far GetLife(int plane, int x, int y);
+extern int far IsClearTile(int plane, int x, int y);
 extern int far TileMassYB;
 extern int far TileMassXB;
 
@@ -504,22 +504,22 @@ int far GetBestDir(int plane, int x, int y, int a, int b)
     int dis;
 
     best = -1;
-    threshold = f_0BE8_0B83(x, y, a, b);
+    threshold = GetDis(x, y, a, b);
     if (threshold <= 0)
         goto done;
     fallback = -2;
     for (dir = 0; dir < 8; dir++) {
-        nx = fd_3D57_0000[dir] + x;
-        ny = fd_3D57_0008[dir] + y;
+        nx = Dx8[dir] + x;
+        ny = Dy8[dir] + y;
         tile = GetMap(plane, nx, ny);
         if (IsNotObstacle(plane, nx, ny) != 1)
             continue;
         if (IsThisPebble(plane, tile) != 0)
             continue;
-        dis = f_0BE8_0B83(nx, ny, a, b);
+        dis = GetDis(nx, ny, a, b);
         if (dis >= threshold)
             continue;
-        if (f_10F7_07C7(plane, nx, ny) <= 0 && f_10F7_04EC(plane, nx, ny) == 1)
+        if (GetLife(plane, nx, ny) <= 0 && IsClearTile(plane, nx, ny) == 1)
             best = dir;
         else
             fallback = dir;
@@ -549,22 +549,22 @@ int far QueenMoveB(int x, int y, int dirHint)
         return 0;
     if (TryMoveDirB(x, y, dir) != 0) {
         opp = (dirHint ^ 0xfc) & 7;
-        newCol = x + fd_3D57_0000[opp];
-        newRow = y + fd_3D57_0008[opp];
-        fd_3E1D_8180[newCol][newRow] = 0;
+        newCol = x + Dx8[opp];
+        newRow = y + Dy8[opp];
+        LifeB[newCol][newRow] = 0;
         index = FindInBList(newCol, newRow, (dirHint & ANT_DIRECTION_MASK) + 0x68);
         if (index >= 0 && BlistT[index] != 0) {
             BlistX[index] = x;
             BlistY[index] = y;
             BlistT[index] = dir + 0x68;
-            fd_3E1D_8180[x][y] = BlistT[index];
+            LifeB[x][y] = BlistT[index];
         }
         return 1;
     }
     return 0;
 }
 
-extern void far f_0EC1_05D4(int x, int y, int type, int mode, int flag);
+extern void far AddAntToBList(int x, int y, int type, int mode, int flag);
 
 void far MakeNewTailB(int index)
 {
@@ -576,14 +576,14 @@ void far MakeNewTailB(int index)
     type = BlistT[index];
     direction = type & ANT_DIRECTION_MASK;
     direction ^= 4;
-    life = BlistX[index] + fd_3D57_0000[direction];
-    column = BlistY[index] + fd_3D57_0008[direction];
-    f_0EC1_05D4(life, column, type + 8, 9, 0);
+    life = BlistX[index] + Dx8[direction];
+    column = BlistY[index] + Dy8[direction];
+    AddAntToBList(life, column, type + 8, 9, 0);
 }
 
 void far KillTailB(int index)
 {
-    fd_3E1D_8180[BlistX[index]][BlistY[index]] = BlistT[index] = 0;
+    LifeB[BlistX[index]][BlistY[index]] = BlistT[index] = 0;
 }
 
 int far LostHeadB(int x, int y, int attr)
@@ -595,11 +595,11 @@ int far LostHeadB(int x, int y, int attr)
     unsigned char cell;
 
     dir = attr & ANT_DIRECTION_MASK;
-    newY = fd_3D57_0008[dir];
-    newX = x + fd_3D57_0000[dir];
+    newY = Dy8[dir];
+    newX = x + Dx8[dir];
     newY += y;
     headMarker = attr - 8;
-    cell = fd_3E1D_8180[newX][newY];
+    cell = LifeB[newX][newY];
     if (cell == headMarker)
         return 0;
     if (FindInBList(newX, newY, headMarker) >= 0)
@@ -616,11 +616,11 @@ int far LostTailB(int x, int y, int attr)
     unsigned char cell;
 
     dir = (attr ^ 0xfc) & 7;
-    newY = fd_3D57_0008[dir];
-    newX = x + fd_3D57_0000[dir];
+    newY = Dy8[dir];
+    newX = x + Dx8[dir];
     newY += y;
     tailMarker = attr + 8;
-    cell = fd_3E1D_8180[newX][newY];
+    cell = LifeB[newX][newY];
     if (cell == tailMarker)
         return 0;
     if (FindInBList(newX, newY, tailMarker) >= 0)
@@ -630,7 +630,7 @@ int far LostTailB(int x, int y, int attr)
 
 int far GetOutB(int x);
 extern int far MeWantFood;
-extern void far o22_39C7_19E5(int x, int y, int dir);
+extern void far DoTroph(int x, int y, int dir);
 
 int far TryMoveDirB(int x, int y, int dir)
 {
@@ -639,8 +639,8 @@ int far TryMoveDirB(int x, int y, int dir)
 
     if (dir < 0)
         return 0;
-    dx = fd_3D57_0000[dir] + x;
-    dy = fd_3D57_0008[dir] + y;
+    dx = Dx8[dir] + x;
+    dy = Dy8[dir] + y;
     if (dx > 0x3f)
         return 0;
     if (dx < 0)
@@ -649,19 +649,19 @@ int far TryMoveDirB(int x, int y, int dir)
         return 0;
     if (dy < 1)
         return GetOutB(x);
-    if (fd_3E1D_2180[dx][dy] >= 0x1c)
+    if (MapB[dx][dy] >= 0x1c)
         return 0;
-    if (fd_3E1D_8180[dx][dy] == 0xff)
+    if (LifeB[dx][dy] == 0xff)
         if (MeWantFood)
-            if (BlistX[fd_50F6_0F18] < 0x80) {
-                fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;
-                o22_39C7_19E5(x, y, dir);
+            if (BlistX[Tindex] < 0x80) {
+                LifeB[x][y] = BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;
+                DoTroph(x, y, dir);
             }
-    fd_3E1D_8180[dx][dy] = BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;
-    fd_3E1D_8180[x][y] = 0;
-    BlistX[fd_50F6_0F18] = (unsigned char)dx;
-    BlistY[fd_50F6_0F18] = (unsigned char)dy;
-    BlistT[fd_50F6_0F18] = fd_3E1D_8180[dx][dy];
+    LifeB[dx][dy] = BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;
+    LifeB[x][y] = 0;
+    BlistX[Tindex] = (unsigned char)dx;
+    BlistY[Tindex] = (unsigned char)dy;
+    BlistT[Tindex] = LifeB[dx][dy];
     return 1;
 }
 
@@ -678,24 +678,24 @@ void far DoNestingB(int x, int y, int attr, int caste)
 
     dir = attr & ANT_DIRECTION_MASK;
     /* Here S low bits hold carried egg age; S>>3 is a placement phase. */
-    load = BlistS[fd_50F6_0F18] & 7;
-    cell = fd_3E1D_8180[x][y];
-    food = BlistS[fd_50F6_0F18] >> 3;
+    load = BlistS[Tindex] & 7;
+    cell = LifeB[x][y];
+    food = BlistS[Tindex] >> 3;
     switch (caste) {
     case 1:
         if (food == 0) {
             if ((dir = GetEnterDirB(x, y, attr & ANT_DIRECTION_MASK)) < 0)
-                BlistS[fd_50F6_0F18] = load | 8;
+                BlistS[Tindex] = load | 8;
             break;
         }
         if (cell == 0 || cell > 8) {
-            BlistT[fd_50F6_0F18] += 8;
-            f_0BE8_0A5B(x, y, load);
-            fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];
-            BlistS[fd_50F6_0F18] = 8;
-            BlistM[fd_50F6_0F18] = f_1383_099B(caste);
+            BlistT[Tindex] += 8;
+            PlaceEggB(x, y, load);
+            LifeB[x][y] = BlistT[Tindex];
+            BlistS[Tindex] = 8;
+            BlistM[Tindex] = GetNewModeB(caste);
         }
-        if ((dir = f_0BE8_0C0F(x, y, attr & ANT_DIRECTION_MASK)) == 0)
+        if ((dir = GetExitDirB(x, y, attr & ANT_DIRECTION_MASK)) == 0)
             dir = SRand8();
         else
             dir--;
@@ -703,8 +703,8 @@ void far DoNestingB(int x, int y, int attr, int caste)
     case 2:
         if (food != 0) {
             if (SRand8() == 0)
-                BlistS[fd_50F6_0F18] = 0;
-            if ((dir = f_0BE8_0C0F(x, y, attr & ANT_DIRECTION_MASK)) == 0)
+                BlistS[Tindex] = 0;
+            if ((dir = GetExitDirB(x, y, attr & ANT_DIRECTION_MASK)) == 0)
                 dir = SRand8();
             else
                 dir--;
@@ -713,21 +713,21 @@ void far DoNestingB(int x, int y, int attr, int caste)
         if (cell != 0 && cell < 8) {
             if ((index = FindInBList(x, y, cell)) >= 0) {
                 BlistT[index] = 0;
-                BlistT[fd_50F6_0F18] -= 8;
-                BlistS[fd_50F6_0F18] = cell;
+                BlistT[Tindex] -= 8;
+                BlistS[Tindex] = cell;
                 return;
             }
-        } else if (SRand1(100) > fd_50F6_10BE)
+        } else if (SRand1(100) > HealthB)
             TryEatFoodB(x, y);
         else if (SRand16() == 0)
-            BlistM[fd_50F6_0F18] = f_1383_099B(caste);
+            BlistM[Tindex] = GetNewModeB(caste);
         dir = attr & ANT_DIRECTION_MASK;
         break;
     default:
-        if (SRand1(100) > fd_50F6_10BE)
+        if (SRand1(100) > HealthB)
             TryEatFoodB(x, y);
         if (SRand8() == 0)
-            BlistM[fd_50F6_0F18] = f_1383_099B(caste);
+            BlistM[Tindex] = GetNewModeB(caste);
         break;
     }
     if (TryMoveDirB(x, y, dir) == 0)
@@ -743,48 +743,48 @@ void far TryEatFoodB(int x, int y)
     int threshold;
     int level;
 
-    level = fd_3E1D_2180[x][y];
+    level = MapB[x][y];
     if (level < 0x10 || level > 0x13)
         return;
     if (level == 0x10)
-        fd_3E1D_2180[x][y] = SRand8();
+        MapB[x][y] = SRand8();
     else
-        fd_3E1D_2180[x][y]--;
-    if (fd_50F6_1050 > 0)
-        fd_50F6_1050--;
+        MapB[x][y]--;
+    if (FoodB > 0)
+        FoodB--;
     threshold = (BpopT + CastePopB[2]) >> 4;
     EatCountB += 5;
     if (threshold < EatCountB) {
         EatCountB = 0;
-        if (fd_50F6_10BE < 100)
-            fd_50F6_10BE++;
+        if (HealthB < 100)
+            HealthB++;
     }
 }
 
 void far EatFoodB(int x, int y)
 {
-    if (fd_3E1D_2180[x][y] == 0x10)
-        fd_3E1D_2180[x][y] = SRand8();
+    if (MapB[x][y] == 0x10)
+        MapB[x][y] = SRand8();
     else
-        fd_3E1D_2180[x][y]--;
-    if (fd_50F6_1050 > 0)
-        fd_50F6_1050--;
+        MapB[x][y]--;
+    if (FoodB > 0)
+        FoodB--;
     EatCountB += 5;
     if ((BpopT + CastePopB[2]) >> 4 < EatCountB) {
         EatCountB = 0;
-        if (fd_50F6_10BE < 100)
-            fd_50F6_10BE++;
+        if (HealthB < 100)
+            HealthB++;
     }
 }
 
 void far StealFoodB(int x, int y)
 {
-    if (fd_3E1D_2180[x][y] == 0x10)
-        fd_3E1D_2180[x][y] = SRand8();
+    if (MapB[x][y] == 0x10)
+        MapB[x][y] = SRand8();
     else
-        fd_3E1D_2180[x][y]--;
-    if (fd_50F6_1050 > 0)
-        fd_50F6_1050--;
+        MapB[x][y]--;
+    if (FoodB > 0)
+        FoodB--;
 }
 
 void far DecEatB(void)
@@ -792,8 +792,8 @@ void far DecEatB(void)
     --EatCountB;
     if (EatCountB < 0) {
         EatCountB = BpopT >> 5;
-        if (fd_50F6_10BE > 0 && !AlwaysHealthy)
-            --fd_50F6_10BE;
+        if (HealthB > 0 && !AlwaysHealthy)
+            --HealthB;
     }
 }
 
@@ -807,38 +807,38 @@ void far DoFoodInB(int x, int y, int attr)
 
     if ((dir = GetEnterDirB(x, y, attr & ANT_DIRECTION_MASK)) >= 0 && SRand16() != 0) {
         newattr = (attr & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
-        BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y] = newattr;
-        nx = fd_3D57_0000[dir] + x;
-        ny = fd_3D57_0008[dir] + y;
+        BlistT[Tindex] = LifeB[x][y] = newattr;
+        nx = Dx8[dir] + x;
+        ny = Dy8[dir] + y;
         if (nx > 0x3f || nx < 0 || ny > 0x3f)
             return;
         if (ny < 1) {
             GetOutB(x);
             return;
         }
-        if (fd_3E1D_2180[nx][ny] >= 0x30)
+        if (MapB[nx][ny] >= 0x30)
             return;
-        fd_3E1D_8180[x][y] = 0;
-        if ((fd_3E1D_8180[nx][ny] & ANT_COLONY_RED_BIT)
-            && (!f_10F7_003A(fd_3E1D_8180[nx][ny]) || MeColor != 0)
+        LifeB[x][y] = 0;
+        if ((LifeB[nx][ny] & ANT_COLONY_RED_BIT)
+            && (!IsYellowAnt(LifeB[nx][ny]) || MeColor != 0)
             && CheckNestFightB(nx, ny, newattr))
             return;
-        newattr = (BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
-        BlistT[fd_50F6_0F18] = newattr;
-        fd_3E1D_8180[nx][ny] = newattr;
-        BlistX[fd_50F6_0F18] = nx;
-        BlistY[fd_50F6_0F18] = ny;
+        newattr = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
+        BlistT[Tindex] = newattr;
+        LifeB[nx][ny] = newattr;
+        BlistX[Tindex] = nx;
+        BlistY[Tindex] = ny;
         return;
     }
     DropFoodB(x, y);
-    if (SRand1(100) > fd_50F6_10BE)
+    if (SRand1(100) > HealthB)
         EatFoodB(x, y);
-    BlistM[fd_50F6_0F18] = f_1383_099B((attr & ANT_CASTE_MASK) >> 3);
+    BlistM[Tindex] = GetNewModeB((attr & ANT_CASTE_MASK) >> 3);
 }
 
 extern int far IsItDirt(int value);
 extern int far DigTileThemB(int x, int y);
-extern void far f_00DF_00E8(int sound, int a, int b);
+extern void far myBeginSound(int sound, int a, int b);
 extern void far FixExitMapB(int x, int y);
 extern int far SRand4(void);
 
@@ -851,56 +851,56 @@ void far DoDigInB(int x, int y, int attr, int caste)
     int tile;
 
     if (caste != ANT_CASTE_WORKER && caste != ANT_CASTE_SOLDIER) {
-        BlistM[fd_50F6_0F18] = f_1383_099B(caste);
+        BlistM[Tindex] = GetNewModeB(caste);
         return;
     }
     if ((dir = GetEnterDirB(x, y, attr & ANT_DIRECTION_MASK)) < 0)
         dir = SRand8();
     newattr = (attr & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
-    BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y] = newattr;
+    BlistT[Tindex] = LifeB[x][y] = newattr;
     if (y == 0x3f) {
-        BlistM[fd_50F6_0F18] = f_1383_099B(caste);
+        BlistM[Tindex] = GetNewModeB(caste);
         return;
     }
-    nx = fd_3D57_0000[dir] + x;
-    ny = fd_3D57_0008[dir] + y;
+    nx = Dx8[dir] + x;
+    ny = Dy8[dir] + y;
     if (nx > 0x3f || nx < 0 || ny > 0x3f)
         return;
     if (ny < 1) {
         GetOutB(x);
         return;
     }
-    tile = fd_3E1D_2180[nx][ny];
+    tile = MapB[nx][ny];
     if (tile >= 0x30)
         return;
     if (IsItDirt(tile)) {
         if (DigTileThemB(nx, ny)) {
-            BlistT[fd_50F6_0F18] += 0x18;
-            BlistM[fd_50F6_0F18] = ANT_MODE_DIG_OUT;
-            f_00DF_00E8(0x11, 0, 0);
+            BlistT[Tindex] += 0x18;
+            BlistM[Tindex] = ANT_MODE_DIG_OUT;
+            myBeginSound(0x11, 0, 0);
         } else {
-            BlistM[fd_50F6_0F18] = f_1383_099B(caste);
+            BlistM[Tindex] = GetNewModeB(caste);
             return;
         }
     }
-    fd_3E1D_8180[x][y] = 0;
-    if ((fd_3E1D_8180[nx][ny] & ANT_COLONY_RED_BIT)
-        && (!f_10F7_003A(fd_3E1D_8180[nx][ny]) || MeColor != 0)
+    LifeB[x][y] = 0;
+    if ((LifeB[nx][ny] & ANT_COLONY_RED_BIT)
+        && (!IsYellowAnt(LifeB[nx][ny]) || MeColor != 0)
         && CheckNestFightB(nx, ny, newattr))
         return;
-    newattr = (BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
-    BlistT[fd_50F6_0F18] = newattr;
-    fd_3E1D_8180[nx][ny] = newattr;
-    BlistX[fd_50F6_0F18] = nx;
-    BlistY[fd_50F6_0F18] = ny;
-    if (SRand64() > fd_50F6_10BE)
+    newattr = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
+    BlistT[Tindex] = newattr;
+    LifeB[nx][ny] = newattr;
+    BlistX[Tindex] = nx;
+    BlistY[Tindex] = ny;
+    if (SRand64() > HealthB)
         TryEatFoodB(nx, ny);
     if (SRand4() == 0)
         FixExitMapB(nx, ny);
 }
 
-extern int far f_0894_21C5(int dir);
-extern unsigned char far fd_3E1D_4180[64][64];
+extern int far RandTurn(int dir);
+extern unsigned char far ExitMapB[64][64];
 
 void far DoDigOutB(int x, int y, int attr)
 {
@@ -910,46 +910,46 @@ void far DoDigOutB(int x, int y, int attr)
     int dir;
     int caste;
 
-    if ((dir = f_0BE8_0C0F(x, y, attr & ANT_DIRECTION_MASK)) > 0)
+    if ((dir = GetExitDirB(x, y, attr & ANT_DIRECTION_MASK)) > 0)
         dir--;
     else
-        dir = f_0894_21C5(attr & ANT_DIRECTION_MASK);
+        dir = RandTurn(attr & ANT_DIRECTION_MASK);
     newattr = (attr & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
-    BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y] = newattr;
-    nx = fd_3D57_0000[dir] + x;
-    ny = fd_3D57_0008[dir] + y;
+    BlistT[Tindex] = LifeB[x][y] = newattr;
+    nx = Dx8[dir] + x;
+    ny = Dy8[dir] + y;
     if (nx < 0 || nx > 0x3f || ny > 0x3f)
         return;
     if (ny < 1) {
         GetOutB(x);
         return;
     }
-    if (fd_3E1D_2180[nx][ny] >= 0x30) {
-        fd_3E1D_4180[x][y]--;
+    if (MapB[nx][ny] >= 0x30) {
+        ExitMapB[x][y]--;
         caste = (attr & ANT_CASTE_MASK) >> 3;
         if (caste == ANT_CASTE_WORKER_WITH_DIRT || caste == ANT_CASTE_SOLDIER_WITH_DIRT) {
-            BlistT[fd_50F6_0F18] -= 0x18;
-            BlistM[fd_50F6_0F18] = ANT_MODE_DIG_IN;
+            BlistT[Tindex] -= 0x18;
+            BlistM[Tindex] = ANT_MODE_DIG_IN;
         }
         if (caste == ANT_CASTE_WORKER || caste == ANT_CASTE_SOLDIER)
-            BlistM[fd_50F6_0F18] = ANT_MODE_DIG_IN;
+            BlistM[Tindex] = ANT_MODE_DIG_IN;
         return;
     }
-    if (IsItDirt(fd_3E1D_2180[nx][ny]))
+    if (IsItDirt(MapB[nx][ny]))
         return;
-    fd_3E1D_8180[x][y] = 0;
-    if ((fd_3E1D_8180[nx][ny] & ANT_COLONY_RED_BIT)
-        && (!f_10F7_003A(fd_3E1D_8180[nx][ny]) || MeColor != 0)
+    LifeB[x][y] = 0;
+    if ((LifeB[nx][ny] & ANT_COLONY_RED_BIT)
+        && (!IsYellowAnt(LifeB[nx][ny]) || MeColor != 0)
         && CheckNestFightB(nx, ny, newattr))
         return;
-    BlistT[fd_50F6_0F18] = fd_3E1D_8180[nx][ny] = (BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
-    BlistX[fd_50F6_0F18] = nx;
-    BlistY[fd_50F6_0F18] = ny;
-    if (SRand64() > fd_50F6_10BE)
+    BlistT[Tindex] = LifeB[nx][ny] = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;
+    BlistX[Tindex] = nx;
+    BlistY[Tindex] = ny;
+    if (SRand64() > HealthB)
         TryEatFoodB(nx, ny);
 }
 
-extern unsigned char far fd_3D57_0224[];
+extern unsigned char far HoleMapB[];
 extern void far MakeNewHoleB(int x);
 extern int far ExitHole(int hole, int x, int dir, int mode, int state);
 extern int far SRand2(void);
@@ -958,17 +958,17 @@ int far LeaveNestB(int x, int y)
 {
     int dir;
 
-    dir = BlistT[fd_50F6_0F18];
-    BlistT[fd_50F6_0F18] = 0;
-    if (fd_3D57_0224[x] == 0)
+    dir = BlistT[Tindex];
+    BlistT[Tindex] = 0;
+    if (HoleMapB[x] == 0)
         MakeNewHoleB(x);
-    if (ExitHole(fd_3D57_0224[x], x, SRand8() + (dir & ANT_TYPE_WITHOUT_DIRECTION_MASK),
-                    BlistM[fd_50F6_0F18], BlistS[fd_50F6_0F18])) {
-        fd_3E1D_8180[x][y] = 0;
+    if (ExitHole(HoleMapB[x], x, SRand8() + (dir & ANT_TYPE_WITHOUT_DIRECTION_MASK),
+                    BlistM[Tindex], BlistS[Tindex])) {
+        LifeB[x][y] = 0;
         return 1;
     }
-    BlistT[fd_50F6_0F18] = dir;
-    BlistM[fd_50F6_0F18] = ANT_MODE_RANDOM;
+    BlistT[Tindex] = dir;
+    BlistM[Tindex] = ANT_MODE_RANDOM;
     return 0;
 }
 
@@ -977,27 +977,27 @@ int far GetOutB(int x)
 {
     int raw;
 
-    if (fd_3E1D_2180[x][0] == 0x18) {
-        raw = BlistT[fd_50F6_0F18];
-        BlistT[fd_50F6_0F18] = 0;
-        if (fd_3D57_0224[x] == 0)
+    if (MapB[x][0] == 0x18) {
+        raw = BlistT[Tindex];
+        BlistT[Tindex] = 0;
+        if (HoleMapB[x] == 0)
             MakeNewHoleB(x);
-        if (ExitHole(fd_3D57_0224[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK),
-                        BlistM[fd_50F6_0F18], BlistS[fd_50F6_0F18]) != 0) {
-            fd_3E1D_8180[x][1] = 0;
+        if (ExitHole(HoleMapB[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK),
+                        BlistM[Tindex], BlistS[Tindex]) != 0) {
+            LifeB[x][1] = 0;
             return 1;
         }
-        BlistT[fd_50F6_0F18] = raw;
-        BlistM[fd_50F6_0F18] = ANT_MODE_RANDOM;
+        BlistT[Tindex] = raw;
+        BlistM[Tindex] = ANT_MODE_RANDOM;
         return 0;
     }
-    if (fd_3E1D_4180[x][0] != 0)
-        fd_3E1D_4180[x][0]--;
+    if (ExitMapB[x][0] != 0)
+        ExitMapB[x][0]--;
     if (SRand2() != 0) {
-        if (x > 0 && IsItDirt(fd_3E1D_2180[x - 1][1]) != 0)
+        if (x > 0 && IsItDirt(MapB[x - 1][1]) != 0)
             DigTileThemB(x - 1, 1);
     } else {
-        if (x < 0x3f && IsItDirt(fd_3E1D_2180[x + 1][1]) != 0)
+        if (x < 0x3f && IsItDirt(MapB[x + 1][1]) != 0)
             DigTileThemB(x + 1, 1);
     }
     TryMoveDirB(x, 1, SRand8());

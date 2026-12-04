@@ -44,7 +44,7 @@ extern int far IsYellowAnt(int value);
 extern int far MeDir;
 extern int far MeType;
 extern void far MoveMyLife(int plane, int x, int y, int type, int dir);
-extern void far o22_39C7_0D21(int code);
+extern void far YellowDeath(int code);
 extern int far SRand8(void);
 extern void far snd_antlion_effect_noop(int, int, int, int, long, int);
 extern int far FindInAList(int x, int y);
@@ -237,7 +237,7 @@ void far DoAntLions(void)
                 }
                 if (IsYellowAnt(tile) == 1) {
                     MoveMyLife(1, LionListX[i], LionListY[i], MeType, MeDir);
-                    o22_39C7_0D21(2);
+                    YellowDeath(2);
                 } else {
                     if (SRand8() == 0)
                         snd_antlion_effect_noop(0x26, 0, 0, 0, 6000L, 10);

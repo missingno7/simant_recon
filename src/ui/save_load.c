@@ -43,9 +43,9 @@ extern int far ui_prompt_save_discard_cancel(int a);
 extern void far ui_message_acknowledge(char far *msg);
 extern int far ui_choice_prompt(char far *msg, int a);
 extern void far ui_message_transient(char far *msg);
-extern void far f_15D9_009C(void far *p, long a, int b);
-extern void far o11_35F5_0000(void);
-extern void far o11_35F5_0088(int a);
+extern void far EditMessage(void far *p, long a, int b);
+extern void far SetMenuEntries(void);
+extern void far PauseGame(int a);
 extern void far StopSong(void);
 extern void far WinPrintf(char far *fmt, ...);
 
@@ -80,8 +80,8 @@ extern int far MeLocX;
 extern int far MePlane;
 extern void far SetMyLife(int plane, int x, int y, int type, int dir, int life);
 extern void far FullCount(void);
-extern void far o15_384C_037F(void);
-extern void far f_0250_0FC4(int x, int y);
+extern void far SetDefaultWindows(void);
+extern void far CenterEdit(int x, int y);
 extern void far SetDefaultWindPrompt(int mode);
 
 int far SaveGame(int useLast);
@@ -138,13 +138,13 @@ int far LoadGame(void)
                 }
             }
             ok = 1;
-            f_15D9_009C(0L, -2L, 1);
+            EditMessage(0L, -2L, 1);
 done:
             close(fd);
         }
         if (ok) {
-            o11_35F5_0000();
-            o11_35F5_0088(1);
+            SetMenuEntries();
+            PauseGame(1);
             DoLoadInitializations();
             if (fd_3D57_07AA == 0)
                 StopSong();
@@ -591,8 +591,8 @@ void far DoLoadInitializations(void)
     if (MeMode == 0)
         SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 255);
     FullCount();
-    o15_384C_037F();
-    f_0250_0FC4(MeLocX, MeLocY);
+    SetDefaultWindows();
+    CenterEdit(MeLocX, MeLocY);
     SetDefaultWindPrompt(1);
 }
 

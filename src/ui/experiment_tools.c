@@ -126,7 +126,7 @@ void far DoTool(int x, int y)
 
 extern void far UpdateEdit(void);
 extern void far edit_post_update_noop(void);
-extern int _fastcall f_22BF_09B0(int win);
+extern int _fastcall win_IsWinOpen(int win);
 extern void far MakeDMap(int mode);
 extern void far DrawMap(void);
 
@@ -135,7 +135,7 @@ void far ReDrawMapEdit(int flags)
     if (win_IsWinInFront(WIN_EDIT)) {
         UpdateEdit();
         edit_post_update_noop();
-        if (!f_22BF_09B0(WIN_MAP))
+        if (!win_IsWinOpen(WIN_MAP))
             return;
         if (flags & 3)
             return;
@@ -146,7 +146,7 @@ void far ReDrawMapEdit(int flags)
 
     MakeDMap(1);
     DrawMap();
-    if (!f_22BF_09B0(WIN_EDIT))
+    if (!win_IsWinOpen(WIN_EDIT))
         return;
     if (flags & 3)
         return;
@@ -424,7 +424,7 @@ extern unsigned char far AlistT[];
 extern void far DeadAntHere(int x, int y, int type);
 extern int far SpidX;
 extern int far SpidY;
-extern void far f_0CDB_0DE0(void);
+extern void far KillSpider(void);
 extern int far FindInLionList(int x, int y);
 extern void far KillAntLion(int index);
 extern int far FindInBList(int x, int y, int life);
@@ -461,7 +461,7 @@ void far ExpKillAnts(int x, int y)
                     }
                 }
                 if ((SpidX >> 4) == kx && (SpidY >> 4) == ky)
-                    f_0CDB_0DE0();
+                    KillSpider();
                 v = MapA[kx][ky];
                 if (v >= 0x38 && v <= 0x3e)
                     KillAntLion(FindInLionList(kx, ky));

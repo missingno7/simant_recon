@@ -928,7 +928,7 @@
             {
               "path": "src/simulation/yard.c",
               "line": 877,
-              "anchor": "if (f_0BE8_0B83(CatX, CatY, DogX, DogY) <= 0x960)",
+              "anchor": "if (GetDis(CatX, CatY, DogX, DogY) <= 0x960)",
               "function": "SimCat"
             }
           ]
@@ -3069,7 +3069,7 @@
             {
               "path": "src/ui/yellow_commands.c",
               "line": 947,
-              "anchor": "SuserX = fd_50F6_047C;",
+              "anchor": "SuserX = MeLocX;",
               "function": "YellowCommandKey"
             }
           ]

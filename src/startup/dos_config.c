@@ -10,7 +10,7 @@
 #include "pt.h"
 
 static char g_6108 = 0;         /* /! option: memory check override */
-int g_610A = -1;
+int snd_requested_driver_mode = -1;
 static int g_610C[9] = { 0x6d60, 0, 0x6d61, 0x6d62, 0x6d61, 0x6d62, 0, 0x6d62, 0x6d63 };
 
 void far ReadConfig(void);
@@ -69,7 +69,7 @@ void far IBMInitStuff(int argc, char far * far *argv)
     struct Pt size;
     long t;
 
-    g_610A = -1;
+    snd_requested_driver_mode = -1;
     ReadConfig();
     for (i = 1; i < argc; i++) {
         if (argv[i][0] != '/')
@@ -119,7 +119,7 @@ void far IBMInitStuff(int argc, char far * far *argv)
             break;
         case 's':
             if (isdigit(v))
-                g_610A = v - '0';
+                snd_requested_driver_mode = v - '0';
             break;
         }
     }
@@ -257,5 +257,5 @@ fail:
         }
     }
     if (isdigit(lang))
-        g_610A = lang - '0';
+        snd_requested_driver_mode = lang - '0';
 }

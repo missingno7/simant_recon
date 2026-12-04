@@ -35,7 +35,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/maps_lists.c",
@@ -1676,7 +1676,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/maps_lists.c",
@@ -1696,185 +1696,185 @@
           "path": "src/simulation/black_nest.c",
           "function": "RaidInB",
           "line": 217,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (fd_3E1D_2180[x][y] >= 0x10 && fd_3E1D_2180[x][y] <= 0x13) {"
+          "anchor": "if (MapB[x][y] >= 0x10 && MapB[x][y] <= 0x13) {"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "RaidInB",
           "line": 217,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (fd_3E1D_2180[x][y] >= 0x10 && fd_3E1D_2180[x][y] <= 0x13) {"
+          "anchor": "if (MapB[x][y] >= 0x10 && MapB[x][y] <= 0x13) {"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDrownB",
           "line": 273,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (fd_3E1D_2180[x][y] < 0x14) {"
+          "anchor": "if (MapB[x][y] < 0x14) {"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DropFoodB",
           "line": 364,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "food = fd_3E1D_2180[x][y];"
+          "anchor": "food = MapB[x][y];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DropFoodB",
           "line": 366,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "write",
-          "anchor": "fd_3E1D_2180[x][y] = 0x10;"
+          "anchor": "MapB[x][y] = 0x10;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DropFoodB",
           "line": 369,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read_write",
-          "anchor": "fd_3E1D_2180[x][y]++;"
+          "anchor": "MapB[x][y]++;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 652,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (fd_3E1D_2180[dx][dy] >= 0x1c)"
+          "anchor": "if (MapB[dx][dy] >= 0x1c)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryEatFoodB",
           "line": 746,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "level = fd_3E1D_2180[x][y];"
+          "anchor": "level = MapB[x][y];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryEatFoodB",
           "line": 750,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "write",
-          "anchor": "fd_3E1D_2180[x][y] = SRand8();"
+          "anchor": "MapB[x][y] = SRand8();"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryEatFoodB",
           "line": 752,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read_write",
-          "anchor": "fd_3E1D_2180[x][y]--;"
+          "anchor": "MapB[x][y]--;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "EatFoodB",
           "line": 766,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (fd_3E1D_2180[x][y] == 0x10)"
+          "anchor": "if (MapB[x][y] == 0x10)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "EatFoodB",
           "line": 767,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "write",
-          "anchor": "fd_3E1D_2180[x][y] = SRand8();"
+          "anchor": "MapB[x][y] = SRand8();"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "EatFoodB",
           "line": 769,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read_write",
-          "anchor": "fd_3E1D_2180[x][y]--;"
+          "anchor": "MapB[x][y]--;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "StealFoodB",
           "line": 782,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (fd_3E1D_2180[x][y] == 0x10)"
+          "anchor": "if (MapB[x][y] == 0x10)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "StealFoodB",
           "line": 783,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "write",
-          "anchor": "fd_3E1D_2180[x][y] = SRand8();"
+          "anchor": "MapB[x][y] = SRand8();"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "StealFoodB",
           "line": 785,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read_write",
-          "anchor": "fd_3E1D_2180[x][y]--;"
+          "anchor": "MapB[x][y]--;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 819,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (fd_3E1D_2180[nx][ny] >= 0x30)"
+          "anchor": "if (MapB[nx][ny] >= 0x30)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 873,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "tile = fd_3E1D_2180[nx][ny];"
+          "anchor": "tile = MapB[nx][ny];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 927,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (fd_3E1D_2180[nx][ny] >= 0x30) {"
+          "anchor": "if (MapB[nx][ny] >= 0x30) {"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 938,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (IsItDirt(fd_3E1D_2180[nx][ny]))"
+          "anchor": "if (IsItDirt(MapB[nx][ny]))"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 980,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (fd_3E1D_2180[x][0] == 0x18) {"
+          "anchor": "if (MapB[x][0] == 0x18) {"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 997,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (x > 0 && IsItDirt(fd_3E1D_2180[x - 1][1]) != 0)"
+          "anchor": "if (x > 0 && IsItDirt(MapB[x - 1][1]) != 0)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 1000,
-          "spelling": "fd_3E1D_2180",
+          "spelling": "MapB",
           "role": "read",
-          "anchor": "if (x < 0x3f && IsItDirt(fd_3E1D_2180[x + 1][1]) != 0)"
+          "anchor": "if (x < 0x3f && IsItDirt(MapB[x + 1][1]) != 0)"
         },
         {
           "path": "src/simulation/digging.c",
@@ -2391,7 +2391,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/maps_lists.c",
@@ -3132,13 +3132,13 @@
           "anchors": [
             "caste = (attr & ANT_CASTE_MASK) >> 3;"
           ],
-          "normalized_tokens_sha256": "99ba4c6143e4ea7844dfecddd4501b5efe3960efd17bd3b5fa19c8af7ddb2e09"
+          "normalized_tokens_sha256": "7c615a2498833cddbdb419d75ca815ed5f18a21b173ec2a13566d3305c0e790f"
         },
         {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
           "anchors": [],
-          "normalized_tokens_sha256": "294f97f28916e346d553dab08f5bebdc85847c6d9684efd3ec49d5fe31719111"
+          "normalized_tokens_sha256": "3af96384110e10836435db52070ba40e00ab6045761eacc2e1803def8a83d5ea"
         }
       ],
       "unknowns": [
@@ -4000,33 +4000,33 @@
           "path": "src/simulation/yard.c",
           "function": "SimKidInside",
           "line": 737,
-          "spelling": "fd_3E1D_6180",
+          "spelling": "LifeA",
           "role": "read",
-          "anchor": "if (fd_3E1D_6180[i][frame] != 0) {"
+          "anchor": "if (LifeA[i][frame] != 0) {"
         },
         {
           "path": "src/simulation/yard.c",
           "function": "SimKidInside",
           "line": 741,
-          "spelling": "fd_3E1D_6180",
+          "spelling": "LifeA",
           "role": "write",
-          "anchor": "fd_3E1D_6180[i][frame] = AlistT[fd_50F6_0F18] = 0;"
+          "anchor": "LifeA[i][frame] = AlistT[Tindex] = 0;"
         },
         {
           "path": "src/simulation/yard.c",
           "function": "FootFall",
           "line": 1037,
-          "spelling": "fd_3E1D_6180",
+          "spelling": "LifeA",
           "role": "read",
-          "anchor": "if ((a = fd_3E1D_6180[i][j]) != 0) {"
+          "anchor": "if ((a = LifeA[i][j]) != 0) {"
         },
         {
           "path": "src/simulation/yard.c",
           "function": "MowerFall",
           "line": 1073,
-          "spelling": "fd_3E1D_6180",
+          "spelling": "LifeA",
           "role": "write",
-          "anchor": "AlistT[i] = fd_3E1D_6180[AlistX[i]][AlistY[i]] = 0;"
+          "anchor": "AlistT[i] = LifeA[AlistX[i]][AlistY[i]] = 0;"
         },
         {
           "path": "src/simulation/yard_creatures.c",
@@ -4338,13 +4338,13 @@
           "anchors": [
             "caste = (attr & ANT_CASTE_MASK) >> 3;"
           ],
-          "normalized_tokens_sha256": "99ba4c6143e4ea7844dfecddd4501b5efe3960efd17bd3b5fa19c8af7ddb2e09"
+          "normalized_tokens_sha256": "7c615a2498833cddbdb419d75ca815ed5f18a21b173ec2a13566d3305c0e790f"
         },
         {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
           "anchors": [],
-          "normalized_tokens_sha256": "294f97f28916e346d553dab08f5bebdc85847c6d9684efd3ec49d5fe31719111"
+          "normalized_tokens_sha256": "3af96384110e10836435db52070ba40e00ab6045761eacc2e1803def8a83d5ea"
         }
       ],
       "unknowns": [
@@ -4366,401 +4366,401 @@
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 98,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = 0;"
+          "anchor": "LifeB[x][y] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 166,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "caste = fd_3E1D_8180[x][y];"
+          "anchor": "caste = LifeB[x][y];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 177,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 185,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[i];"
+          "anchor": "LifeB[x][y] = BlistT[i];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "RaidInB",
           "line": 221,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "RaidInB",
           "line": 233,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "RaidOutB",
           "line": 247,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoRestB",
           "line": 257,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDrownB",
           "line": 279,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDrownB",
           "line": 281,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = 0;"
+          "anchor": "LifeB[x][y] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDrownB",
           "line": 282,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y];"
+          "anchor": "BlistT[Tindex] = LifeB[x][y];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 322,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 324,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistS[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistS[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 325,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y];"
+          "anchor": "BlistT[Tindex] = LifeB[x][y];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "CheckNestFightB",
           "line": 342,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "ant = fd_3E1D_8180[x][y];"
+          "anchor": "ant = LifeB[x][y];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "CheckNestFightB",
           "line": 351,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[index];"
+          "anchor": "LifeB[x][y] = BlistT[index];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimEggB",
           "line": 416,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = attr;"
+          "anchor": "LifeB[x][y] = attr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 447,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 460,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = t;"
+          "anchor": "LifeB[x][y] = t;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 465,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = t;"
+          "anchor": "LifeB[x][y] = t;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 469,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "QueenMoveB",
           "line": 554,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[newCol][newRow] = 0;"
+          "anchor": "LifeB[newCol][newRow] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "QueenMoveB",
           "line": 560,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[index];"
+          "anchor": "LifeB[x][y] = BlistT[index];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "KillTailB",
           "line": 586,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[BlistX[index]][BlistY[index]] = BlistT[index] = 0;"
+          "anchor": "LifeB[BlistX[index]][BlistY[index]] = BlistT[index] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LostHeadB",
           "line": 602,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "cell = fd_3E1D_8180[newX][newY];"
+          "anchor": "cell = LifeB[newX][newY];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LostTailB",
           "line": 623,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "cell = fd_3E1D_8180[newX][newY];"
+          "anchor": "cell = LifeB[newX][newY];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 654,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "if (fd_3E1D_8180[dx][dy] == 0xff)"
+          "anchor": "if (LifeB[dx][dy] == 0xff)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 657,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;"
+          "anchor": "LifeB[x][y] = BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 660,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[dx][dy] = BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;"
+          "anchor": "LifeB[dx][dy] = BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 661,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = 0;"
+          "anchor": "LifeB[x][y] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 664,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[dx][dy];"
+          "anchor": "BlistT[Tindex] = LifeB[dx][dy];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 682,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "cell = fd_3E1D_8180[x][y];"
+          "anchor": "cell = LifeB[x][y];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 694,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 810,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y] = newattr;"
+          "anchor": "BlistT[Tindex] = LifeB[x][y] = newattr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 821,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = 0;"
+          "anchor": "LifeB[x][y] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 822,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "if ((fd_3E1D_8180[nx][ny] & ANT_COLONY_RED_BIT)"
+          "anchor": "if ((LifeB[nx][ny] & ANT_COLONY_RED_BIT)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 823,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "&& (!f_10F7_003A(fd_3E1D_8180[nx][ny]) || MeColor != 0)"
+          "anchor": "&& (!IsYellowAnt(LifeB[nx][ny]) || MeColor != 0)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 828,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[nx][ny] = newattr;"
+          "anchor": "LifeB[nx][ny] = newattr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 860,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y] = newattr;"
+          "anchor": "BlistT[Tindex] = LifeB[x][y] = newattr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 886,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = 0;"
+          "anchor": "LifeB[x][y] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 887,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "if ((fd_3E1D_8180[nx][ny] & ANT_COLONY_RED_BIT)"
+          "anchor": "if ((LifeB[nx][ny] & ANT_COLONY_RED_BIT)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 888,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "&& (!f_10F7_003A(fd_3E1D_8180[nx][ny]) || MeColor != 0)"
+          "anchor": "&& (!IsYellowAnt(LifeB[nx][ny]) || MeColor != 0)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 893,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[nx][ny] = newattr;"
+          "anchor": "LifeB[nx][ny] = newattr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 918,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y] = newattr;"
+          "anchor": "BlistT[Tindex] = LifeB[x][y] = newattr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 940,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = 0;"
+          "anchor": "LifeB[x][y] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 941,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "if ((fd_3E1D_8180[nx][ny] & ANT_COLONY_RED_BIT)"
+          "anchor": "if ((LifeB[nx][ny] & ANT_COLONY_RED_BIT)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 942,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "read",
-          "anchor": "&& (!f_10F7_003A(fd_3E1D_8180[nx][ny]) || MeColor != 0)"
+          "anchor": "&& (!IsYellowAnt(LifeB[nx][ny]) || MeColor != 0)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 945,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[nx][ny] = (BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;"
+          "anchor": "BlistT[Tindex] = LifeB[nx][ny] = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LeaveNestB",
           "line": 967,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][y] = 0;"
+          "anchor": "LifeB[x][y] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 987,
-          "spelling": "fd_3E1D_8180",
+          "spelling": "LifeB",
           "role": "write",
-          "anchor": "fd_3E1D_8180[x][1] = 0;"
+          "anchor": "LifeB[x][1] = 0;"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -5086,13 +5086,13 @@
           "anchors": [
             "caste = (attr & ANT_CASTE_MASK) >> 3;"
           ],
-          "normalized_tokens_sha256": "99ba4c6143e4ea7844dfecddd4501b5efe3960efd17bd3b5fa19c8af7ddb2e09"
+          "normalized_tokens_sha256": "7c615a2498833cddbdb419d75ca815ed5f18a21b173ec2a13566d3305c0e790f"
         },
         {
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
           "anchors": [],
-          "normalized_tokens_sha256": "294f97f28916e346d553dab08f5bebdc85847c6d9684efd3ec49d5fe31719111"
+          "normalized_tokens_sha256": "3af96384110e10836435db52070ba40e00ab6045761eacc2e1803def8a83d5ea"
         }
       ],
       "unknowns": [
@@ -5756,7 +5756,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "unknowns": [
@@ -5770,25 +5770,25 @@
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 928,
-          "spelling": "fd_3E1D_4180",
+          "spelling": "ExitMapB",
           "role": "read_write",
-          "anchor": "fd_3E1D_4180[x][y]--;"
+          "anchor": "ExitMapB[x][y]--;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 994,
-          "spelling": "fd_3E1D_4180",
+          "spelling": "ExitMapB",
           "role": "read",
-          "anchor": "if (fd_3E1D_4180[x][0] != 0)"
+          "anchor": "if (ExitMapB[x][0] != 0)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 995,
-          "spelling": "fd_3E1D_4180",
+          "spelling": "ExitMapB",
           "role": "read_write",
-          "anchor": "fd_3E1D_4180[x][0]--;"
+          "anchor": "ExitMapB[x][0]--;"
         },
         {
           "path": "src/simulation/digging.c",
@@ -5999,7 +5999,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "unknowns": [
@@ -6254,7 +6254,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "unknowns": [],
@@ -6564,7 +6564,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "unknowns": [],
@@ -6867,7 +6867,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "unknowns": [],
@@ -7170,7 +7170,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "unknowns": [],
@@ -7451,7 +7451,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "unknowns": [],
@@ -7713,7 +7713,7 @@
           "anchors": [
             "PherMapF[count][x] = 0;"
           ],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/world_generation.c",
@@ -7941,33 +7941,33 @@
           "path": "src/simulation/black_nest.c",
           "function": "LeaveNestB",
           "line": 963,
-          "spelling": "fd_3D57_0224",
+          "spelling": "HoleMapB",
           "role": "read",
-          "anchor": "if (fd_3D57_0224[x] == 0)"
+          "anchor": "if (HoleMapB[x] == 0)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LeaveNestB",
           "line": 965,
-          "spelling": "fd_3D57_0224",
+          "spelling": "HoleMapB",
           "role": "read",
-          "anchor": "if (ExitHole(fd_3D57_0224[x], x, SRand8() + (dir & ANT_TYPE_WITHOUT_DIRECTION_MASK),"
+          "anchor": "if (ExitHole(HoleMapB[x], x, SRand8() + (dir & ANT_TYPE_WITHOUT_DIRECTION_MASK),"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 983,
-          "spelling": "fd_3D57_0224",
+          "spelling": "HoleMapB",
           "role": "read",
-          "anchor": "if (fd_3D57_0224[x] == 0)"
+          "anchor": "if (HoleMapB[x] == 0)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 985,
-          "spelling": "fd_3D57_0224",
+          "spelling": "HoleMapB",
           "role": "read",
-          "anchor": "if (ExitHole(fd_3D57_0224[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK),"
+          "anchor": "if (ExitHole(HoleMapB[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK),"
         },
         {
           "path": "src/simulation/digging.c",
@@ -8299,7 +8299,7 @@
           "line": 876,
           "spelling": "HoleMapR",
           "role": "read",
-          "anchor": "if (f_0EC1_0437(HoleMapR[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK),"
+          "anchor": "if (ExitHole(HoleMapR[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK),"
         },
         {
           "path": "src/simulation/surface_ants.c",
@@ -9479,7 +9479,7 @@
             "YMapSeeds[0][i]",
             "YMapSeeds[*(CurYardPnt + 1)][*CurYardPnt]"
           ],
-          "normalized_tokens_sha256": "25dd226630ada8368817d118a9c0aa381b1a73911063b53745c2fcc9fbb66de1"
+          "normalized_tokens_sha256": "ebc8a3734c21a31decab34dd681fe4ee84b839644a53222b55f7142ff23aa910"
         },
         {
           "path": "src/ui/view_commands.c",
@@ -9623,81 +9623,81 @@
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 472,
-          "spelling": "fd_3D57_0000",
+          "spelling": "Dx8",
           "role": "read",
-          "anchor": "nx = fd_3D57_0000[(attr ^ 4) & 7] + x;"
+          "anchor": "nx = Dx8[(attr ^ 4) & 7] + x;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetBestDir",
           "line": 512,
-          "spelling": "fd_3D57_0000",
+          "spelling": "Dx8",
           "role": "read",
-          "anchor": "nx = fd_3D57_0000[dir] + x;"
+          "anchor": "nx = Dx8[dir] + x;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "QueenMoveB",
           "line": 552,
-          "spelling": "fd_3D57_0000",
+          "spelling": "Dx8",
           "role": "read",
-          "anchor": "newCol = x + fd_3D57_0000[opp];"
+          "anchor": "newCol = x + Dx8[opp];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "MakeNewTailB",
           "line": 579,
-          "spelling": "fd_3D57_0000",
+          "spelling": "Dx8",
           "role": "read",
-          "anchor": "life = BlistX[index] + fd_3D57_0000[direction];"
+          "anchor": "life = BlistX[index] + Dx8[direction];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LostHeadB",
           "line": 599,
-          "spelling": "fd_3D57_0000",
+          "spelling": "Dx8",
           "role": "read",
-          "anchor": "newX = x + fd_3D57_0000[dir];"
+          "anchor": "newX = x + Dx8[dir];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LostTailB",
           "line": 620,
-          "spelling": "fd_3D57_0000",
+          "spelling": "Dx8",
           "role": "read",
-          "anchor": "newX = x + fd_3D57_0000[dir];"
+          "anchor": "newX = x + Dx8[dir];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 642,
-          "spelling": "fd_3D57_0000",
+          "spelling": "Dx8",
           "role": "read",
-          "anchor": "dx = fd_3D57_0000[dir] + x;"
+          "anchor": "dx = Dx8[dir] + x;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 811,
-          "spelling": "fd_3D57_0000",
+          "spelling": "Dx8",
           "role": "read",
-          "anchor": "nx = fd_3D57_0000[dir] + x;"
+          "anchor": "nx = Dx8[dir] + x;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 865,
-          "spelling": "fd_3D57_0000",
+          "spelling": "Dx8",
           "role": "read",
-          "anchor": "nx = fd_3D57_0000[dir] + x;"
+          "anchor": "nx = Dx8[dir] + x;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 919,
-          "spelling": "fd_3D57_0000",
+          "spelling": "Dx8",
           "role": "read",
-          "anchor": "nx = fd_3D57_0000[dir] + x;"
+          "anchor": "nx = Dx8[dir] + x;"
         },
         {
           "path": "src/simulation/digging.c",
@@ -10119,9 +10119,9 @@
           "path": "src/simulation/yard.c",
           "function": "SimCat",
           "line": 845,
-          "spelling": "fd_3D57_0000",
+          "spelling": "Dx8",
           "role": "read",
-          "anchor": "newX = CatX + fd_3D57_0000[CatDir] * 4;"
+          "anchor": "newX = CatX + Dx8[CatDir] * 4;"
         },
         {
           "path": "src/simulation/yard_creatures.c",
@@ -10273,7 +10273,7 @@
           "line": 1016,
           "spelling": "Dx8",
           "role": "read",
-          "anchor": "YellowBirth(fd_50F6_048C, fd_50F6_047C + Dx8[MeDir ^ 4] * 2,"
+          "anchor": "YellowBirth(MePlane, MeLocX + Dx8[MeDir ^ 4] * 2,"
         }
       ],
       "readers": [
@@ -10494,81 +10494,81 @@
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 473,
-          "spelling": "fd_3D57_0008",
+          "spelling": "Dy8",
           "role": "read",
-          "anchor": "ny = fd_3D57_0008[(attr ^ 4) & 7] + y;"
+          "anchor": "ny = Dy8[(attr ^ 4) & 7] + y;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetBestDir",
           "line": 513,
-          "spelling": "fd_3D57_0008",
+          "spelling": "Dy8",
           "role": "read",
-          "anchor": "ny = fd_3D57_0008[dir] + y;"
+          "anchor": "ny = Dy8[dir] + y;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "QueenMoveB",
           "line": 553,
-          "spelling": "fd_3D57_0008",
+          "spelling": "Dy8",
           "role": "read",
-          "anchor": "newRow = y + fd_3D57_0008[opp];"
+          "anchor": "newRow = y + Dy8[opp];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "MakeNewTailB",
           "line": 580,
-          "spelling": "fd_3D57_0008",
+          "spelling": "Dy8",
           "role": "read",
-          "anchor": "column = BlistY[index] + fd_3D57_0008[direction];"
+          "anchor": "column = BlistY[index] + Dy8[direction];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LostHeadB",
           "line": 598,
-          "spelling": "fd_3D57_0008",
+          "spelling": "Dy8",
           "role": "read",
-          "anchor": "newY = fd_3D57_0008[dir];"
+          "anchor": "newY = Dy8[dir];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LostTailB",
           "line": 619,
-          "spelling": "fd_3D57_0008",
+          "spelling": "Dy8",
           "role": "read",
-          "anchor": "newY = fd_3D57_0008[dir];"
+          "anchor": "newY = Dy8[dir];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 643,
-          "spelling": "fd_3D57_0008",
+          "spelling": "Dy8",
           "role": "read",
-          "anchor": "dy = fd_3D57_0008[dir] + y;"
+          "anchor": "dy = Dy8[dir] + y;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 812,
-          "spelling": "fd_3D57_0008",
+          "spelling": "Dy8",
           "role": "read",
-          "anchor": "ny = fd_3D57_0008[dir] + y;"
+          "anchor": "ny = Dy8[dir] + y;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 866,
-          "spelling": "fd_3D57_0008",
+          "spelling": "Dy8",
           "role": "read",
-          "anchor": "ny = fd_3D57_0008[dir] + y;"
+          "anchor": "ny = Dy8[dir] + y;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 920,
-          "spelling": "fd_3D57_0008",
+          "spelling": "Dy8",
           "role": "read",
-          "anchor": "ny = fd_3D57_0008[dir] + y;"
+          "anchor": "ny = Dy8[dir] + y;"
         },
         {
           "path": "src/simulation/digging.c",
@@ -10990,9 +10990,9 @@
           "path": "src/simulation/yard.c",
           "function": "SimCat",
           "line": 846,
-          "spelling": "fd_3D57_0008",
+          "spelling": "Dy8",
           "role": "read",
-          "anchor": "newY = CatY + fd_3D57_0008[CatDir] * 4;"
+          "anchor": "newY = CatY + Dy8[CatDir] * 4;"
         },
         {
           "path": "src/simulation/yard_creatures.c",
@@ -11144,7 +11144,7 @@
           "line": 1017,
           "spelling": "Dy8",
           "role": "read",
-          "anchor": "fd_50F6_048A + Dy8[MeDir ^ 4] * 2, 0x10, 1);"
+          "anchor": "MeLocY + Dy8[MeDir ^ 4] * 2, 0x10, 1);"
         }
       ],
       "readers": [
@@ -12890,9 +12890,9 @@
           "path": "src/simulation/yard.c",
           "function": "SimRain",
           "line": 257,
-          "spelling": "fd_50F6_0F24",
+          "spelling": "TERRAINset",
           "role": "read",
-          "anchor": "if (fd_50F6_0F24 != 1) {            /* TERRAINset */"
+          "anchor": "if (TERRAINset != 1) {            /* TERRAINset */"
         },
         {
           "path": "src/simulation/yard_creatures.c",
@@ -13278,9 +13278,9 @@
           "path": "src/simulation/food_water_counts.c",
           "function": "FoodFall",
           "anchors": [
-            "food_walk_dx[fd_50F6_0F3A]"
+            "food_walk_dx[DROPdir]"
           ],
-          "normalized_tokens_sha256": "602b543576e56a12e24dc98f1adc8876ac632cbf30f083213badbdf2fdeaebdf"
+          "normalized_tokens_sha256": "4a485c58574c9bea975e5c21d280790060f38591345d797846df73fb129283c5"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -13323,17 +13323,17 @@
           "path": "src/simulation/food_water_counts.c",
           "function": "FoodFall",
           "line": 394,
-          "spelling": "fd_50F6_0F3A",
+          "spelling": "DROPdir",
           "role": "read",
-          "anchor": "x += food_walk_dx[fd_50F6_0F3A];"
+          "anchor": "x += food_walk_dx[DROPdir];"
         },
         {
           "path": "src/simulation/food_water_counts.c",
           "function": "FoodFall",
           "line": 395,
-          "spelling": "fd_50F6_0F3A",
+          "spelling": "DROPdir",
           "role": "read",
-          "anchor": "y += food_walk_dy[fd_50F6_0F3A];"
+          "anchor": "y += food_walk_dy[DROPdir];"
         },
         {
           "path": "src/simulation/map_patches.c",
@@ -13419,7 +13419,7 @@
       "id": "Tindex",
       "kind": "global",
       "status": "established-with-explicit-limits",
-      "meaning": "Shared currently iterated ant-list index (spelling aliases fd_50F6_0F18 etc). It is not a terrain task; storage grouping terrain_task.c is ours.",
+      "meaning": "Shared currently iterated ant-list index (spelling aliases Tindex etc). It is not a terrain task; storage grouping terrain_task.c is ours.",
       "units": "ant-list array index",
       "valid_range": "Depends on active surface/black/red list; -1 after some exhausted loops.",
       "dimensions": [],
@@ -13432,9 +13432,9 @@
           "path": "src/simulation/black_nest.c",
           "function": "DoAntSimB",
           "anchors": [
-            "fd_50F6_0F18 = ListIndexB;"
+            "Tindex = ListIndexB;"
           ],
-          "normalized_tokens_sha256": "1ed9634ac36343bee2ebf5a2c20b50a870a7cbd6101375616310a84e8c93eade"
+          "normalized_tokens_sha256": "95b9602936cce2c12c6f62e94973c35c9bf382ba93378e2aeb69687dd6058fad"
         }
       ],
       "unknowns": [
@@ -13446,881 +13446,881 @@
           "path": "src/simulation/black_nest.c",
           "function": "DoAntSimB",
           "line": 43,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "write",
-          "anchor": "fd_50F6_0F18 = ListIndexB;"
+          "anchor": "Tindex = ListIndexB;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoAntSimB",
           "line": 44,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "while (fd_50F6_0F18 > 0) {"
+          "anchor": "while (Tindex > 0) {"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoAntSimB",
           "line": 45,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read_write",
-          "anchor": "--fd_50F6_0F18;"
+          "anchor": "--Tindex;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoAntSimB",
           "line": 46,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "x = BlistX[fd_50F6_0F18];"
+          "anchor": "x = BlistX[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoAntSimB",
           "line": 47,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "y = BlistY[fd_50F6_0F18] & 0xff;"
+          "anchor": "y = BlistY[Tindex] & 0xff;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoAntSimB",
           "line": 48,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "attr = BlistT[fd_50F6_0F18];"
+          "anchor": "attr = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 94,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "t = BlistM[fd_50F6_0F18];"
+          "anchor": "t = BlistM[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 97,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = 0;"
+          "anchor": "BlistT[Tindex] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 146,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = ANT_MODE_REPRODUCTIVE_EXIT;"
+          "anchor": "BlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 160,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "task = BlistM[fd_50F6_0F18];"
+          "anchor": "task = BlistM[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 168,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "YellowFight(2, fd_50F6_0F18);"
+          "anchor": "YellowFight(2, Tindex);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 175,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = ANT_MODE_RETURN_FOOD;"
+          "anchor": "BlistM[Tindex] = ANT_MODE_RETURN_FOOD;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 176,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] |= 8;"
+          "anchor": "BlistT[Tindex] |= 8;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 177,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "line": 182,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = 0;"
+          "anchor": "BlistT[Tindex] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "RaidInB",
           "line": 219,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = ANT_MODE_RETURN_FOOD;"
+          "anchor": "BlistM[Tindex] = ANT_MODE_RETURN_FOOD;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "RaidInB",
           "line": 220,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] |= 8;"
+          "anchor": "BlistT[Tindex] |= 8;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "RaidInB",
           "line": 221,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "RaidInB",
           "line": 232,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = ANT_MODE_NEST;"
+          "anchor": "BlistM[Tindex] = ANT_MODE_NEST;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "RaidInB",
           "line": 233,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "RaidOutB",
           "line": 247,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoRestB",
           "line": 257,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoRestB",
           "line": 259,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "type = BlistT[fd_50F6_0F18];"
+          "anchor": "type = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoRestB",
           "line": 260,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_0976((type & ANT_CASTE_MASK) >> 3, type);"
+          "anchor": "BlistM[Tindex] = GetNewMode((type & ANT_CASTE_MASK) >> 3, type);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDrownB",
           "line": 274,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_099B((attr & ANT_CASTE_MASK) >> 3);"
+          "anchor": "BlistM[Tindex] = GetNewModeB((attr & ANT_CASTE_MASK) >> 3);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDrownB",
           "line": 278,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = attr;"
+          "anchor": "BlistT[Tindex] = attr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDrownB",
           "line": 279,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDrownB",
           "line": 282,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y];"
+          "anchor": "BlistT[Tindex] = LifeB[x][y];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoRandB",
           "line": 293,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+          "anchor": "BlistM[Tindex] = GetNewModeB(caste);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 321,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = (BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);"
+          "anchor": "BlistT[Tindex] = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 321,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = (BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);"
+          "anchor": "BlistT[Tindex] = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 322,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 324,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistS[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistS[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 325,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y];"
+          "anchor": "BlistT[Tindex] = LifeB[x][y];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 326,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "if ((BlistT[fd_50F6_0F18] & ANT_CASTE_MASK) == 0x60)"
+          "anchor": "if ((BlistT[Tindex] & ANT_CASTE_MASK) == 0x60)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 327,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "MakeNewTailB(fd_50F6_0F18);"
+          "anchor": "MakeNewTailB(Tindex);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 328,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "if (BlistT[fd_50F6_0F18] & ANT_COLONY_RED_BIT)"
+          "anchor": "if (BlistT[Tindex] & ANT_COLONY_RED_BIT)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 329,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = ANT_MODE_ATTACK;"
+          "anchor": "BlistM[Tindex] = ANT_MODE_ATTACK;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 331,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_0976((BlistT[fd_50F6_0F18] & ANT_CASTE_MASK) >> 3, BlistT[fd_50F6_0F18]);"
+          "anchor": "BlistM[Tindex] = GetNewMode((BlistT[Tindex] & ANT_CASTE_MASK) >> 3, BlistT[Tindex]);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 331,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_0976((BlistT[fd_50F6_0F18] & ANT_CASTE_MASK) >> 3, BlistT[fd_50F6_0F18]);"
+          "anchor": "BlistM[Tindex] = GetNewMode((BlistT[Tindex] & ANT_CASTE_MASK) >> 3, BlistT[Tindex]);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestFightB",
           "line": 331,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_0976((BlistT[fd_50F6_0F18] & ANT_CASTE_MASK) >> 3, BlistT[fd_50F6_0F18]);"
+          "anchor": "BlistM[Tindex] = GetNewMode((BlistT[Tindex] & ANT_CASTE_MASK) >> 3, BlistT[Tindex]);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "CheckNestFightB",
           "line": 344,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "YellowFight(2, fd_50F6_0F18);"
+          "anchor": "YellowFight(2, Tindex);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DropFoodB",
           "line": 373,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "if (BlistT[fd_50F6_0F18] & 8)"
+          "anchor": "if (BlistT[Tindex] & 8)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DropFoodB",
           "line": 374,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] -= 8;"
+          "anchor": "BlistT[Tindex] -= 8;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimEggB",
           "line": 392,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "attr = BlistT[fd_50F6_0F18];"
+          "anchor": "attr = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimEggB",
           "line": 405,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = ANT_MODE_NEST;"
+          "anchor": "BlistM[Tindex] = ANT_MODE_NEST;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimEggB",
           "line": 407,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_099B(mode);"
+          "anchor": "BlistM[Tindex] = GetNewModeB(mode);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimEggB",
           "line": 417,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = attr;"
+          "anchor": "BlistT[Tindex] = attr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimEggB",
           "line": 418,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistS[fd_50F6_0F18] = 0;"
+          "anchor": "BlistS[Tindex] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 446,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = 0;"
+          "anchor": "BlistT[Tindex] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 447,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 454,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "t = BlistT[fd_50F6_0F18];"
+          "anchor": "t = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 457,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = 0;"
+          "anchor": "BlistT[Tindex] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 464,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "t = BlistT[fd_50F6_0F18];"
+          "anchor": "t = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 468,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = 0;"
+          "anchor": "BlistT[Tindex] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "SimQueenB",
           "line": 469,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 656,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "if (BlistX[fd_50F6_0F18] < 0x80) {"
+          "anchor": "if (BlistX[Tindex] < 0x80) {"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 657,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;"
+          "anchor": "LifeB[x][y] = BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 660,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[dx][dy] = BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;"
+          "anchor": "LifeB[dx][dy] = BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 662,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistX[fd_50F6_0F18] = (unsigned char)dx;"
+          "anchor": "BlistX[Tindex] = (unsigned char)dx;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 663,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistY[fd_50F6_0F18] = (unsigned char)dy;"
+          "anchor": "BlistY[Tindex] = (unsigned char)dy;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryMoveDirB",
           "line": 664,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[dx][dy];"
+          "anchor": "BlistT[Tindex] = LifeB[dx][dy];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 681,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "load = BlistS[fd_50F6_0F18] & 7;"
+          "anchor": "load = BlistS[Tindex] & 7;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 683,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "food = BlistS[fd_50F6_0F18] >> 3;"
+          "anchor": "food = BlistS[Tindex] >> 3;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 688,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistS[fd_50F6_0F18] = load | 8;"
+          "anchor": "BlistS[Tindex] = load | 8;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 692,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] += 8;"
+          "anchor": "BlistT[Tindex] += 8;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 694,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_8180[x][y] = BlistT[fd_50F6_0F18];"
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 695,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistS[fd_50F6_0F18] = 8;"
+          "anchor": "BlistS[Tindex] = 8;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 696,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+          "anchor": "BlistM[Tindex] = GetNewModeB(caste);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 706,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistS[fd_50F6_0F18] = 0;"
+          "anchor": "BlistS[Tindex] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 716,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] -= 8;"
+          "anchor": "BlistT[Tindex] -= 8;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 717,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistS[fd_50F6_0F18] = cell;"
+          "anchor": "BlistS[Tindex] = cell;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 723,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+          "anchor": "BlistM[Tindex] = GetNewModeB(caste);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoNestingB",
           "line": 730,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+          "anchor": "BlistM[Tindex] = GetNewModeB(caste);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 810,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y] = newattr;"
+          "anchor": "BlistT[Tindex] = LifeB[x][y] = newattr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 826,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "newattr = (BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;"
+          "anchor": "newattr = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 827,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = newattr;"
+          "anchor": "BlistT[Tindex] = newattr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 829,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistX[fd_50F6_0F18] = nx;"
+          "anchor": "BlistX[Tindex] = nx;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 830,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistY[fd_50F6_0F18] = ny;"
+          "anchor": "BlistY[Tindex] = ny;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoFoodInB",
           "line": 836,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_099B((attr & ANT_CASTE_MASK) >> 3);"
+          "anchor": "BlistM[Tindex] = GetNewModeB((attr & ANT_CASTE_MASK) >> 3);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 854,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+          "anchor": "BlistM[Tindex] = GetNewModeB(caste);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 860,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y] = newattr;"
+          "anchor": "BlistT[Tindex] = LifeB[x][y] = newattr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 862,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+          "anchor": "BlistM[Tindex] = GetNewModeB(caste);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 878,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] += 0x18;"
+          "anchor": "BlistT[Tindex] += 0x18;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 879,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = ANT_MODE_DIG_OUT;"
+          "anchor": "BlistM[Tindex] = ANT_MODE_DIG_OUT;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 882,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+          "anchor": "BlistM[Tindex] = GetNewModeB(caste);"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 891,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "newattr = (BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;"
+          "anchor": "newattr = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 892,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = newattr;"
+          "anchor": "BlistT[Tindex] = newattr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 894,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistX[fd_50F6_0F18] = nx;"
+          "anchor": "BlistX[Tindex] = nx;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigInB",
           "line": 895,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistY[fd_50F6_0F18] = ny;"
+          "anchor": "BlistY[Tindex] = ny;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 918,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[x][y] = newattr;"
+          "anchor": "BlistT[Tindex] = LifeB[x][y] = newattr;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 931,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] -= 0x18;"
+          "anchor": "BlistT[Tindex] -= 0x18;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 932,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = ANT_MODE_DIG_IN;"
+          "anchor": "BlistM[Tindex] = ANT_MODE_DIG_IN;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 935,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = ANT_MODE_DIG_IN;"
+          "anchor": "BlistM[Tindex] = ANT_MODE_DIG_IN;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 945,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[nx][ny] = (BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;"
+          "anchor": "BlistT[Tindex] = LifeB[nx][ny] = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 945,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = fd_3E1D_8180[nx][ny] = (BlistT[fd_50F6_0F18] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;"
+          "anchor": "BlistT[Tindex] = LifeB[nx][ny] = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) | dir;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 946,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistX[fd_50F6_0F18] = nx;"
+          "anchor": "BlistX[Tindex] = nx;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "line": 947,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistY[fd_50F6_0F18] = ny;"
+          "anchor": "BlistY[Tindex] = ny;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LeaveNestB",
           "line": 961,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "dir = BlistT[fd_50F6_0F18];"
+          "anchor": "dir = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LeaveNestB",
           "line": 962,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = 0;"
+          "anchor": "BlistT[Tindex] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LeaveNestB",
           "line": 966,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18], BlistS[fd_50F6_0F18])) {"
+          "anchor": "BlistM[Tindex], BlistS[Tindex])) {"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LeaveNestB",
           "line": 966,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18], BlistS[fd_50F6_0F18])) {"
+          "anchor": "BlistM[Tindex], BlistS[Tindex])) {"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LeaveNestB",
           "line": 970,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = dir;"
+          "anchor": "BlistT[Tindex] = dir;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "LeaveNestB",
           "line": 971,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = ANT_MODE_RANDOM;"
+          "anchor": "BlistM[Tindex] = ANT_MODE_RANDOM;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 981,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "raw = BlistT[fd_50F6_0F18];"
+          "anchor": "raw = BlistT[Tindex];"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 982,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = 0;"
+          "anchor": "BlistT[Tindex] = 0;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 986,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18], BlistS[fd_50F6_0F18]) != 0) {"
+          "anchor": "BlistM[Tindex], BlistS[Tindex]) != 0) {"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 986,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18], BlistS[fd_50F6_0F18]) != 0) {"
+          "anchor": "BlistM[Tindex], BlistS[Tindex]) != 0) {"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 990,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistT[fd_50F6_0F18] = raw;"
+          "anchor": "BlistT[Tindex] = raw;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "line": 991,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "BlistM[fd_50F6_0F18] = ANT_MODE_RANDOM;"
+          "anchor": "BlistM[Tindex] = ANT_MODE_RANDOM;"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -14576,7 +14576,7 @@
           "line": 322,
           "spelling": "Tindex",
           "role": "read",
-          "anchor": "RlistM[Tindex] = f_1383_0976((type & ANT_CASTE_MASK) >> 3, type);"
+          "anchor": "RlistM[Tindex] = GetNewMode((type & ANT_CASTE_MASK) >> 3, type);"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -14584,7 +14584,7 @@
           "line": 332,
           "spelling": "Tindex",
           "role": "read",
-          "anchor": "RlistM[Tindex] = f_1383_0A30((attr & ANT_CASTE_MASK) >> 3);"
+          "anchor": "RlistM[Tindex] = GetNewModeR((attr & ANT_CASTE_MASK) >> 3);"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -14608,7 +14608,7 @@
           "line": 350,
           "spelling": "Tindex",
           "role": "read",
-          "anchor": "RlistM[Tindex] = f_1383_0A30(modeArg);"
+          "anchor": "RlistM[Tindex] = GetNewModeR(modeArg);"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -14736,7 +14736,7 @@
           "line": 439,
           "spelling": "Tindex",
           "role": "read",
-          "anchor": "RlistM[Tindex] = f_1383_0A30(mode);"
+          "anchor": "RlistM[Tindex] = GetNewModeR(mode);"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -14856,7 +14856,7 @@
           "line": 631,
           "spelling": "Tindex",
           "role": "read",
-          "anchor": "RlistM[Tindex] = f_1383_0A30(caste);"
+          "anchor": "RlistM[Tindex] = GetNewModeR(caste);"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -14872,7 +14872,7 @@
           "line": 648,
           "spelling": "Tindex",
           "role": "read",
-          "anchor": "RlistM[Tindex] = f_1383_0A30(caste);"
+          "anchor": "RlistM[Tindex] = GetNewModeR(caste);"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -14880,7 +14880,7 @@
           "line": 655,
           "spelling": "Tindex",
           "role": "read",
-          "anchor": "RlistM[Tindex] = f_1383_0A30(caste);"
+          "anchor": "RlistM[Tindex] = GetNewModeR(caste);"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -14888,7 +14888,7 @@
           "line": 731,
           "spelling": "Tindex",
           "role": "read",
-          "anchor": "RlistM[Tindex] = f_1383_0A30((attr & ANT_CASTE_MASK) >> 3);"
+          "anchor": "RlistM[Tindex] = GetNewModeR((attr & ANT_CASTE_MASK) >> 3);"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -14936,7 +14936,7 @@
           "line": 765,
           "spelling": "Tindex",
           "role": "read",
-          "anchor": "RlistM[Tindex] = f_1383_0A30(caste);"
+          "anchor": "RlistM[Tindex] = GetNewModeR(caste);"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -14952,7 +14952,7 @@
           "line": 775,
           "spelling": "Tindex",
           "role": "read",
-          "anchor": "RlistM[Tindex] = f_1383_0A30(caste);"
+          "anchor": "RlistM[Tindex] = GetNewModeR(caste);"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -15384,39 +15384,39 @@
           "line": 1156,
           "spelling": "Tindex",
           "role": "read",
-          "anchor": "AlistM[Tindex] = f_1383_0976((AlistT[index] & ANT_CASTE_MASK) >> 3, AlistT[index]);"
+          "anchor": "AlistM[Tindex] = GetNewMode((AlistT[index] & ANT_CASTE_MASK) >> 3, AlistT[index]);"
         },
         {
           "path": "src/simulation/yard.c",
           "function": "SimKidInside",
           "line": 738,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "write",
-          "anchor": "fd_50F6_0F18 = f_0EC1_0291(i, frame);"
+          "anchor": "Tindex = FindInAList(i, frame);"
         },
         {
           "path": "src/simulation/yard.c",
           "function": "SimKidInside",
           "line": 739,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "if (fd_50F6_0F18 >= 0) {"
+          "anchor": "if (Tindex >= 0) {"
         },
         {
           "path": "src/simulation/yard.c",
           "function": "SimKidInside",
           "line": 740,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "DeadAntHere(i, frame, AlistT[fd_50F6_0F18] & 0x80);"
+          "anchor": "DeadAntHere(i, frame, AlistT[Tindex] & 0x80);"
         },
         {
           "path": "src/simulation/yard.c",
           "function": "SimKidInside",
           "line": 741,
-          "spelling": "fd_50F6_0F18",
+          "spelling": "Tindex",
           "role": "read",
-          "anchor": "fd_3E1D_6180[i][frame] = AlistT[fd_50F6_0F18] = 0;"
+          "anchor": "LifeA[i][frame] = AlistT[Tindex] = 0;"
         },
         {
           "path": "src/ui/experiment_tools.c",
@@ -15600,7 +15600,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/digging.c",
@@ -15773,7 +15773,7 @@
           "path": "src/simulation/black_nest.c",
           "function": "QueenMoveB",
           "anchors": [],
-          "normalized_tokens_sha256": "4032c0b661ba706e329de7af4d6480cb3d3f2587244945f2261ae49b0facf2c8"
+          "normalized_tokens_sha256": "bc36c5f1ec8473d9e387c38d58269faad9f5a1f6d038c826bc1ac4e21c939ba9"
         }
       ],
       "unknowns": [
@@ -15881,7 +15881,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/digging.c",
@@ -16054,7 +16054,7 @@
           "path": "src/simulation/black_nest.c",
           "function": "QueenMoveB",
           "anchors": [],
-          "normalized_tokens_sha256": "4032c0b661ba706e329de7af4d6480cb3d3f2587244945f2261ae49b0facf2c8"
+          "normalized_tokens_sha256": "bc36c5f1ec8473d9e387c38d58269faad9f5a1f6d038c826bc1ac4e21c939ba9"
         }
       ],
       "unknowns": [
@@ -16162,7 +16162,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/digging.c",
@@ -16425,7 +16425,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/digging.c",
@@ -16598,7 +16598,7 @@
           "path": "src/simulation/red_nest.c",
           "function": "QueenMoveR",
           "anchors": [],
-          "normalized_tokens_sha256": "5f3be138e19cd58a8225d580624ed9f058e5d7dfc2b8206bbbbc68d0e0b9dae7"
+          "normalized_tokens_sha256": "e5962c86a83d3a7c97376882bbecdf351cb94fb72e05ec514a3445611706c071"
         }
       ],
       "unknowns": [
@@ -16706,7 +16706,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/digging.c",
@@ -16879,7 +16879,7 @@
           "path": "src/simulation/red_nest.c",
           "function": "QueenMoveR",
           "anchors": [],
-          "normalized_tokens_sha256": "5f3be138e19cd58a8225d580624ed9f058e5d7dfc2b8206bbbbc68d0e0b9dae7"
+          "normalized_tokens_sha256": "e5962c86a83d3a7c97376882bbecdf351cb94fb72e05ec514a3445611706c071"
         }
       ],
       "unknowns": [
@@ -16987,7 +16987,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/digging.c",
@@ -17198,7 +17198,7 @@
           "anchors": [
             "WaterTable = 0x40;"
           ],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -17210,7 +17210,7 @@
           "path": "src/simulation/food_water_counts.c",
           "function": "AddWater",
           "anchors": [],
-          "normalized_tokens_sha256": "5a9e8fb44a2e886ea39a379a27afb38c2f116c47aa557598fa76f62abfb613cb"
+          "normalized_tokens_sha256": "001d9f43ec37a6dfac25f0aa5cddbf7d7460b250582e3de9188527d6c291e384"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -17342,7 +17342,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -17607,7 +17607,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -17631,57 +17631,57 @@
           "path": "src/simulation/black_nest.c",
           "function": "DropFoodB",
           "line": 372,
-          "spelling": "fd_50F6_1050",
+          "spelling": "FoodB",
           "role": "read_write",
-          "anchor": "fd_50F6_1050++;"
+          "anchor": "FoodB++;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryEatFoodB",
           "line": 753,
-          "spelling": "fd_50F6_1050",
+          "spelling": "FoodB",
           "role": "read",
-          "anchor": "if (fd_50F6_1050 > 0)"
+          "anchor": "if (FoodB > 0)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "TryEatFoodB",
           "line": 754,
-          "spelling": "fd_50F6_1050",
+          "spelling": "FoodB",
           "role": "read_write",
-          "anchor": "fd_50F6_1050--;"
+          "anchor": "FoodB--;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "EatFoodB",
           "line": 770,
-          "spelling": "fd_50F6_1050",
+          "spelling": "FoodB",
           "role": "read",
-          "anchor": "if (fd_50F6_1050 > 0)"
+          "anchor": "if (FoodB > 0)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "EatFoodB",
           "line": 771,
-          "spelling": "fd_50F6_1050",
+          "spelling": "FoodB",
           "role": "read_write",
-          "anchor": "fd_50F6_1050--;"
+          "anchor": "FoodB--;"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "StealFoodB",
           "line": 786,
-          "spelling": "fd_50F6_1050",
+          "spelling": "FoodB",
           "role": "read",
-          "anchor": "if (fd_50F6_1050 > 0)"
+          "anchor": "if (FoodB > 0)"
         },
         {
           "path": "src/simulation/black_nest.c",
           "function": "StealFoodB",
           "line": 787,
-          "spelling": "fd_50F6_1050",
+          "spelling": "FoodB",
           "role": "read_write",
-          "anchor": "fd_50F6_1050--;"
+          "anchor": "FoodB--;"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -17850,7 +17850,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -18848,7 +18848,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "macro": "WORLD_NEST_GRASS_FIRST",
@@ -18905,7 +18905,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "macro": "WORLD_NEST_DIRT_LAST",
@@ -18985,7 +18985,7 @@
           "path": "src/simulation/food_water_counts.c",
           "function": "AddWater",
           "anchors": [],
-          "normalized_tokens_sha256": "5a9e8fb44a2e886ea39a379a27afb38c2f116c47aa557598fa76f62abfb613cb"
+          "normalized_tokens_sha256": "001d9f43ec37a6dfac25f0aa5cddbf7d7460b250582e3de9188527d6c291e384"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -19008,7 +19008,7 @@
           "path": "src/simulation/food_water_counts.c",
           "function": "AddWater",
           "anchors": [],
-          "normalized_tokens_sha256": "5a9e8fb44a2e886ea39a379a27afb38c2f116c47aa557598fa76f62abfb613cb"
+          "normalized_tokens_sha256": "001d9f43ec37a6dfac25f0aa5cddbf7d7460b250582e3de9188527d6c291e384"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -19037,7 +19037,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "macro": "WORLD_EXIT_HOLE_SEED",
@@ -19547,7 +19547,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19575,7 +19575,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19603,7 +19603,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19631,7 +19631,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19659,7 +19659,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19687,7 +19687,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19715,7 +19715,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19743,7 +19743,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19771,7 +19771,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19799,7 +19799,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19827,7 +19827,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19855,7 +19855,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19883,7 +19883,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19911,7 +19911,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -19939,7 +19939,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         }
       ],
       "domain": "nest tile"
@@ -22071,13 +22071,13 @@
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "anchors": [],
-          "normalized_tokens_sha256": "99ba4c6143e4ea7844dfecddd4501b5efe3960efd17bd3b5fa19c8af7ddb2e09"
+          "normalized_tokens_sha256": "7c615a2498833cddbdb419d75ca815ed5f18a21b173ec2a13566d3305c0e790f"
         },
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/life_tiles.c",
@@ -22101,13 +22101,13 @@
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "anchors": [],
-          "normalized_tokens_sha256": "99ba4c6143e4ea7844dfecddd4501b5efe3960efd17bd3b5fa19c8af7ddb2e09"
+          "normalized_tokens_sha256": "7c615a2498833cddbdb419d75ca815ed5f18a21b173ec2a13566d3305c0e790f"
         },
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/life_tiles.c",
@@ -22131,13 +22131,13 @@
           "path": "src/simulation/black_nest.c",
           "function": "DoNestAntB",
           "anchors": [],
-          "normalized_tokens_sha256": "99ba4c6143e4ea7844dfecddd4501b5efe3960efd17bd3b5fa19c8af7ddb2e09"
+          "normalized_tokens_sha256": "7c615a2498833cddbdb419d75ca815ed5f18a21b173ec2a13566d3305c0e790f"
         },
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/life_tiles.c",

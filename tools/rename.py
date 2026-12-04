@@ -98,6 +98,48 @@ def c_mapping(rows):
     return {r['old']: r['new'] for r in rows if 'old' in r}
 
 
+IDENTITY_ALIAS_VIEWS = {'same_function_identifier', 'same_storage_identifier'}
+
+
+def symbol_name(name):
+    return name.lstrip('_@')
+
+
+def address_spelling(name):
+    name = symbol_name(name)
+    return bool(ADDRESS.fullmatch(name) or re.fullmatch(r'g_[0-9A-F]{4}', name, re.I))
+
+
+def retires_identifier_alias(program, registry, old, new):
+    """Whether OLD=NEW retires a reviewed identity alias for a named symbol.
+
+    Program aliases carry an explicit same-identifier view. A registry alias_of
+    also proves identity for legacy address names that predate that inventory.
+    For same-storage views, the source owner can be renamed in the reverse
+    direction when the alias spelling is named and its owner is address-spelled.
+    Representation views and nonzero-offset views are excluded.
+    """
+    old, new = symbol_name(old), symbol_name(new)
+    for row in program.get('aliases', []):
+        alias, target = symbol_name(row.get('alias', '')), symbol_name(row.get('target', ''))
+        view = (row.get('view') or {}).get('kind')
+        if view not in IDENTITY_ALIAS_VIEWS or row.get('offset', 0) != 0:
+            continue
+        if address_spelling(old) and not address_spelling(new) and alias == old and target == new:
+            return True
+        if (view == 'same_storage_identifier' and address_spelling(old) and
+                not address_spelling(new) and alias == new and target == old):
+            return True
+    if not address_spelling(old) or address_spelling(new):
+        return False
+    for section in ('code', 'data'):
+        record = registry.get(section, {}).get(old)
+        if record and symbol_name(record.get('alias_of', '')) == new:
+            return True
+    return False
+
+
+
 def code_name_convergence(registry, old, new):
     """An existing primary code name at exactly the old entry and ABI.
 
@@ -291,6 +333,19 @@ def replace_tokens(text: str, mapping: dict, lang: str = 'c') -> str:
     return replace_spans(text, mapping, lexical_tokens(text, lang))
 
 
+def replace_code_tokens(text: str, mapping: dict, lang: str = 'c') -> str:
+    """Replace identifiers in code while preserving comments and literals."""
+    tokens = (token for token in lexical_tokens(text, lang)
+              if token[0] in ('id', 'inline_id'))
+    return replace_spans(text, mapping, tokens)
+
+
+def replace_comment_tokens(text: str, mapping: dict, lang: str = 'c') -> str:
+    """Replace identifier references in comments only."""
+    tokens = (token for token in lexical_tokens(text, lang) if token[0] == 'cmt')
+    return replace_spans(text, mapping, tokens)
+
+
 def replace_spans(text, mapping, tokens):
     edits = []
     for kind, value, start, end in tokens:
@@ -346,11 +401,21 @@ def binding(registry):
         match.symbols, symbols.load = original_match, original_load
 
 
-def registry_after(registry, rows, used):
+def registry_after(registry, rows, used, program=None):
     result = copy.deepcopy(registry)
     mapping = c_mapping(rows)
     for row in rows:
         if 'module' in row:
+            continue
+        if program is not None and retires_identifier_alias(program, registry, row.get('old', ''), row['new']):
+            old = row['old']
+            section = 'code' if old in result['code'] else 'data'
+            record = result[section].get(old)
+            if record and symbol_name(record.get('alias_of', '')) == symbol_name(row['new']):
+                result[section].pop(old)
+            # A program-level alias can describe a callable/source spelling for
+            # an address whose registry row is still an independently owned
+            # thunk. Keep such a primary row; only alias_of rows are retired.
             continue
         new = row['new']
         if 'address' in row:
@@ -414,7 +479,7 @@ def repository_files(root):
 
 
 def external_identifier_file(rel):
-    return (rel in ('tools/canonical_behavior.py', 'tools/behavior.py') or rel.startswith('tests/') or
+    return (rel.startswith('include/') or rel in ('tools/canonical_behavior.py', 'tools/behavior.py') or rel.startswith('tests/') or
             (rel.startswith('tools/behavior_suites/') and 'archive' not in Path(rel).parts))
 
 
@@ -585,6 +650,30 @@ class Session:
                     raise RenameError('header text must contain the recorded summary and Windows group')
                 seen.add(row['module'])
             return rows
+        if any(isinstance(r, dict) and 'comments' in r for r in rows):
+            required = {'comments', 'old', 'new', 'kind', 'why'}
+            seen = set()
+            for row in rows:
+                if (not isinstance(row, dict) or set(row) != required or
+                        not isinstance(row['comments'], str) or
+                        not row['comments'].startswith('include/') or
+                        Path(row['comments']).suffix.lower() not in SOURCE_SUFFIXES or
+                        row['comments'] in seen):
+                    raise RenameError('comment rewrite requires unique include/ paths and old/new/kind/why')
+                if (row['kind'] not in ('recovered', 'descriptive') or
+                        not isinstance(row['why'], str) or not row['why'].strip() or
+                        not IDENT.fullmatch(row['old']) or not IDENT.fullmatch(row['new']) or
+                        row['old'] == row['new']):
+                    raise RenameError('comment rewrite requires distinct identifiers and naming evidence')
+                target = (ROOT / row['comments']).resolve()
+                if not target.is_relative_to((ROOT / 'include').resolve()):
+                    raise RenameError('comment rewrites are restricted to include/')
+                raw = self.read(row['comments'])
+                text = raw.decode('latin1')
+                if replace_comment_tokens(text, {row['old']: row['new']}) == text:
+                    raise RenameError(row['comments'] + ': no matching comment identifier')
+                seen.add(row['comments'])
+            return rows
         old_names, new_names, destinations, moved = set(), set(), set(), set()
         c_names = set(self.registry['code']) | set(self.registry['data'])
         obj_names = set(self.object_mapping({n: n for n in c_names})) | set(self.registry.get('runtime', {}))
@@ -664,15 +753,18 @@ class Session:
                 record = {}
             else:
                 record = self.registry['code'].get(row['old']) or self.registry['data'].get(row['old'])
-                if record is None or (record.get('alias_of') and not record.get('field_of')
-                                      and not code_name_convergence(self.registry, row['old'], new)):
+                alias_retirement = retires_identifier_alias(self.program, self.registry, row['old'], new)
+                if (record is None or (record.get('alias_of') and not record.get('field_of')
+                                      and not code_name_convergence(self.registry, row['old'], new))) and not alias_retirement:
                     raise RenameError(f'{row["old"]}: must be a registered primary game symbol')
             old = row.get('old')
             if 'address' in row and old in c_names:
                 raise RenameError('address registration cannot redirect an existing registered identifier: ' + old)
             if old is not None and (not isinstance(old, str) or not IDENT.fullmatch(old)):
                 raise RenameError('bad old identifier')
-            if (old == new and 'address' not in row) or (old and old in old_names) or new in new_names:
+            alias_retirement = bool(old and retires_identifier_alias(self.program, self.registry, old, new))
+            if ((old == new and 'address' not in row) or (old and old in old_names) or
+                    (new in new_names and not alias_retirement)):
                 raise RenameError(f'duplicate or identity rename: {old}={new}')
             if old:
                 old_names.add(old)
@@ -681,9 +773,10 @@ class Session:
                 raise RenameError('reserved identifier: ' + new)
             targets = set(self.object_mapping({old: new}).values()) if old else {'_' + new}
             converges = old is not None and code_name_convergence(self.registry, old, new)
-            if ((new in c_names or targets & obj_names) and not converges) or targets & batch_objects:
+            if not alias_retirement and (((new in c_names or targets & obj_names) and not converges) or targets & batch_objects):
                 raise RenameError('registered name or runtime collision: ' + new)
-            batch_objects.update(targets)
+            if not alias_retirement:
+                batch_objects.update(targets)
         mapping = c_mapping(rows)
         objmap = self.object_mapping(mapping)
         converged_names = {new for old, new in mapping.items()
@@ -691,7 +784,8 @@ class Session:
         for row in rows:
             if ('module' not in row and 'old' in row and row['old'] not in present
                     and not self.registry['data'].get(row['old'], {}).get('field_of')
-                    and not set(self.object_mapping({row['old']: row['new']})) & present):
+                    and not set(self.object_mapping({row['old']: row['new']})) & present
+                    and not retires_identifier_alias(self.program, self.registry, row['old'], row['new'])):
                 raise RenameError(row['old'] + ': no canonical identifier occurrence')
         for rel, (_, lang, ids) in self.sources.items():
             actual = {**mapping, **objmap} if lang == 'asm' else mapping
@@ -702,6 +796,14 @@ class Session:
                 clash |= {n for n in ids if n.upper() in {t.upper() for t in actual.values()} and n not in actual}
             clash -= converged_names | set(self.object_mapping(
                 {old: new for old, new in mapping.items() if new in converged_names}).values())
+            retired_targets = set()
+            for row in rows:
+                if ('old' in row and
+                        retires_identifier_alias(self.program, self.registry, row['old'], row['new'])):
+                    retired_targets.add(row['new'])
+                    retired_targets.update(self.object_mapping({row['old']: row['new']}).values())
+            retired_upper = {name.upper() for name in retired_targets}
+            clash = {name for name in clash if name not in retired_targets and name.upper() not in retired_upper}
             for kind, name, _, _ in self.lexed[rel]:
                 if name in actual and actual[name].lower() in MASM_RESERVED and (lang == 'asm' or kind == 'inline_id'):
                     raise RenameError(f'{rel}: MASM-reserved identifier: {actual[name]}')
@@ -727,6 +829,8 @@ class Session:
                           man.setdefault('source_annotations', {}).setdefault(key, {'source': item['source']}))
                 target.update(copy.deepcopy(metadata))
             return {}, changed, program, man, copy.deepcopy(self.registry)
+        if rows and 'comments' in rows[0]:
+            return {}, {}, copy.deepcopy(self.program), copy.deepcopy(self.man), copy.deepcopy(self.registry)
         mapping = c_mapping(rows)
         objmap = self.object_mapping(mapping)
         changed = {}
@@ -747,7 +851,16 @@ class Session:
                     item[field] = renamed(item[field], mapping if field == 'supported_domain' else objmap)
             if item['key'] in changed:
                 item['source_sha256'] = canonical.sha(changed[item['key']])
-        program['aliases'] = renamed(program.get('aliases', []), objmap)
+        retired = set()
+        for row in rows:
+            if ('old' in row and retires_identifier_alias(self.program, self.registry,
+                                                           row['old'], row['new'])):
+                pair = (symbol_name(row['old']), symbol_name(row['new']))
+                retired.update((pair, pair[::-1]))
+        program['aliases'] = renamed([
+            alias for alias in self.program.get('aliases', [])
+            if (symbol_name(alias.get('alias', '')), symbol_name(alias.get('target', ''))) not in retired
+        ], objmap)
         for row in rows:
             if row.get('field_of'):
                 seg, off = (int(v, 16) for v in row['address'].split(':'))
@@ -767,7 +880,7 @@ class Session:
         for _, lang, ids in self.sources.values():
             actual = {**mapping, **objmap} if lang == 'asm' else mapping
             used['object' if lang == 'asm' else 'c'].update(actual.get(name, name) for name in ids)
-        registry = registry_after(self.registry, rows, used)
+        registry = registry_after(self.registry, rows, used, self.program)
         for row in rows:
             if 'module' in row:
                 key = row['module']
@@ -788,6 +901,26 @@ class Session:
         return mapping, changed, program, man, registry
 
     def external_changes(self, rows, mapping):
+        if rows and 'comments' in rows[0]:
+            changes = {}
+            for row in rows:
+                rel = row['comments']
+                raw = self.read(rel)
+                changed = replace_comment_tokens(raw.decode('latin1'), {row['old']: row['new']})
+                changes[rel] = changed.encode('latin1')
+            toolchain_rel = 'layout/toolchain.json'
+            if (ROOT / toolchain_rel).exists():
+                toolchain = json.loads(self.read(toolchain_rel))
+                repinned = False
+                for rel, raw in changes.items():
+                    key = 'repo:' + rel
+                    for profile in toolchain.get('profiles', {}).values():
+                        if key in profile.get('include_files', {}):
+                            profile['include_files'][key] = canonical.sha(raw)
+                            repinned = True
+                if repinned:
+                    changes[toolchain_rel] = json_bytes(toolchain, 1)
+            return changes, [], []
         objmap = self.object_mapping(mapping)
         registered = set(self.registry['code']) | set(self.registry['data'])
         # Binding fixtures also use the registry's underscore spelling for Pascal
@@ -810,8 +943,17 @@ class Session:
                 if relocated != text:
                     port.append(rel)
                 continue
-            changed = words(relocated, references) if external_identifier_file(rel) else relocated
+            changed = (replace_code_tokens(relocated, references) if rel.startswith('include/') else
+                       words(relocated, references) if external_identifier_file(rel) else relocated)
             if changed != text:
+                if rel.startswith('include/'):
+                    toolchain_path = ROOT / 'layout/toolchain.json'
+                    if toolchain_path.exists():
+                        toolchain = json.loads(self.read('layout/toolchain.json'))
+                        pin = 'repo:' + rel
+                        if any(pin in profile.get('include_files', {})
+                               for profile in toolchain.get('profiles', {}).values()):
+                            raise RenameError(rel + ': code identifiers in compiler-pinned includes need an explicit re-proof-aware edit')
                 self.read(rel)
                 changes[rel] = changed.encode('latin1')
                 needles = list(references) if external_identifier_file(rel) else []
@@ -1424,3 +1566,4 @@ def main(argv=None):
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

@@ -73,8 +73,8 @@ extern int far BMapPnt[2];
 extern int far RMapPnt[2];
 
 extern void far SetSRandSeed(unsigned long seed);
-extern void far f_0CDB_0000(void);
-extern void far o18_384C_0000(int width, int kind);
+extern void far InitSpider(void);
+extern void far MakeMap(int width, int kind);
 extern int far SRand1(int range);
 extern int far SRand2(void);
 extern int far SRand4(void);
@@ -84,10 +84,10 @@ extern int far SRand64(void);
 extern int far SGRand(int range);
 extern void far MakeNewHoleB(int x);
 extern void far MakeNewHoleR(int x);
-extern void far f_0EC1_0719(void);
-extern void far f_0EC1_07C1(void);
-extern void far f_0EC1_07D4(void);
-extern void far o24_39C7_01B8(int a);
+extern void far BuildAntListA(void);
+extern void far ClearListB(void);
+extern void far ClearListR(void);
+extern void far ClearHistory(int a);
 extern void far CountAnts(void);
 extern void far InvalEuMap(int a, int b, int columns, int rows);
 
@@ -116,14 +116,14 @@ extern int far MeLocX;
 extern int far MeLocY;
 
 extern void far InitSimYard(void);
-extern void far f_0798_0F0D(void);
+extern void far initControls(void);
 extern int far RRand(int range);
 extern unsigned char far YMapPopB[12][16];
 extern unsigned char far YMapPopR[12][16];
 void far AddBlackAnts(int count);
 void far AddRedAnts(int count);
 extern void far FullCount(void);
-extern void far f_015B_053C(int plane);
+extern void far SetMapPlane(int plane);
 
 static char tutorialX[30] = {
     0, 1, 2, 5, 7, 2, 2, 7, 8, 6, 3, 7, 7, 10, 11,
@@ -178,7 +178,7 @@ extern void far myBeginSound(int sound, int a, int b);
 extern void far AddAntToBList(int x, int y, int type, int a, int b);
 extern void far AddAntToRList(int x, int y, int type, int a, int b);
 extern void far SetMyLife(int plane, int x, int y, int type, int dir, int code);
-extern void far o22_39C7_07FD(int plane, int x, int y);
+extern void far ResetYellowVars(int plane, int x, int y);
 extern void far DigTileR(int x, int y);
 
 void far DigOutBNest(int count);
@@ -216,8 +216,8 @@ void far RandWorld(unsigned seed, int blackSize, int redSize, int mapWidth, int 
     int y;
 
     SetSRandSeed(seed);
-    f_0CDB_0000();
-    o18_384C_0000(mapWidth, mapKind);
+    InitSpider();
+    MakeMap(mapWidth, mapKind);
 
     blackSize += blackSize >> 2;
     redSize += redSize >> 2;
@@ -328,9 +328,9 @@ void far RandWorld(unsigned seed, int blackSize, int redSize, int mapWidth, int 
     if (blackSize > 1) DigOutBNest(blackSize << 4);
     if (redSize > 1) DigOutRNest(redSize << 4);
 
-    f_0EC1_0719();
-    f_0EC1_07C1();
-    f_0EC1_07D4();
+    BuildAntListA();
+    ClearListB();
+    ClearListR();
 
     BlkQueens = 0;
     RedQueens = 0;
@@ -356,7 +356,7 @@ void far RandWorld(unsigned seed, int blackSize, int redSize, int mapWidth, int 
     RedLost = 0;
     Cycle = 0;
 
-    o24_39C7_01B8(0);
+    ClearHistory(0);
     CountAnts();
     InvalEuMap(0, 0, EditColumns, EditRows);
 
@@ -375,8 +375,8 @@ void far RandYard(void)
     int i;
 
     ClrArrays();
-    o24_39C7_01B8(1);
-    f_0798_0F0D();
+    ClearHistory(1);
+    initControls();
 
     *CurYardPnt = 11;
     *YMapPnt = 11;
@@ -436,7 +436,7 @@ void far GenerateTutorial(void)
     AddRedAnts(32);
     FullCount();
     CurGameType = 2;
-    f_015B_053C(MePlane);
+    SetMapPlane(MePlane);
     for (i = 0; i < 30; i++) {
         YMapPopB[tutorialX[i]][tutorialY[i]] = tutorialBlack[i] << 5;
         YMapPopR[tutorialX[i]][tutorialY[i]] = tutorialRed[i] << 5;
@@ -558,7 +558,7 @@ void far InitYelloAnt(void)
     MeType = 0x10;
 
 done:
-    o22_39C7_07FD(MePlane, MeLocX, MeLocY);
+    ResetYellowVars(MePlane, MeLocX, MeLocY);
 }
 
 void far PlaceBlackQueen(void)

@@ -92,13 +92,13 @@
           "path": "src/ui/save_load.c",
           "function": "DoLoadInitializations",
           "anchors": [],
-          "normalized_tokens_sha256": "294f97f28916e346d553dab08f5bebdc85847c6d9684efd3ec49d5fe31719111"
+          "normalized_tokens_sha256": "3af96384110e10836435db52070ba40e00ab6045761eacc2e1803def8a83d5ea"
         },
         {
           "path": "src/ui/save_load.c",
           "function": "LoadGame",
           "anchors": [],
-          "normalized_tokens_sha256": "3bc9ff554f1878f0c3f1dc12d91d1575acdb509a1e7cce65b5542eadff021d4b"
+          "normalized_tokens_sha256": "0140a722faea80d19352c4910ce88b04ddb3eabb07cf28c5ee76bd5333f4af1b"
         },
         {
           "path": "src/simulation/maps_lists.c",
@@ -411,7 +411,7 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -429,9 +429,9 @@
           "path": "src/simulation/black_nest.c",
           "function": "DoDigOutB",
           "anchors": [
-            "fd_3E1D_4180[x][y]--;"
+            "ExitMapB[x][y]--;"
           ],
-          "normalized_tokens_sha256": "07fda55740f89fff4a49d8d9e0ed65853a78f0d9c5bc440eddf0eca7898ef750"
+          "normalized_tokens_sha256": "e7631d5eae1dadce99a11d3c646a684b4f3587a32b665e284694f0d9ebaa5c3d"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -445,13 +445,13 @@
           "path": "src/simulation/black_nest.c",
           "function": "GetOutB",
           "anchors": [],
-          "normalized_tokens_sha256": "7edb52593cbba7e0f4bde350704899872a0ab7d0d6d9dfff94c52370722f8947"
+          "normalized_tokens_sha256": "2da2b4b99ac2744b3d9969ebaa7b4d9d78095c4b5aaf28f6c6e4079202d5e60f"
         },
         {
           "path": "src/simulation/red_nest.c",
           "function": "GetOutR",
           "anchors": [],
-          "normalized_tokens_sha256": "65f999b6455c94dec258f617e07a36f3c6311af701c9bcc35b3471c2caaecec4"
+          "normalized_tokens_sha256": "b6bcb058ef8eaf029255a5527efd1f6785ec837a47e436d3eb51b42315418fe8"
         },
         {
           "path": "src/ui/experiment_tools.c",
@@ -630,7 +630,7 @@
         },
         {
           "when": "DoSmells phase=(Cycle&0x60)>>5 ==0 or2",
-          "effect": "calls SmoothAlarm (alias f_1496_025E), along with other simulation/count helpers"
+          "effect": "calls SmoothAlarm (alias SmoothAlarm), along with other simulation/count helpers"
         },
         {
           "when": "phase==1",
@@ -648,13 +648,13 @@
           "anchors": [
             "if ((Cycle & 0x1f) == 0)"
           ],
-          "normalized_tokens_sha256": "ccc5603317bb144237942dbef6ff51913b847362954874b76e1fb84cdb9a7e32"
+          "normalized_tokens_sha256": "46c592b8d7b95d378a7cc90208b43adb61306905d9c1d60765540c2b77544a53"
         },
         {
           "path": "src/simulation/surface_ants.c",
           "function": "DoSmells",
           "anchors": [],
-          "normalized_tokens_sha256": "7740c9ef357580937ec4c9a77d578e7898612d35f64135a7428b1ecb9abb5a4b"
+          "normalized_tokens_sha256": "6128abb2a0d0d300e5dfc6058b5354060c0ce289446f3da11f7a74c8245771e7"
         },
         {
           "path": "src/simulation/pheromones.c",
@@ -745,7 +745,7 @@
         },
         {
           "when": "AddWater(y)",
-          "effect": "call f_0EC1_037B/f_0EC1_03D9; both nests: tile<0x20 ->0x4e; otherwise tile+0x2f, narrowed to byte; invalidate row cells"
+          "effect": "call DrownBList/DrownRList; both nests: tile<0x20 ->0x4e; otherwise tile+0x2f, narrowed to byte; invalidate row cells"
         },
         {
           "when": "DropWater(y)",
@@ -773,7 +773,7 @@
           "path": "src/simulation/food_water_counts.c",
           "function": "AddWater",
           "anchors": [],
-          "normalized_tokens_sha256": "5a9e8fb44a2e886ea39a379a27afb38c2f116c47aa557598fa76f62abfb613cb"
+          "normalized_tokens_sha256": "001d9f43ec37a6dfac25f0aa5cddbf7d7460b250582e3de9188527d6c291e384"
         },
         {
           "path": "src/simulation/food_water_counts.c",
@@ -884,7 +884,7 @@
           "path": "src/simulation/food_water_counts.c",
           "function": "FoodFall",
           "anchors": [],
-          "normalized_tokens_sha256": "602b543576e56a12e24dc98f1adc8876ac632cbf30f083213badbdf2fdeaebdf"
+          "normalized_tokens_sha256": "4a485c58574c9bea975e5c21d280790060f38591345d797846df73fb129283c5"
         },
         {
           "path": "src/simulation/world_generation.c",
@@ -1125,7 +1125,7 @@
       "transitions": [
         {
           "when": "RandWorld entry",
-          "effect": "seed RNG; f_0CDB_0000; MakeMap alias o18_384C_0000(mapWidth,mapKind); sizes += sizes>>2"
+          "effect": "seed RNG; InitSpider; MakeMap alias MakeMap(mapWidth,mapKind); sizes += sizes>>2"
         },
         {
           "when": "after surface creation",
@@ -1161,13 +1161,13 @@
           "path": "src/simulation/world_generation.c",
           "function": "RandWorld",
           "anchors": [],
-          "normalized_tokens_sha256": "d1f0282607bcd775216e8fd041f049c60a530d505dfe62d4b35faadbc6b5717e"
+          "normalized_tokens_sha256": "1bb7004ab82284d717124544239d28d4e31d85a1bd667064ce9712ab8483f0b1"
         },
         {
           "path": "src/simulation/world_generation.c",
           "function": "RandYard",
           "anchors": [],
-          "normalized_tokens_sha256": "25dd226630ada8368817d118a9c0aa381b1a73911063b53745c2fcc9fbb66de1"
+          "normalized_tokens_sha256": "ebc8a3734c21a31decab34dd681fe4ee84b839644a53222b55f7142ff23aa910"
         },
         {
           "path": "src/simulation/world_generation.c",

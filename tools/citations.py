@@ -44,7 +44,10 @@ def renames():
             for step in record.get('history', []):
                 if step.get('was') and step['was'] != name:
                     result[step['was']] = name
-    return result
+    # A spelling that is still a registered name (a view, alias or reused name) is current,
+    # whatever an older history step says; never rewrite it.
+    current = set(symbols.get('code', {})) | set(symbols.get('data', {}))
+    return {old: new for old, new in result.items() if old not in current}
 
 
 class Sources:
@@ -117,12 +120,16 @@ def repair(obj, path_key, text_key, sources, renamed):
     return 'missing', None
 
 
-def repair_set(obj, sources):
+def repair_set(obj, sources, renamed=None):
     """A line-less citation: every anchor must occur somewhere in the file."""
     anchors = [a for a in obj['anchors'] if isinstance(a, str)]
     lines = sources.lines(obj['path'])
     if lines is not None and all(any(a in line for line in lines) for a in anchors):
         return 'ok', None
+    if renamed and lines is not None:
+        spelled = [re.sub(r'\b\w+\b', lambda m: renamed.get(m[0], m[0]), a) for a in anchors]
+        if spelled != anchors and all(any(a in line for line in lines) for a in spelled):
+            return 'relocated', {'path': obj['path'], 'anchors': spelled}
     files = [p for p in sources.everywhere(anchors[0]) if p != obj['path']] if anchors else []
     files = [p for p in files if all(any(a in line for line in sources.lines(p)) for a in anchors)]
     if len(files) > 1:
@@ -159,7 +166,7 @@ def process(file, write, sources, renamed):
                 problems.append(f'{status}: {obj[found[0]]}:{obj["line"]}: {obj[found[1]]!r}'
                                 + (f' in {change}' if change else ''))
         elif isinstance(obj.get('path'), str) and isinstance(obj.get('anchors'), list):
-            status, change = repair_set(obj, sources)
+            status, change = repair_set(obj, sources, renamed)
             counts[status] += 1
             if status == 'relocated' and write:
                 obj.update(change)
@@ -184,8 +191,18 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('registries', nargs='+', type=Path)
     parser.add_argument('--write', action='store_true', help='repair unambiguous citations in place')
+    parser.add_argument('--map', type=Path, action='append', default=[],
+                        help='a rename.py batch whose old->new rows also apply (alias retirements '
+                             'remove the alias instead of recording history)')
     args = parser.parse_args(argv)
     sources, renamed = Sources(), renames()
+    current = renamed.copy()
+    for batch in args.map:
+        rows = json.loads(batch.read_text(encoding='utf-8-sig'))
+        for row in rows if isinstance(rows, list) else []:
+            if isinstance(row, dict) and isinstance(row.get('old'), str) and isinstance(row.get('new'), str):
+                current[row['old']] = row['new']
+    renamed = current
     failed = False
     for file in args.registries:
         counts, problems = process(file.resolve(), args.write, sources, renamed)

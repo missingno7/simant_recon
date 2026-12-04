@@ -322,7 +322,7 @@
             {
               "path": "src/simulation/surface_ants.c",
               "line": 929,
-              "text": "dir = f_1383_0A95(x, y, attribute & ANT_DIRECTION_MASK, attribute);"
+              "text": "dir = GetForageDir(x, y, attribute & ANT_DIRECTION_MASK, attribute);"
             },
             {
               "path": "src/simulation/surface_ants.c",
@@ -553,7 +553,7 @@
             {
               "path": "src/simulation/black_nest.c",
               "line": 401,
-              "text": "if (ModeAuto != 0 || (int)(modeLevels[2] >> 7) >= f_0093_002B(255)) {"
+              "text": "if (ModeAuto != 0 || (int)(modeLevels[2] >> 7) >= SGRand(255)) {"
             }
           ]
         },
@@ -840,7 +840,7 @@
             {
               "path": "src/simulation/black_nest.c",
               "line": 273,
-              "text": "if (fd_3E1D_2180[x][y] < 0x14) {"
+              "text": "if (MapB[x][y] < 0x14) {"
             }
           ]
         },
@@ -1382,13 +1382,13 @@
       "path": "src/simulation/black_nest.c",
       "function": "DoNestAntB",
       "line": 146,
-      "text": "BlistM[fd_50F6_0F18] = ANT_MODE_REPRODUCTIVE_EXIT;"
+      "text": "BlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoNestAntB",
       "line": 175,
-      "text": "BlistM[fd_50F6_0F18] = ANT_MODE_RETURN_FOOD;"
+      "text": "BlistM[Tindex] = ANT_MODE_RETURN_FOOD;"
     },
     {
       "path": "src/simulation/black_nest.c",
@@ -1400,43 +1400,43 @@
       "path": "src/simulation/black_nest.c",
       "function": "RaidInB",
       "line": 219,
-      "text": "BlistM[fd_50F6_0F18] = ANT_MODE_RETURN_FOOD;"
+      "text": "BlistM[Tindex] = ANT_MODE_RETURN_FOOD;"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "RaidInB",
       "line": 232,
-      "text": "BlistM[fd_50F6_0F18] = ANT_MODE_NEST;"
+      "text": "BlistM[Tindex] = ANT_MODE_NEST;"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoRestB",
       "line": 260,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_0976((type & ANT_CASTE_MASK) >> 3, type);"
+      "text": "BlistM[Tindex] = GetNewMode((type & ANT_CASTE_MASK) >> 3, type);"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoDrownB",
       "line": 274,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_099B((attr & ANT_CASTE_MASK) >> 3);"
+      "text": "BlistM[Tindex] = GetNewModeB((attr & ANT_CASTE_MASK) >> 3);"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoRandB",
       "line": 293,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+      "text": "BlistM[Tindex] = GetNewModeB(caste);"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoNestFightB",
       "line": 329,
-      "text": "BlistM[fd_50F6_0F18] = ANT_MODE_ATTACK;"
+      "text": "BlistM[Tindex] = ANT_MODE_ATTACK;"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoNestFightB",
       "line": 331,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_0976((BlistT[fd_50F6_0F18] & ANT_CASTE_MASK) >> 3, BlistT[fd_50F6_0F18]);"
+      "text": "BlistM[Tindex] = GetNewMode((BlistT[Tindex] & ANT_CASTE_MASK) >> 3, BlistT[Tindex]);"
     },
     {
       "path": "src/simulation/black_nest.c",
@@ -1448,85 +1448,85 @@
       "path": "src/simulation/black_nest.c",
       "function": "SimEggB",
       "line": 405,
-      "text": "BlistM[fd_50F6_0F18] = ANT_MODE_NEST;"
+      "text": "BlistM[Tindex] = ANT_MODE_NEST;"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "SimEggB",
       "line": 407,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(mode);"
+      "text": "BlistM[Tindex] = GetNewModeB(mode);"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoNestingB",
       "line": 696,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+      "text": "BlistM[Tindex] = GetNewModeB(caste);"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoNestingB",
       "line": 723,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+      "text": "BlistM[Tindex] = GetNewModeB(caste);"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoNestingB",
       "line": 730,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+      "text": "BlistM[Tindex] = GetNewModeB(caste);"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoFoodInB",
       "line": 836,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_099B((attr & ANT_CASTE_MASK) >> 3);"
+      "text": "BlistM[Tindex] = GetNewModeB((attr & ANT_CASTE_MASK) >> 3);"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoDigInB",
       "line": 854,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+      "text": "BlistM[Tindex] = GetNewModeB(caste);"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoDigInB",
       "line": 862,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+      "text": "BlistM[Tindex] = GetNewModeB(caste);"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoDigInB",
       "line": 879,
-      "text": "BlistM[fd_50F6_0F18] = ANT_MODE_DIG_OUT;"
+      "text": "BlistM[Tindex] = ANT_MODE_DIG_OUT;"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoDigInB",
       "line": 882,
-      "text": "BlistM[fd_50F6_0F18] = f_1383_099B(caste);"
+      "text": "BlistM[Tindex] = GetNewModeB(caste);"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoDigOutB",
       "line": 932,
-      "text": "BlistM[fd_50F6_0F18] = ANT_MODE_DIG_IN;"
+      "text": "BlistM[Tindex] = ANT_MODE_DIG_IN;"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "DoDigOutB",
       "line": 935,
-      "text": "BlistM[fd_50F6_0F18] = ANT_MODE_DIG_IN;"
+      "text": "BlistM[Tindex] = ANT_MODE_DIG_IN;"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "LeaveNestB",
       "line": 971,
-      "text": "BlistM[fd_50F6_0F18] = ANT_MODE_RANDOM;"
+      "text": "BlistM[Tindex] = ANT_MODE_RANDOM;"
     },
     {
       "path": "src/simulation/black_nest.c",
       "function": "GetOutB",
       "line": 991,
-      "text": "BlistM[fd_50F6_0F18] = ANT_MODE_RANDOM;"
+      "text": "BlistM[Tindex] = ANT_MODE_RANDOM;"
     },
     {
       "path": "src/simulation/life_tiles.c",
@@ -1592,19 +1592,19 @@
       "path": "src/simulation/red_nest.c",
       "function": "DoRestR",
       "line": 322,
-      "text": "RlistM[Tindex] = f_1383_0976((type & ANT_CASTE_MASK) >> 3, type);"
+      "text": "RlistM[Tindex] = GetNewMode((type & ANT_CASTE_MASK) >> 3, type);"
     },
     {
       "path": "src/simulation/red_nest.c",
       "function": "DoDrownR",
       "line": 332,
-      "text": "RlistM[Tindex] = f_1383_0A30((attr & ANT_CASTE_MASK) >> 3);"
+      "text": "RlistM[Tindex] = GetNewModeR((attr & ANT_CASTE_MASK) >> 3);"
     },
     {
       "path": "src/simulation/red_nest.c",
       "function": "DoRandR",
       "line": 350,
-      "text": "RlistM[Tindex] = f_1383_0A30(modeArg);"
+      "text": "RlistM[Tindex] = GetNewModeR(modeArg);"
     },
     {
       "path": "src/simulation/red_nest.c",
@@ -1628,43 +1628,43 @@
       "path": "src/simulation/red_nest.c",
       "function": "SimEggR",
       "line": 439,
-      "text": "RlistM[Tindex] = f_1383_0A30(mode);"
+      "text": "RlistM[Tindex] = GetNewModeR(mode);"
     },
     {
       "path": "src/simulation/red_nest.c",
       "function": "DoNestingR",
       "line": 631,
-      "text": "RlistM[Tindex] = f_1383_0A30(caste);"
+      "text": "RlistM[Tindex] = GetNewModeR(caste);"
     },
     {
       "path": "src/simulation/red_nest.c",
       "function": "DoNestingR",
       "line": 648,
-      "text": "RlistM[Tindex] = f_1383_0A30(caste);"
+      "text": "RlistM[Tindex] = GetNewModeR(caste);"
     },
     {
       "path": "src/simulation/red_nest.c",
       "function": "DoNestingR",
       "line": 655,
-      "text": "RlistM[Tindex] = f_1383_0A30(caste);"
+      "text": "RlistM[Tindex] = GetNewModeR(caste);"
     },
     {
       "path": "src/simulation/red_nest.c",
       "function": "DoFoodInR",
       "line": 731,
-      "text": "RlistM[Tindex] = f_1383_0A30((attr & ANT_CASTE_MASK) >> 3);"
+      "text": "RlistM[Tindex] = GetNewModeR((attr & ANT_CASTE_MASK) >> 3);"
     },
     {
       "path": "src/simulation/red_nest.c",
       "function": "DoDigInR",
       "line": 765,
-      "text": "RlistM[Tindex] = f_1383_0A30(caste);"
+      "text": "RlistM[Tindex] = GetNewModeR(caste);"
     },
     {
       "path": "src/simulation/red_nest.c",
       "function": "DoDigInR",
       "line": 775,
-      "text": "RlistM[Tindex] = f_1383_0A30(caste);"
+      "text": "RlistM[Tindex] = GetNewModeR(caste);"
     },
     {
       "path": "src/simulation/red_nest.c",
@@ -1820,19 +1820,19 @@
       "path": "src/simulation/surface_ants.c",
       "function": "DoRandAntA",
       "line": 597,
-      "text": "AlistM[index] = f_1383_0976(caste, attribute);"
+      "text": "AlistM[index] = GetNewMode(caste, attribute);"
     },
     {
       "path": "src/simulation/surface_ants.c",
       "function": "DoDigOutAntA",
       "line": 682,
-      "text": "AlistM[index] = f_1383_0976(digmode, attribute);"
+      "text": "AlistM[index] = GetNewMode(digmode, attribute);"
     },
     {
       "path": "src/simulation/surface_ants.c",
       "function": "DoDigOutAntA",
       "line": 688,
-      "text": "AlistM[index] = f_1383_0976(digmode, attribute);"
+      "text": "AlistM[index] = GetNewMode(digmode, attribute);"
     },
     {
       "path": "src/simulation/surface_ants.c",
@@ -1844,7 +1844,7 @@
       "path": "src/simulation/surface_ants.c",
       "function": "DoToAlarm",
       "line": 816,
-      "text": "AlistM[index] = f_1383_0976((attribute & ANT_CASTE_MASK) >> 3, attribute);"
+      "text": "AlistM[index] = GetNewMode((attribute & ANT_CASTE_MASK) >> 3, attribute);"
     },
     {
       "path": "src/simulation/surface_ants.c",
@@ -1862,7 +1862,7 @@
       "path": "src/simulation/surface_ants.c",
       "function": "DoForageAnt",
       "line": 925,
-      "text": "AlistM[index] = f_1383_0976(caste, attribute);"
+      "text": "AlistM[index] = GetNewMode(caste, attribute);"
     },
     {
       "path": "src/simulation/surface_ants.c",
@@ -1874,7 +1874,7 @@
       "path": "src/simulation/surface_ants.c",
       "function": "DoForageAnt",
       "line": 934,
-      "text": "AlistM[index] = f_1383_0976(caste, attribute);"
+      "text": "AlistM[index] = GetNewMode(caste, attribute);"
     },
     {
       "path": "src/simulation/surface_ants.c",
@@ -1886,7 +1886,7 @@
       "path": "src/simulation/surface_ants.c",
       "function": "DoForageAnt",
       "line": 954,
-      "text": "AlistM[index] = f_1383_0976(caste, attribute);"
+      "text": "AlistM[index] = GetNewMode(caste, attribute);"
     },
     {
       "path": "src/simulation/surface_ants.c",
@@ -1898,7 +1898,7 @@
       "path": "src/simulation/surface_ants.c",
       "function": "DoFightA",
       "line": 1156,
-      "text": "AlistM[Tindex] = f_1383_0976((AlistT[index] & ANT_CASTE_MASK) >> 3, AlistT[index]);"
+      "text": "AlistM[Tindex] = GetNewMode((AlistT[index] & ANT_CASTE_MASK) >> 3, AlistT[index]);"
     },
     {
       "path": "src/simulation/world_generation.c",

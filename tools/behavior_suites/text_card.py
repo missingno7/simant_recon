@@ -365,7 +365,7 @@ def _resource_case(label, scenario, volatile=0xA55A, seed=0x5A23):
         "mem_Unlock": b.Callback(2, unlock),
         "db_PurgeObject": b.Callback(2, purge),
         "WinPrintf": b.Callback(0, print_log, ("ax",)),
-        "f_22BF_059A": b.Callback(3, simple),
+        "win_SetObjFormatStr": b.Callback(3, simple),
         "win_GetObjRect": b.Callback(2, get_rect, ("ax",), pop=4,
                                       project=lambda m, a: {"window": a[0],
                                           "destination": "caller rectangle",

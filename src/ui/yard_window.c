@@ -26,11 +26,11 @@ static int g_2A2E = -1;
 static int g_2A30 = -1;
 static int g_2A32 = -1;
 static int g_2A34 = -1;
-long g_2A36 = 0;
+long yardBalloon = 0;
 long g_2A3A = 0;
 static int g_2A3E = -1;
 static int g_2A40 = -1;
-int g_2A42[8] = { 0xa9, 0x43, 0xc1, 0x43, 0xba, 0x4a, 0xa2, 0x4a };
+int yard_screen_origin[8] = { 0xa9, 0x43, 0xc1, 0x43, 0xba, 0x4a, 0xa2, 0x4a };
 static int g_2A52 = 0;
 static int g_2A54 = -1;
 /* Original signed-byte indexing reads these as one contiguous 116-byte
@@ -311,13 +311,13 @@ void far DrawSimKid(void)
         hanim_RemoveAnimObject(yardAnimHandle, g_2A3E);
         g_2A3E = -1;
     }
-    if (g_2A36) {
-        mem_Free(g_2A36);
-        g_2A36 = 0;
+    if (yardBalloon) {
+        mem_Free(yardBalloon);
+        yardBalloon = 0;
     }
     if (BoyMessOn) {
         font_SetFont(2);
-        g_2A36 = MakeBalloon(BoyMsgs[BoyMsgOffset], 0);
+        yardBalloon = MakeBalloon(BoyMsgs[BoyMsgOffset], 0);
         font_SetFont(0);
         gr_BitMapSize(&sz, PIC_HUMAN_BALLOON_BUFFER);
         y = BoyY;
@@ -546,8 +546,8 @@ void far Draw_SimYard(int mode, int force)
             if (g_2A3E != -1) {
                 hanim_RemoveAnimObject(yardAnimHandle, g_2A3E);
                 g_2A3E = -1;
-                mem_Free(g_2A36);
-                g_2A36 = 0;
+                mem_Free(yardBalloon);
+                yardBalloon = 0;
             }
         }
         DrawMower();
@@ -721,7 +721,7 @@ extern int far YMapPnt[2];
 extern void far WinPrintf(char far *format, ...);
 extern void far XferPatch(void);
 /*
- * Inverts the highlight of yard patch (x, y): the four-corner outline g_2A42 placed at the
+ * Inverts the highlight of yard patch (x, y): the four-corner outline yard_screen_origin placed at the
  * patch's projected offset (28*x - 10*y, 10*y) inside the yard rectangle. In the 320-wide mode
  * the offset and the outline are halved and the origin moves by (4, 10).
  *
@@ -757,15 +757,15 @@ void far InvertPatch(int x, int y)
         h += map_viewport_rect.left + 4;
         v += map_viewport_rect.top + 10;
         for (i = 0; i < 4; i++) {
-            pts[i].x = g_2A42[i * 2] / 2 + h;
-            pts[i].y = g_2A42[i * 2 + 1] / 2 + v;
+            pts[i].x = yard_screen_origin[i * 2] / 2 + h;
+            pts[i].y = yard_screen_origin[i * 2 + 1] / 2 + v;
         }
     } else {
         h += map_viewport_rect.left;
         v += map_viewport_rect.top;
         for (i = 0; i < 4; i++) {
-            pts[i].x = g_2A42[i * 2] + h;
-            pts[i].y = g_2A42[i * 2 + 1] + v;
+            pts[i].x = yard_screen_origin[i * 2] + h;
+            pts[i].y = yard_screen_origin[i * 2 + 1] + v;
         }
     }
     TrapFill(pts, -1, -1);
@@ -796,15 +796,15 @@ void far DrawSimColonies(int mode)
                     h += map_viewport_rect.left + 4;
                     v += map_viewport_rect.top + 10;
                     for (i = 0; i < 4; i++) {
-                        pts[i].x = (i >= 2 ? 0 : -1) + g_2A42[i * 2] / 2 + h;
-                        pts[i].y = (i >= 2 ? -1 : 1) + g_2A42[i * 2 + 1] / 2 + v;
+                        pts[i].x = (i >= 2 ? 0 : -1) + yard_screen_origin[i * 2] / 2 + h;
+                        pts[i].y = (i >= 2 ? -1 : 1) + yard_screen_origin[i * 2 + 1] / 2 + v;
                     }
                 } else {
                     h += map_viewport_rect.left;
                     v += map_viewport_rect.top;
                     for (i = 0; i < 4; i++) {
-                        pts[i].x = g_2A42[i * 2] + h;
-                        pts[i].y = g_2A42[i * 2 + 1] + v;
+                        pts[i].x = yard_screen_origin[i * 2] + h;
+                        pts[i].y = yard_screen_origin[i * 2 + 1] + v;
                     }
                 }
                 TrapFill(pts, ConvColor(g_2ACA[color]), ConvColor(g_2AD2[color]));
@@ -873,8 +873,8 @@ void far YardArea(struct Event far *ev)
         x = (x + 2) * 2;
         y = (y - 8) * 2;
     }
-    y = (y - g_2A42[1]) / 10;
-    x = (y * 10 - g_2A42[0] + x) / 28;
+    y = (y - yard_screen_origin[1]) / 10;
+    x = (y * 10 - yard_screen_origin[0] + x) / 28;
     WinPrintf("\nYARD AREA @ %d, %d  : %d, %d", x, y, 12, 16);
     if (x >= 0 && x < 12 && y >= 0 && y < 16) {
         EraseYardCursor();

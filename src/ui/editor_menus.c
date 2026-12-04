@@ -23,7 +23,7 @@ extern int far ELayerMode;
 extern int far win_DoProxMenu();
 extern void far clip_SetWin(int win);
 extern void _fastcall win_SetObjSelectedState(int obj, int state);
-extern void far f_0250_0E81(void);
+extern void far ForceUpdateEdit(void);
 
 void far EditScentMenu(void)
 {
@@ -35,14 +35,14 @@ void far EditScentMenu(void)
     ELayerMode = r - 1;
     clip_SetWin(WIN_EDIT);
     win_SetObjSelectedState(0x10, ELayerMode != -1);
-    f_0250_0E81();
+    ForceUpdateEdit();
 }
 
 static int toolMenus[8] = { -1, WIN_WALL_TOOL_MENU, WIN_DIG_TOOL_MENU, WIN_ANT_TOOL_MENU, WIN_FOOD_TOOL_MENU, WIN_SCENT_TOOL_MENU, WIN_KILL_TOOL_MENU, -1 };
 
 extern void _fastcall win_GetObjRect(int obj, struct Rect far *rect);
 extern int far CurGameType;
-extern int far fd_50F6_104C;
+extern int far CurExpTool;
 void far SetExpTool(int tool);
 extern int far MeDir;
 extern int far MeType;
@@ -57,9 +57,9 @@ extern void far myBeginSound(int, int, int);
 extern int far DoExpMenu(int x, int y);
 extern void far WinPrintf(char far *fmt, ...);
 extern void far InitYelloAnt(void);
-extern int far fd_50F6_032E;
+extern int far MapPlane;
 extern void far SetMyLife(int, int, int, int, int, int);
-extern void far f_00DF_00B1(int id, int arg);
+extern void far myBeginSong(int id, int arg);
 extern void far clip_Push(void);
 extern void _fastcall win_DrawBitMapAtObjNum(int obj, int id);
 extern void far clip_Pop(void);
@@ -75,7 +75,7 @@ void far EditToolsMenu(void)
     case 1:
         if (win_DoProxMenu(WIN_QUICK_GAME_TOOLS_MENU, -1, r.right + 2, r.top) < 0)
             break;
-        SetExpTool(fd_50F6_104C);
+        SetExpTool(CurExpTool);
         CurGameType = 3;
         ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);
         MeMode = 2;
@@ -93,20 +93,20 @@ void far EditToolsMenu(void)
         if (item == 7) {
             CurGameType = 1;
             InitYelloAnt();
-            if (fd_50F6_032E == 1)
+            if (MapPlane == 1)
                 SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 0xff);
             SetEditWinTitle(0, 0);
-            f_00DF_00B1(SONG_RETURN_TO_ANT, 0x7e);
+            myBeginSong(SONG_RETURN_TO_ANT, 0x7e);
         }
         SetExpTool(item);
         clip_Push();
         clip_SetWin(WIN_EDIT);
-        win_DrawBitMapAtObjNum(7, fd_50F6_104C + PIC_EXPERIMENT_TOOL_ICON_BASE);
+        win_DrawBitMapAtObjNum(7, CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE);
         clip_Pop();
         if (win_IsWinOpen(WIN_MAP)) {
             clip_Push();
             clip_SetWin(WIN_MAP);
-            win_DrawBitMapAtObjNum(OBJ_MAP_TOOLS, fd_50F6_104C + PIC_EXPERIMENT_TOOL_ICON_BASE);
+            win_DrawBitMapAtObjNum(OBJ_MAP_TOOLS, CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE);
             clip_Pop();
         }
         break;
@@ -143,9 +143,9 @@ extern int far edit_view_columns_tiles;
 extern int far edit_view_rows_tiles;
 extern void far YellowCommand(int cmd);
 extern char far * far * far LoadStr;
-extern void far f_1FD2_057F(void);
-extern int far f_1FD2_0598(void);
-extern void far f_1FD2_05EF(void);
+extern void far ButtonHeldInit(void);
+extern int far ButtonHeld(void);
+extern void far ButtonHeldEnd(void);
 extern void _fastcall win_Close(int win);
 
 int far MagnifyMenu(int x, int y, int plane)
@@ -205,10 +205,10 @@ int far MagnifyMenu(int x, int y, int plane)
     win_PrintfAtObj(OBJ_MAGNIFY_ACTIVITY, ModeStr[k]);
     win_PrintfAtObj(OBJ_MAGNIFY_LOAD, LoadStr[caste]);
     font_SetFont(0);
-    f_1FD2_057F();
-    while (win_IsWinOpen(WIN_MAGNIFY) && f_1FD2_0598())
+    ButtonHeldInit();
+    while (win_IsWinOpen(WIN_MAGNIFY) && ButtonHeld())
         ;
-    f_1FD2_05EF();
+    ButtonHeldEnd();
     win_Close(WIN_MAGNIFY);
     WinPrintf("tileNum=%d", t);
     return t;
@@ -266,11 +266,11 @@ int far AntMenu(struct Event far *ev)
 
 void far SetExpTool(int tool)
 {
-    fd_50F6_104C = tool;
+    CurExpTool = tool;
 }
 
 extern int far BlkWarnHealth;
-extern void far f_0250_0E9D(void);
+extern void far UpdateEdit(void);
 
 void far DoWarnSetB(struct Event far *ev)
 {
@@ -278,7 +278,7 @@ void far DoWarnSetB(struct Event far *ev)
 
     win_GetObjRect(0x12, &r);
     BlkWarnHealth = (r.bottom - ev->v) * 100 / (r.bottom - r.top);
-    f_0250_0E9D();
+    UpdateEdit();
 }
 
 extern int far MeWarnHealth;
@@ -289,7 +289,7 @@ void far DoHealthSetY(struct Event far *ev)
 
     win_GetObjRect(0x11, &r);
     MeWarnHealth = (r.bottom - ev->v) * 100 / (r.bottom - r.top);
-    f_0250_0E9D();
+    UpdateEdit();
 }
 
 extern int _fastcall win_IsWinInFront(int win);

@@ -18,9 +18,9 @@
 static int subMenus[8] = { -1, WIN_WALL_TOOL_MENU, WIN_DIG_TOOL_MENU, WIN_ANT_TOOL_MENU, WIN_FOOD_TOOL_MENU, WIN_SCENT_TOOL_MENU, WIN_KILL_TOOL_MENU, -1 };
 
 extern void far win_Open();
-extern int far fd_50F6_104C;
+extern int far CurExpTool;
 extern void _fastcall _win_SetProxItem(int obj);
-extern void far f_1FD2_057F(void);
+extern void far ButtonHeldInit(void);
 extern int _fastcall win_IsWinOpen(int win);
 extern int _fastcall win_IsWinInFront(int win);
 extern void far GetMousePos(struct Pt far *pt);
@@ -33,12 +33,12 @@ extern int far kbd_poll_bios_key(void);
 extern int far kbd_read_key_code(void);
 extern int _fastcall win_GetEvent(struct Event far *ev);
 extern int far win_GetProxEvent(void);
-extern char far fd_3D57_07B6[];
+extern char far ExpSubStates[];
 extern int far clip_window_z_order;
 extern void _fastcall win_GetObjSize(int obj, struct Pt far *size);
 extern int near gfx_screen_width_pixels;
-extern int far f_1FD2_0598(void);
-extern void far f_1FD2_05EF(void);
+extern int far ButtonHeld(void);
+extern void far ButtonHeldEnd(void);
 
 int far DoExpMenu(int x, int y)
 {
@@ -54,9 +54,9 @@ int far DoExpMenu(int x, int y)
 
     result = openSub = -1;
     win_Open(WIN_EXPERIMENT_TOOLS_MENU, x, y);
-    _win_SetProxItem(fd_50F6_104C + OBJ_EXPERIMENT_TOOLS_MENU_FIRST_TOOL);
-    cur = fd_50F6_104C;
-    f_1FD2_057F();
+    _win_SetProxItem(CurExpTool + OBJ_EXPERIMENT_TOOLS_MENU_FIRST_TOOL);
+    cur = CurExpTool;
+    ButtonHeldInit();
     do {
     if (!win_IsWinOpen(WIN_EXPERIMENT_TOOLS_MENU))
         goto release;
@@ -96,7 +96,7 @@ int far DoExpMenu(int x, int y)
             /* The defined history extent is eight bytes. The modeled cur=253
              * store reaches fd_3D57_087A[57]; no nominal producer history is proved.
              */
-            fd_3D57_07B6[cur] = n - 2;
+            ExpSubStates[cur] = n - 2;
         WinPrintf("\nLast sub state = %x", n);
     }
     if (ev.code == EVENT_DESKTOP_CLICK)
@@ -128,10 +128,10 @@ int far DoExpMenu(int x, int y)
             win_Open(i, r.left - size.x, r.top);
         else
             win_Open(i, r.right, r.top);
-        if (fd_3D57_07B6[cur] != -1)
-            _win_SetProxItem(fd_3D57_07B6[cur] + openSub + 2);
+        if (ExpSubStates[cur] != -1)
+            _win_SetProxItem(ExpSubStates[cur] + openSub + 2);
     next:
-        if (f_1FD2_0598())
+        if (ButtonHeld())
             continue;
         result = cur;
         goto release;
@@ -152,7 +152,7 @@ int far DoExpMenu(int x, int y)
         result = -1;
         goto close;
     release:
-        f_1FD2_05EF();
+        ButtonHeldEnd();
     close:
         if (openSub != -1)
             win_Close(openSub);

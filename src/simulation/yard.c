@@ -100,7 +100,7 @@ static unsigned char PatchY[6] = { 255, 0, 1, 0, 0, 0 };  /* 26C0 */
 extern long far MacTickCount(void);
 extern int far RRand(int range);
 extern int far SRand1(int range);
-extern void far f_0BE8_063A(void);
+extern void far InitWater(void);
 extern int far SRand32(void);
 void far SimKidInside(void);
 void far SimKidOutside(void);
@@ -159,7 +159,7 @@ extern int far LastColonyPopR;
 extern int far BoyMsgOffset;
 extern int far YardCycle;
 extern int far ForSaleState;
-extern int far fd_50F6_0F24;
+extern int far TERRAINset;
 extern int far GlobalKey;
 extern int far RainCnt;
 extern int far LastMowX;
@@ -254,7 +254,7 @@ void far SendBoyMsg(int message)
 /* SimRain */
 void far SimRain(void)
 {
-    if (fd_50F6_0F24 != 1) {            /* TERRAINset */
+    if (TERRAINset != 1) {            /* TERRAINset */
         if (RainOn == 0) {
             if (GlobalKey != 0xa8) { /* GlobalKey */
                 if (RRand(32) != 0)
@@ -264,7 +264,7 @@ void far SimRain(void)
             }
             RainOn = 1;
             RainCnt = SRand1(150) + 150;   /* RainCnt */
-            f_0BE8_063A();                      /* InitWater */
+            InitWater();                      /* InitWater */
             SendBoyMsg(0);
             return;
         }
@@ -524,20 +524,20 @@ extern int far MapMode;
 extern int far YardMode;
 extern int far RpopT;
 extern int far BpopT;
-extern unsigned char far fd_3E1D_6180[128][64];
-extern int far fd_50F6_0F18;
+extern unsigned char far LifeA[128][64];
+extern int far Tindex;
 extern unsigned char far AlistT[];
 extern int far SpidX;
 extern int far SpidY;
-extern int far fd_50F6_048C;
-extern void far f_00DF_00E8(int sound, int a, int b);
+extern int far MePlane;
+extern void far myBeginSound(int sound, int a, int b);
 extern int far SRand128(void);
 extern int far SRand64(void);
 extern int far SRand4(void);
-extern int far f_0EC1_0291(int x, int y);
+extern int far FindInAList(int x, int y);
 extern void far DeadAntHere(int x, int y, int flag);
-extern void far f_0CDB_0DE0(void);
-extern void far o22_39C7_0D21(int a);
+extern void far KillSpider(void);
+extern void far YellowDeath(int a);
 
 /* SimKidInside: the boy's walk through the house, node by node */
 void far SimKidInside(void)
@@ -698,7 +698,7 @@ void far SimKidInside(void)
             (NodeCnt == 1 && NodeNum == 21 && BoyFrame == 903) ||
             (NodeCnt == 6 && NodeNum == 20 && BoyFrame == 6) ||
             (NodeCnt == 3 && NodeNum == 21 && BoyFrame == 1))
-            f_00DF_00E8(0x18, 0, 0);
+            myBeginSound(0x18, 0, 0);
     }
     BoyPy = (BoyY - 38) / 10;
     BoyPx = (BoyX + BoyY - 200) / 28;
@@ -730,22 +730,22 @@ void far SimKidInside(void)
             FootX -= 6;
     }
     FootFall(FootX, FootY);
-    f_00DF_00E8(9, 0, 0x7e);
+    myBeginSound(9, 0, 0x7e);
     for (x = 0; x < (BpopT + RpopT) << 3; x++) {
         i = SRand128();
         frame = SRand64();
-        if (fd_3E1D_6180[i][frame] != 0) {
-            fd_50F6_0F18 = f_0EC1_0291(i, frame);
-            if (fd_50F6_0F18 >= 0) {
-                DeadAntHere(i, frame, AlistT[fd_50F6_0F18] & 0x80);
-                fd_3E1D_6180[i][frame] = AlistT[fd_50F6_0F18] = 0;
+        if (LifeA[i][frame] != 0) {
+            Tindex = FindInAList(i, frame);
+            if (Tindex >= 0) {
+                DeadAntHere(i, frame, AlistT[Tindex] & 0x80);
+                LifeA[i][frame] = AlistT[Tindex] = 0;
             }
         }
         if ((SpidX >> 4) == i && (SpidY >> 4) == frame)
-            f_0CDB_0DE0();
+            KillSpider();
     }
-    if (CurGameType == GAME_TYPE_FULL && fd_50F6_048C == 1 && SRand4() == 0)
-        o22_39C7_0D21(9);
+    if (CurGameType == GAME_TYPE_FULL && MePlane == 1 && SRand4() == 0)
+        YellowDeath(9);
 }
 
 extern int far BirdX;
@@ -807,7 +807,7 @@ void far SimBird(void)
             QueenStorageR -= (QueenStorageR + 7) >> 3;
         if (MapMode == 0 && YardMode < 2) {
             if (SRand2() == 0)
-                f_00DF_00E8(7, 0, 6);
+                myBeginSound(7, 0, 6);
         }
         BirdOn = 2;
     } else
@@ -826,12 +826,12 @@ void far SimBird(void)
 }
 
 extern int far CatDir;
-extern char far fd_3D57_0000[];
+extern char far Dx8[];
 extern int far CatX;
 extern int far CatY;
-extern char far fd_3D57_0008[];
+extern char far Dy8[];
 extern int far SRand16(void);
-extern unsigned long far f_0BE8_0B83(int x1, int y1, int x2, int y2);
+extern unsigned long far GetDis(int x1, int y1, int x2, int y2);
 
 /* SimCat (Win16 pair MEDIUM, unit order) */
 void far SimCat(void)
@@ -842,8 +842,8 @@ void far SimCat(void)
     if (CatOn != 0) {
         CatCycle = (CatCycle + 1) & 0xfff;
         if (CatOn == 1) {
-            newX = CatX + fd_3D57_0000[CatDir] * 4;
-            newY = CatY + fd_3D57_0008[CatDir] * 4;
+            newX = CatX + Dx8[CatDir] * 4;
+            newY = CatY + Dy8[CatDir] * 4;
             if (SRand16() != 0 && newX >= 0xfc && newX <= 0x1ef) {
                 CatX = newX;
                 CatY = newY;
@@ -864,7 +864,7 @@ void far SimCat(void)
                     CatFrame = 1;
                 }
             if (MapMode == 0 && YardMode < 2 && SRand64() == 0) {
-                f_00DF_00E8(0xd, 0, 5);
+                myBeginSound(0xd, 0, 5);
                 return;
             }
             if (SRand16() == 0 && CatCycle > 100 && DogDir == 2 && BoyHere == 0) {
@@ -874,11 +874,11 @@ void far SimCat(void)
                 return;
             }
             if (CatCycle > 50) {
-                if (f_0BE8_0B83(CatX, CatY, DogX, DogY) <= 0x960) {
+                if (GetDis(CatX, CatY, DogX, DogY) <= 0x960) {
                     CatOn = 3;
                     CatFrame = 20;
                     if (MapMode == 0 && YardMode < 2)
-                        f_00DF_00E8(0xe, 0, 5);
+                        myBeginSound(0xe, 0, 5);
                 }
             }
         } else
@@ -1000,20 +1000,20 @@ void far MakeBark(int kind, int level)
         switch (kind) {
         case 0:
         case 2:
-            f_00DF_00E8(0x17, 0, level);
+            myBeginSound(0x17, 0, level);
             break;
         case 1:
-            f_00DF_00E8(0x15, 0, level);
+            myBeginSound(0x15, 0, level);
             break;
         case 3:
-            f_00DF_00E8(0x16, 0, level);
+            myBeginSound(0x16, 0, level);
             break;
         }
         DogBarkDelay = MacTickCount() + SRand1(30) + 60;
     }
 }
 
-extern int far f_10F7_003A(int a);
+extern int far IsYellowAnt(int a);
 extern int far SuserX;
 extern int far SuserY;
 extern int far MeMode;
@@ -1023,7 +1023,7 @@ void far FootFall(int x, int y)
 {
     int i, j, a, x2, y2;
 
-    f_00DF_00E8(0x23, 0, 0x14);
+    myBeginSound(0x23, 0, 0x14);
     if (BoyDir & 1) {
         x2 = x + 16;
         y2 = y + 6;
@@ -1034,27 +1034,27 @@ void far FootFall(int x, int y)
     for (i = x; i < x2; i++) {
         for (j = y; j < y2; j++) {
             if (i >= 0 && i <= 127 && j >= 0 && j <= 127) {
-                if ((a = fd_3E1D_6180[i][j]) != 0) {
-                    if (f_10F7_003A(a) == 0) {
-                        a = f_0EC1_0291(i, j);
+                if ((a = LifeA[i][j]) != 0) {
+                    if (IsYellowAnt(a) == 0) {
+                        a = FindInAList(i, j);
                         if (a >= 0) {
                             DeadAntHere(i, j, AlistT[a] & 0x80);
                             AlistT[a] = 0;
                         }
                     } else
-                        o22_39C7_0D21(5);
+                        YellowDeath(5);
                 }
             }
         }
     }
     if (SuserX >= x && SuserX < x2 && SuserY >= y && SuserY < y2) {
-        f_0CDB_0DE0();
+        KillSpider();
         if (MeMode == 1)
-            o22_39C7_0D21(5);
+            YellowDeath(5);
     }
 }
 
-extern int far fd_50F6_0D6A;
+extern int far ListIndexA;
 extern unsigned char far AlistX[];
 extern unsigned char far AlistY[];
 extern int far SpidOn;
@@ -1066,17 +1066,17 @@ void far MowerFall(int x, int y)
 
     if (CurGameType == GAME_TYPE_TUTORIAL)
         return;
-    i = fd_50F6_0D6A;
+    i = ListIndexA;
     while (i > 0) {
         i--;
         if (AlistT[i] != 0 && SRand4() != 0) {
-            AlistT[i] = fd_3E1D_6180[AlistX[i]][AlistY[i]] = 0;
+            AlistT[i] = LifeA[AlistX[i]][AlistY[i]] = 0;
         }
     }
     if (SpidOn != 0 && SRand4() != 0)
-        f_0CDB_0DE0();
-    if (MeMode <= 1 && fd_50F6_048C == 1 && SRand4() != 0)
-        o22_39C7_0D21(6);
+        KillSpider();
+    if (MeMode <= 1 && MePlane == 1 && SRand4() != 0)
+        YellowDeath(6);
 }
 
 /* MaintainSwarm (Win16 unit order) */
@@ -1121,7 +1121,7 @@ extern int far BlackWon;
 extern int far CastePopB[6];
 extern int far SRand8(void);
 extern void far myBeginSong(int id, int arg);
-extern void far o14_384C_0B6A(int a, int b, int c);
+extern void far PictStrnDialog(int a, int b, int c);
 extern void far DrawSimPayoff(void);
 int far GetNearbyPatches(int x, int y);
 void far Reproduce(int x, int y, int colony);
@@ -1230,9 +1230,9 @@ void far SimColonies(void)
         return;
     if (ColonyTotalRed == 0 && LastColonyPopR != 0) {
         myBeginSong(SONG_REDS_ELIMINATED, 0x7e);
-        o14_384C_0B6A(0, STR_REDS_ELIMINATED_FROM_YARD, 1);
+        PictStrnDialog(0, STR_REDS_ELIMINATED_FROM_YARD, 1);
         if (ForSaleState == 0)
-            o14_384C_0B6A(0, STR_TAKE_HOUSE_TO_WIN, 1);
+            PictStrnDialog(0, STR_TAKE_HOUSE_TO_WIN, 1);
     }
     LastColonyPopB = ColonyTotalBlack;
     LastColonyPopR = ColonyTotalRed;
@@ -1242,13 +1242,13 @@ void far SimColonies(void)
         BoyHere = 0;
         BoyFrame = -1;
         myBeginSong(SONG_HUMANS_LEAVE_AND_PAYOFF_BASE, 0x7e);
-        o14_384C_0B6A(0, STR_HUMANS_DRIVEN_OUT, 1);
+        PictStrnDialog(0, STR_HUMANS_DRIVEN_OUT, 1);
         if (ColonyTotalRed != 0)
-            o14_384C_0B6A(0, STR_ELIMINATE_REDS_TO_WIN, 1);
+            PictStrnDialog(0, STR_ELIMINATE_REDS_TO_WIN, 1);
     }
     if (ForSaleState != 0 && ColonyTotalRed == 0) {
         myBeginSong(SONG_FULL_GAME_WIN, 0x7e);
-        o14_384C_0B6A(0, STR_FULL_GAME_WON, 1);
+        PictStrnDialog(0, STR_FULL_GAME_WON, 1);
         IsGameOver = 1;
         BlackWon = 1;
         DrawSimPayoff();
@@ -1258,7 +1258,7 @@ void far SimColonies(void)
         CastePopB[3] == 0 && CastePopB[4] == 0) {
         IsGameOver = 1;
         BlackWon = 0;
-        o14_384C_0B6A(0, STR_NO_BLACK_BREEDERS, 1);
+        PictStrnDialog(0, STR_NO_BLACK_BREEDERS, 1);
     }
 }
 

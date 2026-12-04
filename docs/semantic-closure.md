@@ -189,3 +189,14 @@ descriptive names for opaque functions and data plus `sine_quadrant_resource` an
 the status page). Registry citations were carried over by token proof, never by guessing;
 `tests/test_semantic_constants.py` checks that the verifiers still reject changed
 literals.
+
+### Alias cleanup (2026-12-04)
+
+Callers now spell named functions and data by their names: 152 aliases retired through
+`rename.py` (193 -> 44, all re-proven exact), address-spelled references in `src/` and
+`include/` down from 695 to 26 (code) and from 1,791 to 944 (data, mostly the 32 still
+opaque objects and representation views). The remaining aliases are representation views
+(DOS far-pointer array elements, a far-pointer segment half, byte storage read as words,
+an ASM queue descriptor, signed rectangle fields) and two address-to-address storage
+aliases whose owner is unproven. `tools/citations.py --map BATCH` follows alias
+retirements, which remove the alias instead of recording history.

@@ -15,15 +15,15 @@
 extern int far SRand1(int range);
 extern int far SRand2(void);
 extern int far RRand(int range);
-extern void far f_0E2E_000A(void);
-extern void far f_0EC1_037B(int y);
-extern void far f_0EC1_03D9(int y);
+extern void far Feedback(void);
+extern void far DrownBList(int y);
+extern void far DrownRList(int y);
 extern void far ZapEuMapAt(int plane, int x, int y);
 
 extern void far myBeginSound(int a, int b, int c);
 
 extern void far myBeginSong(int id, int arg);
-extern void far o14_384C_0B6A(int a, int b, int c);
+extern void far PictStrnDialog(int a, int b, int c);
 
 extern char far Dx8[8];
 extern char far Dy8[8];
@@ -72,7 +72,7 @@ extern int far CurGameType;
 /* Index T>>3: black classes 0..15, red classes 16..31; age/dir dropped. */
 extern int far TemCensus[32];
 extern int far TERRAINset;
-extern int far fd_50F6_0F3A;
+extern int far DROPdir;
 extern int far FoodA;
 extern int far FoodB;
 extern int far FoodR;
@@ -141,9 +141,9 @@ void far CountAnts(void)
     CastePopB[4] = TemCensus[8];
     if (CastePopB[5] && TemCensus[12] == 0 && JustXfered == 0) {
         myBeginSong(SONG_BLACK_QUEEN_DIED, 0x7e);
-        o14_384C_0B6A(0, STR_BLACK_QUEEN_DIED, 1);
+        PictStrnDialog(0, STR_BLACK_QUEEN_DIED, 1);
         if (CurGameType <= 1) {
-            o14_384C_0B6A(0, STR_DEFEATED_BY_REDS, 1);
+            PictStrnDialog(0, STR_DEFEATED_BY_REDS, 1);
             IsGameOver = 1;
             BlackWon = 0;
         }
@@ -156,9 +156,9 @@ void far CountAnts(void)
     CastePopR[4] = TemCensus[24];
     if (CastePopR[5] && TemCensus[28] == 0 && JustXfered == 0) {
         myBeginSong(SONG_RED_QUEEN_DIED, 0x7e);
-        o14_384C_0B6A(0, STR_RED_QUEEN_DIED, 1);
+        PictStrnDialog(0, STR_RED_QUEEN_DIED, 1);
         if (CurGameType <= 1) {
-            o14_384C_0B6A(0, STR_DEFEATED_REDS, 1);
+            PictStrnDialog(0, STR_DEFEATED_REDS, 1);
             IsGameOver = 1;
             BlackWon = 1;
         }
@@ -180,7 +180,7 @@ void far FullCount(void)
 
 void far CountUpdate(void)
 {
-    f_0E2E_000A();
+    Feedback();
 }
 
 void far DoWater(void)
@@ -269,8 +269,8 @@ void far AddWater(int y)
     int v;
     int t;
 
-    f_0EC1_037B(y);
-    f_0EC1_03D9(y);
+    DrownBList(y);
+    DrownRList(y);
     for (x = 0; x < 64; x++) {
         v = MapB[x][y];
         if (v < 0x20)
@@ -391,8 +391,8 @@ void far FoodFall(int a, int b)
             FoodA++;
             go = 0;
         }
-        x += food_walk_dx[fd_50F6_0F3A];
-        y += food_walk_dy[fd_50F6_0F3A];
+        x += food_walk_dx[DROPdir];
+        y += food_walk_dy[DROPdir];
         if (x < 0 || x > 0x7f)
             go = 0;
         if (y < 0 || y > 0x3f)

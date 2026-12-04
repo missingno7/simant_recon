@@ -78,17 +78,17 @@ def _map_cursor_case(label, xorigin, yorigin, width, height, sx, sy,
         (b.symbol_address("edit_view_rows_tiles"), _w(height)),
     ]
     callbacks = {
-        "f_22BF_09B0": _callback(handler=_window, regs=("cx",)),
+        "win_IsWinOpen": _callback(handler=_window, regs=("cx",)),
         "clip_Push": _callback(handler=_noop),
         "clip_SetWin": _callback(1, _noop),
         "clip_Pop": _callback(handler=_noop),
-        "f_1CE2_0410": _callback(3, _noop, project=_capture_rect),
+        "GRectInvOutline": _callback(3, _noop, project=_capture_rect),
     }
     return b.Case(label, writes=writes,
                   observe=[_range("mapCursorRect", 8)],
                   callbacks=callbacks, return_kind="void",
                   state={"window_open": window},
-                  metadata={"suite": SUITE, "contract": "DrawMapCursor ordered clip/draw boundary trace, semantic Rect pointer and cursor state", "host_boundary": "f_22BF_09B0 window query; clip calls; f_1CE2_0410 XOR rectangle"})
+                  metadata={"suite": SUITE, "contract": "DrawMapCursor ordered clip/draw boundary trace, semantic Rect pointer and cursor state", "host_boundary": "win_IsWinOpen window query; clip calls; GRectInvOutline XOR rectangle"})
 
 
 def map_cursor_cases(random_count=1000, seed=0xC012):
@@ -112,7 +112,7 @@ def map_cursor_cases(random_count=1000, seed=0xC012):
 def _invert_case(label, x, y, left, top, resolution):
     b = behavior
     # Point offset constants vary by run to test pointer dereferences, not just
-    # the output's translation. Four signed h/v pairs match g_2A42's contract.
+    # the output's translation. Four signed h/v pairs match yard_screen_origin's contract.
     shape = [(0, 0), (28, 0), (28, 20), (0, 20)]
     writes = [(b.symbol_address("map_viewport_rect"), _w(left) + _w(top) + _w(left + 320) + _w(top + 200)),
               (b.symbol_address("gfx_screen_width_pixels"), _w(resolution)),

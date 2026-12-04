@@ -32,13 +32,13 @@ extern int far edit_view_columns_tiles;
 extern int far edit_view_rows_tiles;
 extern int far edit_cached_life_tiles[30][40];
 
-int g_19BE = 16;
-int g_19C0 = 16;
+int tileWidth = 16;
+int tileHeight = 16;
 int g_19C2 = 13;
 int g_19C4 = 7;
-char far *g_19C6 = 0;
-long g_19CA = 0;
-int g_19CE = 1;
+char far *editMessage = 0;
+long edit_message_deadline = 0;
+int edit_message_dirty = 1;
 int g_19D0 = 0;
 int g_19D2[8] = { 0, 0, 1, 1, 2, 2, 3, 3 };
 int g_19E2[8] = { 4, 0, 5, 1, 6, 2, 7, 3 };
@@ -254,7 +254,7 @@ void far LoadTiles(void)
         }
         break;
     case 2:
-        g_19BE = g_19C0 = 12;
+        tileWidth = tileHeight = 12;
         edit_tile_renderer_kind = 2;
         break;
     case 3:
@@ -619,10 +619,10 @@ int far edit_scroll_and_redraw(int dx, int dy)
 void far win_EditChanged(void)
 {
     win_GetObjRect(4, &editTileRect);
-    edit_view_columns_tiles = (editTileRect.right - editTileRect.left) / g_19BE;
-    edit_view_rows_tiles = (editTileRect.bottom - editTileRect.top) / g_19C0 + 1;
+    edit_view_columns_tiles = (editTileRect.right - editTileRect.left) / tileWidth;
+    edit_view_rows_tiles = (editTileRect.bottom - editTileRect.top) / tileHeight + 1;
     edit_invalidate_life_cache();
-    g_19CE = 1;
+    edit_message_dirty = 1;
     BoundEditPosition();
 }
 
@@ -889,11 +889,11 @@ void far edit_redraw_changed_tile(int x, int y)
         edit_cached_life_tiles[0][i]++;
         return;
     }
-    if (edit_cached_life_tiles[0][i] != edit_current_life_tile || edit_cached_terrain_tiles[i] != edit_current_terrain_tile || (row == 0 && g_19CE != 0)) {
+    if (edit_cached_life_tiles[0][i] != edit_current_life_tile || edit_cached_terrain_tiles[i] != edit_current_terrain_tile || (row == 0 && edit_message_dirty != 0)) {
         if (edit_current_life_tile)
-            edit_draw_life_and_ground_tile(g_19BE * x + editTileRect.left, g_19C0 * row + editTileRect.top);
+            edit_draw_life_and_ground_tile(tileWidth * x + editTileRect.left, tileHeight * row + editTileRect.top);
         else
-            edit_draw_ground_tile(g_19BE * x + editTileRect.left, row * g_19C0 + editTileRect.top);
+            edit_draw_ground_tile(tileWidth * x + editTileRect.left, row * tileHeight + editTileRect.top);
         edit_cached_life_tiles[0][i] = edit_current_life_tile;
         edit_cached_terrain_tiles[i] = edit_current_terrain_tile;
     }
@@ -924,7 +924,7 @@ static char far *balBufPtr;
 extern void far clip_Pop(void);
 
 /* px and py are never read: their stepping keeps the dead loads of editRect.left/top (and of
- * g_19C0) alive.  The px step constant is not decided by the bytes (px += 16 is a hypothesis;
+ * tileHeight) alive.  The px step constant is not decided by the bytes (px += 16 is a hypothesis;
  * px++ compiles identically).  balloon = spider = 0 stores spider first (worker resG). */
 void far edit_render_viewport(void)
 {
@@ -938,14 +938,14 @@ void far edit_render_viewport(void)
     balloon = spider = 0;
     clip_Push();
     edit_set_viewport_clip();
-    if (g_19C6) {
-        if (TickCount() > g_19CA) {
-            if (g_19C6)
-                g_19CE = 1;
-            g_19C6 = 0;
+    if (editMessage) {
+        if (TickCount() > edit_message_deadline) {
+            if (editMessage)
+                edit_message_dirty = 1;
+            editMessage = 0;
         } else {
             win_SetColorNum(3);
-            ui_draw_centered_clipped_text(g_19C6, &editTileRect, editTileRect.top + 4);
+            ui_draw_centered_clipped_text(editMessage, &editTileRect, editTileRect.top + 4);
         }
     }
     PreDrawSpider();
@@ -955,7 +955,7 @@ void far edit_render_viewport(void)
     DrawBalloons();
     edit_prepare_life_tiles(MapPlane / 2);
     py = editTileRect.top;
-    for (y = 0; y < edit_view_rows_tiles; y++, py += g_19C0) {
+    for (y = 0; y < edit_view_rows_tiles; y++, py += tileHeight) {
         px = editTileRect.left;
         for (x = 0; x < edit_view_columns_tiles; x++, px += 16) {
             if (x >= balTileRect.left && x < balTileRect.right && y >= balTileRect.top && y < balTileRect.bottom)
@@ -984,7 +984,7 @@ void far edit_render_viewport(void)
         mem_Free(balBufHandle);
     }
     clip_Pop();
-    g_19CE = 0;
+    edit_message_dirty = 0;
 }
 
 extern int far MeHealth;
@@ -1089,8 +1089,8 @@ void far PreDrawSpider(void)
         return;
     y = MapPnt.y;
     x = MapPnt.x;
-    px = x * g_19BE;
-    py = y * g_19C0;
+    px = x * tileWidth;
+    py = y * tileHeight;
     sx = SpidX;
     sy = SpidY;
     if (gfx_display_mode == 2) {
@@ -1101,14 +1101,14 @@ void far PreDrawSpider(void)
         return;
     if (px > sx)
         return;
-    if (edit_view_columns_tiles * g_19BE + px < sx)
+    if (edit_view_columns_tiles * tileWidth + px < sx)
         return;
     if (py > sy)
         return;
-    if (edit_view_rows_tiles * g_19C0 + py < sy)
+    if (edit_view_rows_tiles * tileHeight + py < sy)
         return;
-    spider_composite_bitmap.x = 7 * g_19BE;
-    spider_composite_bitmap.y = 7 * g_19C0;
+    spider_composite_bitmap.x = 7 * tileWidth;
+    spider_composite_bitmap.y = 7 * tileHeight;
     fd_50F6_37D2 = SpidX / 16 - x - 3;
     fd_50F6_37D4 = SpidY / 16 - y - 3;
 }
@@ -1160,8 +1160,8 @@ void far DrawSpider(void)
     int ly;
     int px;
 
-    px = MapPnt.x * g_19BE;
-    py = MapPnt.y * g_19C0;
+    px = MapPnt.x * tileWidth;
+    py = MapPnt.y * tileHeight;
     if (gfx_display_mode == 2) {
         sx = SpidX * 3 / 4;
         modx = sx % 12;
@@ -1190,7 +1190,7 @@ void far DrawSpider(void)
         skip = 8;
         break;
     }
-    skip = g_19C0 / skip * spider_composite_bitmap.x - w * 7;
+    skip = tileHeight / skip * spider_composite_bitmap.x - w * 7;
     p = (char far *)&spider_composite_bitmap + 4;
     for (j = 0, ty = fd_50F6_37D4; j < 7; j++, ty++, p += skip) {
         int tx;
@@ -1275,9 +1275,9 @@ void far edit_draw_foot_mower_overlays(void)
 
     if (MapPnt.x + edit_view_columns_tiles >= FootX && FootX + 15 >= MapPnt.x
         && MapPnt.y + edit_view_rows_tiles >= FootY && FootY + 15 >= MapPnt.y) {
-        x = (FootX - MapPnt.x) * g_19BE + editTileRect.left;
-        y = (FootY - MapPnt.y) * g_19C0 + editTileRect.top;
-        (*gfx_fill_rect_hook)(x, y, 15 * g_19BE + x, 15 * g_19C0 + y, g_19C4 | 0x10);
+        x = (FootX - MapPnt.x) * tileWidth + editTileRect.left;
+        y = (FootY - MapPnt.y) * tileHeight + editTileRect.top;
+        (*gfx_fill_rect_hook)(x, y, 15 * tileWidth + x, 15 * tileHeight + y, g_19C4 | 0x10);
         x = FootX - MapPnt.x;
         y = FootY - MapPnt.y;
         if (BoyDir & 1)
@@ -1287,9 +1287,9 @@ void far edit_draw_foot_mower_overlays(void)
         if (BoyHere == 3 || BoyHere == 4) {
             if (MapPnt.x + edit_view_columns_tiles >= MowX && MowX + 0x1b >= MapPnt.x
                 && MapPnt.y + edit_view_rows_tiles >= MowY && MowY + 0x1b >= MapPnt.x) {
-                x = (MowX - MapPnt.x) * g_19BE + editTileRect.left;
-                y = (MowY - MapPnt.y) * g_19C0 + editTileRect.top;
-                (*gfx_fill_rect_hook)(x, y, 15 * g_19BE + x, 15 * g_19C0 + y, g_19C4 | 0x20);
+                x = (MowX - MapPnt.x) * tileWidth + editTileRect.left;
+                y = (MowY - MapPnt.y) * tileHeight + editTileRect.top;
+                (*gfx_fill_rect_hook)(x, y, 15 * tileWidth + x, 15 * tileHeight + y, g_19C4 | 0x20);
                 x = MowX - MapPnt.x;
                 y = MowY - MapPnt.y;
                 InvalEuMap(x, y, x + 0x1b, y + 0x1b);
@@ -1671,10 +1671,10 @@ void far DrawLegs(int x, int y, int dir, int frame)
  */
 void far edit_invalidate_spider_area(void)
 {
-    InvalEuMap((SpidX - MapPnt.x * g_19BE) / g_19BE - 3,
-                (SpidY - MapPnt.y * g_19C0) / g_19C0 - 3,
-                (SpidX - MapPnt.x * g_19BE) / g_19BE + 3,
-                (SpidY - MapPnt.y * g_19C0) / g_19C0 + 3);
+    InvalEuMap((SpidX - MapPnt.x * tileWidth) / tileWidth - 3,
+                (SpidY - MapPnt.y * tileHeight) / tileHeight - 3,
+                (SpidX - MapPnt.x * tileWidth) / tileWidth + 3,
+                (SpidY - MapPnt.y * tileHeight) / tileHeight + 3);
 }
 
 /* OPEN: residue as edit_draw_foot_mower_overlays: original keeps MapPnt.x in AX after the compare and adds
@@ -1786,8 +1786,8 @@ void far AddMsgBalloon(int x, int y, int plane, int style, char far *msg)
     int ty;
 
     if (style == 10) {
-        tx = x / g_19BE;
-        ty = y / g_19C0;
+        tx = x / tileWidth;
+        ty = y / tileHeight;
     } else {
         tx = x;
         ty = y;
@@ -1796,8 +1796,8 @@ void far AddMsgBalloon(int x, int y, int plane, int style, char far *msg)
         return;
     if (!BalloonIsVisible(plane, tx, ty))
         return;
-    CurBalloonPnts[message_balloon_count].x = style == 10 ? x : g_19BE * x + 8;
-    CurBalloonPnts[message_balloon_count].y = style == 10 ? y : g_19C0 * y + 8;
+    CurBalloonPnts[message_balloon_count].x = style == 10 ? x : tileWidth * x + 8;
+    CurBalloonPnts[message_balloon_count].y = style == 10 ? y : tileHeight * y + 8;
     CurBalloonPlane[message_balloon_count] = plane;
     CurBalloonFlags[message_balloon_count] = style;
     CurBalloonMsgs[message_balloon_count] = msg;
@@ -2000,7 +2000,7 @@ void far DrawBalloons(void)
         if (shown >= 1 || CurBalloonMsgs[i] == 0)
             break;
         pos = CurBalloonPnts[i];
-        if (!BalloonIsVisible(CurBalloonPlane[i], pos.x / g_19BE, pos.y / g_19C0))
+        if (!BalloonIsVisible(CurBalloonPlane[i], pos.x / tileWidth, pos.y / tileHeight))
             continue;
         WinPrintf("Vis message %s at %d,%d", CurBalloonMsgs[i], pos.x, pos.y);
         shown++;
@@ -2008,25 +2008,25 @@ void far DrawBalloons(void)
         pic = (int far *)mem_Lock(h);
         by = pos.y - pic[5] - 4;
         bx = pos.x + 4;
-        wt = (bx % g_19BE + pic[4] + g_19BE - 1) / g_19BE;
-        ht = (by % g_19C0 + pic[5] + g_19C0 - 1) / g_19C0;
-        balTileRect.top = by / g_19C0 - MapPnt.y;
-        balTileRect.left = bx / g_19BE - MapPnt.x;
+        wt = (bx % tileWidth + pic[4] + tileWidth - 1) / tileWidth;
+        ht = (by % tileHeight + pic[5] + tileHeight - 1) / tileHeight;
+        balTileRect.top = by / tileHeight - MapPnt.y;
+        balTileRect.left = bx / tileWidth - MapPnt.x;
         balTileRect.bottom = ht + balTileRect.top;
         balTileRect.right = balTileRect.left + wt;
-        wpix = g_19BE * wt;
+        wpix = tileWidth * wt;
         n = ht * wt * rowbytes;
         /* Original CWD-sign-extends the 16-bit allocation sum; keep n unsigned for _fmemset. */
         balBufHandle = mem_Alloc((long)(int)(n + 4), 9, "balbuf");
         balBufPtr = mem_Lock(balBufHandle);
         bufp = balBufPtr;
-        ((int far *)bufp)[0] = g_19BE * wt;
-        ((int far *)bufp)[1] = g_19C0 * ht;
-        skip = g_19C0 / div * ((int far *)bufp)[0] - wt * bpp;
+        ((int far *)bufp)[0] = tileWidth * wt;
+        ((int far *)bufp)[1] = tileHeight * ht;
+        skip = tileHeight / div * ((int far *)bufp)[0] - wt * bpp;
         dst = bufp + 4;
         _fmemset(dst, 0, n);
-        balloonRect.left = g_19BE * balTileRect.left + editTileRect.left;
-        balloonRect.top = g_19C0 * balTileRect.top + editTileRect.top;
+        balloonRect.left = tileWidth * balTileRect.left + editTileRect.left;
+        balloonRect.top = tileHeight * balTileRect.top + editTileRect.top;
         balloonRect.bottom = balloonRect.top + ((int far *)bufp)[1];
         balloonRect.right = balloonRect.left + ((int far *)bufp)[0];
         edit_prepare_life_tiles(MapPlane / 2);
@@ -2047,7 +2047,7 @@ void far DrawBalloons(void)
         edit_restore_tile_ems_map();
         if (fd_50F6_37D2 != 500)
             (*gfx_buffer_intersection_hook)(&spider_composite_rect, &spider_composite_bitmap, &balloonRect, bufp);
-        (*gfx_mask_to_buffer_hook)((char far *)pic + 8, bufp, bx % g_19BE, by % g_19C0);
+        (*gfx_mask_to_buffer_hook)((char far *)pic + 8, bufp, bx % tileWidth, by % tileHeight);
         if (fd_50F6_37D2 != 500)
             (*gfx_buffer_intersection_hook)(&balloonRect, bufp, &spider_composite_rect, &spider_composite_bitmap);
         mem_Unlock(h);

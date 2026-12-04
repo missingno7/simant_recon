@@ -34,7 +34,7 @@ extern void far WinPrintf(char far *fmt, ...);
 extern void far myBeginSound(int sound, int a, int b);
 extern void far snd_cheat_request_noop(int a);
 extern void far SetMyHealth(int health);
-extern void far o14_384C_0B6A(int a, int b, int c);
+extern void far PictStrnDialog(int a, int b, int c);
 extern void far UpdateEverything(void);
 extern void far SetSimCursor(int a);
 extern void far InvalQueenStorageDisp(void);
@@ -88,15 +88,15 @@ void far CheatKeys(int key)
         SetMyHealth(1);
         break;
     case 3:
-        o14_384C_0B6A(0, STR_MONEY_IS_WORTHLESS, 0);
+        PictStrnDialog(0, STR_MONEY_IS_WORTHLESS, 0);
         break;
     case 4:
-        o14_384C_0B6A(0, STR_GLEN_CAMPBELL_RIDDLE, 0);
+        PictStrnDialog(0, STR_GLEN_CAMPBELL_RIDDLE, 0);
         UpdateEverything();
         SetSimCursor(6);
         snd_cheat_request_noop(0);
         SetSimCursor(0);
-        o14_384C_0B6A(0, STR_ELVIS_MINUS_TWO, 0);
+        PictStrnDialog(0, STR_ELVIS_MINUS_TWO, 0);
         break;
     case 5:
         for (i = 0; i < 64; i++)

@@ -10980,7 +10980,7 @@
       "historical_owner": "Unproven unless separately established by canonical module placement; modern source file grouping is inferred."
     },
     {
-      "meaning": "Shared backwards simulation cursor, reused for surface and red-nest traversal and addressed under fd_50F6_0F18 in black nest. Not persistent ant identity.",
+      "meaning": "Shared backwards simulation cursor, reused for surface and red-nest traversal and addressed under Tindex in black nest. Not persistent ant identity.",
       "units": "list slots",
       "valid_range": "0..current list count during scan; index decremented before dispatch",
       "sentinels": {},
@@ -10994,7 +10994,7 @@
         {
           "path": "src/simulation/black_nest.c",
           "line": 43,
-          "text": "fd_50F6_0F18 = ListIndexB;"
+          "text": "Tindex = ListIndexB;"
         },
         {
           "path": "src/simulation/red_nest.c",
@@ -17200,7 +17200,7 @@
         {
           "path": "src/simulation/black_nest.c",
           "line": 401,
-          "text": "if (ModeAuto != 0 || (int)(modeLevels[2] >> 7) >= f_0093_002B(255)) {"
+          "text": "if (ModeAuto != 0 || (int)(modeLevels[2] >> 7) >= SGRand(255)) {"
         }
       ],
       "unknowns": [],
@@ -17743,7 +17743,7 @@
         {
           "path": "src/simulation/black_nest.c",
           "line": 401,
-          "text": "if (ModeAuto != 0 || (int)(modeLevels[2] >> 7) >= f_0093_002B(255)) {"
+          "text": "if (ModeAuto != 0 || (int)(modeLevels[2] >> 7) >= SGRand(255)) {"
         }
       ],
       "unknowns": [],
@@ -23494,7 +23494,7 @@
         {
           "path": "src/simulation/black_nest.c",
           "line": 681,
-          "text": "load = BlistS[fd_50F6_0F18] & 7;"
+          "text": "load = BlistS[Tindex] & 7;"
         }
       ],
       "valid_range": "0..7 masked representation",
@@ -23510,7 +23510,7 @@
         {
           "path": "src/simulation/black_nest.c",
           "line": 683,
-          "text": "food = BlistS[fd_50F6_0F18] >> 3;"
+          "text": "food = BlistS[Tindex] >> 3;"
         }
       ],
       "valid_range": "0..248 masked representation",

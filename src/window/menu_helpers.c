@@ -70,11 +70,11 @@ struct Timer g_6004 = { { 0, 0, 100, 100 }, input_enqueue_event_args, 1, 1, 1, 0
 struct Timer g_6016 = { { 0, 0, 100, 100 }, mouse_default_cursor_thunk, 1, 1, 1, 0, -1 };
 struct Timer g_6028 = { { 0, 0, 100, 100 }, mouse_default_cursor_thunk, 1, 1, 1, 0, -1 };
 struct Timer g_603A = { { 0, 0, 0x27f, 0x10 }, input_enqueue_event_args, 0, 0, 0, 0, 0x1f };
-int g_604C = 0;
+int menu_bar_title_count = 0;
 int g_604E = 0x100;
 int g_6050 = 0;
 int g_6052 = 0;
-struct MenuData far *g_6054 = 0;
+struct MenuData far *menu_resource_tables = 0;
 
 extern int far vsprintf(char far *buffer, char far *format, char far *args);
 void far menu_set_draw_colours(int mode);
@@ -116,9 +116,9 @@ void far menu_set_prefix_10(int id)
     char far *p;
 
     if (!(id & 15))
-        p = g_6054->titles[id >> 4];
+        p = menu_resource_tables->titles[id >> 4];
     else
-        p = g_6054->items[id >> 4][(id - 1) & 15];
+        p = menu_resource_tables->items[id >> 4][(id - 1) & 15];
     *p = (*p & 0x80) + 0x10;
 }
 
@@ -127,9 +127,9 @@ void far menu_set_prefix_20(int id)
     char far *p;
 
     if (!(id & 15))
-        p = g_6054->titles[id >> 4];
+        p = menu_resource_tables->titles[id >> 4];
     else
-        p = g_6054->items[id >> 4][(id - 1) & 15];
+        p = menu_resource_tables->items[id >> 4][(id - 1) & 15];
     *p = (*p & 0x80) + 0x20;
 }
 
@@ -140,9 +140,9 @@ void far SetMenuOptionText(int id, char far *text)
     char far *p;
 
     if (!(id & 15))
-        p = g_6054->titles[id >> 4];
+        p = menu_resource_tables->titles[id >> 4];
     else
-        p = g_6054->items[id >> 4][(id - 1) & 15];
+        p = menu_resource_tables->items[id >> 4][(id - 1) & 15];
     _fstrcpy(p, text);
 }
 
@@ -158,11 +158,11 @@ void far menu_enable(int id)
 
     if (!(id & 15)) {
         menu = id >> 4;
-        p = g_6054->titles[menu];
+        p = menu_resource_tables->titles[menu];
         *p &= 0x7f;
         menu_printf_label(menu_title_x_pixels[menu], 1, 1, p);
     } else {
-        p = g_6054->items[id >> 4][(id - 1) & 15];
+        p = menu_resource_tables->items[id >> 4][(id - 1) & 15];
         *p &= 0x7f;
     }
 }
@@ -177,11 +177,11 @@ void far menu_disable(int id)
 
     if (!(id & 15)) {
         menu = id >> 4;
-        p = g_6054->titles[menu];
+        p = menu_resource_tables->titles[menu];
         *p = (*p & 0x7f) + 0x80;
         menu_printf_label(menu_title_x_pixels[menu], 1, 1, p);
     } else {
-        p = g_6054->items[id >> 4][(id - 1) & 15];
+        p = menu_resource_tables->items[id >> 4][(id - 1) & 15];
         *p = (*p & 0x7f) + 0x80;
     }
 }
@@ -411,9 +411,9 @@ extern void far Punt(char far *format, ...);
 
 void far SetMenuItemState(int id, char state)
 {
-    if (!g_6054)
+    if (!menu_resource_tables)
         Punt("Attempt to SetMenuItemState with no menu loaded!");
-    *g_6054->items[id >> 4][id & 15] = state;
+    *menu_resource_tables->items[id >> 4][id & 15] = state;
 }
 
 extern void (far * near gfx_select_large_font_hook)(void);
@@ -437,7 +437,7 @@ int far menu_layout_bar(int draw)
     int x;
     char far * far *t;
 
-    if (!g_6054)
+    if (!menu_resource_tables)
         return 0;
     gfx_select_large_font_hook();
     menu_bar_rect = *gfx_screen_rect();
@@ -447,12 +447,12 @@ int far menu_layout_bar(int draw)
         GRectFill(&menu_bar_rect, gfx_background_colour | gfx_fill_pattern);
     i = 0;
     total = 0;
-    for (t = g_6054->titles; *t; t++) {
+    for (t = menu_resource_tables->titles; *t; t++) {
         menu_title_char_counts[i] = _fstrlen(*t);
         total += menu_title_char_counts[i];
         i++;
     }
-    g_604C = i;
+    menu_bar_title_count = i;
     if (i > 1) {
         g_6050 = (gfx_screen_width_pixels / fontWidth - total) / (i - 1);
         if (g_6050 > 3)
@@ -460,7 +460,7 @@ int far menu_layout_bar(int draw)
         else if (g_6050 < 1)
             g_6050 = 1;
         i = x = 0;
-        for (t = g_6054->titles; *t; t++, i++) {
+        for (t = menu_resource_tables->titles; *t; t++, i++) {
             menu_title_x_pixels[i] = x;
             if (draw)
                 menu_printf_label(x, 1, 1, *t);

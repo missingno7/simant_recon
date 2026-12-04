@@ -154,7 +154,7 @@
         {
           "file": "src/ui/scenario_dialogs.c",
           "line": 192,
-          "anchor": "f_00F8_032A();"
+          "anchor": "DialogClearWait();"
         },
         {
           "file": "src/ui/view_dialog_helpers.c",
@@ -190,12 +190,12 @@
         {
           "file": "src/simulation/world_generation.c",
           "line": 378,
-          "anchor": "o24_39C7_01B8(1);"
+          "anchor": "ClearHistory(1);"
         },
         {
           "file": "src/simulation/world_generation.c",
           "line": 379,
-          "anchor": "f_0798_0F0D();"
+          "anchor": "initControls();"
         },
         {
           "file": "src/simulation/world_generation.c",
@@ -236,12 +236,12 @@
         {
           "file": "src/simulation/world_generation.c",
           "line": 220,
-          "anchor": "o18_384C_0000(mapWidth, mapKind);"
+          "anchor": "MakeMap(mapWidth, mapKind);"
         },
         {
           "file": "src/simulation/world_generation.c",
           "line": 331,
-          "anchor": "f_0EC1_0719();"
+          "anchor": "BuildAntListA();"
         },
         {
           "file": "src/simulation/world_generation.c",
@@ -782,22 +782,22 @@
         {
           "file": "src/simulation/surface_ants.c",
           "line": 199,
-          "anchor": "f_0AD9_03D3();"
+          "anchor": "DoAntLions();"
         },
         {
           "file": "src/simulation/surface_ants.c",
           "line": 200,
-          "anchor": "f_0CDB_00B3();"
+          "anchor": "MoveSpider();"
         },
         {
           "file": "src/simulation/surface_ants.c",
           "line": 202,
-          "anchor": "f_0AD9_093C();"
+          "anchor": "DoPillar();"
         },
         {
           "file": "src/simulation/surface_ants.c",
           "line": 203,
-          "anchor": "f_1383_0002();"
+          "anchor": "GetStrategy();"
         }
       ]
     },
@@ -842,7 +842,7 @@
         {
           "file": "src/simulation/black_nest.c",
           "line": 44,
-          "anchor": "while (fd_50F6_0F18 > 0)"
+          "anchor": "while (Tindex > 0)"
         }
       ]
     },
@@ -853,7 +853,7 @@
         {
           "file": "src/simulation/surface_ants.c",
           "line": 211,
-          "anchor": "f_0E2E_000A();"
+          "anchor": "Feedback();"
         },
         {
           "file": "src/simulation/surface_ants.c",
@@ -1027,7 +1027,7 @@
     {
       "id": "red-reintroduction",
       "summary": "Full Game home-patch red queen loss may seed a house-edge population when total red colonies was exactly one and current patch is (11,8). Separately, a red yard population going to zero in column 11 causes SimColonies to assign loop y=8 and seed one red colony in columns 2..7, row 0. The assignment changes traversal in the same pass.",
-      "disassembly": "python tools/context.py SimColonies (2059\u2013207F: cmp di,0xb then mov si,8 and SRand1)",
+      "disassembly": "python tools/context.py SimColonies (2059–207F: cmp di,0xb then mov si,8 and SRand1)",
       "citations": [
         {
           "file": "src/simulation/food_water_counts.c",
@@ -1058,7 +1058,7 @@
         {
           "file": "src/ui/scenario_dialogs.c",
           "line": 552,
-          "anchor": "if (o15_384C_03C6(0) < 0)"
+          "anchor": "if (NewGame(0) < 0)"
         },
         {
           "file": "src/startup/game_session.c",
@@ -1119,7 +1119,7 @@
         {
           "file": "src/simulation/world_generation.c",
           "line": 359,
-          "anchor": "o24_39C7_01B8(0);"
+          "anchor": "ClearHistory(0);"
         }
       ]
     },
@@ -1212,7 +1212,7 @@
         {
           "file": "src/ui/save_load.c",
           "line": 147,
-          "anchor": "o11_35F5_0088(1);"
+          "anchor": "PauseGame(1);"
         },
         {
           "file": "src/ui/save_load.c",
@@ -1242,7 +1242,7 @@
         {
           "file": "src/ui/save_load.c",
           "line": 594,
-          "anchor": "o15_384C_037F();"
+          "anchor": "SetDefaultWindows();"
         },
         {
           "file": "src/ui/save_load.c",
@@ -1465,7 +1465,7 @@
         {
           "file": "src/simulation/surface_ants.c",
           "line": 223,
-          "anchor": "o24_39C7_0608();"
+          "anchor": "HistUpdate();"
         }
       ]
     },
@@ -1827,7 +1827,7 @@
         {
           "file": "src/simulation/black_nest.c",
           "line": 398,
-          "anchor": "if (!(fd_50F6_0F08 & mask))"
+          "anchor": "if (!(Cycle & mask))"
         },
         {
           "file": "src/simulation/red_nest.c",
@@ -1978,7 +1978,7 @@
         {
           "file": "src/ui/edit_view.c",
           "line": 942,
-          "anchor": "if (TickCount() > g_19CA)"
+          "anchor": "if (TickCount() > edit_message_deadline)"
         },
         {
           "file": "src/ui/yard_window.c",
@@ -2171,7 +2171,7 @@
         {
           "file": "src/ui/scenario_dialogs.c",
           "line": 577,
-          "anchor": "t = f_00F8_02BE() + 8;"
+          "anchor": "t = MacTickCount() + 8;"
         },
         {
           "file": "src/window/alerts.c",

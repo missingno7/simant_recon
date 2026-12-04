@@ -87,13 +87,13 @@ class Gate(unittest.TestCase):
         self.assertTrue(r.unbound)
 
     def test_scaffold_claim_refused(self):
-        text = ("void far f_00DF_00E8(int a, int b, int c);\n"
-                "void far f_00DF_0112(int a, int b, int c) { f_00DF_00E8(a, b, c); }\n"
-                "/* SCAFFOLD BEGIN: context */\nvoid far f_00DF_00E8(int a, int b, int c) { }\n/* SCAFFOLD END */\n")
+        text = ("void far myBeginSound(int a, int b, int c);\n"
+                "void far f_00DF_0112(int a, int b, int c) { myBeginSound(a, b, c); }\n"
+                "/* SCAFFOLD BEGIN: context */\nvoid far myBeginSound(int a, int b, int c) { }\n/* SCAFFOLD END */\n")
         module = {"profile": "msc600", "flags": ["/AL", "/Os"], "placements": {}}
         x = exe.load()
         import hashlib
-        claims = [{"name": "f_00DF_00E8", "unit": "root", "seg": 0xDF, "off": 0xE8, "size": 42,
+        claims = [{"name": "myBeginSound", "unit": "root", "seg": 0xDF, "off": 0xE8, "size": 42,
                    "target_sha256": hashlib.sha256(x.read("root", 0xDF * 16 + 0xE8, 42)).hexdigest()}]
         res = modules.verify_module(text, module, claims)
         self.assertFalse(res["exact"])

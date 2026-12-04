@@ -57,7 +57,7 @@ void far font_read_big_endian_words(int far *p, int count, FILE far *fp)
 
 extern char far * far mem_malloc(unsigned size, char far *name);
 extern FILE far * far fopen(char far *name, char far *mode);
-extern void far f_171C_2276(void far *p);
+extern void far free(void far *p);
 extern int far fclose(FILE far *fp);
 
 int far _font_StringWidth(unsigned char far *s, struct Font far *font);
@@ -74,12 +74,12 @@ struct Font far * far font_ReadFont(char far *name)
         return 0;
     fp = fopen(name, "rb");
     if (fp == 0) {
-        f_171C_2276(font);
+        free(font);
         return 0;
     }
     font_read_big_endian_words((int far *)font, 13, fp);
     if (font->fRectHeight > g_6740) {
-        f_171C_2276(font);
+        free(font);
         return 0;
     }
     count = font->lastChar - font->firstChar + 3;
@@ -101,13 +101,13 @@ struct Font far * far font_DumpFont(struct Font far *font)
     if (font == 0)
         return 0;
     if (font->image)
-        f_171C_2276(font->image);
+        free(font->image);
     if (font->locTable)
-        f_171C_2276(font->locTable);
+        free(font->locTable);
     if (font->owTable)
-        f_171C_2276(font->owTable);
+        free(font->owTable);
     if (font)
-        f_171C_2276(font);
+        free(font);
     return 0;
 }
 

@@ -97,21 +97,21 @@ void far myBeginSound(int, int, int);
 void far ZapEuMapAt(int, int, int);
 int far IsItFood(int);
 void far DoEditUpdateDraw(void);
-void far o22_39C7_07FD(int, int, int);
+void far ResetYellowVars(int, int, int);
 int far IsItYellow(int, int, int);
 void far SetMyHealth(int);
 int far DigMyNewHole(int, int);
 void far EnterNest(void);
-void far f_015B_06A2(void);
+void far GotoMyAnt(void);
 int far IsItHole(int, int);
 void far PickupFoodA(int, int);
 unsigned long far GetDis(int, int, int, int);
 int far IsItDirt(int);
 int far IsSamePlane(int);
 int far IsValidB(int, int);
-void far f_1496_043C(int, int, int);
-void far o14_384C_0ACD(int);
-void far o22_39C7_188D(int, int);
+void far JamScentBT(int, int, int);
+void far SetDefaultWindPrompt(int);
+void far YellowDialog(int, int);
 void far EditMessage(void far *, long, int);
 int far SRand1(int);
 int far SRand8(void);
@@ -637,7 +637,7 @@ int far DoLifeExchange(int plane, int x, int y)
         SMode = 0;
         MeSMode = 0;
         MeColor = 0;
-        o22_39C7_07FD(plane, SuserX, SuserY);
+        ResetYellowVars(plane, SuserX, SuserY);
         SetMyHealth(100);
         goto done;
     }
@@ -1079,10 +1079,10 @@ void far EatMyFood(int kind)
     switch (kind) {
     case 0:
         myBeginSound(SND_EAT, 0, 0x7e);
-        o14_384C_0ACD(1);
+        SetDefaultWindPrompt(1);
         break;
     case 1:
-        o22_39C7_188D(PIC_YELLOW_DIALOG_EATING, -1);
+        YellowDialog(PIC_YELLOW_DIALOG_EATING, -1);
         EditMsgDelay = 0L;
         EditMessage(WindPromptStrs[11], 120L, 0);
         break;
@@ -1152,7 +1152,7 @@ int far PickupMyFood(int plane, int x, int y)
             MeScent = 200;
             MeDis = GetDis(x, y, LastNewHoleB[0], LastNewHoleB[1]);
             MePrevDis = MeDis + 1;
-            f_1496_043C(x, y, MeScent);
+            JamScentBT(x, y, MeScent);
         }
     } else {
         tile = GetMap(plane, x, y);
@@ -1366,7 +1366,7 @@ int far TryMyDropOrLift(int plane, int x, int y)
             MePlane == 1 && MeLocX == x && MeLocY == y) {
             if (DigMyNewHole(x, y)) {
                 EnterNest();
-                f_015B_06A2();
+                GotoMyAnt();
                 result = 1;
             } else
                 result = -1;

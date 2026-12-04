@@ -96,7 +96,7 @@ def tutorial_case(label, lesson, values, queries):
         "MePlane": 2, "MeLocX": 2, "MeLocY": 2, "TilesDugB": 2,
         "TimeTemp": 4, "MeMoveMe": 2, "MeDis": 2,
         "LessonTemp": 2, "MeDropAlarm": 2, "MeType": 2,
-        "fd_50F6_032E": 2, "fd_50F6_035C": 2,
+        "MapPlane": 2, "fd_50F6_035C": 2,
         "ELayerMode": 2, "EditColumns": 2, "EditRows": 2,
     }
     writes = [(addr(name), _long(values.get(name, 0)) if size == 4 else w(values.get(name, 0)))
@@ -117,7 +117,7 @@ def tutorial_case(label, lesson, values, queries):
     observe.append(b.Range("window_z_order_top", addr("clip_window_z_order"), 2))
     return b.Case(label=label, args=[lesson & 0xFFFF], writes=writes, observe=observe,
         callbacks={
-            # MacTickCount (the f_00F8_02BE alias) and win_IsWinInFront (the
+            # MacTickCount (the MacTickCount alias) and win_IsWinInFront (the
             # f_22BF_0A22 alias) execute their actual original code. Only the
             # underlying host clock and top-window state are supplied here.
             "TickCount": b.Callback(0, lambda m, a: (m.state["tick_count"] & 0xFFFF,
@@ -138,7 +138,7 @@ def tutorial_case(label, lesson, values, queries):
         metadata={"suite": SUITE, "contract": "LessonDone return, world-query order/arguments, and all touched tutorial state",
                   "abi": "fastcall AX=lesson; far return, no stack arguments",
                   "validity": "signed 16-bit lesson ids; initialized tutorial globals, 32-bit timer threshold, MapA[128][64] with 64-byte row stride, and point fields; clip_window_z_order[0] is seeded as the actual top-window ID",
-                  "modeled_boundary": "TickCount supplies a deterministic 32-bit host clock value chosen by modular inverse so original MacTickCount (f_00F8_02BE alias) returns the requested clock. The f_22BF_0A22 alias uses exact _fastcall AX ABI and runs original win_IsWinInFront code against seeded clip_window_z_order[0]; no synthetic objective map exists. The original SetAlarmDropState executes with only win_SetObjSelectedState and InvalEuMap recorded at their Win16 UI boundaries; all other semantic helpers execute original DOS code",
+                  "modeled_boundary": "TickCount supplies a deterministic 32-bit host clock value chosen by modular inverse so original MacTickCount (MacTickCount alias) returns the requested clock. The f_22BF_0A22 alias uses exact _fastcall AX ABI and runs original win_IsWinInFront code against seeded clip_window_z_order[0]; no synthetic objective map exists. The original SetAlarmDropState executes with only win_SetObjSelectedState and InvalEuMap recorded at their Win16 UI boundaries; all other semantic helpers execute original DOS code",
                   "world": values, "queries": queries})
 
 
@@ -163,7 +163,7 @@ def tutorial_cases(random_count=600, seed=0x0E2E065E):
                                ("LessonTemp", (8, 9, 10)),
                                ("MeDropAlarm", (0, 1)),
                                ("MeType", (0x10, 0x18, 0x28)),
-                               ("fd_50F6_032E", (0, 1)),
+                               ("MapPlane", (0, 1)),
                                ("fd_50F6_035C", (0, 1))):
             for value in choices:
                 v = dict(vals); v[field] = value
@@ -178,7 +178,7 @@ def tutorial_cases(random_count=600, seed=0x0E2E065E):
                 "TimeTemp": rng.randrange(-0x80000000, 0x80000000), "MeMoveMe": rng.randrange(2),
                 "MeDis": rng.randrange(2), "LessonTemp": rng.randrange(-100, 201),
                 "MeDropAlarm": rng.randrange(2), "MeType": rng.randrange(64),
-                "fd_50F6_032E": rng.randrange(2), "fd_50F6_035C": rng.randrange(2),
+                "MapPlane": rng.randrange(2), "fd_50F6_035C": rng.randrange(2),
                 "pt_y": rng.randrange(-100, 101), "pt_x": rng.randrange(-100, 101),
                 "modeLevels": tuple(rng.randrange(-20, 21) for _ in range(3)),
                 "b12": bytes(rng.randrange(256) for _ in range(12)), "map": bytes(mapdata)}
@@ -308,7 +308,7 @@ def _menu_callbacks():
         "f_1B73_0504": b.Callback(0, tick_count),
         "timer_wait_double_ticks": b.Callback(1, delay_ticks), "kbd_disable_mouse_emulation": b.Callback(0, mouse_setup),
         "GetMousePos": b.Callback(2, point, project=lambda m,a:{"destination":"logical-point"}),
-        "f_1FD2_0542": b.Callback(0, still_down),
+        "StillDown": b.Callback(0, still_down),
         "kbd_poll_bios_key": b.Callback(0, key_ready), "kbd_read_key_code": b.Callback(0, key_read),
         "input_event_count": b.Callback(0, event_ready),
         "input_pop_event": b.Callback(2, event_read, project=lambda m,a:{"destination":"logical-event"}),

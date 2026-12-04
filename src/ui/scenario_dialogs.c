@@ -169,90 +169,90 @@ long far CalcScore(int far *scores)
 
 #include "pt.h"
 
-extern void far f_20E8_04B6(int win, ...);
-extern void far f_218D_042B(void);
-extern int _fastcall f_218D_03F1(struct Event far *ev);
-extern void far f_00F8_032A(void);
-extern int far f_00F8_05C9(void);
-extern void _fastcall f_20E8_0635(int win);
+extern void far win_Open(int win, ...);
+extern void far win_FlushEvents(void);
+extern int _fastcall win_GetEvent(struct Event far *ev);
+extern void far DialogClearWait(void);
+extern int far DialogAbort(void);
+extern void _fastcall win_Close(int win);
 extern void far WinPrintf(char far *format, ...);
 
 int far DoScenario(void)
 {
     struct Event ev;
 
-    f_20E8_04B6(WIN_SCENARIO);
-    f_218D_042B();
+    win_Open(WIN_SCENARIO);
+    win_FlushEvents();
     do {
-        if (f_218D_03F1(&ev) && (ev.code >> 8) == 2) {
-            f_20E8_0635(WIN_SCENARIO);
+        if (win_GetEvent(&ev) && (ev.code >> 8) == 2) {
+            win_Close(WIN_SCENARIO);
             WinPrintf("\nGOT Scenario %x", ev.code);
             return ev.code;
         }
-        f_00F8_032A();
-    } while (!f_00F8_05C9());
-    f_20E8_0635(WIN_SCENARIO);
+        DialogClearWait();
+    } while (!DialogAbort());
+    win_Close(WIN_SCENARIO);
     return OBJ_SCENARIO_CANCEL;
 }
 
-extern void _fastcall f_23AE_0377(int win);
+extern void _fastcall win_LockWin(int win);
 extern int _fastcall win_set_flag_0040(int win);
 extern void far clip_SetWin(int win);
-extern void _fastcall f_22BF_0498(int obj);
+extern void _fastcall win_MakeObjVisible(int obj);
 extern void _fastcall win_GetObjRect(int obj, struct Rect far *rect);
 extern void _fastcall win_DrawObjectNum(int objNum);
 extern void _fastcall win_deactivate_pointer_regions(int win);
-extern void far f_1FD2_057F(void);
-extern int far f_218D_03E8(void);
-extern int _fastcall f_22BF_09B0(int win);
-extern int far f_1FD2_0598(void);
-extern void _fastcall f_22BF_04A0(int obj);
+extern void far ButtonHeldInit(void);
+extern int far win_Events(void);
+extern int _fastcall win_IsWinOpen(int win);
+extern int far ButtonHeld(void);
+extern void _fastcall win_MakeObjInvisible(int obj);
 extern void _fastcall win_activate_pointer_regions(int win);
 extern void far clip_SubInclude(struct Rect far *rect);
 extern void (far * far win_state_change_hook)(int win);
-extern void _fastcall f_21FA_08E2(int win);
+extern void _fastcall win_DrawWindow(int win);
 extern int _fastcall win_clear_flag_0040(int win);
-extern void far f_1E57_0362(void);
-extern void _fastcall f_23AE_01DB(int win);
+extern void far clip_Off(void);
+extern void _fastcall win_UnlockWin(int win);
 
 void far DoWinHelp(int win)
 {
     int shown;
     struct Rect r;
 
-    f_23AE_0377(win);
+    win_LockWin(win);
     shown = win_set_flag_0040(win);
     clip_SetWin(win);
-    f_22BF_0498(win);
+    win_MakeObjVisible(win);
     win_GetObjRect(win, &r);
     win_DrawObjectNum(win);
     win_deactivate_pointer_regions(win);
-    f_218D_042B();
-    f_1FD2_057F();
-    while (!f_218D_03E8()) {
-        if (!f_22BF_09B0(win) || !f_1FD2_0598())
+    win_FlushEvents();
+    ButtonHeldInit();
+    while (!win_Events()) {
+        if (!win_IsWinOpen(win) || !ButtonHeld())
             break;
     }
-    f_218D_042B();
-    f_22BF_04A0(win);
-    if (f_22BF_09B0(win)) {
+    win_FlushEvents();
+    win_MakeObjInvisible(win);
+    if (win_IsWinOpen(win)) {
         win_activate_pointer_regions(win);
         clip_SubInclude(&r);
         (*win_state_change_hook)(win);
-        f_21FA_08E2(win);
+        win_DrawWindow(win);
     }
     if (!shown)
         win_clear_flag_0040(win);
-    f_1E57_0362();
-    f_23AE_01DB(win);
+    clip_Off();
+    win_UnlockWin(win);
 }
 
 extern long far OverallScore;
-extern void far f_22BF_059A(int obj, ...);
+extern void far win_SetObjFormatStr(int obj, ...);
 extern char far * far * far WindPromptStrs;
 extern int near gfx_screen_width_pixels;
 extern void far font_SetFont(int font);
-extern void far f_22BF_0D53(int obj, char far *format, ...);
+extern void far win_PrintfAtObj(int obj, char far *format, ...);
 extern char far * far * far MiscStrs;
 extern char far * far * far ScenarioNameStrs;
 
@@ -264,48 +264,48 @@ void far ScoreDialog(void)
     int i;
 
     OverallScore = CalcScore(scores);
-    f_23AE_0377(WIN_SCORE);
+    win_LockWin(WIN_SCORE);
     for (i = 0; i < 4; i++)
-        f_22BF_059A(OBJ_SCORE_FIRST_PERCENT + i, scores[i]);
-    f_22BF_059A(OBJ_SCORE_CONTINUE, WindPromptStrs[14]);
-    f_218D_042B();
-    f_20E8_04B6(WIN_SCORE);
+        win_SetObjFormatStr(OBJ_SCORE_FIRST_PERCENT + i, scores[i]);
+    win_SetObjFormatStr(OBJ_SCORE_CONTINUE, WindPromptStrs[14]);
+    win_FlushEvents();
+    win_Open(WIN_SCORE);
     if (gfx_screen_width_pixels == 320)
         font_SetFont(0);
     else
         font_SetFont(4);
     if (CurGameType == 2) {
         for (i = 4; i < 8; i++)
-            f_22BF_0D53(OBJ_SCORE_FIRST_PERCENT + i, "%d%%", scores[i]);
+            win_PrintfAtObj(OBJ_SCORE_FIRST_PERCENT + i, "%d%%", scores[i]);
     } else {
         for (i = 4; i < 8; i++)
-            f_22BF_0D53(OBJ_SCORE_FIRST_PERCENT + i, MiscStrs[16]);
+            win_PrintfAtObj(OBJ_SCORE_FIRST_PERCENT + i, MiscStrs[16]);
     }
     if (gfx_screen_width_pixels == 320)
         font_SetFont(3);
     else
         font_SetFont(4);
     if (CurGameType == 3) {
-        f_22BF_0D53(OBJ_SCORE_OVERALL_TITLE, MiscStrs[17]);
-        f_22BF_0D53(OBJ_SCORE_OVERALL_VALUE, MiscStrs[18]);
+        win_PrintfAtObj(OBJ_SCORE_OVERALL_TITLE, MiscStrs[17]);
+        win_PrintfAtObj(OBJ_SCORE_OVERALL_VALUE, MiscStrs[18]);
         ev.code = 0;
     } else {
         title[0] = 0;
         _fstrcat(title, MiscStrs[13]);
         _fstrcat(title, ScenarioNameStrs[CurGameType]);
         _fstrcat(title, MiscStrs[14]);
-        f_22BF_0D53(OBJ_SCORE_OVERALL_TITLE, title);
-        f_22BF_0D53(OBJ_SCORE_OVERALL_VALUE, "%ld", OverallScore);
+        win_PrintfAtObj(OBJ_SCORE_OVERALL_TITLE, title);
+        win_PrintfAtObj(OBJ_SCORE_OVERALL_VALUE, "%ld", OverallScore);
         ev.code = 0;
     }
     font_SetFont(0);
-    while (f_22BF_09B0(WIN_SCORE)) {
-        if (f_218D_03F1(&ev) && !(ev.code & 0x8000))
+    while (win_IsWinOpen(WIN_SCORE)) {
+        if (win_GetEvent(&ev) && !(ev.code & 0x8000))
             break;
     }
-    f_20E8_0635(WIN_SCORE);
-    f_218D_042B();
-    f_23AE_01DB(WIN_SCORE);
+    win_Close(WIN_SCORE);
+    win_FlushEvents();
+    win_UnlockWin(WIN_SCORE);
 }
 
 extern int far LessonTemp;
@@ -327,8 +327,8 @@ void far DrawCastePopUp(void)
 
     LessonTemp = 1;
     half = gfx_screen_width_pixels == 320 ? 1 : 2;
-    f_20E8_04B6(WIN_CASTE_POPULATION);
-    f_1FD2_057F();
+    win_Open(WIN_CASTE_POPULATION);
+    ButtonHeldInit();
     win_GetObjRect(OBJ_CASTE_POPULATION_CONTENT, &r);
     clip_SubInclude(&r);
     if (gfx_screen_width_pixels == 320)
@@ -383,32 +383,32 @@ void far DrawCastePopUp(void)
             (*gfx_fill_rect_hook)(left, half / 2 + h + y, left + b, h * 2 - half + y, _foreColor);
     }
     font_SetFont(0);
-    f_1FD2_057F();
+    ButtonHeldInit();
     do
-        f_218D_03E8();
-    while (f_22BF_09B0(WIN_CASTE_POPULATION) && f_1FD2_0598());
-    f_20E8_0635(WIN_CASTE_POPULATION);
+        win_Events();
+    while (win_IsWinOpen(WIN_CASTE_POPULATION) && ButtonHeld());
+    win_Close(WIN_CASTE_POPULATION);
 }
 
 
 extern int far GamePaused;
 extern int far CurGameTool;
-extern void far f_15D9_009C(void far *text, long pos, int mode);
+extern void far EditMessage(void far *text, long pos, int mode);
 
 void far SetDefaultWindPrompt(int mode)
 {
     if (GamePaused == 0)
-        f_15D9_009C(0L, -2L, mode);
+        EditMessage(0L, -2L, mode);
     else if (CurGameTool == -1)
-        f_15D9_009C(WindPromptStrs[2], -2L, mode);
+        EditMessage(WindPromptStrs[2], -2L, mode);
     else if (CurGameTool == 10)
-        f_15D9_009C(WindPromptStrs[3], -2L, mode);
+        EditMessage(WindPromptStrs[3], -2L, mode);
     else if (CurGameTool == 11)
-        f_15D9_009C(WindPromptStrs[17], -2L, mode);
+        EditMessage(WindPromptStrs[17], -2L, mode);
 }
 
 extern int far OptionStates[];
-extern char far * far * far f_075B_0242(int object);
+extern char far * far * far LoadStringAnt(int object);
 extern void far free(char far * far *block);
 extern void far db_PurgeObject(int object, int kind);
 
@@ -420,7 +420,7 @@ void far PictStrnDialog(int picture, int object, int force)
     WinPrintf("StrnID=%d", object);
     if (force || OptionStates[3]) {
         count = 0;
-        strings = f_075B_0242(object);
+        strings = LoadStringAnt(object);
         if (strings)
             while (strings[count])
                 count++;
@@ -437,8 +437,8 @@ extern int far font_StringWidth(char far *text);
 extern int near gfx_screen_height_pixels;
 extern int _fastcall win_DrawBitMap(int x, int y, int id);
 extern void far gr_CenterStrInRect(struct Rect far *rect, char far *text);
-extern void far f_00F8_02F7(int);
-extern int far f_00F8_05F2(void);
+extern void far DialogWaitInit(int);
+extern int far DialogAbortOrCont(void);
 
 void far PictureDialog(char far * far *strings, int count, int picture, int force)
 {
@@ -466,7 +466,7 @@ void far PictureDialog(char far * far *strings, int count, int picture, int forc
     r.bottom = r.top + h;
     r.left = (gfx_screen_width_pixels - maxw) / 2;
     r.right = r.left + maxw;
-    f_20E8_04B6(WIN_PICTURE_TEXT_DIALOG, r.left, r.top, r.right, r.bottom);
+    win_Open(WIN_PICTURE_TEXT_DIALOG, r.left, r.top, r.right, r.bottom);
     WinPrintf("Pict=%d", picture);
     if (picture) {
         win_DrawBitMap((r.left + r.right - size.x) / 2, r.top, picture);
@@ -483,24 +483,24 @@ void far PictureDialog(char far * far *strings, int count, int picture, int forc
         WinPrintf("line %d:%s", i, strings[i]);
         r.top += lineh;
     }
-    f_00F8_02F7(15);
-    while (!f_00F8_05F2() && f_22BF_09B0(WIN_PICTURE_TEXT_DIALOG)) {
-        if (f_218D_03F1(&ev) && !(ev.code & 0x8000))
+    DialogWaitInit(15);
+    while (!DialogAbortOrCont() && win_IsWinOpen(WIN_PICTURE_TEXT_DIALOG)) {
+        if (win_GetEvent(&ev) && !(ev.code & 0x8000))
             break;
     }
-    f_20E8_0635(WIN_PICTURE_TEXT_DIALOG);
+    win_Close(WIN_PICTURE_TEXT_DIALOG);
     WinPrintf("PictStrnDialog: %d", picture);
     font_SetFont(0);
 }
 
 
 extern int far BlackWon;
-extern void far f_00DF_00B1(int id, int arg);
+extern void far myBeginSong(int id, int arg);
 extern char far * far * far EndGameRatingStrs;
-extern int far f_00DF_0138(void);
+extern int far mySongIsDone(void);
 extern int far SRand2(void);
-extern int far o15_384C_03C6(int a);
-extern void far o15_384C_01EE(void);
+extern int far NewGame(int a);
+extern void far MenuQuit(void);
 
 void far EndGameDialog(void)
 {
@@ -510,11 +510,11 @@ void far EndGameDialog(void)
 
     if (OptionStates[1]) {
         if (BlackWon == 0)
-            f_00DF_00B1(SONG_END_GAME_LOSS, 0x7e);
+            myBeginSong(SONG_END_GAME_LOSS, 0x7e);
         else if (CurGameType == 2)
-            f_00DF_00B1(SONG_END_GAME_WIN, 0x7e);
+            myBeginSong(SONG_END_GAME_WIN, 0x7e);
         else
-            f_00DF_00B1(SONG_END_GAME_WIN, 0x7e);
+            myBeginSong(SONG_END_GAME_WIN, 0x7e);
     }
     score = CalcScore(scores);
     s = CurGameType == 2 ? score / 5 : score;
@@ -530,34 +530,34 @@ void far EndGameDialog(void)
         level = 4;
     if (BlackWon == 0)
         level += 5;
-    f_20E8_04B6(WIN_END_GAME);
+    win_Open(WIN_END_GAME);
     if (gfx_screen_width_pixels == 320)
         font_SetFont(2);
     else
         font_SetFont(4);
-    f_22BF_0D53(OBJ_END_GAME_GAME_TYPE, ScenarioNameStrs[CurGameType]);
-    f_22BF_0D53(OBJ_END_GAME_SCORE, "%ld", score);
-    f_22BF_0D53(OBJ_END_GAME_RATING, EndGameRatingStrs[level]);
+    win_PrintfAtObj(OBJ_END_GAME_GAME_TYPE, ScenarioNameStrs[CurGameType]);
+    win_PrintfAtObj(OBJ_END_GAME_SCORE, "%ld", score);
+    win_PrintfAtObj(OBJ_END_GAME_RATING, EndGameRatingStrs[level]);
     played = 0;
     font_SetFont(0);
-    f_00F8_02F7(100);
-    while (f_22BF_09B0(WIN_END_GAME)) {
-        if (f_218D_03E8() || f_00F8_05F2())
-            f_20E8_0635(WIN_END_GAME);
-        if (f_00DF_0138() && !played) {
+    DialogWaitInit(100);
+    while (win_IsWinOpen(WIN_END_GAME)) {
+        if (win_Events() || DialogAbortOrCont())
+            win_Close(WIN_END_GAME);
+        if (mySongIsDone() && !played) {
             played++;
-            f_00DF_00B1(SRand2() + SONG_ANT_THEME_BASE, 0x7e);
+            myBeginSong(SRand2() + SONG_ANT_THEME_BASE, 0x7e);
         }
     }
-    if (o15_384C_03C6(0) < 0)
-        o15_384C_01EE();
+    if (NewGame(0) < 0)
+        MenuQuit();
 }
 
-extern void _fastcall f_22BF_0967(int obj, int bitmap);
+extern void _fastcall win_SetObjBitmap(int obj, int bitmap);
 extern void far myBeginSound(int sound, int a, int b);
-extern long far f_00F8_02BE(void);
+extern long far MacTickCount(void);
 extern int far AnTab[];
-extern void far f_00F8_0265(long ticks);
+extern void far myDelay(long ticks);
 extern int far SRand1(int range);
 
 void far SpiderDialog(void)
@@ -566,25 +566,25 @@ void far SpiderDialog(void)
     long t;
     int bmp, frame;
 
-    f_23AE_0377(WIN_ANIMATION_DIALOG);
+    win_LockWin(WIN_ANIMATION_DIALOG);
     bmp = PIC_SPIDER_DIALOG_BACKGROUND;
-    f_22BF_0967(OBJ_ANIMATION_DIALOG_PICTURE, bmp);
-    f_20E8_04B6(WIN_ANIMATION_DIALOG);
+    win_SetObjBitmap(OBJ_ANIMATION_DIALOG_PICTURE, bmp);
+    win_Open(WIN_ANIMATION_DIALOG);
     win_GetObjRect(OBJ_ANIMATION_DIALOG_PICTURE, &r);
     frame = 0;
     myBeginSound(SND_SPIDER_DIALOG_EFFECT, frame, 0x7e);
-    f_00F8_02BE();
-    t = f_00F8_02BE() + 8;
-    f_00F8_02F7(8);
+    MacTickCount();
+    t = MacTickCount() + 8;
+    DialogWaitInit(8);
     if (gfx_screen_width_pixels != 320) {
         r.left += 0x2e;
         r.top += 0x4d;
     }
-    while (!f_00F8_05F2()) {
-        if (f_218D_03E8())
+    while (!DialogAbortOrCont()) {
+        if (win_Events())
             break;
-        if (f_00F8_02BE() >= t) {
-            t = f_00F8_02BE() + 8;
+        if (MacTickCount() >= t) {
+            t = MacTickCount() + 8;
             frame++;
             if (frame > 3) {
                 frame = 0;
@@ -593,15 +593,15 @@ void far SpiderDialog(void)
             bmp = AnTab[frame] + PIC_SPIDER_DIALOG_FRAME_BASE;
             win_DrawBitMap(r.left, r.top, bmp);
         }
-        f_00F8_0265(1L);
+        myDelay(1L);
     }
     frame = SRand1(2) ? STR_DEATH_SPIDER_VENOM : STR_DEATH_SPIDER_DRAINED;
     if (bmp)
         win_DrawBitMap(r.left, r.top, bmp);
     PictStrnDialog(PIC_NONE, frame, 1);
-    f_218D_042B();
-    f_23AE_01DB(WIN_ANIMATION_DIALOG);
-    f_20E8_0635(WIN_ANIMATION_DIALOG);
+    win_FlushEvents();
+    win_UnlockWin(WIN_ANIMATION_DIALOG);
+    win_Close(WIN_ANIMATION_DIALOG);
 }
 
 
@@ -629,7 +629,7 @@ void far CustomerIDDialog(void)
     strings[3] = " ";
     strings[4] = mem_Lock(h84);
     strings[5] = mem_Lock(customer_id_text_handle);
-    f_218D_042B();
+    win_FlushEvents();
     while (kbd_poll_bios_key())
         kbd_read_key_code();
     PictureDialog(strings, 6, PIC_NONE, 1);

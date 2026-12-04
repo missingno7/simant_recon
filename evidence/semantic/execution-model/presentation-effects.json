@@ -331,12 +331,12 @@
         {
           "file": "src/ui/edit_view.c",
           "line": 942,
-          "anchor": "if (TickCount() > g_19CA)"
+          "anchor": "if (TickCount() > edit_message_deadline)"
         },
         {
           "file": "src/ui/edit_view.c",
           "line": 987,
-          "anchor": "g_19CE = 0;"
+          "anchor": "edit_message_dirty = 0;"
         },
         {
           "file": "src/ui/ribbon_messages.c",
@@ -606,7 +606,7 @@
         {
           "file": "src/simulation/yard.c",
           "line": 701,
-          "anchor": "f_00DF_00E8(0x18, 0, 0);"
+          "anchor": "myBeginSound(0x18, 0, 0);"
         },
         {
           "file": "src/ui/yard_window.c",
@@ -771,7 +771,7 @@
         {
           "file": "src/ui/yellow_commands.c",
           "line": 410,
-          "anchor": "SetLife(fd_50F6_048C, x, y, i);"
+          "anchor": "SetLife(MePlane, x, y, i);"
         }
       ]
     },
@@ -801,12 +801,12 @@
         {
           "file": "src/ui/scenario_dialogs.c",
           "line": 547,
-          "anchor": "if (f_00DF_0138() && !played)"
+          "anchor": "if (mySongIsDone() && !played)"
         },
         {
           "file": "src/ui/scenario_dialogs.c",
           "line": 549,
-          "anchor": "f_00DF_00B1(SRand2() + SONG_ANT_THEME_BASE"
+          "anchor": "myBeginSong(SRand2() + SONG_ANT_THEME_BASE"
         },
         {
           "file": "src/sound/game_interface.c",
@@ -955,17 +955,17 @@
     },
     {
       "id": "ribbon-aliases",
-      "summary": "edit viewport uses g_19C6/g_19CA/g_19CE locals for DGROUP:19C6/19CA/19CE, also referenced as editMessage/edit_message_deadline/edit_message_dirty through far selectors. They represent one DOS ribbon.",
+      "summary": "edit viewport uses editMessage/edit_message_deadline/edit_message_dirty locals for DGROUP:19C6/19CA/19CE, also referenced as editMessage/edit_message_deadline/edit_message_dirty through far selectors. They represent one DOS ribbon.",
       "citations": [
         {
           "file": "src/ui/edit_view.c",
           "line": 39,
-          "anchor": "char far *g_19C6 = 0;"
+          "anchor": "char far *editMessage = 0;"
         },
         {
           "file": "src/ui/edit_view.c",
           "line": 40,
-          "anchor": "long g_19CA = 0;"
+          "anchor": "long edit_message_deadline = 0;"
         },
         {
           "file": "src/ui/ribbon_messages.c",

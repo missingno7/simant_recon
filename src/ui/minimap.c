@@ -27,7 +27,7 @@ extern int far CurGameType;
 extern void _fastcall win_GetObjSize(int obj, struct Pt far *size);
 extern int far win_DoProxMenu();
 extern void far SetExpTool(int tool);
-extern int far fd_50F6_104C;
+extern int far CurExpTool;
 extern int far MeDir;
 extern int far MeType;
 extern int far MeLocY;
@@ -40,9 +40,9 @@ extern void far SetEditWinTitle();
 extern void far myBeginSound(int sound, int a, int b);
 extern int far DoExpMenu(int x, int y);
 extern void far InitYelloAnt(void);
-extern int far fd_50F6_032E;
+extern int far MapPlane;
 extern void far SetMyLife(int plane, int x, int y, int type, int dir, int code);
-extern void far f_00DF_00B1(int id, int arg);
+extern void far myBeginSong(int id, int arg);
 extern int _fastcall win_IsWinOpen(int win);
 extern void far clip_Push(void);
 extern void far clip_SetWin(int win);
@@ -61,11 +61,11 @@ extern int far tileHeight;
 extern void far processEdit(struct Event far *ev);
 extern int far multiplier;
 extern void far EraseMapCursor(void);
-extern void far f_0250_0FC4(int x, int y);
-extern void far f_0250_0E9D(void);
+extern void far CenterEdit(int x, int y);
+extern void far UpdateEdit(void);
 extern void far DrawMapCursor(void);
 extern void far GetMousePos(struct Pt far *pt);
-extern int far f_00F8_02AC(void);
+extern int far myButton(void);
 extern void far OpenEditWindow(void);
 extern char near gfx_display_mode;
 extern void far gfx_planar_map64_pack8(char far *src, char far *dst);
@@ -104,7 +104,7 @@ extern void far win_FlushEvents(void);
 extern struct Rect far miniMapCursorRect;
 extern int far edit_view_rows_tiles;
 extern int far edit_view_columns_tiles;
-extern void far f_1CE2_0410(struct Rect far *r, int width);
+extern void far GRectInvOutline(struct Rect far *r, int width);
 
 void far MapToolsMenu(void);
 void far MapAreaEvent(struct Event far *);
@@ -126,7 +126,7 @@ void far MapToolsMenu(void)
         win_GetObjSize(WIN_QUICK_GAME_TOOLS_MENU, &size);
         if (win_DoProxMenu(WIN_QUICK_GAME_TOOLS_MENU, -1, (r.right - size.x + r.left) / 2, r.top - size.y - 4) < 0)
             break;
-        SetExpTool(fd_50F6_104C);
+        SetExpTool(CurExpTool);
         CurGameType = 3;
         ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);
         MeMode = 2;
@@ -146,24 +146,24 @@ void far MapToolsMenu(void)
         if (item == 7) {
             CurGameType = 1;
             InitYelloAnt();
-            if (fd_50F6_032E == 1)
+            if (MapPlane == 1)
                 SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 0xff);
             SetEditWinTitle(0, 0);
-            f_00DF_00B1(SONG_RETURN_TO_ANT, 0x7e);
+            myBeginSong(SONG_RETURN_TO_ANT, 0x7e);
         }
         SetExpTool(item);
         if (win_IsWinOpen(WIN_MAP)) {
             clip_Push();
             clip_SetWin(WIN_MAP);
             win_SetColorFromObjNum(OBJ_MAP_TOOLS);
-            win_DrawBitMapAtObjNum(OBJ_MAP_TOOLS, fd_50F6_104C + PIC_EXPERIMENT_TOOL_ICON_BASE);
+            win_DrawBitMapAtObjNum(OBJ_MAP_TOOLS, CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE);
             clip_Pop();
         }
         if (win_IsWinOpen(WIN_EDIT)) {
             clip_Push();
             clip_SetWin(WIN_EDIT);
             win_SetColorFromObjNum(7);
-            win_DrawBitMapAtObjNum(7, fd_50F6_104C + PIC_EXPERIMENT_TOOL_ICON_BASE);
+            win_DrawBitMapAtObjNum(7, CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE);
             clip_Pop();
         }
         break;
@@ -201,8 +201,8 @@ void far MapAreaEvent(struct Event far *ev)
             y = (ev->v - map_viewport_rect.top) / mapYsize;
             if (x >= 0 && x < multiplier) {
                 EraseMapCursor();
-                f_0250_0FC4(x, y);
-                f_0250_0E9D();
+                CenterEdit(x, y);
+                UpdateEdit();
                 DrawMapCursor();
             }
         }
@@ -211,7 +211,7 @@ void far MapAreaEvent(struct Event far *ev)
             return;
         }
         GetMousePos((struct Pt far *)&ev->h);
-    } while (f_00F8_02AC());
+    } while (myButton());
 }
 
 
@@ -256,9 +256,9 @@ void far Mini_DrawMapI(void)
         map_scanline_image_handle = mem_Alloc(0x400L, 1, "Map window image");
         map_generated_image_handle = mem_Alloc(0x2000L, 1, "Generated map window");
     }
-    if (fd_50F6_032E < 2)
+    if (MapPlane < 2)
         map_generate_surface_colours();
-    if (fd_50F6_032E > 1 && fd_50F6_032E < 4) {
+    if (MapPlane > 1 && MapPlane < 4) {
         map_generate_nest_colours();
         multiplier = 0x40;
         minimap_side_margin_pixels = minimap_x_scale << 5;
@@ -315,8 +315,8 @@ void far OpenMiniMapWin(void)
     win_Open(WIN_MINIMAP);
     Mini_DrawMapI();
     DrawMiniMapCursor();
-    if (f_00F8_02AC()) {
-        while (f_00F8_02AC())
+    if (myButton()) {
+        while (myButton())
             ;
         GetMousePos(&pt);
         if (PointInRect(&pt, &miniMapRect)) {
@@ -340,14 +340,14 @@ void far OpenMiniMapWin(void)
                 if (x >= 0 && x < multiplier) {
                     EraseMiniMapCursor();
                     EraseMapCursor();
-                    f_0250_0FC4(x, y);
-                    f_0250_0E9D();
+                    CenterEdit(x, y);
+                    UpdateEdit();
                     DrawMapCursor();
                     DrawMiniMapCursor();
                 }
             }
             GetMousePos((struct Pt far *)&ev.h);
-        } while (f_00F8_02AC());
+        } while (myButton());
     }
     win_FlushEvents();
 }
@@ -359,13 +359,13 @@ void far DrawMiniMapCursor(void)
     miniMapCursorRect.top = MapPnt[1] * minimap_y_scale + miniMapRect.top;
     miniMapCursorRect.bottom = miniMapCursorRect.top + edit_view_rows_tiles * minimap_y_scale;
     miniMapCursorRect.right = miniMapCursorRect.left + edit_view_columns_tiles * minimap_x_scale;
-    f_1CE2_0410(&miniMapCursorRect, 1);
+    GRectInvOutline(&miniMapCursorRect, 1);
     miniCursorOn = 1;
 }
 
 void far EraseMiniMapCursor(void)
 {
-    f_1CE2_0410(&miniMapCursorRect, 1);
+    GRectInvOutline(&miniMapCursorRect, 1);
     miniCursorOn = 0;
 }
 

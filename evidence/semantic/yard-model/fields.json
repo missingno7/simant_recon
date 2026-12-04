@@ -1620,7 +1620,7 @@
           "citation": {
             "path": "src/ui/scenario_dialogs.c",
             "line": 298,
-            "anchor": "f_22BF_0D53(OBJ_SCORE_OVERALL_VALUE, \"%ld\", OverallScore);",
+            "anchor": "win_PrintfAtObj(OBJ_SCORE_OVERALL_VALUE, \"%ld\", OverallScore);",
             "function": "ScoreDialog"
           }
         }
@@ -5304,7 +5304,7 @@
           "citation": {
             "path": "src/simulation/life_tiles.c",
             "line": 640,
-            "anchor": "o22_39C7_07FD(plane, SuserX, SuserY);",
+            "anchor": "ResetYellowVars(plane, SuserX, SuserY);",
             "function": "DoLifeExchange"
           }
         },
@@ -5414,7 +5414,7 @@
           "citation": {
             "path": "src/ui/yellow_commands.c",
             "line": 946,
-            "anchor": "if (SuserX != fd_50F6_047C || SuserY != fd_50F6_048A) {",
+            "anchor": "if (SuserX != MeLocX || SuserY != MeLocY) {",
             "function": "YellowCommandKey"
           }
         },
@@ -5425,7 +5425,7 @@
           "citation": {
             "path": "src/ui/yellow_commands.c",
             "line": 947,
-            "anchor": "SuserX = fd_50F6_047C;",
+            "anchor": "SuserX = MeLocX;",
             "function": "YellowCommandKey"
           }
         }
@@ -5560,7 +5560,7 @@
           "citation": {
             "path": "src/simulation/life_tiles.c",
             "line": 640,
-            "anchor": "o22_39C7_07FD(plane, SuserX, SuserY);",
+            "anchor": "ResetYellowVars(plane, SuserX, SuserY);",
             "function": "DoLifeExchange"
           }
         },
@@ -5670,7 +5670,7 @@
           "citation": {
             "path": "src/ui/yellow_commands.c",
             "line": 946,
-            "anchor": "if (SuserX != fd_50F6_047C || SuserY != fd_50F6_048A) {",
+            "anchor": "if (SuserX != MeLocX || SuserY != MeLocY) {",
             "function": "YellowCommandKey"
           }
         },
@@ -5681,7 +5681,7 @@
           "citation": {
             "path": "src/ui/yellow_commands.c",
             "line": 948,
-            "anchor": "SuserY = fd_50F6_048A;",
+            "anchor": "SuserY = MeLocY;",
             "function": "YellowCommandKey"
           }
         }
@@ -7672,7 +7672,7 @@
           "citation": {
             "path": "src/simulation/yard.c",
             "line": 845,
-            "anchor": "newX = CatX + fd_3D57_0000[CatDir] * 4;",
+            "anchor": "newX = CatX + Dx8[CatDir] * 4;",
             "function": "SimCat"
           }
         },
@@ -7694,7 +7694,7 @@
           "citation": {
             "path": "src/simulation/yard.c",
             "line": 877,
-            "anchor": "if (f_0BE8_0B83(CatX, CatY, DogX, DogY) <= 0x960) {",
+            "anchor": "if (GetDis(CatX, CatY, DogX, DogY) <= 0x960) {",
             "function": "SimCat"
           }
         },
@@ -7834,7 +7834,7 @@
           "citation": {
             "path": "src/simulation/yard.c",
             "line": 846,
-            "anchor": "newY = CatY + fd_3D57_0008[CatDir] * 4;",
+            "anchor": "newY = CatY + Dy8[CatDir] * 4;",
             "function": "SimCat"
           }
         },
@@ -7856,7 +7856,7 @@
           "citation": {
             "path": "src/simulation/yard.c",
             "line": 877,
-            "anchor": "if (f_0BE8_0B83(CatX, CatY, DogX, DogY) <= 0x960) {",
+            "anchor": "if (GetDis(CatX, CatY, DogX, DogY) <= 0x960) {",
             "function": "SimCat"
           }
         },
@@ -8502,7 +8502,7 @@
           "citation": {
             "path": "src/ui/edit_view.c",
             "line": 1278,
-            "anchor": "x = (FootX - MapPnt.x) * g_19BE + editTileRect.left;",
+            "anchor": "x = (FootX - MapPnt.x) * tileWidth + editTileRect.left;",
             "function": "edit_draw_foot_mower_overlays"
           }
         },
@@ -12520,12 +12520,12 @@
         },
         {
           "function": "EditToolsMenu",
-          "spelling": "fd_50F6_032E",
+          "spelling": "MapPlane",
           "role": "read",
           "citation": {
             "path": "src/ui/editor_menus.c",
             "line": 96,
-            "anchor": "if (fd_50F6_032E == 1)",
+            "anchor": "if (MapPlane == 1)",
             "function": "EditToolsMenu"
           }
         },
@@ -12850,34 +12850,34 @@
         },
         {
           "function": "MapToolsMenu",
-          "spelling": "fd_50F6_032E",
+          "spelling": "MapPlane",
           "role": "read",
           "citation": {
             "path": "src/ui/minimap.c",
             "line": 149,
-            "anchor": "if (fd_50F6_032E == 1)",
+            "anchor": "if (MapPlane == 1)",
             "function": "MapToolsMenu"
           }
         },
         {
           "function": "Mini_DrawMapI",
-          "spelling": "fd_50F6_032E",
+          "spelling": "MapPlane",
           "role": "read",
           "citation": {
             "path": "src/ui/minimap.c",
             "line": 259,
-            "anchor": "if (fd_50F6_032E < 2)",
+            "anchor": "if (MapPlane < 2)",
             "function": "Mini_DrawMapI"
           }
         },
         {
           "function": "Mini_DrawMapI",
-          "spelling": "fd_50F6_032E",
+          "spelling": "MapPlane",
           "role": "read",
           "citation": {
             "path": "src/ui/minimap.c",
             "line": 261,
-            "anchor": "if (fd_50F6_032E > 1 && fd_50F6_032E < 4) {",
+            "anchor": "if (MapPlane > 1 && MapPlane < 4) {",
             "function": "Mini_DrawMapI"
           }
         },
@@ -16503,7 +16503,7 @@
           "citation": {
             "path": "src/ui/edit_view.c",
             "line": 1279,
-            "anchor": "y = (FootY - MapPnt.y) * g_19C0 + editTileRect.top;",
+            "anchor": "y = (FootY - MapPnt.y) * tileHeight + editTileRect.top;",
             "function": "edit_draw_foot_mower_overlays"
           }
         },
@@ -16700,7 +16700,7 @@
           "citation": {
             "path": "src/ui/edit_view.c",
             "line": 1290,
-            "anchor": "x = (MowX - MapPnt.x) * g_19BE + editTileRect.left;",
+            "anchor": "x = (MowX - MapPnt.x) * tileWidth + editTileRect.left;",
             "function": "edit_draw_foot_mower_overlays"
           }
         },
@@ -16886,7 +16886,7 @@
           "citation": {
             "path": "src/ui/edit_view.c",
             "line": 1291,
-            "anchor": "y = (MowY - MapPnt.y) * g_19C0 + editTileRect.top;",
+            "anchor": "y = (MowY - MapPnt.y) * tileHeight + editTileRect.top;",
             "function": "edit_draw_foot_mower_overlays"
           }
         },
@@ -17039,7 +17039,7 @@
           "citation": {
             "path": "src/simulation/yard.c",
             "line": 877,
-            "anchor": "if (f_0BE8_0B83(CatX, CatY, DogX, DogY) <= 0x960) {",
+            "anchor": "if (GetDis(CatX, CatY, DogX, DogY) <= 0x960) {",
             "function": "SimCat"
           }
         },
@@ -17203,7 +17203,7 @@
           "citation": {
             "path": "src/simulation/yard.c",
             "line": 877,
-            "anchor": "if (f_0BE8_0B83(CatX, CatY, DogX, DogY) <= 0x960) {",
+            "anchor": "if (GetDis(CatX, CatY, DogX, DogY) <= 0x960) {",
             "function": "SimCat"
           }
         },
@@ -19164,7 +19164,7 @@
           "citation": {
             "path": "src/ui/yard_window.c",
             "line": 320,
-            "anchor": "g_2A36 = MakeBalloon(BoyMsgs[BoyMsgOffset], 0);",
+            "anchor": "yardBalloon = MakeBalloon(BoyMsgs[BoyMsgOffset], 0);",
             "function": "DrawSimKid"
           }
         }
@@ -21648,34 +21648,34 @@
       "accesses": [
         {
           "function": "DoExpMenu",
-          "spelling": "fd_3D57_07B6",
+          "spelling": "ExpSubStates",
           "role": "write",
           "citation": {
             "path": "src/ui/experiment_menu.c",
             "line": 99,
-            "anchor": "fd_3D57_07B6[cur] = n - 2;",
+            "anchor": "ExpSubStates[cur] = n - 2;",
             "function": "DoExpMenu"
           }
         },
         {
           "function": "DoExpMenu",
-          "spelling": "fd_3D57_07B6",
+          "spelling": "ExpSubStates",
           "role": "read",
           "citation": {
             "path": "src/ui/experiment_menu.c",
             "line": 131,
-            "anchor": "if (fd_3D57_07B6[cur] != -1)",
+            "anchor": "if (ExpSubStates[cur] != -1)",
             "function": "DoExpMenu"
           }
         },
         {
           "function": "DoExpMenu",
-          "spelling": "fd_3D57_07B6",
+          "spelling": "ExpSubStates",
           "role": "read",
           "citation": {
             "path": "src/ui/experiment_menu.c",
             "line": 132,
-            "anchor": "_win_SetProxItem(fd_3D57_07B6[cur] + openSub + 2);",
+            "anchor": "_win_SetProxItem(ExpSubStates[cur] + openSub + 2);",
             "function": "DoExpMenu"
           }
         },
@@ -23993,7 +23993,7 @@
           "citation": {
             "path": "src/simulation/black_nest.c",
             "line": 795,
-            "anchor": "if (fd_50F6_10BE > 0 && !AlwaysHealthy)",
+            "anchor": "if (HealthB > 0 && !AlwaysHealthy)",
             "function": "DecEatB"
           }
         },
@@ -30388,67 +30388,67 @@
         },
         {
           "function": "EditToolsMenu",
-          "spelling": "fd_50F6_104C",
+          "spelling": "CurExpTool",
           "role": "read",
           "citation": {
             "path": "src/ui/editor_menus.c",
             "line": 78,
-            "anchor": "SetExpTool(fd_50F6_104C);",
+            "anchor": "SetExpTool(CurExpTool);",
             "function": "EditToolsMenu"
           }
         },
         {
           "function": "EditToolsMenu",
-          "spelling": "fd_50F6_104C",
+          "spelling": "CurExpTool",
           "role": "read",
           "citation": {
             "path": "src/ui/editor_menus.c",
             "line": 104,
-            "anchor": "win_DrawBitMapAtObjNum(7, fd_50F6_104C + PIC_EXPERIMENT_TOOL_ICON_BASE);",
+            "anchor": "win_DrawBitMapAtObjNum(7, CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE);",
             "function": "EditToolsMenu"
           }
         },
         {
           "function": "EditToolsMenu",
-          "spelling": "fd_50F6_104C",
+          "spelling": "CurExpTool",
           "role": "read",
           "citation": {
             "path": "src/ui/editor_menus.c",
             "line": 109,
-            "anchor": "win_DrawBitMapAtObjNum(OBJ_MAP_TOOLS, fd_50F6_104C + PIC_EXPERIMENT_TOOL_ICON_BASE);",
+            "anchor": "win_DrawBitMapAtObjNum(OBJ_MAP_TOOLS, CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE);",
             "function": "EditToolsMenu"
           }
         },
         {
           "function": "SetExpTool",
-          "spelling": "fd_50F6_104C",
+          "spelling": "CurExpTool",
           "role": "write",
           "citation": {
             "path": "src/ui/editor_menus.c",
             "line": 269,
-            "anchor": "fd_50F6_104C = tool;",
+            "anchor": "CurExpTool = tool;",
             "function": "SetExpTool"
           }
         },
         {
           "function": "DoExpMenu",
-          "spelling": "fd_50F6_104C",
+          "spelling": "CurExpTool",
           "role": "read",
           "citation": {
             "path": "src/ui/experiment_menu.c",
             "line": 57,
-            "anchor": "_win_SetProxItem(fd_50F6_104C + OBJ_EXPERIMENT_TOOLS_MENU_FIRST_TOOL);",
+            "anchor": "_win_SetProxItem(CurExpTool + OBJ_EXPERIMENT_TOOLS_MENU_FIRST_TOOL);",
             "function": "DoExpMenu"
           }
         },
         {
           "function": "DoExpMenu",
-          "spelling": "fd_50F6_104C",
+          "spelling": "CurExpTool",
           "role": "read",
           "citation": {
             "path": "src/ui/experiment_menu.c",
             "line": 58,
-            "anchor": "cur = fd_50F6_104C;",
+            "anchor": "cur = CurExpTool;",
             "function": "DoExpMenu"
           }
         },
@@ -30487,34 +30487,34 @@
         },
         {
           "function": "MapToolsMenu",
-          "spelling": "fd_50F6_104C",
+          "spelling": "CurExpTool",
           "role": "read",
           "citation": {
             "path": "src/ui/minimap.c",
             "line": 129,
-            "anchor": "SetExpTool(fd_50F6_104C);",
+            "anchor": "SetExpTool(CurExpTool);",
             "function": "MapToolsMenu"
           }
         },
         {
           "function": "MapToolsMenu",
-          "spelling": "fd_50F6_104C",
+          "spelling": "CurExpTool",
           "role": "read",
           "citation": {
             "path": "src/ui/minimap.c",
             "line": 159,
-            "anchor": "win_DrawBitMapAtObjNum(OBJ_MAP_TOOLS, fd_50F6_104C + PIC_EXPERIMENT_TOOL_ICON_BASE);",
+            "anchor": "win_DrawBitMapAtObjNum(OBJ_MAP_TOOLS, CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE);",
             "function": "MapToolsMenu"
           }
         },
         {
           "function": "MapToolsMenu",
-          "spelling": "fd_50F6_104C",
+          "spelling": "CurExpTool",
           "role": "read",
           "citation": {
             "path": "src/ui/minimap.c",
             "line": 166,
-            "anchor": "win_DrawBitMapAtObjNum(7, fd_50F6_104C + PIC_EXPERIMENT_TOOL_ICON_BASE);",
+            "anchor": "win_DrawBitMapAtObjNum(7, CurExpTool + PIC_EXPERIMENT_TOOL_ICON_BASE);",
             "function": "MapToolsMenu"
           }
         }
@@ -39070,7 +39070,7 @@
           "citation": {
             "path": "src/simulation/yard.c",
             "line": 747,
-            "anchor": "if (CurGameType == GAME_TYPE_FULL && fd_50F6_048C == 1 && SRand4() == 0)",
+            "anchor": "if (CurGameType == GAME_TYPE_FULL && MePlane == 1 && SRand4() == 0)",
             "function": "SimKidInside"
           }
         },
@@ -39334,7 +39334,7 @@
           "citation": {
             "path": "src/ui/scenario_dialogs.c",
             "line": 538,
-            "anchor": "f_22BF_0D53(OBJ_END_GAME_GAME_TYPE, ScenarioNameStrs[CurGameType]);",
+            "anchor": "win_PrintfAtObj(OBJ_END_GAME_GAME_TYPE, ScenarioNameStrs[CurGameType]);",
             "function": "EndGameDialog"
           }
         },
@@ -40172,7 +40172,7 @@
           "citation": {
             "path": "src/ui/edit_view.c",
             "line": 1674,
-            "anchor": "InvalEuMap((SpidX - MapPnt.x * g_19BE) / g_19BE - 3,",
+            "anchor": "InvalEuMap((SpidX - MapPnt.x * tileWidth) / tileWidth - 3,",
             "function": "edit_invalidate_spider_area"
           }
         },
@@ -40183,7 +40183,7 @@
           "citation": {
             "path": "src/ui/edit_view.c",
             "line": 1676,
-            "anchor": "(SpidX - MapPnt.x * g_19BE) / g_19BE + 3,",
+            "anchor": "(SpidX - MapPnt.x * tileWidth) / tileWidth + 3,",
             "function": "edit_invalidate_spider_area"
           }
         },
@@ -40755,7 +40755,7 @@
           "citation": {
             "path": "src/ui/edit_view.c",
             "line": 1675,
-            "anchor": "(SpidY - MapPnt.y * g_19C0) / g_19C0 - 3,",
+            "anchor": "(SpidY - MapPnt.y * tileHeight) / tileHeight - 3,",
             "function": "edit_invalidate_spider_area"
           }
         },
@@ -40766,7 +40766,7 @@
           "citation": {
             "path": "src/ui/edit_view.c",
             "line": 1677,
-            "anchor": "(SpidY - MapPnt.y * g_19C0) / g_19C0 + 3);",
+            "anchor": "(SpidY - MapPnt.y * tileHeight) / tileHeight + 3);",
             "function": "edit_invalidate_spider_area"
           }
         },
@@ -44323,7 +44323,7 @@
           "citation": {
             "path": "src/simulation/yard.c",
             "line": 845,
-            "anchor": "newX = CatX + fd_3D57_0000[CatDir] * 4;",
+            "anchor": "newX = CatX + Dx8[CatDir] * 4;",
             "function": "SimCat"
           }
         },
@@ -44334,7 +44334,7 @@
           "citation": {
             "path": "src/simulation/yard.c",
             "line": 846,
-            "anchor": "newY = CatY + fd_3D57_0008[CatDir] * 4;",
+            "anchor": "newY = CatY + Dy8[CatDir] * 4;",
             "function": "SimCat"
           }
         },
@@ -49988,7 +49988,7 @@
         {
           "path": "src/ui/experiment_menu.c",
           "line": 99,
-          "anchor": "fd_3D57_07B6[cur] = n - 2;",
+          "anchor": "ExpSubStates[cur] = n - 2;",
           "function": "DoExpMenu"
         }
       ]
@@ -50013,7 +50013,7 @@
         {
           "path": "src/ui/experiment_menu.c",
           "line": 99,
-          "anchor": "fd_3D57_07B6[cur] = n - 2;",
+          "anchor": "ExpSubStates[cur] = n - 2;",
           "function": "DoExpMenu"
         }
       ]
@@ -50038,7 +50038,7 @@
         {
           "path": "src/ui/experiment_menu.c",
           "line": 99,
-          "anchor": "fd_3D57_07B6[cur] = n - 2;",
+          "anchor": "ExpSubStates[cur] = n - 2;",
           "function": "DoExpMenu"
         }
       ]
@@ -50063,7 +50063,7 @@
         {
           "path": "src/ui/experiment_menu.c",
           "line": 99,
-          "anchor": "fd_3D57_07B6[cur] = n - 2;",
+          "anchor": "ExpSubStates[cur] = n - 2;",
           "function": "DoExpMenu"
         }
       ]
@@ -50088,7 +50088,7 @@
         {
           "path": "src/ui/experiment_menu.c",
           "line": 99,
-          "anchor": "fd_3D57_07B6[cur] = n - 2;",
+          "anchor": "ExpSubStates[cur] = n - 2;",
           "function": "DoExpMenu"
         }
       ]
@@ -50114,7 +50114,7 @@
         {
           "path": "src/ui/experiment_menu.c",
           "line": 99,
-          "anchor": "fd_3D57_07B6[cur] = n - 2;",
+          "anchor": "ExpSubStates[cur] = n - 2;",
           "function": "DoExpMenu"
         }
       ]
@@ -50139,7 +50139,7 @@
         {
           "path": "src/ui/experiment_menu.c",
           "line": 99,
-          "anchor": "fd_3D57_07B6[cur] = n - 2;",
+          "anchor": "ExpSubStates[cur] = n - 2;",
           "function": "DoExpMenu"
         }
       ]
@@ -50163,7 +50163,7 @@
         {
           "path": "src/ui/experiment_menu.c",
           "line": 99,
-          "anchor": "fd_3D57_07B6[cur] = n - 2;",
+          "anchor": "ExpSubStates[cur] = n - 2;",
           "function": "DoExpMenu"
         }
       ]

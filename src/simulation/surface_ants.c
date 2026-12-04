@@ -91,56 +91,56 @@ extern signed char far UnCarryCaste[];
 
 extern void far DoSimYard(void);
 extern void far DoWater(void);
-extern void far f_0AD9_03D3(void);
-extern void far f_0CDB_00B3(void);
-extern void far f_0AD9_093C(void);
-extern void far f_1383_0002(void);
+extern void far DoAntLions(void);
+extern void far MoveSpider(void);
+extern void far DoPillar(void);
+extern void far GetStrategy(void);
 extern void far DoAntSimB(void);
 extern void far DoAntSimR(void);
 extern void far DoAntSimY(void);
 extern void far DoAntMoveY(void);
-extern void far f_0E2E_000A(void);
-extern void far o14_384C_0DE5(int a);
-extern void far f_0EC1_0002(void);
+extern void far Feedback(void);
+extern void far EndGameDialog(int a);
+extern void far CompactListA(void);
 extern void far FullCount(void);
-extern void far o24_39C7_0608(void);
-extern void far f_1496_025E(void);
-extern void far f_0EC1_0081(void);
-extern void far f_1496_0006(void);
-extern void far f_1496_010C(void);
-extern void far f_1496_019A(void);
-extern void far f_0EC1_0100(void);
-extern void far f_1496_0089(void);
-extern void far f_1496_0153(void);
-extern void far f_1496_01FE(void);
+extern void far HistUpdate(void);
+extern void far SmoothAlarm(void);
+extern void far CompactListB(void);
+extern void far FillHolesBN(void);
+extern void far ColonySmellBN(void);
+extern void far ColonySmellBT(void);
+extern void far CompactListR(void);
+extern void far FillHolesRN(void);
+extern void far ColonySmellRN(void);
+extern void far ColonySmellRT(void);
 extern void far MakeRedInitiator(void);
 extern void far AddFood(int count, int sound);
 extern void far DoRedInitiator(int index);
-extern int far f_0EC1_0291(int x, int y);
-extern void far f_0250_43F2(int x, int y, int a);
+extern int far FindInAList(int x, int y);
+extern void far RestBalloons(int x, int y, int a);
 extern void far InvalQueenStorageDisp(void);
-extern int far f_1383_0E89(int x, int y, int dir);
+extern int far GetRandDir(int x, int y, int dir);
 extern void far PickupFoodA(int x, int y);
-extern void far f_1496_0404(int x, int y, int level);
-extern void far f_1496_03CC(int x, int y, int level);
-extern void far f_1496_04AC(int x, int y, int colour);
+extern void far JamScentRN(int x, int y, int level);
+extern void far JamScentBN(int x, int y, int level);
+extern void far DecTSmell(int x, int y, int colour);
 extern int far IsYellowAnt(int value);
 extern void far YellowFight(int a, int index);
-extern void far o22_39C7_19E5(int x, int y, int dir);
-extern int far f_1383_0976(int caste, int type);
-extern int far f_1383_10A8(int x, int y);
-extern int far f_1383_0C2A(int x, int y, int dir, int attribute);
-extern int far f_1383_0DCC(int x, int y, int dir);
-extern int far f_1383_0A95(int x, int y, int dir, int attribute);
-extern int far f_1383_0FCE(int x, int y, int dir);
-extern int far f_1383_0ECC(int x, int y, int dir);
+extern void far DoTroph(int x, int y, int dir);
+extern int far GetNewMode(int caste, int type);
+extern int far Bounce(int x, int y);
+extern int far GetNestDir(int x, int y, int dir, int attribute);
+extern int far GetAlarmDir(int x, int y, int dir);
+extern int far GetForageDir(int x, int y, int dir, int attribute);
+extern int far GetRedDefendDir(int x, int y, int dir);
+extern int far GetDefendDir(int x, int y, int dir);
 extern void far AddAntToBList(int x, int y, int type, int mode, int state);
 extern void far AddAntToRList(int x, int y, int type, int mode, int state);
 extern void far DigTileB(int x, int y);
 extern void far DigTileR(int x, int y);
-extern void far f_1496_0395(int x, int y, int level);
+extern void far AlarmHere2(int x, int y, int level);
 extern int far RRand(int range);
-extern void far f_0250_4302(int x, int y, int plane);
+extern void far FightBalloons(int x, int y, int plane);
 extern int far IsValidA(int x, int y);
 
 void far DoSmells(void);
@@ -196,11 +196,11 @@ void far DoAntSim(void)
         DoSmells();
     DoSimYard();
     DoWater();
-    f_0AD9_03D3();
-    f_0CDB_00B3();
+    DoAntLions();
+    MoveSpider();
     if (Cycle & 1)
-        f_0AD9_093C();
-    f_1383_0002();
+        DoPillar();
+    GetStrategy();
     ClrModePop();
     DoAntSimA();
     DoAntSimB();
@@ -208,9 +208,9 @@ void far DoAntSim(void)
     DoAntSimY();
     TallyModePop();
     DoAntMoveY();
-    f_0E2E_000A();
+    Feedback();
     if (IsGameOver)
-        o14_384C_0DE5(0);
+        EndGameDialog(0);
     gGameNeedsSaving = 1;
 }
 
@@ -218,27 +218,27 @@ void far DoSmells(void)
 {
     switch ((Cycle & 0x60) >> 5) {
     case 0:
-        f_0EC1_0002();
+        CompactListA();
         FullCount();
-        o24_39C7_0608();
-        f_1496_025E();
+        HistUpdate();
+        SmoothAlarm();
         break;
     case 1:
-        f_0EC1_0081();
-        f_1496_0006();
-        f_1496_010C();
-        f_1496_019A();
+        CompactListB();
+        FillHolesBN();
+        ColonySmellBN();
+        ColonySmellBT();
         break;
     case 2:
         FullCount();
-        o24_39C7_0608();
-        f_1496_025E();
+        HistUpdate();
+        SmoothAlarm();
         break;
     case 3:
-        f_0EC1_0100();
-        f_1496_0089();
-        f_1496_0153();
-        f_1496_01FE();
+        CompactListR();
+        FillHolesRN();
+        ColonySmellRN();
+        ColonySmellRT();
         break;
     }
 }
@@ -423,7 +423,7 @@ int far LostHeadA(int x, int y, int life)
     column = y + Dy8[life & ANT_DIRECTION_MASK];
     if (LifeA[row][column] - life == -8)
         return 0;
-    if (f_0EC1_0291(row, column) >= 0)
+    if (FindInAList(row, column) >= 0)
         return 0;
     return 1;
 }
@@ -440,7 +440,7 @@ void far DoRestAnt(int index)
     else if (SRand4() == 0)
         AlistM[index] = ANT_MODE_FORAGE;
     else if (fd_3D57_07B2 == 1)
-        f_0250_43F2(x, y, 1);
+        RestBalloons(x, y, 1);
 }
 
 void far DoRepoLoit(int index)
@@ -541,7 +541,7 @@ void far DoRandAntA(int index)
     }
     flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
     caste = (attribute & ANT_CASTE_MASK) >> 3;
-    dir = f_1383_0E89(x, y, attribute & ANT_DIRECTION_MASK);
+    dir = GetRandDir(x, y, attribute & ANT_DIRECTION_MASK);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     tile = MapA[nx][ny];
@@ -568,11 +568,11 @@ void far DoRandAntA(int index)
         if (AlistS[index] != 0) {
             AlistS[index]--;
             if (attribute & ANT_COLONY_RED_BIT)
-                f_1496_0404(nx, ny, AlistS[index]);
+                JamScentRN(nx, ny, AlistS[index]);
             else
-                f_1496_03CC(nx, ny, AlistS[index]);
+                JamScentBN(nx, ny, AlistS[index]);
         }
-        f_1496_04AC(nx, ny, attribute & ANT_COLONY_RED_BIT);
+        DecTSmell(nx, ny, attribute & ANT_COLONY_RED_BIT);
         if (SRand8() == 0 && (caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER))
             AlistM[index] = ANT_MODE_FORAGE;
         return;
@@ -585,7 +585,7 @@ void far DoRandAntA(int index)
         if (MeWantFood == 1) {
             AlistT[index] = dir | flags;
             LifeA[x][y] = AlistT[index];
-            o22_39C7_19E5(x, y, dir);
+            DoTroph(x, y, dir);
         }
         AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
@@ -594,7 +594,7 @@ void far DoRandAntA(int index)
     if (((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0) {
         AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
-        AlistM[index] = f_1383_0976(caste, attribute);
+        AlistM[index] = GetNewMode(caste, attribute);
         return;
     }
     StartFightA(index, x, y, nx, ny);
@@ -621,7 +621,7 @@ void far DoRandAntAA(int index)
         return;
     }
     flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
-    dir = f_1383_0E89(x, y, attribute & ANT_DIRECTION_MASK);
+    dir = GetRandDir(x, y, attribute & ANT_DIRECTION_MASK);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     if (MapA[nx][ny] > Barrier) {
@@ -673,19 +673,19 @@ void far DoDigOutAntA(int index)
     flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
     digmode = (attribute & ANT_CASTE_MASK) >> 3;
     dirindex = TurnTab[attribute & ANT_DIRECTION_MASK][SRand8()];
-    bdir = f_1383_10A8(x, y);
+    bdir = Bounce(x, y);
     if (bdir != 0)
         dirindex = (bdir - 1) & 7;
     nx = x + Dx8[dirindex];
     ny = y + Dy8[dirindex];
     if (digmode != 5 && digmode != 9) {
-        AlistM[index] = f_1383_0976(digmode, attribute);
+        AlistM[index] = GetNewMode(digmode, attribute);
         AlistS[index] = 0;
         return;
     }
     if (SRand8() == 0) {
         AlistT[index] -= 0x18;
-        AlistM[index] = f_1383_0976(digmode, attribute);
+        AlistM[index] = GetNewMode(digmode, attribute);
         AlistS[index] = 0;
         LifeA[x][y] = AlistT[index];
         return;
@@ -708,9 +708,9 @@ void far DoDigOutAntA(int index)
     if (AlistS[index] != 0) {
         AlistS[index]--;
         if (attribute & ANT_COLONY_RED_BIT)
-            f_1496_0404(nx, ny, AlistS[index]);
+            JamScentRN(nx, ny, AlistS[index]);
         else
-            f_1496_03CC(nx, ny, AlistS[index]);
+            JamScentBN(nx, ny, AlistS[index]);
     }
 }
 
@@ -736,7 +736,7 @@ void far DoToNestAnt(int index)
     }
     flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
     caste = (attribute & ANT_CASTE_MASK) >> 3;
-    dir = f_1383_0C2A(x, y, attribute & ANT_DIRECTION_MASK, attribute);
+    dir = GetNestDir(x, y, attribute & ANT_DIRECTION_MASK, attribute);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     tile = MapA[nx][ny];
@@ -763,9 +763,9 @@ void far DoToNestAnt(int index)
         if (AlistS[index] != 0) {
             AlistS[index]--;
             if (attribute & ANT_COLONY_RED_BIT)
-                f_1496_0404(nx, ny, AlistS[index]);
+                JamScentRN(nx, ny, AlistS[index]);
             else
-                f_1496_03CC(nx, ny, AlistS[index]);
+                JamScentBN(nx, ny, AlistS[index]);
         }
         return;
     }
@@ -777,7 +777,7 @@ void far DoToNestAnt(int index)
         if (MeWantFood == 1) {
             AlistT[index] = dir | flags;
             LifeA[x][y] = AlistT[index];
-            o22_39C7_19E5(x, y, dir);
+            DoTroph(x, y, dir);
         }
         AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
@@ -813,10 +813,10 @@ void far DoToAlarm(int index)
     flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
     if (PherMapA[x >> 1][y >> 1] == 0 && SRand4() == 0) {
         LifeA[x][y] = AlistT[index];
-        AlistM[index] = f_1383_0976((attribute & ANT_CASTE_MASK) >> 3, attribute);
+        AlistM[index] = GetNewMode((attribute & ANT_CASTE_MASK) >> 3, attribute);
         return;
     }
-    dir = f_1383_0DCC(x, y, attribute & ANT_DIRECTION_MASK);
+    dir = GetAlarmDir(x, y, attribute & ANT_DIRECTION_MASK);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     if (MapA[nx][ny] > Barrier) {
@@ -850,8 +850,8 @@ void far DoToAlarm(int index)
 }
 
 
-extern void far f_1496_0474(int x, int y, int level);
-extern void far f_1496_043C(int x, int y, int level);
+extern void far JamScentRT(int x, int y, int level);
+extern void far JamScentBT(int x, int y, int level);
 
 void far DoReturnFoodAnt(int index)
 {
@@ -871,7 +871,7 @@ void far DoReturnFoodAnt(int index)
         return;
     }
     flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
-    ndir = f_1383_0C2A(x, y, attribute & ANT_DIRECTION_MASK, attribute);
+    ndir = GetNestDir(x, y, attribute & ANT_DIRECTION_MASK, attribute);
     nx = x + Dx8[ndir];
     ny = y + Dy8[ndir];
     if (MapA[nx][ny] > Barrier) {
@@ -886,9 +886,9 @@ void far DoReturnFoodAnt(int index)
     if (AlistS[index] != 0) {
         AlistS[index]--;
         if (attribute & ANT_COLONY_RED_BIT)
-            f_1496_0474(nx, ny, AlistS[index]);
+            JamScentRT(nx, ny, AlistS[index]);
         else
-            f_1496_043C(nx, ny, AlistS[index]);
+            JamScentBT(nx, ny, AlistS[index]);
     }
 }
 
@@ -922,18 +922,18 @@ void far DoForageAnt(int index)
         return;
     }
     if (caste != ANT_CASTE_SOLDIER && caste != ANT_CASTE_WORKER) {
-        AlistM[index] = f_1383_0976(caste, attribute);
+        AlistM[index] = GetNewMode(caste, attribute);
         AlistS[index] = 0;
         return;
     }
-    dir = f_1383_0A95(x, y, attribute & ANT_DIRECTION_MASK, attribute);
+    dir = GetForageDir(x, y, attribute & ANT_DIRECTION_MASK, attribute);
     if (dir < 0) {
         if (SRand8())
             AlistM[index] = ANT_MODE_RANDOM;
         else
-            AlistM[index] = f_1383_0976(caste, attribute);
+            AlistM[index] = GetNewMode(caste, attribute);
         AlistS[index] = 0;
-        f_1496_04AC(x >> 1, y >> 1, attribute & ANT_COLONY_RED_BIT);
+        DecTSmell(x >> 1, y >> 1, attribute & ANT_COLONY_RED_BIT);
         return;
     }
     nx = x + Dx8[dir];
@@ -951,7 +951,7 @@ void far DoForageAnt(int index)
         AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
         if (SRand16() == 0) {
-            AlistM[index] = f_1383_0976(caste, attribute);
+            AlistM[index] = GetNewMode(caste, attribute);
             AlistS[index] = 0;
         }
         return;
@@ -965,11 +965,11 @@ void far DoForageAnt(int index)
         if (AlistS[index] != 0) {
             AlistS[index]--;
             if (attribute & ANT_COLONY_RED_BIT)
-                f_1496_0404(nx, ny, AlistS[index]);
+                JamScentRN(nx, ny, AlistS[index]);
             else
-                f_1496_03CC(nx, ny, AlistS[index]);
+                JamScentBN(nx, ny, AlistS[index]);
         }
-        f_1496_04AC(nx, ny, attribute & ANT_COLONY_RED_BIT);
+        DecTSmell(nx, ny, attribute & ANT_COLONY_RED_BIT);
         return;
     }
     if (IsYellowAnt(tile) == 1) {
@@ -980,7 +980,7 @@ void far DoForageAnt(int index)
         if (MeWantFood == 1) {
             AlistT[index] = dir | flags;
             LifeA[x][y] = AlistT[index];
-            o22_39C7_19E5(x, y, dir);
+            DoTroph(x, y, dir);
         }
         AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
@@ -1014,11 +1014,11 @@ void far DoRecruitAnt(int index)
     }
     flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
     if (PherMapA[x >> 1][y >> 1] != 0)
-        dir = f_1383_0DCC(x, y, attribute & ANT_DIRECTION_MASK);
+        dir = GetAlarmDir(x, y, attribute & ANT_DIRECTION_MASK);
     else if (attribute > 0x7f)
-        dir = f_1383_0FCE(x, y, attribute & ANT_DIRECTION_MASK);
+        dir = GetRedDefendDir(x, y, attribute & ANT_DIRECTION_MASK);
     else
-        dir = f_1383_0ECC(x, y, attribute & ANT_DIRECTION_MASK);
+        dir = GetDefendDir(x, y, attribute & ANT_DIRECTION_MASK);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     if (MapA[nx][ny] > Barrier) {
@@ -1042,7 +1042,7 @@ void far DoRecruitAnt(int index)
         if (MeWantFood) {
             AlistT[index] = dir | flags;
             LifeA[x][y] = AlistT[index];
-            o22_39C7_19E5(x, y, dir);
+            DoTroph(x, y, dir);
         }
         AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;
         LifeA[x][y] = AlistT[index];
@@ -1060,7 +1060,7 @@ void far GoInNest(int x, int y, int index)
 {
     if (x < 0x40) {
         if (ListIndexB >= ANT_NEST_LIMIT)
-            f_0EC1_0081();
+            CompactListB();
         if (ListIndexB >= ANT_NEST_LIMIT)
             return;
         AddAntToBList(y, 1, (AlistT[index] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + 4, AlistM[index], AlistS[index]);
@@ -1068,7 +1068,7 @@ void far GoInNest(int x, int y, int index)
             DigTileB(y, 1);
     } else {
         if (ListIndexR >= ANT_NEST_LIMIT)
-            f_0EC1_0100();
+            CompactListR();
         if (ListIndexR >= ANT_NEST_LIMIT)
             return;
         AddAntToRList(y, 1, (AlistT[index] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + 4, AlistM[index], AlistS[index]);
@@ -1088,14 +1088,14 @@ void far StartFightA(int ant, int x, int y, int nx, int ny)
     type = AlistT[ant];
     AlistT[ant] = 0;
     LifeA[x][y] = 0;
-    loser = f_0EC1_0291(nx, ny);
+    loser = FindInAList(nx, ny);
     if (loser >= 0) {
         winner = GetWinner(AlistT[loser], type);
         AlistT[loser] = (winner & ANT_COLONY_RED_BIT) + 0x70;
         LifeA[nx][ny] = (winner & ANT_COLONY_RED_BIT) + 0x70;
         AlistM[loser] = ANT_MODE_FIGHT;
         AlistS[loser] = winner;
-        f_1496_0395(nx, ny, 0x28);
+        AlarmHere2(nx, ny, 0x28);
     }
 }
 
@@ -1153,11 +1153,11 @@ void far DoFightA(int index)
     if (SRand16() == 0) {
         LifeA[x][y] = AlistS[index];
         AlistT[index] = LifeA[x][y];
-        AlistM[Tindex] = f_1383_0976((AlistT[index] & ANT_CASTE_MASK) >> 3, AlistT[index]);
+        AlistM[Tindex] = GetNewMode((AlistT[index] & ANT_CASTE_MASK) >> 3, AlistT[index]);
         AlistS[index] = 0;
         DeadAntHere(x, y, AlistT[index] & ANT_COLONY_RED_BIT);
     } else if (fd_3D57_07B2 == 1)
-        f_0250_4302(x, y, 1);
+        FightBalloons(x, y, 1);
 }
 
 void far DeadAntHere(int x, int y, int type)
@@ -1226,7 +1226,7 @@ void far DoAttackAnt(int index)
     if (IsCarryCaste[caste] == 1)
         attribute = (UnCarryCaste[caste] << 3) | (attribute & ANT_COLONY_AND_DIRECTION_MASK);
     flags = attribute & ANT_TYPE_WITHOUT_DIRECTION_MASK;
-    dir = f_1383_0C2A(x, y, attribute & ANT_DIRECTION_MASK, attribute ^ 0x80);
+    dir = GetNestDir(x, y, attribute & ANT_DIRECTION_MASK, attribute ^ 0x80);
     nx = x + Dx8[dir];
     ny = y + Dy8[dir];
     if (MapA[nx][ny] > Barrier) {

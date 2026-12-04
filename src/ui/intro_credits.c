@@ -28,9 +28,9 @@ static int g_2C2C[6][2] = {
 
 extern void far MapToYard(void);
 extern int far YardMode;
-extern void far f_015B_0273(int mode);
+extern void far SetYardMode(int mode);
 extern int far MapPlane;
-extern void far f_015B_053C(int plane);
+extern void far SetMapPlane(int plane);
 extern void far DrawYard(void);
 extern void far myDelay(long ticks);
 extern void _fastcall win_LockWin(int win);
@@ -65,9 +65,9 @@ void far DrawSimPayoff(void)
 
     MapToYard();
     if (YardMode)
-        f_015B_0273(0);
+        SetYardMode(0);
     if (MapPlane)
-        f_015B_053C(0);
+        SetMapPlane(0);
     DrawYard();
     myDelay(0x96L);
     win_LockWin(WIN_ANIMATION_DIALOG);

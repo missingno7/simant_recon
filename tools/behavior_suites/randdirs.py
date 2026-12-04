@@ -24,7 +24,7 @@ from typing import Any, Iterable
 
 FUNCTION = "GetMyRandDirs"
 DOS_FUNCTION = "S25:3BA4:1686"
-ORACLE_HELPERS = ("f_0BE8_0B83", "f_0BE8_0B21", "TileCanBeMovedOn")
+ORACLE_HELPERS = ("GetDis", "f_0BE8_0B21", "TileCanBeMovedOn")
 
 # GetDir's documented directions are clockwise from north.  The historical
 # direction arrays are loaded by the runner, and checked against these values
@@ -95,7 +95,7 @@ class ContractFixture:
             return 2 if dy < 0 else (3 if dy == 0 else 4)
         return 6 if dy > 0 else (7 if dy == 0 else 8)
 
-    def f_0BE8_0B83(self, x1: int, y1: int, x2: int, y2: int) -> int:
+    def GetDis(self, x1: int, y1: int, x2: int, y2: int) -> int:
         args = (x1, y1, x2, y2)
         self.trace.distance_calls.append(args)
         return self.get_dis(*args)
@@ -382,7 +382,7 @@ def to_case(s: Scenario, *, actual_tile: bool = False):
             ],
             "helper_provenance": {
                 "GetDir/f_0BE8_0B21": "original image function (runner must resolve original code)",
-                "GetDis/f_0BE8_0B83": "original image function (runner must resolve original code)",
+                "GetDis/GetDis": "original image function (runner must resolve original code)",
                 "TileCanBeMovedOn": ("original DOS helper; map cells encoded from movable_mask; TERRAINset=0"
                                      if actual_tile else
                                      "explicit bounded movement-mask fixture; not oracle execution"),

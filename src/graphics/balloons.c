@@ -22,7 +22,7 @@ unsigned char g_1D8A[16] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf
 unsigned char g_1D9A[16] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x3e, 0xff, 0x0e, 0x1f, 0x06, 0x0f, 0x02, 0x07, 0, 0x02 };
 unsigned char g_1DAA[16] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7c, 0xff, 0x70, 0xf8, 0x60, 0xf0, 0x40, 0xe0, 0, 0x40 };
 
-extern char far * far f_171C_2208(unsigned size);
+extern char far * far malloc(unsigned size);
 extern void far * far curFontPtr;
 extern void far Punt(char far *format, ...);
 extern char far * far _fstrcpy(char far *dest, char far *src);
@@ -36,7 +36,7 @@ extern void far CopyCharRep(unsigned char far *pattern, int dx, int y, char far 
 extern char far * far font_MakeImage(char far *s, int x, void far *font);
 extern void far MoveTextToBalloon(char far *image, char far *dest, int x, int y);
 extern Handle far mem_Unlock(Handle h);
-extern void far f_171C_2276(char far *p);
+extern void far free(char far *p);
 extern unsigned char near gfx_display_mode;
 Handle far ConvertMonoMaskToTandy(Handle h);
 Handle far ConvertMonoMaskToColor(Handle h);
@@ -63,7 +63,7 @@ Handle far MakeBalloon(char far *text, int tail)
     char far *q;
     char far * *lp;
 
-    buf = f_171C_2208(300);
+    buf = malloc(300);
     if (curFontPtr == 0)
         Punt("BAD font in MakeBaloon");
     _fstrcpy(buf, text);
@@ -116,7 +116,7 @@ Handle far MakeBalloon(char far *text, int tail)
     if (n < 1)
         (((struct Pic far *)p)->height)--;
     mem_Unlock(h);
-    f_171C_2276(buf);
+    free(buf);
     rowBytes = ((struct Pic far *)p)->width / 8;
     if (gfx_display_mode == 2)
         return ConvertMonoMaskToTandy(h);

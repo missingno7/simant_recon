@@ -42,12 +42,12 @@ extern int far CurGameType;
 extern void far processExp(int x, int y, int shift);
 extern int far YellowDied;
 extern int far CurGameTool;
-extern int far fd_50F6_048C;
+extern int far MePlane;
 extern int far IsItYellow(int plane, int x, int y);
 extern int far myButton(void);
 extern void far AntMenu(struct Event far *ev);
 extern int far GetLife(int plane, int x, int y);
-extern void far f_015B_0653(void);
+extern void far CenterAnt(void);
 extern int far MapPlane;
 extern int far MagnifyMenu(int x, int y, int plane);
 extern int far MeMode;
@@ -104,12 +104,12 @@ void far processEdit(struct Event far *ePtr)
     switch (CurGameTool) {
     case -1:
         if (!shift) {
-            if (IsItYellow(fd_50F6_048C, x, y) == 1) {
+            if (IsItYellow(MePlane, x, y) == 1) {
                 if (myButton() == 1) {
                     AntMenu(ePtr);
                     return;
                 }
-                if (GetLife(fd_50F6_048C, x, y) != 0xfe) f_015B_0653();
+                if (GetLife(MePlane, x, y) != 0xfe) CenterAnt();
                 return;
             }
             if (myButton() == 1 && MagnifyMenu(x, y, MapPlane) >= 0)
@@ -142,7 +142,7 @@ void far processEdit(struct Event far *ePtr)
                 return;
             if (shift == 1) {
                 if (IsItDigable(MapPlane, x, y) == 1
-                    || (fd_50F6_048C >= 2 && y <= 0
+                    || (MePlane >= 2 && y <= 0
                         && IsThisGrass(MapPlane, GetMap(MapPlane, x, y)) == 1))
                     MeCmd = 2;
                 else if ((MeType & 8) || IsLiftable(MapPlane, x, y))
@@ -286,12 +286,12 @@ void far processSpider(int x, int y, int mode)
 }
 
 extern int far MeGoalPlane;
-extern int far fd_50F6_047C;
+extern int far MeLocX;
 extern int far MeLastX;
 extern int far MeGoalX;
 extern int far MeLastY;
 extern int far MeGoalY;
-extern int far fd_50F6_048A;
+extern int far MeLocY;
 int far MeDis;
 int far MePrevDis;
 int far MeSteps;
@@ -299,12 +299,12 @@ extern int far MeCrazyCnt;
 
 void far ResetYellowVars(int plane, int x, int y)
 {
-    fd_50F6_048C = plane;
+    MePlane = plane;
     MeGoalPlane = plane;
-    fd_50F6_047C = x;
+    MeLocX = x;
     MeLastX = x;
     MeGoalX = x;
-    fd_50F6_048A = y;
+    MeLocY = y;
     MeLastY = y;
     MeGoalY = y;
     MeCmd = 0;
@@ -338,7 +338,7 @@ extern int far MeEgg;
 extern int far MeDir;
 extern void far SetMyLife(int plane, int x, int y, int type, int dir, int code);
 extern void far ClearMyLife(int plane, int x, int y, int type, int dir);
-extern void far f_015B_06A2(void);
+extern void far GotoMyAnt(void);
 extern void far DoEditAndMapUpdateDraw(void);
 extern void far myBeginSong(unsigned int id, unsigned int arg);
 extern int far mySongIsDone(void);
@@ -375,11 +375,11 @@ void far YellowBirth(int plane, int x, int y, int type, int mode)
         MeEgg = 1;
         SetMyLife(plane, x, y, 0, MeDir, 0xff);
     } else {
-        ClearMyLife(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A, MeType, MeDir);
-        SetMyLife(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A, 0x60, MeDir, 0xff);
+        ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);
+        SetMyLife(MePlane, MeLocX, MeLocY, 0x60, MeDir, 0xff);
     }
     if (mode == 0)
-        f_015B_06A2();
+        GotoMyAnt();
     DoEditAndMapUpdateDraw();
     if (mode != 0) {
         myBeginSong(SONG_YELLOW_BIRTH_INITIAL, 0x7e);
@@ -396,7 +396,7 @@ void far YellowBirth(int plane, int x, int y, int type, int mode)
     OptionStates[2] = save;
     myBeginSound(SND_EGG_ACTION, 0, 0x7e);
     myDelay(45L);
-    ResetYellowVars(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A);
+    ResetYellowVars(MePlane, MeLocX, MeLocY);
     MeNestStarted = 1;
     SetMyHealth(100);
     if (mode == 0)
@@ -405,9 +405,9 @@ void far YellowBirth(int plane, int x, int y, int type, int mode)
         t = MacTickCount() + 10;
         if (mode == 0) {
             MeEgg = i;
-            SetMyLife(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A, 0, MeDir, 0xff);
+            SetMyLife(MePlane, MeLocX, MeLocY, 0, MeDir, 0xff);
         } else
-            SetLife(fd_50F6_048C, x, y, i);
+            SetLife(MePlane, x, y, i);
         DoEditUpdateDraw();
         while (MacTickCount() < t && !win_Events())
             myDelay(1L);
@@ -418,17 +418,17 @@ void far YellowBirth(int plane, int x, int y, int type, int mode)
             myDelay(5L);
     myBeginSound(SND_BIRTH_OR_FIGHT, 0, 0x7e);
     if (mode == 0) {
-        SetMyLife(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A, type, MeDir, 0xff);
+        SetMyLife(MePlane, MeLocX, MeLocY, type, MeDir, 0xff);
     } else {
-        ClearMyLife(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A, MeType, MeDir);
-        if (fd_50F6_048C == 2) {
-            MakeBlkQueen(fd_50F6_047C, fd_50F6_048A, MeDir);
+        ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);
+        if (MePlane == 2) {
+            MakeBlkQueen(MeLocX, MeLocY, MeDir);
             CastePopB[5]++;
         } else {
-            MakeRedQueen(fd_50F6_047C, fd_50F6_048A, MeDir);
+            MakeRedQueen(MeLocX, MeLocY, MeDir);
             CastePopR[5]++;
         }
-        SetMyLife(fd_50F6_048C, x, y, type, MeDir ^ 4, 0xff);
+        SetMyLife(MePlane, x, y, type, MeDir ^ 4, 0xff);
         if (MeColor == 0) {
             CastePopB[1]++;
             CastePopB[4]--;
@@ -502,14 +502,14 @@ void far YellowDeath(int cause)
     if (MeMode == 0 && (MeType & 8)) {
         save = OptionStates[2];
         OptionStates[2] = 0;
-        if (!DropMyObject(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A, fd_50F6_047C, fd_50F6_048A))
+        if (!DropMyObject(MePlane, MeLocX, MeLocY, MeLocX, MeLocY))
             MeType = (MeType & 0x80) | (UnCarryCaste[(MeType & 0x78) >> 3] << 3);
         OptionStates[2] = save;
     }
-    f_015B_06A2();
+    GotoMyAnt();
     DoEditAndMapUpdateDraw();
     if (cause >= 7 && cause < 10)
-        AnimYellowInsane(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A, MeDir, MeType, cause);
+        AnimYellowInsane(MePlane, MeLocX, MeLocY, MeDir, MeType, cause);
     SetSimCursor(0);
     switch (cause) {
     case 0:
@@ -521,13 +521,13 @@ void far YellowDeath(int cause)
         if (OptionStates[3]) SpiderDialog();
         BAntsEaten++;
         myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);
-        AnimYellowFight(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A, MeDir, MeType, cause);
+        AnimYellowFight(MePlane, MeLocX, MeLocY, MeDir, MeType, cause);
         break;
     case 2:
         if (OptionStates[3]) LionDialog();
         BAntsEaten++;
         myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);
-        AnimYellowFight(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A, MeDir, MeType, cause);
+        AnimYellowFight(MePlane, MeLocX, MeLocY, MeDir, MeType, cause);
         break;
     case 3:
         myBeginSound(SND_REJECT, 0, 0x7e);
@@ -573,7 +573,7 @@ void far YellowDeath(int cause)
         break;
     case 10:
         BAntsKilled++;
-        AnimYellowFight(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A, MeDir, MeType, 10);
+        AnimYellowFight(MePlane, MeLocX, MeLocY, MeDir, MeType, 10);
         if (OptionStates[3])
             PictStrnDialog(PIC_DEATH_FIGHT_OR_ELECTROCUTION, STR_DEATH_ELECTROCUTED, 1);
         break;
@@ -582,7 +582,7 @@ void far YellowDeath(int cause)
         YellowDialog(PIC_YELLOW_DEATH_DIALOG, 0);
     UpdateEverything();
     if (MeMode == 0)
-        ClearMyLife(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A, MeType, MeDir);
+        ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);
     SetSimCursor(6);
     UnRecruit(1);
     if (MeDropAlarm)
@@ -594,7 +594,7 @@ void far YellowDeath(int cause)
         if (t != 0 && t < 8) {
             LifeB[RebornX = BlistX[i]][RebornY = BlistY[i]] = BlistT[i] = 0;
             found = 1;
-            fd_50F6_048C = 2;
+            MePlane = 2;
             break;
         }
         i--;
@@ -607,7 +607,7 @@ void far YellowDeath(int cause)
                 LifeB[RebornX = BlistX[i]][RebornY = BlistY[i]] =
                     (life = BlistT[i], BlistT[i] = 0);
                 found = 2;
-                fd_50F6_048C = found;
+                MePlane = found;
                 break;
             }
             i--;
@@ -621,7 +621,7 @@ void far YellowDeath(int cause)
                 LifeA[RebornX = AlistX[i]][RebornY = AlistY[i]] =
                     (life = AlistT[i], AlistT[i] = 0);
                 found = 2;
-                fd_50F6_048C = 1;
+                MePlane = 1;
                 break;
             }
             i--;
@@ -635,7 +635,7 @@ void far YellowDeath(int cause)
                 LifeR[RebornX = RlistX[i]][RebornY = RlistY[i]] =
                     (life = RlistT[i], RlistT[i] = 0);
                 found = 2;
-                fd_50F6_048C = 3;
+                MePlane = 3;
                 break;
             }
             i--;
@@ -661,14 +661,14 @@ void far YellowDeath(int cause)
     if (found == 1) {
         if (MeType == 0x60)
             MeType = 0x10;
-        YellowBirth(fd_50F6_048C, RebornX, RebornY, MeType, 0);
+        YellowBirth(MePlane, RebornX, RebornY, MeType, 0);
     } else {
         MeMode = 0;
-        SetMyLife(fd_50F6_048C, RebornX, RebornY, life & 0xf8, MeDir,
+        SetMyLife(MePlane, RebornX, RebornY, life & 0xf8, MeDir,
                   (life & 0xf8) + MeDir);
-        ResetYellowVars(fd_50F6_048C, RebornX, RebornY);
+        ResetYellowVars(MePlane, RebornX, RebornY);
         SetMyHealth(100);
-        f_015B_06A2();
+        GotoMyAnt();
         DoEditAndMapUpdateDraw();
         PictStrnDialog(PIC_NONE, STR_TRANSFERRED_TO_EXISTING_ANT, 1);
     }
@@ -678,9 +678,9 @@ extern int far CurYardPnt[2];
 extern unsigned char far YMapPopB[12][16];
 extern void far MapToYard(void);
 extern void _fastcall win_ToTop(int win);
-extern void far f_015B_0273(int mode);
+extern void far SetYardMode(int mode);
 extern int far ColonyUpdateFlag;
-extern void far f_015B_053C(int plane);
+extern void far SetMapPlane(int plane);
 extern void far * far * far WindPromptStrs;
 extern void far EditMessage(void far *msg, long ticks, int mode);
 extern int near gfx_screen_width_pixels;
@@ -702,9 +702,9 @@ void far SpecialXfer(void)
         else
             win_ToTop(WIN_YARD);
     }
-    f_015B_0273(2);
+    SetYardMode(2);
     ColonyUpdateFlag = 1;
-    f_015B_053C(0);
+    SetMapPlane(0);
     EditMessage(WindPromptStrs[20], -2L, 1);
     done = 0;
     while (!done) {
@@ -861,7 +861,7 @@ void far DoTroph(int x, int y, int index)
 
     newX = Dx8[index] + x;
     newY = Dy8[index] + y;
-    MoveMyLife(fd_50F6_048C, newX, newY, MeType, GetDir(newX, newY, x, y) - 1);
+    MoveMyLife(MePlane, newX, newY, MeType, GetDir(newX, newY, x, y) - 1);
     DoEditUpdateDraw();
     EatMyFood(1);
 }
@@ -875,7 +875,7 @@ extern void far InvalEuMap(int left, int top, int right, int bottom);
 void far SetAlarmDropState(int state, int quiet)
 {
     if (state) {
-        if (fd_50F6_048C == 1 && MeMode == 0) {
+        if (MePlane == 1 && MeMode == 0) {
             ELayerMode = 0;
             win_SetObjSelectedState(0x10, state);
             MeDropAlarm = 1;
@@ -934,21 +934,21 @@ int far YellowCommandKey(int key)
         break;
     case 0x88:
         if (*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 3) {
-            f_015B_06A2();
+            GotoMyAnt();
             break;
         }
         if (MeMode == 0) {
             if (MeMoveMe)
-                ResetYellowVars(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A);
+                ResetYellowVars(MePlane, MeLocX, MeLocY);
             else
-                f_015B_0653();
+                CenterAnt();
         } else if (MeMode == 1) {
-            if (SuserX != fd_50F6_047C || SuserY != fd_50F6_048A) {
-                SuserX = fd_50F6_047C;
-                SuserY = fd_50F6_048A;
+            if (SuserX != MeLocX || SuserY != MeLocY) {
+                SuserX = MeLocX;
+                SuserY = MeLocY;
                 SMode = 0;
             } else
-                f_015B_0653();
+                CenterAnt();
         }
         break;
     case 0x824:
@@ -957,7 +957,7 @@ int far YellowCommandKey(int key)
         break;
     case KEY_EXT_HOME:
         myBeginSound(SND_COMMAND_ACK, 0, 0x7e);
-        f_015B_06A2();
+        GotoMyAnt();
         break;
     default:
         handled = 0;
@@ -1007,14 +1007,14 @@ void far YellowCommand(int cmd)
         SetAlarmDropState(!MeDropAlarm, 0);
         break;
     case 8:
-        if (fd_50F6_048C != 1 || TryMyDropOrLift(fd_50F6_048C, fd_50F6_047C, fd_50F6_048A) == -1)
+        if (MePlane != 1 || TryMyDropOrLift(MePlane, MeLocX, MeLocY) == -1)
             myBeginSound(SND_REJECT, 0, 0x7e);
         break;
     case 9:
-        if (fd_50F6_048C == 2 && fd_50F6_048A >= 3) {
+        if (MePlane == 2 && MeLocY >= 3) {
             SetSimCursor(6);
-            YellowBirth(fd_50F6_048C, fd_50F6_047C + Dx8[MeDir ^ 4] * 2,
-                        fd_50F6_048A + Dy8[MeDir ^ 4] * 2, 0x10, 1);
+            YellowBirth(MePlane, MeLocX + Dx8[MeDir ^ 4] * 2,
+                        MeLocY + Dy8[MeDir ^ 4] * 2, 0x10, 1);
         } else
             myBeginSound(SND_REJECT, 0, 0x7e);
         break;

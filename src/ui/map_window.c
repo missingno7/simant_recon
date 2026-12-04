@@ -32,7 +32,7 @@ static int g_298E = 0;
 int newMapForce = 0;
 static int g_2992 = -1;
 static int g_2994 = 0;
-int g_2996 = 0;
+int mapMem = 0;
 static int g_2998 = -1;
 long mapMessage = 0;
 /*
