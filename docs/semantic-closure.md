@@ -486,3 +486,14 @@ its own memory management would not need. The schema still forbids a general res
 source location and signature, records the name kind of all 691 previously unannotated
 functions, and reads meanings from definition comments: missing global meanings fell from 626
 to 56. Function purposes are the next gap (1,350 functions without a leading comment).
+
+### Scheduling cases closed (2026-12-05)
+
+Eight more independent level-3 cases match the original exactly under the portable profile
+(4,278 snapshots): pause with a walking player, the private 32-bit input count and signed
+deadline boundaries, a save loaded into a fresh process, device-free Sound Mode 6 (also 160
+samples of the old-INT08 chaining countdown and four MIDI timing fields), the Full Game views
+in sequence, and logical video-write boundaries issued without a framebuffer. One difference
+remains and it is a port defect, not a game rule: at the BIOS midnight boundary DOS reads a
+day count of 1 where the SDL3 port's sound-off native clock omits the BIOS day modulus (first
+difference at step 91). Open: the yard and the spider visible at the same time.

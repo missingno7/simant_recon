@@ -36,6 +36,9 @@ static constexpr uint64_t semantic_template_start = 100000000, semantic_template
 
 static bool semantic_ideal = false;
 static uint32_t semantic_seed_pc = 0, semantic_seed_s = 0, semantic_seed_r = 0;
+static unsigned semantic_clock_step = 0;
+static uint32_t semantic_clock_pc = 0, semantic_clock_private = 0;
+static uint32_t semantic_bios_value = 0, semantic_private_value = 0;
 static std::multimap<uint64_t, Bitu> semantic_due;
 static uint32_t SemanticBiosTick() { return mem_readd(0x46c) - 0x1800b0u / 2u; }
 static uint64_t SemanticTicks(uint64_t ms) {
@@ -129,6 +132,10 @@ static bool SemanticStart(bool ideal = false) {
         } else if (tag == "SEED" && ideal) {
             config >> std::hex >> semantic_seed_pc >> semantic_seed_s >> semantic_seed_r;
             if (!semantic_seed_pc || semantic_seed_s > 65535) abort();
+        } else if (tag == "CLOCK" && ideal) {
+            config >> std::dec >> semantic_clock_step >> std::hex >> semantic_clock_pc
+                   >> semantic_clock_private >> semantic_bios_value >> semantic_private_value;
+            if (!semantic_clock_step || !semantic_clock_pc || !semantic_clock_private) abort();
         } else if (tag == "RESTORE" && ideal) {
             unsigned step;
             std::string path;
@@ -167,6 +174,18 @@ static void SemanticWrite(FILE *file, uint32_t at, uint32_t length) {
 
 static void SemanticObserve(uint32_t pc) {
     CheckpointProgress(semantic_step, pc);
+    if (pc == semantic_clock_pc && semantic_step + 1 == semantic_clock_step &&
+            SegPhys(ds) == semantic_ds) {
+        // All timed controls must have been delivered before moving either counter.
+        if (!semantic_due.empty() || !compact_due.empty()) abort();
+        if (semantic_bios_value != UINT32_MAX) mem_writed(0x46c, semantic_bios_value);
+        if (semantic_private_value != UINT32_MAX) mem_writed(semantic_clock_private, semantic_private_value);
+        FILE *receipt = fopen("semantic-interventions.log", "w");
+        if (!receipt) abort();
+        fprintf(receipt, "CLOCK %u %X %X\n", semantic_clock_step, semantic_bios_value, semantic_private_value);
+        if (fclose(receipt)) abort();
+        semantic_clock_pc = 0;
+    }
     if (pc == semantic_seed_pc && SegPhys(ds) == semantic_ds) {
         mem_writew(semantic_s, semantic_seed_s);
         mem_writed(semantic_r, semantic_seed_r);

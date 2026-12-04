@@ -144,7 +144,8 @@ def decode_frames(image, base, plan, out, guest, steps, full_every):
 
 def record(out, *, semantic, observer, build_report=None, saved_game=None, cycles=None,
            host_seconds=None, max_steps=10000, full_every=256, seeds=None, sound_off=False,
-           restore_checkpoint=None, omit_checkpoint_fields=(), checkpoint_machine_step=None):
+           restore_checkpoint=None, omit_checkpoint_fields=(), checkpoint_machine_step=None,
+           clock_case=None):
     capture.hidden_desktop.install()
     out = capture.run.observation_path(out)
     observer_receipt = json.loads(observer.read_text())
@@ -157,6 +158,12 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
         raise ValueError("Machine component capture requires an original ideal-clock step")
     if seeds is not None and (not ideal or not 1 <= seeds[0] <= 65535 or not 0 <= seeds[1] < 2**32):
         raise ValueError("Seeded capture requires the ideal observer, a nonzero S word and a 32-bit R state")
+    if clock_case is not None:
+        step, bios, software = clock_case
+        if (not ideal or build_report is not None or not 1 <= step < max_steps
+                or not (0 <= bios < 0x1800b0 or bios == 0xffffffff)
+                or not 0 <= software <= 0xffffffff):
+            raise ValueError("Clock boundary capture requires a valid original ideal-clock intervention")
     checkpoint_document = None
     if restore_checkpoint is not None:
         from . import checkpoint
@@ -224,6 +231,12 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
             clock_path.write_text(clock, encoding="ascii")
         if seeds is not None:
             specification += f"SEED {base + image.step_entry:X} {seeds[0]:X} {seeds[1]:X}\n"
+        if clock_case is not None:
+            software_address, width = image.binding.runtime["software_tick"]
+            if width != 4:
+                raise ValueError("Expected the original private timer dword")
+            specification += (f"CLOCK {step} {base + image.step_entry:X} "
+                              f"{base + software_address:X} {bios:X} {software:X}\n")
         if checkpoint_machine_step is not None:
             specification += f"MACHINE {checkpoint_machine_step}\n"
         if checkpoint_document is not None:
@@ -289,6 +302,11 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
                "snapshots_sha256": capture.sha(out / "snapshots.jsonl"),
                "attributed_rng_draws": dict(Counter(row["site"] for row in draws)),
                "saves": {name: capture.sha(guest / name) for name in sorted(saves)}}
+    if clock_case is not None:
+        line = f"CLOCK {step} {bios:X} {software:X}"
+        if line not in (guest / "semantic-interventions.log").read_text().splitlines():
+            raise ValueError("Clock intervention did not run at the requested step")
+        receipt["clock_intervention"] = {"before_step": step, "bios": bios, "software": software}
     if checkpoint_document is not None:
         intervention = json.loads((guest / "checkpoint-intervention.json").read_text())
         if intervention["step"] != checkpoint_document["step"]:

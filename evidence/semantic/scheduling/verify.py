@@ -58,9 +58,13 @@ def build_observer(build, out):
     command = report["application_link"]["command"][:]
     obj = out / "observer.o"
     subprocess.run([command[0], "-std=c11", "-Wall", "-Wextra", "-Werror",
-                    "-c", str(HERE / "native_observer.c"), "-o", str(obj)], check=True)
+                    "-I", str(ROOT), "-c", str(HERE / "native_observer.c"), "-o", str(obj)], check=True)
     exe = out / "simant-scheduling.exe"
-    command[1:1] = [str(obj), "-Wl,--wrap=DoAntSim", "-Wl,--wrap=portable_machine_clock_read_charge"]
+    wrapped = ("DoAntSim", "portable_machine_clock_read_charge", "portable_machine_video_write",
+               "sim_vga_write", "sim_vga_store_color", "gfx_set_ega_palette", "gfx_set_dac_palette",
+               "portable_sdl3_audio_open", "portable_sdl3_whole_audio_set_source_timer_observer",
+               "snd_song_process_due_events", "LoadGame")
+    command[1:1] = [str(obj), *(f"-Wl,--wrap={name}" for name in wrapped)]
     command[command.index("-o") + 1] = str(exe)
     subprocess.run(command, cwd=build, check=True)
     shutil.copyfile(build / "SDL3.dll", out / "SDL3.dll")
@@ -69,7 +73,7 @@ def build_observer(build, out):
     return exe
 
 
-def bind(build, exe):
+def bind(build, exe, extra_fields=None):
     items = {item["name"]: item for item in schema(build, executable=exe)["items"]}
     symbols = symbols_for(exe)
     fields = {}
@@ -82,7 +86,8 @@ def bind(build, exe):
         fields[name] = item["slices"]
     life = {field.symbol: (field.symbol, field.length) for field in snapshot.memory_fields(snapshot.TREE)}
     for name, (expression, width) in {**life, **CLOCK_FIELDS,
-                                      **{key: (key, width) for key, width in CHECK_FIELDS.items()}}.items():
+                                      **{key: (key, width) for key, width in CHECK_FIELDS.items()},
+                                      **(extra_fields or {})}.items():
         address, size, pointer = symbols.expression(expression)
         if pointer or size != width and (name not in ("software_tick", "bios_tick") or size != 8):
             raise ValueError(f"Unexpected native width for {expression}")
@@ -119,7 +124,8 @@ def inputs(recipe, out):
     return destination, len(timed), conditions[last].value
 
 
-def record(build, exe, binding, out, recipe, flat):
+def record(build, exe, binding, out, recipe, flat=False, *, sound_mode=0, saved_game=None,
+           logical_video=False, clock_case=None, extra_fields=()):
     out.mkdir(parents=True)
     script, gestures, count = inputs(recipe, out)
     anchor, fields = binding
@@ -130,20 +136,35 @@ def record(build, exe, binding, out, recipe, flat):
     assets = out / "assets"
     shutil.copytree(build / "runtime-assets", assets)
     cfg = assets / "SIMANT.CFG"
-    cfg.write_bytes(select_config(cfg.read_bytes()))
+    if sound_mode == 0:
+        cfg.write_bytes(select_config(cfg.read_bytes()))
+    elif sound_mode != 6 or b"Sound Mode: 6" not in cfg.read_bytes():
+        raise ValueError("Expected the shipped Sound Mode 6 configuration")
+    if saved_game is not None:
+        shutil.copyfile(saved_game, assets / saved_game.name)
     raw = out / "native-spans.bin"
     env = {name: value for name, value in os.environ.items()
            if not name.startswith(("SIMANT_", "BUG"))}
     env.update(SIMANT_SCHEDULE_VIEWS=str(config), SIMANT_SCHEDULE_OUTPUT=str(raw))
     if flat:
         env["SIMANT_SCHEDULE_FLAT"] = "1"
+    if logical_video:
+        env["SIMANT_SCHEDULE_LOGICAL_VIDEO"] = "1"
+    if clock_case is not None:
+        step, bios, software = clock_case
+        bios_offset = fields["bios_tick"][0][0] - anchor
+        software_offset = fields["software_tick"][0][0] - anchor
+        env["SIMANT_SCHEDULE_CLOCK"] = f"{step} {bios_offset} {bios} {software_offset} {software}"
     command = [str(exe), "--headless", "--deterministic", "--assets", str(assets),
                "--input-script", str(script)]
     with (out / "native.log").open("w") as log:
-        subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=180, check=True)
+        subprocess.run(command, cwd=out, env=env, stdout=log, stderr=subprocess.STDOUT,
+                       timeout=180, check=True)
     widths = {name: sum(width for _, width in parts) for name, parts in fields.items()}
     snapshots = out / "snapshots.jsonl"
     widths_total = sum(widths.values())
+    sound_states = Counter()
+    extra_rows = []
     with raw.open("rb") as source, snapshots.open("w", encoding="utf-8", newline="\n") as target:
         for step in range(1, count + 1):
             frame = source.read(widths_total)
@@ -157,12 +178,31 @@ def record(build, exe, binding, out, recipe, flat):
             runtime = {name: values[name] for name in CLOCK_FIELDS}
             result = snapshot.project(state, phase="after_step", tick=step, runtime=runtime)
             target.write(json.dumps(result, separators=(",", ":")) + "\n")
-            if any(values[name] for name in CHECK_FIELDS if name != "app.replay_next"):
+            if extra_fields:
+                extra_rows.append({name: int.from_bytes(state[name], "little") for name in extra_fields})
+            sound = values["snd_requested_driver_mode"], values["snd_interface_initialized"]
+            sound_states[f"{sound[0]}/{sound[1]}"] += 1
+            if sound_mode == 0 and any(sound):
                 raise ValueError("Native game enabled sound in the fixed-rate experiment")
         if source.read(1) or values["app.replay_next"] != gestures:
             raise ValueError("Unexpected extra frame or undelivered external gesture")
+    if sound_mode == 6 and not any(state.startswith("6/") and state != "6/0" for state in sound_states):
+        raise ValueError(f"Native game did not initialize Mode 6: {sound_states}")
+    lines = (out / "native.log").read_text(errors="replace").splitlines()
+    marker = "Schedule sound work: "
+    work, = (line[len(marker):].split() for line in lines if line.startswith(marker))
+    sound_work = dict(zip(("fast_reloads", "slow_reloads", "chains", "midi_polls"), map(int, work)))
+    if any((count > 0) != (sound_mode == 6) for count in sound_work.values()):
+        raise ValueError(f"Unexpected native work for Sound Mode {sound_mode}: {sound_work}")
+    marker = "Schedule load result: "
+    loads = [list(map(int, line[len(marker):].split())) for line in lines if line.startswith(marker)]
+    if saved_game is not None and not any(status == 1 for status, _ in loads):
+        raise ValueError("Native game did not complete LoadGame")
+    if extra_rows:
+        capture.write_json(out / "case-fields.json", extra_rows)
     return {"steps": count, "gestures": gestures, "snapshots_sha256": capture.sha(snapshots),
-            "script_sha256": sha(script), "command": command}
+            "sound_states": sound_states, "sound_work": sound_work, "loads": loads, "script_sha256": sha(script),
+            "command": command}
 
 
 def describe_timing(path, profile):
@@ -182,13 +222,15 @@ def describe_timing(path, profile):
     return counts
 
 
-def dos_clock_stats(path):
+def dos_clock_stats(path, sound_mode=0):
     with path.open() as trace:
         stats, = (line.split()[1:] for line in trace if line.startswith("STATS "))
     counters = {name: int(value) for name, value in (pair.split("=") for pair in stats)}
-    for name in ("pit_reads", "vga_reads", "sound_isrs"):
+    for name in ("pit_reads", "vga_reads"):
         if counters[name] != 0:
-            raise ValueError(f"Original fixed-rate replay reached {name}")
+            raise ValueError(f"Original replay reached {name}")
+    if bool(counters["sound_isrs"]) != (sound_mode == 6):
+        raise ValueError("Original sound ISR coverage differs from selected mode")
     return counters
 
 

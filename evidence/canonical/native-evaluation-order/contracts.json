@@ -1180,7 +1180,7 @@
       "function": "DrawSpider",
       "kind": "arguments",
       "expression": "anim_bitmap_to_buffer(lx = ((lx * 3) / 4) + modx, ly = ((ly * 3) / 4) + mody, (char *) (&spider_composite_bitmap), SpidDir + 0x3e8)",
-      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
+      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
       "events": [
         "lx = ((lx * 3) / 4) + modx",
         "ly = ((ly * 3) / 4) + mody",
@@ -1577,7 +1577,7 @@
       "function": "DrawSpider",
       "kind": "binary:+",
       "expression": "TickCount() + SRand64()",
-      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
+      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
       "events": [
         "TickCount()",
         "SRand64()"
@@ -1998,7 +1998,7 @@
       "function": "DrawSpider",
       "kind": "binary:+",
       "expression": "TickCount() + SRand32()",
-      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
+      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
       "events": [
         "TickCount()",
         "SRand32()"
@@ -2386,7 +2386,7 @@
       "function": "DrawCurBalloons",
       "kind": "binary:+",
       "expression": "TickCount() + SRand32()",
-      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
+      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
       "events": [
         "TickCount()",
         "SRand32()"
@@ -2796,7 +2796,7 @@
       "function": "DrawCurBalloons",
       "kind": "binary:+",
       "expression": "TickCount() + SRand32()",
-      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
+      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
       "events": [
         "TickCount()",
         "SRand32()"
@@ -3228,7 +3228,7 @@
       "function": "DrawCurBalloons",
       "kind": "binary:+",
       "expression": "TickCount() + SRand32()",
-      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
+      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
       "events": [
         "TickCount()",
         "SRand32()"
@@ -3638,7 +3638,7 @@
       "function": "DrawCurBalloons",
       "kind": "binary:+",
       "expression": "TickCount() + SRand32()",
-      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
+      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
       "events": [
         "TickCount()",
         "SRand32()"
@@ -4048,7 +4048,7 @@
       "function": "DrawCurBalloons",
       "kind": "binary:+",
       "expression": "TickCount() + SRand64()",
-      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
+      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
       "events": [
         "TickCount()",
         "SRand64()"
@@ -4458,7 +4458,7 @@
       "function": "DrawControlLevels",
       "kind": "arguments",
       "expression": "(*driver_callback_table[0])(ConvColor(15), ConvColor(15), 0)",
-      "source_sha256": "e5ef9b1df0af02dad8996f793d096c9b17086d948f378c6cae69fa63a4a302fa",
+      "source_sha256": "7f9d9b0e77a87096ad95e4c3fb0b29a805a3053d4961bddf5fbdadeab8054a25",
       "events": [
         "ConvColor(15)",
         "ConvColor(15)",
@@ -8743,7 +8743,7 @@
       "function": "InitYelloAnt",
       "kind": "binary:-",
       "expression": "SRand16() - SRand16()",
-      "source_sha256": "ae8b7112930ebfe20794180d5c9e1ca9d51429cae084d7f1a4ced7312d73a021",
+      "source_sha256": "f32f3bc580e5f81fea1b1d7175d47fd49a49b3d0fc06dff48ecc40bdad845149",
       "events": [
         "SRand16()",
         "SRand16()"
@@ -9098,7 +9098,7 @@
       "function": "InitYelloAnt",
       "kind": "binary:-",
       "expression": "SRand8() - SRand8()",
-      "source_sha256": "ae8b7112930ebfe20794180d5c9e1ca9d51429cae084d7f1a4ced7312d73a021",
+      "source_sha256": "f32f3bc580e5f81fea1b1d7175d47fd49a49b3d0fc06dff48ecc40bdad845149",
       "events": [
         "SRand8()",
         "SRand8()"
@@ -9839,7 +9839,7 @@
       "function": "InitMapFunctions",
       "kind": "binary:+",
       "expression": "RallocMemoryFree() + RallocMemorySoft()",
-      "source_sha256": "398247ac0830dece884ac4c06115a03247e13517c1839d0fa0d0d08d8def9f66",
+      "source_sha256": "b0d41db2707d9ce4d367431ea13e1a9a58788a92daa1d89f774c1f291168b155",
       "events": [
         "RallocMemoryFree()",
         "RallocMemorySoft()"
@@ -10083,7 +10083,7 @@
       "function": "DrawSimColonies",
       "kind": "arguments",
       "expression": "TrapFill(pts, ConvColor(g_2ACA[color]), ConvColor(g_2AD2[color]))",
-      "source_sha256": "69cd614a2d11b4d5b7f03092be365eb956515a423bd2b9161900f7ea5b505b56",
+      "source_sha256": "16ffea9f84f055801d6914e3763177c4ffa347158e43dd57a81e12a9b8e397b7",
       "events": [
         "ConvColor(g_2ACA[color])",
         "ConvColor(g_2AD2[color])",
@@ -17006,7 +17006,7 @@
       "function": "ui_show_memory_statistics",
       "kind": "arguments",
       "expression": "dos_sprintf(buf, \"%ld bytes @ startup\\n %ld bytes free now\\n %ld bytes discardable stuff\\n %ld AVAILABLE\", startup_free_memory_bytes, RallocMemoryFree(), RallocMemorySoft(), RallocMemoryFree() + RallocMemorySoft())",
-      "source_sha256": "6e41fc7a3e493fd89200229261b29e0f8eb91449855f977930ef8c4f2a5742b7",
+      "source_sha256": "59a7543a7aafb1265731d9384af66a86e95566e4af07b11c8b8e21b31132544c",
       "events": [
         "RallocMemoryFree()",
         "RallocMemorySoft()",
@@ -25991,7 +25991,7 @@
     {
       "module": "root:0250",
       "source": "src/ui/edit_view.c",
-      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
+      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26015,7 +26015,7 @@
     {
       "module": "root:0798",
       "source": "src/ui/colony_controls.c",
-      "source_sha256": "e5ef9b1df0af02dad8996f793d096c9b17086d948f378c6cae69fa63a4a302fa",
+      "source_sha256": "7f9d9b0e77a87096ad95e4c3fb0b29a805a3053d4961bddf5fbdadeab8054a25",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26181,7 +26181,7 @@
     {
       "module": "S08:35F5",
       "source": "src/simulation/world_generation.c",
-      "source_sha256": "ae8b7112930ebfe20794180d5c9e1ca9d51429cae084d7f1a4ced7312d73a021",
+      "source_sha256": "f32f3bc580e5f81fea1b1d7175d47fd49a49b3d0fc06dff48ecc40bdad845149",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26229,7 +26229,7 @@
     {
       "module": "S12:384C",
       "source": "src/ui/map_window.c",
-      "source_sha256": "398247ac0830dece884ac4c06115a03247e13517c1839d0fa0d0d08d8def9f66",
+      "source_sha256": "b0d41db2707d9ce4d367431ea13e1a9a58788a92daa1d89f774c1f291168b155",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26253,7 +26253,7 @@
     {
       "module": "S13:384C",
       "source": "src/ui/yard_window.c",
-      "source_sha256": "69cd614a2d11b4d5b7f03092be365eb956515a423bd2b9161900f7ea5b505b56",
+      "source_sha256": "16ffea9f84f055801d6914e3763177c4ffa347158e43dd57a81e12a9b8e397b7",
       "profile": "msc600ax",
       "flags": [
         "/AL",
@@ -26325,7 +26325,7 @@
     {
       "module": "S19:384C",
       "source": "src/ui/game_events.c",
-      "source_sha256": "6e41fc7a3e493fd89200229261b29e0f8eb91449855f977930ef8c4f2a5742b7",
+      "source_sha256": "59a7543a7aafb1265731d9384af66a86e95566e4af07b11c8b8e21b31132544c",
       "profile": "msc600ax",
       "flags": [
         "/AL",

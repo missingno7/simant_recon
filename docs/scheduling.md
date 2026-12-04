@@ -72,11 +72,16 @@ The timed recipe rounds each gesture threshold up to the next BIOS tick.
 With sound off, take the difference of the fixed-rate tick counts at the
 previous and current endpoint, using `floor(elapsed_ns * 14318180 /
 (786432 * 1000000000))`. The amount per pass follows its reads and grid edges.
-The positive speed delays require seven or three private ticks from the initial
-sample before the wait finishes, and the final pump can add more. Fast and
-Ultra have no positive minimum. Sound Mode 6 needs the actual old-INT08
-chaining schedule because timer reloads and sound requests can change clock
-edges and song completion. [Ideal clock contract](../portable/tests/acceptance/ideal/README.md)
+Within a signed deadline interval, Slow and Normal wait for seven and three
+private ticks respectively, and the final pump can add more. Fast and Ultra
+have no positive minimum. Mode 6 processes the actual old-INT08 chain. Fast
+PIT reload starts at divisor 214 with chain reload 306 and first count 1. The
+inactive-sample branch changes to divisor 3424 with reload 19 and first count
+`(old_remaining >> 4) + 1`. The branch returns before decrementing the old
+chain. The slow ISR decrements the MIDI countdown on every IRQ, and the fast
+ISR does so every 16 IRQs. Zero calls the source MIDI parser, which returns
+the next delay. Advance the source timer and parser using virtual time, even
+when no audio device is open. [Ideal clock contract](../portable/tests/acceptance/ideal/README.md)
 
 S starts from zero-initialized storage and the CRT R state starts at 1.
 The DOS startup stub leaves AX zero and enters both seed calls. S takes the
@@ -142,13 +147,29 @@ gestures. The final step boundary stopped observation in each run.
 
 With the same native code and flat 1 ms charges, the control first differed
 at step 1 (software tick 226 vs 227, cat deadline 878 vs 881), and S first
-diverged at step 86. The virtual video-write boundary matters even on a
-headless host. A passive renderer could emit corresponding logical write
-boundaries, but parity with the canonical renderer's write admission remains
-to be established. The portable result covers Quick Game and four speeds.
-Named window/step gesture adapters, paused walking, the first mode-3 yard
-stamp, wraparound and sound-on parity under a device-free scheduler remain
-outside this experiment. [Comparison evidence](../evidence/semantic/scheduling/results.json)
+diverged at step 86. [Four-speed comparison](../evidence/semantic/scheduling/results.json)
+
+The directed cases below execute the same timed gestures independently in
+each lane. The clock probes set the same counter values before step 90 after
+the timed gestures, keeping the PIT phase, deadlines and RNGs already reached
+by each lane. Each verdict covers the complete level-3 after-step projection.
+[Directed comparison receipts](../evidence/semantic/scheduling/cases-results.json)
+
+| Case | Verdict | Observed boundary |
+|---|---|---|
+| Paused walking | EQUAL, 72 steps | Idle paused passes pumped input. Steps 39–60 ran while paused and the last of those steps cleared the moving flag. |
+| BIOS day, sound off | DIFFERS, step 91 | DOS BIOS tick 1, SDL3 1,573,041. The native bulk refresh uses the private clock's dword wrap for the BIOS clock as well. The BIOS day modulus 1,573,040 is a historical machine property. |
+| Private count wrap | EQUAL, 160 steps | The private count moved from `0xfffffffe` at step 90 to 523 at step 91. The already sampled Normal deadline kept the redraw/input wait active across the wrap. |
+| Signed private and Mac tick boundaries | EQUAL, 160 steps each | The DOS dword products and deadline additions wrap. In the Mac probe, the main deadline becomes negative while the current Mac tick is still positive, admitting several steps at the same private tick. The cat's signed deadline changes are game-observable. |
+| Save loaded into a fresh process | EQUAL, 170 steps | Load succeeded after step 59 and restored the saved cat deadline 2,003. At step 60 the recipient's private count was 638 and the deadline was still 2,003. The next eligible cat update after the deadline rearmed it against the recipient clock. |
+| Sound Mode 6 | EQUAL, 160 steps | All 160 additional samples of the old-INT08 countdown and four MIDI timing/state words matched. Native observed 19 fast and 19 slow reloads, 657 old-INT08 chains and 562 MIDI parser calls, with audio-device opening guarded. |
+| Full Game views | EQUAL, 196 steps | The DOS trace covered surface, both nests and yard. The sprite composite was active at 66 boundaries and the balloon composite at 29. Yard opened after step 141. |
+| Logical video writes | EQUAL, 3,200 steps | A test link issued the video boundaries from aperture and palette requests and dropped aperture pixel stores. It matched the original at all four speeds, including both RNG streams. |
+
+The logical video case exercises the native graphics request paths and their
+admissions. It leaves the graphics geometry and palette state in place and
+compares gameplay snapshots. The mode-3 yard stamp, input crossing midnight
+and IRQs between the two DOS word reads remain separate cases.
 
 Run from the root with a local SDL3 SDK, the pinned DOS tools and Visual
 Studio's `vswhere.exe` on PATH. The verifier builds a test observer around
@@ -161,3 +182,19 @@ python portable/build.py --out build/workers/sched-profile/native
 python -m oracle.ideal --out build/workers/sched-profile/observer
 python evidence/semantic/scheduling/verify.py --build build/workers/sched-profile/native --dos-observer build/workers/sched-profile/observer/observer-build.json --out build/workers/sched-profile/comparison
 ```
+
+For directed cases, refresh the native source pins before building if needed.
+Pick a case from the evidence file and use a fresh output directory. Both
+lanes run under the private-desktop test runner.
+
+```powershell
+python portable/refresh_pins.py
+python portable/build.py --out build/workers/sched-2/native
+python -m oracle.ideal --out build/workers/sched-2/observer
+python evidence/semantic/scheduling/cases.py mode-6 --build build/workers/sched-2/native --dos-observer build/workers/sched-2/observer/observer-build.json --out build/workers/sched-2/mode-6
+```
+
+For `load-deadline`, add `--saved-game` pointing to a local copy of `A.ANT`
+from the original Sound Mode 0 `new-game-save` ideal-v1 capture. The retained
+fixture is under `build/reference/sound-off-identity/new-game-save/original/capture/`,
+with SHA-256 `58656a5476d61b7cf92b268d79209e713c982d1c74824e3f14e7f3d14aa3409d`.

@@ -1,0 +1,19 @@
+{
+  "schema": "simant-commands-v2",
+  "commands": [
+    {"at_ms": 5000,"command": "dismiss_dialog"},
+    {"at_ms": 7000,"command": "dismiss_dialog"},
+    {"at_ms": 9000,"command": "dismiss_dialog"},
+    {"at_ms": 15000,"command": "new_game","game": "full","dos": {"dos_route": "keyboard_center","confirm_ms": 2000}},
+    {"command": "open_view","view": "black_queen","dos": {"pixel": [28,156]},"at_ms": 18800},
+    {"command": "open_view","view": "red_queen","dos": {"pixel": [50,156]},"at_ms": 20200},
+    {"command": "open_view","view": "surface","dos": {"pixel": [40,97]},"at_ms": 21600},
+    {"command": "open_view","view": "spider","dos": {"pixel": [50,139]},"at_ms": 23000},
+    {"command": "toggle_option","option": "silly_sounds","dos": {"item_pixel": [255,100]},"at_ms": 24400},
+    {"command": "open_view","view": "black_queen","dos": {"pixel": [28,156]},"at_ms": 27700},
+    {"command": "open_view","view": "spider","dos": {"pixel": [50,139]},"at_ms": 34000},
+    {"command": "open_view","view": "yard","at_ms": 41900},
+    {"command": "open_view","view": "map","dos": {"pixel": [142,319]},"at_ms": 46500},
+    {"command": "end_replay","when": {"event": "step","step": 196}}
+  ]
+}

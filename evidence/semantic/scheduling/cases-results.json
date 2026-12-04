@@ -1,0 +1,923 @@
+{
+  "profile": "dos-logical-read-boundary-v1",
+  "canonical_source_base": "5051270",
+  "original_executable_sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
+  "observer_clock_revision": "native-clock-v1-display-v4",
+  "scope": "Two independent process starts from the same clock policy and controlled inputs. Clock probes set the same declared counter values at entry to step 90 after timed gestures. Both executables continue on their own schedules.",
+  "cases": {
+    "paused-walk": {
+      "recipe": "evidence/semantic/scheduling/paused-walk.json",
+      "recipe_sha256": "1facf90a677950b1ca2452efae6101ea2a3d9862bc38af350971d9f2d6910834",
+      "controlled_profile": {},
+      "steps_recorded_per_lane": 72,
+      "gestures": 22,
+      "snapshot_sha256": {
+        "dos": "1a84ea433b9c57db835f6a1627b2186c0d12966ef8d5eb2a7e8c269d5d5d0764",
+        "sdl3": "1a84ea433b9c57db835f6a1627b2186c0d12966ef8d5eb2a7e8c269d5d5d0764"
+      },
+      "comparison": {
+        "status": "EQUAL",
+        "observations_compared": 72,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        },
+        "skipped_unavailable": [],
+        "first_difference": null,
+        "differences_at_first_tick": []
+      },
+      "classification": "Game rule. A paused player with MeMoveMe and an eligible tool receives the complete step. Idle paused passes continue to pump.",
+      "coverage": {
+        "dos_boundaries": [
+          {
+            "event": "paused",
+            "window": null,
+            "occurrence": 1,
+            "step": 38
+          },
+          {
+            "event": "resumed",
+            "window": null,
+            "occurrence": 1,
+            "step": 61
+          }
+        ],
+        "paused_steps": [
+          {
+            "step": 39,
+            "xy": [
+              29,
+              28
+            ],
+            "moving": 1,
+            "outer": 90
+          },
+          {
+            "step": 40,
+            "xy": [
+              28,
+              27
+            ],
+            "moving": 1,
+            "outer": 91
+          },
+          {
+            "step": 41,
+            "xy": [
+              27,
+              26
+            ],
+            "moving": 1,
+            "outer": 92
+          },
+          {
+            "step": 42,
+            "xy": [
+              26,
+              25
+            ],
+            "moving": 1,
+            "outer": 93
+          },
+          {
+            "step": 43,
+            "xy": [
+              25,
+              25
+            ],
+            "moving": 1,
+            "outer": 94
+          },
+          {
+            "step": 44,
+            "xy": [
+              24,
+              24
+            ],
+            "moving": 1,
+            "outer": 95
+          },
+          {
+            "step": 45,
+            "xy": [
+              23,
+              23
+            ],
+            "moving": 1,
+            "outer": 96
+          },
+          {
+            "step": 46,
+            "xy": [
+              22,
+              22
+            ],
+            "moving": 1,
+            "outer": 97
+          },
+          {
+            "step": 47,
+            "xy": [
+              21,
+              21
+            ],
+            "moving": 1,
+            "outer": 98
+          },
+          {
+            "step": 48,
+            "xy": [
+              20,
+              20
+            ],
+            "moving": 1,
+            "outer": 99
+          },
+          {
+            "step": 49,
+            "xy": [
+              19,
+              19
+            ],
+            "moving": 1,
+            "outer": 100
+          },
+          {
+            "step": 50,
+            "xy": [
+              18,
+              18
+            ],
+            "moving": 1,
+            "outer": 101
+          },
+          {
+            "step": 51,
+            "xy": [
+              17,
+              17
+            ],
+            "moving": 1,
+            "outer": 102
+          },
+          {
+            "step": 52,
+            "xy": [
+              16,
+              16
+            ],
+            "moving": 1,
+            "outer": 103
+          },
+          {
+            "step": 53,
+            "xy": [
+              15,
+              15
+            ],
+            "moving": 1,
+            "outer": 104
+          },
+          {
+            "step": 54,
+            "xy": [
+              14,
+              14
+            ],
+            "moving": 1,
+            "outer": 105
+          },
+          {
+            "step": 55,
+            "xy": [
+              13,
+              13
+            ],
+            "moving": 1,
+            "outer": 106
+          },
+          {
+            "step": 56,
+            "xy": [
+              12,
+              12
+            ],
+            "moving": 1,
+            "outer": 107
+          },
+          {
+            "step": 57,
+            "xy": [
+              11,
+              12
+            ],
+            "moving": 1,
+            "outer": 108
+          },
+          {
+            "step": 58,
+            "xy": [
+              10,
+              13
+            ],
+            "moving": 1,
+            "outer": 109
+          },
+          {
+            "step": 59,
+            "xy": [
+              9,
+              13
+            ],
+            "moving": 1,
+            "outer": 110
+          },
+          {
+            "step": 60,
+            "xy": [
+              8,
+              12
+            ],
+            "moving": 0,
+            "outer": 111
+          }
+        ]
+      }
+    },
+    "full-views": {
+      "recipe": "evidence/semantic/scheduling/full-views.json",
+      "recipe_sha256": "fe91200c5cad3a6e55f25cc54934fc82c6f569046812c3dc0a1f95f85a18509d",
+      "controlled_profile": {},
+      "steps_recorded_per_lane": 196,
+      "gestures": 48,
+      "snapshot_sha256": {
+        "dos": "24dc2054ea4271d6e80b5d800ed7ac3409d13b95c475e014638b36f9fb797cbc",
+        "sdl3": "24dc2054ea4271d6e80b5d800ed7ac3409d13b95c475e014638b36f9fb797cbc"
+      },
+      "comparison": {
+        "status": "EQUAL",
+        "observations_compared": 196,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        },
+        "skipped_unavailable": [],
+        "first_difference": null,
+        "differences_at_first_tick": []
+      },
+      "classification": "Game rules. The recorded plane, yard and edit visibility gates admit distinct logical effects in one Full Game.",
+      "coverage": {
+        "dos_viewed_planes": {
+          "1": 87,
+          "2": 47,
+          "3": 7,
+          "0": 55
+        },
+        "dos_yard_opened_after_step": 141,
+        "dos_redraw_counts": {
+          "spider_composite_steps": 66,
+          "balloon_composite_steps": 29,
+          "spider_balloon_requested_steps": 29
+        },
+        "dos_spider_s_draws": 9
+      }
+    },
+    "mode-6": {
+      "recipe": "evidence/semantic/scheduling/normal.json",
+      "recipe_sha256": "7502929ccdb9edf11dc5d5de9c9f3492a75d1358030cf0f44fc097a0f1e0ac46",
+      "controlled_profile": {
+        "sound_mode": 6
+      },
+      "steps_recorded_per_lane": 160,
+      "gestures": 20,
+      "snapshot_sha256": {
+        "dos": "f49b5289890362d369d810dc3e65f0804ed13b0115a45920310f9f13987b39d2",
+        "sdl3": "f49b5289890362d369d810dc3e65f0804ed13b0115a45920310f9f13987b39d2"
+      },
+      "comparison": {
+        "status": "EQUAL",
+        "observations_compared": 160,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        },
+        "skipped_unavailable": [],
+        "first_difference": null,
+        "differences_at_first_tick": []
+      },
+      "classification": "Historical timer cadence with observable consequences for game clocks and song progress. Logical IRQ and parser work runs without physical audio.",
+      "clock_stats_dos": {
+        "pit_reads": 0,
+        "vga_reads": 0,
+        "sound_isrs": 22606
+      },
+      "logical_audio_work_sdl3": {
+        "fast_reloads": 19,
+        "slow_reloads": 19,
+        "chains": 657,
+        "midi_polls": 562
+      },
+      "additional_case_fields": [
+        "old_int08_remaining",
+        "midi_service_countdown",
+        "midi_current_track",
+        "midi_last_event_ticks",
+        "midi_playback_state"
+      ],
+      "additional_case_field_comparison": {
+        "status": "EQUAL",
+        "observations_compared": 160,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        }
+      },
+      "midi_playback_state_samples": {
+        "1": 160
+      }
+    },
+    "logical-video": {
+      "recipe": "oracle/scenarios/scheduling-quick.json",
+      "recipe_sha256": "60b6929ea711836239455cb5af2289028af1d526c698a039a0da59f838101452",
+      "controlled_profile": {
+        "logical_video": true
+      },
+      "steps_recorded_per_lane": 3200,
+      "gestures": 38,
+      "snapshot_sha256": {
+        "dos": "d41097cc945ba694703f8e2cb2323b2c5c2c9e558b2e3554c411150eda8ae42c",
+        "sdl3": "d41097cc945ba694703f8e2cb2323b2c5c2c9e558b2e3554c411150eda8ae42c"
+      },
+      "comparison": {
+        "status": "EQUAL",
+        "observations_compared": 3200,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        },
+        "skipped_unavailable": [],
+        "first_difference": null,
+        "differences_at_first_tick": []
+      },
+      "classification": "Historical retrace approximation. The tested schedule depends on the admitted write requests and virtual grid, including when those requests have no pixel effects.",
+      "coverage": {
+        "dos_video_writes": {
+          "aperture": 11803693,
+          "palette": 276
+        },
+        "matches_previous_dos_snapshot_hash": true
+      }
+    },
+    "bios-day": {
+      "recipe": "evidence/semantic/scheduling/normal.json",
+      "recipe_sha256": "7502929ccdb9edf11dc5d5de9c9f3492a75d1358030cf0f44fc097a0f1e0ac46",
+      "controlled_profile": {
+        "clock_case": {
+          "before_step": 90,
+          "bios": 1573038,
+          "software": 4294967295
+        }
+      },
+      "steps_recorded_per_lane": 160,
+      "gestures": 20,
+      "snapshot_sha256": {
+        "dos": "53275954d3a4fe09c58f3fa6c36cdddd662ea5be23164b3c33cfc970d8794e9e",
+        "sdl3": "aae13c60a2ffc77b549f20d616ff7dc50c513062ece0df9390cca6c59d21e6d0"
+      },
+      "comparison": {
+        "status": "DIFFERS",
+        "observations_compared": 91,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": false
+        },
+        "skipped_unavailable": [],
+        "first_difference": {
+          "tick": 91,
+          "subsystem": "clocks",
+          "field": "clocks.bios_tick",
+          "reference": 1,
+          "candidate": 1573041
+        },
+        "differences_at_first_tick": [
+          {
+            "tick": 91,
+            "subsystem": "clocks",
+            "field": "clocks.bios_tick",
+            "reference": 1,
+            "candidate": 1573041
+          }
+        ]
+      },
+      "classification": "Historical BIOS day counter. The SDL3 sound-off refresh advances both clocks with modulo 2^32, while the DOS BIOS wraps its day counter at 0x1800B0. The private count agrees at the first difference.",
+      "samples": {
+        "dos": [
+          {
+            "step": 88,
+            "private": 514,
+            "bios": 787034,
+            "outer": 88,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 89,
+            "private": 517,
+            "bios": 787037,
+            "outer": 89,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 90,
+            "private": 520,
+            "bios": 1573038,
+            "outer": 90,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 91,
+            "private": 523,
+            "bios": 1,
+            "outer": 91,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 92,
+            "private": 526,
+            "bios": 4,
+            "outer": 92,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 93,
+            "private": 529,
+            "bios": 7,
+            "outer": 93,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 94,
+            "private": 532,
+            "bios": 10,
+            "outer": 94,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 95,
+            "private": 535,
+            "bios": 13,
+            "outer": 95,
+            "cat_deadline": 1715
+          }
+        ],
+        "sdl3": [
+          {
+            "step": 88,
+            "private": 514,
+            "bios": 787034,
+            "outer": 88,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 89,
+            "private": 517,
+            "bios": 787037,
+            "outer": 89,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 90,
+            "private": 520,
+            "bios": 1573038,
+            "outer": 90,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 91,
+            "private": 523,
+            "bios": 1573041,
+            "outer": 91,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 92,
+            "private": 526,
+            "bios": 1573044,
+            "outer": 92,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 93,
+            "private": 529,
+            "bios": 1573047,
+            "outer": 93,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 94,
+            "private": 532,
+            "bios": 1573050,
+            "outer": 94,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 95,
+            "private": 535,
+            "bios": 1573053,
+            "outer": 95,
+            "cat_deadline": 1715
+          }
+        ]
+      }
+    },
+    "private-wrap": {
+      "recipe": "evidence/semantic/scheduling/normal.json",
+      "recipe_sha256": "7502929ccdb9edf11dc5d5de9c9f3492a75d1358030cf0f44fc097a0f1e0ac46",
+      "controlled_profile": {
+        "clock_case": {
+          "before_step": 90,
+          "bios": 4294967295,
+          "software": 4294967294
+        }
+      },
+      "steps_recorded_per_lane": 160,
+      "gestures": 20,
+      "snapshot_sha256": {
+        "dos": "bd28d8edcb83250def3b73cfbcb4320e5562a061cba06c9a97df28e4d1a5a88b",
+        "sdl3": "bd28d8edcb83250def3b73cfbcb4320e5562a061cba06c9a97df28e4d1a5a88b"
+      },
+      "comparison": {
+        "status": "EQUAL",
+        "observations_compared": 160,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        },
+        "skipped_unavailable": [],
+        "first_difference": null,
+        "differences_at_first_tick": []
+      },
+      "classification": "DOS dword counter wrap and the game rule for a signed absolute deadline. The in-progress Normal deadline survives the intervention, so the wait runs until the wrapped counter reaches it.",
+      "matched_samples": [
+        {
+          "step": 88,
+          "private": 514,
+          "bios": 787034,
+          "outer": 88,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 89,
+          "private": 517,
+          "bios": 787037,
+          "outer": 89,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 90,
+          "private": 4294967294,
+          "bios": 787040,
+          "outer": 90,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 91,
+          "private": 523,
+          "bios": 787565,
+          "outer": 91,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 92,
+          "private": 526,
+          "bios": 787568,
+          "outer": 92,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 93,
+          "private": 529,
+          "bios": 787571,
+          "outer": 93,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 94,
+          "private": 532,
+          "bios": 787574,
+          "outer": 94,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 95,
+          "private": 535,
+          "bios": 787577,
+          "outer": 95,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 96,
+          "private": 538,
+          "bios": 787580,
+          "outer": 96,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 97,
+          "private": 541,
+          "bios": 787583,
+          "outer": 97,
+          "cat_deadline": 1715
+        }
+      ]
+    },
+    "signed-private": {
+      "recipe": "evidence/semantic/scheduling/normal.json",
+      "recipe_sha256": "7502929ccdb9edf11dc5d5de9c9f3492a75d1358030cf0f44fc097a0f1e0ac46",
+      "controlled_profile": {
+        "clock_case": {
+          "before_step": 90,
+          "bios": 4294967295,
+          "software": 2147483646
+        }
+      },
+      "steps_recorded_per_lane": 160,
+      "gestures": 20,
+      "snapshot_sha256": {
+        "dos": "c6495072abef9c780ab1f62acfa91d9673a7b2e046c53a08211eefae2f3f3e95",
+        "sdl3": "c6495072abef9c780ab1f62acfa91d9673a7b2e046c53a08211eefae2f3f3e95"
+      },
+      "comparison": {
+        "status": "EQUAL",
+        "observations_compared": 160,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        },
+        "skipped_unavailable": [],
+        "first_difference": null,
+        "differences_at_first_tick": []
+      },
+      "classification": "Game-observable signed DOS deadlines. Both lanes preserve the private dword and signed Mac-tick comparisons.",
+      "matched_samples": [
+        {
+          "step": 88,
+          "private": 514,
+          "bios": 787034,
+          "outer": 88,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 89,
+          "private": 517,
+          "bios": 787037,
+          "outer": 89,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 90,
+          "private": 2147483646,
+          "bios": 787040,
+          "outer": 90,
+          "cat_deadline": -2147483454
+        },
+        {
+          "step": 91,
+          "private": 2147483646,
+          "bios": 787040,
+          "outer": 91,
+          "cat_deadline": -2147483454
+        },
+        {
+          "step": 92,
+          "private": 2147483646,
+          "bios": 787040,
+          "outer": 92,
+          "cat_deadline": -2147483454
+        },
+        {
+          "step": 93,
+          "private": 2147483647,
+          "bios": 787041,
+          "outer": 93,
+          "cat_deadline": -2147483451
+        },
+        {
+          "step": 94,
+          "private": 2147483647,
+          "bios": 787041,
+          "outer": 94,
+          "cat_deadline": -2147483451
+        },
+        {
+          "step": 95,
+          "private": 2147483647,
+          "bios": 787041,
+          "outer": 95,
+          "cat_deadline": -2147483451
+        },
+        {
+          "step": 96,
+          "private": 2147483648,
+          "bios": 787042,
+          "outer": 96,
+          "cat_deadline": -2147483451
+        },
+        {
+          "step": 97,
+          "private": 2147483650,
+          "bios": 787044,
+          "outer": 97,
+          "cat_deadline": -2147483451
+        }
+      ]
+    },
+    "signed-mac": {
+      "recipe": "evidence/semantic/scheduling/normal.json",
+      "recipe_sha256": "7502929ccdb9edf11dc5d5de9c9f3492a75d1358030cf0f44fc097a0f1e0ac46",
+      "controlled_profile": {
+        "clock_case": {
+          "before_step": 90,
+          "bios": 4294967295,
+          "software": 715827881
+        }
+      },
+      "steps_recorded_per_lane": 160,
+      "gestures": 20,
+      "snapshot_sha256": {
+        "dos": "a54e87f625d0dface6684b5234593d89c8c5854941def5c5d756c10def3dd2a5",
+        "sdl3": "a54e87f625d0dface6684b5234593d89c8c5854941def5c5d756c10def3dd2a5"
+      },
+      "comparison": {
+        "status": "EQUAL",
+        "observations_compared": 160,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        },
+        "skipped_unavailable": [],
+        "first_difference": null,
+        "differences_at_first_tick": []
+      },
+      "classification": "Game-observable signed DOS deadlines. Adding the Normal speed delay to 0x7FFFFFFB crosses the signed limit. The current tick is already greater as a signed comparison, so the next passes can step at the same tick.",
+      "matched_samples": [
+        {
+          "step": 88,
+          "private": 514,
+          "bios": 787034,
+          "outer": 88,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 89,
+          "private": 517,
+          "bios": 787037,
+          "outer": 89,
+          "cat_deadline": 1715
+        },
+        {
+          "step": 90,
+          "private": 715827881,
+          "bios": 787040,
+          "outer": 90,
+          "cat_deadline": -2147483453
+        },
+        {
+          "step": 91,
+          "private": 715827881,
+          "bios": 787040,
+          "outer": 91,
+          "cat_deadline": -2147483453
+        },
+        {
+          "step": 92,
+          "private": 715827881,
+          "bios": 787040,
+          "outer": 92,
+          "cat_deadline": -2147483453
+        },
+        {
+          "step": 93,
+          "private": 715827882,
+          "bios": 787041,
+          "outer": 93,
+          "cat_deadline": -2147483450
+        },
+        {
+          "step": 94,
+          "private": 715827882,
+          "bios": 787041,
+          "outer": 94,
+          "cat_deadline": -2147483450
+        },
+        {
+          "step": 95,
+          "private": 715827882,
+          "bios": 787041,
+          "outer": 95,
+          "cat_deadline": -2147483450
+        },
+        {
+          "step": 96,
+          "private": 715827883,
+          "bios": 787042,
+          "outer": 96,
+          "cat_deadline": -2147483450
+        },
+        {
+          "step": 97,
+          "private": 715827885,
+          "bios": 787044,
+          "outer": 97,
+          "cat_deadline": -2147483450
+        }
+      ]
+    },
+    "load-deadline": {
+      "recipe": "evidence/semantic/scheduling/load-deadline.json",
+      "recipe_sha256": "556f6b14a794af17f3538af137074b4cd2c55f770a564c4f7561bd64fedb8c4d",
+      "controlled_profile": {},
+      "steps_recorded_per_lane": 170,
+      "gestures": 40,
+      "snapshot_sha256": {
+        "dos": "588a724f6900177162f2431a4f68d012e505acb07f508efb097e33b73d1aba28",
+        "sdl3": "588a724f6900177162f2431a4f68d012e505acb07f508efb097e33b73d1aba28"
+      },
+      "comparison": {
+        "status": "EQUAL",
+        "observations_compared": 170,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        },
+        "skipped_unavailable": [],
+        "first_difference": null,
+        "differences_at_first_tick": []
+      },
+      "classification": "Game rule. LoadGame restores CatDelay as an absolute saved word and keeps the recipient process clock. The cat keeps the deadline while its current Mac tick is below it.",
+      "save": {
+        "sha256": "58656a5476d61b7cf92b268d79209e713c982d1c74824e3f14e7f3d14aa3409d",
+        "game_time": 37,
+        "cat_deadline": 2003
+      },
+      "load": {
+        "dos_returned_after_step": 59,
+        "sdl3_status_and_cat_deadline": [
+          1,
+          2003
+        ],
+        "first_post_load_step": {
+          "step": 60,
+          "game_time": 38,
+          "previous_game_time": 59,
+          "private": 638,
+          "cat_deadline": 2003
+        },
+        "first_cat_rearm": {
+          "step": 70,
+          "private": 668,
+          "deadline": 2204
+        }
+      }
+    }
+  }
+}

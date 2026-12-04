@@ -1,11 +1,14 @@
 {
   "id": "dos-logical-read-boundary-v1",
-  "scope": "Local DOS VGA play. Sound-off verification uses a fixed BIOS tick rate. Sound-on adds ordered device/IRQ inputs described by ideal-v1.",
+  "scope": "Local DOS VGA play. Sound off uses a fixed BIOS tick rate. Mode 6 advances the source timer and MIDI parser on the same virtual clock without audio output.",
   "sources": [
     "src/startup/main.c",
+    "src/sound/sample_timer.asm",
+    "src/sound/midi_player.c",
     "src/ui/view_dialog_helpers.c",
     "src/window/alerts.c",
     "evidence/semantic/execution-model/schedule.json",
+    "portable/whole_program/platform/sdl3/input_time_host.c",
     "portable/whole_program/platform/README.md",
     "portable/tests/acceptance/ideal/README.md"
   ],
@@ -51,13 +54,16 @@
     "reads": ["TickCount", "BIOS tick read/stamp", "interrupt countdown read", "BIOS keyboard poll/retry", "window input count", "scan state, Scroll Lock and modifier byte", "mouse state and cursor refresh"],
     "advance": "An eligible read charges Q unless a qualifying video write is pending in its current grid interval. Then choose the strictly next rational grid edge rounded up to ns. IRQ-origin, IF-disabled and nested/internal reads cost zero. Other computation costs zero.",
     "fixed_rate_tick_delta": "For logical endpoint times a and b in ns, floor(b * 14318180 / (786432 * 1000000000)) - floor(a * 14318180 / (786432 * 1000000000)). Add to BIOS modulo 1573040 and to the private count modulo 2^32 while enabled.",
-    "per_pass": "Sum admitted-read charges, including nested work, and apply the endpoint formula. No fixed tick count per pass. Positive deadline offsets impose a minimum difference of seven/three software ticks from the initial sample for Slow/Normal when stepping, before the final pump; Fast/Ultra have no positive minimum.",
-    "sound_on": "Replace fixed-rate advancement with actual old-INT08 chaining times from the independently advanced fast/slow PIT, IRQ and sound provider timeline. Mode 6 uses divisor 214 with chain reload 306 and first remaining 1, then divisor 3424 with reload 19 and first remaining (old_remaining>>4)+1 in its inactive-sample branch. Derive countdown and song/sample completion at ordered endpoints."
+    "per_pass": "Sum admitted-read charges, including nested work, and apply the endpoint formula. No fixed tick count per pass. Away from the signed deadline boundary, Slow and Normal wait for seven and three software ticks respectively before the final pump. Fast and Ultra have no positive minimum.",
+    "deadline_width": "MacTickCount is 3 times the private count modulo 2^32. The main wait tests the signed result against the signed absolute deadline, whose addition also wraps at 32 bits. SimCat compares the signed Mac tick to its saved absolute deadline. Load preserves that word and leaves the process clocks running.",
+    "sound_on": "Replace fixed-rate advancement with actual old-INT08 chaining times from the independently advanced fast/slow PIT, IRQ and sound provider timeline. Mode 6 uses divisor 214 with chain reload 306 and first remaining 1, then divisor 3424 with reload 19 and first remaining (old_remaining>>4)+1 in its inactive-sample branch. The slow ISR advances the MIDI service countdown once per IRQ; the fast ISR does so each 16 IRQs. When the countdown reaches zero, run the source parser and store its returned delay. Audio consumption does not advance this timeline.",
+    "logical_video": "A test link issues clock boundaries from aperture write, color-store and source palette requests. It drops aperture pixel stores and suppresses renderer-owned clock notifications. The grid calculation observes the admitted write, including a same-value or masked store."
   },
   "rng": {
     "before_game_seed": {"S": 0, "R": 1},
     "algorithm": {"S": "16-bit left shift with carry feedback 0x1bf5", "R": "32-bit state * 214013 + 2531011; result bits 16..30"},
     "startup": "DOS query stub leaves AX=0, entering both seed calls. SeedSRand sets S=low16(TickCount)^0x3751. SeedRRand seeds S again, takes one SRand128 to select the warm-up count, seeds R with a fresh low16(TickCount), then advances R that many times.",
     "world": "RandYard consumes R to generate patch seeds. RandWorld replaces S with the selected patch seed before building the local world. Load does not restore either live state. RAM at 046C:0000 is not the BIOS clock or the gameplay R state."
-  }
+  },
+  "directed_cases": "cases-results.json"
 }

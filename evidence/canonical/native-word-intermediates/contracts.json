@@ -58,7 +58,7 @@
       "id": "routine-word-BoundEditPosition",
       "function": "BoundEditPosition",
       "source": "src/ui/edit_view.c",
-      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
+      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
       "original_address": "root:0250:0F2C",
       "summary": "Signed comparisons consume the low word sums; clamped stores already narrow through int16 storage.",
       "sites": [
@@ -88,7 +88,7 @@
       "id": "routine-word-BalloonIsVisible",
       "function": "BalloonIsVisible",
       "source": "src/ui/edit_view.c",
-      "source_sha256": "4c3bd60b10e214882aeb89ba38dae84964e2a592ce0fc130bfbed678151350e9",
+      "source_sha256": "fff146bfc66546ed70345e427e98786a1076f7482bdce78f31894662c7ce3a16",
       "original_address": "root:0250:4225",
       "summary": "Viewport sums and y-3 are signed low words before comparisons. The published failing witness is an X-sum wrap, not a y-3 wrap.",
       "sites": [
@@ -126,7 +126,7 @@
       "id": "routine-word-BoundPointToTri",
       "function": "BoundPointToTri",
       "source": "src/ui/colony_controls.c",
-      "source_sha256": "e5ef9b1df0af02dad8996f793d096c9b17086d948f378c6cae69fa63a4a302fa",
+      "source_sha256": "7f9d9b0e77a87096ad95e4c3fb0b29a805a3053d4961bddf5fbdadeab8054a25",
       "original_address": "root:0798:0691",
       "summary": "Midpoint sums and interpolation operands are words; IMUL keeps the full long product, long division follows, then ADD AX,left / ADD DI,mid narrows the stored edge. The failing witness first diverges at the midpoint sum.",
       "sites": [
