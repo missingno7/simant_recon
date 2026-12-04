@@ -42,13 +42,118 @@ def unique_by(items, key):
 
 
 def source_anchor(path, line):
-    if path and isinstance(line, int):
-        return {"status": "present", "path": path, "line": line}
+    if path:
+        return {"status": "present", "path": path,
+                "line": line if isinstance(line, int) else None,
+                "origin": "program_inventory"}
     return {"status": "missing", "path": None, "line": None,
-            "reason": "No canonical C declaration location is recorded."}
+            "reason": "No canonical source location is recorded."}
 
 
-def function_signatures(program, inventory):
+def address_key(unit, seg, off):
+    try:
+        return (str(unit), int(seg), int(off))
+    except (TypeError, ValueError):
+        return None
+
+
+def runtime_member_info(fn, symbol_registry):
+    library, member = fn.get("library"), fn.get("member")
+    if not library or not member:
+        return None
+    rows = [(public, record) for public, record in symbol_registry.get("runtime", {}).items()
+            if record.get("library") == library and record.get("member") == member and
+            record.get("kind") != "data"]
+    exact = [(public, record) for public, record in rows if public == fn.get("name")]
+    if exact:
+        rows = exact
+    publics = sorted(public for public, _ in rows)
+    return {"library": library, "member": member, "public": publics[0] if len(publics) == 1 else None,
+            "publics": publics, "public_addresses": [
+                {"public": public, "address": f"{record.get('unit')}:{record.get('seg', 0):04X}:{record.get('off', 0):04X}"}
+                for public, record in sorted(rows)]}
+
+
+def masm_entry_line(path, name):
+    """Find the source PROC or public/local label for one manifest claim."""
+    source = ROOT / path
+    if not source.is_file():
+        return None
+    accepted = {name.casefold(), ('_' + name.lstrip('_')).casefold()}
+    lines = source.read_text(encoding="latin1").splitlines()
+    for index, line in enumerate(lines):
+        code = line.split(";", 1)[0]
+        proc = re.match(r"^\s*([\w@$?]+)\s+(proc)\s+(near|far)\b", code, re.I)
+        label = re.match(r"^\s*([\w@$?]+)\s+(label)\s+(byte|word|dword|qword|tbyte|near|far)\b", code, re.I)
+        colon = re.match(r"^\s*([\w@$?]+)\s*:", code)
+        match = proc or label or colon
+        if not match or match.group(1).casefold() not in accepted:
+            continue
+        if proc:
+            kind, distance, declared_type = "proc", proc.group(3).lower(), None
+        elif label:
+            kind, distance, declared_type = "label", None, label.group(3).lower()
+        else:
+            kind, distance, declared_type = "label", None, None
+        return {"line": index + 1, "symbol": match.group(1), "line_kind": kind,
+                "distance": distance, "declared_type": declared_type,
+                "source_line": line.strip(), "path": path, "lines": lines}
+    return None
+
+
+def assembly_function_sources(program, manifest):
+    claims_by_address = defaultdict(list)
+    for module_key, module in manifest.get("modules", {}).items():
+        if module.get("lang") != "asm" or not module.get("source"):
+            continue
+        for claim in module.get("claims", []):
+            key = address_key(claim.get("unit", module.get("unit")), claim.get("seg"), claim.get("off"))
+            if key is not None:
+                claims_by_address[key].append({"module": module_key, "source": module["source"],
+                                               "name": claim.get("name"), "kind": claim.get("kind")})
+    result = {}
+    for fn in program["functions"]:
+        try:
+            unit, seg, off = fn["id"].split(":")
+            key = address_key(unit, int(seg, 16), int(off, 16))
+        except (ValueError, TypeError):
+            continue
+        candidates = claims_by_address.get(key, [])
+        if not candidates:
+            continue
+        exact = [row for row in candidates if row.get("name") == fn["name"]]
+        chosen = exact if exact else candidates
+        if len(chosen) != 1:
+            continue
+        claim = chosen[0]
+        entry = masm_entry_line(claim["source"], claim.get("name") or fn["name"])
+        result[fn["id"]] = {**claim, "entry": entry}
+    return result
+
+
+def assembly_signature(source_record):
+    if not source_record or not source_record.get("entry"):
+        return None
+    claim = source_record
+    entry = claim["entry"]
+    if claim.get("kind") == "DATA" or (
+            entry["line_kind"] == "label" and entry.get("declared_type") in
+            {"byte", "word", "dword", "qword", "tbyte"}):
+        return None
+    interface = assembly_register_comments(entry["lines"], entry["line"] - 1)
+    return {
+        "status": "from_assembly_source",
+        "type": {"kind": "assembly_entry", "entry_kind": entry["line_kind"],
+                 "symbol": entry["symbol"], "distance": entry["distance"],
+                 "declared_type": entry["declared_type"],
+                 "register_interface_comments": interface,
+                 "interface_documentation": "present" if interface else "not_documented"},
+        "source": {"path": entry["path"], "line": entry["line"],
+                   "source_line": entry["source_line"]},
+    }
+
+
+def function_signatures(program, inventory, assembly_sources, symbol_registry):
     declarations = unique_by(
         (row for row in inventory["declarations"] if row["kind"] == "function"),
         lambda row: row["name"],
@@ -70,12 +175,18 @@ def function_signatures(program, inventory):
                 "type": declaration["type"],
                 "parameter_names": declaration.get("parameter_names"),
                 "declaration": {"path": declaration["path"], "line": declaration["line"],
-                                "source_line": declaration.get("source_line")},
+                                "source_line": declaration.get("source_line"),
+                                "role": declaration.get("role")},
                 "other_declarations": [
                     {"path": row["path"], "line": row["line"], "source_line": row.get("source_line")}
                     for row in candidates if row is not declaration
                 ],
             }
+        elif assembly_signature(assembly_sources.get(fn["id"])):
+            result[fn["id"]] = assembly_signature(assembly_sources[fn["id"]])
+            result[fn["id"]]["other_declarations"] = [
+                {"type": row["type"], "path": row["path"], "line": row["line"],
+                 "source_line": row.get("source_line")} for row in candidates]
         elif len(signatures) > 1:
             result[fn["id"]] = {
                 "status": "conflicting_declarations", "type": None,
@@ -85,11 +196,42 @@ def function_signatures(program, inventory):
                     for row in chosen
                 ],
             }
+        elif (assembly_sources.get(fn["id"]) and
+              assembly_sources[fn["id"]].get("entry") and
+              assembly_sources[fn["id"]]["entry"].get("line_kind") == "label" and
+              assembly_sources[fn["id"]]["entry"].get("declared_type") in
+              {"byte", "word", "dword", "qword", "tbyte"}):
+            entry = assembly_sources[fn["id"]]["entry"]
+            result[fn["id"]] = {
+                "status": "not_callable_data_label", "type": None,
+                "source": {"path": entry["path"], "line": entry["line"],
+                           "source_line": entry["source_line"]},
+                "reason": "The assembly entry is a typed data label, not a callable procedure.",
+            }
+        elif fn.get("source_proof") == "runtime_member":
+            runtime = runtime_member_info(fn, symbol_registry)
+            if runtime:
+                result[fn["id"]] = {
+                    "status": "from_runtime_member_public",
+                    "type": {"kind": "runtime_public", **runtime},
+                    "runtime_inventory": "layout/symbols.json",
+                }
+            else:
+                result[fn["id"]] = {
+                    "status": "missing", "type": None,
+                    "reason": "Runtime function has no library member/public record.",
+                }
         else:
             result[fn["id"]] = {
                 "status": "missing", "type": None,
                 "reason": "No function declaration is present in the declaration census.",
             }
+        assembly = assembly_signature(assembly_sources.get(fn["id"]))
+        if assembly and result[fn["id"]]["status"] == "from_declaration_census":
+            # Keep the C declaration as the callable type while preserving any
+            # register-interface documentation attached to the assembly entry.
+            result[fn["id"]]["assembly_source"] = {
+                "type": assembly["type"], "source": assembly["source"]}
     return result
 
 
@@ -97,7 +239,7 @@ def reference(function_id, name, kind, evidence):
     return {"function_id": function_id, "name": name, "kind": kind, "evidence": evidence}
 
 
-def function_topic(program, declarations, symbol_registry):
+def function_topic(program, declarations, symbol_registry, manifest):
     rows = program["functions"]
     by_id = {row["id"]: row for row in rows}
     name_to_ids = defaultdict(list)
@@ -108,7 +250,8 @@ def function_topic(program, declarations, symbol_registry):
         values = name_to_ids.get(name, [])
         return values[0] if len(values) == 1 else None
 
-    signatures = function_signatures(program, declarations)
+    assembly_sources = assembly_function_sources(program, manifest)
+    signatures = function_signatures(program, declarations, assembly_sources, symbol_registry)
     symbol_rows = {**symbol_registry.get("code", {}), **symbol_registry.get("runtime", {})}
     callers, callees, code_addresses = defaultdict(list), defaultdict(list), defaultdict(list)
     reads, writes = defaultdict(list), defaultdict(list)
@@ -143,6 +286,27 @@ def function_topic(program, declarations, symbol_registry):
                    if rng else
                    {"status": "no_static_path", "path": [], "direct_targets": [], "streams": {},
                     "scope": "No RNG path was found in the generated static graph."})
+        signature = signatures[fn["id"]]
+        source = source_anchor(fn.get("source"), fn.get("source_line"))
+        declaration = signature.get("declaration", {})
+        if declaration.get("role") == "definition":
+            source = {"status": "present", "path": declaration["path"],
+                      "line": declaration["line"], "origin": "declaration_census_definition"}
+        elif not isinstance(source.get("line"), int) and fn["id"] in assembly_sources:
+            asm_source = assembly_sources[fn["id"]]
+            entry = asm_source.get("entry")
+            source = {"status": "present", "path": asm_source["source"],
+                      "line": entry.get("line") if entry else None,
+                      "origin": "assembly_manifest_claim",
+                      "symbol": entry.get("symbol") if entry else fn["name"],
+                      "line_kind": entry.get("line_kind") if entry else None}
+        elif not isinstance(source.get("line"), int) and fn.get("source_proof") == "runtime_member":
+            runtime = runtime_member_info(fn, symbol_registry)
+            if runtime:
+                source = {"status": "runtime_library_member",
+                          "path": f"{runtime['library']}/{runtime['member']}", "line": None,
+                          "registry": "layout/symbols.json", **runtime}
+        purpose = function_purpose(fn, symbol, source, signature)
         result.append({
             "id": fn["id"],
             "name": fn["name"],
@@ -151,14 +315,15 @@ def function_topic(program, declarations, symbol_registry):
             "category": fn["category"],
             "category_status": fn["category_status"],
             "disposition": fn["disposition"],
-            "signature": signatures[fn["id"]],
+            "signature": signature,
+            "purpose": purpose,
             "callers": sorted(callers[fn["id"]], key=lambda x: (x["function_id"], x["kind"])),
             "callees": sorted(callees[fn["id"]], key=lambda x: (x["function_id"], x["kind"])),
             "address_references": sorted(code_addresses[fn["id"]], key=lambda x: (x["function_id"], x["kind"])),
             "reads": sorted(reads[fn["id"]], key=lambda x: x["global_id"]),
             "writes": sorted(writes[fn["id"]], key=lambda x: x["global_id"]),
             "rng_use": rng_use,
-            "source": source_anchor(fn.get("source"), fn.get("source_line")),
+            "source": source,
             "source_proof": fn["source_proof"],
         })
     return {"schema": "simant-semantic-export-functions-v1", "functions": result}
@@ -268,11 +433,110 @@ def scalar_size(type_row):
     return None
 
 
+def assembler_width(type_row):
+    if not isinstance(type_row, dict):
+        return None
+    name = type_row.get("directive") or type_row.get("spelling")
+    return {"db": 1, "byte": 1, "dw": 2, "word": 2,
+            "dd": 4, "dword": 4, "dq": 8, "qword": 8,
+            "dt": 10, "tbyte": 10}.get(str(name).lower())
+
+
+def masm_number(value):
+    value = value.strip().replace("_", "")
+    if re.fullmatch(r"[0-9]+", value):
+        return int(value, 10)
+    match = re.fullmatch(r"([0-9][0-9a-f]*)h", value, re.I)
+    if match:
+        try:
+            return int(match.group(1), 16)
+        except ValueError:
+            return None
+    match = re.fullmatch(r"([01]+)b", value, re.I)
+    if match:
+        return int(match.group(1), 2)
+    match = re.fullmatch(r"([0-7]+)[oq]", value, re.I)
+    if match:
+        return int(match.group(1), 8)
+    return None
+
+
+def split_masm_items(value):
+    items, start, depth, quote, index = [], 0, 0, None, 0
+    while index < len(value):
+        char = value[index]
+        if quote:
+            if char == quote:
+                if index + 1 < len(value) and value[index + 1] == quote:
+                    index += 1
+                else:
+                    quote = None
+        elif char in "'\"":
+            quote = char
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+        elif char == "," and depth == 0:
+            items.append(value[start:index].strip())
+            start = index + 1
+        index += 1
+    items.append(value[start:].strip())
+    return [item for item in items if item]
+
+
+def masm_data_size(source_line, directive):
+    """Return bytes for a direct MASM data directive when its extent is literal."""
+    width = assembler_width({"directive": directive})
+    if width is None:
+        return None
+    code = source_line.split(";", 1)[0].strip()
+    match = re.match(r"^[\w@$?]+\s+" + re.escape(directive) + r"\s*(.*)$", code, re.I)
+    if not match:
+        return None
+
+    def item_size(item):
+        dup = re.fullmatch(r"(.+?)\s+dup\s*\((.*)\)", item, re.I)
+        if dup:
+            count = masm_number(dup.group(1))
+            nested = split_masm_items(dup.group(2))
+            sizes = [item_size(value) for value in nested]
+            if count is None or any(value is None for value in sizes):
+                return None
+            return count * sum(sizes)
+        if len(item) >= 2 and item[0] == item[-1] and item[0] in "'\"":
+            if directive.lower() != "db":
+                return None
+            return len(item[1:-1].replace(item[0] * 2, item[0]).encode("cp1252"))
+        if item == "?" or masm_number(item) is not None:
+            return width
+        return None
+
+    items = split_masm_items(match.group(1))
+    if not items:
+        return None
+    sizes = [item_size(item) for item in items]
+    return None if any(value is None for value in sizes) else sum(sizes)
+
+
+def assembler_rows_by_name(inventory):
+    result = defaultdict(list)
+    for row in inventory.get("assembler", []):
+        result[row.get("c_name")].append(row)
+    return result
+
+
+def assembler_definitions(rows):
+    return [row for row in rows if row.get("role") == "definition" and
+            row.get("type", {}).get("directive") not in {"proc"}]
+
+
 def global_topic(program, declarations, symbol_registry, storage):
     data_rows = program["data"]
     primary = {row["id"]: row for row in data_rows}
     data_decls = [row for row in declarations["declarations"] if row["kind"] == "object"]
     decls_by_name = unique_by(data_decls, lambda row: row["name"])
+    asm_by_name = assembler_rows_by_name(declarations)
     meanings = model_meanings()
     ownership = model_ownership_evidence()
     owners = storage_owners(storage)
@@ -290,6 +554,9 @@ def global_topic(program, declarations, symbol_registry, storage):
         candidates = [d for d in decls_by_name.get(name, []) if d.get("scope") == "file"]
         definitions = [d for d in candidates if d.get("role") == "definition"]
         definition = definitions[0] if len(definitions) == 1 else None
+        asm_candidates = asm_by_name.get(name, [])
+        asm_defs = assembler_definitions(asm_candidates)
+        asm_definition = asm_defs[0] if len(asm_defs) == 1 else None
         type_views = []
         seen_views = set()
         for declaration in candidates:
@@ -300,6 +567,7 @@ def global_topic(program, declarations, symbol_registry, storage):
                                    "path": declaration["path"], "line": declaration["line"],
                                    "role": declaration["role"],
                                    "source_line": declaration.get("source_line")})
+        signature_types = {json.dumps(d["type"], sort_keys=True) for d in candidates}
         if definition:
             type_info = {"status": "from_canonical_definition", "c_type": definition["type"],
                          "declaration": {"path": definition["path"], "line": definition["line"],
@@ -307,23 +575,66 @@ def global_topic(program, declarations, symbol_registry, storage):
                          "other_views": [view for view in type_views
                                          if view["path"] != definition["path"] or view["line"] != definition["line"]]}
             byte_count = scalar_size(definition["type"])
-            size_info = ({"status": "derived_from_declaration_census", "bytes": byte_count,
-                          "basis": "MSC /AL scalar widths in the census; array dimensions from the canonical definition."}
-                         if byte_count is not None else
-                         {"status": "missing", "bytes": None,
-                          "reason": "The declared type requires record layout or a nonliteral extent not computed by this export."})
-        elif candidates:
-            type_info = {"status": "declaration_only", "c_type": None,
+        elif len(signature_types) == 1:
+            declaration = candidates[0]
+            type_info = {"status": "from_declaration_census", "c_type": declaration["type"],
+                         "declaration": {"path": declaration["path"], "line": declaration["line"],
+                                         "role": declaration.get("role"),
+                                         "source_line": declaration.get("source_line")},
+                         "other_views": [view for view in type_views
+                                         if view["path"] != declaration["path"] or view["line"] != declaration["line"]]}
+            byte_count = scalar_size(declaration["type"])
+        elif len(signature_types) > 1:
+            type_info = {"status": "conflicting_declarations", "c_type": None,
                          "declaration": None, "other_views": type_views,
-                         "reason": "No unique file-scope definition was found in the census."}
-            size_info = {"status": "missing", "bytes": None,
-                         "reason": "No unique canonical definition gives an authoritative declared extent."}
+                         "reason": "File-scope declarations disagree in the declaration census."}
+            if asm_definition:
+                type_info["assembler_definition"] = {
+                    "path": asm_definition["path"], "line": asm_definition["line"],
+                    "source_line": asm_definition.get("source_line"), "type": asm_definition["type"]}
+            byte_count = None
+        elif asm_definition:
+            type_info = {"status": "from_assembler_definition", "c_type": None,
+                         "declaration": {"path": asm_definition["path"], "line": asm_definition["line"],
+                                         "source_line": asm_definition.get("source_line")},
+                         "assembler_type": asm_definition["type"], "other_views": type_views,
+                         "element_bytes": assembler_width(asm_definition.get("type"))}
+            byte_count = masm_data_size(asm_definition.get("source_line", ""),
+                                        asm_definition.get("type", {}).get("directive", ""))
+        elif asm_candidates:
+            asm_types = {json.dumps(view.get("type"), sort_keys=True)
+                         for view in asm_candidates}
+            if len(asm_types) == 1:
+                type_info = {"status": "from_assembler_declaration", "c_type": None,
+                             "declaration": None, "other_views": type_views,
+                             "assembler_type": asm_candidates[0].get("type"),
+                             "assembler_views": [{"path": view["path"], "line": view["line"],
+                                                  "source_line": view.get("source_line"),
+                                                  "type": view.get("type")}
+                                                 for view in asm_candidates],
+                             "reason": "Consistent MASM EXTRN access type; C signedness and object extent are not implied."}
+            else:
+                type_info = {"status": "declaration_only", "c_type": None,
+                             "declaration": None, "other_views": type_views,
+                             "assembler_views": [{"path": view["path"], "line": view["line"],
+                                                  "source_line": view.get("source_line"),
+                                                  "type": view.get("type")}
+                                                 for view in asm_candidates],
+                             "reason": "Only conflicting assembler extern declarations are recorded; no definition type is present."}
+            byte_count = None
         else:
             type_info = {"status": "missing", "c_type": None,
                          "declaration": None, "other_views": [],
                          "reason": "No file-scope object declaration is present in the census."}
+            byte_count = None
+
+        if byte_count is not None:
+            size_info = {"status": "derived_from_declaration_census" if candidates else "derived_from_assembler_definition",
+                         "bytes": byte_count,
+                         "basis": "MSC /AL declaration type and literal extent from the canonical definition."}
+        else:
             size_info = {"status": "missing", "bytes": None,
-                         "reason": "No file-scope object declaration is present in the census."}
+                         "reason": "No exact object extent follows from the available declaration or storage contract."}
 
         owner_evidence = owners.get(name, [])
         extents = [item["DOS_extent_bytes"] for item in owner_evidence
@@ -341,6 +652,12 @@ def global_topic(program, declarations, symbol_registry, storage):
             owner_info = {"status": "canonical_definition", "canonical_source": definition["path"],
                           "line": definition["line"], "historical_owner": ownership.get(name, []),
                           "storage_contracts": owner_evidence}
+        elif asm_definition:
+            owner_info = {"status": "assembler_definition", "canonical_source": asm_definition["path"],
+                          "line": asm_definition["line"], "historical_owner": ownership.get(name, []),
+                          "storage_contracts": owner_evidence,
+                          "definition": {"source_line": asm_definition.get("source_line"),
+                                         "type": asm_definition.get("type")}}
         elif owner_evidence:
             owner_info = {"status": "storage_contract", "canonical_source": owner_evidence[0]["canonical_source"],
                           "line": None, "historical_owner": ownership.get(name, []),
@@ -351,13 +668,32 @@ def global_topic(program, declarations, symbol_registry, storage):
                           "reason": "No canonical file-scope definition or storage-owner contract is recorded."}
 
         model = meanings.get(name, [])
-        meaning_info = ({"status": "recorded", "evidence": model} if model else
-                        {"status": "missing", "evidence": [],
-                         "reason": "No ant/world/yard/game field registry assigns a meaning to this symbol."})
+        if model:
+            meaning_info = {"status": "recorded", "evidence": model}
+        else:
+            meaning_source = definition or asm_definition
+            comment = (source_comment(meaning_source["path"], meaning_source["line"])
+                       if meaning_source else None)
+            if comment:
+                meaning_info = {"status": "source_comment", "evidence": [{
+                    "meaning": comment["text"], "source": "source_comment",
+                    "path": meaning_source["path"], "line": comment["line"]}]}
+            else:
+                meaning_info = {"status": "missing", "evidence": [],
+                                "reason": "No field registry or leading source comment assigns a meaning to this symbol."}
+        symbol = symbol_registry.get("data", {}).get(name, {})
+        if symbol.get("name_kind") in NAME_KINDS:
+            name_kind, name_kind_status = symbol["name_kind"], "recorded"
+        elif re.fullmatch(r"(?:g_[0-9A-Fa-f]{4}|fd_[0-9A-Fa-f]{4}_[0-9A-Fa-f]{4})", name):
+            name_kind, name_kind_status = "opaque", "derived_from_address_spelling"
+        else:
+            name_kind, name_kind_status = "unrecorded", "missing"
         save_records = row.get("save_records", [])
         result.append({
             "id": name,
             "name": name,
+            "name_kind": name_kind,
+            "name_kind_status": name_kind_status,
             "category": row["category"],
             "category_status": row["category_status"],
             "disposition": row["disposition"],
@@ -420,7 +756,7 @@ def types_topic(declarations, functions, globals_document):
                                    for name in sorted(unresolved)]}
 
 
-def preceding_comment(lines, index):
+def comment_block(lines, index):
     i = index - 1
     while i >= 0 and not lines[i].strip():
         i -= 1
@@ -431,13 +767,81 @@ def preceding_comment(lines, index):
         while i >= 0 and "/*" not in lines[i]:
             i -= 1
         if i >= 0:
-            return "\n".join(lines[i:end + 1]).strip()
+            return {"text": "\n".join(lines[i:end + 1]).strip(), "line": i + 1}
     if lines[i].lstrip().startswith("//"):
         end = i
         while i >= 0 and lines[i].lstrip().startswith("//"):
             i -= 1
-        return "\n".join(lines[i + 1:end + 1]).strip()
+        return {"text": "\n".join(lines[i + 1:end + 1]).strip(), "line": i + 2}
+    if lines[i].lstrip().startswith(";"):
+        end = i
+        while i >= 0 and lines[i].lstrip().startswith(";"):
+            i -= 1
+        text = "\n".join(line.lstrip()[1:].lstrip() for line in lines[i + 1:end + 1])
+        return {"text": text.strip(), "line": i + 2}
     return None
+
+
+def preceding_comment(lines, index):
+    comment = comment_block(lines, index)
+    return comment["text"] if comment else None
+
+
+def source_comment(path, line):
+    if not path or not isinstance(line, int):
+        return None
+    source = ROOT / path
+    if not source.is_file():
+        return None
+    lines = source.read_text(encoding="latin1").splitlines()
+    return comment_block(lines, line - 1) if 0 < line <= len(lines) else None
+
+
+def assembly_register_comments(lines, index):
+    comments = []
+    before = comment_block(lines, index)
+    if before:
+        for offset, line in enumerate(before["text"].splitlines()):
+            cleaned = line.lstrip().removeprefix(";").strip()
+            if re.search(r"\b(?:ax|bx|cx|dx|si|di|bp|sp|cs|ds|es|ss|carry|zero|flags)\b\s*(?:=|:)|"
+                         r"\b(?:inputs?|outputs?|returns?|result|clobbers?|preserv(?:es|ed)|carry set|carry clear)\b",
+                         cleaned, re.I):
+                comments.append({"line": before["line"] + offset, "text": cleaned})
+    i = index + 1
+    while i < len(lines):
+        if not lines[i].strip():
+            i += 1
+            continue
+        if not lines[i].lstrip().startswith(";"):
+            break
+        cleaned = lines[i].lstrip()[1:].strip()
+        if re.search(r"\b(?:ax|bx|cx|dx|si|di|bp|sp|cs|ds|es|ss|carry|zero|flags)\b\s*(?:=|:)|"
+                     r"\b(?:inputs?|outputs?|returns?|result|clobbers?|preserv(?:es|ed)|carry set|carry clear)\b",
+                     cleaned, re.I):
+            comments.append({"line": i + 1, "text": cleaned})
+        i += 1
+    deduped = {(row["line"], row["text"]): row for row in comments}
+    return list(deduped.values())
+
+
+def function_purpose(fn, symbol, source, signature):
+    if signature.get("status") == "not_callable_data_label":
+        return {"status": "not_applicable", "text": None,
+                "evidence": [{"source": "assembly_source", **signature.get("source", {})}]}
+    for key in ("purpose", "meaning"):
+        value = symbol.get(key)
+        if isinstance(value, str) and value.strip():
+            return {"status": "recorded", "text": value,
+                    "evidence": [{"source": "layout/symbols.json", "field": key}]}
+    declaration = signature.get("declaration", {})
+    comment_source = (declaration if declaration.get("role") == "definition" else source)
+    comment = source_comment(comment_source.get("path"), comment_source.get("line"))
+    if comment and comment["text"]:
+        return {"status": "source_comment", "text": comment["text"],
+                "evidence": [{"source": "source_comment", "path": comment_source["path"],
+                              "line": comment["line"]}]}
+    return {"status": "missing", "text": None, "evidence": [],
+            "reason": "No function-purpose registry entry or leading source comment is available."}
 
 
 def constant_topic():
@@ -454,10 +858,14 @@ def constant_topic():
                 i += 1
             match = re.match(r"^\s*#\s*define\s+([A-Za-z_]\w*)(\([^\n]*?\))?\s*(.*)$", logical)
             if match:
-                result.append({"name": match[1], "parameters": match[2],
-                               "value_expression": match[3].strip() or None,
-                               "header": rel, "line": start + 1,
-                               "evidence_comment": preceding_comment(lines, start)})
+                value_expression = match[3].strip() or None
+                prior = lines[start - 1].strip() if start else ""
+                guard = re.fullmatch(r"#\s*ifndef\s+" + re.escape(match[1]) + r"\s*", prior)
+                if not (value_expression is None and guard):
+                    result.append({"name": match[1], "parameters": match[2],
+                                   "value_expression": value_expression,
+                                   "header": rel, "line": start + 1,
+                                   "evidence_comment": preceding_comment(lines, start)})
             i += 1
     return {"schema": "simant-semantic-export-constants-v1", "constants": result}
 
@@ -488,24 +896,50 @@ def state_machines_topic():
                                   "uncertainties": schedule.get("uncertainties", [])}}
 
 
-def rng_topic(rng, program):
+def rng_topic(rng, program, symbol_registry):
     name_to_ids = defaultdict(list)
     for row in program["functions"]:
         name_to_ids[row["name"]].append(row["id"])
 
+    runtime_c_names = defaultdict(list)
+    for public, record in symbol_registry.get("runtime", {}).items():
+        if record.get("kind") == "data" or not public.startswith("_"):
+            continue
+        runtime_c_names[public[1:]].append({
+            "public": public, "library": record.get("library"), "member": record.get("member"),
+            "address": f"{record.get('unit')}:{record.get('seg', 0):04X}:{record.get('off', 0):04X}",
+            "function_ids": name_to_ids.get(public, []),
+        })
+
     def resolve(name):
         values = name_to_ids.get(name, [])
-        return values[0] if len(values) == 1 else None
+        if len(values) == 1:
+            return values[0], None
+        if values:
+            return None, None
+        runtime_values = runtime_c_names.get(name, [])
+        if len(runtime_values) != 1:
+            return None, None
+        runtime = runtime_values[0]
+        function_ids = runtime["function_ids"]
+        if len(function_ids) == 1:
+            return function_ids[0], runtime
+        return None, runtime
 
     consumers = []
     for row in rng.get("consumers", []):
-        caller_id, callee_id = resolve(row.get("caller")), resolve(row.get("callee"))
+        caller_id, caller_runtime = resolve(row.get("caller"))
+        callee_id, callee_runtime = resolve(row.get("callee"))
+        status = ("resolved" if caller_id and callee_id else
+                  "resolved_runtime_public" if caller_id and callee_runtime else
+                  "missing_symbol_reference")
         consumers.append({
             "caller_id": caller_id, "caller_name": row.get("caller"),
             "callee_id": callee_id, "callee_name": row.get("callee"),
+            "caller_runtime_public": caller_runtime, "callee_runtime_public": callee_runtime,
             "subsystem": row.get("subsystem"), "condition": row.get("condition"),
             "citation": row.get("citation"),
-            "reference_status": "resolved" if caller_id and callee_id else "missing_symbol_reference",
+            "reference_status": status,
         })
     return {"schema": "simant-semantic-export-rng-v1",
             "implementations": rng.get("implementations", []),
@@ -684,13 +1118,14 @@ def write_export(program, output=OUT):
     execution_effects = read_json(ROOT / "evidence/semantic/execution-model/presentation-effects.json")
     rng = read_json(ROOT / "evidence/semantic/execution-model/rng.json")
     symbol_registry = symbols.load()
+    manifest = read_json(ROOT / "layout/manifest.json")
     topics = {
-        "functions": function_topic(program, declarations, symbol_registry),
+        "functions": function_topic(program, declarations, symbol_registry, manifest),
         "globals": global_topic(program, declarations, symbol_registry, storage),
         "types": None,
         "constants": constant_topic(),
         "state-machines": state_machines_topic(),
-        "rng-consumers": rng_topic(rng, program),
+        "rng-consumers": rng_topic(rng, program, symbol_registry),
         "presentation-effects": presentation_topic(execution_effects),
         "save-records": save_records_topic(program),
         "resources": resources_topic(),
@@ -706,17 +1141,21 @@ def write_export(program, output=OUT):
     for row in topics["functions"]["functions"]:
         if row["name_kind"] == "unrecorded":
             note("functions", row["id"], "name_kind", "No symbol name-kind annotation is present.")
-        if row["signature"]["status"] != "from_declaration_census":
+        if row["signature"]["status"] in {"missing", "conflicting_declarations"}:
             note("functions", row["id"], "signature", row["signature"].get("reason", row["signature"]["status"]))
         if row["source"]["status"] == "missing":
             note("functions", row["id"], "source", row["source"]["reason"])
+        if row["purpose"]["status"] == "missing":
+            note("functions", row["id"], "purpose", row["purpose"]["reason"])
     for row in topics["globals"]["globals"]:
+        if row["name_kind"] == "unrecorded":
+            note("globals", row["id"], "name_kind", "No symbol name-kind annotation is present.")
         for field in ("type", "size_bytes", "owner", "meaning"):
             value = row[field]
-            if value["status"] in {"missing", "declaration_only"}:
+            if value["status"] in {"missing", "declaration_only", "conflicting_declarations"}:
                 note("globals", row["id"], field, value.get("reason", value["status"]))
     for row in topics["rng-consumers"]["consumers"]:
-        if row["reference_status"] != "resolved":
+        if row["reference_status"] not in {"resolved", "resolved_runtime_public"}:
             note("rng-consumers", f"{row['caller_name']}->{row['callee_name']}", "function_reference",
                  "The RNG registry name did not resolve uniquely in the function inventory.")
     for row in topics["save-records"]["records"]:

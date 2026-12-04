@@ -134,6 +134,8 @@ static bool SemanticStart(bool ideal = false) {
             std::string path;
             config >> std::dec >> step >> std::quoted(path);
             CheckpointLoad(step, path);
+        } else if (tag == "MACHINE" && ideal) {
+            config >> std::dec >> checkpoint_capture_devices_step;
         } else if (tag == "RNG") {
             uint32_t pc;
             char stream;
@@ -164,6 +166,7 @@ static void SemanticWrite(FILE *file, uint32_t at, uint32_t length) {
 }
 
 static void SemanticObserve(uint32_t pc) {
+    CheckpointProgress(semantic_step, pc);
     if (pc == semantic_seed_pc && SegPhys(ds) == semantic_ds) {
         mem_writew(semantic_s, semantic_seed_s);
         mem_writed(semantic_r, semantic_seed_r);

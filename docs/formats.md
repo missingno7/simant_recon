@@ -90,19 +90,21 @@ arbitrary live execution checkpoint. See [execution model](execution-model.md) a
 the oracle's save-versus-memory availability rules. No Mac/Win16 format compatibility
 is inferred here beyond the separately recorded [comparison](dos-windows.md).
 
-## Live checkpoint candidate v1 (separate from SaveRec)
+## Live checkpoint candidate v1, revision 2 (separate from SaveRec)
 
 [checkpoint-v1.json](../oracle/schema/checkpoint-v1.json) describes an evidence-bearing
 capture at `DoAntSim:before-retf`, before `main` resumes drawing/input. It is JSON,
-versioned independently of the unframed 48,386-byte save stream. **V1 is incomplete
-and explicitly has `resumable: false`.** A bounded successful transfer does not prove
-that arbitrary execution can resume from this candidate.
+versioned independently of the unframed 48,386-byte save stream. **V1 still has
+`resumable: false`: it is an original-address transfer adapter, not an arbitrary
+process restart or a portable object format.** Revision 2 closes the demonstrated
+Full Game heap corruption and adds explicit clock/admission and device transfer
+records. The measurements below delimit what was actually tested.
 
 ```powershell
 python tools/semantic.py
-python -m oracle.ideal --out build/workers/checkpoint/observer-restore
-python -m oracle capture --commands oracle/scenarios/statistics-quick.json --event-observer build/workers/checkpoint/observer-restore/observer-build.json --full-every 16 --out build/workers/checkpoint/capture
-python -m oracle checkpoint build/workers/checkpoint/capture --step 16 --out build/workers/checkpoint/state.json
+python -m oracle.ideal --out build/workers/checkpoint-2/observer
+python -m oracle capture --commands oracle/scenarios/statistics-quick.json --event-observer build/workers/checkpoint-2/observer/observer-build.json --full-every 16 --checkpoint-machine-step 16 --out build/workers/checkpoint-2/capture
+python -m oracle checkpoint build/workers/checkpoint-2/capture --step 16 --out build/workers/checkpoint-2/state.json
 ```
 
 The exporter requires a retained full frame and verifies its receipt digest,
@@ -116,33 +118,96 @@ derived `inventory` covers every semantic-graph global, retains category review
 status and names unresolved extents; no nearest-symbol size is invented. Extents
 come from canonical COMDEFs, source-pinned declaration/definition views, and
 symbolic MASM declarations. Those views do not prove original storage ownership
-or read-before-write liveness. Group assignment is a proposed interpretation of
-the existing semantic classifications, not a proof of portability.
+or read-before-write liveness. Group assignment retains the graph's classification
+review status; it is not a new liveness proof. Save membership is recorded by
+`save_coverage`, separately from the semantic group. The few unclassified views
+stay `unresolved`; the format does not invent purposes for them.
 
 | State family | Candidate treatment |
 | --- | --- |
-| Simulation | SaveRec plus live Life grids, both exact RNG states, list allocation views (including extra slots), cached counts and other bound globals |
-| Logical presentation | Balloon candidates/flags/messages/deadlines, speech state, ribbon pointers/deadlines, camera/window and animation handles; pointer values do **not** serialize their pointees |
-| Scheduling | Software clock, loop count/phase, delays, pending input ring and descriptors; `main`'s deadline at BP-4 and yard redraw stamp at BP-10 require the boundary register receipt |
-| Historical machine | BIOS tick and bound driver/allocator/graphics views are retained for diagnosis; raw handles, pointers, device registers and stacks are not a portable game-state contract |
+| Simulation | Live world/Life and lists, colony/player/creature state, phases and both original RNG states. SaveRec supplies only part of this bank. |
+| Logical presentation | View, plane, camera, open-window/control state, balloon/speech/ribbon state and animation objects. Their deadlines and RNG effects remain meaningful without pixels. Heap payloads can contain these objects; an allocator header is not their portable representation. |
+| Scheduling | Software clock, outer/draw phases, delays, `main`'s deadline at BP-4 and yard stamp at BP-10. Semantic command admissions and pending gesture transitions belong to scheduling; see [scheduling.md](scheduling.md). |
+| Historical machine | The original encoding of those operations: interrupt ring/BIOS keyboard queue, allocator/storage, resource cache, graphics/driver state, CPU boundary binding, and PIC/PIT/input components. A portable implementation needs the logical operations, not these encodings. |
+
+`machine.heap.blocks` is a checked walk of the 32-byte Ralloc headers, not guessed
+object sizes. The exporter checks physical extents and that every free block is
+on the ordered doubly linked free list. It copies the complete conventional arena
+(including free residue/alignment bytes), all master-pointer slots, private allocator
+state at DS:2F2A..2F6F and 8C62..8C73, cache state at DS:3B86..3B97 and 8C7A..8C7B,
+and the BIOS keyboard flags/queue. Private yard animation IDs/stamps at DS:2A2A..2A41
+and cursor state at DS:2A52..2A55 are logical presentation records: the next yard
+draw uses those IDs against the heap's AnimSet. Retaining recipient IDs can abort
+with `anim_Remove objects not found`. This conservative capture does not establish
+free residue as live state. The handle table deliberately uses wrapped **16-bit
+offset** subtraction: in the measured fixture `5E23:0000 - 300*4` addresses
+`6DD80`, not `5DD80`. The DOS `mem_init_movable_heap` operands and exact
+[allocator source](../src/memory/ralloc.c) establish this convention.
+The original window pointer/lock cache is retained as well. Sound Mode 6 needs
+the private sample timer storage, instrument descriptors and MIDI track offsets/
+based segment. In particular DS:74A3 controls old-INT08 chaining: restoring only
+PIT phase leaves this private countdown different. Omitting just that word leaves
+the tested semantic snapshots equal but first changes the nanosecond schedule at
+step 102. It is scheduling state, even though its representation is DOS-specific.
+
+| Historical element | Behaviour it can influence; portable boundary |
+| --- | --- |
+| Arena headers, free links/cursor, allocation totals, master slots, discarded-handle template, arena limits | Allocation success, movement, handle resolution and purge choice. Inconsistent roots/pointees corrupt unrelated objects. A different memory manager need not reproduce their addresses or free-list order. |
+| Allocation/freshen age and lock/type/attribute bytes | Which unlocked type-3 block is discarded, and which blocks can move. Age is an allocation/access ordinal, not elapsed time. The logical lifetime/lock contract matters; the DOS ordinal and physical placement do not. |
+| Heap payload | Mixed: mutable `WIN`/control/text/animation objects carry logical presentation state; cached immutable resources and generated pixel buffers are machine presentation data; free payload/padding is historical residue. Allocation tags alone do not prove every payload's logical type (`malloc`/`Malloc` remain ambiguous). Portable object serialization is still open. |
+| Cache hash keys/handles/count, lookup slot, cleanup phase and hit/probe statistics | Cache hits, reload/eviction and allocation history. `s_8C7A` admits cleanup after 30 additions. Hit/probe statistics have no demonstrated gameplay consumer. Preserve selected resource identity/content and mutable object lifetime, not a particular hash table. |
+| Resource/NDX/LZSS storage, database handles and file positions | Supplies bytes later interpreted by simulation, UI and sound. Discard/reload calls no RNG and does not directly write the registered simulation bank; this is **not** a proof that purging arbitrary mutable resources is semantically neutral. `WIN` resources are mutated and may be reloaded; each lifetime must be respected. Shipped LZSS tail independence is a corpus result (below). |
+| Guest interrupt ring/descriptors, BIOS keyboard bytes, held scan/modifier and mouse state | Determines which actions are consumed next, their order, coordinates and held-tool behaviour. A semantic input queue must retain the corresponding pending operations; DOS indices and IRQ storage are adapter details. |
+| Ideal elapsed epoch/grid latch, BIOS/private clock values and PIC/PIT state | Determines the next tick/IRQ, countdowns, song completion, timer admission and therefore clock-gated rules/RNG consumers. Copying counters without their phase is insufficient. Logical clocks remain necessary; PIT/PIC register and event-queue representations are historical. |
+| Sample mixer/driver storage and instrument descriptors; private MIDI parser positions | Mixed encoding: waveform mixing and device addresses are machine state; playback position, completion and the old-INT08 chain countdown have logical presentation/scheduling consequences. A portable implementation needs the logical sequencer/completion contract, not the DOS mixer stack or pointer representation. |
+| Observer future/due/delivery queues, admitted flags, occurrence/window tracking and repeat request | Drives the same externally supplied command recipe. A recipe digest alone is insufficient. These are input/scheduling continuation, never donor decisions or expected game outputs. |
+| Graphics/cursor/clip/driver and runtime views, return binding and original pointers | Supports original drawing, hit tests, calls and pointer repair. Component v2 retains the original VGA state/framebuffer because animation save-under buffers later read it; those pixel bytes are machine presentation data, not game rules. Complete CPU/DOS continuation is not captured. Logical view/rules remain required independently of this machinery. |
 
 The main frame offsets are established by original `root:15F8:01CF/020B/02F1`
 and the `WaitedEnough` argument at `029D`. The exporter requires the far return to
-`root:15F8:0216`, after `DoAntSim` has restored the caller's BP. Future commands,
-already admitted gesture transitions, ideal-clock phase, PIC/device state and
-heap object graphs remain additional continuation obligations. A command-stream
-digest identifies the recipe; it does not serialize its pending queue.
+`root:15F8:0216`, after `DoAntSim` has restored the caller's BP. A checkpoint inside
+a modal/ISR or with active clock scopes is not a supported transfer boundary.
 
 `capture --experimental-restore state.json` writes the candidate's coalesced guest
 spans into a second **original**, at the same step and load base under ideal-v1.
-Its receipt marks the intervention and hashes its payload. It does not restore
-CPU/device/observer state or relocate heap pointers. `--omit-checkpoint-field ID`
+Its receipt marks the intervention and hashes its payload. `SCP1` retains the old
+unguarded guest-span experiment. `SCP2` additionally compares the captured
+`ideal-phase-1` clock/admission state with the recipient and refuses a mismatch
+before guest writes. With `--checkpoint-machine-step N`, the retained full frame
+also carries the existing emulator's PIC (including ideal fractional phase), PIT,
+keyboard and mouse component serialization (component v2 also includes VGA and
+video RAM). `SCP3` restores these and the explicit
+ideal/admission continuation, then verifies that its phase equals the donor's.
+The device bytes require the **identical observer executable**. This uses the
+existing emulator's components; it adds no emulator or game implementation.
+Neither mode relocates pointers, restores the CPU/DOS file system, or promises
+cold-process restart. `--omit-checkpoint-field ID`
 leaves that non-SaveRec field's recipient bytes intact, removing all overlapping
 alias writes. Equality where the omitted bytes were already equal establishes
 only an identical intervention in that fixture, not general redundancy.
-The [measured original transfer and omission results](../evidence/semantic/verification/checkpoint-v1.json)
-record the successful short continuation and the longer view/balloon replay that
-did not complete; neither is a completeness certificate.
+The [first-pass measurements](../evidence/semantic/verification/checkpoint-v1.json)
+remain historical evidence. The [revision-2 measurements](../evidence/semantic/verification/checkpoint-2.json)
+record the longer transfers, causal heap controls and remaining omissions. The
+legacy transfer stalls at step 135 in original `mem_compact_region`, root
+`171C:0DAC`: ES=7902 points at a zero-paragraph header, so the scan never advances.
+Restoring only allocator globals left donor pointers referring to the recipient's
+different blocks. This was heap corruption, not an ideal-clock timeout.
+
+The revision-2 campaign uses original Sound Mode 6, S/R=1/1 for the uninterrupted
+donor and S/R=2/2 for the independent recipient prefix. It compares every following
+semantic snapshot, every exported byte view (including the full heap), and the
+explicit clock/admission phase. Quick Game continues from 16 to 1600; Full Game
+with plane/balloon and window changes from 46 to 600; the open Yard from 47 to 600
+with a queued Ctrl-release transition, and from 100 to 600 after a genuine clock
+phase difference. The exact final results and intervening failed controls are in
+the measurement receipt; no outputs or decisions are fed back after the one state
+transfer. This proves these original continuations, not an independent portable
+implementation or arbitrary checkpoint completeness.
+
+Still open: cold CPU/DOS-file/EMS restart, pointer relocation, typed portable
+serialization of mutable heap objects, a full private-static/alias liveness proof,
+and the explicitly unresolved extent/classification views. Device serialization
+is a historical transfer aid and does not settle any future implementation design.
 
 ## Resource database container
 

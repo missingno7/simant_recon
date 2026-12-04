@@ -471,3 +471,18 @@ bird retry on TickCount+180 rather than outer passes, and lacks the yard-terrain
 live RNG state as part of a saved game. Open: full movement and creature paths, the rest of
 the Mac save block, whether the wider Mac scatter can write out of range in ordinary
 generation.
+
+### Checkpoint transfers closed; export gaps (2026-12-04)
+
+Four long original-to-original checkpoint transfers now continue exactly to the end of their
+scenarios (3,191 following steps: Quick Game through an Ultra transition, Full Game with planes
+and balloons, the yard open with a pending key release, the yard at a different clock phase).
+The step-135 stall was heap corruption from an inconsistent allocator transfer, not timing. An
+exact transfer into the original also needs the relocatable-memory arena, private animation
+IDs, the emulator's timer and interrupt-controller state and private sound/MIDI state; the
+checkpoint classifies these as historical machine state that a portable implementation with
+its own memory management would not need. The schema still forbids a general resumption claim
+(four unresolved classifications, 48 unbound extents). The export now derives every function's
+source location and signature, records the name kind of all 691 previously unannotated
+functions, and reads meanings from definition comments: missing global meanings fell from 626
+to 56. Function purposes are the next gap (1,350 functions without a leading comment).

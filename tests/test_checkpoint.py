@@ -78,6 +78,58 @@ class CheckpointTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             validator.validate(bad)
 
+    def test_far_master_pointer_subtraction_wraps_before_linearization(self):
+        # Actual Full Game table encoding: 5E23:0000, 300 four-byte slots.
+        pointer = struct.pack("<HH", 0, 0x5e23)
+        self.assertEqual(checkpoint.far_subtract(pointer, 1200), 0x6dd80)
+        self.assertEqual(checkpoint.far_address(pointer) - 1200, 0x5dd80)
+
+    def test_heap_rejects_zero_extents_overlapping_free_lists_and_missing_entries(self):
+        memory = bytearray(0x1000)
+        # Three paragraph-aligned blocks; free/allocated/free.
+        def header(at, paras, kind, next_seg=0, previous_seg=0):
+            struct.pack_into("<H", memory, at+6, paras)
+            memory[at+8] = kind
+            struct.pack_into("<HH", memory, at+14, next_seg, previous_seg)
+        header(0x100, 4, 0x80, 0x18)
+        header(0x140, 4, 1)
+        header(0x180, 4, 0x80, 0, 0x10)
+        self.assertEqual(len(checkpoint.walk_heap(memory, 0x100, 0x1c0, 0x100)), 3)
+        header(0x140, 0, 1)
+        with self.assertRaisesRegex(ValueError, "physical block"):
+            checkpoint.walk_heap(memory, 0x100, 0x1c0, 0x100)
+        header(0x140, 4, 1)
+        header(0x100, 4, 0x80, 0x12)
+        with self.assertRaisesRegex(ValueError, "free list"):
+            checkpoint.walk_heap(memory, 0x100, 0x1c0, 0x100)
+        header(0x100, 4, 0x80)
+        with self.assertRaisesRegex(ValueError, "every physical free block"):
+            checkpoint.walk_heap(memory, 0x100, 0x1c0, 0x100)
+
+    def test_phase_guard_is_serialized_separately_from_guest_writes(self):
+        doc = document()
+        doc['machine']['external_guard'] = 'ideal-phase-1 1000000 1000000 due 0'
+        raw = checkpoint.restore_payload(doc)
+        self.assertEqual(raw[:4], b'SCP2')
+        self.assertTrue(raw.endswith(doc['machine']['external_guard'].encode('ascii')))
+        doc['machine']['external_guard'] = None
+        self.assertEqual(checkpoint.restore_payload(doc)[:4], b'SCP1')
+
+    def test_device_bytes_require_a_phase_and_their_own_digest(self):
+        doc = document()
+        data = b'synthetic component control'
+        doc['machine']['devices'] = dict(schema='dosbox-x-ideal-components-v1',
+                                        hex=data.hex(),sha256=checkpoint.sha(data),observer_sha256='0'*64)
+        with self.assertRaisesRegex(ValueError, 'phase contract'):
+            checkpoint.restore_payload(doc)
+        doc['machine']['external_guard'] = 'ideal-phase-1 synthetic'
+        payload = checkpoint.restore_payload(doc)
+        self.assertEqual(payload[:4], b'SCP3')
+        self.assertTrue(payload.endswith(data))
+        doc['machine']['devices']['sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'digest'):
+            checkpoint.restore_payload(doc)
+
     def test_coverage_is_physical_and_preserves_partial_cross_owner_save_spans(self):
         spans = [("options", 104, 12), ("other", 130, 4)]
         self.assertEqual(checkpoint.save_coverage(100, 8, spans),

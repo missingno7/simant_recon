@@ -115,6 +115,146 @@ class TokenControls(unittest.TestCase):
             '/* RenderMap uses Random and count, and retains the value. */')
 
 
+class MetadataOnlyControls(unittest.TestCase):
+    def setUp(self):
+        scratch = ROOT / 'build/workers/facts-export/tests'
+        scratch.mkdir(parents=True, exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir=scratch)
+        self.root = Path(self.temp.name)
+        self.stack = ExitStack()
+        self.stack.enter_context(patch.object(r, 'ROOT', self.root))
+        self.stack.enter_context(patch.multiple(lockfile, ROOT=self.root,
+            LOCK=self.root / 'build/locks/canonical.lock'))
+        (self.root / 'layout').mkdir(parents=True)
+        (self.root / 'evidence/cross_version').mkdir(parents=True)
+        self.registry_path = self.root / 'layout/symbols.json'
+        self.registry = {
+            'schema': 'simant-symbols-v1',
+            'code': {
+                'Fresh': {'unit': 'root', 'seg': 0x1000, 'off': 1, 'grounding': 'test'},
+                'descriptive_fn': {'unit': 'root', 'seg': 0x1000, 'off': 2, 'grounding': 'test'},
+            },
+            'data': {
+                'descriptive_data': {'seg': 0x2000, 'off': 3, 'grounding': 'test'},
+                'recovered_data': {'seg': 0x2000, 'off': 4, 'grounding': 'test',
+                                   'name_kind': 'descriptive',
+                                   'name_kind_evidence': {'policy': 'AGENTS.md rule 7',
+                                                          'result': 'prior unaudited classification'}},
+                'high_data': {'seg': 0x2000, 'off': 5, 'grounding': 'test',
+                              'name_kind': 'descriptive',
+                              'name_kind_evidence': {'policy': 'AGENTS.md rule 7',
+                                                     'result': 'prior unaudited classification'}},
+            },
+            'runtime': {},
+        }
+        self.registry_path.write_text(json.dumps(self.registry, indent=1) + '\n', encoding='utf-8')
+        self.decisions_path = self.root / 'evidence/cross_version/decisions.json'
+        self.decisions_path.write_text(json.dumps({'pairs': {
+            'root:1000:0001': {'confidence': 'CONFIRMED', 'win16': '_Fresh',
+                               'evidence': ['independent anchor A', 'independent anchor B']},
+            'root:2000:0004': {'confidence': 'CONFIRMED', 'win16': '_recovered_data',
+                               'evidence': ['global anchor A', 'global anchor B']},
+            'root:2000:0005': {'confidence': 'HIGH', 'win16': '_high_data',
+                               'evidence': ['global high anchor A', 'global high anchor B']},
+        }}), encoding='utf-8')
+
+    def tearDown(self):
+        self.stack.close()
+        self.temp.cleanup()
+
+    def rows(self):
+        return [
+            {'section': 'code', 'name': 'Fresh', 'kind': 'recovered',
+             'evidence': {'registry': 'evidence/cross_version/decisions.json',
+                          'address': 'root:1000:0001', 'confidence': 'CONFIRMED'}},
+            {'section': 'code', 'name': 'descriptive_fn', 'kind': 'descriptive',
+             'evidence': {'registry': 'evidence/cross_version/decisions.json',
+                          'address': 'root:1000:0002',
+                          'result': 'no matching anchored recovered name record'}},
+            {'section': 'data', 'name': 'descriptive_data', 'kind': 'descriptive',
+             'evidence': {'policy': 'AGENTS.md rule 7',
+                          'registry': 'evidence/cross_version/decisions.json',
+                          'result': 'no qualifying recovered-name evidence is recorded'}},
+            {'section': 'data', 'name': 'recovered_data', 'kind': 'recovered',
+             'evidence': {'registry': 'evidence/cross_version/decisions.json',
+                          'address': 'root:2000:0004', 'confidence': 'CONFIRMED',
+                          'anchor_count': 2}},
+            {'section': 'data', 'name': 'high_data', 'kind': 'recovered',
+             'evidence': {'registry': 'evidence/cross_version/decisions.json',
+                          'address': 'root:2000:0005', 'confidence': 'HIGH',
+                          'anchor_count': 2}},
+        ]
+
+    def test_metadata_only_verify_and_publish_touch_symbols_registry_only(self):
+        batch_path = self.root / 'name-kinds.json'
+        batch_path.write_text(json.dumps(self.rows()), encoding='utf-8')
+        before = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(r.main(['--metadata-only', str(batch_path), '--verify-only']), 0)
+        self.assertIn('VERIFIED:', output.getvalue())
+        after_verify = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        self.assertEqual(before, after_verify)
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(r.main(['--metadata-only', str(batch_path)]), 0)
+        self.assertIn('layout/symbols.json only', output.getvalue())
+        after = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        self.assertEqual({p for p in before if before[p] != after.get(p)}, {Path('layout/symbols.json')})
+        updated = json.loads(self.registry_path.read_text(encoding='utf-8'))
+        self.assertEqual(updated['code']['Fresh']['name_kind'], 'recovered')
+        self.assertEqual(updated['code']['descriptive_fn']['name_kind'], 'descriptive')
+        self.assertEqual(updated['data']['descriptive_data']['name_kind'], 'descriptive')
+        self.assertEqual(updated['data']['recovered_data']['name_kind'], 'recovered')
+        self.assertEqual(updated['data']['high_data']['name_kind'], 'recovered')
+
+    def test_metadata_only_rejects_recovered_name_without_matching_decision(self):
+        rows = self.rows()
+        rows[1]['kind'] = 'recovered'
+        rows[1]['evidence'] = {'registry': 'evidence/cross_version/decisions.json',
+                               'address': 'root:1000:0002', 'confidence': 'CONFIRMED'}
+        with self.assertRaisesRegex(r.RenameError, 'matching anchored decision or DOS string'):
+            r.apply_name_kinds(rows, verify_only=True)
+
+    def test_metadata_only_accepts_high_name_with_two_recorded_anchors(self):
+        decisions = json.loads(self.decisions_path.read_text(encoding='utf-8'))
+        decisions['pairs']['root:1000:0002'] = {
+            'confidence': 'HIGH', 'win16': '_descriptive_fn',
+            'evidence': ['independent caller anchor', 'independent body anchor']}
+        self.decisions_path.write_text(json.dumps(decisions), encoding='utf-8')
+        rows = self.rows()
+        rows[1]['kind'] = 'recovered'
+        rows[1]['evidence'] = {'registry': 'evidence/cross_version/decisions.json',
+                               'address': 'root:1000:0002', 'confidence': 'HIGH',
+                               'anchor_count': 2}
+        self.assertEqual(r.apply_name_kinds(rows, verify_only=True), 0)
+
+    def test_metadata_only_requires_evidence_for_descriptive_globals(self):
+        rows = self.rows()
+        rows[2]['evidence'] = {'policy': 'AGENTS.md rule 7',
+                               'registry': 'evidence/cross_version/decisions.json'}
+        with self.assertRaisesRegex(r.RenameError, 'descriptive global evidence'):
+            r.apply_name_kinds(rows, verify_only=True)
+
+    def test_metadata_only_downgrades_a_one_anchor_high_function_to_descriptive(self):
+        self.registry['code']['descriptive_fn'].update(
+            name_kind='recovered',
+            name_kind_evidence={'registry': 'evidence/cross_version/decisions.json',
+                                'address': 'root:1000:0002', 'confidence': 'HIGH',
+                                'anchor_count': 1})
+        self.registry_path.write_text(json.dumps(self.registry, indent=1) + '\n', encoding='utf-8')
+        decisions = json.loads(self.decisions_path.read_text(encoding='utf-8'))
+        decisions['pairs']['root:1000:0002'] = {
+            'confidence': 'HIGH', 'win16': '_descriptive_fn', 'evidence': ['single anchor']}
+        self.decisions_path.write_text(json.dumps(decisions), encoding='utf-8')
+        rows = self.rows()
+        rows[1]['evidence']['result'] = 'decision contains fewer than two independent anchors'
+        self.assertEqual(r.apply_name_kinds(rows, verify_only=False), 0)
+        updated = json.loads(self.registry_path.read_text(encoding='utf-8'))
+        self.assertEqual(updated['code']['descriptive_fn']['name_kind'], 'descriptive')
+
+
 class TransactionControls(unittest.TestCase):
     def setUp(self):
         HERE.mkdir(parents=True, exist_ok=True)

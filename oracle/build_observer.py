@@ -30,7 +30,10 @@ def build(out):
         raise ValueError("Pinned DOSBox-X V3 dosbox.cpp differs")
     text = source.read_text(encoding="utf-8")
     text = replace_once(text, "void DOSBOX_AcceptanceOnInstruction(void) {",
-                        '#include <map>\n#include <unordered_map>\n#include "semantic_observer.inc"\n\n'
+                        '#include <map>\n#include <unordered_map>\n#include "semantic_observer.inc"\n'
+                        'static std::string CheckpointExternal() { return "cycle-clock-unavailable"; }\n'
+                        'static std::string CheckpointDevices() { abort(); }\n'
+                        'static void CheckpointRestoreExternal(const std::string&, const std::string&) { abort(); }\n\n'
                         'void DOSBOX_AcceptanceOnInstruction(void) {')
     text = replace_once(text, "    DOSBOX_AcceptanceExecArmed = still_armed;",
                         "    if (semantic_log) SemanticObserve((uint32_t)current_linear);\n"

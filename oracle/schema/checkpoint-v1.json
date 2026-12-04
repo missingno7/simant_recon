@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SimAnt live checkpoint candidate v1",
-  "description": "Evidence-bearing original DOS capture, separate from SaveRec. Version 1 is explicitly incomplete: this schema cannot certify arbitrary continuation or portable heap restoration. Addresses and raw bytes are historical adapter data, not a required modern representation.",
+  "description": "Evidence-bearing original DOS capture, separate from SaveRec. Revision 2 adds the conventional Ralloc arena/master table/private counters and an external phase guard. Version 1 is still explicitly incomplete: this schema cannot certify arbitrary continuation or portable heap restoration. Addresses and raw bytes are historical adapter data, not a required modern representation.",
   "type": "object",
   "required": ["schema", "boundary", "step", "completeness", "identity", "provenance", "fields", "inventory", "machine"],
   "additionalProperties": false,
@@ -36,6 +36,7 @@
         "graph_sha256": {"$ref": "#/$defs/digest"},
         "declarations_sha256": {"$ref": "#/$defs/digest"},
         "program_sha256": {"$ref": "#/$defs/digest"},
+        "layout_manifest_sha256": {"$ref": "#/$defs/digest"},
         "command_stream_sha256": {"$ref": "#/$defs/digest"},
         "verified_object_fixups": {"type": "boolean"}
       }
@@ -64,7 +65,50 @@
       "required": ["boundary_registers", "main_stack"],
       "properties": {
         "boundary_registers": {"type": ["object", "null"]},
-        "main_stack": {"type": ["object", "null"]}
+        "main_stack": {"type": ["object", "null"]},
+        "external_guard": {
+          "type": ["string", "null"],
+          "description": "Original ideal-phase-1 clock and admission continuation. SCP2 refuses a different recipient phase before writing guest state. This is a guard, not device serialization. Missing/null means an older, unguarded capture."
+        },
+        "devices": {
+          "type": "object", "additionalProperties": false,
+          "required": ["schema", "hex", "sha256", "observer_sha256"],
+          "properties": {
+            "schema": {"enum": ["dosbox-x-ideal-components-v1", "dosbox-x-ideal-components-v2"]},
+            "hex": {"type": "string", "maxLength": 33554432, "pattern": "^(?:[0-9a-f]{2})+$"},
+            "sha256": {"$ref": "#/$defs/digest"},
+            "observer_sha256": {"$ref": "#/$defs/digest"}
+          },
+          "description": "Existing emulator PIC (including ideal fractional phase), PIT, keyboard and mouse serializers; v2 prefixes SCD2 and adds VGA last. Each component has a LE u32 length. Machine transfer adapter only; pinned to one observer executable, not a portable game-state contract."
+        },
+        "heap": {
+          "type": "object", "additionalProperties": false,
+          "required": ["representation", "start", "end", "master_table_start", "capacity", "blocks", "includes_free_residue", "portable_object_graph"],
+          "properties": {
+            "representation": {"const": "original-conventional-ralloc"},
+            "start": {"type": "integer", "minimum": 16},
+            "end": {"type": "integer", "maximum": 655360},
+            "master_table_start": {"type": "integer", "minimum": 0},
+            "capacity": {"type": "integer", "minimum": 1, "maximum": 16384},
+            "includes_free_residue": {"const": true},
+            "portable_object_graph": {"const": false},
+            "blocks": {"type": "array", "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["address", "paragraphs", "requested_bytes", "type", "lock", "age", "next_segment", "previous_segment", "tag"],
+              "properties": {
+                "address": {"type": "integer", "minimum": 0},
+                "paragraphs": {"type": "integer", "minimum": 2},
+                "requested_bytes": {"type": "integer", "minimum": 0},
+                "type": {"enum": [0, 1, 2, 3, 5, 128]},
+                "lock": {"type": "integer", "minimum": 0, "maximum": 255},
+                "age": {"type": "integer", "minimum": 0},
+                "next_segment": {"type": "integer", "minimum": 0, "maximum": 65535},
+                "previous_segment": {"type": "integer", "minimum": 0, "maximum": 65535},
+                "tag": {"type": "string"}
+              }
+            }}
+          }
+        }
       }
     }
   },

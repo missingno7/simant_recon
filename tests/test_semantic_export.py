@@ -114,8 +114,15 @@ class SemanticExport(unittest.TestCase):
             for field in ("caller_id", "callee_id"):
                 if consumer[field] is not None:
                     self.assertIn(consumer[field], function_ids, consumer)
-            self.assertEqual(consumer["reference_status"] == "resolved",
-                             consumer["caller_id"] is not None and consumer["callee_id"] is not None)
+            if consumer["reference_status"] == "resolved":
+                self.assertIsNotNone(consumer["caller_id"], consumer)
+                self.assertIsNotNone(consumer["callee_id"], consumer)
+            elif consumer["reference_status"] == "resolved_runtime_public":
+                self.assertIsNotNone(consumer["caller_id"], consumer)
+                self.assertIsNone(consumer["callee_id"], consumer)
+                self.assertTrue(consumer["callee_runtime_public"]["address"], consumer)
+            else:
+                self.assertIsNone(consumer["callee_id"], consumer)
         for record in self.topics["save-records"]["records"]:
             if record["global_id"] is not None:
                 self.assertIn(record["global_id"], global_ids, record)
@@ -149,14 +156,77 @@ class SemanticExport(unittest.TestCase):
             if artifact["status"] == "present":
                 self.assertTrue((ROOT / artifact["path"]).is_file(), artifact["path"])
 
-    def test_every_identifier_header_define_is_exported_once(self):
+    def test_function_sources_signatures_and_name_kinds_use_their_registries(self):
+        functions = self.topics["functions"]["functions"]
+        runtime = [row for row in functions if row["source_proof"] == "runtime_member"]
+        self.assertEqual(len(runtime), 90)
+        self.assertTrue(all(row["source"]["status"] == "runtime_library_member" for row in runtime))
+        self.assertTrue(all(row["signature"]["status"] == "from_runtime_member_public" for row in runtime))
+        for row in runtime:
+            signature = row["signature"]["type"]
+            self.assertTrue(signature["library"], row["id"])
+            self.assertTrue(signature["member"], row["id"])
+            self.assertTrue(signature["public"] or signature["publics"], row["id"])
+        self.assertFalse([row["id"] for row in functions if row["source"]["status"] == "missing"])
+        self.assertFalse([row["id"] for row in functions if row["name_kind"] == "unrecorded"])
+        commented_purposes = [row for row in functions if row["purpose"]["status"] == "source_comment"]
+        self.assertGreater(len(commented_purposes), 100)
+        for row in commented_purposes:
+            self.assertTrue(row["purpose"]["text"])
+            self.assertTrue(row["purpose"]["evidence"][0]["path"])
+        asm = [row for row in functions if row["signature"]["status"] == "from_assembly_source"]
+        self.assertGreater(len(asm), 200)
+        for row in asm:
+            self.assertEqual(row["source"]["origin"], "assembly_manifest_claim", row["id"])
+            self.assertEqual(row["signature"]["source"]["path"], row["source"]["path"])
+            self.assertIsInstance(row["signature"]["type"]["register_interface_comments"], list)
+        documented_assembly_interfaces = [
+            row for row in functions
+            if row["signature"].get("assembly_source", {}).get("type", {}).get(
+                "register_interface_comments")
+        ]
+        self.assertGreaterEqual(len(documented_assembly_interfaces), 2)
+        for row in documented_assembly_interfaces:
+            self.assertEqual(row["signature"]["status"], "from_declaration_census")
+
+    def test_global_types_owners_comments_and_name_kinds_carry_provenance(self):
+        globals_ = self.topics["globals"]["globals"]
+        self.assertFalse([row["id"] for row in globals_ if row["name_kind"] == "unrecorded"])
+        source_comments = [row for row in globals_ if row["meaning"]["status"] == "source_comment"]
+        self.assertGreater(len(source_comments), 100)
+        for row in source_comments:
+            self.assertEqual(row["meaning"]["evidence"][0]["source"], "source_comment")
+            self.assertTrue(row["meaning"]["evidence"][0]["path"])
+        asm_owned = [row for row in globals_ if row["owner"]["status"] == "assembler_definition"]
+        self.assertGreater(len(asm_owned), 100)
+        self.assertTrue(all(row["owner"]["canonical_source"].endswith(".asm") for row in asm_owned))
+        self.assertTrue(all(row["type"]["status"] in {
+                                "from_assembler_definition", "from_assembler_declaration"}
+                            for row in globals_ if row["type"].get("assembler_type")))
+
+    def test_stale_rng_c_names_resolve_to_runtime_publics_without_fake_function_rows(self):
+        rng = self.topics["rng-consumers"]["consumers"]
+        rand = [row for row in rng if row["callee_name"] == "rand"]
+        self.assertEqual(len(rand), 2)
+        self.assertTrue(all(row["reference_status"] == "resolved_runtime_public" for row in rand))
+        for row in rand:
+            runtime = row["callee_runtime_public"]
+            self.assertEqual(runtime["public"], "_rand")
+            self.assertEqual(runtime["member"], "rand.c")
+            self.assertIsNone(row["callee_id"])
+
+    def test_every_non_guard_identifier_header_define_is_exported_once(self):
         import re
 
         expected = []
         for path in (ROOT / "include").glob("*_ids.h"):
-            for line in path.read_text(encoding="cp1252").splitlines():
+            lines = path.read_text(encoding="cp1252").splitlines()
+            for index, line in enumerate(lines):
                 match = re.match(r"^\s*#\s*define\s+([A-Za-z_]\w*)", line)
                 if match:
+                    if (index and not line[match.end():].strip() and
+                            re.fullmatch(r"#\s*ifndef\s+" + re.escape(match[1]) + r"\s*", lines[index - 1].strip())):
+                        continue
                     expected.append(match[1])
         actual = [row["name"] for row in self.topics["constants"]["constants"]]
         self.assertEqual(len(actual), len(set(actual)))

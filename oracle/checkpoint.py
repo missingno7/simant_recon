@@ -14,8 +14,8 @@ ROOT = capture.ROOT
 SCHEMA = "simant-checkpoint-v1"
 BLOCKERS = [
     "Static graph edges are not a read-before-write/alias proof at this boundary.",
-    "Heap pointees (windows, animations, speech, resources) are not serialized as logical objects.",
-    "Observer admission queues and ideal-clock/PIC phase are external continuation state, not guest globals.",
+    "The conventional heap is captured as historical storage, not portable logical objects; EMS heaps are unsupported.",
+    "External clock/admission phase is guarded, not restored; keyboard/mouse device internals are not serialized.",
     "Unbound extents, private statics and machine/device state remain explicit gaps.",
 ]
 SIMULATION = {"core_simulation", "world_generation", "ant_ai", "colony_management",
@@ -25,9 +25,11 @@ PRESENTATION = {"pure_presentation", "presentation_with_sim_effects", "historica
                 "audio_logic"}
 SCHEDULING = {"main_cycle_phase", "main_iteration_count", "map_background_redraw_phase",
               "map_background_redraw_blocked", "GameSpeed", "GamePaused", "EditMsgDelay",
-              "LastThemeTime", "TimeTemp", "experiment_repeat_phase", "timer_wait_countdown_units",
-              "input_queue", "input_event_ring_modulus", "input_event_ring_state",
-              "input_event_write_index", "input_event_read_index", "input_event_buffer_offset"}
+              "LastThemeTime", "TimeTemp", "experiment_repeat_phase", "timer_wait_countdown_units"}
+MACHINE_INPUT = {"input_queue", "input_event_ring_modulus", "input_event_ring_state",
+                 "input_event_write_index", "input_event_read_index", "input_event_buffer_offset"}
+PERSISTENT_UI = {"ShowPercentCaste", "ShowPercentMode", "casteButtonState", "modeButtonState",
+                 "save_last_filename", "gGameNeedsSaving"}
 
 
 def sha(raw):
@@ -36,6 +38,10 @@ def sha(raw):
 
 def group(row):
     name = row["name"]
+    if name in MACHINE_INPUT:
+        return "historical_machine"  # interrupt queue encoding, not semantic commands
+    if name in PERSISTENT_UI:
+        return "logical_presentation"
     if name in SCHEDULING:
         return "scheduling"
     if row["category"] in SIMULATION:
@@ -43,6 +49,10 @@ def group(row):
     if row["category"] in PRESENTATION:
         return "logical_presentation"
     if row["category"] in {"dos_platform", "hardware_specific", "compiler_runtime_linker"}:
+        return "historical_machine"
+    if row["category"] == "resource_decoding":
+        return "historical_machine"  # loaded bytes/handles; semantic users remain in the graph
+    if name in {"SavedGameHeader", "save_record_table"}:
         return "historical_machine"
     return "unresolved"
 
@@ -180,6 +190,119 @@ def field(memory, name, address, length, kind, basis, saved):
                 basis=basis, save_coverage=save_coverage(address, length, saved))
 
 
+def far_address(raw):
+    """Linear address of an MSC far pointer; arithmetic must precede conversion."""
+    return int.from_bytes(raw[:2], "little") + 16 * int.from_bytes(raw[2:], "little")
+
+
+def far_subtract(raw, count):
+    """MSC /AL far subtraction wraps the offset, preserving the segment.
+
+    Ralloc deliberately encodes the master-table end with offset zero and a
+    segment 1000h below the arena. Linear subtraction corrupts DGROUP instead.
+    mem_init_movable_heap root:171C:080E..0836,094E..0965 and
+    mem_claim_handle_slot prove it.
+    """
+    return ((int.from_bytes(raw[:2], "little") - count) & 0xffff) + 16 * int.from_bytes(raw[2:], "little")
+
+
+def walk_heap(memory, start, end, cursor):
+    """Check physical headers and the entire ordered free list; never guess extents."""
+    blocks, position = [], start
+    if not 0 < start < end <= capture.DUMP_SIZE or start % 16 or end % 16:
+        raise ValueError("Only a conventional paragraph-aligned Ralloc arena is supported")
+    while position < end:
+        raw = decode.read(memory, position, 32, "Ralloc header")
+        paras, = struct.unpack_from("<H", raw, 6)
+        if paras < 2 or position + paras * 16 > end or raw[8] not in {0, 1, 2, 3, 5, 0x80}:
+            raise ValueError(f"Invalid Ralloc physical block at {position:#x}")
+        blocks.append(dict(address=position, paragraphs=paras,
+                           requested_bytes=int.from_bytes(raw[2:6], "little"),
+                           type=raw[8], lock=raw[9], age=int.from_bytes(raw[10:14], "little"),
+                           next_segment=int.from_bytes(raw[14:16], "little"),
+                           previous_segment=int.from_bytes(raw[16:18], "little"),
+                           tag=raw[19:32].split(b"\0", 1)[0].decode("latin1")))
+        position += paras * 16
+    by_address = {row["address"]: row for row in blocks}
+    seen, previous = set(), 0
+    while cursor:
+        row = by_address.get(cursor)
+        if (row is None or row["type"] != 0x80 or cursor in seen
+                or row["previous_segment"] * 16 != previous or previous >= cursor):
+            raise ValueError(f"Inconsistent Ralloc free list at {cursor:#x}")
+        seen.add(cursor)
+        previous, cursor = cursor, row["next_segment"] * 16
+    if seen != {row["address"] for row in blocks if row["type"] == 0x80}:
+        raise ValueError("Ralloc free list does not cover every physical free block")
+    return blocks
+
+
+def heap_fields(memory, base, binding, ds, saved):
+    """Original-address adapter. The block payloads may contain logical objects.
+
+    Preserve the whole arena, including free residue and alignment bytes. This
+    asserts neither that those bytes are live nor that their layout is portable.
+    Static offsets are the original operands in the exact ralloc/cache modules.
+    """
+    def pointer(name):
+        return far_address(decode.read(memory, base + binding.addresses[name], 4, name))
+    if int.from_bytes(decode.read(memory, ds + 0x2f6e, 2, "Ralloc EMS handle"), "little"):
+        raise ValueError("Checkpoint transfer of an EMS-backed heap is not established")
+    start, end = pointer("mem_arena_first_block"), pointer("mem_arena_end_pointer")
+    blocks = walk_heap(memory, start, end, pointer("mem_free_list_cursor"))
+    table_end = decode.read(memory, ds + 0x2f46, 4, "Ralloc master-table end")
+    capacity = int.from_bytes(decode.read(memory, ds + 0x2f4a, 2, "Ralloc handle capacity"), "little")
+    if not 1 <= capacity <= 16384:
+        raise ValueError("Invalid Ralloc master-table capacity")
+    table_start = far_subtract(table_end, 4 * capacity)
+    if table_start + 4 * capacity > start:
+        raise ValueError("Ralloc master table overlaps arena")
+    spans = [("machine:ralloc_arena", start, end-start,
+              "src/memory/ralloc.c:Block/NEXTBLK; original live arena roots"),
+             ("machine:ralloc_master_table", table_start, 4*capacity,
+              "root:171C mem_init_movable_heap s_2F46/s_2F4A; wrapped far offset"),
+             ("machine:ralloc_private_data", ds+0x2f2a, 0x46,
+              "src/memory/ralloc.c s_2F2A..s_2F6E; exact module DOS operands"),
+             ("machine:ralloc_private_bss", ds+0x8c62, 18,
+              "src/memory/ralloc.c b_8C62/s_8C70/s_8C72; exact module DOS operands"),
+             ("machine:cache_private_data", ds+0x3b86, 18,
+              "src/resources/object_cache.c s_3B86..s_3B94; exact module DOS operands"),
+             ("machine:cache_private_bss", ds+0x8c7a, 2,
+              "src/resources/object_cache.c s_8C7A; ch_AddEntry cleanup phase"),
+             ("machine:window_lock_state", ds+0x644c, 4,
+              "root:23AE locking.c g_644C/g_644E; initialization and nested-lock depth"),
+             ("machine:window_pointer_cache", ds+0x8cf2, 225,
+              "root:23AE locking.c g_8CF2[45]/g_8DA6[45]; pointer repair cache and per-window lock depths"),
+             ("machine:bios_keyboard", 0x417, 0x27,
+              "BIOS modifier flags, keyboard queue cursors and queue storage at 0040:0017..003D")]
+    rows = [field(memory, name, at, length, "historical_machine", basis, saved)
+            for name, at, length, basis in spans]
+    # These are private to the exact yard TU, absent from the public graph.
+    # Draw_SimYard passes the IDs to hanim_{SetObjectPos,RemoveAnimObject};
+    # retaining recipient IDs against a donor AnimSet aborts on the next draw.
+    rows += [field(memory, "logical:yard_animation_ids", ds+0x2a2a, 24,
+                   "logical_presentation", "S13:384C yard_window.c g_2A2A..g_2A40 and message stamps", saved),
+             field(memory, "logical:yard_cursor_state", ds+0x2a52, 4,
+                   "logical_presentation", "S13:384C yard_window.c g_2A52/g_2A54", saved)]
+    # Sound Mode 6 chains the original INT08 according to a private phase word,
+    # not just the PIT reload. Track offsets/based segment and live instrument
+    # descriptors also escape the public-global graph.
+    manifest = json.loads((ROOT / "layout/manifest.json").read_text())
+    for key, segment, name, kind in (
+            ("root:28BC", "_DATA", "machine:sample_timer_data", "historical_machine"),
+            ("root:284A", "_BSS", "scheduling:midi_private_bss", "scheduling"),
+            ("data:55B3@00B8", "_DATA", "machine:instrument_storage", "historical_machine")):
+        placement = manifest["modules"][key]["placements"][segment]
+        at = base + placement["seg"] * 16 + placement["off"]
+        rows.append(field(memory, name, at, placement["size"], kind,
+                          f"layout/manifest.json {key} {segment}; original module storage view", saved))
+    rows.append(field(memory, "scheduling:sound_irq_chain_phase", ds+0x74a3, 2,
+                      "scheduling", "root:28BC sample_timer.asm g_74A3; slow/fast old-INT08 chaining countdown", saved))
+    return rows, dict(representation="original-conventional-ralloc", start=start, end=end,
+                      master_table_start=table_start, capacity=capacity, blocks=blocks,
+                      includes_free_residue=True, portable_object_graph=False)
+
+
 def unsaved_fragments(fields):
     """Expose unsaved suffixes/holes of views which also overlap SaveRec.
 
@@ -238,7 +361,9 @@ def export(capture_dir, step, *, graph_path=ROOT / "build/current/semantic/progr
     if graph["oracle_sha256"] != lock["inputs"]["SIMANT.EXE"]["sha256"]:
         raise ValueError("Semantic graph oracle identity differs")
     saved = tuple(saved_spans(image.binding, base))
-    fields = [field(memory, "save:" + name, start, length, "historical_save",
+    by_name = {row["id"]: row for row in rows}
+    fields = [field(memory, "save:" + name, start, length,
+                    by_name.get(name, {}).get("group", "unresolved"),
                     "src/ui/save_load.c:save_record_table", saved)
               for name, start, length in saved]
     for row in rows:
@@ -269,6 +394,21 @@ def export(capture_dir, step, *, graph_path=ROOT / "build/current/semantic/progr
         if return_pc != base + image.binding.addresses["main"] + 0x212:
             raise ValueError("Checkpoint is not returning to main's proven scheduling frame")
         machine["boundary_registers"] = meta
+        extra, machine["heap"] = heap_fields(memory, base, image.binding, meta["ds"] * 16, saved)
+        fields.extend(extra)
+        machine["external_guard"] = meta.get("external_guard")
+        device_path = meta_path.with_name(meta_path.name + ".devices")
+        if device_path.exists():
+            expected_devices = controls[step].get("devices_sha256")
+            if not expected_devices or capture.sha(device_path) != expected_devices:
+                raise ValueError("Machine component receipt digest differs or is unpinned")
+            devices = device_path.read_bytes()
+            machine["devices"] = dict(schema="dosbox-x-ideal-components-v2" if devices.startswith(b"SCD2") else "dosbox-x-ideal-components-v1", hex=devices.hex(),
+                                      sha256=expected_devices, observer_sha256=receipt["observer_executable_sha256"])
+            blockers.remove("External clock/admission phase is guarded, not restored; keyboard/mouse device internals are not serialized.")
+            blockers.append("CPU/DOS file and EMS continuation are not serialized; only the bound foreground transfer is supported.")
+        if machine["external_guard"] is None:
+            blockers.append("Older observer: no external clock/admission phase guard; transfer is unguarded.")
         # main's BP survives DoAntSim's epilogue. These two offsets are proved
         # by main root:15F8:01CF/020B/02F1 and 029D (WaitedEnough argument).
         stack = meta["ss"] * 16 + meta["bp"]
@@ -289,6 +429,7 @@ def export(capture_dir, step, *, graph_path=ROOT / "build/current/semantic/progr
                             "declarations_sha256": capture.sha(ROOT / "evidence/semantic/declarations/inventory.json"),
                             "verified_object_fixups": graph["verified_object_fixups"],
                             "program_sha256": capture.sha(ROOT / "src/program.json"),
+                            "layout_manifest_sha256": capture.sha(ROOT / "layout/manifest.json"),
                             "command_stream_sha256": receipt["command_stream_sha256"]},
                 fields=fields, inventory=rows, machine=machine)
 
@@ -331,7 +472,18 @@ def restore_payload(document, *, omit=()):
             spans[-1][1].append(values[address])
         else:
             spans.append((address, bytearray([values[address]])))
-    return b"SCP1" + struct.pack("<I", len(spans)) + b"".join(
-        struct.pack("<II", address, len(raw)) + raw for address, raw in spans)
+    guard = document["machine"].get("external_guard")
+    raw_guard = guard.encode("ascii") if guard else b""
+    if len(raw_guard) > 1048576:
+        raise ValueError("External phase record exceeds the observer's extent limit")
+    device_document = document["machine"].get("devices")
+    devices = bytes.fromhex(device_document["hex"]) if device_document else b""
+    if device_document and (not raw_guard or not 0 < len(devices) <= 16777216
+                            or sha(devices) != device_document["sha256"]):
+        raise ValueError("Machine components lack a phase contract or differ from their digest")
+    return (b"SCP3" if devices else b"SCP2" if raw_guard else b"SCP1") + struct.pack("<I", len(spans)) + b"".join(
+        struct.pack("<II", address, len(raw)) + raw for address, raw in spans) + (
+            struct.pack("<I", len(raw_guard)) + raw_guard if raw_guard else b"") + (
+                struct.pack("<I", len(devices)) + devices if devices else b"")
 
 

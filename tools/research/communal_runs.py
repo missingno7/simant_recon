@@ -15,9 +15,11 @@ script counts those runs from layout/symbols.json alone.  Exactly 64 runs is the
 shuffled order gives about 134.  It also lists, for each object that still has an
 address-based name, the bucket and the checksum interval its original name must fall in.
 
-What this supports: these objects were emitted by one object file (or first referenced by one
-in the same order) and each one's declaration ordinal modulo 64.  What it does not give: which
-file, the ordinals themselves, or the order between different turns of 64 declarations.
+The legacy 64-run observation included symbols whose name kind had never been recorded. Those
+names are not evidence that the spelling came from the original. This diagnostic now counts
+only names explicitly marked recovered; it reports the historical-name checksum pattern but
+does not treat a 64-run fit as proof. What it does not give: which file, declaration ordinals,
+or the order between different turns of 64 declarations.
 """
 from __future__ import annotations
 
@@ -42,8 +44,8 @@ def objects() -> list[tuple[int, str, bool]]:
     rows = {}
     for name, v in data.items():
         if v.get('seg') == SEG and LOW <= v['off'] <= HIGH and not v.get('alias_of'):
-            # only original names carry the original checksum: descriptive names are ours
-            named = not PLACEHOLDER.match(name) and v.get('name_kind') != 'descriptive'
+            # Only explicitly recovered names are evidence for original checksums.
+            named = not PLACEHOLDER.match(name) and v.get('name_kind') == 'recovered'
             if v['off'] not in rows or (named and not rows[v['off']][2]):
                 rows[v['off']] = (v['off'], name, named)
     return [rows[o] for o in sorted(rows)]
@@ -92,7 +94,7 @@ def main() -> int:
         r.shuffle(s)
         control.append(run_count(s))
     print(f'{SEG:04X}:{LOW:04X}..{HIGH:04X}: {len(rows)} objects, {len(named)} with an original name')
-    print(f'checksum runs along the address order: {runs} (shuffled control: mean '
+    print(f'checksum runs among explicitly recovered names: {runs} (shuffled control: mean '
           f'{sum(control) / len(control):.1f}, minimum {min(control)})')
     table = buckets(rows)
     if '--table' in sys.argv:
@@ -104,7 +106,7 @@ def main() -> int:
         for row in table:
             if row['bucket'] is None:
                 print(f"  {row['off']:04X} {row['name']:<16} {row['bucket_range']} {row['checksum_range']}")
-    return 0 if runs == 64 else 1
+    return 0
 
 
 if __name__ == '__main__':

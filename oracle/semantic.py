@@ -131,6 +131,9 @@ def decode_frames(image, base, plan, out, guest, steps, full_every):
                             or registers["ds"] * 16 != base + image.dgroup):
                         raise ValueError("Checkpoint boundary register binding differs")
                     check["registers_sha256"] = capture.sha(meta)
+                    devices = meta.with_name(meta.name + ".devices")
+                    if devices.exists():
+                        check["devices_sha256"] = capture.sha(devices)
                 checks.append(check)
             rng.append(snapshot["rng"])
             sequence.write(json.dumps(snapshot, separators=(",", ":")) + "\n")
@@ -141,7 +144,7 @@ def decode_frames(image, base, plan, out, guest, steps, full_every):
 
 def record(out, *, semantic, observer, build_report=None, saved_game=None, cycles=None,
            host_seconds=None, max_steps=10000, full_every=256, seeds=None, sound_off=False,
-           restore_checkpoint=None, omit_checkpoint_fields=()):
+           restore_checkpoint=None, omit_checkpoint_fields=(), checkpoint_machine_step=None):
     capture.hidden_desktop.install()
     out = capture.run.observation_path(out)
     observer_receipt = json.loads(observer.read_text())
@@ -149,6 +152,9 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
              and observer_receipt.get("semantic_events") == 2)
     if not ideal and observer_receipt.get("schema") != "simant-semantic-observer-build-v2":
         raise ValueError("An event replay requires a semantic V2 observer build receipt")
+    if checkpoint_machine_step is not None and (not ideal or build_report is not None
+            or checkpoint_machine_step < 1):
+        raise ValueError("Machine component capture requires an original ideal-clock step")
     if seeds is not None and (not ideal or not 1 <= seeds[0] <= 65535 or not 0 <= seeds[1] < 2**32):
         raise ValueError("Seeded capture requires the ideal observer, a nonzero S word and a 32-bit R state")
     checkpoint_document = None
@@ -157,6 +163,11 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
         if not ideal or build_report is not None:
             raise ValueError("Experimental checkpoint writes require the original and ideal observer")
         checkpoint_document = json.loads(restore_checkpoint.read_text())
+        devices = checkpoint_document["machine"].get("devices")
+        if devices and devices["observer_sha256"] != observer_receipt["sha256"]:
+            raise ValueError("Checkpoint machine components require the identical observer executable")
+        if checkpoint_document["provenance"]["command_stream_sha256"] != capture.sha(semantic):
+            raise ValueError("Checkpoint command stream differs; admission indices cannot be reused")
         payload = checkpoint.restore_payload(checkpoint_document, omit=omit_checkpoint_fields)
         locked = json.loads((ROOT / "layout/oracle.lock.json").read_text())
         if checkpoint_document["identity"]["oracle_sha256"] != locked["inputs"]["SIMANT.EXE"]["sha256"]:
@@ -165,12 +176,18 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
                 or checkpoint_document["provenance"]["declarations_sha256"] != capture.sha(
                     ROOT / "evidence/semantic/declarations/inventory.json")):
             raise ValueError("Checkpoint source-view contracts differ; export again from the capture")
+        manifest_sha = checkpoint_document["provenance"].get("layout_manifest_sha256")
+        if manifest_sha is not None and manifest_sha != capture.sha(ROOT / "layout/manifest.json"):
+            raise ValueError("Checkpoint original storage placements differ; export again from the capture")
     elif omit_checkpoint_fields:
         raise ValueError("Checkpoint omissions require an experimental restore")
     document = json.loads(semantic.read_text())
     transitions, conditions = events.schedule(document)
     if not 2 <= max_steps <= 1000000 or not 1 <= full_every <= max_steps:
         raise ValueError("Require 2..1000000 max steps and a positive full frame interval within that bound")
+    if checkpoint_machine_step is not None and (checkpoint_machine_step >= max_steps or
+            checkpoint_machine_step != 1 and checkpoint_machine_step % full_every):
+        raise ValueError("Machine component step must be a retained full frame before the capture limit")
     commands = document["commands"]
     staged_save_sha256 = capture.sha(saved_game) if saved_game else None
     saves = set()
@@ -207,6 +224,8 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
             clock_path.write_text(clock, encoding="ascii")
         if seeds is not None:
             specification += f"SEED {base + image.step_entry:X} {seeds[0]:X} {seeds[1]:X}\n"
+        if checkpoint_machine_step is not None:
+            specification += f"MACHINE {checkpoint_machine_step}\n"
         if checkpoint_document is not None:
             if checkpoint_document["identity"]["load_base"] != base:
                 raise ValueError("Checkpoint and recipient image bases differ; raw pointers cannot be rebased")
@@ -256,6 +275,7 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
                "staged_save_sha256": staged_save_sha256,
                "command_stream_sha256": capture.sha(semantic),
                "observer_config_sha256": capture.sha(config),
+               "observer_executable_sha256": observer_receipt["sha256"],
                "execution_report_sha256": capture.sha(guest / "execution-report.json"),
                "input_log_sha256": capture.sha(guest / "INPUT.LOG"),
                "event_trace_sha256": capture.sha(trace_path),
@@ -277,5 +297,13 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
             intervention, source_sha256=capture.sha(restore_checkpoint),
             payload_sha256=capture.sha(payload_path), omitted_fields=list(omit_checkpoint_fields),
             scope="Guest span writes only; no CPU, heap relocation, ideal-clock or device restoration")
+        receipt["checkpoint_intervention"]["external_phase_guard"] = bool(
+            checkpoint_document["machine"].get("external_guard"))
+        receipt["checkpoint_intervention"]["machine_components_restored"] = bool(
+            checkpoint_document["machine"].get("devices"))
+        if checkpoint_document["machine"].get("devices"):
+            receipt["checkpoint_intervention"]["scope"] = (
+                "Guest spans, ideal phase/admission state and existing PIC/PIT/input components "
+                "(plus VGA in component v2); same executable/load base/foreground boundary; no CPU restoration")
     capture.write_json(out / "receipt.json", receipt)
     return receipt

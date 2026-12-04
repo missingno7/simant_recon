@@ -356,12 +356,17 @@ reported as hypotheses with separate counts. Egg locations accept the
 `[-1, -1]` sentinel established by `RandWorld`.
 
 Live checkpoint candidates are separate from save files and semantic snapshots.
-See [the checkpoint contract and limits](../docs/formats.md#live-checkpoint-candidate-v1-separate-from-saverec).
+See [the checkpoint contract and limits](../docs/formats.md#live-checkpoint-candidate-v1-revision-2-separate-from-saverec).
 `python -m oracle checkpoint CAPTURE --step N --out build/.../state.json` exports
 a retained ideal-clock full frame, including bound unsaved globals and scheduling
-locals. Its schema deliberately records incomplete/nonresumable status. Optional
-`capture --experimental-restore` performs original-only guest-span interventions;
-its receipt must not be presented as complete VM or portable restoration.
+locals, the conventional allocator arena/master slots/private state, and private
+yard animation IDs. Its schema deliberately records incomplete/nonresumable status.
+`capture --checkpoint-machine-step N` additionally retains the existing emulator's
+PIC/PIT/input/VGA components at that full-frame boundary. Optional
+`capture --experimental-restore` performs an original-only state intervention:
+guest writes with a phase guard, or guest/clock/admission/component transfer when
+those device bytes are present. Device bytes require the identical observer binary.
+Its receipt must not be presented as complete VM or portable restoration.
 
 Run the offline controls with
 `python -m unittest discover -s tests -p test_semantic_verification.py`.

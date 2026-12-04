@@ -101,20 +101,21 @@
     },
     "function": {
       "type": "object",
-      "required": ["id", "name", "name_kind", "name_kind_status", "category", "category_status", "disposition", "signature", "callers", "callees", "address_references", "reads", "writes", "rng_use", "source", "source_proof"],
+      "required": ["id", "name", "name_kind", "name_kind_status", "category", "category_status", "disposition", "signature", "purpose", "callers", "callees", "address_references", "reads", "writes", "rng_use", "source", "source_proof"],
       "properties": {
         "id": {"type": "string"}, "name": {"type": "string"},
         "name_kind": {"enum": ["descriptive", "recovered", "opaque", "runtime", "unrecorded"]},
         "name_kind_status": {"type": "string"}, "category": {"type": "string"},
         "category_status": {"type": "string"}, "disposition": {"type": "string"},
-        "signature": {"type": "object", "required": ["status", "type"], "properties": {"status": {"type": "string"}, "type": {"type": ["object", "null"]}}},
+        "signature": {"type": "object", "required": ["status", "type"], "properties": {"status": {"type": "string"}, "type": {"type": ["object", "null"]}, "assembly_source": {"type": "object"}}},
+        "purpose": {"type": "object", "required": ["status", "text", "evidence"], "properties": {"status": {"type": "string"}, "text": {"type": ["string", "null"]}, "evidence": {"type": "array", "items": {"type": "object"}}}},
         "callers": {"type": "array", "items": {"$ref": "#/$defs/functionReference"}},
         "callees": {"type": "array", "items": {"$ref": "#/$defs/functionReference"}},
         "address_references": {"type": "array", "items": {"$ref": "#/$defs/functionReference"}},
         "reads": {"type": "array", "items": {"$ref": "#/$defs/globalAccess"}},
         "writes": {"type": "array", "items": {"$ref": "#/$defs/globalAccess"}},
         "rng_use": {"type": "object", "required": ["status", "path", "direct_targets", "streams", "scope"]},
-        "source": {"type": "object", "required": ["status", "path", "line"]}, "source_proof": {"type": "string"}
+        "source": {"type": "object", "required": ["status", "path", "line"], "properties": {"status": {"type": "string"}, "path": {"type": ["string", "null"]}, "line": {"type": ["integer", "null"]}}}, "source_proof": {"type": "string"}
       }
     },
     "functions": {
@@ -130,9 +131,11 @@
     },
     "global": {
       "type": "object",
-      "required": ["id", "name", "category", "category_status", "disposition", "type", "size_bytes", "owner", "meaning", "save_records", "save_status", "readers", "writers"],
+      "required": ["id", "name", "name_kind", "name_kind_status", "category", "category_status", "disposition", "type", "size_bytes", "owner", "meaning", "save_records", "save_status", "readers", "writers"],
       "properties": {
-        "id": {"type": "string"}, "name": {"type": "string"}, "category": {"type": "string"},
+        "id": {"type": "string"}, "name": {"type": "string"},
+        "name_kind": {"enum": ["descriptive", "recovered", "opaque", "runtime", "unrecorded"]},
+        "name_kind_status": {"type": "string"}, "category": {"type": "string"},
         "category_status": {"type": "string"}, "disposition": {"type": "string"},
         "type": {"type": "object", "required": ["status", "c_type"]},
         "size_bytes": {"type": "object", "required": ["status", "bytes"], "properties": {"bytes": {"type": ["integer", "null"], "minimum": 0}}},

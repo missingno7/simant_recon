@@ -74,7 +74,7 @@ import csrc
 import match
 import modules
 import symbols
-from lockfile import CanonicalLock
+from lockfile import CanonicalLock, atomic_write_text
 from omf import OmfReader
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1424,6 +1424,181 @@ def minimal_failure(rows, fails):
     return current
 
 
+def apply_name_kinds(rows, *, verify_only=False):
+    """Set only name-kind metadata in layout/symbols.json.
+
+    This deliberately bypasses module compilation and never stages source,
+    program, manifest, proof, or promotion-journal changes.
+    """
+    if isinstance(rows, dict):
+        rows = rows.get('annotations')
+    if not isinstance(rows, list) or not rows:
+        raise RenameError('a nonempty name-kind annotation batch is required')
+    registry_path = ROOT / 'layout/symbols.json'
+    decision_path = ROOT / 'evidence/cross_version/decisions.json'
+    original = registry_path.read_bytes()
+    registry = json.loads(original.decode('utf-8'))
+    decisions = json.loads(decision_path.read_text(encoding='utf-8')).get('pairs', {})
+    updated = copy.deepcopy(registry)
+    seen = set()
+
+    def address_of(record):
+        if not all(key in record for key in ('unit', 'seg', 'off')):
+            return None
+        return f"{record['unit']}:{int(record['seg']):04X}:{int(record['off']):04X}"
+
+    def decision_name(decision):
+        if decision.get('confidence') == 'DOS-STRING':
+            return decision.get('dos_name')
+        if decision.get('confidence') in {'CONFIRMED', 'HIGH'}:
+            return decision.get('win16')
+        return None
+
+    def matches_name(expected, actual):
+        return bool(expected) and expected.lstrip('_').casefold() == actual.lstrip('_').casefold()
+
+    def anchor_count(decision):
+        evidence_rows = decision.get('evidence', [])
+        if not isinstance(evidence_rows, list):
+            return 0
+        anchors = [value.strip() for value in evidence_rows
+                   if isinstance(value, str) and value.strip()]
+        return len(set(anchors))
+
+    def global_decisions(name, record):
+        try:
+            seg, off = int(record['seg']), int(record['off'])
+        except (KeyError, TypeError, ValueError):
+            return []
+        matches = []
+        for address, decision in decisions.items():
+            parts = address.split(':')
+            try:
+                same_location = len(parts) == 3 and int(parts[1], 16) == seg and int(parts[2], 16) == off
+            except ValueError:
+                same_location = False
+            if (same_location and decision.get('confidence') in {'CONFIRMED', 'HIGH'} and
+                    (decision.get('confidence') == 'CONFIRMED' or anchor_count(decision) >= 2) and
+                    matches_name(decision_name(decision), name)):
+                matches.append((address, decision))
+        return matches
+
+    for row in rows:
+        required = {'section', 'name', 'kind', 'evidence'}
+        if not isinstance(row, dict) or not required <= row.keys():
+            raise RenameError('name-kind rows require section, name, kind and evidence')
+        section, name, kind = row['section'], row['name'], row['kind']
+        key = (section, name)
+        if key in seen:
+            raise RenameError(f'duplicate name-kind annotation: {section}.{name}')
+        seen.add(key)
+        if section not in {'code', 'data'} or kind not in {'recovered', 'descriptive'}:
+            raise RenameError(f'invalid name-kind annotation: {section}.{name}={kind}')
+        record = registry.get(section, {}).get(name)
+        if not isinstance(record, dict) or record.get('alias_of'):
+            raise RenameError(f'{section} symbol is not a primary registry entry: {name}')
+        current = record.get('name_kind')
+        evidence = row['evidence']
+        if not isinstance(evidence, dict):
+            raise RenameError(f'name-kind evidence must be an object: {section}.{name}')
+        previous_evidence = record.get('name_kind_evidence', {})
+        if not isinstance(previous_evidence, dict):
+            previous_evidence = {}
+        revising_global_classification = (
+            section == 'data' and current == 'descriptive' and kind == 'recovered' and
+            previous_evidence.get('policy') == 'AGENTS.md rule 7')
+        revising_anchored_function = (
+            section == 'code' and current == 'descriptive' and kind == 'recovered' and
+            previous_evidence.get('registry') == 'evidence/cross_version/decisions.json' and
+            previous_evidence.get('address') == evidence.get('address'))
+        revising_one_anchor_function = (
+            section == 'code' and current == 'recovered' and kind == 'descriptive' and
+            previous_evidence.get('registry') == 'evidence/cross_version/decisions.json' and
+            previous_evidence.get('address') == evidence.get('address'))
+        revising_global_evidence = (
+            section == 'data' and current == kind == 'descriptive' and
+            previous_evidence.get('policy') == 'AGENTS.md rule 7')
+        revising_global_recovered_evidence = (
+            section == 'data' and current == kind == 'recovered' and
+            previous_evidence.get('registry') == 'evidence/cross_version/decisions.json' and
+            previous_evidence.get('address') == evidence.get('address') and
+            previous_evidence.get('confidence') == evidence.get('confidence'))
+        revising_code_evidence = (
+            section == 'code' and current == kind == 'descriptive' and
+            previous_evidence.get('registry') == 'evidence/cross_version/decisions.json' and
+            previous_evidence.get('address') == evidence.get('address'))
+        if current not in (None, kind) and not (
+                revising_global_classification or revising_anchored_function or revising_one_anchor_function):
+            raise RenameError(f'{section}.{name} already has name_kind={current}')
+        if (current == kind and current is not None and
+                record.get('name_kind_evidence') not in (None, evidence) and
+                not (revising_global_evidence or revising_global_recovered_evidence or
+                     revising_code_evidence)):
+            raise RenameError(f'{section}.{name} has conflicting name-kind evidence')
+
+        address = address_of(record)
+        decision = decisions.get(address) if section == 'code' and address else None
+        eligible_name = decision_name(decision or {})
+        if kind == 'recovered':
+            if section == 'code':
+                enough_anchors = (decision and decision.get('confidence') in {'CONFIRMED', 'DOS-STRING'}) or (
+                    decision and decision.get('confidence') == 'HIGH' and anchor_count(decision) >= 2)
+                if not decision or not matches_name(eligible_name, name) or not enough_anchors:
+                    raise RenameError(f'recovered name lacks a matching anchored decision or DOS string: {name}')
+                if (evidence.get('registry') != 'evidence/cross_version/decisions.json' or
+                        evidence.get('address') != address or
+                        evidence.get('confidence') != decision.get('confidence')):
+                    raise RenameError(f'recovered name evidence does not cite its matching decision: {name}')
+                if decision.get('confidence') == 'HIGH' and evidence.get('anchor_count') != anchor_count(decision):
+                    raise RenameError(f'recovered HIGH name must cite its independent anchor count: {name}')
+            else:
+                matches = global_decisions(name, record)
+                matched = next((row for row in matches if row[0] == evidence.get('address')), None)
+                if (len(matches) != 1 or not matched or
+                        evidence.get('registry') != 'evidence/cross_version/decisions.json' or
+                        evidence.get('confidence') != matched[1].get('confidence') or
+                        (matched[1].get('confidence') == 'HIGH' and
+                         evidence.get('anchor_count') != anchor_count(matched[1]))):
+                    raise RenameError(f'recovered global lacks one matching two-anchor decision: {name}')
+        elif section == 'code':
+            decision_is_recovered = (decision and matches_name(eligible_name, name) and
+                                     (decision.get('confidence') in {'DOS-STRING', 'CONFIRMED'} or
+                                      (decision.get('confidence') == 'HIGH' and
+                                       anchor_count(decision) >= 2)))
+            if decision_is_recovered:
+                raise RenameError(f'{name} has qualifying recovered-name evidence and cannot be descriptive')
+            if (evidence.get('registry') != 'evidence/cross_version/decisions.json' or
+                    evidence.get('address') != address or
+                    not isinstance(evidence.get('result'), str) or not evidence['result'].strip()):
+                raise RenameError(f'descriptive function evidence must record the decision check: {name}')
+        elif (global_decisions(name, record) or
+              evidence.get('policy') != 'AGENTS.md rule 7' or
+              evidence.get('registry') != 'evidence/cross_version/decisions.json' or
+              not isinstance(evidence.get('result'), str) or not evidence['result'].strip()):
+            raise RenameError(f'descriptive global evidence must record the name-kind policy check: {name}')
+
+        target = updated[section][name]
+        if current != kind or target.get('name_kind_evidence') != evidence:
+            target['name_kind'] = kind
+            target['name_kind_evidence'] = copy.deepcopy(evidence)
+
+    if updated == registry:
+        print(f'Name-kind batch already recorded ({len(rows)} annotations)')
+        return 0
+    for section in ('code', 'data', 'runtime'):
+        updated[section] = dict(sorted(updated.get(section, {}).items()))
+    serialized = json.dumps(updated, indent=1) + '\n'
+    if verify_only:
+        print(f'VERIFIED: {len(rows)} name-kind annotations; layout/symbols.json is the only target')
+        return 0
+    with CanonicalLock():
+        if registry_path.read_bytes() != original:
+            raise RenameError('layout/symbols.json changed during metadata-only update')
+        atomic_write_text(registry_path, serialized)
+    print(f'APPLIED: {len(rows)} name-kind annotations to layout/symbols.json only')
+    return 0
+
+
 def run(rows, *, verify_only=False, keep_going=False, jobs=4, scratch_parent=None):
     started = time.perf_counter()
     scratch_root = (Path(scratch_parent) if scratch_parent is not None else ROOT / 'build/scratch').resolve()
@@ -1563,6 +1738,8 @@ def main(argv=None):
     parser.add_argument('--kind', choices=('recovered', 'descriptive'))
     parser.add_argument('--why')
     parser.add_argument('--batch', type=Path)
+    parser.add_argument('--metadata-only', type=Path,
+                        help='apply a name-kind annotation batch to layout/symbols.json only')
     parser.add_argument('--headers', type=Path, help='replace leading comments and stage module annotations')
     parser.add_argument('--scratch-parent', type=Path)
     parser.add_argument('--move', nargs='+', action='append', default=[], metavar='KEY=NEW_PATH')
@@ -1570,12 +1747,22 @@ def main(argv=None):
     parser.add_argument('--keep-going', action='store_true')
     parser.add_argument('--jobs', type=int, choices=range(1, 5), default=4)
     args = parser.parse_args(argv)
+    if args.metadata_only:
+        if (args.pairs or args.kind or args.why or args.batch or args.headers or args.move or
+                args.keep_going or args.scratch_parent is not None or args.jobs != 4):
+            parser.error('--metadata-only accepts only its batch path and optional --verify-only')
+        try:
+            batch = json.loads(args.metadata_only.read_text(encoding='utf-8-sig'))
+            return apply_name_kinds(batch, verify_only=args.verify_only)
+        except (ValueError, OSError) as error:
+            print('REFUSED:', error, file=sys.stderr)
+            return 1
     if args.headers:
-        if args.batch or args.pairs or args.move or args.kind or args.why:
+        if args.batch or args.pairs or args.move or args.kind or args.why or args.metadata_only:
             parser.error('--headers cannot be combined with renames or moves')
         rows = json.loads(args.headers.read_text(encoding='utf-8-sig'))
     elif args.batch:
-        if args.pairs or args.move or args.kind or args.why:
+        if args.pairs or args.move or args.kind or args.why or args.metadata_only:
             parser.error('--batch cannot be combined with pairs, --kind or --why')
         rows = json.loads(args.batch.read_text(encoding='utf-8-sig'))
     elif args.move:

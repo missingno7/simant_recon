@@ -20,7 +20,8 @@ def extension(out):
     compact = out / "compact_observer.inc"
     text = dosbox.read_text(encoding="utf-8")
     text = replace_once(text, '#include "ideal/ideal_clock.inc"',
-                        '#include <map>\n#include "semantic_observer.inc"\n#include "ideal/ideal_clock.inc"')
+                        '#include <map>\n#include "semantic_observer.inc"\n#include "ideal/ideal_clock.inc"\n'
+                        '#include "checkpoint_ideal.inc"')
     text = replace_once(text, '    if (!CompactHeld()) CompactInstruction(SegPhys(cs)+reg_eip);',
                         '    if (!CompactHeld()) {\n'
                         '        CompactInstruction(SegPhys(cs)+reg_eip);\n'
@@ -51,7 +52,34 @@ def extension(out):
     (out / OBSERVER.name).write_bytes(OBSERVER.read_bytes())
     checkpoint = Path(__file__).with_name("checkpoint_observer.inc")
     (out / checkpoint.name).write_bytes(checkpoint.read_bytes())
-    return {str(path): ideal_build.sha(path) for path in (Path(__file__), OBSERVER, checkpoint)}
+    continuation = Path(__file__).with_name("checkpoint_ideal.inc")
+    (out / continuation.name).write_bytes(continuation.read_bytes())
+    inputs = {str(path): ideal_build.sha(path) for path in (Path(__file__), OBSERVER, checkpoint, continuation)}
+    # Reuse the pinned emulator's own component serializers. This exposes only
+    # existing PIC/PIT/input/VGA components; no CPU, RAM or game engine is added.
+    from portable.tests.acceptance.ideal_build import SOURCE
+    for relative, label in (("src/hardware/pic.cpp", "Pic"), ("src/hardware/timer.cpp", "Timer"),
+                            ("src/hardware/keyboard.cpp", "Keyboard"), ("src/ints/mouse.cpp", "Mouse"),
+                            ("src/hardware/vga.cpp", "Vga")):
+        source = SOURCE / relative
+        destination = out / source.name
+        inputs[str(source)] = ideal_build.sha(source)
+        text = destination.read_text(encoding="utf-8") if destination.exists() else source.read_text(encoding="utf-8")
+        fraction_save = ('double fraction=(double)IdealFraction; stream.write((const char*)&fraction,sizeof(fraction));'
+                         if label == "Pic" else '')
+        fraction_load = ('double fraction; stream.read((char*)&fraction,sizeof(fraction)); IdealFraction=fraction;'
+                         if label == "Pic" else '')
+        text += ('\n#include <sstream>\nstd::string CheckpointDevice' + label + '(const std::string *restore) {\n'
+                 '    if (restore) { std::istringstream stream(*restore,std::ios::in|std::ios::binary);\n'
+                 '        ' + fraction_load + '\n'
+                 '        static_cast<SaveState::Component*>(&dummy)->setBytes(stream);\n'
+                 '        if(!stream || stream.peek()!=std::char_traits<char>::eof()) abort(); return {}; }\n'
+                 '    std::ostringstream stream(std::ios::out|std::ios::binary);\n'
+                 '    ' + fraction_save + '\n'
+                 '    static_cast<SaveState::Component*>(&dummy)->getBytes(stream);\n'
+                 '    if(!stream) abort(); return stream.str();\n}\n')
+        destination.write_text(text, encoding="utf-8")
+    return inputs
 
 
 def bind(memory, base, addresses, build_report):

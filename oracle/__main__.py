@@ -38,9 +38,11 @@ def main():
     sub.add_argument("--seed", type=lambda word: int(word, 0), nargs=2, metavar=("S", "R"),
                      help="Set S and R at the first DOS step, for ideal-clock statistical samples")
     sub.add_argument("--full-every", type=int, default=256, help="Keep one full V2 memory control every N steps")
+    sub.add_argument("--checkpoint-machine-step", type=int,
+                     help="Retain existing PIC/PIT/input/VGA components at this full-frame step")
     sub.add_argument("--sound-off", action="store_true", help="Stage shipped Sound Mode: 0 in a V2 capture")
     sub.add_argument("--experimental-restore", type=Path,
-                     help="Apply an incomplete checkpoint candidate's guest spans at its step; original/ideal only")
+                     help="Transfer an original-address checkpoint at its step, with optional machine components; ideal only")
     sub.add_argument("--omit-checkpoint-field", action="append", default=[],
                      help="Leave this non-SaveRec field's physical bytes in the recipient, including aliases")
     sub = subs.add_parser("checkpoint", help="Export an explicitly incomplete live checkpoint candidate")
@@ -85,10 +87,11 @@ def main():
                 result = record(args.out, semantic=args.commands, observer=args.event_observer,
                                 full_every=args.full_every, seeds=args.seed, sound_off=args.sound_off,
                                 restore_checkpoint=args.experimental_restore,
-                                omit_checkpoint_fields=args.omit_checkpoint_field, **settings)
+                                omit_checkpoint_fields=args.omit_checkpoint_field,
+                                checkpoint_machine_step=args.checkpoint_machine_step, **settings)
             else:
                 if (args.seed is not None or args.sound_off or args.experimental_restore
-                        or args.omit_checkpoint_field):
+                        or args.omit_checkpoint_field or args.checkpoint_machine_step is not None):
                     raise ValueError("--seed, --sound-off and --experimental-restore require a semantic event observer")
                 from .capture import record
 
