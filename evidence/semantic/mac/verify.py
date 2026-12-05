@@ -338,11 +338,39 @@ def check_resource_slices(slices, oracle, windows_doc, win, mac):
                 "Mac sine-quadrant payload changed")
 
 
+def check_yard_heap(mac, directory, witness):
+    """Bind the one-past address in a retained Mac reference startup snapshot."""
+    manifest = MacintoshEvidence.check_file(directory / "snapshot.json", witness["manifest_sha256"])
+    snapshot = json.loads(manifest)
+    memory = MacintoshEvidence.check_file(directory / "memory.bin", witness["memory_sha256"])
+    require(snapshot["memory_sha256"] == witness["memory_sha256"]
+            and snapshot["machine_model"] == witness["machine_model"]
+            and snapshot["image_sha256"] == witness["image_sha256"], "Mac heap snapshot identity changed")
+    for number in (3, 8):
+        image, = (row for row in snapshot["code_ranges"] if row["resource_id"] == number)
+        base, length, offset = (image[k] for k in ("runtime_base", "size", "resource_offset"))
+        require(memory[base:base + length] == mac.code[number][offset:offset + length],
+                f"Mac reference CODE {number} differs from the extracted resource")
+    a5 = snapshot["runtime"]["a5"]
+    surface, = struct.unpack_from(">I", memory, a5 - 0x3072)
+    black_nest, = struct.unpack_from(">I", memory, a5 - 0x2e72)
+    rows = struct.unpack_from(">128I", memory, a5 - 0x3072)
+    require(rows == tuple(range(surface, surface + 8192, 64)),
+            "Mac snapshot surface row allocation changed")
+    one_past = surface + 8192
+    require(one_past == black_nest and memory[one_past] == witness["one_past_byte"] < 0x18,
+            "Mac snapshot corner-gate bytes changed")
+    print(f"Mac reference snapshot: MapA end aliases MapB[0][0] at {one_past:#x}, byte {memory[one_past]:#04x}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mac-root", type=Path, help="directory produced by mac_ref.py --extract-disc")
     parser.add_argument("--win-root", type=Path, help="Win16 reference checkout with EXE, SYM and cards")
+    parser.add_argument("--yard-heap-snapshot", type=Path, help="retained Mac reference startup snapshot")
     args = parser.parse_args()
+    if args.yard_heap_snapshot and not args.mac_root:
+        parser.error("--yard-heap-snapshot requires --mac-root")
     doc = read(HERE / "differences.json")
     windows_doc = read(HERE.parent / "windows" / "differences.json")
     provenance = doc["provenance"]
@@ -385,6 +413,8 @@ def main():
         if record["id"] == "MakeYardPatch":
             check_yard_witnesses(record["witnesses"])
             check_first_patch_stamps(record["first_patch_stamps"])
+            if args.yard_heap_snapshot:
+                check_yard_heap(mac, args.yard_heap_snapshot, record["mac_reference_heap"])
         if mac and "mac_save_chunks" in record:
             mac_save_bytes = mac.check_save_chunks(record["mac_save_chunks"])
             mac.check_packed_state(record["mac_packed_state"])

@@ -51,6 +51,14 @@ def check_registry(doc):
         for key in ("ordinary", "stocked", "clock_fixture", "animations", "cat_conditional_partition"):
             require(key in probes and key not in measurements, f"Missing or duplicate probe result {key}")
             measurements[key] = probes[key]
+    if "active_animation_measurements" in doc["references"]:
+        active = read(HERE / doc["references"]["active_animation_measurements"])
+        require(active["schema"] == "simant-active-animations-v1" and not active["failures"],
+                "Active animation measurement requires a complete cohort")
+        for key in ("fight", "insanity", "birth"):
+            require(any(rows[key]["entries"] for rows in active["rates"].values()),
+                    f"Active animation measurement missed {key}")
+            measurements[f"active_{key}"] = active["rates"]
     rng = read(HERE.parent / "execution-model/rng.json")
     rng_sites = {(row["caller"], row["citation"]["line"], row["callee"]): row["citation"]
                  for row in rng["consumers"]}
@@ -177,6 +185,12 @@ def check_mac(doc, mac_root):
         code = (mac_root / "code" / f"CODE_{number}.bin").read_bytes()
         require(hashlib.sha256(code).hexdigest() == expected, f"Mac CODE {number} changed")
         codes[int(number)] = code
+    for operand, expected in references["mac_direct_references"].items():
+        word = bytes.fromhex(operand)
+        sites = [f"{number}:{at:04X}" for number, code in sorted(codes.items())
+                 if number != 0 for at in range(4, len(code) - 1, 2)
+                 if code[at:at + 2] == word]
+        require(sites == expected, f"Mac direct operand census changed: {operand}")
     for resource in references.get("mac_string_resources", []):
         blob = (mac_root / "strings" / f"STRHASH_{resource['id']}.bin").read_bytes()
         require(hashlib.sha256(blob).hexdigest() == resource["sha256"],

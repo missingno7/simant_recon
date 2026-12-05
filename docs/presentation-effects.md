@@ -21,7 +21,7 @@ ordering. Each alternative describes an independent design choice.
 | Rain positions | Stream | Active rain, graphical yard redraw | 62 draw calls, 1,736 S draws vs zero in 590 treatment steps | Mac draws 30 drops, DOS and Win draw 14 | Independent rain particles preserve water behavior |
 | Swarm offsets and center | Stream + rule | Graphical yard redraw, mode, stock and limits | 162 S draws vs zero. Saved offsets differ at step 61 | Architectural. Mac retains drawing-side writes with different loop limits | Separate visual particles or preserve DOS offsets for save parity |
 | Human speech expiry | Rule | Running, graphical human draw, deadline | Cleared at step 39 after Yard opened. Closed control retained it through step 48 | Architectural. Same pause/expiry coupling in Win and Mac, with a Mac frame exception | Visual clock expiry changes when a stale save flag clears |
-| Ribbons and colony redraw flag | Rule | Ribbon clocks, display update, strategic yard | Ribbons expire. Strategic redraw clears a saved flag | Architectural. Mac uses a dirty gate, Win redraw policy differs | Keep expiry and dirty handling in presentation. Legacy bytes can differ |
+| Ribbons and colony redraw flag | Rule | Ribbon clocks, display update, strategic yard | Ribbons expire. Strategic redraw clears a saved flag | Mac uses a dirty gate. Its ribbon deadline rejects early replacement posts | Keep expiry and dirty handling in presentation. Legacy bytes can differ |
 | Logical view and origins | Rule | View action, focus, plane, scroll, geometry | Saved camera and view change, then redraw or gate future branches | Undetermined for callback effects. Win and Mac retain logical view readers | Explicit view actions preserve controls independently of paint |
 | Tutorial observations | Rule | Focus, camera, selected plane, UI marks, clocks | Advances lessons that can change health, ants or scent | Authored lesson checks. Mac shares verified camera/focus cases. Win skips the lesson-43 action | Record explicit lesson observations. DOS polling needed for exact progression |
 | Terrain asset setup | Rule | Overlay selection, cached selector | Changes movement barrier and terrain rules | Architectural coupling. All three retain resource and barrier selection | Assign terrain as model state and choose resources from it |
@@ -58,10 +58,12 @@ uses two saved words and applies even when the Yard window is closed. A zero
 meow roll skips both the sit and chase checks. Win16 and Macintosh retain that
 early return in the cat step. [Cat contract](../evidence/semantic/logical-ops/operations.json)
 
-Win16 ribbon drawing uses the map deadline to clear both text pointers. The
-Macintosh posting routine stores one deadline and shares a string between two
-QuickDraw destinations. Its reviewed painter checks string length, while
-automatic expiry remains open. [Platform evidence](../evidence/semantic/logical-ops/operations.json)
+Win16 ribbon drawing uses the map deadline to clear both text pointers.
+Macintosh posting stores one deadline and shares a Pascal string between two
+QuickDraw destinations. Both Mac painters test its length. The only direct
+deadline read rejects an unforced post strictly before the deadline. The
+resolved paths support replacement and explicit clearing, with no automatic
+timer-driven clearing. [Platform evidence](../evidence/semantic/logical-ops/operations.json)
 
 `python evidence/semantic/logical-ops/verify.py` compares directed fixtures
 against the original DOS executable. It compares projected state, emitted
@@ -183,8 +185,7 @@ keeps it armed for all ten measured steps. [DOS yard drawing](../src/ui/yard_win
 Ribbons expire inside Edit, Map or Yard updates, including a message-only update.
 Strategic and graphic yard draws clear the saved colony flag. The Mac painter also
 reads its flag to decide whether to redraw when it is unforced. The DOS source
-contains stores and serialization for its flag. The Mac ribbon expiry
-correspondence remains open. [DOS yard drawing](../src/ui/yard_window.c)
+contains stores and serialization for its flag. [DOS yard drawing](../src/ui/yard_window.c)
 
 ### Logical view and origins
 
@@ -276,7 +277,13 @@ DOS, Win16 and Mac. [Human state machine](../src/simulation/yard.c)
 Rain sound, spider feeding and burps, the antlion no-op call,
 and two Experimental tool sound arguments have exact RNG sites in the registry.
 Mac retains the spider guards and the rain sound coin. The Mac water step reaches
-that coin from RainOn alone. DOS also checks the terrain selector.
+that coin from RainOn alone. A permitted Mac Full Game transfer from a
+raining yard retains RainOn in the house. The house rain phase returns
+before decrementing its duration, then the water phase still runs. DOS
+also checks the terrain selector. Mac
+antlions retain the prey S(8) sound gate and the unconditional obstruction
+effect request. Mac Experimental tools retain S(10000)+2000 for food/wall
+and S(1000)+0x278F for kill.
 [Human state machine](../src/simulation/yard.c) · [RNG calls](../evidence/semantic/execution-model/rng.json)
 
 ### Fight animation
@@ -310,6 +317,38 @@ increased from two to three. Mac CODE 10:51EE retains the transaction and uses
 Toolbox TickCount for frame deadlines. Its egg loop omits the per-frame event
 break, and the initial egg sound proceeds directly to the reset call.
 [DOS birth](../src/ui/yellow_commands.c)
+
+### Player-directed animation replays
+
+The original under ideal-v1 completed eight seeded runs each of a surface
+attack, a starving worker's nest walk and the queen's founding command.
+These prepared Full Game saves admit the wanted actions early. Timed Enter
+presses dismiss modals and both combat outcomes resume with the same keyboard
+command. Counts apply to the scripted exposure after load.
+[Per-run evidence](../evidence/semantic/presentation/active-animation-results.json)
+
+| Replay and animation | Entries / steps | Entries per 1,000 steps (95% whole-run bootstrap) | Runs with an entry (95% Wilson) | Life retained at both observations | Terrain retained at both observations |
+|---|---:|---:|---:|---:|---:|
+| Surface attack, fight | 8 / 200 | 40 (40–40) | 8/8 (68–100%) | 3/8 | 0/8 |
+| Surface attack, replacement birth | 3 / 200 | 15 (5–30) | 3/8 (14–69%) | 3/3 | 0/3 |
+| Starving nest walk, insanity | 8 / 744 | 10.75 (10.75–10.75) | 8/8 (68–100%) | 8/8 | 0/8 |
+| Starving nest walk, replacement birth | 8 / 744 | 10.75 (10.75–10.75) | 8/8 (68–100%) | 8/8 | 0/8 |
+| Queen founding, birth | 8 / 744 | 10.75 (10.75–10.75) | 8/8 (68–100%) | 8/8 | 8/8 |
+
+The observer compares bytes at entry and return, then checks whether any
+changed byte still has its return value at the first and fifth completed
+step boundaries. The fight clears the player's Life at return. The five
+wins restore it before the next observation. The three losses retain the
+clear and place a replacement elsewhere. Starvation retains the player's
+own Life clear and replacement placement. Founding leaves seven changed
+terrain bytes, including floor and smoothing, and three changed Life bytes
+per run. No run showed a retained clear of another occupant.
+
+Among runs with entries, 95% Wilson intervals are 14–69% for retained
+fight Life and 68–100% for retained Life in the eight-run nest and founding
+rows. Zero of eight gives 0–32%. Three of three and zero of three give
+44–100% and 0–56%. Identical entry counts per replay make some bootstrap
+intervals collapse. [Reproduction](../evidence/semantic/presentation/recipes.md#active-animation-replays)
 
 ### Victory payoff
 
@@ -363,8 +402,9 @@ zero events.
 The completed idle pairs cover 49,280 steps without a fight, insanity or birth
 animation entry. Two incomplete idle prefixes contain a completed fight
 animation and no observed descendant dig. This bounds the observed exposure
-and demonstrates reach in idle play. The incidence across player actions and
-terrain remains open. The directed original-code probes model UI, audio and
+and demonstrates reach in idle play. The active replays measure scripted
+encounters. Incidence over unstructured play and other terrain remains
+open. The directed original-code probes model UI, audio and
 clock services and retain the Life, path-selection and dig implementations.
 [Recipes](../evidence/semantic/presentation/recipes.md) · [Result details](../evidence/semantic/presentation/probe-results.json)
 

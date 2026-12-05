@@ -21,7 +21,7 @@ resource contents and both random streams.
 |---|---|---|
 | R uses the Microsoft CRT generator. | R calls Toolbox Random. | Even with identical S state, combat, seed selection and rain-drop placement can diverge. |
 | Rain start tries R(32) and then R(128). | The first attempt is S(32), followed conditionally by R(128). | Changes when S advances, including attempts that fail before the second draw. |
-| Both wet and dry water phases require yard terrain. | DoWater checks rain state and enters wet or dry work without the terrain guard. | State and S usage can differ if house terrain is paired with an active rain or drain state. Ordinary reach of those states is open. |
+| Both wet and dry water phases require yard terrain. | DoWater checks rain state and enters wet or dry work without the terrain guard. An admitted Full Game patch transfer can bring active rain into the house. | The house rain phase skips the duration update and the following water phase can take the rain-sound coin. |
 | The bird tries again after 30 or 20 loop or callback passes. | Both branches schedule Toolbox TickCount + 180. | The retry condition uses a different clock and delay. Per-flight movement and the colony loss rule are shared. |
 | Migration converts vertical pixels with an offset of -66. | Mac uses +190, keeping the divisors and the other axis' combined offset. | Likely window-coordinate adaptation. Compare known patch indices before comparing transfers. |
 | Yard feature scatter draws S(125)+1 and S(61)+1. | The four scatter passes draw S(127)+1 and S(63)+1. | The first 2×2 stamp can write across a row or into the black nest. A corner candidate can read past the surface allocation. |
@@ -187,9 +187,14 @@ terrain or zero-initialized nest bytes.
 
 RandWorld clears the nest after the cross-map stamps. The two single-cell
 passes stay in bounds even with the wider ranges. The PC coordinate
-limits avoid all four edge cases. The Mac heap byte at the one-past
-address determines whether the corner witness writes. See Mac CODE
-3:0F74–0FC6, 8:3174–3298, 8:3694–3738 and Win16 5:420B–4276.
+limits avoid all four edge cases. The corner's third test admits the write
+only when the unsigned byte one past MapA is below 0x18. In the retained
+PortForge Mac II reference startup snapshot, that address is MapB(0,0)
+and contains zero. With this allocation and the first-patch clear, the
+corner test would pass and the 0x22 store would hit MapB(0,0). The snapshot
+precedes this witness. Allocator contents on physical Macintosh systems
+remain unobserved. See Mac CODE 3:0F74–0FC6, 8:3174–3298, 8:3694–3738 and
+Win16 5:420B–4276.
 
 ## Food, history, tutorial and saves
 
@@ -244,6 +249,12 @@ $disc = 'D:/Games/DOS/dos_recosystem/simantmac_forged/assets/SimAnt_CD.iso'
 python "$win/tools/mac_ref.py" --extract-disc $disc --mac-root build/mac
 python evidence/semantic/mac/verify.py --mac-root build/mac --win-root $win
 ```
+
+For the heap observation, copy `direct_v3_final.pfsession.machine.pfmacsnapshot`
+from the Mac reference project's `_work` directory into `build/mac`, then add
+`--yard-heap-snapshot build/mac/direct_v3_final.pfsession.machine.pfmacsnapshot`.
+The verifier checks both snapshot hashes, the loaded CODE 3 and 8 bytes and
+all 128 surface row pointers before reading the one-past byte.
 
 With no options the verifier checks the DOS source citations and registry
 identities. The optional Win16 lane checks card instructions against the

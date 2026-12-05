@@ -27488,7 +27488,16 @@
           ],
           "outside_allocation": 2
         }
-      ]
+      ],
+      "mac_reference_heap": {
+        "snapshot": "direct_v3_final.pfsession.machine.pfmacsnapshot",
+        "machine_model": "pf-mac68k-macii-system7-color4-v1",
+        "image_sha256": "8e7518796dbf32db9ff483dcc49069d4d8ec6e4625918fe4d47b03de8cc5fb0b",
+        "manifest_sha256": "f995ee90443865418f5e290efb11af77818ec188f8185100babb152135250571",
+        "memory_sha256": "51ee009763be551757d7faf01fdfb655792f656c05345093c83bb0b2d7a64b2a",
+        "one_past_byte": 0,
+        "scope": "PortForge Mac II reference startup heap. With this allocation, the third corner test reads the cleared MapB(0,0) byte and the third store targets that byte. The seed-6724 stamp was not executed in this snapshot. Physical Macintosh allocator contents remain unmeasured."
+      }
     },
     {
       "id": "AddRocks",

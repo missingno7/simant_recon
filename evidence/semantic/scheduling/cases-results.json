@@ -250,13 +250,13 @@
     },
     "full-views": {
       "recipe": "evidence/semantic/scheduling/full-views.json",
-      "recipe_sha256": "fe91200c5cad3a6e55f25cc54934fc82c6f569046812c3dc0a1f95f85a18509d",
+      "recipe_sha256": "1ad8017225a02b08be9f9b097e44d7fd36e7c0b916c291d877683019da91015b",
       "controlled_profile": {},
       "steps_recorded_per_lane": 196,
-      "gestures": 48,
+      "gestures": 52,
       "snapshot_sha256": {
-        "dos": "24dc2054ea4271d6e80b5d800ed7ac3409d13b95c475e014638b36f9fb797cbc",
-        "sdl3": "24dc2054ea4271d6e80b5d800ed7ac3409d13b95c475e014638b36f9fb797cbc"
+        "dos": "53ac1a245eead617e982ab1455f1ba3a0e38bfabd6b5b8e5ef56d409d1d4012e",
+        "sdl3": "53ac1a245eead617e982ab1455f1ba3a0e38bfabd6b5b8e5ef56d409d1d4012e"
       },
       "comparison": {
         "status": "EQUAL",
@@ -273,21 +273,39 @@
         "first_difference": null,
         "differences_at_first_tick": []
       },
-      "classification": "Game rules. The recorded plane, yard and edit visibility gates admit distinct logical effects in one Full Game.",
+      "classification": "Open Yard and the active surface spider composite coexist after Edit is raised and recentered. The two windows retain independent logical admissions.",
       "coverage": {
         "dos_viewed_planes": {
-          "1": 87,
+          "1": 120,
           "2": 47,
           "3": 7,
-          "0": 55
+          "0": 22
         },
         "dos_yard_opened_after_step": 141,
-        "dos_redraw_counts": {
-          "spider_composite_steps": 66,
-          "balloon_composite_steps": 29,
-          "spider_balloon_requested_steps": 29
-        },
-        "dos_spider_s_draws": 9
+        "yard_and_spider_step_range_both_lanes": [
+          164,
+          196
+        ],
+        "yard_visible_pixels_on_overlap_both_lanes": [
+          54332
+        ],
+        "dos_balloon_composite_steps": 29,
+        "dos_spider_balloon_requested_steps": 29,
+        "dos_spider_s_draws": 11,
+        "dos_spider_s_draws_between_overlap_boundaries": 0
+      },
+      "canonical_source_base": "71add93e",
+      "case_field_comparison": {
+        "status": "EQUAL",
+        "observations_compared": 196,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        }
       }
     },
     "mode-6": {

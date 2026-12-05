@@ -18,7 +18,8 @@
       "11": "2cf5b15841ec848a8ec2dfab047a8b192b7311be674eceb911e97f0cfbd44324",
       "4": "ae464e6484885562d5d5a140f7c3571fb95e3b99700d9ad7ffce1b4a25f66718",
       "8": "d3ba54d04e7b4f7e5c0468fd2fb1fb5850212fd2d0ab6094562c87e32df0354e",
-      "6": "1f08adf42031406c8c57c3aefaadfacc14c8d658236e03058c01e06f119bf022"
+      "6": "1f08adf42031406c8c57c3aefaadfacc14c8d658236e03058c01e06f119bf022",
+      "1": "3197dfc0a09445fdbf59400502ffffe185fb274ec6aa8a3f7c5bafbe083d0291"
     },
     "mac_s_rng": [
       {
@@ -93,9 +94,57 @@
         "slot": "044A",
         "code": 5,
         "target": "361E"
+      },
+      {
+        "slot": "077A",
+        "code": 8,
+        "target": "3684"
+      },
+      {
+        "slot": "0322",
+        "code": 3,
+        "target": "198A"
+      },
+      {
+        "slot": "0B52",
+        "code": 12,
+        "target": "1E82"
       }
     ],
-    "probe_measurements": "probe-results.json"
+    "probe_measurements": "probe-results.json",
+    "active_animation_measurements": "active-animation-results.json",
+    "mac_direct_references": {
+      "c8f0": [
+        "7:38F6",
+        "7:3908",
+        "8:2136",
+        "8:3BD2",
+        "10:4204",
+        "10:4266"
+      ],
+      "c836": [
+        "3:13C4",
+        "7:36FC",
+        "7:3722",
+        "7:37CE",
+        "7:381E",
+        "7:3844",
+        "7:3920",
+        "7:3932",
+        "7:394E"
+      ],
+      "e83e": [
+        "5:3298",
+        "8:0BE2",
+        "8:19BE",
+        "9:033E",
+        "12:1F20",
+        "12:1FB0",
+        "12:1FDC",
+        "12:2010",
+        "12:211C"
+      ]
+    }
   },
   "graph": {
     "categories": [
@@ -1047,7 +1096,7 @@
       "win16_extra": [
         {
           "entry": "_EditMessage",
-          "finding": "Win16 uses TickCount and a native logical-window update. Its exact expiry path remains open.",
+          "finding": "Win16 _EditMessage updates both deadlines and invokes native painters. The reviewed painters clear both pointers strictly after the map deadline.",
           "coordinate": "1:92C0",
           "calls": [
             "_TickCount"
@@ -1098,7 +1147,7 @@
       ],
       "intent": [
         "architectural artifact",
-        "Strong for serialized redraw housekeeping. The Mac strategic painter consumes its redraw flag as a dirty gate, whereas the DOS body clears it without a matching behavioral read. Mac ribbon expiry is open."
+        "Mac strategic paint consumes the flag as a dirty gate. The shared Mac ribbon deadline controls acceptance of later posts. Resolved Mac paint and event paths have no automatic expiration. Win16 paints on its shared map deadline."
       ],
       "measurement": "clock_fixture",
       "alternative": "Keep dirty flags and ribbon clocks in presentation. A legacy serializer and logical redraw update can keep the DOS byte and expiry parity.",
@@ -1174,6 +1223,58 @@
             "2FDA": [
               "cmpi.w",
               "#$2, -$371e(a5)"
+            ]
+          }
+        },
+        {
+          "code": 2,
+          "export": "0A70",
+          "end": "0B5A",
+          "finding": "The Mac key handler maps arrow codes 1C through 1F to one-tile requests.",
+          "instructions": {
+            "0B22": [
+              "cmpi.w",
+              "#$1c, d7"
+            ],
+            "0B2C": [
+              "bgt.b",
+              "$b40"
+            ],
+            "0B32": [
+              "move.w",
+              "d0, -(a7)"
+            ],
+            "0B38": [
+              "jsr",
+              "$a98(pc)"
+            ]
+          }
+        },
+        {
+          "code": 6,
+          "export": "0C60",
+          "end": "1088",
+          "finding": "Mac control-drag and scrollbar paths route through native controls and release/held-button logic.",
+          "instructions": {
+            "0CDE": [
+              "tst.b",
+              "-$4268(a5)"
+            ],
+            "0CE8": [
+              "bra.w",
+              "$dc0"
+            ],
+            "0D26": [
+              ".byte",
+              "0xa9, 0x68"
+            ],
+            "0D2E": [
+              ".byte",
+              "0xa9, 0x60"
+            ],
+            "0D5C": [
+              "move.l",
+              "-$8(a6), -(a7)"
             ]
           }
         }
@@ -2552,7 +2653,7 @@
           "code": 9,
           "export": "025C",
           "end": "0566",
-          "finding": "Mac water update tests rain active, then uses a range-50 zero for rain sound and proceeds to a separate range-10 flood draw. This local Mac path does not directly test the terrain selector, so terrain-gate equivalence is open across the callers.",
+          "finding": "Mac water tests RainOn alone for the range-50 sound coin, then proceeds to a separate range-10 flood draw. DOS also tests terrain before the wet path.",
           "instructions": {
             "033C": [
               "tst.w",
@@ -2600,7 +2701,7 @@
           "code": 9,
           "export": "0DD2",
           "end": "2AD2",
-          "finding": "Mac yard update is followed by a direct, unguarded call to the water routine containing the rain sound at 033C. The local rain sound gates differ: DOS checks RainOn and yard terrain. Mac tests RainOn alone in this path. Whether rain can remain active on house terrain during ordinary play is separate.",
+          "finding": "The admitted Mac simulation step calls the water routine after yard processing, including after an admitted transfer from a raining yard patch to a house patch.",
           "instructions": {
             "0E30": [
               "jsr",
@@ -2615,11 +2716,307 @@
               "$b5a(a5)"
             ]
           }
+        },
+        {
+          "code": 12,
+          "export": "030C",
+          "end": "06BC",
+          "finding": "Obstacle handling and zero S(8) prey admission request the same Mac effect with resource $2FF8 and rate argument 6000. S(8) uses CODE 0 slot $01BA.",
+          "instructions": {
+            "042A": [
+              "move.w",
+              "#$a, -(a7)"
+            ],
+            "042E": [
+              "pea.l",
+              "$1770.w"
+            ],
+            "0434": [
+              "move.l",
+              "#$2ff80000, -(a7)"
+            ],
+            "043A": [
+              "jsr",
+              "$37a(a5)"
+            ],
+            "04EA": [
+              "jsr",
+              "$1ba(a5)"
+            ],
+            "04EE": [
+              "tst.w",
+              "d0"
+            ],
+            "04F0": [
+              "bne.b",
+              "$50a"
+            ],
+            "04F6": [
+              "pea.l",
+              "$1770.w"
+            ],
+            "04FC": [
+              "move.l",
+              "#$2ff80000, -(a7)"
+            ],
+            "0502": [
+              "jsr",
+              "$37a(a5)"
+            ]
+          }
+        },
+        {
+          "code": 10,
+          "export": "0A8C",
+          "end": "271E",
+          "finding": "Experimental food/wall and kill sounds retain S(10000)+2000 and S(1000)+$278F. Mac uses resource IDs $2F08 and $2EFE.",
+          "instructions": {
+            "197A": [
+              "move.w",
+              "#$2710, -(a7)"
+            ],
+            "197E": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "1982": [
+              "addi.w",
+              "#$7d0, d0"
+            ],
+            "1988": [
+              "move.w",
+              "#$2f08, -(a7)"
+            ],
+            "198C": [
+              "jsr",
+              "$362(a5)"
+            ],
+            "1F42": [
+              "move.w",
+              "#$3e8, -(a7)"
+            ],
+            "1F46": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "1F4A": [
+              "addi.w",
+              "#$278f, d0"
+            ],
+            "1F50": [
+              "move.w",
+              "#$2efe, -(a7)"
+            ],
+            "1F54": [
+              "jsr",
+              "$362(a5)"
+            ]
+          }
+        },
+        {
+          "code": 6,
+          "export": "1438",
+          "end": "1A48",
+          "finding": "Ordinary Full Game transfer has game, population and destination guards. The admitted command passes selected patch coordinates to RandWorld.",
+          "instructions": {
+            "1456": [
+              "cmpi.w",
+              "#$2, -$374e(a5)"
+            ],
+            "147A": [
+              "cmpi.w",
+              "#$1, -$19a8(a5)"
+            ],
+            "1482": [
+              "cmpi.w",
+              "#$1, -$19b0(a5)"
+            ],
+            "14B6": [
+              "cmpi.b",
+              "#$1, (a0, d6.w)"
+            ],
+            "14BC": [
+              "bcc.b",
+              "$14e8"
+            ],
+            "1554": [
+              "move.w",
+              "d6, (a7)"
+            ],
+            "1556": [
+              "move.w",
+              "d7, -(a7)"
+            ],
+            "157C": [
+              "jsr",
+              "$77a(a5)"
+            ]
+          }
+        },
+        {
+          "code": 8,
+          "export": "3684",
+          "end": "3C26",
+          "finding": "Transfer calls the patch builder after seeding S and setting up the spider.",
+          "instructions": {
+            "3694": [
+              "jsr",
+              "$15a(a5)"
+            ],
+            "3698": [
+              "jsr",
+              "$b2a(a5)"
+            ],
+            "369C": [
+              "move.w",
+              "$10(a6), (a7)"
+            ],
+            "36A0": [
+              "move.w",
+              "$e(a6), -(a7)"
+            ],
+            "36A4": [
+              "jsr",
+              "$25b2(pc)"
+            ]
+          }
+        },
+        {
+          "code": 8,
+          "export": "2416",
+          "end": "3636",
+          "finding": "An admitted transfer to a house coordinate loads terrain resource 1001 in bank zero.",
+          "instructions": {
+            "25C2": [
+              "cmpi.w",
+              "#$25, d7"
+            ],
+            "25C6": [
+              "ble.b",
+              "$25ce"
+            ],
+            "25D0": [
+              "jsr",
+              "$25dc(pc)"
+            ],
+            "25E0": [
+              "cmpi.w",
+              "#$1, -$1c8c(a5)"
+            ],
+            "25E8": [
+              "move.w",
+              "#$3e9, -$4262(a5)"
+            ],
+            "25F2": [
+              "clr.w",
+              "-(a7)"
+            ],
+            "25F4": [
+              "jsr",
+              "$322(a5)"
+            ]
+          }
+        },
+        {
+          "code": 3,
+          "export": "198A",
+          "end": "1CB2",
+          "finding": "The bank-zero loader stores terrain resource ID minus 1000. The direct RainOn operand census finds no clear in the patch transfer or terrain loader.",
+          "instructions": {
+            "1992": [
+              "tst.w",
+              "$8(a6)"
+            ],
+            "1998": [
+              "move.w",
+              "$a(a6), d0"
+            ],
+            "199C": [
+              "addi.w",
+              "#$fc18, d0"
+            ],
+            "19A0": [
+              "move.w",
+              "d0, -$1c8c(a5)"
+            ]
+          }
+        },
+        {
+          "code": 8,
+          "export": "3C26",
+          "end": "3F8C",
+          "finding": "The initial yard setup calls the yard-state reset separately from patch transfer.",
+          "instructions": {
+            "3C3A": [
+              "moveq",
+              "#$b, d0"
+            ],
+            "3C44": [
+              "moveq",
+              "#$8, d0"
+            ],
+            "3C6C": [
+              "jsr",
+              "$b52(a5)"
+            ]
+          }
+        },
+        {
+          "code": 12,
+          "export": "1E82",
+          "end": "1F3E",
+          "finding": "The initial yard-state reset clears RainOn.",
+          "instructions": {
+            "1F1E": [
+              "clr.w",
+              "-$17c2(a5)"
+            ]
+          }
+        },
+        {
+          "code": 12,
+          "export": "1F3E",
+          "end": "3BCA",
+          "finding": "The rain phase returns immediately on house terrain, before it can decrement the duration or clear RainOn. Thus a permitted house transfer while raining carries active rain to the unguarded water path.",
+          "instructions": {
+            "1F72": [
+              "jsr",
+              "$1fa6(pc)"
+            ],
+            "1FA6": [
+              "cmpi.w",
+              "#$1, -$1c8c(a5)"
+            ],
+            "1FAC": [
+              "beq.b",
+              "$2012"
+            ],
+            "1FAE": [
+              "tst.w",
+              "-$17c2(a5)"
+            ],
+            "1FD8": [
+              "move.w",
+              "#$1, -$17c2(a5)"
+            ],
+            "1FFC": [
+              "tst.w",
+              "-$17c0(a5)"
+            ],
+            "200E": [
+              "clr.w",
+              "-$17c2(a5)"
+            ],
+            "2012": [
+              "rts",
+              ""
+            ]
+          }
         }
       ],
       "intent": [
         "architectural artifact",
-        "Strong for distinguishing an argument that DOS audio ignores from authored sound selection. The Mac spider and rain sound coins are present in simulation. The Mac antlion and Experimental tool sound paths remain open."
+        "Mac retains the antlion and Experimental tool sound coins and supplies the antlion request to its audio backend. DOS consumes its antlion prey coin even though its effect entry does no work."
       ],
       "measurement": null,
       "alternative": "Keep action rules and put audio variance/deadlines on an independent stream, or preserve the DOS shared-roll order including no-op requests.",
@@ -2849,7 +3246,7 @@
         "undetermined",
         "Strong evidence of shared implementation. Mac keeps both terrain effects, including the kind-2 tile update before Life movement. The need for a mutable gameplay map during presentation, and ordinary-play reach of indirect digs, remain separate questions."
       ],
-      "measurement": "animations ordinary",
+      "measurement": "animations ordinary active_fight",
       "alternative": "Keep relevant terrain and marker operations in an explicit transaction, or replay the complete frame loop with DOS time, music completion and RNG order.",
       "citations": [],
       "mac_status": "branch-compared",
@@ -3060,7 +3457,7 @@
         "undetermined",
         "Strong for common animation geometry and RNG call placement across all three. Mac uses QuickDraw Random in place of CRT R. Indirect digs still need a gameplay reach check."
       ],
-      "measurement": "animations ordinary",
+      "measurement": "animations ordinary active_insanity",
       "alternative": "Animate pixels separately and explicitly execute any intended terrain effects. A compatibility transaction preserves transient Life, any admitted dig updates and the original S/R trace.",
       "citations": [
         {
@@ -3276,6 +3673,70 @@
             "5446": [
               "addq.w",
               "#$1, -$19b0(a5)"
+            ],
+            "53DA": [
+              "cmpi.w",
+              "#$2, -$199e(a5)"
+            ],
+            "53F6": [
+              "addq.w",
+              "#$1, -$1b72(a5)"
+            ],
+            "540E": [
+              "addq.w",
+              "#$1, -$1b66(a5)"
+            ],
+            "5434": [
+              "tst.w",
+              "-$1994(a5)"
+            ],
+            "544C": [
+              "addq.w",
+              "#$1, -$1b6e(a5)"
+            ],
+            "5450": [
+              "subq.w",
+              "#$1, -$1b68(a5)"
+            ],
+            "5454": [
+              "addq.w",
+              "#$1, -$19ae(a5)"
+            ]
+          }
+        },
+        {
+          "code": 10,
+          "export": "62A0",
+          "end": "6576",
+          "finding": "The player founding command requires plane 2 and depth at least 3. It passes mode 1 and starts the worker two tiles behind the current direction.",
+          "instructions": {
+            "639A": [
+              "cmpi.w",
+              "#$2, -$199e(a5)"
+            ],
+            "63A2": [
+              "cmpi.w",
+              "#$3, -$19a0(a5)"
+            ],
+            "63A8": [
+              "bge.b",
+              "$63bc"
+            ],
+            "63C4": [
+              "move.l",
+              "#$100001, -(a7)"
+            ],
+            "63CE": [
+              "eori.w",
+              "#$4, d0"
+            ],
+            "63E8": [
+              "eori.w",
+              "#$4, d0"
+            ],
+            "6402": [
+              "jsr",
+              "$51ee(pc)"
             ]
           }
         }
@@ -3284,7 +3745,7 @@
         "intended mechanic",
         "Strong for birth, founding and replacement. All three implement the model transaction. Mac differences in waits show that the DOS wait pattern is host presentation behavior."
       ],
-      "measurement": "animations ordinary",
+      "measurement": "animations active_birth",
       "alternative": "Keep the state transaction and use an asynchronous visual depiction, or reproduce all DOS intermediate writes/waits for replay.",
       "citations": [],
       "mac_status": "branch-compared"
@@ -3867,7 +4328,7 @@
       ],
       "intent": [
         "architectural artifact",
-        "Strong for audio-completion dependency in simulation-bearing modals. DOS interrupt and Win16 native completion sources differ. A nest theme cadence itself can be intentional. Mac equivalent open."
+        "Audio completion gates simulation-bearing modals. The Mac theme counterpart uses Toolbox TickCount, retains the inclusive 7200 threshold and wraps the index after two. Host audio completion and DOS IRQ equivalence remain open."
       ],
       "measurement": "animations clock_fixture",
       "alternative": "Give sound its own timeline. For exact compatibility expose logical completion and clock values to modal frame admissions.",
@@ -3930,11 +4391,147 @@
             ]
           },
           "entry_slot": "0312"
+        },
+        {
+          "code": 6,
+          "export": "06B8",
+          "end": "0C60",
+          "finding": "Unpause dispatches each modal tool's exit before storing the requested pause.",
+          "instructions": {
+            "06BE": [
+              "tst.w",
+              "$8(a6)"
+            ],
+            "06C4": [
+              "cmpi.w",
+              "#$a, -$3736(a5)"
+            ],
+            "06CC": [
+              "jsr",
+              "$8b2(a5)"
+            ],
+            "06D2": [
+              "cmpi.w",
+              "#$b, -$3736(a5)"
+            ],
+            "06DA": [
+              "jsr",
+              "$8ba(a5)"
+            ],
+            "06E8": [
+              "move.w",
+              "$8(a6), -$370c(a5)"
+            ]
+          }
+        },
+        {
+          "code": 10,
+          "export": "30DE",
+          "end": "318A",
+          "finding": "The spider target toggle captures pause, writes tool 11 and calls SetPause(1).",
+          "instructions": {
+            "3164": [
+              "cmpi.w",
+              "#$b, -$3736(a5)"
+            ],
+            "316C": [
+              "jsr",
+              "$318a(pc)"
+            ],
+            "3172": [
+              "move.w",
+              "-$370c(a5), -$370a(a5)"
+            ],
+            "3178": [
+              "move.w",
+              "#$b, -$3736(a5)"
+            ],
+            "3182": [
+              "jsr",
+              "$56a(a5)"
+            ]
+          }
+        },
+        {
+          "code": 10,
+          "export": "318A",
+          "end": "319C",
+          "finding": "Spider target exit clears the tool before restoring captured pause.",
+          "instructions": {
+            "318A": [
+              "move.w",
+              "#$ffff, -$3736(a5)"
+            ],
+            "3190": [
+              "move.w",
+              "-$370a(a5), -(a7)"
+            ],
+            "3194": [
+              "jsr",
+              "$56a(a5)"
+            ]
+          }
+        },
+        {
+          "code": 10,
+          "export": "319C",
+          "end": "31C2",
+          "finding": "Body exchange captures pause, writes tool 10 and calls SetPause(1).",
+          "instructions": {
+            "319C": [
+              "cmpi.w",
+              "#$a, -$3736(a5)"
+            ],
+            "31A4": [
+              "jsr",
+              "$31c2(pc)"
+            ],
+            "31AA": [
+              "move.w",
+              "-$370c(a5), -$370a(a5)"
+            ],
+            "31B0": [
+              "move.w",
+              "#$a, -$3736(a5)"
+            ],
+            "31BA": [
+              "jsr",
+              "$56a(a5)"
+            ]
+          }
+        },
+        {
+          "code": 10,
+          "export": "31C2",
+          "end": "4164",
+          "finding": "Body exchange exit clears the tool and restores pause. Successful exchange calls the same exit.",
+          "instructions": {
+            "31C2": [
+              "move.w",
+              "#$ffff, -$3736(a5)"
+            ],
+            "31C8": [
+              "move.w",
+              "-$370a(a5), -(a7)"
+            ],
+            "31CC": [
+              "jsr",
+              "$56a(a5)"
+            ],
+            "31F2": [
+              "beq.b",
+              "$3244"
+            ],
+            "31F4": [
+              "jsr",
+              "$31c2(pc)"
+            ]
+          }
         }
       ],
       "intent": [
         "intended mechanic",
-        "Strong for the controls as game commands. Windows replaces event routing and timer admission while retaining the pause/walk condition. Exact Mac gesture and redraw coupling is open."
+        "Mac and DOS share the pause/walk condition and the pause restore on body-exchange and spider-target exits. Host gesture and redraw timing differ."
       ],
       "measurement": null,
       "alternative": "Record semantic commands and quantized control values. Preserve DOS click timing, held-drag phase and pause exceptions if matching original command admission and subsequent replay.",
@@ -4282,7 +4879,7 @@
       ],
       "intent": [
         "architectural artifact",
-        "Strong for a dialog-owned stored total. All three versions write the result on entry, while the result dialog uses a local score. The Mac SaveRec correspondence for that longword is open."
+        "All three write the stored total on score-dialog entry. Mac save and load bind that longword at packed state offset 0x28. The result dialog uses a local score."
       ],
       "measurement": "score",
       "alternative": "Expose an explicit score calculation and choose when to persist its result. Legacy parity needs the score command and reset store at the DOS boundaries.",
@@ -4471,7 +5068,7 @@
       ],
       "intent": [
         "intended mechanic",
-        "Strong for the explicit command and state transition established in both DOS and Win16. Its Mac dispatcher is open."
+        "DOS and Win16 have an explicit session command. The bound Mac result path calls its chooser, which dispatches initialization or load and returns a negative cancellation result to the caller's exit path."
       ],
       "measurement": null,
       "alternative": "Invoke the same domain operations from semantic commands. Maintain original menu/timing only when matching legacy replay.",

@@ -410,8 +410,10 @@ between Slow and Ultra; dog bark requests exist only with the yard open (0.022/s
 0.329/s at Ultra). The view-gated cat meow took 102 early returns in 6,249 gated rolls, and
 its per-step effect on cat outcomes was not distinguishable from zero. Directed probes show the
 fight animation can leave a changed terrain tile and the insanity animation can excavate and
-erase another occupant's Life byte, so those animations carry rules, not only pictures. Still
-open: how often animations fire in active play, Mac ribbon expiry.
+erase another occupant's Life byte. Scripted DOS combat, nest and founding replays now
+measure entry and retained-write rates across 24 seeded runs. Their rates apply to those
+prepared encounters. The Mac ribbon audit identifies a replacement-post deadline and
+explicit clearing, with no automatic expiry in the resolved paths.
 
 ### Semantic export and port acceptance (2026-12-04)
 
@@ -440,8 +442,10 @@ lanes executing the scheduling rules independently. Removing the logical video-w
 changes the cat deadline at step 1 and S at step 86, so that boundary is part of the observable
 schedule; physical refresh is not. Win16 keeps each step's internal order but admits steps and
 redraws on a different timer. The oracle now labels every comparison with its verification
-level and input provenance (`oracle/verification.py`). Open: pause with a walking player, clock
-wraparound, sound-on scheduling without an audio device.
+level and input provenance (`oracle/verification.py`). The directed comparisons also cover
+pause with a walking player, clock wraparound and sound-on scheduling without an audio
+device. One Full Game replay matches all 196 snapshots with simultaneous open Yard and
+surface spider compositing at steps 164–196.
 
 ### Checkpoint state, first pass (2026-12-04)
 
@@ -468,8 +472,11 @@ directed DOS cases and 608 original RNG calls with no failure (verification leve
 The cat's gate is a logical game condition: `MapMode == 0 && YardMode < 2` reads two saved
 words selecting the graphical yard or the cutaway house, and applies even when the Yard window
 is closed; a zero meow roll skips both the sit and chase checks, and Win16 and Macintosh keep
-that early return. Open: automatic Mac ribbon expiry, red-nest birth placement and
-special-tool exits lack direct comparison.
+that early return. Direct Mac instruction comparisons bind the body-exchange and
+spider-target exits, red-queen placement and count writes in founding mode, and both
+Experimental tool sound draws. A permitted Full Game transfer can carry active rain
+into the Mac house water phase. Player reach of the red-queen placement branch
+remains open.
 
 ### Meaning comments on globals (2026-12-04)
 

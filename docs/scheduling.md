@@ -163,13 +163,18 @@ by each lane. Each verdict covers the complete level-3 after-step projection.
 | Signed private and Mac tick boundaries | EQUAL, 160 steps each | The DOS dword products and deadline additions wrap. In the Mac probe, the main deadline becomes negative while the current Mac tick is still positive, admitting several steps at the same private tick. The cat's signed deadline changes are game-observable. |
 | Save loaded into a fresh process | EQUAL, 170 steps | Load succeeded after step 59 and restored the saved cat deadline 2,003. At step 60 the recipient's private count was 638 and the deadline was still 2,003. The next eligible cat update after the deadline rearmed it against the recipient clock. |
 | Sound Mode 6 | EQUAL, 160 steps | All 160 additional samples of the old-INT08 countdown and four MIDI timing/state words matched. Native observed 19 fast and 19 slow reloads, 657 old-INT08 chains and 562 MIDI parser calls, with audio-device opening guarded. |
-| Full Game views | EQUAL, 196 steps | The DOS trace covered surface, both nests and yard. The sprite composite was active at 66 boundaries and the balloon composite at 29. Yard opened after step 141. |
+| Full Game views | EQUAL, 196 steps | Both lanes had 54,332 unclipped Yard pixels and an active surface spider composite at steps 164–196. All 196 paired visibility samples also agree. |
 | Logical video writes | EQUAL, 3,200 steps | A test link issued the video boundaries from aperture and palette requests and dropped aperture pixel stores. It matched the original at all four speeds, including both RNG streams. |
 
 The logical video case exercises the native graphics request paths and their
 admissions. It leaves the graphics geometry and palette state in place and
 compares gameplay snapshots. The mode-3 yard stamp, input crossing midnight
 and IRQs between the two DOS word reads remain separate cases.
+
+The Full Game case observes the window order, Yard clip area and surface
+spider composite sentinel at each completed step. Edit is in front during the
+overlap and the logical Map mode is surface. The DOS trace records 11 spider
+speech draws across the run and zero between the overlapping boundaries.
 
 Run from the root with a local SDL3 SDK, the pinned DOS tools and Visual
 Studio's `vswhere.exe` on PATH. The verifier builds a test observer around

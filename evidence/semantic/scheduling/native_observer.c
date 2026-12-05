@@ -3,9 +3,13 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "portable/whole_program/platform/graphics_vga.h"
+#include "portable/whole_program/platform/handles.h"
+#include "portable/whole_program/window_source_rects.h"
 #include "portable/platform/sdl3/whole_audio_provider.h"
+#include "include/windows_ids.h"
 
 void __real_DoAntSim(void);
 uint64_t __real_portable_machine_clock_read_charge(uint64_t);
@@ -18,6 +22,8 @@ void __real_gfx_set_dac_palette(char *, int16_t);
 int16_t __real_snd_song_process_due_events(void);
 int16_t __real_LoadGame(void);
 extern int32_t CatDelay;
+extern SimHandle clip_window_list_handles[SIM_WINDOW_SOURCE_RECT_COUNT];
+uint32_t scheduling_yard_clip_pixels;
 void __real_portable_sdl3_whole_audio_set_source_timer_observer(
     PortableSdl3WholeAudio *, PortableSdl3SourceTimerObserver, void *);
 static unsigned midi_polls, fast_reloads, slow_reloads, chains;
@@ -120,9 +126,29 @@ uint64_t __wrap_portable_machine_clock_read_charge(uint64_t quantum)
     return flat ? quantum : __real_portable_machine_clock_read_charge(quantum);
 }
 
+static uint32_t yard_clip_area(void)
+{
+    const uint8_t *bytes;
+    size_t size;
+    uint32_t area = 0;
+    if (!sim_handles_global_resolve_payload(clip_window_list_handles[WIN_YARD >> 8], &bytes, &size))
+        return 0;
+    for (size_t offset = 0; offset + sizeof(struct Rect) <= size; offset += sizeof(struct Rect)) {
+        struct Rect rect;
+        memcpy(&rect, bytes + offset, sizeof(rect));
+        if (rect.top == INT16_MIN)
+            return area;
+        if (rect.left >= rect.right || rect.top >= rect.bottom)
+            abort();
+        area += (uint32_t)(rect.right - rect.left) * (uint32_t)(rect.bottom - rect.top);
+    }
+    abort();
+}
+
 void __wrap_DoAntSim(void)
 {
     static unsigned step, limit, count;
+    static int observe_yard_clip;
     static FILE *output;
     static struct {
         int64_t offset;
@@ -131,6 +157,7 @@ void __wrap_DoAntSim(void)
 
     if (!step) {
         FILE *config = fopen(getenv("SIMANT_SCHEDULE_VIEWS"), "r");
+        observe_yard_clip = getenv("SIMANT_SCHEDULE_YARD_CLIP") != NULL;
         output = fopen(getenv("SIMANT_SCHEDULE_OUTPUT"), "wb");
         if (!config || !output || fscanf(config, "%u %u", &limit, &count) != 2 ||
                 !limit || !count)
@@ -161,6 +188,8 @@ void __wrap_DoAntSim(void)
         }
     }
     __real_DoAntSim();
+    if (observe_yard_clip)
+        scheduling_yard_clip_pixels = yard_clip_area();
     for (unsigned i = 0; i < count; ++i) {
         uintptr_t address = (uintptr_t)__wrap_DoAntSim + ranges[i].offset;
         if (fwrite((const void *)address, 1, ranges[i].width, output) != ranges[i].width)

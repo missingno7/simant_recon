@@ -1064,7 +1064,7 @@
         ]
       },
       "mac": {
-        "finding": "Strategic draw uses a dirty gate unless forced, then clears it. Mac pause calls a ribbon post routine that uses one Toolbox deadline and a shared Pascal string. Unforced posts before the deadline return, while accepted posts store now+duration. It updates the two QuickDraw ribbon destinations. Their shared painter checks string content, with no expiry comparison in that painter. Automatic expiry elsewhere remains open.",
+        "finding": "Mac strategic paint consumes its dirty flag unless forced. Both ribbon painters test the shared Pascal string length and have no timer gate. The only direct deadline read in the CODE resources is the unsigned now < deadline rejection of unforced posts. Accepted posts write now+duration. With force and the flag at A5-$4256 both clear, a negative duration clears the cached length explicitly. The direct-reference census finds no timer-driven automatic expiry.",
         "effect_record": "ribbons-and-colony-redraw",
         "status": "partial",
         "instructions": [
@@ -1256,6 +1256,38 @@
                 "a3, -(a7)"
               ]
             }
+          },
+          {
+            "code": 7,
+            "export": "36E0",
+            "end": "37EC",
+            "finding": "Second painter tests shared Pascal string length and uses QuickDraw DrawString.",
+            "instructions": {
+              "36FA": [
+                "movea.l",
+                "-$37ca(a5), a0"
+              ],
+              "36FE": [
+                "tst.b",
+                "(a0)"
+              ],
+              "3700": [
+                "beq.w",
+                "$37e4"
+              ],
+              "3720": [
+                "move.l",
+                "-$37ca(a5), -(a7)"
+              ],
+              "37CC": [
+                "move.l",
+                "-$37ca(a5), -(a7)"
+              ],
+              "37D0": [
+                ".byte",
+                "0xa8, 0x84"
+              ]
+            }
           }
         ]
       },
@@ -1359,7 +1391,7 @@
         ]
       },
       "mac": {
-        "finding": "Yard render and cat simulation read the same two Mac mode words. Full view and scroll routing is open.",
+        "finding": "Yard render and cat simulation read the same two Mac mode words. Edit origin moves through arrow events, native scrollbar controls, Control-drag and the overview. The checked Mac event paths have no DOS screen-edge auto-scroll loop.",
         "effect_record": "view-commands",
         "status": "partial"
       },
@@ -1975,7 +2007,7 @@
         ]
       },
       "mac": {
-        "finding": "Spider feed and burp keep the coins. Mac rain sound checks RainOn without the DOS local terrain check. Ordinary house/rain coexistence, antlion and tool draws remain open.",
+        "finding": "Mac retains both Experimental tool draws, the antlion prey S(8) sound gate and the unconditional obstacle-path effect request. Spider feed and burp keep their coins. A permitted Full Game transfer from a raining yard to a house patch preserves RainOn. The rain phase exits before the duration update and the following water phase can take the Mac rain sound coin on house terrain.",
         "effect_record": "in-step-sound-rng",
         "status": "partial"
       },
@@ -2621,7 +2653,7 @@
         "data_symbols": []
       },
       "mac": {
-        "finding": "Preserves option and egg/Life/queen changes. Mac Toolbox waits lack DOS per-frame event break and post-sound delay.",
+        "finding": "Preserves option and egg/Life/queen changes. Mac Toolbox waits lack DOS per-frame event break and post-sound delay. The nonzero-mode branch also has a red-queen placement call and red caste/count updates. The reviewed player founding command admits only plane 2 and y >= 3, so player reach of the red branch remains unproven.",
         "effect_record": "birth-animation",
         "status": "branch-compared"
       },
@@ -2912,7 +2944,7 @@
         ]
       },
       "mac": {
-        "finding": "Same paused-walker exception. Exact gestures/control paths partially paired.",
+        "finding": "Mac retains the paused-walker exception and special-tool exits. Tools 10 and 11 save pause on entry and restore it after clearing tool to -1. Explicit unpause calls the exit before storing 0. Successful body exchange uses the same exit. Native gesture, knob and redraw timing remain partly paired.",
         "effect_record": "input-and-controls",
         "status": "partial"
       },

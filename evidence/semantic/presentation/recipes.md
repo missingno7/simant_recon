@@ -140,6 +140,33 @@ models waits and UI/audio callbacks, supplies the specified insanity R offsets
 and traces original Life, terrain and dig functions. Save the raw host logs and
 trace files in the work directory. [Published probe summary](probe-results.json)
 
+## Active animation replays
+
+Use the retained original Sound Mode 0 Full Game save from
+`build/reference/sound-off-identity/new-game-save/original/capture/A.ANT`.
+Its SHA-256 is `58656a5476d61b7cf92b268d79209e713c982d1c74824e3f14e7f3d14aa3409d`.
+
+```powershell
+$work = 'build/workers/pres-3'
+$save = 'build/reference/sound-off-identity/new-game-save/original/capture/A.ANT'
+python -m evidence.semantic.presentation.active_animations --build-observer "$work/animation-observer"
+python -m evidence.semantic.presentation.active_animations --observer "$work/animation-observer/observer-build.json" --base-save $save --out "$work/animation-replay" --samples 8 --jobs 8
+```
+
+The runner stages variant ANT saves, generates the same named-admission
+recipes used by `python -m oracle capture`, and calls the capture engine
+for each seed. The extra observer writes semantic spans at authenticated
+animation entries and returns. It uses no guest-memory writes beyond the
+oracle's initial S and R seed control. Combat double-clicks an adjacent red
+ant while paused and resumes following the first completed step. The nest
+walk starts with a starved worker and a replacement egg. Founding starts
+with a queen underground and invokes its normal shortcut. Timed Enter
+presses handle modal dismissal. The measure includes all 25 combat or 93
+nest/founding steps after the successful load, and the next and fifth
+completed-step observations following each animation. The result uses one
+seeded run as the sample unit for every confidence interval.
+[Published cohort](active-animation-results.json)
+
 ## Macintosh and Windows static checks
 
 The documented Mac lift-plan location was absent from the reference project.

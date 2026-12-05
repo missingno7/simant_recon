@@ -57,7 +57,7 @@ def build_observer(build, out):
         raise ValueError("Rebuild native canonical sources before observation")
     command = report["application_link"]["command"][:]
     obj = out / "observer.o"
-    subprocess.run([command[0], "-std=c11", "-Wall", "-Wextra", "-Werror",
+    subprocess.run([command[0], "-std=c11", "-Wall", "-Wextra", "-Werror", "-g",
                     "-I", str(ROOT), "-c", str(HERE / "native_observer.c"), "-o", str(obj)], check=True)
     exe = out / "simant-scheduling.exe"
     wrapped = ("DoAntSim", "portable_machine_clock_read_charge", "portable_machine_video_write",
@@ -146,6 +146,8 @@ def record(build, exe, binding, out, recipe, flat=False, *, sound_mode=0, saved_
     env = {name: value for name, value in os.environ.items()
            if not name.startswith(("SIMANT_", "BUG"))}
     env.update(SIMANT_SCHEDULE_VIEWS=str(config), SIMANT_SCHEDULE_OUTPUT=str(raw))
+    if "yard_clip_pixels" in extra_fields:
+        env["SIMANT_SCHEDULE_YARD_CLIP"] = "1"
     if flat:
         env["SIMANT_SCHEDULE_FLAT"] = "1"
     if logical_video:
