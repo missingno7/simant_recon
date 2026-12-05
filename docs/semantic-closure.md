@@ -601,6 +601,6 @@ experiment-menu index, which needs a malformed save or corrupted state. With the
 nonzero, `AddSomeAnts` fills to 1,000, and `DoLifeExchange` skips its caste checks.
 `g_5752` and `g_575A` are slots 40 and 44 of the window z-order array. Window walks reach
 them only when the end marker is missing, which the reviewed writers never allow.
-`fd_3D57_049E` has no access at all. Its stale `layout/symbols.json` grounding was removed,
-since that grounding described `modeLevels` in another segment. No descriptive name was
+`fd_3D57_049E` has no access at all. Its stale `layout/symbols.json` grounding described `modeLevels` in another
+segment and is corrected. No descriptive name was
 justified, so all keep their recovered or address names.
