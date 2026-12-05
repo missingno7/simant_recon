@@ -158,7 +158,7 @@ by each lane. Each verdict covers the complete level-3 after-step projection.
 | Case | Verdict | Observed boundary |
 |---|---|---|
 | Paused walking | EQUAL, 72 steps | Idle paused passes pumped input. Steps 39–60 ran while paused and the last of those steps cleared the moving flag. |
-| BIOS day, sound off | DIFFERS, step 91 | DOS BIOS tick 1, SDL3 1,573,041. The native bulk refresh uses the private clock's dword wrap for the BIOS clock as well. The BIOS day modulus 1,573,040 is a historical machine property. |
+| BIOS day, sound off and Mode 6 | EQUAL, 160 steps each | The platform clock now applies the BIOS day modulus 1,573,040 to bulk refresh and actual sound old-INT08 chains. At step 91 both lanes read BIOS tick 1 and midnight byte 1; all 160 midnight-byte samples also agree in each mode. Private TickCount retains its dword wrap. |
 | Private count wrap | EQUAL, 160 steps | The private count moved from `0xfffffffe` at step 90 to 523 at step 91. The already sampled Normal deadline kept the redraw/input wait active across the wrap. |
 | Signed private and Mac tick boundaries | EQUAL, 160 steps each | The DOS dword products and deadline additions wrap. In the Mac probe, the main deadline becomes negative while the current Mac tick is still positive, admitting several steps at the same private tick. The cat's signed deadline changes are game-observable. |
 | Save loaded into a fresh process | EQUAL, 170 steps | Load succeeded after step 59 and restored the saved cat deadline 2,003. At step 60 the recipient's private count was 638 and the deadline was still 2,003. The next eligible cat update after the deadline rearmed it against the recipient clock. |

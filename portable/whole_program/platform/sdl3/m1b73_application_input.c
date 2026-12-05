@@ -327,7 +327,7 @@ PortableM1B73ApplicationInputStatus portable_m1b73_sdl_application_input_bind(
     }
     binding->queues_bound = 1;
     binding->bound = 1;
-    binding->countdown_last_tick = sim_timing_tick_count(bios_clock);
+    binding->countdown_last_tick = bios_clock->elapsed_ticks;
     binding->countdown_initialized = 1;
     active_application_input = binding;
     return PORTABLE_M1B73_APP_INPUT_OK;
@@ -442,7 +442,7 @@ void portable_m1b73_sdl_application_input_set_quit_hook(
 PortableM1B73ApplicationInputStatus portable_m1b73_source_countdown_set(
     PortableM1B73SdlApplicationInput *binding, int16_t source_ticks)
 {
-    uint32_t now;
+    uint64_t now;
     if (binding == NULL)
         return PORTABLE_M1B73_APP_INPUT_BAD_ARGUMENT;
     if (!binding->bound)
@@ -450,7 +450,7 @@ PortableM1B73ApplicationInputStatus portable_m1b73_source_countdown_set(
     if (portable_input_time_host_refresh_clock(&binding->input_host) !=
         PORTABLE_INPUT_TIME_OK)
         return PORTABLE_M1B73_APP_INPUT_PROVIDER_FAILED;
-    now = sim_timing_tick_count(binding->bios_clock);
+    now = binding->bios_clock->elapsed_ticks;
     tmr_countdown = (uint16_t)source_ticks;
     binding->countdown_last_tick = now;
     binding->countdown_initialized = 1;
@@ -460,7 +460,7 @@ PortableM1B73ApplicationInputStatus portable_m1b73_source_countdown_set(
 PortableM1B73ApplicationInputStatus portable_m1b73_source_countdown_get(
     PortableM1B73SdlApplicationInput *binding, uint16_t *remaining)
 {
-    uint32_t now, elapsed;
+    uint64_t now, elapsed;
     uint64_t dec;
     if (binding == NULL || remaining == NULL)
         return PORTABLE_M1B73_APP_INPUT_BAD_ARGUMENT;
@@ -474,7 +474,7 @@ PortableM1B73ApplicationInputStatus portable_m1b73_source_countdown_get(
     if (portable_input_time_host_refresh_clock(&binding->input_host) !=
         PORTABLE_INPUT_TIME_OK)
         return PORTABLE_M1B73_APP_INPUT_PROVIDER_FAILED;
-    now = sim_timing_tick_count(binding->bios_clock);
+    now = binding->bios_clock->elapsed_ticks;
     elapsed = now - binding->countdown_last_tick;
     binding->countdown_last_tick = now;
     dec = (uint64_t)elapsed * 5u;

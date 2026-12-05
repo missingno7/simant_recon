@@ -61,7 +61,7 @@ typedef struct PortableM1B73SdlApplicationInput {
     void *idle_hook_context;
     PortableM1B73ApplicationQuitHook quit_hook;
     void *quit_hook_context;
-    uint32_t countdown_last_tick; /* always-on BIOS/INT08 logical ticks */
+    uint64_t countdown_last_tick; /* delivered INT08 ticks, independent of BDA midnight */
     uint8_t countdown_initialized;
 } PortableM1B73SdlApplicationInput;
 

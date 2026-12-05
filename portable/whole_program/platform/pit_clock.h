@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 
+#define SIM_TIMING_BIOS_TICKS_PER_DAY UINT32_C(0x1800b0)
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -20,7 +22,10 @@ typedef struct SimTimingClock {
     uint64_t pit_fraction;        /* clocks into the current logical tick */
     uint64_t ns_fraction;         /* numerator remainder while converting ns to PIT clocks */
     uint64_t tick_count;           /* source TickCount counter, modulo 2^32 when read */
+    uint64_t elapsed_ticks;        /* delivered ticks, independent of BDA day rollover */
     uint8_t tick_count_enabled;    /* INT 08h handler's tick_count_on flag */
+    uint8_t bios_day_wrap;         /* BDA count, rather than private TickCount */
+    uint8_t bios_midnight_flag;    /* 40:70 byte; BIOS-day crossings modulo 256 */
 } SimTimingClock;
 
 typedef enum SimTimingStatus {
@@ -49,6 +54,13 @@ SimTimingStatus sim_timing_clock_init_audio(SimTimingClock *clock,
 SimTimingStatus sim_timing_clock_init_bios(SimTimingClock *clock,
                                            uint32_t pit_input_numerator,
                                            uint32_t pit_input_denominator);
+/* init_bios selects the cadence only (also used by private TickCount).
+ * This initializer additionally selects the BDA's daily count and flag. */
+SimTimingStatus sim_timing_clock_init_bios_day(SimTimingClock *clock,
+                                               uint32_t pit_input_numerator,
+                                               uint32_t pit_input_denominator);
+/* Shared by elapsed-time delivery and actual sound-ISR old-INT08 chains. */
+void sim_timing_deliver_ticks(SimTimingClock *clock, uint64_t ticks);
 void sim_timing_set_tick_count_enabled(SimTimingClock *clock, int enabled);
 SimTimingStatus sim_timing_advance_nanoseconds(SimTimingClock *clock,
                                                uint64_t elapsed_nanoseconds);

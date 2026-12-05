@@ -489,11 +489,12 @@ to 56. Function purposes are the next gap (1,350 functions without a leading com
 
 ### Scheduling cases closed (2026-12-05)
 
-Eight more independent level-3 cases match the original exactly under the portable profile
-(4,278 snapshots): pause with a walking player, the private 32-bit input count and signed
+Ten more independent level-3 cases match the original exactly under the portable profile
+(4,598 snapshots): pause with a walking player, the private 32-bit input count and signed
 deadline boundaries, a save loaded into a fresh process, device-free Sound Mode 6 (also 160
 samples of the old-INT08 chaining countdown and four MIDI timing fields), the Full Game views
-in sequence, and logical video-write boundaries issued without a framebuffer. One difference
-remains and it is a port defect, not a game rule: at the BIOS midnight boundary DOS reads a
-day count of 1 where the SDL3 port's sound-off native clock omits the BIOS day modulus (first
-difference at step 91). Open: the yard and the spider visible at the same time.
+in sequence, logical video-write boundaries issued without a framebuffer, and BIOS midnight
+in both sound modes. The port's omitted sound-off BIOS day modulus is repaired in the platform
+clock: both lanes now read tick 1 at step 91, with all 160 midnight-byte samples also equal in
+each mode. Countdown and replay admission use elapsed delivered ticks independently of the
+wrapping BDA value. Open: the yard and the spider visible at the same time.

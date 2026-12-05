@@ -19,12 +19,15 @@ CASES = {
     "mode-6": (HERE / "normal.json", {"sound_mode": 6}),
     "logical-video": (RECIPE, {"logical_video": True}),
     "bios-day": (HERE / "normal.json", {"clock_case": (90, 0x1800ae, KEEP)}),
+    "bios-day-mode-6": (HERE / "normal.json", {"clock_case": (90, 0x1800ae, KEEP), "sound_mode": 6}),
     "private-wrap": (HERE / "normal.json", {"clock_case": (90, KEEP, 0xfffffffe)}),
     "signed-private": (HERE / "normal.json", {"clock_case": (90, KEEP, 0x7ffffffe)}),
     "signed-mac": (HERE / "normal.json", {"clock_case": (90, KEEP, 0x2aaaaaa9)}),
     "load-deadline": (HERE / "load-deadline.json", {}),
 }
 CASE_FIELDS = {
+    "bios-day": {"bios_midnight_flag": ("app.bios_clock.bios_midnight_flag", 1)},
+    "bios-day-mode-6": {"bios_midnight_flag": ("app.bios_clock.bios_midnight_flag", 1)},
     "mode-6": {
         "old_int08_remaining": ("app.audio.provider.chain_remaining", 2),
         "midi_service_countdown": ("midi_service_countdown", 2),
@@ -49,18 +52,21 @@ def original_case_fields(directory, steps, fields):
     private = {"old_int08_remaining": 0x74a3, "balloon_left": 0x8bae}
     ranges = {}
     for name, (_, width) in fields.items():
-        if name in private:
+        if name == "bios_midnight_flag":
+            address = 0x470 # BDA 40:70 is absolute, outside the loaded game.
+        elif name in private:
             address = image.dgroup + private[name]
         else:
             row = symbols[name]
             address = row["seg"] * 16 + row["off"]
-        ranges[name] = address, width
+        ranges[name] = address, width, name == "bios_midnight_flag"
     result = []
     for step in range(1, steps + 1):
         memory = (directory / "guest" / f"semantic-full.{step}.bin").read_bytes()
         base = image.load_base(memory)
-        result.append({name: int.from_bytes(memory[base + address:base + address + width], "little")
-                       for name, (address, width) in ranges.items()})
+        result.append({name: int.from_bytes(memory[(0 if absolute else base) + address:
+                                                  (0 if absolute else base) + address + width], "little")
+                       for name, (address, width, absolute) in ranges.items()})
     capture.write_json(directory / "case-fields.json", result)
     return result
 
@@ -112,7 +118,7 @@ def run_case(out, name, args):
     sound_mode = options.get("sound_mode", 0)
     clock_case = options.get("clock_case")
     fields = CASE_FIELDS.get(name, {})
-    native_fields = fields if name == "mode-6" else {}
+    native_fields = fields if name != "full-views" else {}
     saved_game = args.saved_game if name == "load-deadline" else None
     if name == "load-deadline" and saved_game is None:
         raise ValueError("load-deadline requires the same staged A.ANT in each runner")

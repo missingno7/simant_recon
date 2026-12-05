@@ -22,7 +22,10 @@ SimTimingStatus sim_timing_clock_init(SimTimingClock *clock,
     if (status != SIM_TIMING_OK)
         return status;
     clock->tick_count = 0;
+    clock->elapsed_ticks = 0;
     clock->tick_count_enabled = 1;
+    clock->bios_day_wrap = 0;
+    clock->bios_midnight_flag = 0;
     return SIM_TIMING_OK;
 }
 
@@ -68,6 +71,36 @@ void sim_timing_set_tick_count_enabled(SimTimingClock *clock, int enabled)
 {
     if (clock != NULL)
         clock->tick_count_enabled = enabled != 0;
+}
+
+SimTimingStatus sim_timing_clock_init_bios_day(SimTimingClock *clock,
+                                               uint32_t pit_input_numerator,
+                                               uint32_t pit_input_denominator)
+{
+    SimTimingStatus status = sim_timing_clock_init_bios(clock,
+        pit_input_numerator, pit_input_denominator);
+    if (status == SIM_TIMING_OK)
+        clock->bios_day_wrap = 1;
+    return status;
+}
+
+void sim_timing_deliver_ticks(SimTimingClock *clock, uint64_t ticks)
+{
+    if (clock == NULL || !clock->tick_count_enabled || ticks == 0)
+        return;
+    clock->elapsed_ticks += ticks;
+    if (clock->bios_day_wrap) {
+        /* DOSBox-X's pinned BIOS INT08 increments 40:70 on rollover;
+         * timer_bios_tick_count reads 40:6C directly, without clearing it.
+         * Split before adding so a bulk delivery cannot overflow uint64_t. */
+        uint64_t days = ticks / SIM_TIMING_BIOS_TICKS_PER_DAY;
+        uint64_t count = clock->tick_count + ticks % SIM_TIMING_BIOS_TICKS_PER_DAY;
+        days += count / SIM_TIMING_BIOS_TICKS_PER_DAY;
+        clock->tick_count = count % SIM_TIMING_BIOS_TICKS_PER_DAY;
+        clock->bios_midnight_flag = (uint8_t)(clock->bios_midnight_flag + days);
+    } else {
+        clock->tick_count = (clock->tick_count + ticks) & UINT32_MAX;
+    }
 }
 
 SimTimingStatus sim_timing_advance_nanoseconds(SimTimingClock *clock,
@@ -117,8 +150,7 @@ SimTimingStatus sim_timing_advance_nanoseconds(SimTimingClock *clock,
     elapsed_clocks = whole_clocks + clock->pit_fraction;
     completed_ticks = elapsed_clocks / period_clocks;
     clock->pit_fraction = elapsed_clocks % period_clocks;
-    if (clock->tick_count_enabled)
-        clock->tick_count = (clock->tick_count + completed_ticks) & UINT32_MAX;
+    sim_timing_deliver_ticks(clock, completed_ticks);
     return SIM_TIMING_OK;
 }
 

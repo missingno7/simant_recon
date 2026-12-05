@@ -45,6 +45,22 @@ def main():
         return compile_result.returncode
     run = subprocess.run([str(binary)], capture_output=True, text=True, timeout=15)
     (out/'run.txt').write_text(run.stdout+run.stderr)
+    countdown_binary = out/'bios-day-countdown.exe'
+    countdown_command = [a.cc, '-std=c11', '-Wall', '-Wextra', '-Werror',
+                         '-flto', '-O2',
+                         '-I'+str(ROOT), '-I'+str(build/'include'), '-I'+str(build),
+                         '-I'+str(Path(report['sdk']['path'])/'include'),
+                         str(HERE/'bios_day_countdown.c'),
+                         str(ROOT/'portable/whole_program/platform/sdl3/m1b73_application_input.c'),
+                         str(ROOT/'portable/whole_program/platform/pit_clock.c'),
+                         '-o', str(countdown_binary)]
+    countdown_compile = subprocess.run(countdown_command, capture_output=True, text=True, timeout=60)
+    (out/'bios-day-countdown-compile.txt').write_text(countdown_compile.stdout+countdown_compile.stderr)
+    if countdown_compile.returncode:
+        print(countdown_compile.stderr)
+        return countdown_compile.returncode
+    countdown = subprocess.run([str(countdown_binary)], capture_output=True, text=True, timeout=15)
+    (out/'bios-day-countdown.txt').write_text(countdown.stdout+countdown.stderr)
     matrix = subprocess.run([str(binary),'--matrix'], capture_output=True, text=True, timeout=15)
     expected = json.loads((HERE/'oracle-matrix.json').read_text())
     raw = matrix.stdout.encode('utf-8')
@@ -56,7 +72,10 @@ def main():
     from normal_words import check
     normal_words = check()
     (out/'normal-words.json').write_text(json.dumps(normal_words,indent=2)+'\n')
-    receipt = {'passed':run.returncode==0 and matrix_pass and normal_words['passed'], 'command':command, 'exit_code':run.returncode,
+    receipt = {'passed':run.returncode==0 and countdown.returncode==0 and matrix_pass and normal_words['passed'],
+               'bios_day_countdown':{'command':countdown_command,'exit_code':countdown.returncode,
+                                    'output':countdown.stdout+countdown.stderr},
+               'command':command, 'exit_code':run.returncode,
                'output':run.stdout+run.stderr,
                'canonical_instruction_matrix':{'passed':matrix_pass,'rows':expected['rows'],
                    'sha256':hashlib.sha256(raw).hexdigest(),'expected_sha256':expected['csv_sha256']},
@@ -65,6 +84,7 @@ def main():
                'scope':'Actual native IRQ projection, all five register words and ring headers; controlled hardware and interrupted register words. SDL/cycle interleavings are separate observations.'}
     (out/'report.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(run.stdout+run.stderr)
+    print(countdown.stdout+countdown.stderr)
     print('Canonical 0747 matrix:', matrix_pass, expected['rows'], 'steps')
     return int(not receipt['passed'])
 

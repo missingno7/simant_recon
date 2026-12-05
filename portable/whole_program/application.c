@@ -73,7 +73,7 @@ typedef struct Application {
     int replay_tick_units;
     int replay_host_units;
     uint64_t started_wall_ns;
-    uint32_t started_bios_ticks;
+    uint64_t started_bios_ticks;
     int headless_unpaced;
     uint64_t presentations, omitted_presentations;
     uint64_t idle_calls;
@@ -302,7 +302,7 @@ static void replay_input(uint64_t now)
 {
     simant_diagnostics_progress("replay_input", app.replay_next, (long)main_iteration_count);
     uint64_t elapsed = app.replay_host_units ? (SDL_GetTicksNS() - app.started_wall_ns) / 1000000u : app.replay_tick_units ?
-        (uint32_t)(sim_timing_tick_count(&app.bios_clock) - app.started_bios_ticks) :
+        app.bios_clock.elapsed_ticks - app.started_bios_ticks :
         (now - app.started_ns) / 1000000u;
     while (app.replay_next < app.replay_count &&
             app.replay[app.replay_next].milliseconds <= elapsed) {
@@ -581,8 +581,8 @@ static void source_timer_changed(void *context, uint64_t ns, unsigned event,
     a->game_clock.tick_count_enabled = game_enabled;
     a->bios_clock.tick_count_enabled = 1;
     if (event == 2) {
-        if (game_enabled) a->game_clock.tick_count = (a->game_clock.tick_count + 1) & UINT32_MAX;
-        a->bios_clock.tick_count = (a->bios_clock.tick_count + 1) % 0x1800b0u;
+        sim_timing_deliver_ticks(&a->game_clock, 1);
+        sim_timing_deliver_ticks(&a->bios_clock, 1);
     } else if (event == 1 || event == 3) {
         SimTimingClock *clocks[] = {&a->game_clock,&a->bios_clock};
         source_timer_active = event == 1;
@@ -918,9 +918,9 @@ int main(int argc, char **argv)
     if (sim_handles_global_configure(64u * 1024u * 1024u, 65535) != SIM_HANDLE_OK)
         fail("native resource handles");
     if (sim_timing_clock_init_bios(&app.game_clock, 14318180, 12) != SIM_TIMING_OK ||
-        sim_timing_clock_init_bios(&app.bios_clock, 14318180, 12) != SIM_TIMING_OK ||
+        sim_timing_clock_init_bios_day(&app.bios_clock, 14318180, 12) != SIM_TIMING_OK ||
         !portable_seed_source_bind(read_seed, &app)) fail("source clocks and seed");
-    app.bios_clock.tick_count = 0x1800b0u / 2u;
+    app.bios_clock.tick_count = SIM_TIMING_BIOS_TICKS_PER_DAY / 2u;
     if (!portable_sdl3_whole_audio_open(&app.audio))
         fail("ISA audio startup binding");
     portable_sdl3_whole_audio_set_source_timer_observer(&app.audio,
@@ -930,7 +930,7 @@ int main(int argc, char **argv)
     if (dos_files_set_root(assets) < 0) fail("asset directory");
     app.started_ns = host_time_ns();
     app.started_wall_ns = SDL_GetTicksNS();
-    app.started_bios_ticks = sim_timing_tick_count(&app.bios_clock);
+    app.started_bios_ticks = app.bios_clock.elapsed_ticks;
     simant_diagnostics_start(app.started_ns);
     if (smoke_ms) app.smoke_deadline_ns = app.started_ns + smoke_ms * 1000000u;
     fprintf(stderr, "Entering reconstructed DOS main, seed=%u\n", app.seed);

@@ -2,6 +2,7 @@
 #include "../sdl3/host_modes.h"
 #include "../sdl3/native_windows.h"
 #include "../pit_clock.h"
+#include "../input_time.h"
 #include <SDL3/SDL.h>
 #include <assert.h>
 #include <stdio.h>
@@ -15,6 +16,73 @@ int native_windows_take_deferred(SDL_Event *event) { (void)event; return 0; }
 int native_windows_filter_root(SDL_Event *event) { (void)event; return 0; }
 int native_windows_pointer(float *x, float *y) { (void)x; (void)y; return 0; }
 void native_windows_root_pointer(float *x, float *y) { (void)x; (void)y; }
+
+static int read_bda(void *context, uint32_t *ticks)
+{
+    *ticks = sim_timing_tick_count(context);
+    return 1;
+}
+
+static void bios_day_controls(void)
+{
+    SimTimingClock bios, private, bulk, split;
+    PortableInputTime input;
+    PortableInputTimeServices services = {0};
+    unsigned sound, i;
+    for (sound = 0; sound < 2; ++sound) {
+        assert(sim_timing_clock_init_bios_day(&bios,14318180,12)==SIM_TIMING_OK);
+        assert(sim_timing_clock_init_bios(&private,14318180,12)==SIM_TIMING_OK);
+        bios.tick_count = private.tick_count = SIM_TIMING_BIOS_TICKS_PER_DAY - 2;
+        if (sound) {
+            /* The sound observer credits actual old-INT08 chains, preserving
+             * the BDA role across the driver's PIT rate transitions. */
+            assert(sim_timing_clock_configure_rate(&bios,14318180,12,214,306)==SIM_TIMING_OK);
+            assert(sim_timing_clock_configure_rate(&private,14318180,12,214,306)==SIM_TIMING_OK);
+            sim_timing_deliver_ticks(&bios,1);
+            sim_timing_deliver_ticks(&private,1);
+        } else {
+            assert(sim_timing_advance_nanoseconds(&bios,55000000)==SIM_TIMING_OK);
+            assert(sim_timing_advance_nanoseconds(&private,55000000)==SIM_TIMING_OK);
+        }
+        assert(bios.tick_count==SIM_TIMING_BIOS_TICKS_PER_DAY-1 && !bios.bios_midnight_flag);
+        if (sound) {
+            sim_timing_deliver_ticks(&bios,1);
+            sim_timing_deliver_ticks(&private,1);
+        } else {
+            assert(sim_timing_advance_nanoseconds(&bios,55000000)==SIM_TIMING_OK);
+            assert(sim_timing_advance_nanoseconds(&private,55000000)==SIM_TIMING_OK);
+        }
+        assert(bios.tick_count==0 && bios.bios_midnight_flag==1);
+        assert(private.tick_count==SIM_TIMING_BIOS_TICKS_PER_DAY && !private.bios_midnight_flag);
+        assert(bios.elapsed_ticks==2 && private.elapsed_ticks==2);
+        services.context = &bios;
+        services.read_logical_bios_ticks = read_bda;
+        portable_input_time_init(&input,&services);
+        assert(portable_input_time_bind(&input)==PORTABLE_INPUT_TIME_OK);
+        assert(timer_bios_tick_count()==0 && timer_bios_tick_count()==0);
+        assert(bios.bios_midnight_flag==1); /* Direct BDA helper never clears 40:70. */
+        portable_input_time_unbind(&input);
+        sim_timing_set_tick_count_enabled(&private,0);
+        sim_timing_deliver_ticks(&private,10);
+        sim_timing_deliver_ticks(&bios,3);
+        assert(private.elapsed_ticks==2 && bios.elapsed_ticks==5 && bios.tick_count==3);
+        sim_timing_deliver_ticks(&bios,(uint64_t)SIM_TIMING_BIOS_TICKS_PER_DAY*255);
+        assert(bios.tick_count==3 && bios.bios_midnight_flag==0); /* BIOS byte overflow. */
+        sim_timing_set_tick_count_enabled(&private,1);
+        private.tick_count = UINT32_MAX;
+        sim_timing_deliver_ticks(&private,2);
+        assert(private.tick_count==1);
+    }
+    /* A multi-day sound-off advance equals small deliveries, including phase. */
+    assert(sim_timing_clock_init_bios_day(&bulk,14318180,12)==SIM_TIMING_OK);
+    split = bulk;
+    assert(sim_timing_advance_nanoseconds(&bulk,UINT64_C(172800000000000))==SIM_TIMING_OK);
+    for (i=0;i<172800;++i)
+        assert(sim_timing_advance_nanoseconds(&split,1000000000)==SIM_TIMING_OK);
+    assert(bulk.tick_count==split.tick_count && bulk.elapsed_ticks==split.elapsed_ticks);
+    assert(bulk.bios_midnight_flag==2 && split.bios_midnight_flag==2);
+    assert(bulk.pit_fraction==split.pit_fraction && bulk.ns_fraction==split.ns_fraction);
+}
 
 static void await_event(Host *host, HostEventKind kind, HostEvent *observed)
 {
@@ -36,6 +104,7 @@ int main(void)
     HostInputState state;
     unsigned i;
     uint64_t prior;
+    bios_day_controls();
     host_virtual_clock_configure(0);
     assert(!host_virtual_clock_enabled());
     assert(!host_virtual_dos_datetime(&date));
@@ -104,6 +173,6 @@ int main(void)
     assert(host_get_input_state(host,&state) && !state.left_button_down);
     assert(host_time_ns()==0); /* Event ingestion and warps aren't extra clock polls. */
     host_destroy(host);
-    puts("virtual clock, PIT, civil date, wall-delay and pointer controls passed");
+    puts("virtual clock, BIOS day/flag, private wrap, PIT, civil date, wall-delay and pointer controls passed");
     return 0;
 }

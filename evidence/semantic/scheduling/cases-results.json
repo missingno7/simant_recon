@@ -402,38 +402,24 @@
       "gestures": 20,
       "snapshot_sha256": {
         "dos": "53275954d3a4fe09c58f3fa6c36cdddd662ea5be23164b3c33cfc970d8794e9e",
-        "sdl3": "aae13c60a2ffc77b549f20d616ff7dc50c513062ece0df9390cca6c59d21e6d0"
+        "sdl3": "53275954d3a4fe09c58f3fa6c36cdddd662ea5be23164b3c33cfc970d8794e9e"
       },
       "comparison": {
-        "status": "DIFFERS",
-        "observations_compared": 91,
+        "status": "EQUAL",
+        "observations_compared": 160,
         "verification": {
           "level": 3,
           "inputs": [
             "independent_scheduling",
             "controlled_external_inputs"
           ],
-          "independent_equivalence": false
+          "independent_equivalence": true
         },
         "skipped_unavailable": [],
-        "first_difference": {
-          "tick": 91,
-          "subsystem": "clocks",
-          "field": "clocks.bios_tick",
-          "reference": 1,
-          "candidate": 1573041
-        },
-        "differences_at_first_tick": [
-          {
-            "tick": 91,
-            "subsystem": "clocks",
-            "field": "clocks.bios_tick",
-            "reference": 1,
-            "candidate": 1573041
-          }
-        ]
+        "first_difference": null,
+        "differences_at_first_tick": []
       },
-      "classification": "Historical BIOS day counter. The SDL3 sound-off refresh advances both clocks with modulo 2^32, while the DOS BIOS wraps its day counter at 0x1800B0. The private count agrees at the first difference.",
+      "classification": "Historical BIOS day counter. The platform clock wraps the BDA count at 0x1800B0 and increments its midnight byte, independently of private TickCount. Bulk refresh and sound old-INT08 chains share the delivery service; countdown/replay use elapsed delivered ticks.",
       "samples": {
         "dos": [
           {
@@ -491,6 +477,20 @@
             "bios": 13,
             "outer": 95,
             "cat_deadline": 1715
+          },
+          {
+            "step": 96,
+            "private": 538,
+            "bios": 16,
+            "outer": 96,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 97,
+            "private": 541,
+            "bios": 19,
+            "outer": 97,
+            "cat_deadline": 1715
           }
         ],
         "sdl3": [
@@ -518,39 +518,83 @@
           {
             "step": 91,
             "private": 523,
-            "bios": 1573041,
+            "bios": 1,
             "outer": 91,
             "cat_deadline": 1715
           },
           {
             "step": 92,
             "private": 526,
-            "bios": 1573044,
+            "bios": 4,
             "outer": 92,
             "cat_deadline": 1715
           },
           {
             "step": 93,
             "private": 529,
-            "bios": 1573047,
+            "bios": 7,
             "outer": 93,
             "cat_deadline": 1715
           },
           {
             "step": 94,
             "private": 532,
-            "bios": 1573050,
+            "bios": 10,
             "outer": 94,
             "cat_deadline": 1715
           },
           {
             "step": 95,
             "private": 535,
-            "bios": 1573053,
+            "bios": 13,
             "outer": 95,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 96,
+            "private": 538,
+            "bios": 16,
+            "outer": 96,
+            "cat_deadline": 1715
+          },
+          {
+            "step": 97,
+            "private": 541,
+            "bios": 19,
+            "outer": 97,
             "cat_deadline": 1715
           }
         ]
+      },
+      "midnight_flag_comparison": {
+        "status": "EQUAL",
+        "observations_compared": 160,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        }
+      },
+      "midnight_flag_sha256": {
+        "dos": "2eb874b9f1dca726cfca87e84ce8761237120b222fe8a75cf6666d2edf275ef0",
+        "native": "2eb874b9f1dca726cfca87e84ce8761237120b222fe8a75cf6666d2edf275ef0"
+      },
+      "native_sound_work": {
+        "fast_reloads": 0,
+        "slow_reloads": 0,
+        "chains": 0,
+        "midi_polls": 0
+      },
+      "native_test_executable_sha256": "ea110cbe60843d201fe05566b5295809f0b0a308080f438f813fdde23bd41acc",
+      "before_fix_first_difference": {
+        "tick": 91,
+        "subsystem": "clocks",
+        "field": "clocks.bios_tick",
+        "reference": 1,
+        "candidate": 1573041
       }
     },
     "private-wrap": {
@@ -918,6 +962,209 @@
           "deadline": 2204
         }
       }
+    },
+    "bios-day-mode-6": {
+      "recipe": "evidence/semantic/scheduling/normal.json",
+      "recipe_sha256": "7502929ccdb9edf11dc5d5de9c9f3492a75d1358030cf0f44fc097a0f1e0ac46",
+      "controlled_profile": {
+        "clock_case": {
+          "before_step": 90,
+          "bios": 1573038,
+          "software": 4294967295
+        },
+        "sound_mode": 6
+      },
+      "steps_recorded_per_lane": 160,
+      "gestures": 20,
+      "snapshot_sha256": {
+        "dos": "f6ccc44a6b87deaffc10682082573a978e452048e830b6dd16275bc2ed41e2cb",
+        "sdl3": "f6ccc44a6b87deaffc10682082573a978e452048e830b6dd16275bc2ed41e2cb"
+      },
+      "comparison": {
+        "status": "EQUAL",
+        "observations_compared": 160,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        },
+        "skipped_unavailable": [],
+        "first_difference": null,
+        "differences_at_first_tick": []
+      },
+      "classification": "Historical BIOS day counter. The platform clock wraps the BDA count at 0x1800B0 and increments its midnight byte, independently of private TickCount. Bulk refresh and sound old-INT08 chains share the delivery service; countdown/replay use elapsed delivered ticks.",
+      "samples": {
+        "dos": [
+          {
+            "step": 88,
+            "private": 513,
+            "bios": 787033,
+            "outer": 88,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 89,
+            "private": 516,
+            "bios": 787036,
+            "outer": 89,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 90,
+            "private": 519,
+            "bios": 1573038,
+            "outer": 90,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 91,
+            "private": 522,
+            "bios": 1,
+            "outer": 91,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 92,
+            "private": 525,
+            "bios": 4,
+            "outer": 92,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 93,
+            "private": 528,
+            "bios": 7,
+            "outer": 93,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 94,
+            "private": 531,
+            "bios": 10,
+            "outer": 94,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 95,
+            "private": 534,
+            "bios": 13,
+            "outer": 95,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 96,
+            "private": 537,
+            "bios": 16,
+            "outer": 96,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 97,
+            "private": 540,
+            "bios": 19,
+            "outer": 97,
+            "cat_deadline": 1712
+          }
+        ],
+        "sdl3": [
+          {
+            "step": 88,
+            "private": 513,
+            "bios": 787033,
+            "outer": 88,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 89,
+            "private": 516,
+            "bios": 787036,
+            "outer": 89,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 90,
+            "private": 519,
+            "bios": 1573038,
+            "outer": 90,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 91,
+            "private": 522,
+            "bios": 1,
+            "outer": 91,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 92,
+            "private": 525,
+            "bios": 4,
+            "outer": 92,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 93,
+            "private": 528,
+            "bios": 7,
+            "outer": 93,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 94,
+            "private": 531,
+            "bios": 10,
+            "outer": 94,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 95,
+            "private": 534,
+            "bios": 13,
+            "outer": 95,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 96,
+            "private": 537,
+            "bios": 16,
+            "outer": 96,
+            "cat_deadline": 1712
+          },
+          {
+            "step": 97,
+            "private": 540,
+            "bios": 19,
+            "outer": 97,
+            "cat_deadline": 1712
+          }
+        ]
+      },
+      "midnight_flag_comparison": {
+        "status": "EQUAL",
+        "observations_compared": 160,
+        "verification": {
+          "level": 3,
+          "inputs": [
+            "independent_scheduling",
+            "controlled_external_inputs"
+          ],
+          "independent_equivalence": true
+        }
+      },
+      "midnight_flag_sha256": {
+        "dos": "2eb874b9f1dca726cfca87e84ce8761237120b222fe8a75cf6666d2edf275ef0",
+        "native": "2eb874b9f1dca726cfca87e84ce8761237120b222fe8a75cf6666d2edf275ef0"
+      },
+      "native_sound_work": {
+        "fast_reloads": 19,
+        "slow_reloads": 19,
+        "chains": 657,
+        "midi_polls": 562
+      },
+      "native_test_executable_sha256": "ea110cbe60843d201fe05566b5295809f0b0a308080f438f813fdde23bd41acc"
     }
   }
 }

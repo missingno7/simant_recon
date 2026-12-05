@@ -118,7 +118,14 @@ a spinning negative control, and SDL keyboard/mouse wake latency.
 
 Hardware domains are the private INT08 TickCount (with its enable flag), the
 always-on BIOS IRQ0 count, and the countdown (decrement 5 per BIOS tick, floor
-zero). PIT input is the existing rational 14,318,180 / 12 Hz model. The BIOS
+zero). The BIOS BDA count wraps at 0x1800B0, independently of private TickCount's
+modulo-2^32 wrap. Both elapsed-time delivery and sound-ISR old-INT08 chains use
+`sim_timing_deliver_ticks`. Its BIOS midnight byte increments modulo 256, as in
+the pinned DOSBox-X BIOS. The game's `timer_bios_tick_count` reads 40:6C directly
+and does not clear 40:70; no clock INT1Ah AH=00 caller is projected here. Native
+countdown delivery and tick-script admission use delivered ticks independently
+of the BDA value, so midnight neither expires a countdown nor admits input early.
+PIT input is the existing rational 14,318,180 / 12 Hz model. The BIOS
 rate is divisor 65536; the canonical sound driver programs divisor 214 and chains
 the old INT08 every 306 interrupts, with first remaining1. Its inactive-sample
 branch programs divisor3424, chain19 and first remaining `(remaining>>4)+1`.

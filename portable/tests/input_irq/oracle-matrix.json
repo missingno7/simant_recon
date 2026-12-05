@@ -1,7 +1,7 @@
 {
   "schema": "canonical-input-0747-register-controls-v1",
   "source": "src/platform/input_timer.asm",
-  "source_sha256": "fd75a106b170e568b5e607e795273339506b81bb5298485a1d29ef3598521ec6",
+  "source_sha256": "faa2de6a1bc74bfe11027ecc834b3ad31e822f2c23734995ebd2a112216a27a0",
   "canonical_executable_sha256": "a553c992c0f8d303d30f7f23d2f9545f8f22154842a2fe5bb3c7d3c727531a2e",
   "code_snapshot_sha256": "d5befe4fc1c868f8a9bad37f5c1cedfb42515c706baeef9f25335f88a8bef75d",
   "rows": 2304,
@@ -39,5 +39,10 @@
   },
   "method": "Unicorn 2.1.4 runs the unmodified canonical DOS 0747/036E/0445/0CB3 instructions captured read-only after canonical startup; actual linked map resolves globals. Controlled data/CPU register inputs above are set before each sequence. Return carry, source state and every queued Event word are compared without masks or ignored fields. CSV uses decimal integers, comma separators and LF terminators.",
   "scope": "Complete 128-index scan matrix for these six incoming modifier words and register/coordinate state, empty descriptor queues and source mouse mode0. Does not establish physical SDL register residue, interrupt scheduling, third-party hook behavior, BIOS translation or mickey-mode equality.",
-  "review": "evidence/canonical/native-input-irq/README.md"
+  "review": "evidence/canonical/native-input-irq/README.md",
+  "source_pin_comment_refresh": {
+    "pinned_revision": "41e829ebc19fdf14e41cd08d92fd05fe5eda0ec7",
+    "old_source_sha256": "fd75a106b170e568b5e607e795273339506b81bb5298485a1d29ef3598521ec6",
+    "method": "All non-comment assembly statements identical after removing semicolon comments and blank lines; instruction-matrix CSV hash unchanged."
+  }
 }
