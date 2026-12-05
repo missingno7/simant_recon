@@ -522,3 +522,15 @@ registries (383 confirmed, 99 reclassified, 11 related reviews corrected for con
 The largest shift is data recognised as presentation state with simulation effects (9 to 41
 objects, mostly from pure presentation, which fell from 226 to 156). Functions: 1,714 reviewed,
 20 unknown.
+
+### Macintosh comparison closed; historical gaps parked (2026-12-05)
+
+All 31 open Mac comparisons are closed: 149 rules identical across DOS, Win16 and Macintosh,
+11 differ in algorithm and 3 in constants (`docs/mac-comparison.md`). Static seed witnesses
+show the Mac's wider yard-feature scatter (S(127)/S(63)) writes across a surface row into the
+black nest and can read a byte past the surface map, which the DOS ranges (S(125)/S(61))
+avoid, so the DOS constants look like a bounds fix rather than an arbitrary change. The Mac
+save also stores a display toggle, and eight of its load copies overwrite a staging buffer
+instead of restoring the saved values. A second attempt at the twelve steering constructs and
+six non-exact functions against the reworked source (19 variants) produced no exact
+improvement; they remain recorded historical debt with the reasons in each case.

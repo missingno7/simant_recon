@@ -14,6 +14,9 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 VERDICTS = {"identical", "different-constants", "different-algorithm", "absent", "open"}
+PACKED_STATE_BASE = -0x1006
+PACKED_STATE_SIZE = 3170
+PACKED_STATE_LIMIT = PACKED_STATE_BASE + PACKED_STATE_SIZE
 
 
 def require(condition, message):
@@ -56,6 +59,10 @@ def expand_globals(data, zero):
     return expanded
 
 
+def step_s(state):
+    return ((state << 1) & 0xFFFF) ^ (0x1BF5 if state & 0x8000 else 0)
+
+
 def check_yard_witnesses(witnesses):
     # Condition on the S word immediately before a scatter coordinate pair.
     # The terrain prefix and whether the stamp passes its tile tests are separate.
@@ -63,15 +70,94 @@ def check_yard_witnesses(witnesses):
         state = witness["s_before_pair"]
         draws = []
         for _ in range(2):
-            high_bit = state & 0x8000
-            state = (state << 1) & 0xFFFF
-            if high_bit:
-                state ^= 0x1BF5
+            state = step_s(state)
             draws.append(state)
         require(draws == witness["s_words"], "yard witness S sequence changed")
         for key, limits in (("dos_and_win16", (125, 61)), ("mac", (127, 63))):
             coords = [word % bound + 1 for word, bound in zip(draws, limits)]
             require(coords == witness[key], f"{key}: yard witness coordinates changed")
+
+
+def check_first_patch_stamps(witnesses):
+    """Prove first-trial admission in either multi-tile pass, using write footprints."""
+    for witness in witnesses:
+        seed = witness["patch_seed"]
+        r_draw = witness["r_draw"]
+        require(0 <= r_draw < 0x7FFF and (r_draw + 0x4000) & 0x7FFF == seed,
+                "first-patch seed transform changed")
+        state = seed
+
+        def draw(bound):
+            nonlocal state
+            state = step_s(state)
+            return state % bound
+
+        def untouched(x, y, radius=0):
+            return all(x + radius < left or x - radius > right
+                       or y + radius < top or y - radius > bottom
+                       for left, top, right, bottom in footprints)
+
+        for _ in range(128 * 64):
+            draw(16)
+        rocks = draw(3) + 2
+        # Treat every attempted rock rectangle as touched, even if it was rejected.
+        footprints = []
+        for attempts, size, xmax, ymax in ((6 * rocks, 5, 122, 58),
+                                           (12 * rocks, 3, 124, 60)):
+            for _ in range(attempts):
+                y, x = draw(ymax), draw(xmax)
+                footprints.append((x, y, x + size - 1, y + size - 1))
+
+        # RandYard cleared Life and both nests before installing the patch seed.
+        lions = []
+        for _ in range(draw(4) + 1):
+            x, y = draw(64) + draw(65), draw(32) + draw(33)
+            require(0 < x < 127 and 0 < y < 63 and untouched(x, y, 1),
+                    "first lion trial needs a clear in-bounds neighbourhood")
+            footprints.append((x - 1, y - 1, x + 1, y + 1))
+            lions.append([x, y])
+        sows = []
+        for _ in range(2):
+            x, y = draw(128), draw(64)
+            require(untouched(x, y), "first sow trial needs untouched base terrain")
+            sows.append([x, y, draw(8)])
+            footprints.append((x, y, x, y))
+        two_cell = witness.get("scatter_pass", 1) == 2
+        if two_cell:
+            for _ in range(20):
+                x, y = draw(127) + 1, draw(63) + 1
+                require(x < 127 and y < 63, "prefix stamp can cross a map edge")
+                footprints.append((x, y, x + 1, y + 1))
+        require([rocks, lions, sows, state] ==
+                [witness[key] for key in ("rock_groups", "lions", "sows", "s_before_pair")],
+                "first-patch scatter prefix changed")
+
+        x, y = draw(127) + 1, draw(63) + 1
+        require([x, y] == witness["mac"], "first-patch scatter coordinate changed")
+        if two_cell:
+            tile = 0x24 + 2 * draw(2)
+            footprint = ((0, 0, tile), (1, 0, tile + 1))
+        else:
+            footprint = ((0, 0, 0x20), (1, 0, 0x21), (0, 1, 0x22), (1, 1, 0x23))
+        destinations = []
+        outside_allocation = None
+        for dx, dy, tile in footprint:
+            row, column = x + dx, y + dy
+            # MapA and MapB have separate allocations. The next pointer after
+            # MapA[127] selects MapB[0]; a column of 64 adds one row's stride.
+            if row == 128:
+                row, column = divmod(column, 64)
+                destinations.append(["MapB", row, column, tile])
+            else:
+                row, column = divmod(row * 64 + column, 64)
+                if row == 128:
+                    outside_allocation = len(destinations)
+                else:
+                    require(untouched(row, column), "stamp test needs untouched base terrain")
+                destinations.append(["MapA", row, column, tile])
+        require(destinations == witness["destinations"]
+                and outside_allocation == witness.get("outside_allocation"),
+                "first-patch stamp destinations changed")
 
 
 class MacintoshEvidence:
@@ -80,7 +166,7 @@ class MacintoshEvidence:
 
         self.md = Cs(CS_ARCH_M68K, CS_MODE_BIG_ENDIAN | CS_MODE_M68K_000)
         self.md.skipdata = True
-        self.check_file(path / "SimAnt.rsrc", provenance["mac_resource_sha256"])
+        self.resource = self.check_file(path / "SimAnt.rsrc", provenance["mac_resource_sha256"])
         self.code = {
             int(number): self.check_file(path / "code" / f"CODE_{number}.bin", expected)
             for number, expected in provenance["mac_code_sha256"].items()
@@ -139,7 +225,7 @@ class MacintoshEvidence:
                         f"Mac case target changed at {code}:{base:04X}[{index}]")
         for table in citation.get("globals", []):
             start = len(self.globals) + table["a5"]
-            expected = bytes(table["bytes"])
+            expected = bytes.fromhex(table["hex"]) if "hex" in table else bytes(table["bytes"])
             require(0 <= start <= start + len(expected) <= len(self.globals)
                     and self.globals[start:start + len(expected)] == expected,
                     f"Mac global bytes changed at A5{table['a5']:+#x}")
@@ -176,6 +262,81 @@ class MacintoshEvidence:
                 "Mac serialized block order or total changed")
         return sum(sizes)
 
+    def packed_state_copies(self, start, end):
+        data = self.code[8]
+        instructions = list(self.md.disasm_lite(data[start:end], start))
+        address = r"(-\$[a-f0-9]+)\(a5\)"
+        result = []
+        sizes = {"move.b": 1, "move.w": 2, "move.l": 4}
+        for index, (at, _, mnemonic, operands) in enumerate(instructions):
+            if match := re.fullmatch(address + ", " + address, operands):
+                require(mnemonic in sizes,
+                        f"unrecognized packed state scalar at {at:04X}")
+                width = sizes[mnemonic]
+                src, dst = match.groups()
+            elif (mnemonic, operands) == (".byte", "0xa0, 0x2e"):
+                (_, _, load_src, src_op), (_, _, load_dst, dst_op), (_, _, load_size, size_op) = (
+                    instructions[index - 3:index])
+                src_match = re.fullmatch(address + ", a0", src_op)
+                dst_match = re.fullmatch(address + ", a1", dst_op)
+                size_match = re.fullmatch(r"#\$([a-f0-9]+), d0", size_op)
+                require(load_src == load_dst == "lea.l" and src_match and dst_match
+                        and load_size in ("moveq", "move.l") and size_match,
+                        f"unrecognized packed state block copy at {at:04X}")
+                src, dst = src_match[1], dst_match[1]
+                width = int(size_match[1], 16)
+            else:
+                continue
+            source, destination = (int(value.replace("$", "0x"), 16) for value in (src, dst))
+            to_buffer = PACKED_STATE_BASE <= destination < PACKED_STATE_LIMIT
+            live, packed = (source, destination) if to_buffer else (destination, source)
+            require(PACKED_STATE_BASE <= packed <= packed + width <= PACKED_STATE_LIMIT,
+                    f"copy outside packed state at {at:04X}")
+            result.append(([packed - PACKED_STATE_BASE, width, live], to_buffer))
+        return result
+
+    def check_packed_state(self, layout):
+        expected = layout["copies"]
+        forward = set(layout["load_copies_to_buffer"])
+        require(self.packed_state_copies(0x0590, 0x0D84) ==
+                [(copy, True) for copy in expected]
+                and self.packed_state_copies(0x136A, 0x1B5E) ==
+                [(copy, copy[0] in forward) for copy in expected],
+                "Mac save and load state copies changed")
+        offset = 8  # two RNG longs, whose setter/getter calls are checked separately
+        for start, width, _ in expected:
+            require(width > 0 and start == offset, "gap or overlap in Mac packed state")
+            offset += width
+        tail = self.globals[PACKED_STATE_BASE + offset:PACKED_STATE_LIMIT]
+        require(offset == layout["end_of_fields"] and len(tail) == PACKED_STATE_SIZE - offset
+                and not any(tail),
+                "Mac packed state tail extent or initial bytes changed")
+        copies = {start: (width, live) for start, width, live in expected}
+        require(forward <= copies.keys(), "unknown forward copy in Mac load")
+        for extra in layout["mac_only"]:
+            require(copies[extra["offset"]] == (extra["bytes"], extra["a5"]),
+                    "Mac-only field moved in packed state")
+
+
+def check_resource_slices(slices, oracle, windows_doc, win, mac):
+    """Compare the payload installed as the sine quadrant by the three builds."""
+    dos = ROOT / "assets/SHARED.DAT"
+    expected = slices["sha256"]
+    for platform, path, identity in (
+        ("dos", dos if dos.is_file() else None, oracle["SHARED.DAT"]["sha256"]),
+        ("win16", win.root / "assets/SHARED.DAT" if win else None,
+         windows_doc["provenance"]["resource_fixtures"]["SHARED.DAT"]["win16"]),
+    ):
+        if path:
+            data = MacintoshEvidence.check_file(path, identity)
+            start = slices[platform]
+            require(digest(data[start:start + 128]) == expected,
+                    f"{platform} sine-quadrant payload changed")
+    if mac:
+        start = slices["mac"]
+        require(digest(mac.resource[start:start + 128]) == expected,
+                "Mac sine-quadrant payload changed")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -186,8 +347,8 @@ def main():
     windows_doc = read(HERE.parent / "windows" / "differences.json")
     provenance = doc["provenance"]
     require(doc["schema"] == "simant-dos-win16-mac-differences-v1", "unknown comparison schema")
-    require(provenance["dos_oracle_sha256"] ==
-            read(ROOT / "layout/oracle.lock.json")["inputs"]["SIMANT.EXE"]["sha256"],
+    oracle = read(ROOT / "layout/oracle.lock.json")["inputs"]
+    require(provenance["dos_oracle_sha256"] == oracle["SIMANT.EXE"]["sha256"],
             "DOS oracle identity changed")
     for key in ("win16_exe_sha256", "win16_sym_sha256"):
         require(provenance[key] == windows_doc["provenance"][key], f"Win16 identity differs for {key}")
@@ -223,8 +384,12 @@ def main():
                 mac.check(citation)
         if record["id"] == "MakeYardPatch":
             check_yard_witnesses(record["witnesses"])
+            check_first_patch_stamps(record["first_patch_stamps"])
         if mac and "mac_save_chunks" in record:
             mac_save_bytes = mac.check_save_chunks(record["mac_save_chunks"])
+            mac.check_packed_state(record["mac_packed_state"])
+        if "sine_quadrant" in record:
+            check_resource_slices(record["sine_quadrant"], oracle, windows_doc, win, mac)
     print(f"{len(ids)} rule records, {dos_sources} DOS source citations")
     print(", ".join(f"{key}={value}" for key, value in sorted(counts.items())))
     if win:

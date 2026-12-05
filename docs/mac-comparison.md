@@ -9,11 +9,10 @@ regarded a shared edge case as a bug.
 The [comparison registry](../evidence/semantic/mac/differences.json) gives
 DOS source extents, Win16 MAPSYM entries and disassembly, and Macintosh CODE
 resource offsets for every row. The entry names in this document follow
-DOS. Mac names are correspondence labels. A verdict of **identical** covers
-the stated operation on equivalent inputs. **Different** identifies an
-algorithm or constant change. **Open** gives the correspondence and the
-conditions it establishes while leaving the remaining body unclassified.
-The comparison is static. Scheduled traces also depend on inputs, clocks,
+DOS. Mac names are correspondence labels. The 163 records comprise 149
+identical rules, 11 algorithm differences and three constant differences.
+Each verdict covers its stated operation on equivalent inputs. The
+comparison is static. Scheduled traces also depend on inputs, clocks,
 resource contents and both random streams.
 
 ## Differences to carry into a behavioral comparison
@@ -25,8 +24,9 @@ resource contents and both random streams.
 | Both wet and dry water phases require yard terrain. | DoWater checks rain state and enters wet or dry work without the terrain guard. | State and S usage can differ if house terrain is paired with an active rain or drain state. Ordinary reach of those states is open. |
 | The bird tries again after 30 or 20 loop or callback passes. | Both branches schedule Toolbox TickCount + 180. | The retry condition uses a different clock and delay. Per-flight movement and the colony loss rule are shared. |
 | Migration converts vertical pixels with an offset of -66. | Mac uses +190, keeping the divisors and the other axis' combined offset. | Likely window-coordinate adaptation. Compare known patch indices before comparing transfers. |
-| Yard feature scatter draws S(125)+1 and S(61)+1. | The four scatter passes draw S(127)+1 and S(63)+1. | The same seed can produce different terrain. Some Mac multi-tile checks can read past a surface row or resolve the next map's first row. |
-| SaveRec serializes 48,386 bytes and omits the live RNGs. | SAGM writes 49,152 bytes and saves both live RNGs. | Historical files, and their behavior on reload, differ even for matching game state. |
+| Yard feature scatter draws S(125)+1 and S(61)+1. | The four scatter passes draw S(127)+1 and S(63)+1. | The first 2×2 stamp can write across a row or into the black nest. A corner candidate can read past the surface allocation. |
+| SaveRec serializes 48,386 bytes and omits the live RNGs. | SAGM writes 49,152 bytes and saves both live RNGs. Eight saved locations are overwritten in the staging buffer on load. | Historical reload can diverge even from matching state and RNGs at save time. |
+| Bark kinds 0 and 2 share a sound request. Four indoor doorway events share one sound request. | Mac has four distinct bark sound IDs and two doorway sound IDs. | Movement, hazards and conditional bark draws agree. |
 | Win16 bypasses the lesson-43 help interaction. | Mac and DOS require the lesson marker. | Win16 advances one tutorial interaction without waiting for its DOS/Mac predicate. |
 
 ## Step and random streams
@@ -95,10 +95,12 @@ at 9:3136 and 9:4B3C. Win16 6:0571–0581 has only the black increment.
 Invading ants follow the same raid selectors. In black, mode 7 raids in
 at 9:33A0, otherwise they head out at 9:347E. In red, mode 7 raids in at
 9:4DD8, mode 6 with the player in red uses 9:4EB6, and the fallback heads
-out at 9:4FA2. Resident random, drowning, reproductive and egg/queen paths
-have additional rule anchors. Several movement and collision bodies
-still have only selected path coverage. The per-handler verdicts in the
-registry describe the checked part.
+out at 9:4FA2. The movement records cover turns at obstructions, free moves
+and Life/list updates, food pickup, trail writes, transfers, feeding and
+collision dispatch. Red inward digging transfers to the black list at
+tile 0x14. The player movement phase shares the packed target-class check,
+pickup/drop, plane changes, command completion and house hazard tests.
+The host redraw and centering calls retain their platform interfaces.
 
 ## Combat, foraging, excavation and reproduction
 
@@ -108,11 +110,12 @@ registry describe the checked part.
   branch skips R. Mac CODE 9:2AD2 and expanded A5-$2CE/-$2BE, Win16
   6:26F4 and data 10:22C6/22D6. The difference is the source of the draw.
 - Surface StartFightA writes mode 10 and winner scratch, and raises local
-  alarm to at least 40. Foraging uses the shared half-resolution scent
-  addressing and the same ordinary edge and range checks, with the
-  full steering table and collision paths still open. Mac 9:2A30 and
-  11:211E. Food pickup, mode-3 return and scratch 200 are visible at
-  9:24B6–24CC.
+  alarm to at least 40. Foraging scans wrapped half-resolution neighbours
+  in order and keeps the first strictly greatest positive scent. It still
+  takes the first S(8) when that heading is discarded, and draws a second
+  S(8) for an empty neighbourhood. The turn table and edge rules agree.
+  Mac 9:2A30 and 11:211E. Food pickup, mode-3 return and scratch 200 are
+  visible at 9:24B6–24CC.
 - Nest and food trail deposits take the maximum of old and proposed
   values. Home scent drops by one. Trail scent values below eight clear,
   otherwise subtract their half. Alarm addition caps at 200. Alarm
@@ -152,26 +155,41 @@ Mac CODE 12:1F3E, 35C8–3ABC. DOS/Win16 use the same local rules.
 
 | Creature | Checked rule in addition to the phase order | Mac CODE |
 |---|---|---|
-| Spider | User-command branch and shared respawn draws S(300) and S(1024)+512. Full hunting and feeding progression open. | 12:0F22 |
+| Spider | User commands, four-phase crowd defence, prey validation, pursuit, feeding and dying progression agree, including the S draws tied to feeding sounds. | 12:0F22 |
 | Antlions | Shared regeneration, obstruction search, victim admission, active hold, seven-neighbour kill and retract-to-wait rules. | 12:030C |
-| Pillar/sow | Odd-cycle dispatch, terrain split, signed edge margins. Full multi-tile progression open. | 12:07CE |
+| Pillar/sow | Odd-cycle yard work, two-draw edge spawn, six-slot terrain underlay, stalled-head and crowd-death rules, and tail and head writes agree. | 12:07CE |
 | Bird | Flight movement and ceil(n/8) losses agree. Retry timing differs as above. | 12:2D4C |
-| Cat | Heading roll, sit and chase bounds agree in checked paths. Full state history open. | 12:2F1E |
-| Dog | Indoor/outdoor branch at node 38 and heading/follow rolls agree in checked paths. Full state history open. | 12:3144 |
-| Human and mower | Shared transition draws and footfall/mower calls. Footfall uses the same directional rectangle. Mower skips Tutorial and rolls separately for surface ants, spider and player. Grass and route tables open. | 12:2014, 262A, 3430, 353A |
+| Cat | Walking, sit and chase transitions, logical-view meow early return, and 600/200 tick deadlines agree in the ordinary tick range. | 12:2F1E |
+| Dog | Follow rules, movement and frame tables, patch clamps and bark admission agree. Mac uses a different sound-ID mapping. | 12:3144, 3394 |
+| Human and mower | Indoor routes and their data, outdoor transitions, grass-bit consumption and quarter-population loss on off-patch mowing agree. Doorway sound routing differs. | 12:2014, 262A, 3430, 353A |
 | Rain | Shared terrain/debug entry tests and duration 150 + S(150), first draw from a different stream. | 12:1FA6 |
 
-RandYard starts at (11,8), generates 192 patch seeds with the same
-range and transform and chooses the same initial populations. The Mac
-R source differs. RandWorld installs the patch's S seed, initializes
-the spider, builds terrain, clears nest/exit/Life maps and places ants
-and queen pairs in the same broad order. MakeMap branches at
+RandYard starts at (11,8) and generates 192 patch seeds with the same
+range and transform and a different Mac R source. RandWorld installs the
+patch's S seed, initializes the spider, builds terrain, clears nest/exit/Life
+maps, then places ants and queen pairs. The house selector uses the same
+room programs and fixture placements. MakeMap branches at
 `(x << 4) + y > 37`. Mac house and yard builders are at CODE 8:25DC/3112.
-All four yard feature passes use the wider ranges above. For the 2-by-2
-pass, x=127 makes its x+1 row lookup resolve the black nest's row-zero
-pointer. At y=63 the y+1 byte address crosses the surface row. The PC
-ranges avoid both cases. Ordinary overflow writes, complete house
-builders and data parity remain open. Mac 8:3174–31E2, Win16 5:420B–4218.
+
+The static yard witnesses start at the first patch with cleared Life
+and nest maps. The verifier advances past base fill, rock attempts,
+lion placement and sow placement. The two-cell witness also advances past
+all 20 earlier 2×2 attempts. The in-map cells in each witness lie outside
+earlier write footprints, so their dirt tests pass from their base
+terrain or zero-initialized nest bytes.
+
+| Patch seed | First Mac stamp in pass | Effect |
+|---:|---|---|
+| 31 | Two-cell at (127,32) | The right tile 0x25 lands at MapB(0,32). |
+| 36 | 2×2 at (56,63) | The two y+1 stores land in surface cells (57,0) and (58,0). |
+| 301 | 2×2 at (127,50) | The x+1 pointer is MapB row zero. The stamp writes tiles 0x21 and 0x23 there. |
+| 6724 | 2×2 at (127,63) | The third test reads one byte past the 8,192-byte surface allocation. Stores require that byte to pass the dirt test. |
+
+RandWorld clears the nest after the cross-map stamps. The two single-cell
+passes stay in bounds even with the wider ranges. The PC coordinate
+limits avoid all four edge cases. The Mac heap byte at the one-past
+address determines whether the corner witness writes. See Mac CODE
+3:0F74–0FC6, 8:3174–3298, 8:3694–3738 and Win16 5:420B–4276.
 
 ## Food, history, tutorial and saves
 
@@ -183,9 +201,10 @@ builders and data parity remain open. Mac 8:3174–31E2, Win16 5:420B–4218.
 - Food pickup and drop use the same local yard and house tile arithmetic.
   Nest drops still increment the food tally on a saturated tile, and
   eating uses the same counter threshold and 100-health cap.
-  AddFood shares the random placement loop and the 200-attempt initial
-  drop. Exact trigonometric table and complete placement equality remain
-  open. Mac CODE 9:06A2/071A, 9:3892/534C, 9:420E/5ADC and 8:4356.
+  AddFood shares the placement loop, the 200-attempt initial drop and
+  every tile conversion. The three loaded sine-quadrant payloads contain
+  the same 64 words. Mac CODE 9:06A2/071A, 9:3892/534C, 9:420E/5ADC
+  and 8:42F2–44F0.
 - History keeps ten word series in a 64-slot ring with count saturation
   at 63. Score uses the same eight weights and scale 51, the 155/37
   denominators and the 4100/8100 thresholds. Its house edge uses x=2
@@ -202,11 +221,19 @@ builders and data parity remain open. Mac 8:3174–31E2, Win16 5:420B–4218.
 - SAGM writes a 270-byte header, terrain and exit maps, ant list planes,
   five scents, hole maps, yard populations, patch seeds and a 3170-byte
   packed state block. The ordinary write sequence totals 49,152 bytes.
-  It patches the length at file offset four. The state block begins
-  with the Toolbox RNG long and S as a zero-extended long, with score
-  at block offset 40. The load path restores both RNGs. The rest of the
-  mixed-width block and cross-platform checkpoint equivalence remain
-  open. Mac CODE 8:0004/0EA6. [DOS format](formats.md).
+  It patches the length at file offset four. State offsets 0–7 hold the
+  RNGs and offset 40 holds score. The remaining explicit copies include
+  scalar and coordinate state, swarm/corpse/lion buffers, strategy,
+  history, creature underlays and flags. The Mac also saves the display
+  toggle at state offset 2639, which bypasses Life compositing and
+  selects a Toolbox cursor. The 521-byte suffix starts at offset 2649
+  and is initially zero. The packer writes no explicit field there.
+- Load restores both RNGs. Six array copies at offsets 132–531, the
+  spider phase word at 2556 and the display byte at 2639 go from live
+  state to the buffer. This leaves their live values in place during
+  unpack. Each copy-map row in the registry gives the block offset,
+  byte count and live A5 displacement. See Mac CODE 8:0590–0D83
+  and 8:136A–1B5D. [DOS format](formats.md).
 
 ## Reproduce the static checks
 
@@ -222,6 +249,7 @@ With no options the verifier checks the DOS source citations and registry
 identities. The optional Win16 lane checks card instructions against the
 NE image and the bilateral SaveRec descriptors. The Mac lane checks fork
 and resource hashes, decoded instruction anchors, CODE 0 call bindings,
-switch targets, save write sizes and the cited data tables after the CODE 1
-ZERO expansion.
-The extraction can be moved to an ignored worker directory after use.
+switch targets, save sizes, packed-field copy directions, sine payload
+and data tables after the CODE 1 ZERO expansion. The yard witnesses run
+without an emulator. Move the extraction into an ignored worker directory
+if running the repository architecture gate.
