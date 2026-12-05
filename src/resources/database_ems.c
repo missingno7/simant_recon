@@ -39,7 +39,9 @@ void far db_report_read_error(void);
 static int s_8C74;
 int g_389C = 0;
 int g_389E = 0;
-int g_38A0 = 0;
+/* EMS pages (16 KiB each) withheld from the database cache; main sets 8.
+ * db_init_ems_cache subtracts this before limiting the rounded request. */
+int db_ems_reserved_page_count = 0;
 
 /*
  * Release the database EMS handle when present.
@@ -66,7 +68,7 @@ int far db_init_ems_cache(long size)
         return 0;
     ems_query_page_counts();
     pages = (int)((size + 0x3FFF) >> 14);
-    avail = ems_free_page_count - g_38A0;
+    avail = ems_free_page_count - db_ems_reserved_page_count;
     g_389E = avail > pages ? pages : avail;
     if (g_389E < 8) {
         g_389E = 0;

@@ -97,7 +97,7 @@ static void reset(void)
     kbd_last_scan=last_shift=shift_state=0;
     tick_phase=0; timer_busy=mouse_busy=0;
     kbd_pointer_dx=kbd_pointer_dy=kbd_pointer_accel_shift=kbd_pointer_dx_bias=kbd_pointer_dy_bias=0;
-    cursor_drawn_flag=g_4332=cursor_update_lock=cursor_show_level=kbd_pointer_suppressed=0;
+    cursor_drawn_flag=cursor_reshow_shift_state=cursor_update_lock=cursor_show_level=kbd_pointer_suppressed=0;
     mouse_button_state=0; mouse_x_pixels=260; mouse_y_pixels=330;
     input.bios_keyboard_flags=input.bios_keyboard_flags_hi=0;
     input.key_head=input.key_count=input.event_head=input.event_count=0;
@@ -283,9 +283,9 @@ static void test_cursor(void)
     assert(scan(0x51)==0 && mouse_y_pixels==473);
     reset(); mouse_x_pixels=638; kbd_pointer_dx=5; cursor_show_level=1;
     assert(portable_m1b73_queue_runtime_cursor_tick(&runtime) && mouse_x_pixels==639);
-    reset(); cursor_update_lock=1; g_4332=2;
-    assert(portable_m1b73_queue_runtime_cursor_tick(&runtime) && g_4332==1);
-    assert(portable_m1b73_queue_runtime_cursor_tick(&runtime) && g_4332==1 && !renders);
+    reset(); cursor_update_lock=1; cursor_reshow_shift_state=2;
+    assert(portable_m1b73_queue_runtime_cursor_tick(&runtime) && cursor_reshow_shift_state==1);
+    assert(portable_m1b73_queue_runtime_cursor_tick(&runtime) && cursor_reshow_shift_state==1 && !renders);
     reset(); cursor_show_level=1; kbd_pointer_suppressed=1; kbd_pointer_dx=5;
     for(i=0;i<10;++i) assert(portable_m1b73_queue_runtime_cursor_tick(&runtime));
     assert(kbd_pointer_accel_shift==2 && tick_phase==10);

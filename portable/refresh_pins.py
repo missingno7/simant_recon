@@ -143,8 +143,9 @@ def refresh_spans(check):
     symbols = json.loads((ROOT / 'layout/symbols.json').read_text())['data']
     existing = owner_sources(texts, set(document['owner_layout']))
     for alias, fact in document['aliases'].items():
-        if fact['offset'] == 0 and alias in symbols and not existing[fact['owner']]:
-            mappings[fact['owner']] = mappings.get(alias, alias)
+        current_alias = mappings.get(alias, alias)
+        if fact['offset'] == 0 and current_alias in symbols and not existing[fact['owner']]:
+            mappings[fact['owner']] = current_alias
     # layout/symbols.json: clip_window_handles_initialized history explicitly
     # binds the former TU-local s_584C to the DOS 55B3:584C object (g_584C).
     if 's_584C' in document['owner_layout']:

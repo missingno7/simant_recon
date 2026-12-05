@@ -12,6 +12,7 @@ sys.path.insert(0, str(TOOLS))
 import modules
 import semantic
 import symbols
+import export
 from jsonschema import Draft202012Validator
 
 
@@ -203,6 +204,63 @@ class SemanticExport(unittest.TestCase):
         self.assertTrue(all(row["type"]["status"] in {
                                 "from_assembler_definition", "from_assembler_declaration"}
                             for row in globals_ if row["type"].get("assembler_type")))
+
+    def test_interior_views_keep_backing_storage_and_uncertainty(self):
+        rows = {r['id']: r for r in self.topics['globals']['globals']}
+        for name, owner, size in (
+                ('AltHistGraphs', 'HistGraphs', 40),
+                ('gfx_capture_rect_hook', 'driver_callback_table', 4),
+                ('gfx_screen_clip_bottom', 'gfx_screen_clip_list', 2),
+                ('g_5FF8', 'input_event_ring_state', 1)):
+            row = rows[name]
+            self.assertEqual(row['type']['storage_view']['target_symbol'], owner)
+            self.assertEqual(row['size_bytes']['bytes'], size)
+            self.assertEqual(row['owner']['status'], 'canonical_storage_view')
+            if owner in rows:
+                self.assertEqual(row['owner']['canonical_source'], rows[owner]['owner']['canonical_source'])
+            else:
+                self.assertIsNone(row['type']['storage_view']['target_id'])
+                self.assertEqual(row['owner']['canonical_source'], 'src/platform/video/state/driver_callbacks.c')
+        self.assertEqual(rows['g_5FF8']['meaning']['status'], 'missing')
+        self.assertEqual(rows['RedInitOn']['type']['status'], 'conflicting_declarations')
+        self.assertEqual(rows['RedInitOn']['size_bytes']['bytes'], 2)
+        self.assertEqual(rows['gfx_picture_size_hook']['type']['status'], 'conflicting_declarations')
+
+    def test_view_extent_requires_matching_addresses_and_cannot_exceed_owner(self):
+        import copy
+        def row(name, size, source=None):
+            return {'id': name, 'size_bytes': {'bytes': size, 'status': 'missing'}, 'type': {},
+                    'owner': {'status': 'canonical_definition' if source else 'missing',
+                              'canonical_source': source, 'historical_owner': []}}
+        records = [row('cell', None), row('backing', 4, 'src/test.c')]
+        alias = {'kind': 'data', 'alias': '_cell', 'target': '_backing', 'offset': 2,
+                 'view': {'kind': 'test', 'DOS_view_extent_bytes': 3}}
+        syms = {'data': {'cell': {'seg': 1, 'off': 2}, 'backing': {'seg': 1, 'off': 0}}}
+        export.attach_storage_views(records, {'aliases': [alias]}, syms)
+        self.assertIsNone(records[0]['size_bytes']['bytes'])
+        self.assertEqual(records[0]['owner']['status'], 'missing')
+        self.assertNotIn('storage_view', records[0]['type'])
+        alias['offset'] = 1  # stale address mapping: even ownership must not propagate
+        fresh = [row('cell', None), row('backing', 4, 'src/test.c')]
+        export.attach_storage_views(fresh, {'aliases': [alias]}, syms)
+        self.assertEqual(fresh[0]['owner']['status'], 'missing')
+        self.assertNotIn('storage_view', fresh[0]['type'])
+
+    def test_symbolic_masm_initializers_have_directive_width(self):
+        self.assertEqual(export.masm_data_size('table dw a, b, DGROUP:c', 'dw'), 6)
+        self.assertEqual(export.masm_data_size('table dd handler', 'dd'), 4)
+        self.assertIsNone(export.masm_data_size('table dw a(unknown)', 'dw'))
+        self.assertIsNone(export.masm_data_size('table label byte', 'label'))
+        self.assertEqual(export.masm_data_size('ring db 4096 + 18 - 1 dup (0)', 'db'),4113)
+
+    def test_runtime_data_owners_are_pinned_library_publics(self):
+        rows = {r['id']: r for r in self.topics['globals']['globals']}
+        for name in ('_ctype', '_psp', 'errno', 'sys_errlist', 'sys_nerr'):
+            owner = rows[name]['owner']
+            self.assertEqual(owner['status'],'runtime_library_member')
+            self.assertIsNone(owner['canonical_source'])
+            self.assertEqual(owner['runtime_member']['public'],'_' + name)
+            self.assertEqual(rows[name]['meaning']['status'],'runtime_public_evidence')
 
     def test_stale_rng_c_names_resolve_to_runtime_publics_without_fake_function_rows(self):
         rng = self.topics["rng-consumers"]["consumers"]

@@ -8,7 +8,7 @@
  * database/session and never outlive that owner. */
 typedef struct PortableM1B73MouseAsmState {
     uint8_t *cursor_drawn;          /* source cursor_drawn_flag */
-    uint8_t *cursor_event_pending;  /* source g_4332 */
+    uint8_t *cursor_event_pending;  /* source cursor_reshow_shift_state */
     uint8_t *cursor_update_lock;    /* source cursor_update_lock */
     uint16_t *button_state;         /* shared source mouse_button_state word */
     int16_t *x;                     /* shared source mouse_x_pixels */
@@ -42,7 +42,7 @@ extern int16_t mouse_y_pixels;
  * the ASM-owned status word; it avoids a cross-TU uint8_t/uint16_t object type
  * mismatch while retaining the single uint16_t owner. */
 uint8_t portable_m1b73_g9120_low_byte(void);
-extern uint8_t cursor_drawn_flag, g_4332, cursor_update_lock, kbd_saved_bios_bit_20, cursor_show_level, input_hook_install_depth, mouse_driver_type;
+extern uint8_t cursor_drawn_flag, cursor_reshow_shift_state, cursor_update_lock, kbd_saved_bios_bit_20, cursor_show_level, input_hook_install_depth, mouse_driver_type;
 extern uint16_t cursor_alternate_rect_active; /* source hide-rectangle active word */
 extern int16_t cursor_alternate_rect_left[4]; /* contiguous left,top,right,bottom source words */
 extern uint16_t cursor_drawn_left, cursor_drawn_top, cursor_drawn_bottom, cursor_drawn_right, cursor_bitmap_width, cursor_bitmap_height, mouse_cursor_initialized;

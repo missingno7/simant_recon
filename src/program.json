@@ -10118,7 +10118,7 @@
         "/Oe",
         "/Og"
       ],
-      "source_sha256": "7cb52be1f788b04658fc50b77a7ad2a97f6480008a938421e26dd1fe001cda9e",
+      "source_sha256": "ea08909bb030b725768dd1eec68d6fc7f8feb28144c88644d68fbb2ae3c6e30b",
       "unit": "root",
       "summary": "Contains main and the main game loop. It processes command line options, checks configuration and resources, initializes the game and performs shutdown.",
       "windows_group": "SIMANT",
@@ -10743,7 +10743,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "60ff143292b897fb2ef3ee860d21bb8abb463ac704a2abd0280f01fd230c8115",
+      "source_sha256": "23497b6bac87e60d49519a351d701cd9a4a63b99ae283edeaf2182a266c93c9b",
       "unit": "root",
       "summary": "Reads database files through an EMS page cache. It tracks cached pages and validates handles before returning record data.",
       "windows_group": "none (DOS only)",
@@ -11703,7 +11703,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "dd4fad4088929bd7da210ed7a03d31aa1582a14d325282bf47e941399885c78f",
+      "source_sha256": "25e5ec290d5d4d96fe31043baa8daae960520dde1405f56ca7cfa9483a28098d",
       "unit": "root",
       "summary": "Implements DOS mouse, keyboard and timer services. It owns the input queues, hot boxes, cursor save buffer and interrupt handlers.",
       "windows_group": "GR",
@@ -22609,39 +22609,6 @@
   ],
   "aliases": [
     {
-      "alias": "_mem_hook_ralloc",
-      "target": "_mem_hook_ralloc",
-      "offset": 0,
-      "kind": "code",
-      "reason": "same reviewed symbol registry address",
-      "view": {
-        "kind": "same_function_identifier",
-        "rule": "Macro/prototype spelling preserves owner callable identity and DOS ABI."
-      }
-    },
-    {
-      "alias": "_mem_hook_rallocfree",
-      "target": "_mem_hook_rallocfree",
-      "offset": 0,
-      "kind": "code",
-      "reason": "same reviewed symbol registry address",
-      "view": {
-        "kind": "same_function_identifier",
-        "rule": "Macro/prototype spelling preserves owner callable identity and DOS ABI."
-      }
-    },
-    {
-      "alias": "_mem_hook_rallocsettype",
-      "target": "_mem_hook_rallocsettype",
-      "offset": 0,
-      "kind": "code",
-      "reason": "same reviewed symbol registry address",
-      "view": {
-        "kind": "same_function_identifier",
-        "rule": "Macro/prototype spelling preserves owner callable identity and DOS ABI."
-      }
-    },
-    {
       "alias": "_game_speed_delay_table",
       "target": "_GameSpeed",
       "offset": 2,
@@ -22759,17 +22726,6 @@
     {
       "alias": "_yard_message_bitmap_pointer",
       "target": "_g_2A3A",
-      "offset": 0,
-      "kind": "data",
-      "reason": "reviewed source owner/interior view",
-      "view": {
-        "kind": "same_storage_identifier",
-        "rule": "Macro alias when declarations are compatible; otherwise an explicit typed representation/address view. Never add an owner."
-      }
-    },
-    {
-      "alias": "_fd_55B3_38A0",
-      "target": "_g_38A0",
       "offset": 0,
       "kind": "data",
       "reason": "reviewed source owner/interior view",

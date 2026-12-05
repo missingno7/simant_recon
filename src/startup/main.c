@@ -25,7 +25,7 @@ char far *startup_config_strings[] = {
 };
 char g_1CE8 = 0;
 
-extern int far fd_55B3_38A0;
+extern int far db_ems_reserved_page_count;
 extern int far open(char far *name, int mode, ...);
 extern int near errno;
 /*
@@ -95,7 +95,7 @@ void main(int argc, char far * far *argv)
     register unsigned frames;
 
     g_1CE8 = 1;
-    fd_55B3_38A0 = 8;
+    db_ems_reserved_page_count = 8;
     for (i = 0; i < 5; i++) {
         if ((fh[i] = open("install.exe", 0)) <= 0) {
             if (errno == 24) {

@@ -1027,7 +1027,7 @@
     {
       "id": "red-reintroduction",
       "summary": "Full Game home-patch red queen loss may seed a house-edge population when total red colonies was exactly one and current patch is (11,8). Separately, a red yard population going to zero in column 11 causes SimColonies to assign loop y=8 and seed one red colony in columns 2..7, row 0. The assignment changes traversal in the same pass.",
-      "disassembly": "python tools/context.py SimColonies (2059–207F: cmp di,0xb then mov si,8 and SRand1)",
+      "disassembly": "python tools/context.py SimColonies (2059\u2013207F: cmp di,0xb then mov si,8 and SRand1)",
       "citations": [
         {
           "file": "src/simulation/food_water_counts.c",
@@ -1263,17 +1263,17 @@
       "citations": [
         {
           "file": "src/platform/input_timer.asm",
-          "line": 484,
+          "line": 487,
           "anchor": "tick_count_on"
         },
         {
           "file": "src/platform/input_timer.asm",
-          "line": 1106,
+          "line": 1109,
           "anchor": "_TickCount\tproc"
         },
         {
           "file": "src/platform/input_timer.asm",
-          "line": 1153,
+          "line": 1156,
           "anchor": "inc word ptr cs:tick_count"
         }
       ]
@@ -1288,7 +1288,7 @@
       "citations": [
         {
           "file": "src/platform/input_timer.asm",
-          "line": 906,
+          "line": 909,
           "anchor": "with shift state and BIOS tick time"
         },
         {
@@ -1314,22 +1314,22 @@
       "citations": [
         {
           "file": "src/platform/input_timer.asm",
-          "line": 1146,
+          "line": 1149,
           "anchor": "sub word ptr cs:tmr_countdown, 5"
         },
         {
           "file": "src/platform/input_timer.asm",
-          "line": 1157,
+          "line": 1160,
           "anchor": "inc word ptr cs:tick_phase"
         },
         {
           "file": "src/platform/input_timer.asm",
-          "line": 1218,
+          "line": 1221,
           "anchor": "cmp ax, 1Ch"
         },
         {
           "file": "src/platform/input_timer.asm",
-          "line": 1705,
+          "line": 1708,
           "anchor": "mov word ptr cs:tick_phase, ax"
         },
         {

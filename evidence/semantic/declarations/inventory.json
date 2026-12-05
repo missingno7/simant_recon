@@ -62,7 +62,7 @@
     "src/platform/video/state/color_translation.c": "ae973b1b86226c9deac5231b804d12018a213a7b77ee15674ea0e5f4ced3b36a",
     "src/platform/video/state/display_mode.c": "96960d7b6b9676d5d61173ed5fb30eea97444d9e90fd6bc92ad37db026356589",
     "src/platform/video/state/driver_callbacks.c": "dc0c54364a0d09fbd80bc955ef028dc5ef6ed08d27a2f3806404daa6cf830801",
-    "src/resources/database_ems.c": "60ff143292b897fb2ef3ee860d21bb8abb463ac704a2abd0280f01fd230c8115",
+    "src/resources/database_ems.c": "23497b6bac87e60d49519a351d701cd9a4a63b99ae283edeaf2182a266c93c9b",
     "src/resources/database_files.c": "91a4e2dcc4b514ff15cdcacf7284ce6440390b723878726a45a5d879851ce28f",
     "src/resources/database_index.c": "0744e5e7a492e077af6d066bda5421d882c35bf0ccb0444c576c61f0b7c2b4c5",
     "src/resources/database_objects.c": "99d25e8906dc60701546a6aecd0134480db38cc005d24d7e2551cb57b626f13b",
@@ -141,7 +141,7 @@
     "src/startup/application_windows.c": "0ce9b33bd9bade84786fcddd3e07b741802bf7f3e8d83efa76f73ee81a25dce8",
     "src/startup/dos_config.c": "7bdaf6751ef28fb6ef8a5cbe1d506b5dd32a0fcc486c0f662b3a26401229fd4c",
     "src/startup/game_session.c": "c0cd0f9493ae3f7c5ca5d95012e618af8f38cbb868ab1a7b454e079f7ac9ada4",
-    "src/startup/main.c": "7cb52be1f788b04658fc50b77a7ad2a97f6480008a938421e26dd1fe001cda9e",
+    "src/startup/main.c": "ea08909bb030b725768dd1eec68d6fc7f8feb28144c88644d68fbb2ae3c6e30b",
     "src/startup/state/configuration.c": "9217d53df54fcef5c42477f45cd22c8c40be78bdeedfaf662e791ec767c60824",
     "src/startup/state/executable_info.c": "98c51785053fba2b1d916c01fe363be1537543e2fdf459063da96f245f0206cc",
     "src/startup/state/loop_control.c": "400c270dc980cca567572e246870dca23d022ee7bf410bfb97542fe1a491e40a",
@@ -223,7 +223,7 @@
     "src/platform/bios_helpers.asm": "781ce42cfffc4d6a6d18f106249d91cbf561e333055433b4caa0785ebe170f9a",
     "src/platform/byte_order.asm": "545335bd342251a5bb2e44edb2b394bc2b54c879d95ee0c4d6225fde5b119ca8",
     "src/platform/file_helpers.asm": "24ab0f895dab582d183fb5de1a81ebd857ff832f23e660fd15952bcb1b840823",
-    "src/platform/input_timer.asm": "dd4fad4088929bd7da210ed7a03d31aa1582a14d325282bf47e941399885c78f",
+    "src/platform/input_timer.asm": "25e5ec290d5d4d96fe31043baa8daae960520dde1405f56ca7cfa9483a28098d",
     "src/platform/memory_helpers.asm": "29ab3d912a93c6a94e45247cae475775b3aab4d699d078a979e6398e30e2bacb",
     "src/platform/video/adapter_probe.asm": "4160f1b4601de1b1f7a780a8b13d0a4d643c29429731fbae927c26501e251ec6",
     "src/platform/video/bios_bitmap.asm": "4c4c2392b67ec21aada89eaa315b027c2f68fd6f06e2665c375fd5728d3977a2",
@@ -27067,10 +27067,10 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 42,
+      "line": 44,
       "column": 5,
-      "name": "g_38A0",
-      "symbol": "g_38A0",
+      "name": "db_ems_reserved_page_count",
+      "symbol": "db_ems_reserved_page_count",
       "kind": "object",
       "role": "definition",
       "scope": "file",
@@ -27082,12 +27082,12 @@
       "translation_units": [
         "src/resources/database_ems.c"
       ],
-      "source_line": "int g_38A0 = 0;",
+      "source_line": "int db_ems_reserved_page_count = 0;",
       "id": "D00649"
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 47,
+      "line": 49,
       "column": 10,
       "name": "db_free_ems_cache",
       "symbol": "db_free_ems_cache",
@@ -27117,7 +27117,7 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 56,
+      "line": 58,
       "column": 9,
       "name": "db_init_ems_cache",
       "symbol": "db_init_ems_cache",
@@ -27152,7 +27152,7 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 90,
+      "line": 92,
       "column": 5,
       "name": "g_38B6",
       "symbol": "g_38B6",
@@ -27172,7 +27172,7 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 91,
+      "line": 93,
       "column": 5,
       "name": "g_38B8",
       "symbol": "g_38B8",
@@ -27192,7 +27192,7 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 92,
+      "line": 94,
       "column": 5,
       "name": "g_38BA",
       "symbol": "g_38BA",
@@ -27212,7 +27212,7 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 97,
+      "line": 99,
       "column": 16,
       "name": "db_get_ems_page",
       "symbol": "db_get_ems_page",
@@ -27258,7 +27258,7 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 154,
+      "line": 156,
       "column": 13,
       "name": "s_8C76",
       "symbol": "src/resources/database_ems.c::s_8C76",
@@ -27280,7 +27280,7 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 156,
+      "line": 158,
       "column": 9,
       "name": "db_read_cached_range",
       "symbol": "db_read_cached_range",
@@ -27337,7 +27337,7 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 161,
+      "line": 163,
       "column": 10,
       "name": "db_read_at_cursor",
       "symbol": "db_read_at_cursor",
@@ -27389,7 +27389,7 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 166,
+      "line": 168,
       "column": 5,
       "name": "g_390C",
       "symbol": "g_390C",
@@ -27409,7 +27409,7 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 173,
+      "line": 175,
       "column": 9,
       "name": "db_read_cached_range",
       "symbol": "db_read_cached_range",
@@ -27466,7 +27466,7 @@
     },
     {
       "path": "src/resources/database_ems.c",
-      "line": 223,
+      "line": 225,
       "column": 10,
       "name": "db_report_read_error",
       "symbol": "db_report_read_error",
@@ -129772,8 +129772,8 @@
       "path": "src/startup/main.c",
       "line": 28,
       "column": 16,
-      "name": "fd_55B3_38A0",
-      "symbol": "fd_55B3_38A0",
+      "name": "db_ems_reserved_page_count",
+      "symbol": "db_ems_reserved_page_count",
       "kind": "object",
       "role": "declaration",
       "scope": "file",
@@ -129790,7 +129790,7 @@
       "translation_units": [
         "src/startup/main.c"
       ],
-      "source_line": "extern int far fd_55B3_38A0;",
+      "source_line": "extern int far db_ems_reserved_page_count;",
       "id": "D03732"
     },
     {
@@ -257438,9 +257438,9 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 155,
-      "name": "_g_4332",
-      "c_name": "g_4332",
+      "line": 158,
+      "name": "_cursor_reshow_shift_state",
+      "c_name": "cursor_reshow_shift_state",
       "role": "definition",
       "public": false,
       "type": {
@@ -257448,11 +257448,11 @@
         "directive": "db",
         "spelling": "db"
       },
-      "source_line": "_g_4332\t\tdb\t0"
+      "source_line": "_cursor_reshow_shift_state\t\tdb\t0"
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 160,
+      "line": 163,
       "name": "_cursor_update_lock",
       "c_name": "cursor_update_lock",
       "role": "definition",
@@ -257466,7 +257466,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 164,
+      "line": 167,
       "name": "_cursor_alternate_rect_active",
       "c_name": "cursor_alternate_rect_active",
       "role": "definition",
@@ -257480,7 +257480,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 168,
+      "line": 171,
       "name": "_cursor_alternate_rect_left",
       "c_name": "cursor_alternate_rect_left",
       "role": "definition",
@@ -257494,7 +257494,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 172,
+      "line": 175,
       "name": "_cursor_alternate_rect_top",
       "c_name": "cursor_alternate_rect_top",
       "role": "definition",
@@ -257508,7 +257508,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 175,
+      "line": 178,
       "name": "_cursor_alternate_rect_right",
       "c_name": "cursor_alternate_rect_right",
       "role": "definition",
@@ -257522,7 +257522,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 178,
+      "line": 181,
       "name": "_cursor_alternate_rect_bottom",
       "c_name": "cursor_alternate_rect_bottom",
       "role": "definition",
@@ -257536,7 +257536,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 182,
+      "line": 185,
       "name": "_kbd_saved_bios_bit_20",
       "c_name": "kbd_saved_bios_bit_20",
       "role": "definition",
@@ -257550,7 +257550,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 188,
+      "line": 191,
       "name": "_cursor_drawn_left",
       "c_name": "cursor_drawn_left",
       "role": "definition",
@@ -257564,7 +257564,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 193,
+      "line": 196,
       "name": "_cursor_drawn_top",
       "c_name": "cursor_drawn_top",
       "role": "definition",
@@ -257578,7 +257578,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 198,
+      "line": 201,
       "name": "_cursor_drawn_bottom",
       "c_name": "cursor_drawn_bottom",
       "role": "definition",
@@ -257592,7 +257592,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 203,
+      "line": 206,
       "name": "_cursor_drawn_right",
       "c_name": "cursor_drawn_right",
       "role": "definition",
@@ -257606,7 +257606,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 206,
+      "line": 209,
       "name": "_cursor_bitmap_width",
       "c_name": "cursor_bitmap_width",
       "role": "definition",
@@ -257620,7 +257620,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 209,
+      "line": 212,
       "name": "_cursor_bitmap_height",
       "c_name": "cursor_bitmap_height",
       "role": "definition",
@@ -257634,7 +257634,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 214,
+      "line": 217,
       "name": "_mouse_hide_transition_count",
       "c_name": "mouse_hide_transition_count",
       "role": "definition",
@@ -257648,7 +257648,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 217,
+      "line": 220,
       "name": "_mouse_show_call_count",
       "c_name": "mouse_show_call_count",
       "role": "definition",
@@ -257662,7 +257662,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 220,
+      "line": 223,
       "name": "_mouse_refresh_call_count",
       "c_name": "mouse_refresh_call_count",
       "role": "definition",
@@ -257676,7 +257676,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 223,
+      "line": 226,
       "name": "_mouse_cursor_initialized",
       "c_name": "mouse_cursor_initialized",
       "role": "definition",
@@ -257690,7 +257690,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 228,
+      "line": 231,
       "name": "_kbd_pointer_dx",
       "c_name": "kbd_pointer_dx",
       "role": "definition",
@@ -257704,7 +257704,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 232,
+      "line": 235,
       "name": "_kbd_pointer_dy",
       "c_name": "kbd_pointer_dy",
       "role": "definition",
@@ -257718,7 +257718,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 236,
+      "line": 239,
       "name": "_kbd_pointer_accel_shift",
       "c_name": "kbd_pointer_accel_shift",
       "role": "definition",
@@ -257732,7 +257732,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 241,
+      "line": 244,
       "name": "_cursor_show_level",
       "c_name": "cursor_show_level",
       "role": "definition",
@@ -257746,7 +257746,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 245,
+      "line": 248,
       "name": "_kbd_pointer_suppressed",
       "c_name": "kbd_pointer_suppressed",
       "role": "definition",
@@ -257760,7 +257760,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 250,
+      "line": 253,
       "name": "_kbd_pointer_dx_bias",
       "c_name": "kbd_pointer_dx_bias",
       "role": "definition",
@@ -257774,7 +257774,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 254,
+      "line": 257,
       "name": "_kbd_pointer_dy_bias",
       "c_name": "kbd_pointer_dy_bias",
       "role": "definition",
@@ -257788,7 +257788,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 255,
+      "line": 258,
       "name": "SaveUnder",
       "c_name": "SaveUnder",
       "role": "definition",
@@ -257802,7 +257802,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 260,
+      "line": 263,
       "name": "_cursor_putimg_bitmap_pointer",
       "c_name": "cursor_putimg_bitmap_pointer",
       "role": "definition",
@@ -257816,7 +257816,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 266,
+      "line": 269,
       "name": "_cursor_putpic_bitmap_pointer",
       "c_name": "cursor_putpic_bitmap_pointer",
       "role": "definition",
@@ -257830,7 +257830,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 270,
+      "line": 273,
       "name": "_cursor_selected_putimg_pointer",
       "c_name": "cursor_selected_putimg_pointer",
       "role": "definition",
@@ -257844,7 +257844,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 274,
+      "line": 277,
       "name": "_cursor_selected_putpic_pointer",
       "c_name": "cursor_selected_putpic_pointer",
       "role": "definition",
@@ -257858,7 +257858,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 278,
+      "line": 281,
       "name": "_cursor_selected_height",
       "c_name": "cursor_selected_height",
       "role": "definition",
@@ -257872,7 +257872,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 282,
+      "line": 285,
       "name": "_cursor_selected_width",
       "c_name": "cursor_selected_width",
       "role": "definition",
@@ -257886,7 +257886,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 287,
+      "line": 290,
       "name": "_cursor_save_under_offset",
       "c_name": "cursor_save_under_offset",
       "role": "definition",
@@ -257900,7 +257900,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 291,
+      "line": 294,
       "name": "_mouse_driver_type",
       "c_name": "mouse_driver_type",
       "role": "definition",
@@ -257914,7 +257914,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 296,
+      "line": 299,
       "name": "_cursor_current_hotbox_offset",
       "c_name": "cursor_current_hotbox_offset",
       "role": "definition",
@@ -257928,7 +257928,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 303,
+      "line": 306,
       "name": "_mouse_callback_stack_top",
       "c_name": "mouse_callback_stack_top",
       "role": "definition",
@@ -257942,7 +257942,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 307,
+      "line": 310,
       "name": "_input_timer_stack_top",
       "c_name": "input_timer_stack_top",
       "role": "definition",
@@ -257956,7 +257956,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 311,
+      "line": 314,
       "name": "_kbd_scan_hook_stack_top",
       "c_name": "kbd_scan_hook_stack_top",
       "role": "definition",
@@ -257970,7 +257970,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 315,
+      "line": 318,
       "name": "_input_callback_saved_sp",
       "c_name": "input_callback_saved_sp",
       "role": "definition",
@@ -257984,7 +257984,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 319,
+      "line": 322,
       "name": "_input_callback_saved_ss",
       "c_name": "input_callback_saved_ss",
       "role": "definition",
@@ -257998,7 +257998,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 322,
+      "line": 325,
       "name": "_mouse_callback_saved_ss",
       "c_name": "mouse_callback_saved_ss",
       "role": "definition",
@@ -258012,7 +258012,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 325,
+      "line": 328,
       "name": "_mouse_callback_saved_sp",
       "c_name": "mouse_callback_saved_sp",
       "role": "definition",
@@ -258026,7 +258026,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 328,
+      "line": 331,
       "name": "_input_timer_saved_ss",
       "c_name": "input_timer_saved_ss",
       "role": "definition",
@@ -258040,7 +258040,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 331,
+      "line": 334,
       "name": "_input_timer_saved_sp",
       "c_name": "input_timer_saved_sp",
       "role": "definition",
@@ -258054,7 +258054,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 335,
+      "line": 338,
       "name": "_input_hook_install_depth",
       "c_name": "input_hook_install_depth",
       "role": "definition",
@@ -258068,7 +258068,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 339,
+      "line": 342,
       "name": "_kbd_clear_numlock_on_poll",
       "c_name": "kbd_clear_numlock_on_poll",
       "role": "definition",
@@ -258082,7 +258082,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 342,
+      "line": 345,
       "name": "_cursor_hide_underflow_message",
       "c_name": "cursor_hide_underflow_message",
       "role": "definition",
@@ -258096,7 +258096,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 347,
+      "line": 350,
       "name": "_kbd_scan_code_state",
       "c_name": "kbd_scan_code_state",
       "role": "definition",
@@ -258110,7 +258110,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 351,
+      "line": 354,
       "name": "_kbd_keypad_scan_codes",
       "c_name": "kbd_keypad_scan_codes",
       "role": "definition",
@@ -258124,7 +258124,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 356,
+      "line": 359,
       "name": "_kbd_keypad_handler_table",
       "c_name": "kbd_keypad_handler_table",
       "role": "definition",
@@ -258138,7 +258138,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 362,
+      "line": 365,
       "name": "_input_hotbox_dispatch_table",
       "c_name": "input_hotbox_dispatch_table",
       "role": "definition",
@@ -258152,7 +258152,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 372,
+      "line": 375,
       "name": "_cursor_region_queue_pointer",
       "c_name": "cursor_region_queue_pointer",
       "role": "definition",
@@ -258166,7 +258166,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 376,
+      "line": 379,
       "name": "_input_hotbox_overflow_message",
       "c_name": "input_hotbox_overflow_message",
       "role": "definition",
@@ -258180,7 +258180,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 379,
+      "line": 382,
       "name": "_cursor_error_message",
       "c_name": "cursor_error_message",
       "role": "definition",
@@ -258194,7 +258194,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 387,
+      "line": 390,
       "name": "Queue0",
       "c_name": "Queue0",
       "role": "definition",
@@ -258208,7 +258208,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 393,
+      "line": 396,
       "name": "_input_proximity_regions",
       "c_name": "input_proximity_regions",
       "role": "definition",
@@ -258222,7 +258222,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 399,
+      "line": 402,
       "name": "_input_object_hit_regions",
       "c_name": "input_object_hit_regions",
       "role": "definition",
@@ -258236,7 +258236,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 405,
+      "line": 408,
       "name": "_input_cursor_regions",
       "c_name": "input_cursor_regions",
       "role": "definition",
@@ -258250,7 +258250,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 410,
+      "line": 413,
       "name": "_Punt",
       "c_name": "Punt",
       "role": "declaration",
@@ -258263,7 +258263,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 411,
+      "line": 414,
       "name": "_GPutPic",
       "c_name": "GPutPic",
       "role": "declaration",
@@ -258276,7 +258276,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 412,
+      "line": 415,
       "name": "_GPutImg",
       "c_name": "GPutImg",
       "role": "declaration",
@@ -258289,7 +258289,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 413,
+      "line": 416,
       "name": "_debug_message_noop",
       "c_name": "debug_message_noop",
       "role": "declaration",
@@ -258302,7 +258302,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 414,
+      "line": 417,
       "name": "_puts",
       "c_name": "puts",
       "role": "declaration",
@@ -258315,7 +258315,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 477,
+      "line": 480,
       "name": "_timer_wait_countdown_units",
       "c_name": "timer_wait_countdown_units",
       "role": "definition",
@@ -258329,7 +258329,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 478,
+      "line": 481,
       "name": "tmr_countdown",
       "c_name": "tmr_countdown",
       "role": "definition",
@@ -258343,7 +258343,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 479,
+      "line": 482,
       "name": "mickey_mode",
       "c_name": "mickey_mode",
       "role": "definition",
@@ -258357,7 +258357,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 481,
+      "line": 484,
       "name": "old_int08",
       "c_name": "old_int08",
       "role": "definition",
@@ -258371,7 +258371,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 482,
+      "line": 485,
       "name": "tick_phase",
       "c_name": "tick_phase",
       "role": "definition",
@@ -258385,7 +258385,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 483,
+      "line": 486,
       "name": "kbd_hook_on",
       "c_name": "kbd_hook_on",
       "role": "definition",
@@ -258399,7 +258399,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 484,
+      "line": 487,
       "name": "tick_count_on",
       "c_name": "tick_count_on",
       "role": "definition",
@@ -258413,7 +258413,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 485,
+      "line": 488,
       "name": "tick_count",
       "c_name": "tick_count",
       "role": "definition",
@@ -258427,7 +258427,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 486,
+      "line": 489,
       "name": "kbd_busy",
       "c_name": "kbd_busy",
       "role": "definition",
@@ -258441,7 +258441,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 488,
+      "line": 491,
       "name": "mouse_busy",
       "c_name": "mouse_busy",
       "role": "definition",
@@ -258455,7 +258455,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 489,
+      "line": 492,
       "name": "timer_busy",
       "c_name": "timer_busy",
       "role": "definition",
@@ -258469,7 +258469,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 490,
+      "line": 493,
       "name": "shift_state",
       "c_name": "shift_state",
       "role": "definition",
@@ -258483,7 +258483,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 491,
+      "line": 494,
       "name": "last_shift",
       "c_name": "last_shift",
       "role": "definition",
@@ -258497,7 +258497,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 492,
+      "line": 495,
       "name": "old_int09",
       "c_name": "old_int09",
       "role": "definition",
@@ -258511,7 +258511,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 493,
+      "line": 496,
       "name": "old_int15",
       "c_name": "old_int15",
       "role": "definition",
@@ -258525,7 +258525,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 496,
+      "line": 499,
       "name": "_mouse_absent_driver_iret",
       "c_name": "mouse_absent_driver_iret",
       "role": "definition",
@@ -258539,7 +258539,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 501,
+      "line": 504,
       "name": "_mouse_remove_absent_stub",
       "c_name": "mouse_remove_absent_stub",
       "role": "definition",
@@ -258553,7 +258553,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 516,
+      "line": 519,
       "name": "_mouse_initialize_driver",
       "c_name": "mouse_initialize_driver",
       "role": "definition",
@@ -258567,7 +258567,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 579,
+      "line": 582,
       "name": "_mouse_show_cursor",
       "c_name": "mouse_show_cursor",
       "role": "definition",
@@ -258581,7 +258581,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 614,
+      "line": 617,
       "name": "_mouse_cursor_action",
       "c_name": "mouse_cursor_action",
       "role": "definition",
@@ -258595,7 +258595,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 662,
+      "line": 665,
       "name": "_mouse_hide_cursor",
       "c_name": "mouse_hide_cursor",
       "role": "definition",
@@ -258609,7 +258609,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 690,
+      "line": 693,
       "name": "_mouse_begin_screen_access",
       "c_name": "mouse_begin_screen_access",
       "role": "definition",
@@ -258623,7 +258623,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 698,
+      "line": 701,
       "name": "_mouse_end_screen_access",
       "c_name": "mouse_end_screen_access",
       "role": "definition",
@@ -258637,7 +258637,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 709,
+      "line": 712,
       "name": "_mouse_set_cursor_bitmaps",
       "c_name": "mouse_set_cursor_bitmaps",
       "role": "definition",
@@ -258651,7 +258651,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 736,
+      "line": 739,
       "name": "_mouse_set_mickey_ratio",
       "c_name": "mouse_set_mickey_ratio",
       "role": "definition",
@@ -258665,7 +258665,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 749,
+      "line": 752,
       "name": "_mouse_set_double_speed",
       "c_name": "mouse_set_double_speed",
       "role": "definition",
@@ -258679,7 +258679,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 760,
+      "line": 763,
       "name": "_input_install_hooks",
       "c_name": "input_install_hooks",
       "role": "definition",
@@ -258693,7 +258693,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 805,
+      "line": 808,
       "name": "_input_remove_hooks",
       "c_name": "input_remove_hooks",
       "role": "definition",
@@ -258707,7 +258707,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 847,
+      "line": 850,
       "name": "_input_enqueue_event_args",
       "c_name": "input_enqueue_event_args",
       "role": "definition",
@@ -258721,7 +258721,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 863,
+      "line": 866,
       "name": "_input_event_count",
       "c_name": "input_event_count",
       "role": "definition",
@@ -258735,7 +258735,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 869,
+      "line": 872,
       "name": "_input_pop_event",
       "c_name": "input_pop_event",
       "role": "definition",
@@ -258749,7 +258749,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 907,
+      "line": 910,
       "name": "_input_enqueue_event",
       "c_name": "input_enqueue_event",
       "role": "definition",
@@ -258763,7 +258763,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 973,
+      "line": 976,
       "name": "_mouse_mickey_callback",
       "c_name": "mouse_mickey_callback",
       "role": "definition",
@@ -258777,7 +258777,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1017,
+      "line": 1020,
       "name": "_mouse_event_callback",
       "c_name": "mouse_event_callback",
       "role": "definition",
@@ -258791,7 +258791,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1071,
+      "line": 1074,
       "name": "_mouse_refresh_cursor",
       "c_name": "mouse_refresh_cursor",
       "role": "definition",
@@ -258805,7 +258805,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1106,
+      "line": 1109,
       "name": "_TickCount",
       "c_name": "TickCount",
       "role": "definition",
@@ -258819,7 +258819,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1114,
+      "line": 1117,
       "name": "_input_noop_050e",
       "c_name": "input_noop_050e",
       "role": "definition",
@@ -258833,7 +258833,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1120,
+      "line": 1123,
       "name": "_input_noop_050f",
       "c_name": "input_noop_050f",
       "role": "definition",
@@ -258847,7 +258847,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1126,
+      "line": 1129,
       "name": "_input_noop_0510",
       "c_name": "input_noop_0510",
       "role": "definition",
@@ -258861,7 +258861,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1132,
+      "line": 1135,
       "name": "_timer_disable_tick_count",
       "c_name": "timer_disable_tick_count",
       "role": "definition",
@@ -258875,7 +258875,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1139,
+      "line": 1142,
       "name": "_timer_enable_tick_count",
       "c_name": "timer_enable_tick_count",
       "role": "definition",
@@ -258889,7 +258889,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1145,
+      "line": 1148,
       "name": "_timer_input_interrupt",
       "c_name": "timer_input_interrupt",
       "role": "definition",
@@ -258903,7 +258903,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1276,
+      "line": 1279,
       "name": "_kbd_int15_scan_hook",
       "c_name": "kbd_int15_scan_hook",
       "role": "definition",
@@ -258917,7 +258917,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1332,
+      "line": 1335,
       "name": "_kbd_int09_hook",
       "c_name": "kbd_int09_hook",
       "role": "definition",
@@ -258931,7 +258931,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1375,
+      "line": 1378,
       "name": "kbd_last_scan",
       "c_name": "kbd_last_scan",
       "role": "definition",
@@ -258945,7 +258945,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1379,
+      "line": 1382,
       "name": "_kbd_process_scan",
       "c_name": "kbd_process_scan",
       "role": "definition",
@@ -258959,7 +258959,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1716,
+      "line": 1719,
       "name": "_mouse_set_position",
       "c_name": "mouse_set_position",
       "role": "definition",
@@ -258973,7 +258973,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1728,
+      "line": 1731,
       "name": "_mouse_refresh_position",
       "c_name": "mouse_refresh_position",
       "role": "definition",
@@ -258987,7 +258987,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1735,
+      "line": 1738,
       "name": "_mouse_update_position_regs",
       "c_name": "mouse_update_position_regs",
       "role": "definition",
@@ -259001,7 +259001,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1755,
+      "line": 1758,
       "name": "_kbd_dispatch_pointer_action",
       "c_name": "kbd_dispatch_pointer_action",
       "role": "definition",
@@ -259015,7 +259015,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1769,
+      "line": 1772,
       "name": "_kbd_scan_state",
       "c_name": "kbd_scan_state",
       "role": "definition",
@@ -259029,7 +259029,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1783,
+      "line": 1786,
       "name": "_kbd_disable_mouse_emulation",
       "c_name": "kbd_disable_mouse_emulation",
       "role": "definition",
@@ -259043,7 +259043,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1802,
+      "line": 1805,
       "name": "_kbd_enable_mouse_emulation",
       "c_name": "kbd_enable_mouse_emulation",
       "role": "definition",
@@ -259057,7 +259057,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1818,
+      "line": 1821,
       "name": "_hotbox_find_id",
       "c_name": "hotbox_find_id",
       "role": "definition",
@@ -259071,7 +259071,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1840,
+      "line": 1843,
       "name": "_hotbox_initialize_dispatch",
       "c_name": "hotbox_initialize_dispatch",
       "role": "definition",
@@ -259085,7 +259085,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1857,
+      "line": 1860,
       "name": "_hotbox_append",
       "c_name": "hotbox_append",
       "role": "definition",
@@ -259099,7 +259099,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1894,
+      "line": 1897,
       "name": "_hotbox_prepend",
       "c_name": "hotbox_prepend",
       "role": "definition",
@@ -259113,7 +259113,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 1946,
+      "line": 1949,
       "name": "_hotbox_remove_id",
       "c_name": "hotbox_remove_id",
       "role": "definition",
@@ -259127,7 +259127,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 2001,
+      "line": 2004,
       "name": "_hotbox_contains_pointer",
       "c_name": "hotbox_contains_pointer",
       "role": "definition",
@@ -259141,7 +259141,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 2034,
+      "line": 2037,
       "name": "_hotbox_pointer_hit_id",
       "c_name": "hotbox_pointer_hit_id",
       "role": "definition",
@@ -259155,7 +259155,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 2072,
+      "line": 2075,
       "name": "_hotbox_get_rect",
       "c_name": "hotbox_get_rect",
       "role": "definition",
@@ -259169,7 +259169,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 2105,
+      "line": 2108,
       "name": "_hotbox_center_pointer",
       "c_name": "hotbox_center_pointer",
       "role": "definition",
@@ -259183,7 +259183,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 2136,
+      "line": 2139,
       "name": "_hotbox_dispatch_event",
       "c_name": "hotbox_dispatch_event",
       "role": "definition",
@@ -259197,7 +259197,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 2173,
+      "line": 2176,
       "name": "_hotbox_hit_and_callback",
       "c_name": "hotbox_hit_and_callback",
       "role": "definition",
@@ -259211,7 +259211,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 2221,
+      "line": 2224,
       "name": "cursor_mode",
       "c_name": "cursor_mode",
       "role": "definition",
@@ -259225,7 +259225,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 2227,
+      "line": 2230,
       "name": "_mouse_default_cursor_thunk",
       "c_name": "mouse_default_cursor_thunk",
       "role": "definition",
@@ -259239,7 +259239,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 2232,
+      "line": 2235,
       "name": "_mouse_default_cursor_action",
       "c_name": "mouse_default_cursor_action",
       "role": "definition",
@@ -259253,7 +259253,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 2274,
+      "line": 2277,
       "name": "_mouse_draw_default_cursor",
       "c_name": "mouse_draw_default_cursor",
       "role": "definition",
@@ -259267,7 +259267,7 @@
     },
     {
       "path": "src/platform/input_timer.asm",
-      "line": 2394,
+      "line": 2397,
       "name": "_kbd_scroll_lock_state",
       "c_name": "kbd_scroll_lock_state",
       "role": "definition",
@@ -288884,6 +288884,32 @@
             "D06886",
             "D07047",
             "D07123"
+          ]
+        }
+      ]
+    },
+    {
+      "symbol": "db_ems_reserved_page_count",
+      "variants": [
+        {
+          "type": {
+            "kind": "scalar",
+            "name": "signed int",
+            "qualifiers": [
+              "far"
+            ]
+          },
+          "declarations": [
+            "D03732"
+          ]
+        },
+        {
+          "type": {
+            "kind": "scalar",
+            "name": "signed int"
+          },
+          "declarations": [
+            "D00649"
           ]
         }
       ]
@@ -340471,6 +340497,19 @@
     },
     {
       "namespace": "data",
+      "name": "cursor_reshow_shift_state",
+      "alias_of": null,
+      "address": {
+        "seg": 21939,
+        "off": 17202
+      },
+      "declarations": [],
+      "assembler": [
+        188
+      ]
+    },
+    {
+      "namespace": "data",
       "name": "cursor_save_under_offset",
       "alias_of": null,
       "address": {
@@ -340637,6 +340676,20 @@
       "declarations": [
         "D00478",
         "D00629"
+      ],
+      "assembler": []
+    },
+    {
+      "namespace": "data",
+      "name": "db_ems_reserved_page_count",
+      "alias_of": null,
+      "address": {
+        "seg": 21939,
+        "off": 14496
+      },
+      "declarations": [
+        "D00649",
+        "D03732"
       ],
       "assembler": []
     },
@@ -341931,19 +341984,6 @@
     },
     {
       "namespace": "data",
-      "name": "fd_55B3_38A0",
-      "alias_of": null,
-      "address": {
-        "seg": 21939,
-        "off": 14496
-      },
-      "declarations": [
-        "D03732"
-      ],
-      "assembler": []
-    },
-    {
-      "namespace": "data",
       "name": "fontWidth",
       "alias_of": null,
       "address": {
@@ -342037,19 +342077,6 @@
         "D03731"
       ],
       "assembler": []
-    },
-    {
-      "namespace": "data",
-      "name": "g_4332",
-      "alias_of": null,
-      "address": {
-        "seg": 21939,
-        "off": 17202
-      },
-      "declarations": [],
-      "assembler": [
-        188
-      ]
     },
     {
       "namespace": "data",
@@ -347725,39 +347752,6 @@
   ],
   "aliases": [
     {
-      "alias": "_mem_hook_ralloc",
-      "target": "_mem_hook_ralloc",
-      "offset": 0,
-      "kind": "code",
-      "reason": "same reviewed symbol registry address",
-      "view": {
-        "kind": "same_function_identifier",
-        "rule": "Macro/prototype spelling preserves owner callable identity and DOS ABI."
-      }
-    },
-    {
-      "alias": "_mem_hook_rallocfree",
-      "target": "_mem_hook_rallocfree",
-      "offset": 0,
-      "kind": "code",
-      "reason": "same reviewed symbol registry address",
-      "view": {
-        "kind": "same_function_identifier",
-        "rule": "Macro/prototype spelling preserves owner callable identity and DOS ABI."
-      }
-    },
-    {
-      "alias": "_mem_hook_rallocsettype",
-      "target": "_mem_hook_rallocsettype",
-      "offset": 0,
-      "kind": "code",
-      "reason": "same reviewed symbol registry address",
-      "view": {
-        "kind": "same_function_identifier",
-        "rule": "Macro/prototype spelling preserves owner callable identity and DOS ABI."
-      }
-    },
-    {
       "alias": "_game_speed_delay_table",
       "target": "_GameSpeed",
       "offset": 2,
@@ -347875,17 +347869,6 @@
     {
       "alias": "_yard_message_bitmap_pointer",
       "target": "_g_2A3A",
-      "offset": 0,
-      "kind": "data",
-      "reason": "reviewed source owner/interior view",
-      "view": {
-        "kind": "same_storage_identifier",
-        "rule": "Macro alias when declarations are compatible; otherwise an explicit typed representation/address view. Never add an owner."
-      }
-    },
-    {
-      "alias": "_fd_55B3_38A0",
-      "target": "_g_38A0",
       "offset": 0,
       "kind": "data",
       "reason": "reviewed source owner/interior view",

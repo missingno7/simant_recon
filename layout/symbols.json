@@ -35240,6 +35240,18 @@
    ],
    "name_kind": "descriptive"
   },
+  "cursor_reshow_shift_state": {
+   "seg": 21939,
+   "off": 17202,
+   "grounding": "module 1B73 at 1B73:00E4: mov byte ptr [0x4332], 0 (worker rootF)",
+   "history": [
+    {
+     "was": "g_4332",
+     "why": "DOS mouse_show_cursor stores 0 and mouse_hide_cursor stores 1; timer_input_interrupt at root:1B73:059F shifts this byte right and skips the hidden-cursor reshow branch when the result is nonzero, otherwise stores 1 before testing draw/keyboard locks and calling mouse_show_cursor. 2,048 original bounded-region cases in build/workers/unknowns/bounded.json cover all 256 byte values and guards. All established whole-function writers produce only 0/1; intended delay beyond those values is unknown. This names the observed operation, not a recovered API or countdown intent."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
   "cursor_save_under_offset": {
    "seg": 21939,
    "off": 19874,
@@ -35380,6 +35392,18 @@
     {
      "was": "fd_50F6_3B48",
      "why": "50F6:3B48: database_ems derives it from the EMS frame pointer, reads one page into it and returns it to the caller. DOS witnesses: root:19DC:001A db_init_ems_cache, root:19DC:0148 db_get_ems_page."
+    }
+   ],
+   "name_kind": "descriptive"
+  },
+  "db_ems_reserved_page_count": {
+   "seg": 21939,
+   "off": 14496,
+   "grounding": "main: mov es,[83C8] (CONST 55B3); mov es:[38A0],8 - far-declared DGROUP int (worker rootF)",
+   "history": [
+    {
+     "was": "fd_55B3_38A0",
+     "why": "DOS main writes 8 at 55B3:38A0 before startup. Original db_init_ems_cache at root:19DC:006B subtracts this same word from EMS free 16 KiB pages before taking min(rounded request, available); fewer than eight cache pages fails. 175 original bounded cases in build/workers/unknowns/bounded.json establish the reservation effect. The near g_38A0 definition is the existing same-storage alias target, not a second allocation."
     }
    ],
    "name_kind": "descriptive"
@@ -36175,11 +36199,6 @@
    "off": 18578,
    "alias_of": "win_offsets"
   },
-  "fd_55B3_38A0": {
-   "seg": 21939,
-   "off": 14496,
-   "grounding": "main: mov es,[83C8] (CONST 55B3); mov es:[38A0],8 - far-declared DGROUP int (worker rootF)"
-  },
   "fontWidth": {
    "seg": 21939,
    "off": 15838,
@@ -36244,11 +36263,6 @@
    "seg": 21939,
    "off": 7400,
    "grounding": "main: mov byte ptr [1CE8],1 (first statement) (worker rootF)"
-  },
-  "g_4332": {
-   "seg": 21939,
-   "off": 17202,
-   "grounding": "module 1B73 at 1B73:00E4: mov byte ptr [0x4332], 0 (worker rootF)"
   },
   "g_5752": {
    "seg": 21939,

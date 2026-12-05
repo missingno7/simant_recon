@@ -4,7 +4,7 @@
  * recovered field values and their source aliases in one storage location;
  * DOS interrupt-vector words and stacks are intentionally not allocated. */
 extern uint8_t cursor_drawn_flag ;
-extern uint8_t g_4332 ;
+extern uint8_t cursor_reshow_shift_state ;
 extern uint8_t cursor_update_lock ;
 extern uint8_t kbd_saved_bios_bit_20 ;
 extern uint16_t cursor_alternate_rect_active ;
@@ -38,7 +38,7 @@ static const uint8_t *cursor_image;
 static const uint8_t *cursor_mask;
 
 PortableM1B73MouseAsmState portable_m1b73_mouse_asm_state = {
-    &cursor_drawn_flag, &g_4332, &cursor_update_lock, &mouse_button_state, &mouse_x_pixels, &mouse_y_pixels,
+    &cursor_drawn_flag, &cursor_reshow_shift_state, &cursor_update_lock, &mouse_button_state, &mouse_x_pixels, &mouse_y_pixels,
     &cursor_drawn_left, &cursor_drawn_top, &cursor_drawn_right, &cursor_drawn_bottom, &cursor_bitmap_width, &cursor_bitmap_height,
     &mouse_show_call_count, &mouse_refresh_call_count, &mouse_cursor_initialized, &kbd_saved_bios_bit_20, &cursor_show_level, &input_hook_install_depth, &mouse_driver_type,
     &cursor_image, &cursor_mask, 0

@@ -1,0 +1,70 @@
+{
+  "schema": "simant-unknowns-findings-v1",
+  "oracle_sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
+  "verification": "Original-only bounded observations, not an independent-implementation equivalence claim. EMS/allocator callbacks and cursor-region exit boundary are explicit in verify.py.",
+  "reproduce": "python evidence/semantic/unknowns/verify.py",
+  "records": [
+    {
+      "id": "ems-reservation",
+      "symbol": "db_ems_reserved_page_count",
+      "name_kind": "descriptive",
+      "meaning": "Count of 16 KiB EMS pages withheld from the database cache; startup sets 8. Cache allocation is min(rounded requested pages, free pages minus this reserve), and fewer than eight available cache pages fails.",
+      "original_cases": 175,
+      "source": [
+        {
+          "path": "src/resources/database_ems.c",
+          "line": 71,
+          "anchor": "avail = ems_free_page_count - db_ems_reserved_page_count;"
+        },
+        {
+          "path": "src/startup/main.c",
+          "line": 98,
+          "anchor": "db_ems_reserved_page_count = 8;"
+        }
+      ],
+      "limit": "The resource/EMS/allocator boundaries are modeled. No second storage definition, recovered name or new game effect is asserted."
+    },
+    {
+      "id": "cursor-reshow",
+      "symbol": "cursor_reshow_shift_state",
+      "name_kind": "descriptive",
+      "meaning": "Show stores zero and hide stores one. The hidden-cursor INT08 branch shifts this byte right; a nonzero result skips retry, while zero stores one before testing drawn/keyboard suppression and drawing locks and potentially calling show.",
+      "original_cases": 2048,
+      "source": [
+        {
+          "path": "src/platform/input_timer.asm",
+          "line": 1195,
+          "anchor": "shr byte ptr _cursor_reshow_shift_state, 1"
+        }
+      ],
+      "limit": "Only the original 1B73:059F..05CB region executes in the matrix; mouse_show_cursor is an explicit callback. All established whole-function writers produce 0/1; intended longer delay or a producer of larger values remains unknown."
+    },
+    {
+      "id": "unbound-data-consumers",
+      "symbols": [
+        "fd_3D57_049E",
+        "g_5752",
+        "g_575A"
+      ],
+      "finding": "The fresh fixup-verified program graph has no incoming access edges, and a fresh 50-second original Full Game/save replay has zero watched accesses to these three registered extents. This is a bounded negative, not proof of dead data.",
+      "source": [
+        {
+          "path": "src/simulation/tables.c",
+          "line": 141,
+          "anchor": "unsigned char far fd_3D57_049E[8] = {"
+        },
+        {
+          "path": "src/graphics/clip_regions.c",
+          "line": 49,
+          "anchor": "int g_5752[2] = { 0 };"
+        },
+        {
+          "path": "src/graphics/clip_regions.c",
+          "line": 58,
+          "anchor": "int g_575A[12] = { 0 };"
+        }
+      ],
+      "missing": "An independently grounded interior/indexed consumer, escaped-pointer reach, or a DOS-checked correspondence with distinct use. Adjacency and matching zero bytes do not establish purpose."
+    }
+  ]
+}

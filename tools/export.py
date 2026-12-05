@@ -417,7 +417,14 @@ def scalar_size(type_row):
         return None
     if kind == "pointer":
         qualifiers = set(type_row.get("qualifiers", []))
-        return 2 if "near" in qualifiers else 4
+        if "function_near" in qualifiers:
+            return 2
+        if "function_far" in qualifiers:
+            return 4
+        # `T far * near p` is a four-byte pointer stored in near memory.
+        # The pointer node's own qualifier describes p's storage; its pointee
+        # qualifier describes the address held by p. /AL defaults to far.
+        return 2 if "near" in type_row.get("to", {}).get("qualifiers", []) else 4
     if kind == "array":
         dimension = type_row.get("dimension")
         if dimension is None:
@@ -458,6 +465,12 @@ def masm_number(value):
     match = re.fullmatch(r"([0-7]+)[oq]", value, re.I)
     if match:
         return int(match.group(1), 8)
+    # Literal-only arithmetic used by the LZSS allocation. Never evaluate
+    # arbitrary MASM expressions, symbols or Python code.
+    if re.fullmatch(r"[0-9]+(?:\s*[+-]\s*[0-9]+)+", value):
+        parts = re.findall(r"[+-]?\s*[0-9]+", value)
+        result = sum(int(re.sub(r"\s", "", part)) for part in parts)
+        return result if result >= 0 else None
     return None
 
 
@@ -510,6 +523,11 @@ def masm_data_size(source_line, directive):
             return len(item[1:-1].replace(item[0] * 2, item[0]).encode("cp1252"))
         if item == "?" or masm_number(item) is not None:
             return width
+        # A relocation changes the initializer, never the directive's width.
+        # Accept a single symbolic address, including MASM's segment override;
+        # do not interpret macros, aggregate initializers or DUP expressions.
+        if re.fullmatch(r"(?:(?:offset|seg)\s+)?(?:[\w@$?]+:)?[A-Za-z_@$?][\w@$?]*", item, re.I):
+            return width
         return None
 
     items = split_masm_items(match.group(1))
@@ -517,6 +535,99 @@ def masm_data_size(source_line, directive):
         return None
     sizes = [item_size(item) for item in items]
     return None if any(value is None for value in sizes) else sum(sizes)
+
+
+def attach_storage_views(rows, inventory, symbol_registry, storage=None, declarations=None):
+    """Export existing, address-checked views without inventing allocations.
+
+    A view extent is not the owner's allocation size or a recovered C type.
+    Conflicting declarations stay conflicting even when the DOS view is known.
+    """
+    by_name = {row["id"]: row for row in rows}
+    aliases = inventory.get("aliases", [])
+    symbols_ = symbol_registry.get("data", {})
+    # Canonical backing objects need not be historical registered publics.
+    # Recover their binding only from explicit aliases whose independently
+    # registered addresses agree; never from the next symbol or segment gaps.
+    backing = {}
+    if storage is not None and declarations is not None:
+        contracts = storage_owners(storage)
+        definitions = unique_by((d for d in declarations["declarations"]
+            if d["kind"] == "object" and d["role"] == "definition" and d["scope"] == "file"),
+            lambda d: d["name"])
+        for alias in aliases:
+            target = alias.get("target", "").lstrip("_")
+            if target in by_name or target in backing or len(definitions.get(target, [])) != 1:
+                continue
+            anchors = [(a, symbols_.get(a["alias"].lstrip("_"))) for a in aliases
+                       if a.get("kind") == "data" and a.get("target", "").lstrip("_") == target
+                       and isinstance(a.get("offset"), int) and a["offset"] >= 0]
+            bases = {r["seg"] * 16 + r["off"] - a["offset"] for a, r in anchors if r}
+            if len(bases) != 1:
+                continue
+            definition = definitions[target][0]
+            sizes = {c["DOS_extent_bytes"] for c in contracts.get(target, [])
+                     if isinstance(c.get("DOS_extent_bytes"), int)}
+            size = next(iter(sizes)) if len(sizes) == 1 else scalar_size(definition["type"])
+            backing[target] = ({"id": None, "size_bytes": {"bytes": size},
+                "owner": {"canonical_source": definition["path"], "line": definition["line"]}}, bases.pop())
+    for alias in aliases:
+        if alias.get("kind") != "data" or not alias.get("view"):
+            continue
+        name, target = alias["alias"].lstrip("_"), alias["target"].lstrip("_")
+        row, owner = by_name.get(name), by_name.get(target)
+        source_owner = backing.get(target)
+        if owner is None and source_owner:
+            owner = source_owner[0]
+        if row is None or owner is None or row is owner:
+            continue
+        offset = alias.get("offset")
+        named, backed = symbols_.get(name), symbols_.get(target)
+        base = (backed["seg"] * 16 + backed["off"] if backed else source_owner[1] if source_owner else None)
+        if (not named or base is None or not isinstance(offset, int) or offset < 0 or
+                named["seg"] * 16 + named["off"] != base + offset):
+            continue
+        view = {"source": "src/program.json", "alias": alias["alias"],
+                "target_id": owner["id"], "target_symbol": target, "offset_bytes": offset,
+                "reason": alias.get("reason"), **alias["view"]}
+        extent = view.get("DOS_view_extent_bytes")
+        owner_extent = owner["size_bytes"].get("bytes")
+        if isinstance(extent, int) and owner_extent is not None and offset + extent > owner_extent:
+            continue
+        if (isinstance(extent, int) and extent > 0 and
+                (owner_extent is None or offset + extent <= owner_extent)):
+            if row["size_bytes"]["bytes"] is None:
+                row["size_bytes"] = {
+                    "status": "recorded_storage_view_extent", "bytes": extent,
+                    "basis": "Address-checked DOS view in src/program.json; no separate allocation or historical object boundary is implied."}
+        # Attach ownership only when the backing object has a canonical source.
+        # Dynamic/escaped pointer views without a bound owner stay unresolved.
+        if row["owner"]["status"] == "missing" and owner["owner"].get("canonical_source"):
+            row["owner"] = {
+                "status": "canonical_storage_view",
+                "canonical_source": owner["owner"]["canonical_source"],
+                "line": owner["owner"].get("line"),
+                "historical_owner": row["owner"]["historical_owner"],
+                "storage_contracts": [], "storage_view": view,
+                "basis": "Interior view of existing canonical storage; not a separate definition or a historical-owner claim."}
+        row["type"]["storage_view"] = view
+        if row["type"].get("status") == "missing" and view.get("DOS_view_type"):
+            row["type"]["status"] = "recorded_storage_view_type"
+            row["type"]["reason"] = "Address-checked DOS representation type in src/program.json; no new C declaration or independent allocation is implied."
+        if row.get("meaning", {}).get("status") == "missing" and row.get("name_kind") in {"descriptive", "recovered"}:
+            # A named, reviewed interior view has evidence even when no separate
+            # definition exists to carry a comment. Opaque bytes stay missing.
+            expression = view.get("logical_expression")
+            name_record = symbols_.get(name, {})
+            histories = name_record.get("history", [])
+            grounding = (histories[-1].get("why") if histories and row["name_kind"] == "descriptive"
+                         else name_record.get("grounding") if row["name_kind"] == "descriptive" else None)
+            if expression or grounding:
+                row["meaning"] = {"status": "recorded_storage_view", "evidence": [{
+                    "meaning": "; ".join(str(v) for v in (view.get("kind"), expression, grounding) if v),
+                    "source": "src/program.json", "record_id": alias["alias"],
+                    "name_evidence_source": "layout/symbols.json" if grounding else None,
+                    "scope": "Recorded representation/consumer evidence; preserves the view's stated uncertainty and does not establish a new allocation or omitted producer."}]}
 
 
 def assembler_rows_by_name(inventory):
@@ -531,15 +642,51 @@ def assembler_definitions(rows):
             row.get("type", {}).get("directive") not in {"proc"}]
 
 
+def runtime_data_bindings(manifest, symbol_registry):
+    """Use accepted complete runtime segments and exact library PUBDEFs."""
+    from omf import OmfReader
+    runtime = manifest.get("runtime", {})
+    reader = OmfReader(communals=True)
+    libraries = {}
+    for name, pin in runtime.get("libraries", {}).items():
+        raw = Path(pin["path"]).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != pin["sha256"]:
+            raise ValueError("pinned runtime library changed: " + name)
+        libraries[name] = reader.split_library(raw)
+    result = {}
+    data = symbol_registry.get("data", {})
+    for member in runtime.get("members", []) + runtime.get("data_members", []):
+        if not member.get("data_segments"):
+            continue
+        name, raw = libraries[member["library"]][member["module_index"]]
+        if name != member["member"] or hashlib.sha256(raw).hexdigest() != member["member_sha256"]:
+            raise ValueError("pinned runtime member changed: " + member["member"])
+        obj = reader.read(raw, name)
+        placements = {s["segment"]: s for s in member["data_segments"]}
+        for public in obj.publics:
+            name = public["name"][1:] if public["name"].startswith("_") else public["name"]
+            registered, placed = data.get(name), placements.get(public["segment"])
+            if (registered and placed and registered["seg"] * 16 + registered["off"] ==
+                    placed["linear"] + public["offset"]):
+                result[name] = {"library": member["library"], "member": member["member"],
+                    "public": public["name"], "member_sha256": member["member_sha256"],
+                    "segment": public["segment"], "offset": public["offset"],
+                    "binding_source": "layout/manifest.json runtime placements and pinned library PUBDEF"}
+    return result
+
+
 def global_topic(program, declarations, symbol_registry, storage):
     data_rows = program["data"]
     primary = {row["id"]: row for row in data_rows}
     data_decls = [row for row in declarations["declarations"] if row["kind"] == "object"]
     decls_by_name = unique_by(data_decls, lambda row: row["name"])
     asm_by_name = assembler_rows_by_name(declarations)
+    extent_path = ROOT / "evidence/semantic/declarations/extents.json"
+    measured = {row["name"]: row for row in read_json(extent_path)["records"]} if extent_path.is_file() else {}
     meanings = model_meanings()
     ownership = model_ownership_evidence()
     owners = storage_owners(storage)
+    runtime_bindings = runtime_data_bindings(read_json(ROOT / "layout/manifest.json"), symbol_registry)
     readers, writers = defaultdict(list), defaultdict(list)
     for edge in program["edges"]:
         if edge["kind"] not in {"read", "write"} or edge["target"] not in primary:
@@ -642,6 +789,21 @@ def global_topic(program, declarations, symbol_registry, storage):
         if size_info["bytes"] is None and extents and len(set(extents)) == 1:
             size_info = {"status": "canonical_storage_contract_extent", "bytes": extents[0],
                          "basis": "Current canonical source storage view; historical allocation extent is not implied."}
+        measurement = measured.get(name)
+        if size_info["bytes"] is None and definition and measurement:
+            path = definition["path"]
+            if (measurement["path"] != path or
+                    hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != measurement["source_sha256"]):
+                raise ValueError("stale definition extent for " + name + "; run tools/declaration_extents.py --write")
+            size_info = {"status": "compiler_measured_definition_extent", "bytes": measurement["bytes"],
+                         "basis": "Pinned MSC sizeof over the unique canonical definition; not a historical allocation-boundary claim.",
+                         "evidence": {"path": "evidence/semantic/declarations/extents.json", "name": name}}
+        if size_info["bytes"] is None and asm_definition:
+            extent = masm_data_size(asm_definition.get("source_line", ""),
+                                    asm_definition.get("type", {}).get("directive", ""))
+            if extent is not None:
+                size_info = {"status": "derived_from_assembler_definition", "bytes": extent,
+                             "basis": "Width and literal item count of the canonical MASM definition; conflicting C views remain recorded."}
         if type_info["c_type"] is None and owner_evidence:
             declarations_from_contract = {item.get("C_declaration") for item in owner_evidence
                                           if item.get("C_declaration")}
@@ -682,6 +844,15 @@ def global_topic(program, declarations, symbol_registry, storage):
                 meaning_info = {"status": "missing", "evidence": [],
                                 "reason": "No field registry or leading source comment assigns a meaning to this symbol."}
         symbol = symbol_registry.get("data", {}).get(name, {})
+        if name in runtime_bindings:
+            if owner_info["status"] == "missing":
+                owner_info = {**owner_info, "status": "runtime_library_member",
+                              "runtime_member": runtime_bindings[name],
+                              "reason": "Exact public in an accepted pinned runtime data contribution; no game definition is invented."}
+            if meaning_info["status"] == "missing" and symbol.get("grounding"):
+                meaning_info = {"status": "runtime_public_evidence", "evidence": [{
+                    "meaning": symbol["grounding"], "source": "layout/symbols.json",
+                    "record_id": name, "runtime_member": runtime_bindings[name]}]}
         if symbol.get("name_kind") in NAME_KINDS:
             name_kind, name_kind_status = symbol["name_kind"], "recorded"
         elif re.fullmatch(r"(?:g_[0-9A-Fa-f]{4}|fd_[0-9A-Fa-f]{4}_[0-9A-Fa-f]{4})", name):
@@ -712,6 +883,7 @@ def global_topic(program, declarations, symbol_registry, storage):
             "address": {"segment": row.get("seg"), "offset": row.get("off")},
             "classification_reason": row.get("reason"),
         })
+    attach_storage_views(result, read_json(ROOT / "src/program.json"), symbol_registry, storage, declarations)
     aliases = []
     census_aliases = {row["alias"]: row for row in declarations.get("aliases", [])}
     for alias, target in sorted(program["data_aliases"].items()):
@@ -1071,6 +1243,7 @@ def input_paths():
         "evidence/semantic/classification-overrides.json",
         "evidence/semantic/declarations/inventory.json",
         "evidence/semantic/declarations/abi-probe.json",
+        "evidence/semantic/declarations/extents.json",
         "evidence/canonical/storage.json",
         "evidence/semantic/ant-model/fields.json",
         "evidence/semantic/ant-model/state-machines.json",

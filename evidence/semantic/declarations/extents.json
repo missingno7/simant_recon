@@ -1,0 +1,1084 @@
+{
+  "schema": "simant-canonical-definition-extents-v1",
+  "generator": "tools/declaration_extents.py",
+  "scope": "Pinned MSC sizeof over unique current canonical C definitions; source objects and pointer sizes in the DOS ABI, not proof of historical allocation boundaries or complete semantics. No extern-only view, next-symbol gap or candidate-derived expected bytes is used.",
+  "records": [
+    {
+      "name": "AMapPnt",
+      "path": "src/ui/state/view_origins.c",
+      "line": 25,
+      "source_sha256": "7be06607fcab2db754ab742235da1066b41b229e28fe84e3fe1a602a1175f065",
+      "module": "source-owned:point-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(AMapPnt)"
+    },
+    {
+      "name": "BMapPnt",
+      "path": "src/ui/state/view_origins.c",
+      "line": 30,
+      "source_sha256": "7be06607fcab2db754ab742235da1066b41b229e28fe84e3fe1a602a1175f065",
+      "module": "source-owned:point-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(BMapPnt)"
+    },
+    {
+      "name": "CurBalloonPnts",
+      "path": "src/ui/state/balloon_buffers.c",
+      "line": 22,
+      "source_sha256": "64b7fa8f1b28b8c3d6c759556cc692cecf39b70f1b83eb9cc6ec1b44ffbda05e",
+      "module": "source-owned:balloon-buffer-tables",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 24,
+      "expression": "sizeof(CurBalloonPnts)"
+    },
+    {
+      "name": "CurEggPnt",
+      "path": "src/ui/state/balloon_events.c",
+      "line": 48,
+      "source_sha256": "18fa77f5e82cc883f4f51135e85e29a4fde0aaa6d472e9a2da1dc790103a82eb",
+      "module": "source-owned:remaining-ant-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(CurEggPnt)"
+    },
+    {
+      "name": "CurFightPnt",
+      "path": "src/ui/state/balloon_events.c",
+      "line": 59,
+      "source_sha256": "18fa77f5e82cc883f4f51135e85e29a4fde0aaa6d472e9a2da1dc790103a82eb",
+      "module": "source-owned:remaining-ant-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(CurFightPnt)"
+    },
+    {
+      "name": "CurQueenPnt",
+      "path": "src/ui/state/balloon_events.c",
+      "line": 26,
+      "source_sha256": "18fa77f5e82cc883f4f51135e85e29a4fde0aaa6d472e9a2da1dc790103a82eb",
+      "module": "source-owned:remaining-ant-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(CurQueenPnt)"
+    },
+    {
+      "name": "CurRestPnt",
+      "path": "src/ui/state/balloon_events.c",
+      "line": 37,
+      "source_sha256": "18fa77f5e82cc883f4f51135e85e29a4fde0aaa6d472e9a2da1dc790103a82eb",
+      "module": "source-owned:remaining-ant-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(CurRestPnt)"
+    },
+    {
+      "name": "CurYardPnt",
+      "path": "src/simulation/state/yard_game_state.c",
+      "line": 37,
+      "source_sha256": "baac75146196b1a912c0bb1a99637e0454a8bc5e5e3b5b3fc707959b2a8e0ac8",
+      "module": "source-owned:yard-scalars",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(CurYardPnt)"
+    },
+    {
+      "name": "EditMsgDelay",
+      "path": "src/simulation/state/world_totals.c",
+      "line": 29,
+      "source_sha256": "0e471b38e5851156f3d8341b5853f5b69d1a2555fafa04378ec64d3e5ec56f8b",
+      "module": "source-owned:world-output-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(EditMsgDelay)"
+    },
+    {
+      "name": "GameTime",
+      "path": "src/simulation/state/ant_counts_timer.c",
+      "line": 23,
+      "source_sha256": "d4aa6841cd471d94a488fb062ac97cd233728cd997051a4932baf70a53e1a604",
+      "module": "source-owned:ant-counters-timer",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(GameTime)"
+    },
+    {
+      "name": "LastEggPnt",
+      "path": "src/ui/state/balloon_events.c",
+      "line": 43,
+      "source_sha256": "18fa77f5e82cc883f4f51135e85e29a4fde0aaa6d472e9a2da1dc790103a82eb",
+      "module": "source-owned:remaining-ant-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(LastEggPnt)"
+    },
+    {
+      "name": "LastFightPnt",
+      "path": "src/ui/state/balloon_events.c",
+      "line": 54,
+      "source_sha256": "18fa77f5e82cc883f4f51135e85e29a4fde0aaa6d472e9a2da1dc790103a82eb",
+      "module": "source-owned:remaining-ant-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(LastFightPnt)"
+    },
+    {
+      "name": "LastQueenPnt",
+      "path": "src/ui/state/balloon_events.c",
+      "line": 21,
+      "source_sha256": "18fa77f5e82cc883f4f51135e85e29a4fde0aaa6d472e9a2da1dc790103a82eb",
+      "module": "source-owned:remaining-ant-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(LastQueenPnt)"
+    },
+    {
+      "name": "LastRestPnt",
+      "path": "src/ui/state/balloon_events.c",
+      "line": 32,
+      "source_sha256": "18fa77f5e82cc883f4f51135e85e29a4fde0aaa6d472e9a2da1dc790103a82eb",
+      "module": "source-owned:remaining-ant-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(LastRestPnt)"
+    },
+    {
+      "name": "MapPnt",
+      "path": "src/ui/state/view_origins.c",
+      "line": 20,
+      "source_sha256": "7be06607fcab2db754ab742235da1066b41b229e28fe84e3fe1a602a1175f065",
+      "module": "source-owned:point-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(MapPnt)"
+    },
+    {
+      "name": "RMapPnt",
+      "path": "src/ui/state/view_origins.c",
+      "line": 35,
+      "source_sha256": "7be06607fcab2db754ab742235da1066b41b229e28fe84e3fe1a602a1175f065",
+      "module": "source-owned:point-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(RMapPnt)"
+    },
+    {
+      "name": "YMapPnt",
+      "path": "src/ui/state/view_origins.c",
+      "line": 40,
+      "source_sha256": "7be06607fcab2db754ab742235da1066b41b229e28fe84e3fe1a602a1175f065",
+      "module": "source-owned:point-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(YMapPnt)"
+    },
+    {
+      "name": "casteLevels",
+      "path": "src/ui/state/colony_controls.c",
+      "line": 40,
+      "source_sha256": "be035b905fecb0373a019a8e326438ffd811755fadfebda1895fa98656c54346",
+      "module": "source-owned:ant-ui-control-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 6,
+      "expression": "sizeof(casteLevels)"
+    },
+    {
+      "name": "casteVerts",
+      "path": "src/ui/state/colony_controls.c",
+      "line": 73,
+      "source_sha256": "be035b905fecb0373a019a8e326438ffd811755fadfebda1895fa98656c54346",
+      "module": "source-owned:ant-ui-control-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 12,
+      "expression": "sizeof(casteVerts)"
+    },
+    {
+      "name": "caste_knob_center",
+      "path": "src/ui/state/colony_controls.c",
+      "line": 86,
+      "source_sha256": "be035b905fecb0373a019a8e326438ffd811755fadfebda1895fa98656c54346",
+      "module": "source-owned:ant-ui-control-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(caste_knob_center)"
+    },
+    {
+      "name": "clip_rectangle_workspace",
+      "path": "src/graphics/state/clip_buffer.c",
+      "line": 17,
+      "source_sha256": "f0d66aa3b13df2f2d809031419ac36eee82a24215609cb01a0649bc9c49332e1",
+      "module": "source-owned:clip-rect-buffer",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 2048,
+      "expression": "sizeof(clip_rectangle_workspace)"
+    },
+    {
+      "name": "dac_psg_instrument_descriptors",
+      "path": "src/sound/instruments.c",
+      "line": 340,
+      "source_sha256": "c85bf54311d79f16b89592d65d633089289a960226c90999548d566a2e3b4434",
+      "module": "data:55B3@00B8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "bytes": 336,
+      "expression": "sizeof(dac_psg_instrument_descriptors)"
+    },
+    {
+      "name": "dos_files_shortage_format",
+      "path": "src/startup/main.c",
+      "line": 34,
+      "source_sha256": "ea08909bb030b725768dd1eec68d6fc7f8feb28144c88644d68fbb2ae3c6e30b",
+      "module": "root:15F8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og"
+      ],
+      "bytes": 306,
+      "expression": "sizeof(dos_files_shortage_format)"
+    },
+    {
+      "name": "dos_version_string",
+      "path": "src/startup/version.c",
+      "line": 18,
+      "source_sha256": "3fd15df375b5ea1238901c0a10930f11741b2ec0f31be1d6ad9c6a31f3b4d099",
+      "module": "data:55B3@0042",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "bytes": 34,
+      "expression": "sizeof(dos_version_string)"
+    },
+    {
+      "name": "editTileRect",
+      "path": "src/ui/state/view_geometry.c",
+      "line": 30,
+      "source_sha256": "6f0a7c1f7ca25b03fcca5b8044a8cdb69aafee483b34c65f6f432cfd80c92435",
+      "module": "source-owned:ui-geometry-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 8,
+      "expression": "sizeof(editTileRect)"
+    },
+    {
+      "name": "edit_object15_rect",
+      "path": "src/ui/state/view_geometry.c",
+      "line": 35,
+      "source_sha256": "6f0a7c1f7ca25b03fcca5b8044a8cdb69aafee483b34c65f6f432cfd80c92435",
+      "module": "source-owned:ui-geometry-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 8,
+      "expression": "sizeof(edit_object15_rect)"
+    },
+    {
+      "name": "gfx_screen_clip_list",
+      "path": "src/graphics/state/screen_clip.c",
+      "line": 18,
+      "source_sha256": "6222a4b61a3d959864c29fefa02f949359656c587edbdc6cb0696f7b35982e55",
+      "module": "source-owned:screen-clip-list",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 16,
+      "expression": "sizeof(gfx_screen_clip_list)"
+    },
+    {
+      "name": "input_event_ring_state",
+      "path": "src/window/menu_helpers.c",
+      "line": 80,
+      "source_sha256": "a058c437217c8385309d5de1e3cc87fc8ce43615017a9317fcbdd90fed41a9c3",
+      "module": "root:1FD2",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Gs",
+        "/Zi"
+      ],
+      "bytes": 18,
+      "expression": "sizeof(input_event_ring_state)"
+    },
+    {
+      "name": "input_queue",
+      "path": "src/window/menu_helpers.c",
+      "line": 70,
+      "source_sha256": "a058c437217c8385309d5de1e3cc87fc8ce43615017a9317fcbdd90fed41a9c3",
+      "module": "root:1FD2",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Gs",
+        "/Zi"
+      ],
+      "bytes": 112,
+      "expression": "sizeof(input_queue)"
+    },
+    {
+      "name": "knobSize",
+      "path": "src/ui/state/colony_controls.c",
+      "line": 45,
+      "source_sha256": "be035b905fecb0373a019a8e326438ffd811755fadfebda1895fa98656c54346",
+      "module": "source-owned:ant-ui-control-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(knobSize)"
+    },
+    {
+      "name": "mapCursorRect",
+      "path": "src/ui/state/map_rendering.c",
+      "line": 65,
+      "source_sha256": "6350fb638b9c222230352cddd47d65403dba6389c1fc6071657cf1b9edd7f3b9",
+      "module": "source-owned:remaining-window-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 8,
+      "expression": "sizeof(mapCursorRect)"
+    },
+    {
+      "name": "map_viewport_rect",
+      "path": "src/ui/state/view_geometry.c",
+      "line": 25,
+      "source_sha256": "6f0a7c1f7ca25b03fcca5b8044a8cdb69aafee483b34c65f6f432cfd80c92435",
+      "module": "source-owned:ui-geometry-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 8,
+      "expression": "sizeof(map_viewport_rect)"
+    },
+    {
+      "name": "menu_bar_rect",
+      "path": "src/window/state/menu_titles.c",
+      "line": 30,
+      "source_sha256": "0ff125e84208b14388a57013c06a5e7b9335b1ffcca18bec4371f9fb2b0f9eb8",
+      "module": "source-owned:menu-title-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 8,
+      "expression": "sizeof(menu_bar_rect)"
+    },
+    {
+      "name": "midi_event_data_lengths",
+      "path": "src/sound/midi_player.c",
+      "line": 336,
+      "source_sha256": "d4d878801883e32cfdd469190e6db142e0de65d18718004c1bf02bb30b473840",
+      "module": "root:284A",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Gs",
+        "/Zi"
+      ],
+      "bytes": 14,
+      "expression": "sizeof(midi_event_data_lengths)"
+    },
+    {
+      "name": "midi_song_data_segment",
+      "path": "src/sound/midi_player.c",
+      "line": 81,
+      "source_sha256": "d4d878801883e32cfdd469190e6db142e0de65d18718004c1bf02bb30b473840",
+      "module": "root:284A",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Gs",
+        "/Zi"
+      ],
+      "bytes": 2,
+      "expression": "sizeof(midi_song_data_segment)"
+    },
+    {
+      "name": "miniMapCursorRect",
+      "path": "src/ui/state/map_rendering.c",
+      "line": 29,
+      "source_sha256": "6350fb638b9c222230352cddd47d65403dba6389c1fc6071657cf1b9edd7f3b9",
+      "module": "source-owned:remaining-window-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 8,
+      "expression": "sizeof(miniMapCursorRect)"
+    },
+    {
+      "name": "miniMapRect",
+      "path": "src/ui/state/map_rendering.c",
+      "line": 24,
+      "source_sha256": "6350fb638b9c222230352cddd47d65403dba6389c1fc6071657cf1b9edd7f3b9",
+      "module": "source-owned:remaining-window-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 8,
+      "expression": "sizeof(miniMapRect)"
+    },
+    {
+      "name": "modeLevels",
+      "path": "src/ui/state/colony_controls.c",
+      "line": 41,
+      "source_sha256": "be035b905fecb0373a019a8e326438ffd811755fadfebda1895fa98656c54346",
+      "module": "source-owned:ant-ui-control-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 6,
+      "expression": "sizeof(modeLevels)"
+    },
+    {
+      "name": "modeVerts",
+      "path": "src/ui/state/colony_controls.c",
+      "line": 68,
+      "source_sha256": "be035b905fecb0373a019a8e326438ffd811755fadfebda1895fa98656c54346",
+      "module": "source-owned:ant-ui-control-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 12,
+      "expression": "sizeof(modeVerts)"
+    },
+    {
+      "name": "mode_knob_center",
+      "path": "src/ui/state/colony_controls.c",
+      "line": 82,
+      "source_sha256": "be035b905fecb0373a019a8e326438ffd811755fadfebda1895fa98656c54346",
+      "module": "source-owned:ant-ui-control-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(mode_knob_center)"
+    },
+    {
+      "name": "openDBData",
+      "path": "src/resources/state/open_databases.c",
+      "line": 69,
+      "source_sha256": "3acc8fe5a0d385ce33a581caea34f0dc1275859592c2b5862300d01fc2c4315a",
+      "module": "source-owned:database-record-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 496,
+      "expression": "sizeof(openDBData)"
+    },
+    {
+      "name": "opl_carrier_indices",
+      "path": "src/sound/opl2_voices.c",
+      "line": 19,
+      "source_sha256": "0e96c1f5a753f812eebccea0981660f728d7d33aba70c7a8a0d91559292234bf",
+      "module": "root:2815",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Gs",
+        "/Zi"
+      ],
+      "bytes": 9,
+      "expression": "sizeof(opl_carrier_indices)"
+    },
+    {
+      "name": "opl_modulator_indices",
+      "path": "src/sound/opl2_voices.c",
+      "line": 15,
+      "source_sha256": "0e96c1f5a753f812eebccea0981660f728d7d33aba70c7a8a0d91559292234bf",
+      "module": "root:2815",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Gs",
+        "/Zi"
+      ],
+      "bytes": 9,
+      "expression": "sizeof(opl_modulator_indices)"
+    },
+    {
+      "name": "opl_operator_register_offsets",
+      "path": "src/sound/opl2_voices.c",
+      "line": 23,
+      "source_sha256": "0e96c1f5a753f812eebccea0981660f728d7d33aba70c7a8a0d91559292234bf",
+      "module": "root:2815",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Gs",
+        "/Zi"
+      ],
+      "bytes": 18,
+      "expression": "sizeof(opl_operator_register_offsets)"
+    },
+    {
+      "name": "opl_semitone_f_numbers",
+      "path": "src/sound/opl2_voices.c",
+      "line": 27,
+      "source_sha256": "0e96c1f5a753f812eebccea0981660f728d7d33aba70c7a8a0d91559292234bf",
+      "module": "root:2815",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Gs",
+        "/Zi"
+      ],
+      "bytes": 24,
+      "expression": "sizeof(opl_semitone_f_numbers)"
+    },
+    {
+      "name": "out_buffer",
+      "path": "src/ui/state/view_geometry.c",
+      "line": 41,
+      "source_sha256": "6f0a7c1f7ca25b03fcca5b8044a8cdb69aafee483b34c65f6f432cfd80c92435",
+      "module": "source-owned:ui-geometry-state",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 8,
+      "expression": "sizeof(out_buffer)"
+    },
+    {
+      "name": "save_record_table",
+      "path": "src/ui/save_load.c",
+      "line": 924,
+      "source_sha256": "a2489ebb3e04136dc0670337ef475aabac531e04cb0e8ac10b84e49bbc275ff4",
+      "module": "S09:35F5",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Og",
+        "/Oe",
+        "/Zi"
+      ],
+      "bytes": 2464,
+      "expression": "sizeof(save_record_table)"
+    },
+    {
+      "name": "snd_driver_init_table",
+      "path": "src/sound/device_channels.c",
+      "line": 42,
+      "source_sha256": "33f44c2d1bffc42d3eb467115bcc617297b425d445df00e65d8eeec7a3019f9f",
+      "module": "root:277E",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Gs"
+      ],
+      "bytes": 36,
+      "expression": "sizeof(snd_driver_init_table)"
+    },
+    {
+      "name": "snd_driver_probe_table",
+      "path": "src/sound/device_probe.c",
+      "line": 28,
+      "source_sha256": "b4e6c3d1baf615ddc52468a420acc8eb03a286e7600745fda12100992a787776",
+      "module": "root:293A",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Gs",
+        "/Zi"
+      ],
+      "bytes": 36,
+      "expression": "sizeof(snd_driver_probe_table)"
+    },
+    {
+      "name": "snd_driver_stop_table",
+      "path": "src/sound/device_channels.c",
+      "line": 51,
+      "source_sha256": "33f44c2d1bffc42d3eb467115bcc617297b425d445df00e65d8eeec7a3019f9f",
+      "module": "root:277E",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Gs"
+      ],
+      "bytes": 36,
+      "expression": "sizeof(snd_driver_stop_table)"
+    },
+    {
+      "name": "snd_effect_note_table",
+      "path": "src/sound/instruments.c",
+      "line": 155,
+      "source_sha256": "c85bf54311d79f16b89592d65d633089289a960226c90999548d566a2e3b4434",
+      "module": "data:55B3@00B8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "bytes": 448,
+      "expression": "sizeof(snd_effect_note_table)"
+    },
+    {
+      "name": "snd_instrument_descriptors",
+      "path": "src/sound/state/voices_channels.c",
+      "line": 26,
+      "source_sha256": "1fdf96351d6bfe03c4e162ac6aa3db6e4396fe8d820057060938aa74ae8458cc",
+      "module": "source-owned:sound-record-arrays",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 336,
+      "expression": "sizeof(snd_instrument_descriptors)"
+    },
+    {
+      "name": "snd_lpt_instruments",
+      "path": "src/sound/instruments.c",
+      "line": 215,
+      "source_sha256": "c85bf54311d79f16b89592d65d633089289a960226c90999548d566a2e3b4434",
+      "module": "data:55B3@00B8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "bytes": 336,
+      "expression": "sizeof(snd_lpt_instruments)"
+    },
+    {
+      "name": "snd_midi_blaster_instruments",
+      "path": "src/sound/instruments.c",
+      "line": 301,
+      "source_sha256": "c85bf54311d79f16b89592d65d633089289a960226c90999548d566a2e3b4434",
+      "module": "data:55B3@00B8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "bytes": 336,
+      "expression": "sizeof(snd_midi_blaster_instruments)"
+    },
+    {
+      "name": "snd_midi_speaker_instruments",
+      "path": "src/sound/instruments.c",
+      "line": 279,
+      "source_sha256": "c85bf54311d79f16b89592d65d633089289a960226c90999548d566a2e3b4434",
+      "module": "data:55B3@00B8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "bytes": 336,
+      "expression": "sizeof(snd_midi_speaker_instruments)"
+    },
+    {
+      "name": "snd_opl_instruments",
+      "path": "src/sound/instruments.c",
+      "line": 194,
+      "source_sha256": "c85bf54311d79f16b89592d65d633089289a960226c90999548d566a2e3b4434",
+      "module": "data:55B3@00B8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "bytes": 336,
+      "expression": "sizeof(snd_opl_instruments)"
+    },
+    {
+      "name": "snd_regchip_instruments",
+      "path": "src/sound/instruments.c",
+      "line": 322,
+      "source_sha256": "c85bf54311d79f16b89592d65d633089289a960226c90999548d566a2e3b4434",
+      "module": "data:55B3@00B8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "bytes": 336,
+      "expression": "sizeof(snd_regchip_instruments)"
+    },
+    {
+      "name": "snd_speaker_instruments",
+      "path": "src/sound/instruments.c",
+      "line": 172,
+      "source_sha256": "c85bf54311d79f16b89592d65d633089289a960226c90999548d566a2e3b4434",
+      "module": "data:55B3@00B8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "bytes": 336,
+      "expression": "sizeof(snd_speaker_instruments)"
+    },
+    {
+      "name": "snd_tandy_dac_instruments",
+      "path": "src/sound/instruments.c",
+      "line": 257,
+      "source_sha256": "c85bf54311d79f16b89592d65d633089289a960226c90999548d566a2e3b4434",
+      "module": "data:55B3@00B8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "bytes": 336,
+      "expression": "sizeof(snd_tandy_dac_instruments)"
+    },
+    {
+      "name": "snd_tandy_speaker_instruments",
+      "path": "src/sound/instruments.c",
+      "line": 236,
+      "source_sha256": "c85bf54311d79f16b89592d65d633089289a960226c90999548d566a2e3b4434",
+      "module": "data:55B3@00B8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og",
+        "/Zi"
+      ],
+      "bytes": 336,
+      "expression": "sizeof(snd_tandy_speaker_instruments)"
+    },
+    {
+      "name": "snd_voice_slots",
+      "path": "src/sound/state/voices_channels.c",
+      "line": 30,
+      "source_sha256": "1fdf96351d6bfe03c4e162ac6aa3db6e4396fe8d820057060938aa74ae8458cc",
+      "module": "source-owned:sound-record-arrays",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 198,
+      "expression": "sizeof(snd_voice_slots)"
+    },
+    {
+      "name": "spider_composite_bitmap",
+      "path": "src/ui/state/spider_image.c",
+      "line": 22,
+      "source_sha256": "d5e6a1b27ca94272e29616bc675957cdfbaa2323082ac03ad3029af71d0678c7",
+      "module": "source-owned:spider-image",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 6276,
+      "expression": "sizeof(spider_composite_bitmap)"
+    },
+    {
+      "name": "spider_composite_rect",
+      "path": "src/ui/state/spider_image.c",
+      "line": 33,
+      "source_sha256": "d5e6a1b27ca94272e29616bc675957cdfbaa2323082ac03ad3029af71d0678c7",
+      "module": "source-owned:spider-image",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 8,
+      "expression": "sizeof(spider_composite_rect)"
+    },
+    {
+      "name": "startup_config_strings",
+      "path": "src/startup/main.c",
+      "line": 19,
+      "source_sha256": "ea08909bb030b725768dd1eec68d6fc7f8feb28144c88644d68fbb2ae3c6e30b",
+      "module": "root:15F8",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Oe",
+        "/Og"
+      ],
+      "bytes": 20,
+      "expression": "sizeof(startup_config_strings)"
+    },
+    {
+      "name": "win_offsets",
+      "path": "src/window/state/hooks_offsets.c",
+      "line": 22,
+      "source_sha256": "9b5c72bb8cb09e6ca977ae7b4db302741552bb4d13f2236b1e37a16d2892b696",
+      "module": "source-owned:window-initialized-views",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 360,
+      "expression": "sizeof(win_offsets)"
+    },
+    {
+      "name": "window_current_event",
+      "path": "src/window/state/event_records.c",
+      "line": 15,
+      "source_sha256": "2533c31a56d79d1250d8641dd6feedfaa8fc23a0fb4197d6efd9353e69056894",
+      "module": "source-owned:event-records",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 16,
+      "expression": "sizeof(window_current_event)"
+    },
+    {
+      "name": "window_previous_event",
+      "path": "src/window/state/event_records.c",
+      "line": 19,
+      "source_sha256": "2533c31a56d79d1250d8641dd6feedfaa8fc23a0fb4197d6efd9353e69056894",
+      "module": "source-owned:event-records",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 16,
+      "expression": "sizeof(window_previous_event)"
+    },
+    {
+      "name": "window_scroll_arrow_size",
+      "path": "src/window/state/list_arrows.c",
+      "line": 14,
+      "source_sha256": "e69dbebce51195c752f525bd428853085a95d8a0550891407d06ec7f202718ca",
+      "module": "source-owned:storage-list-arrows",
+      "profile": "msc600ax",
+      "flags": [
+        "/AL",
+        "/Os",
+        "/Gs"
+      ],
+      "bytes": 4,
+      "expression": "sizeof(window_scroll_arrow_size)"
+    }
+  ]
+}

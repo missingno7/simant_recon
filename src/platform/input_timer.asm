@@ -152,7 +152,10 @@ _mouse_last_half_mickeys_y		dw	0		; last mickey count y
 ; S00:31AD:013A gfx_planar_pattern_box_raw, S00:31AD:0394
 ; gfx_planar_invert_box_raw.
 _cursor_drawn_flag		db	0		; cursor drawn flag (read by the display drivers)
-_g_4332		db	0
+; Show clears this byte; hide sets 1. The hidden-cursor timer branch shifts
+; right and retries show when the result reaches zero, then stores 1.
+; Known writers only produce 0/1; a longer intended delay is not established.
+_cursor_reshow_shift_state		db	0
 ; input_timer increments/decrements it around event dispatch; mouse and raster
 ; paths test it before drawing or restoring the cursor. DOS: S00:31AD:001C
 ; gfx_planar_dither_box_raw, S00:31AD:013A gfx_planar_pattern_box_raw,
@@ -582,7 +585,7 @@ _mouse_show_cursor	proc	far
 	jne L00E4
 	inc word ptr _mouse_show_call_count+2
 L00E4:
-	mov byte ptr _g_4332, 0
+	mov byte ptr _cursor_reshow_shift_state, 0
 	mov al, byte ptr _cursor_show_level
 	and al, al
 	jne L0120
@@ -661,7 +664,7 @@ _mouse_cursor_action	endp
 ; draw or SaveRec write.
 _mouse_hide_cursor	proc	far
 	mov al, 1
-	mov byte ptr _g_4332, al
+	mov byte ptr _cursor_reshow_shift_state, al
 	test byte ptr _cursor_show_level, 0FFh
 	je L01CA
 	jg L01B3
@@ -1189,9 +1192,9 @@ L057D:
 	call far ptr _mouse_refresh_cursor
 	jmp short L05CB
 L059F:
-	shr byte ptr _g_4332, 1
+	shr byte ptr _cursor_reshow_shift_state, 1
 	jne L05CB
-	mov byte ptr _g_4332, 1
+	mov byte ptr _cursor_reshow_shift_state, 1
 	test byte ptr _cursor_drawn_flag, 0FFh
 	jne L05B8
 	test byte ptr _kbd_pointer_suppressed, 0FFh

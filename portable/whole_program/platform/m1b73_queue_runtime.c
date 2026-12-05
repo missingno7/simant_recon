@@ -441,9 +441,9 @@ int portable_m1b73_queue_runtime_cursor_tick(PortableM1B73QueueRuntime *runtime)
             if (pending) mouse_refresh_cursor();
         }
     } else {
-        g_4332 >>= 1;
-        if (!g_4332) {
-            g_4332 = 1;
+        cursor_reshow_shift_state >>= 1;
+        if (!cursor_reshow_shift_state) {
+            cursor_reshow_shift_state = 1;
             if ((cursor_drawn_flag || !kbd_pointer_suppressed) &&
                 !(runtime->mouse->display_busy && *runtime->mouse->display_busy) && !cursor_update_lock)
                 mouse_show_cursor();
