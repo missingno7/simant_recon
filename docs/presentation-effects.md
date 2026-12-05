@@ -385,6 +385,46 @@ a game, or exit along the quit path. The graph receipt attributes the RNG
 and saved-state descendants through those command boundaries.
 [End-game dialog](../src/ui/scenario_dialogs.c)
 
+## Ordinary-play incidence (2026-12-05)
+
+The original under ideal-v1 completed 36 fresh-game captures: three paired S/R
+continuations, six corpus policies, Sound Modes 0 and 6, and 55,452 completed-step
+intervals. Policies cover long Quick Game, Full Game yard and nest views, Full Game
+play, Experimental painting and interactive play. There are no prepared encounters
+or ANT fixtures. Eighteen additional control-handler observation repeats preserve
+every semantic snapshot and raw span byte; they add no independent exposure.
+[All 27 rates, intervals and per-run receipts](../evidence/semantic/presentation/incidence-results.json)
+
+| Observed operation | Count | Per 1,000 steps (95% seed-cluster bootstrap) |
+|---|---:|---:|
+| Spider palp jitter | 246 | 4.44 (2.92–6.38) |
+| Spider speech deadline roll | 77 | 1.39 (1.30–1.57) |
+| Rain redraw, 28 S draws each | 1,645 | 29.67 (0–68.22) |
+| View-gated cat meow roll | 2,125 | 38.32 (27.16–47.66) |
+| Replacement birth | 2 | 0.036 (0–0.054) |
+
+The two births, both in interactive Sound Mode 0 runs, each retain one new nest
+Life cell at the first and fifth subsequent steps; neither changes terrain. Their
+complete calls consume no S or R draws. There are 33 cat meow early returns, but
+none suppresses an immediate sit/chase in the local comparison retaining the meow
+draw. Speech clears an armed human flag 79 times; 75 retain the clear at both
+follow-ups. Bark requests change the saved deadline 170 times. The registry gives
+the corresponding outcome intervals and censored follow-up denominators.
+
+The sample consumes 7,363,331 S and 307,627 R draws. Registered effect sites account
+for 169,278 S draws and zero R draws, including the cat/human families' ordinary
+decision rolls. Separate complete-call counts include redraw descendants and overlap
+other families. No fight or insanity animation occurs. A zero count over these
+three independent seed clusters bounds the chance of any event in the same policy
+mix by 63.2% (one-sided 95%); the much smaller 0.054/1,000-step intensity bound
+requires a homogeneous Poisson assumption.
+
+These are script- and starting-world-conditional measurements, with coarse intervals
+from only three clusters. Tutorial progression, house transfers/alternate terrain,
+Status and victory/result choices were not exercised. Generated terrain precedes
+the seed intervention. The sample does not estimate freely chosen human policies
+or a distribution of starting maps. [Reproduction and event units](../evidence/semantic/presentation/recipes.md#ordinary-play-incidence)
+
 ## Reproduction and limits
 
 The DOS measurements use the original executable, controlled save inputs and

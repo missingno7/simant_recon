@@ -575,3 +575,14 @@ and passes 22/22 within the 1 ns timestamp bound, with references unchanged. The
 canonical build its references pin was recovered byte-exact and archived under
 `build/reference/provenance/`, and new captures are archived automatically
 (`portable/tests/acceptance/reference_provenance.py`, controls in `test_playback_provenance.py`).
+
+### Presentation effects in ordinary play (2026-12-05)
+
+All 27 effect families were measured in ordinary play on the original executable: 36 runs,
+six scripted play policies, sound off and on, 55,452 steps, no prepared encounters
+(`evidence/semantic/presentation/incidence-results.json`, summary in
+`docs/presentation-effects.md`). The largest stream effects are the human text and audio
+draws (1.2% of all S draws), yard rain (0.6%) and the cat's view-gated roll (0.2%). No R draw
+comes from a presentation site. The fight and insanity animations never fired, and two natural
+births changed Life. Tutorial, score, house and victory paths and free human play were not
+exercised.

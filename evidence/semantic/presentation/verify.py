@@ -68,6 +68,9 @@ def check_registry(doc):
               for row in section if isinstance(row, dict) and "id" in row}
     effects = {row["id"]: row for row in doc["effects"]}
     require(len(effects) == len(doc["effects"]), "Duplicate effect identifier")
+    if "ordinary_incidence_measurements" in doc["references"]:
+        from incidence_evidence import check
+        check(read(HERE / doc["references"]["ordinary_incidence_measurements"]), set(effects))
     require(legacy.keys() <= {row["execution_model"] for row in effects.values()},
             "Some execution-model effects are missing")
     for key, row in effects.items():
@@ -276,9 +279,14 @@ def main():
     parser.add_argument("--coverage-out", type=Path)
     parser.add_argument("--mac-root", type=Path)
     parser.add_argument("--win-root", type=Path)
+    parser.add_argument("--incidence-root", type=Path,
+                        help="Also reconstruct incidence counts from retained raw captures under this repository root")
     args = parser.parse_args()
     doc = read(HERE / "effects.json")
     effects = check_registry(doc)
+    if args.incidence_root:
+        from incidence_evidence import check
+        check(read(HERE / doc["references"]["ordinary_incidence_measurements"]), set(effects), args.incidence_root)
     rows = coverage(doc, effects, read(args.program))
     if args.coverage_out:
         args.coverage_out.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")

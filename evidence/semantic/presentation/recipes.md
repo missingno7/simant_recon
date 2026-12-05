@@ -167,6 +167,81 @@ completed-step observations following each animation. The result uses one
 seeded run as the sample unit for every confidence interval.
 [Published cohort](active-animation-results.json)
 
+## Ordinary-play incidence
+
+The runner uses the same original-DOS capture engine as `python -m oracle capture`.
+It adds authenticated instruction markers, selected scalar reads, and full semantic
+span reads at animation/control entries and returns to the existing ideal-v1 observer.
+It changes no guest state except the oracle's explicit initial S/R seeds; audio
+selection changes only the disposable guest CFG. Overlay markers check a relocated
+96-byte function prefix as well as the instruction at the observed PC.
+
+```powershell
+$work = 'build/workers/incidence'
+python -m evidence.semantic.presentation.incidence --build-observer "$work/observer"
+$observer = "$work/observer/observer-build.json"
+python -m evidence.semantic.presentation.incidence --observer $observer --out "$work/cohort" --samples 3 --jobs 4 --scalar-controls
+python -m evidence.semantic.presentation.incidence --observer $observer --out "$work/control-endpoints" --profiles full-play experiment interactive --samples 3 --jobs 6
+python -m evidence.semantic.presentation.incidence_summary --cohort "$work/cohort" --control-endpoints "$work/control-endpoints" --observer $observer --out "$work/report.json"
+python evidence/semantic/presentation/verify.py --incidence-root .
+```
+
+Use fresh output directories. The published captures use `observer-v2`; its compiled
+`semantic_observer.inc` is regenerated and compared byte-for-byte before reduction.
+The build receipt retains its original broad Python input digest, with that input
+archived beside it. Subsequent runner-only changes leave the compiled extension
+unchanged. The final per-run receipts retain executable, input, binding, trace,
+projection and observation-sidecar hashes.
+
+For a new sample without the optional observation-repeat control, omit
+`--scalar-controls` and the second capture command, and reduce without
+`--control-endpoints`. The reducer otherwise requires all 18 repeated semantic
+streams and raw span files to equal their earlier captures before replacing those
+scalar-only observations. Repeats never increase the sample denominator. The raw
+verification command checks the published receipt tree; use the reducer to produce
+a separate report for a newly collected tree.
+
+The six policies derive from `oracle/scenarios/event-long.json`,
+`evidence/semantic/scheduling/full-views.json`, and the Full Game, Experimental and
+interactive physical-input scripts in `dos/scenarios/`. Full-yard selects Full Game
+and opens Yard at step 48; Quick and yard select Ultra and disable Events through
+ordinary menu input. The three physical-input scripts retain their actions through
+90/90/190 seconds and replace the long dismissal tail/safety exit with a named
+1,000/1,000/2,000-step exit. Full-views ends at 512, yard at 1,536 and Quick at 3,200.
+The recorded commands and admissions establish actual delivery; render-entry counts
+report logical planes/modes, not a census of unclipped pixels.
+
+Exclude startup and the first completed step. Count trace tags `1 <= N < final`,
+with denominator `final-1`. Initial seeds are deterministic samples from Python's
+`Random(20261205)`; each S/R pair is shared across all policies and both sound modes.
+All 36 captures and 18 observation repeats completed. The separate 512-step pilot
+is a marker/projection control and is excluded from estimates.
+
+Each family's event unit is explicit in the result registry. RNG counts bind only
+its registered original call sites; a direct RRand call counts one underlying R
+draw. Source/call-site assignments retain instruction signatures and containing
+function guards. Complete containing-call RNG counts union nested intervals within
+a family; they include other work and overlap other families. They are never added
+to the direct counts. Rain uses exactly 28 draws and ant speech two per event.
+
+Rule outcomes compare entry/return fields, then returned values after one and five
+more steps. Ordinary watched-field retention uses the next outer-pass observations;
+animation and active control transactions use the exact completed-step projection.
+Endpoint agreement does not prove that no intervening write occurred. Input outcomes
+cover the V1 model/control projection specified in `input_endpoint_scope`; omitted
+scratch and renderer-only state are outside that claim. The cat's local comparison
+retains the meow draw and evaluates only the immediately skipped original sit/chase
+predicates. It supplies no original decision to another implementation.
+
+Intervals use 4,000 whole-seed-cluster percentile resamples, pairing all sound/view
+policies. Three clusters limit precision, and fixed scripts can give degenerate
+intervals. Zero-event entries also give a one-sided 95% bound on any event in a
+comparable policy mix. Their Poisson intensity bounds are explicitly conditional on
+that stronger model, not an independence claim about steps. Tutorial, Status,
+victory/result choices, house transfers and alternate starting maps are unexercised.
+Further seeds of these same scripts would refine conditional rates; they would not
+remove those coverage limits. This is the stopping boundary of the bounded sample.
+
 ## Macintosh and Windows static checks
 
 The documented Mac lift-plan location was absent from the reference project.
