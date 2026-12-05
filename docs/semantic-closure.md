@@ -18,18 +18,18 @@ below.
 | Measure | Baseline (2026-12-04) | Now |
 |---|---|---|
 | Exact game functions | 1,638 of 1,644 | 1,638 of 1,644 (no regression) |
-| Address-named functions / data | 68 / 186 | 22 / 9 |
+| Address-named functions / data | 68 / 186 | 22 / 7 |
 | Aliases | 193 | 44 |
 | Named constants (`include/*_ids.h`) | window, string, picture, event, audio, hardware ids | plus 322 ant, world, yard and game constants |
 | Declaration views unified | - | 368 (390 incompatible views documented) |
 | Functions with a purpose comment | few | all but 20 game functions (and the 90 runtime members) |
-| Globals without a recorded meaning | 626 | 12 (sizes 8, types 7, owners 0 missing) |
+| Globals without a recorded meaning | 626 | 12 (every global has a size and owner; 7 type conflicts documented) |
 | Behavioural classification | none | functions 1,714 reviewed / 20 unknown; data 975 / 3 |
 | Storage in `src/unresolved/state` | 10 files, 150 objects | none (subsystem storage files) |
 | Adjacency findings classified | 0 of 81 | 81 of 81 |
 | Presentation effects | 3 known | 27 effect families classified, measured, specified as logical operations and compared on DOS, Win16 and Mac |
 | Verification | raw DOS replays | semantic oracle with levels 1-6; original vs canonical DOS exact under the ideal clock; original vs SDL3 port exact under the portable scheduling profile |
-| Checkpoint | save format only | exact long transfers into the original; machine-only state classified |
+| Checkpoint | save format only | exact long transfers into the original; every extent bound; machine-only state classified |
 | SDL3 port | not building | builds; 10 native suites, 36 acceptance lanes and every source-pinned contract current |
 
 ## Baseline (2026-12-04, commit after `b251141`)
