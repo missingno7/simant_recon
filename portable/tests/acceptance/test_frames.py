@@ -83,7 +83,8 @@ int main(int argc,char **argv) {
         live=copy.deepcopy(stored);live['items'][0].update(verdict=False,category='runtime',slices=[[400,4]])
         bound=bind_reference_policy(live,stored)
         self.assertFalse(bound['items'][0]['verdict']);self.assertEqual(bound['items'][0]['slices'],[[400,4]])
-        self.assertEqual(bound['policy_changes'],[dict(name='counter',recorded='game_state',current='runtime')])
+        self.assertEqual(bound['policy_changes'],[dict(name='counter',recorded='game_state',current='runtime',
+            recorded_verdict=True,current_verdict=False)])
         same=bind_reference_policy(copy.deepcopy(stored),stored)
         self.assertTrue(same['items'][0]['verdict']);self.assertEqual(same['policy_changes'],[])
         tampered=copy.deepcopy(stored);tampered['identity']='0'*64

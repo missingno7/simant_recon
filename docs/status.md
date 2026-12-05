@@ -29,7 +29,7 @@ retain a resolution question; provisional entries are summary/dependency inferen
 
 | Entries | Unknown | Provisional | Reviewed |
 | --- | ---: | ---: | ---: |
-| Functions | 20 | 0 | 1,714 |
+| Functions | 0 | 0 | 1,734 |
 | Data | 3 | 0 | 975 |
 
 Callback edges report possible registered targets, including window drawing and sound/raster

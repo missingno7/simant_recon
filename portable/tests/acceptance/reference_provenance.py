@@ -4,7 +4,10 @@ import json
 import re
 import subprocess
 from functools import lru_cache
+from threading import Lock
 from .state_schema import ROOT, sha
+
+_archive_lock = Lock()
 
 
 @lru_cache(None)
@@ -114,6 +117,39 @@ def archived_build(pin, executable_sha256):
                 old_sha256=pin['sha256'], resolved_sha256=sha(archive),
                 current_path_sha256=sha(ROOT / pin['path']) if (ROOT / pin['path']).is_file() else None,
                 executable_sha256=executable_sha256, proof='Byte-identical recorded report; candidate executable identity agrees with reference.')
+
+
+def archive_build(pin, executable_sha256):
+    """Preserve a new capture's exact report, executable and MAP before retirement."""
+    report_path = ROOT / pin['path']
+    raw = report_path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != pin['sha256']:
+        raise ValueError('Capture build report changed before archival')
+    report = json.loads(raw)
+    candidate = report['link']['candidate_executable']
+    if candidate['sha256'] != executable_sha256:
+        raise ValueError('Capture report belongs to a different DOS executable')
+    payloads = {'build-report.json': raw}
+    for name, source in (('SOURCE.EXE', candidate), ('SOURCE.MAP', report['link']['vectors']['map'])):
+        data = (ROOT / source['path']).read_bytes()
+        if hashlib.sha256(data).hexdigest() != source['sha256']:
+            raise ValueError('Capture playback input changed before archival: ' + name)
+        payloads[name] = data
+    archive = ROOT / 'build/reference/provenance' / pin['sha256']
+    # Recorder lanes share this directory. Validate the complete batch before
+    # writing; never overwrite a damaged archive.
+    with _archive_lock:
+        for name, data in payloads.items():
+            destination = archive / name
+            if destination.exists() and destination.read_bytes() != data:
+                raise ValueError('Changed existing playback archive: ' + str(destination))
+        archive.mkdir(parents=True, exist_ok=True)
+        for name, data in payloads.items():
+            destination = archive / name
+            if not destination.exists():
+                with destination.open('xb') as output:
+                    output.write(data)
+    return archived_build(pin, executable_sha256)
 
 
 def playback_image(pin, executable_sha256):

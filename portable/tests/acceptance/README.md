@@ -191,6 +191,11 @@ DOS executable. The current build report never replaces its expected digest.
 Playback also requires byte-identical `SOURCE.EXE` and `SOURCE.MAP` beside that
 archived report, using its existing executable and map pins, and rebinds the
 observer against the original pinned live-memory images and instructions.
+The recorder archives these three inputs automatically for each new canonical
+capture, checking the execution receipt's report digest and the report's image
+and MAP digests before writing. Existing archive bytes are never overwritten.
+For older captures, recover the exact pinned files from a retained build if
+available; a current build with different digests cannot replace them.
 Immutable references, manifests and captured streams are not rewritten.
 Reclassifying a view needs evidence in its `reason` (for the cursor call
 counters: `evidence/canonical/native-input-irq/cursor-counters.md`).

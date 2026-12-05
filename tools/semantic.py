@@ -54,6 +54,9 @@ DISPOSITIONS = {
     "dos_platform": ("replace_modern", "replace_modern"),
     "hardware_specific": ("omit", "omit"),
     "compiler_runtime_linker": ("replace_modern", "replace_modern"),
+    # The DOS body is empty: the entry returns without any effect, so its behaviour is
+    # fully known. Its original role is not; the name stays address-based.
+    "empty_entry": ("omit", "omit"),
     # Preserve the uncertainty. Migration must not silently discard these entries.
     "unknown": ("reimplement_behaviour", "adapt_representation"),
 }
@@ -869,7 +872,7 @@ def classify_functions(rows, modules_by_key, calls, reads, writes, overrides):
             category, reason = "player_control", "dispatches input or applies a view action"
             basis, evidence = "function_dependencies", ["calls"]
         if OPAQUE.fullmatch(name) and row.get("source_empty"):
-            category, reason = "unknown", "observed empty DOS entry with uncertain purpose"
+            category, reason = "empty_entry", "empty DOS entry without effect; original role unknown"
             basis, evidence = "function_behaviour", ["review"]
         if category == "unknown":
             row["unknown_resolution"] = ("Trace inputs, outputs and all callers of this DOS entry, "

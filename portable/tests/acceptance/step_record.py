@@ -86,6 +86,10 @@ def record(scenario_path, target, build, observer, report, out=None, binding_dum
     rows=read_hashes(capture/'observer.txt.hash',len(state['items']))
     boundary=json.loads((capture/'boundary-manifest.json').read_text())
     execution=json.loads((capture/'execution-report.json').read_text())
+    if target == 'canonical':
+        from portable.tests.acceptance.reference_provenance import archive_build
+        pin = next(p for p in execution['inputs'] if p['path'].endswith('build-report.json'))
+        archive_build(pin, identity['executable_sha256'])
     if execution.get('keyboard_layout') != dict(language='us', layout='us'):
         raise ValueError('Reference effective keyboard layout is not pinned US')
     if ideal:

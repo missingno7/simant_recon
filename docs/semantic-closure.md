@@ -24,13 +24,13 @@ below.
 | Declaration views unified | - | 368 (390 incompatible views documented) |
 | Functions with a purpose comment | few | all but 20 game functions (and the 90 runtime members) |
 | Globals without a recorded meaning | 626 | 12 (every global has a size and owner; 7 type conflicts documented) |
-| Behavioural classification | none | functions 1,714 reviewed / 20 unknown; data 975 / 3 |
+| Behavioural classification | none | functions 1,734 reviewed (20 of them empty entries) / 0 unknown; data 975 / 3 |
 | Storage in `src/unresolved/state` | 10 files, 150 objects | none (subsystem storage files) |
 | Adjacency findings classified | 0 of 81 | 81 of 81 |
 | Presentation effects | 3 known | 27 effect families classified, measured, specified as logical operations and compared on DOS, Win16 and Mac |
 | Verification | raw DOS replays | semantic oracle with levels 1-6; original vs canonical DOS exact under the ideal clock; original vs SDL3 port exact under the portable scheduling profile |
 | Checkpoint | save format only | exact long transfers into the original; every extent bound; machine-only state classified |
-| SDL3 port | not building | builds; 10 native suites, 36 acceptance lanes and every source-pinned contract current |
+| SDL3 port | not building | builds; 10 native suites, 58 acceptance lanes (sound off 18, sound on 18, playback 22) and every source-pinned contract current |
 
 ## Baseline (2026-12-04, commit after `b251141`)
 
@@ -563,3 +563,15 @@ save also stores a display toggle, and eight of its load copies overwrite a stag
 instead of restoring the saved values. A second attempt at the twelve steering constructs and
 six non-exact functions against the reworked source (19 variants) produced no exact
 improvement; they remain recorded historical debt with the reasons in each case.
+
+### Empty entries; playback lane restored (2026-12-05)
+
+The last 20 functions with an `unknown` category have empty DOS bodies and no caller or
+registered address use. Their behaviour is therefore fully known (none), so they now have a
+reviewed category of their own, `empty_entry`, with reimplementation disposition `omit`
+(`tools/semantic.py`). Their original roles are still unknown: they keep address names, and
+their purpose stays listed as missing in the export. The SDL3 port's playback lane runs again
+and passes 22/22 within the 1 ns timestamp bound, with references unchanged. The historical
+canonical build its references pin was recovered byte-exact and archived under
+`build/reference/provenance/`, and new captures are archived automatically
+(`portable/tests/acceptance/reference_provenance.py`, controls in `test_playback_provenance.py`).

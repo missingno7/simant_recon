@@ -1,8 +1,6 @@
 """Independent read-only DOS ISR bindings and instruction mutation controls."""
 import json
-import tempfile
 import unittest
-from pathlib import Path
 
 from .audio_bindings import ENTRIES, timer_binding
 from .capture_dos_steps import capture_addresses
@@ -21,9 +19,18 @@ class TimerBindingControls(unittest.TestCase):
             executable = ROOT / ('assets/SIMANT.EXE' if target == 'original'
                                  else 'build/current/dos/link/SOURCE.EXE')
             frame = manifest.parent / 'capture/exec-simstep.1.bin'
-            if not executable.is_file() or not frame.is_file() or sha(executable) != spec.get('executable_sha256'):
+            if not frame.is_file():
+                continue
+            if target == 'canonical':
+                from .reference_provenance import playback_image, playback_names
+                execution = json.loads((frame.parent / 'execution-report.json').read_text())
+                pin = next(p for p in execution['inputs'] if p['path'].endswith('build-report.json'))
+                executable, _ = playback_image(pin, spec['executable_sha256'])
+            if not executable.is_file() or sha(executable) != spec.get('executable_sha256'):
                 continue
             addresses = capture_addresses(target == 'original', executable)
+            if target == 'canonical':
+                addresses, _ = playback_names(pin, addresses)
             memory = frame.read_bytes()
             cls.frames[target] = memory, memory_base(memory, addresses), addresses
 
