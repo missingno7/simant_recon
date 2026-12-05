@@ -49,7 +49,10 @@ FUNCTIONS = {
     'src/ui/view_dialog_helpers.c': ['ui_pump_events_periodically','ui_pump_events_edge_scroll'],
 }
 
-def main():
+def collect(out=None):
+    if out is not None:
+        import compiler
+        compiler.WORK = Path(out) / 'compiler'
     manifest = modules.load_manifest()
     rows = []
     for source, sites in SITES.items():
@@ -96,6 +99,10 @@ def main():
                  oracle_sha256=image.sha256,
                  effect='Successful path: SP -= AX, SI unchanged; failure transfers to runtime error handling.',
                  instructions=[dict(offset=f'{i.address:04X}',asm=(i.mnemonic+' '+i.op_str).strip()) for i in stack_check])
-    print(json.dumps(dict(schema='simant-event-caller-frames-v1', modules=rows,runtime_stack_check=runtime),indent=2))
+    return dict(schema='simant-event-caller-frames-v1', modules=rows,runtime_stack_check=runtime)
+
+
+def main():
+    print(json.dumps(collect(),indent=2))
 
 if __name__=='__main__':main()

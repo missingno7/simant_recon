@@ -60,6 +60,7 @@ from canonical_native_abi.lexical import expand_shared_headers
 PROJECT=Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'tools'))
 from workspace import prepare_output, retire
+from refresh_pins import CONTRACT_PATHS
 ROOT=PROJECT
 OUT=None
 SDK=None
@@ -150,8 +151,7 @@ def main():
             if sha(provenance.parent/name)!=expected:
                 raise ValueError('third-party source differs from provenance: '+name)
     def current_inputs():
-        paths={ROOT/'src/program.json',PROJECT/'portable/platform.json',PROJECT/'portable/semantic-spans.json',Path(__file__),register_returns.CONTRACT_PATH,
-               integer_frontend.WORD_CONTRACT_PATH,evaluation_order.CONTRACT_PATH}
+        paths={ROOT/'src/program.json',PROJECT/'portable/platform.json',Path(__file__),*CONTRACT_PATHS}
         paths.update(ROOT/u['source'] for u in canonical['modules'])
         paths.update((ROOT/'include').glob('*.h'))
         paths.update(PROJECT/rel for rel in PLATFORM['services']+PLATFORM['headers'])

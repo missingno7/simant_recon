@@ -3,13 +3,17 @@
     python portable/refresh_pins.py            # check and rewrite
     python portable/refresh_pins.py --check    # report only, exit 1 if stale
 
-The port adapts to the reconstruction, never the reverse.  Two port contracts pin
+The port adapts to the reconstruction, never the reverse. Port contracts pin
 canonical source text so that a change under them is noticed:
 
 * ``portable/semantic-spans.json``: the source hash of every file that owns a
   cross-object data span, and the file/line census of the span's consumers;
 * ``evidence/canonical/native-word-intermediates/contracts.json``: the source hash
   of each routine with an instruction-backed 16-bit intermediate.
+* evaluation-order schedules, omitted event caller words, startup stamp residue
+  and register-return repairs under ``evidence/canonical/``.
+* active IRQ suite source pins and the automatic-storage triage census. A census
+  whose reviewed declarations/inventory changed is reported without rewriting it.
 
 A refresh is accepted only when the pinned facts themselves are unchanged: every
 span keeps the same consumer occurrences per file and owner (only line numbers
@@ -24,10 +28,12 @@ import json
 import re
 import subprocess
 import sys
+import importlib.util
 from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'portable'))
 sys.path.insert(0, str(ROOT / 'tools'))
 from canonical_native_abi import semantic_spans  # noqa: E402
@@ -38,6 +44,17 @@ from canonical_native_abi.source_views import top_level_statements  # noqa: E402
 
 SPANS = ROOT / 'portable/semantic-spans.json'
 WORDS = ROOT / 'evidence/canonical/native-word-intermediates/contracts.json'
+EVALUATION = ROOT / 'evidence/canonical/native-evaluation-order/contracts.json'
+EVENT = ROOT / 'evidence/canonical/event-omitted-word/caller-frames.json'
+STAMP = ROOT / 'evidence/canonical/uninitialised-locals/stamp-origin.json'
+RETURNS = ROOT / 'evidence/canonical/native-register-returns/contracts.json'
+IRQ_WORDS = ROOT / 'evidence/canonical/native-input-irq/normal-words-proof.json'
+IRQ_MATRIX = ROOT / 'portable/tests/input_irq/oracle-matrix.json'
+AUTOMATICS = ROOT / 'evidence/canonical/uninitialised-locals/census.json'
+# Active source-pinned build contracts, also included in build input stability.
+CONTRACT_PATHS = (SPANS, WORDS, EVALUATION, EVENT, STAMP, RETURNS)
+SUITE_CONTRACT_PATHS = (IRQ_WORDS, IRQ_MATRIX, AUTOMATICS)
+OUT = ROOT / 'build/current/tests/port-pins'
 
 
 @lru_cache(None)
@@ -122,7 +139,7 @@ def write_like(path, document, raw):
 
 
 def refresh_spans(check):
-    raw = SPANS.read_text(encoding='utf-8')
+    raw = SPANS.read_bytes().decode('utf-8')
     document = json.loads(raw)
     program = json.loads((ROOT / 'src/program.json').read_text())
     texts = {m['source']: (ROOT / m['source']).read_text(encoding='latin1')
@@ -199,7 +216,7 @@ def refresh_spans(check):
 
 
 def refresh_words(check):
-    raw = WORDS.read_text(encoding='utf-8')
+    raw = WORDS.read_bytes().decode('utf-8')
     document = json.loads(raw)
     changed, problems = [], []
     for routine in document['routines']:
@@ -230,10 +247,213 @@ def refresh_words(check):
     return changed, problems
 
 
-def main():
-    check = '--check' in sys.argv[1:]
+def source_tokens(text):
+    # Keep directives (including includes), literals and operators significant.
+    # Unlike definition_sha this also protects callers and declaration order.
+    return [t.text.strip() if t.kind == 'pp' else t.text for t in csrc.tokenize(text)
+            if t.kind not in {'ws', 'nl', 'cmt'}]
+
+
+def asm_tokens(text, mapping):
+    """Keep MASM statement boundaries/literals; discard only whitespace/comments."""
+    pattern = r"'[^']*'|\"[^\"]*\"|;[^\r\n]*|[A-Za-z_@$?][\w@$?]*|\d[\w]*|[^\s]"
+    mapping = {**mapping, **{'_' + a: '_' + b for a, b in mapping.items()}}
+    return [tuple(mapping.get(t, t) for t in re.findall(pattern, line) if not t.startswith(';'))
+            for line in text.splitlines() if re.sub(r';.*', '', line).strip()]
+
+
+def prove_sources(rows, field='source_sha256'):
+    """Compare each actual pinned revision, never the current HEAD as a proxy."""
+    mappings, changed = {}, []
+    for row in rows:
+        path, digest = row['source'], row[field]
+        if sha_file(path) == digest:
+            continue
+        revision, old = pinned_source(path, digest)
+        mapping = recorded_renames(revision)
+        now = (ROOT / path).read_bytes().decode('latin1')
+        same = (asm_tokens(old, mapping) == asm_tokens(now, {}) if path.endswith('.asm') else
+                source_tokens(rename(old, mapping)) == source_tokens(now))
+        if not same:
+            raise ValueError('source tokens changed; review contract: ' + path)
+        mappings.update(mapping)
+        changed.append(path)
+    return mappings, sorted(set(changed))
+
+
+def rename_evidence(value, mapping, key=None):
+    """Transport registered C and OMF spellings, leaving prose/literals alone."""
+    if isinstance(value, dict):
+        return {mapping.get(k, k): rename_evidence(v, mapping, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [rename_evidence(v, mapping, key) for v in value]
+    if isinstance(value, str) and key == 'target':
+        return {**mapping, **{'_' + a: '_' + b for a, b in mapping.items()}}.get(value, value)
+    if isinstance(value, str) and key == 'asm':
+        names = {**mapping, **{'_' + a: '_' + b for a, b in mapping.items()}}
+        return re.sub(r"'[^']*'|\"[^\"]*\"|[A-Za-z_@$?][\w@$?]*",
+                      lambda m: names.get(m[0], m[0]), value)
+    if isinstance(value, str) and key in {'function', 'expression', 'events', 'effects'}:
+        return rename(value, {**mapping, **{'_' + a: '_' + b for a, b in mapping.items()}})
+    return value
+
+
+def evidence_pin(path, consumer, constant):
+    text = consumer.read_bytes().decode('utf-8')
+    pattern = r"(" + re.escape(constant) + r"\s*=\s*['\"])([0-9a-f]{64})(['\"])"
+    match = re.search(pattern, text)
+    if not match or match[2] != hashlib.sha256(path.read_bytes()).hexdigest():
+        raise ValueError('evidence digest changed; review contract: ' + str(path))
+    return text, pattern
+
+
+def publish_evidence(path, document, raw, consumer=None, constant=None):
+    if consumer:
+        text, pattern = evidence_pin(path, consumer, constant)
+    write_like(path, document, raw)
+    if consumer:
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        consumer.write_bytes(re.sub(pattern, lambda m: m[1] + digest + m[3], text).encode('utf-8'))
+
+
+def refresh_evaluation(check):
+    raw = EVALUATION.read_bytes().decode('utf-8'); document = json.loads(raw)
+    try:
+        mapping, changed = prove_sources(document['modules'] + document['regions'])
+        if not changed: return [], []
+        if not check:
+            from portable.tests.evaluation_order.census import refresh_contract
+            document = rename_evidence(document, mapping)
+            out = OUT / 'evaluation-order'; out.mkdir(parents=True, exist_ok=True)
+            receipt = refresh_contract(document, out)
+            (out / 'refresh.json').write_text(json.dumps(receipt, indent=2) + '\n')
+            write_like(EVALUATION, document, raw)
+        return ['evaluation-order ' + p for p in changed], []
+    except Exception as exc:
+        return [], ['evaluation-order: ' + str(exc)]
+
+
+def refresh_event(check):
+    raw = EVENT.read_bytes().decode('utf-8'); document = json.loads(raw)
+    consumer = ROOT / 'portable/canonical_native_abi/m1b73_event_source.py'
+    try:
+        evidence_pin(EVENT, consumer, 'CONTRACT_SHA256')
+        mapping, changed = prove_sources(document['modules'])
+        if not changed: return [], []
+        if not check:
+            spec = importlib.util.spec_from_file_location('event_caller_frames', EVENT.with_name('caller_frames.py'))
+            collector = importlib.util.module_from_spec(spec); spec.loader.exec_module(collector)
+            fresh = collector.collect(OUT / 'event-frames')
+            before = rename_evidence(document, mapping)
+            # /Zi line/symbol records may change; every function's strict proof,
+            # instruction, ordered fixup and caller-site fact must remain equal.
+            for old, new in zip(before['modules'], fresh['modules']):
+                for field in ('source_sha256', 'object_sha256'):
+                    old[field] = new[field]
+            if before != fresh:
+                raise ValueError('recompiled caller-frame evidence changed')
+            publish_evidence(EVENT, fresh, raw, consumer, 'CONTRACT_SHA256')
+        return ['event caller-frame ' + p for p in changed], []
+    except Exception as exc:
+        return [], ['event caller-frame: ' + str(exc)]
+
+
+def refresh_stamp(check):
+    raw = STAMP.read_bytes().decode('utf-8'); document = json.loads(raw)
+    consumer = ROOT / 'portable/canonical_native_abi/uninitialised_locals.py'
+    try:
+        evidence_pin(STAMP, consumer, 'STAMP_CONTRACT_SHA256')
+        _, changed = prove_sources([document])
+        if changed and not check:
+            document['source_sha256'] = sha_file(document['source'])
+            publish_evidence(STAMP, document, raw, consumer, 'STAMP_CONTRACT_SHA256')
+        return ['startup residue ' + p for p in changed], []
+    except Exception as exc:
+        return [], ['startup residue: ' + str(exc)]
+
+
+def refresh_returns(check):
+    raw = RETURNS.read_bytes().decode('utf-8'); document = json.loads(raw)
+    try:
+        mapping, changed = prove_sources(document['repairs'], 'canonical_source_sha256')
+        if changed and not check:
+            for row in document['repairs']:
+                row['canonical_source_sha256'] = sha_file(row['source'])
+                row['function'] = mapping.get(row['function'], row['function'])
+                for field in ('native_before', 'native_after'):
+                    row[field] = rename(row[field], mapping)
+            write_like(RETURNS, document, raw)
+        return ['register-return ' + p for p in changed], []
+    except Exception as exc:
+        return [], ['register-return: ' + str(exc)]
+
+
+def refresh_irq(check):
     changed, problems = [], []
-    for step in (refresh_spans, refresh_words):
+    for path in (IRQ_WORDS, IRQ_MATRIX):
+        raw = path.read_bytes().decode('utf-8'); document = json.loads(raw)
+        rows = ([dict(source=s, source_sha256=h) for s, h in document['source_pins'].items()]
+                if path == IRQ_WORDS else [document])
+        try:
+            _, stale = prove_sources(rows)
+            if stale and not check:
+                out = OUT / 'input-irq'; out.mkdir(parents=True, exist_ok=True)
+                if path == IRQ_WORDS:
+                    from portable.tests.input_irq.normal_words import check as verify
+                    document['source_pins'] = {r['source']: sha_file(r['source']) for r in rows}
+                    receipt = verify(proof=document)
+                else:
+                    import modules, compiler
+                    compiler.WORK = out / 'compiler'
+                    manifest = modules.load_manifest()
+                    unit = next(r for r in manifest['modules'].values() if r['source'] == document['source'])
+                    receipt = modules.verify_module((ROOT/document['source']).read_text(), unit,
+                                                    unit['claims'], man=manifest)
+                    if not receipt['exact']:
+                        raise ValueError('input matrix assembly no longer exact')
+                    # Preserve every original observation/CSV byte pin.
+                    document['source_sha256'] = sha_file(document['source'])
+                (out/(path.stem + '-refresh.json')).write_text(json.dumps(receipt, indent=2)+'\n')
+                write_like(path, document, raw)
+            changed += ['input IRQ ' + p for p in stale]
+        except Exception as exc:
+            problems.append(path.name + ': ' + str(exc))
+    return changed, problems
+
+
+def check_automatic_census(check):
+    """A historical triage baseline is never regenerated over changed code."""
+    document = json.loads(AUTOMATICS.read_text())
+    current = {m['source'] for m in json.loads((ROOT/'src/program.json').read_text())['modules'] if m['lang']=='c'}
+    reviewed = {r['source'] for r in document['units']}
+    problems = []
+    if current != reviewed:
+        problems.append(f'automatic-storage census inventory changed: {len(reviewed)} reviewed / {len(current)} current C TUs; reproduce and review census')
+    stale = [r for r in document['units'] if not (ROOT/r['source']).is_file()
+             or sha_file(r['source']) != r['source_sha256']]
+    if not stale:
+        return [], problems
+    try:
+        prove_sources(stale)
+    except Exception as exc:
+        return [], problems + ['automatic-storage census: ' + str(exc)]
+    # Even identical source needs the original dataflow census to transport
+    # declaration/site coordinates. Do not copy current hashes over old triage.
+    return [], problems + ['automatic-storage census stale; reproduce portable/tests/uninitialised_locals/census.py before refreshing']
+
+
+def main():
+    global OUT
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('--out', type=Path, default=OUT, help='Recompiled contract proof/scratch directory')
+    args = parser.parse_args()
+    OUT = args.out.resolve()
+    check = args.check
+    changed, problems = [], []
+    for step in (refresh_spans, refresh_words, refresh_evaluation, refresh_event, refresh_stamp,
+                 refresh_returns, refresh_irq, check_automatic_census):
         c, p = step(check)
         changed += c
         problems += p

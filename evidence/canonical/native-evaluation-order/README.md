@@ -5,7 +5,7 @@ uses the instruction schedules in `contracts.json`, not a compiler-wide
 right-to-left rule. The build pins that inventory and retains each whole TU's
 pre-expression input, expression reasons, typed events and applied schedules.
 
-The census parses all **171 canonical C translation units**, including expanded
+The census parses **all canonical C translation units**, including expanded
 macros, initializers, pointer subscripts and lvalue computations. Calls are
 conservatively effectful; assignments and pre/post increments are effects too.
 Function entry follows its arguments. `sizeof` operands are unevaluated;
@@ -33,9 +33,11 @@ The native-only parse descriptor for `offsetof` is unevaluated. The native
 invalid accesses terminate. Those helpers are not historical game effects.
 
 For each affected module, the original manifest profile and flags compile the
-entire current source with MSC, with `/Fc` added for a mixed listing. **All 17
-object SHA-256 values equal their pinned manifest object hashes**. The listing
-switch therefore did not change the object. Each event witness and its context
+entire current source with MSC, with `/Fc` added for a mixed listing. Each normal
+object SHA-256 equals its current manifest hash. The listing object's complete
+`UNIT_TEXT` bytes and ordered fixups must equal the normal object's; the two
+whole-object hashes are recorded separately because MSC debug records can differ.
+Each event witness and its context
 is checked byte-for-byte against `UNIT_TEXT`, including every OMF fixup. Calls
 are identified by their bound targets, argument pushes and result uses, not by
 their callee name alone. Shared call blocks in `GetMyDis` have explicit branch
@@ -76,6 +78,17 @@ python portable/build.py --out build/current/portable
 python portable/tests/evaluation_order/census.py --report build/current/portable/report.json --out build/workers/eval-order/native-recheck
 python portable/tests/evaluation_order/run.py --report build/current/portable/report.json --out build/workers/eval-order/trace-recheck
 ```
+
+`python portable/refresh_pins.py --check` covers these source pins.
+`python portable/refresh_pins.py --out build/workers/NAME/pin-proof` first proves
+the complete old/current source tokens equal after registered renames, then
+uses `census.refresh_contract` to reproduce the canonical census and every MSC
+instruction/context/fixup witness before updating hashes and canonical line
+locations. A changed site or instruction requires a new review, not a refresh.
+`canonical_sites.line` names the current canonical input. `sites.line` and
+instruction `line` retain review-time coordinates in generated/expanded inputs;
+they are not current canonical citations. Instruction offsets and the fresh
+retained MSC listings reproduce those witnesses independently of line numbers.
 
 The production-object regression traces `AddRandAntLion` calls to the real RNG:
 **65, 64, 33, 32**. Its negative control regenerates and compiles the same whole

@@ -77,7 +77,7 @@ def geometry():
             'conservative_yard_top': [1, 501], 'minimap_vertical_envelope': [1, 480]}
 
 
-def check():
+def check(proof=None):
     image = exe.load()  # enforces the immutable oracle's SHA-256
     vm = Uc(UC_ARCH_X86, UC_MODE_16)
     vm.mem_map(0, 0x110000)
@@ -159,7 +159,8 @@ def check():
              'src/window/menu_helpers.c', 'src/platform/video/driver_select.c',
              'src/startup/dos_config.c']
     pins = {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in files}
-    proof = json.loads((ROOT / 'evidence/canonical/native-input-irq/normal-words-proof.json').read_text())
+    if proof is None:
+        proof = json.loads((ROOT / 'evidence/canonical/native-input-irq/normal-words-proof.json').read_text())
     assert pins == proof['source_pins'], 'Geometry/source changed: redo the static review'
     assert geom == proof['geometry'], 'Shipped resource geometry changed: redo the static review'
     return {'passed': True, 'original_yard_instruction_cases': count,

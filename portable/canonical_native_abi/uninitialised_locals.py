@@ -247,6 +247,9 @@ def verify(rows,expected):
         raise ValueError('automatic-storage site lacks a classification/reason')
 
 
+STAMP_CONTRACT_SHA256='512885377932558de6da254e63e361dc5ae2ac46647cfbffe2b5654c401df8ab'
+
+
 def adapt_reference_residue(source,canonical_source,enabled=True):
     """Make the reference DOS automatic-storage input explicit in native C."""
     if canonical_source!='src/startup/main.c':return source,None
@@ -255,7 +258,7 @@ def adapt_reference_residue(source,canonical_source,enabled=True):
     root=Path(__file__).resolve().parents[2]
     evidence=root/'evidence/canonical/uninitialised-locals/stamp-origin.json'
     digest=hashlib.sha256(evidence.read_bytes()).hexdigest()
-    if digest!='7823ff3fb7d4da7702758ff7e5cc0f541ca7094d83ac58ef997eede21c67590e':
+    if digest!=STAMP_CONTRACT_SHA256:
         raise ValueError('uninitialised stamp evidence changed; review reference environment')
     contract=json.loads(evidence.read_text())
     if hashlib.sha256((root/canonical_source).read_bytes()).hexdigest()!=contract['source_sha256']:

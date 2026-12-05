@@ -5,6 +5,7 @@ Only instruction-proven contracts in the evidence inventory are projected;
 unknown residue is never assigned a convenient native constant.
 """
 import json
+import hashlib
 import re
 from pathlib import Path
 from .lexical import function_heads
@@ -17,8 +18,11 @@ def tokens(text):
     return [t.text for t in tokenize(text) if t.kind not in {'ws','nl','cmt'}]
 
 def adapt(source, path, contracts=None):
-    contracts = json.loads(CONTRACT_PATH.read_text())['repairs'] if contracts is None else contracts
+    pinned = contracts is None
+    contracts = json.loads(CONTRACT_PATH.read_text())['repairs'] if pinned else contracts
     selected = [r for r in contracts if r['source'] == path]
+    if pinned and any(hashlib.sha256((ROOT/path).read_bytes()).hexdigest()!=r['canonical_source_sha256'] for r in selected):
+        raise ValueError('register-return canonical source changed: '+path)
     heads = {h['name']:h for h in function_heads(source)}
     edits = []; receipt = []
     for row in selected:

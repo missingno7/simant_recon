@@ -38,8 +38,17 @@ python -m portable.tests.acceptance.run
 Pin refresh resolves storage definitions from the current program inventory and
 follows registered symbol identities across renames and retired aliases. Word
 contracts are compared with their actual pinned Git revision, after recorded
-renames and literal constant expansion. Changed consumer counts or executable
-tokens still require contract review; `--check` reports without writing.
+renames and literal constant expansion. Evaluation-order, event caller-frame,
+startup-residue and register-return source pins are also checked. These require
+complete ordered source-token equality after registered renames; evaluation
+schedules and caller frames are then regenerated through their MSC evidence
+collectors. Debug line records may change object hashes, but every retained
+instruction and fixup must stay equal. Changed consumer counts or executable
+tokens still require contract review; `--check` reports without writing. Use
+`--out build/workers/NAME/pin-proof` to retain the refresh's compiler receipts.
+The check also covers the active IRQ suite pins and automatic-storage triage
+baseline. A baseline with changed declarations or TU inventory is reported for
+review and retained; a fresh hash alone cannot carry its classifications forward.
 
 The upper-layer regression runs sound-off gameplay (18 lanes), sound-on
 gameplay (18 lanes), and playback (22 lanes) on the shared program-read clock.

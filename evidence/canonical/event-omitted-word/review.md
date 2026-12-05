@@ -70,6 +70,13 @@ per-TU receipt. The enqueue owners are adapted earlier by the existing build
 hook. Source hashes, exact object hashes, instruction/fixup records and a pinned
 evidence digest bind every site. Five-word calls retain all their original words.
 
+`portable/refresh_pins.py` checks this contract and its evidence digest. A refresh
+requires complete source-token continuity from each actual pinned Git revision
+after registered renames, then calls `caller_frames.collect` to re-prove the
+whole callers against DOS. Every function proof, instruction, ordered fixup and
+site fact must remain identical after those renames. Only source/object hashes
+and the consuming evidence digest are refreshed; changed frame facts fail.
+
 ### Remaining explicit context limit
 
 `ui_pump_events_periodically` also calls the edge-scroll pump at 00F8:01B0.

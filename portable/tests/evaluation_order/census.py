@@ -47,20 +47,29 @@ def verify_census(rows,contracts):
         raise ValueError('canonical unsequenced site census changed; new object order evidence required')
 
 
-def verify_objects(contracts,out):
+def verify_objects(contracts,out,refresh=False):
     import compiler
     from omf import OmfReader
     compiler.WORK=out/'compiler'
     modules=json.loads((ROOT/'layout/manifest.json').read_text())['modules'];receipts=[]
     for expected in contracts['modules']:
         key=expected['module'];unit=modules[key]
-        compiled=compiler.compile_c((ROOT/unit['source']).read_text(encoding='latin1'),unit['profile'],unit['flags']+['/Fc'],keep=True)
+        source=(ROOT/unit['source']).read_text(encoding='latin1')
+        normal=compiler.compile_c(source,unit['profile'],unit['flags'])
+        if not normal.ok:raise ValueError(normal.log)
+        normal_digest=hashlib.sha256(normal.obj).hexdigest()
+        if normal_digest!=unit['object_sha256']:
+            raise ValueError('manifest whole-object identity changed: '+key)
+        compiled=compiler.compile_c(source,unit['profile'],unit['flags']+['/Fc'],keep=True)
         if not compiled.ok:raise ValueError(compiled.log)
         digest=hashlib.sha256(compiled.obj).hexdigest()
-        if digest!=unit['object_sha256'] or digest!=expected['object_sha256']:
+        if not refresh and (digest!=expected['object_sha256'] or normal_digest!=expected['manifest_object_sha256']):
             raise ValueError('MSC whole-object identity changed: '+key)
         obj=OmfReader(communals=True).read(compiled.obj)
         code=obj.segment_bytes('UNIT_TEXT');fixups=obj.fixups_in('UNIT_TEXT')
+        normal_obj=OmfReader(communals=True).read(normal.obj)
+        if code!=normal_obj.segment_bytes('UNIT_TEXT') or fixups!=normal_obj.fixups_in('UNIT_TEXT'):
+            raise ValueError('/Fc changed code or fixups: '+key)
         listing=(compiled.workdir/'UNIT.COD').read_text(encoding='latin1')
         decoded={}
         for line in listing.splitlines():
@@ -77,10 +86,31 @@ def verify_objects(contracts,out):
                     if decoded.get(ins['offset'])!={k:ins[k] for k in ('asm','fixups')}:
                         raise ValueError('instruction/fixup evidence drift: '+region['id'])
                 count+=1
-        receipts.append(dict(module=key,object_sha256=digest,exact_object=True,events=count,
+        if refresh:
+            expected.update(object_sha256=digest,manifest_object_sha256=normal_digest,
+                            source_sha256=hashlib.sha256((ROOT/unit['source']).read_bytes()).hexdigest())
+            for region in contracts['regions']:
+                if region['module']==key:
+                    region.update(object_sha256=digest,source_sha256=expected['source_sha256'])
+        receipts.append(dict(module=key,object_sha256=digest,manifest_object_sha256=normal_digest,
+                             exact_object=True,events=count,
                              compiler_command=compiled.argv,workdir=str(compiled.workdir)))
         print(key,'exact object;',count,'event witnesses',flush=True)
     return receipts
+
+
+def refresh_contract(contracts,out,cc='C:/msys64/mingw64/bin/gcc.exe'):
+    """Carry reviewed schedules only across an identical census and witnesses.
+
+    The caller must first prove old/current source-token continuity. Debug line
+    records may change the whole object; normal objects must match the current
+    manifest, and /Fc must preserve their complete code and ordered fixups.
+    Every retained instruction/context must still compare exactly.
+    """
+    rows,units=canonical_census(cc)
+    verify_census(rows,contracts)
+    contracts['canonical_sites']=rows
+    return dict(units=units,objects=verify_objects(contracts,out,refresh=True))
 
 
 def main():

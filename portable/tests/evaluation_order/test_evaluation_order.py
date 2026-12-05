@@ -34,7 +34,9 @@ class CensusTests(unittest.TestCase):
 
     def test_full_canonical_census_and_new_site_rejection(self):
         rows,units=canonical_census(CC);contracts=json.loads(e.CONTRACT_PATH.read_text())
-        self.assertEqual(171,len(units));self.assertEqual(55,len(rows));verify_census(rows,contracts)
+        program=json.loads((ROOT/'src/program.json').read_text())
+        self.assertEqual(sum(m['lang']=='c' for m in program['modules']),len(units))
+        self.assertEqual(55,len(rows));verify_census(rows,contracts)
         with self.assertRaisesRegex(ValueError,'census changed'):verify_census(rows+[rows[0]],contracts)
 
     def test_frontend_rejects_uncovered_source(self):
