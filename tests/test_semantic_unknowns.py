@@ -9,6 +9,27 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class OriginalUnknowns(unittest.TestCase):
+    def test_residual_global_static_access_registry(self):
+        if not (ROOT/'assets/SIMANT.EXE').is_file():
+            self.skipTest('requires the pinned original to regenerate the fixup-verified graph')
+        run=subprocess.run([sys.executable,'evidence/semantic/unknowns/verify.py','--static-only'],
+                           cwd=ROOT,capture_output=True,text=True)
+        self.assertEqual(run.returncode,0,run.stdout+run.stderr)
+        result=json.loads((ROOT/'build/current/semantic/unknowns/static.json').read_text())
+        self.assertEqual(result['result'],'PASS')
+        self.assertEqual(len(result['objects']),12)
+        self.assertEqual(result['gate']['nonzero_producer_count'],1)
+        self.assertEqual(result['gate']['producer_audit']['indexed_write_candidates_in_3D57_frame'],29)
+        self.assertEqual(result['gate']['producer_audit']['conditional_nonzero_producer_count'],1)
+        self.assertEqual(result['gate']['conditional_nonzero_producers'][0]['function'],'DoExpMenu')
+        self.assertEqual(result['conditional_indexed_reader_count'],7)
+        self.assertEqual(result['modeLevels_address'],'50F6:049E')
+        rows={row['symbol']:row for row in result['objects']}
+        self.assertEqual(rows['HistGraphColors']['cross_version']['win16_conditional_indexed_readers'][0]['function'],
+                         '_drawHistGraph')
+        self.assertIn('bb06 reaches 21',
+                      rows['modeButtonState']['cross_version']['win16_conditional_indexed_readers'][0]['condition'])
+
     def test_original_ems_reservation_and_cursor_retry_guards(self):
         if not (ROOT/'assets/SIMANT.EXE').is_file():
             self.skipTest('requires the pinned original')

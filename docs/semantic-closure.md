@@ -586,3 +586,21 @@ draws (1.2% of all S draws), yard rain (0.6%) and the cat's view-gated roll (0.2
 comes from a presentation site. The fight and insanity animations never fired, and two natural
 births changed Life. Tutorial, score, house and victory paths and free human play were not
 exercised.
+
+### Last globals without a meaning (2026-12-05)
+
+The 12 globals without a recorded meaning now each have a recorded consumer analysis against
+the DOS code, Win16 and the Mac evidence (`evidence/semantic/unknowns/findings.json`, checked
+by its verifier). It reuses a static census of every reachable DOS instruction (122,945
+decoded) and bounds every indexed access near these objects. None has a gameplay reader in
+ordinary valid state. `ShowPercentCaste`, `casteButtonState`, `modeButtonState` and part of
+`HistGraphColors` are read only by the save routine. Their values persist but nothing uses
+them. `EditMsgDelay`, `g_1CE8`, `g_5FF8` and `g_7572` are written only. The ant-action gate
+`fd_3D57_0798` has no ordinary producer. The only path to a nonzero gate is an unchecked
+experiment-menu index, which needs a malformed save or corrupted state. With the gate
+nonzero, `AddSomeAnts` fills to 1,000, and `DoLifeExchange` skips its caste checks.
+`g_5752` and `g_575A` are slots 40 and 44 of the window z-order array. Window walks reach
+them only when the end marker is missing, which the reviewed writers never allow.
+`fd_3D57_049E` has no access at all. Its stale `layout/symbols.json` grounding was removed,
+since that grounding described `modeLevels` in another segment. No descriptive name was
+justified, so all keep their recovered or address names.

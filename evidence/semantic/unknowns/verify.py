@@ -1,10 +1,122 @@
-"""Bounded original-only experiments; no candidate or reconstructed game runs."""
-import json, sys, re
+"""Semantic registry checks and bounded original-only probes; no candidate game runs."""
+import json, sys, re, subprocess
 from pathlib import Path
 from types import SimpleNamespace
 ROOT=Path(__file__).resolve().parents[3]
 OUT=ROOT/'build/current/semantic/unknowns'
 OUT.mkdir(parents=True,exist_ok=True)
+
+def verify_static():
+    """Rebuild the semantic graph and check registered residual-global claims only."""
+    run=subprocess.run([sys.executable,str(ROOT/'tools/semantic.py')],cwd=ROOT,
+                       capture_output=True,text=True)
+    if run.returncode:
+        raise RuntimeError(run.stdout+'\n'+run.stderr)
+    graph=json.loads((ROOT/'build/current/semantic/program.json').read_text(encoding='utf-8'))
+    registry=json.loads((ROOT/'evidence/semantic/unknowns/findings.json').read_text(encoding='utf-8'))
+    symbols=json.loads((ROOT/'layout/symbols.json').read_text(encoding='utf-8'))['data']
+    overrides=json.loads((ROOT/'evidence/semantic/classification-overrides.json').read_text(encoding='utf-8'))['data']
+    assert graph['verified_object_fixups']
+    assert graph['oracle_sha256']==registry['oracle_sha256']
+    record=next(r for r in registry['records'] if r['id']=='residual-global-access-census')
+    functions_by_id={f['id']:f['name'] for f in graph['functions']}
+    data_by_name={d['name']:d for d in graph['data']}
+    aliases=graph['data_aliases']
+    report={'oracle_sha256':graph['oracle_sha256'],'verified_object_fixups':True,
+            'method':'Fresh static graph only; no original-machine execution.', 'objects':[]}
+    for row in record['objects']:
+        name=row['symbol']; expected=row['dos']; names={name}
+        changed=True
+        while changed:
+            changed=False
+            for alias,target in aliases.items():
+                alias=alias.removeprefix('_'); target=target.removeprefix('_')
+                if target in names and alias not in names:
+                    names.add(alias); changed=True
+        edges=[e for e in graph['edges'] if e['target'].removeprefix('_') in names]
+        actual={kind:sorted({functions_by_id.get(e['source'],e['source']) for e in edges if e['kind']==kind})
+                for kind in ('read','write')}
+        assert actual['read']==sorted(expected['readers']),(name,'readers',actual,expected)
+        assert actual['write']==sorted(expected['writers']),(name,'writers',actual,expected)
+        data=data_by_name[name]
+        actual_saves=sorted(data.get('save_records',[]),key=lambda x:(x['index'],x['offset'],x['bytes']))
+        saves=[] if expected['save_record'] is None else [expected['save_record']]
+        assert actual_saves==saves,(name,'SaveRec',actual_saves,saves)
+        report['objects'].append({'symbol':name,'readers':actual['read'],'writers':actual['write'],
+                                  'save_records':actual_saves,
+                                  'conditional_indexed_readers':row.get('conditional_indexed_readers',[]),
+                                  'indexed_check':row.get('indexed_check'),
+                                  'cross_version':row.get('cross_version')})
+    # The gate has no code writer, save record or nonzero initialized byte.
+    gate=next(r for r in record['objects'] if r['symbol']=='fd_3D57_0798')['gate']
+    source=(ROOT/'src/simulation/tables.c').read_text(encoding='utf-8')
+    assert re.search(r'unsigned char far fd_3D57_0798\[8\]\s*=\s*\{\s*0\s*\}\s*;',source)
+    assert gate['nonzero_producer_count']==1
+    assert gate['initialized_bytes']==[0]*8
+    producer_audit=gate['producer_audit']
+    assert producer_audit['direct_writes_to_extent']==0
+    assert producer_audit['indexed_write_candidates_in_3D57_frame']==29
+    assert producer_audit['conditional_nonzero_producer_count']==1
+    conditional_gate_writer=gate['conditional_nonzero_producers'][0]
+    assert (conditional_gate_writer['function'],conditional_gate_writer['base'],
+            conditional_gate_writer['target'],conditional_gate_writer['index']) == (
+                'DoExpMenu','3D57:07B6','3D57:0798','cur == -30 (0xFFE2)')
+    other_candidates=[x for x in producer_audit['nearest_candidates'] if x.get('function')!='DoExpMenu']
+    assert all('does not reach' in x.get('result','') or 'does not reach' in x.get('range','')
+               for x in other_candidates)
+    exp=data_by_name['ExpSubStates']; cur_tool=data_by_name['CurExpTool']
+    assert (exp['seg'],exp['off'])==(0x3D57,0x07B6)
+    assert (cur_tool['seg'],cur_tool['off'])==(0x50F6,0x104C)
+    assert cur_tool['save_records']==[{'index':139,'offset':0,'bytes':2}]
+    assert any(functions_by_id.get(e['source'])=='DoExpMenu' and e['target']=='ExpSubStates' and e['kind']=='write'
+               for e in graph['edges'])
+    menu_source=(ROOT/'src/ui/experiment_menu.c').read_text(encoding='utf-8')
+    assert 'cur = CurExpTool;' in menu_source and 'ExpSubStates[cur] = n - 2;' in menu_source
+    # Confirm the similarly numbered mode table is in the other data segment.
+    mode=data_by_name['modeLevels']; unknown=data_by_name['fd_3D57_049E']
+    assert (mode['seg'],mode['off'])==(0x50F6,0x049E)
+    assert (unknown['seg'],unknown['off'])==(0x3D57,0x049E)
+    assert (symbols['modeLevels']['seg'],symbols['modeLevels']['off'])==(0x50F6,0x049E)
+    assert (symbols['fd_3D57_049E']['seg'],symbols['fd_3D57_049E']['off'])==(0x3D57,0x049E)
+    assert any(functions_by_id.get(e['source'])=='SetModeProd' and e['target']=='modeLevels' and e['kind']=='read'
+               for e in graph['edges'])
+    assert not any(e['target']=='fd_3D57_049E' and e['kind'] in ('read','write') for e in graph['edges'])
+    # Conditional table reads are real instructions, but ordinary index bounds stop before these objects.
+    for row in record['objects']:
+        for conditional in row.get('conditional_indexed_readers',[]):
+            target='AltHistGraphs' if conditional['function']=='drawHistGraph' else 'clip_window_z_order'
+            assert any(functions_by_id.get(e['source'])==conditional['function'] and e['target']==target and e['kind']=='read'
+                       for e in graph['edges']),(row['symbol'],conditional)
+    history=data_by_name['HistGraphColors']; alt=data_by_name['AltHistGraphs']
+    assert (alt['seg'],alt['off'],history['seg'],history['off'])==(0x3D57,0x0852,0x3D57,0x087A)
+    assert 'graph = (graph & 1) * 5 + (graph >> 1);' in (ROOT/'src/ui/history_window.c').read_text(encoding='utf-8')
+    assert 'ev->code >= OBJ_HISTORY_FIRST_GRAPH_BUTTON && ev->code <= OBJ_HISTORY_LAST_GRAPH_BUTTON' in (ROOT/'src/ui/history_window.c').read_text(encoding='utf-8')
+    ids=(ROOT/'include/windows_ids.h').read_text(encoding='utf-8')
+    assert '#define OBJ_HISTORY_FIRST_GRAPH_BUTTON (WIN_HISTORY | 0x3)' in ids
+    assert '#define OBJ_HISTORY_LAST_GRAPH_BUTTON (WIN_HISTORY | 0xc)' in ids
+    assert re.search(r'int clip_window_z_order\[32\]',(ROOT/'src/graphics/clip_regions.c').read_text(encoding='utf-8'))
+    assert overrides['HistGraphColors']['category']=='persistence'
+    assert 'developer/experiment' not in overrides['fd_3D57_0798']['reason']
+    assert 'distinct object' in overrides['fd_3D57_049E']['reason']
+    report['gate']={'symbol':'fd_3D57_0798','nonzero_producer_count':gate['nonzero_producer_count'],
+                    'initialized_bytes':gate['initialized_bytes'],
+                    'branch_count':len(gate['branches']),
+                    'producer_audit':producer_audit,
+                    'conditional_nonzero_producers':gate['conditional_nonzero_producers']}
+    report['conditional_indexed_reader_count']=sum(
+        len(row.get('conditional_indexed_readers',[])) for row in record['objects'])
+    report['modeLevels_address']='50F6:049E'
+    report['result']='PASS'
+    (OUT/'static.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+    print({'result':report['result'],'objects':len(report['objects']),
+           'gate_nonzero_producers':report['gate']['nonzero_producer_count'],
+           'conditional_gate_producers':len(report['gate']['conditional_nonzero_producers']),
+           'modeLevels':report['modeLevels_address']})
+
+if '--static-only' in sys.argv:
+    verify_static()
+    raise SystemExit(0)
+
 sys.path.insert(0,str(ROOT/'tools'))
 import behavior as b
 import functions

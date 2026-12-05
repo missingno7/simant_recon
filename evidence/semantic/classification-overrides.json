@@ -18872,7 +18872,7 @@
     },
     "EditMsgDelay": {
       "category": "game_orchestration",
-      "reason": "Long storage cleared by RandWorld, DoPreLoadInits and the player-feeding sequence. No canonical read is established: the historical name is not proof of an active message-delay clock.",
+      "reason": "Long storage written by RandWorld, DoPreLoadInits and EatMyFood. The fixup-verified graph and full static DOS census find no value reader or SaveRec entry. Nearby DeadY indexing is limited to 0..99 and ends before 50F6:0472. The Win16 spelling does not establish a DOS delay effect.",
       "evidence": [
         "review"
       ],
@@ -19300,8 +19300,8 @@
       }
     },
     "HistGraphColors": {
-      "category": "pure_presentation",
-      "reason": "Saved history graph display selector: ProcHistoryEvent changes it and DrawHistGraph uses it for plotting colors; it is not accumulated population/history data.",
+      "category": "persistence",
+      "reason": "SaveGame reads only bytes +20..+39 of this 72-byte DOS region (SaveRec 99); LoadGame restores that range. Normal history events constrain graph indices to 0..9, whose AltHistGraphs reads end at 3D57:0879 before this region at 087A. drawHistGraph has no local range check: an invalid graph (for example 11) can index AltHistGraphs entry 10 and read this region. No ordinary DOS caller supplies that index. Win16 has the analogous same-address access only when invalid graph 11 selects AltHistGraphs index 10. Its recovered name and serialized view still do not prove a DOS color-table role.",
       "evidence": [
         "review"
       ]
@@ -21086,7 +21086,7 @@
     },
     "ShowPercentCaste": {
       "category": "persistence",
-      "reason": "initControls stores 1 in the ShowPercent words and -1 in the button words; SaveGame/LoadGame serialize them. No independent canonical reader is established, so no active display or simulation switch is claimed.",
+      "reason": "initControls initializes this word; SaveGame reads two bytes at SaveRec 305 and LoadGame restores them. The fixup-verified graph and static census find no gameplay or display reader. The value persists in saves, but no runtime switch effect is established.",
       "evidence": [
         "review"
       ],
@@ -21849,7 +21849,7 @@
     },
     "casteButtonState": {
       "category": "persistence",
-      "reason": "initControls stores 1 in the ShowPercent words and -1 in the button words; SaveGame/LoadGame serialize them. No independent canonical reader is established, so no active display or simulation switch is claimed.",
+      "reason": "initControls initializes this word; SaveGame reads two bytes at SaveRec 287 and LoadGame restores them. The fixup-verified graph and static census find no gameplay or display reader. The value persists in saves, but no runtime switch effect is established.",
       "evidence": [
         "review"
       ],
@@ -22019,15 +22019,15 @@
     },
     "fd_3D57_049E": {
       "category": "unknown",
-      "reason": "No established semantic consumer for this initialized region.",
+      "reason": "No DOS access is established for this initialized eight-byte region. LTab ends at 3D57:049D and its proven index is 0..31; CTabR begins at 04A6. SetModeProd reads modeLevels at 50F6:049E, a distinct object, not this address.",
       "evidence": [
         "review"
       ],
-      "resolve": "3D57:049E: No incoming edge in the freshly fixup-verified graph and no watched access during the fresh original Full Game/save replay. This negative does not exclude other paths or pointer aliases. Need a grounded indexed/interior consumer or an independently anchored DOS-checked correspondence; matching bytes and adjacency cannot decide the purpose. See evidence/semantic/unknowns/findings.json#unbound-data-consumers."
+      "resolve": "3D57:049E remains opaque: the fresh fixup-verified graph and reviewed full static DOS census show no direct reader or writer; the bounded original replay recorded no watched access. The old SetModeProd registration is disproved: CONST word 831E contains 50F6, so the read at 50F6:049E is modeLevels. LTab's proven life-byte>>3 domain is 0..31 and stops before this object. Arbitrary escaped pointers or unmodeled/corrupt states are not excluded. See evidence/semantic/unknowns/findings.json#unbound-data-consumers."
     },
     "fd_3D57_0798": {
       "category": "player_control",
-      "reason": "First word is a developer/experiment control gate: AddSomeAnts chooses fill-to-capacity when it equals 1; DoLifeExchange and TryMyDropOrLift permit otherwise rejected actions when nonzero. No writer or meaning for the other six bytes is established.",
+      "reason": "The first word is read by AddSomeAnts, DoLifeExchange (two sites) and TryMyDropOrLift. There is no direct store to this extent. The static indexed-write census found one conditional out-of-bounds producer: DoExpMenu stores n-2 at ExpSubStates[cur], whose base is 3D57:07B6; cur=-30 reaches 3D57:0798, and n>=3 writes a nonzero byte. Normal CurExpTool values are 0..7, but LoadGame restores its raw two-byte SaveRec value without validation, so malformed saved/corrupted state can enable the store. A value of 1 selects AddSomeAnts fill-to-capacity; nonzero bypasses otherwise-invalid caste checks in DoLifeExchange. TryMyDropOrLift also has an independent MeType/nest-state alternative. The conditional path is not a normal-state producer; the other six bytes remain unexplained. Do not infer a developer switch. The Win16 symbol file offers _CommandKey as a candidate with paired readers, but no accepted data-name decision exists; retain the address name.",
       "evidence": [
         "review"
       ]
@@ -22078,7 +22078,7 @@
     },
     "g_1CE8": {
       "category": "game_orchestration",
-      "reason": "Initialized zero byte set to one at entry to main; no canonical reader is established. Only this startup store is classified, without inventing a consumer or a more specific name.",
+      "reason": "main stores 1 in this initially zero byte. The fixup-verified graph and full static DOS census find no value reader, indexed-table overlap or SaveRec entry. Keep the address name; no startup effect is established.",
       "evidence": [
         "review"
       ],
@@ -22089,19 +22089,19 @@
     },
     "g_5752": {
       "category": "unknown",
-      "reason": "No established semantic consumer for this initialized region.",
+      "reason": "No direct DOS access is established for this zero-initialized region. Sentinel walks through clip_window_z_order can read index 40 (g_5752 at 55B3:5752) only if no earlier 8000h sentinel exists. Audited writer states supply a sentinel by index 32; unbounded readers depend on that sentinel. Arbitrary corrupted or missing-sentinel states remain outside the proof.",
       "evidence": [
         "review"
       ],
-      "resolve": "No incoming edge in the freshly fixup-verified graph and no watched access during the fresh original Full Game/save replay. This negative does not exclude other paths or pointer aliases. Need a grounded indexed/interior consumer or an independently anchored DOS-checked correspondence; matching bytes and adjacency cannot decide the purpose. See evidence/semantic/unknowns/findings.json#unbound-data-consumers."
+      "resolve": "No direct edge in the fresh fixup-verified graph or full static DOS census and no watched access in the earlier bounded original replay. Conditional indexed readers are win_dispatch_desktop_click, win_redraw_rect and win_redraw_exposed_windows: each can traverse the 55B3:5702 sentinel list without a local capacity test, so g_5752 at index 40 could be observed if the sentinel were absent through that index. The audited ordinary writer paths terminate by index 32 (docs/data-adjacency.md W16-W17); no DOS producer/state for a missing sentinel there is established. Unknown purpose remains. See evidence/semantic/unknowns/findings.json#unbound-data-consumers."
     },
     "g_575A": {
       "category": "unknown",
-      "reason": "No established semantic consumer for this initialized region.",
+      "reason": "No direct DOS access is established for this zero-initialized region. Sentinel walks through clip_window_z_order can read index 44 (g_575A at 55B3:575A) only if no earlier 8000h sentinel exists. Audited writer states supply a sentinel by index 32; unbounded readers depend on that sentinel. Arbitrary corrupted or missing-sentinel states remain outside the proof.",
       "evidence": [
         "review"
       ],
-      "resolve": "No incoming edge in the freshly fixup-verified graph and no watched access during the fresh original Full Game/save replay. This negative does not exclude other paths or pointer aliases. Need a grounded indexed/interior consumer or an independently anchored DOS-checked correspondence; matching bytes and adjacency cannot decide the purpose. See evidence/semantic/unknowns/findings.json#unbound-data-consumers."
+      "resolve": "No direct edge in the fresh fixup-verified graph or full static DOS census and no watched access in the earlier bounded original replay. Conditional indexed readers are win_dispatch_desktop_click, win_redraw_rect and win_redraw_exposed_windows: each can traverse the 55B3:5702 sentinel list without a local capacity test, so g_575A at index 44 could be observed if the sentinel were absent through that index. The audited ordinary writer paths terminate by index 32 (docs/data-adjacency.md W16-W17); no DOS producer/state for a missing sentinel there is established. Unknown purpose remains. See evidence/semantic/unknowns/findings.json#unbound-data-consumers."
     },
     "game_speed_delay_table": {
       "category": "game_orchestration",
@@ -22559,7 +22559,7 @@
     },
     "modeButtonState": {
       "category": "persistence",
-      "reason": "initControls stores 1 in the ShowPercent words and -1 in the button words; SaveGame/LoadGame serialize them. No independent canonical reader is established, so no active display or simulation switch is claimed.",
+      "reason": "initControls initializes this word; SaveGame reads two bytes at SaveRec 288 and LoadGame restores them. The fixup-verified graph and static census find no gameplay or display reader. The value persists in saves, but no runtime switch effect is established.",
       "evidence": [
         "review"
       ],
@@ -25147,7 +25147,7 @@
     },
     "g_5FF8": {
       "category": "dos_platform",
-      "reason": "hotbox_initialize_dispatch writes zero to this byte within input_event_ring_state while installing the mouse callback/mask. No independent reader is established for the byte. Its observed input-dispatch reset context proves the platform category without supplying an unproven name or effect. Bound uses: write: hotbox_initialize_dispatch (root:1B73:0AA3). No SaveRec membership is established.",
+      "reason": "hotbox_initialize_dispatch clears byte +6 of input_event_ring_state, then stores the callback mask at +7. Ring readers use +0/+2/+4/+12; no reader of +6 is established. The nearby small-font fold lookup indexes 5FBE by bytes 80h..FFh, reaching 603E..60BD and skipping 5FF8. This byte has a writer but no established DOS value reader or SaveRec membership; its purpose stays opaque.",
       "evidence": [
         "review",
         "writes"
@@ -25159,7 +25159,7 @@
     },
     "g_7572": {
       "category": "audio_logic",
-      "reason": "snd_load_and_start_song clears this retained word when starting playback. No reader or nonzero writer is established. Its observed lifetime belongs to song reset, which is sufficient for audio_logic; the word purpose stays opaque and no playback effect is invented. MIDI completion is observed by mySongIsDone and can admit the separate theme-selection RNG path; audio sequencing/service cadence must therefore be retained for exact continuation. This category does not assert that sound can be removed without stream effects. Object evidence: src/sound/midi_player.c:39. Bound uses: write: snd_load_and_start_song (src/sound/midi_player.c:104). No SaveRec membership is established.",
+      "reason": "snd_load_and_start_song clears this retained word when starting playback. The fixup-verified graph and full static DOS census find no value reader, nonzero writer, indexed-table overlap or SaveRec entry. Its purpose stays opaque. MIDI completion and audio service can still affect later RNG paths; this fact does not establish an effect for this word.",
       "evidence": [
         "review",
         "writes"

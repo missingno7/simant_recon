@@ -1,7 +1,7 @@
 {
   "schema": "simant-unknowns-findings-v1",
   "oracle_sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
-  "verification": "Original-only bounded observations, not an independent-implementation equivalence claim. EMS/allocator callbacks and cursor-region exit boundary are explicit in verify.py.",
+  "verification": "Original-only bounded observations, not an independent-implementation equivalence claim. EMS/allocator callbacks and cursor-region exit boundary are explicit in verify.py. Static residual-global claims are checked by --static-only without rerunning the original-machine experiment.",
   "reproduce": "python evidence/semantic/unknowns/verify.py",
   "records": [
     {
@@ -46,7 +46,7 @@
         "g_5752",
         "g_575A"
       ],
-      "finding": "The fresh fixup-verified program graph has no incoming access edges, and a fresh 50-second original Full Game/save replay has zero watched accesses to these three registered extents. This is a bounded negative, not proof of dead data.",
+      "finding": "The fresh fixup-verified graph has no direct access edges to these three registered extents. A prior 50-second original Full Game/save replay recorded zero watched accesses; this is bounded runtime evidence, not proof of dead data. The old SetModeProd mapping is disproved: CONST word 831E selects segment 50F6, so its indexed read is modeLevels at 50F6:049E, not this separate 3D57:049E object. The complete static DOS census also found no direct read/write or table-range access to 3D57:049E, g_5752 or g_575A under the audited bounds.",
       "source": [
         {
           "path": "src/simulation/tables.c",
@@ -64,7 +64,552 @@
           "anchor": "int g_575A[12] = { 0 };"
         }
       ],
-      "missing": "An independently grounded interior/indexed consumer, escaped-pointer reach, or a DOS-checked correspondence with distinct use. Adjacency and matching zero bytes do not establish purpose."
+      "missing": "A reader reached through an escaped pointer or a corrupted/unbounded list state. Conditional indexed readers for g_5752/g_575A are win_dispatch_desktop_click, win_redraw_rect and win_redraw_exposed_windows if the clip_window_z_order sentinel is missing through index 40/44; existing adjacency findings W16-W17 stop reviewed list states by index 32. For fd_3D57_049E, the analogous LTab lookup is bounded to life-byte>>3 = 0..31 and does not reach the object. Matching bytes and adjacency alone do not decide purpose."
+    },
+    {
+      "id": "residual-global-access-census",
+      "method": "Fresh fixup-verified graph from python tools/semantic.py, checked against source declarations and indexed-table domains. The reviewed prior original-instruction census covered 119,899 reachable instructions, resolved effective-address memory operations and retained unresolved indexed operands; its files are the prior worker inputs, not runtime proof. The static verifier regenerates the semantic graph only and does not execute the game. The reusable prior instruction census and its outputs were copied into build/workers/residual-meaning/prior; its unresolved indexed operands were separately range-checked against the object groups, including the conditional DoExpMenu underflow store.",
+      "objects": [
+        {
+          "symbol": "EditMsgDelay",
+          "dos": {
+            "readers": [],
+            "writers": [
+              "RandWorld",
+              "DoPreLoadInits",
+              "EatMyFood"
+            ],
+            "save_record": null
+          },
+          "indexed_check": "DeadY indexes 0..99 from 50F6:0404 and stops at 0467, before this four-byte region at 0472. Other nearby indexed stores start after it; no same-group table range includes it.",
+          "cross_version": {
+            "win16_readers": [],
+            "win16_indexed_audit": [
+              {
+                "function": "_SetModeProd",
+                "address": "9:9E70",
+                "access": "read",
+                "domain": "BX=0,2,4 (three-word loop)",
+                "result": "last word is 9:9E74; does not reach EditMsgDelay at 9:9E9E"
+              },
+              {
+                "function": "_HistUpdate",
+                "address": "9:9EAC and 9:9F30",
+                "access": "indexed writes/reads",
+                "result": "bases begin after 9:9E9E; the scanned positive indexes do not reach backward"
+              }
+            ],
+            "mac_readers": [],
+            "note": "The Win16 exact references are stores in _DoPreLoadInits, _LoadGame, _EatMyFood and _RandWorld. No gameplay value reader is established. Mac evidence has no mapped reader or correspondence."
+          }
+        },
+        {
+          "symbol": "ShowPercentCaste",
+          "dos": {
+            "readers": [
+              "SaveGame"
+            ],
+            "writers": [
+              "initControls",
+              "LoadGame"
+            ],
+            "save_record": {
+              "index": 305,
+              "offset": 0,
+              "bytes": 2
+            }
+          },
+          "indexed_check": "The adjacent mode/caste tables begin after this word. No indexed read range reaches 3D57:07EA.",
+          "cross_version": {
+            "win16_readers": [],
+            "win16_indexed_audit": [
+              {
+                "function": "_MYTIMERFUNC",
+                "address": "8:8616",
+                "access": "read",
+                "domain": "GameSpeed=0..3, word index",
+                "result": "the table range is 8:8616..8:861E; target 8:8632 would require index 14"
+              },
+              {
+                "function": "_SetCasteProd",
+                "address": "8:8622",
+                "access": "read",
+                "domain": "BX=0,2,4,6",
+                "result": "ends at 8:8628 before target 8:8632"
+              },
+              {
+                "function": "_initControls",
+                "address": "8:8634",
+                "access": "read",
+                "domain": "SI=0,2,4",
+                "result": "loop begins after the target; _initControls directly writes the target word"
+              }
+            ],
+            "mac_readers": [],
+            "note": "The Win16 exact reference is an _initControls store. The Mac save display toggle at state offset 2639 is a separate byte with different documented effects; no correspondence to this word is established."
+          }
+        },
+        {
+          "symbol": "casteButtonState",
+          "dos": {
+            "readers": [
+              "SaveGame"
+            ],
+            "writers": [
+              "initControls",
+              "LoadGame"
+            ],
+            "save_record": {
+              "index": 287,
+              "offset": 0,
+              "bytes": 2
+            }
+          },
+          "indexed_check": "DoWater/PlaceDrop index forward from 50F6:0256 with 0..99 ring positions; this word is eight bytes before the base. No read range reaches it.",
+          "cross_version": {
+            "win16_readers": [],
+            "win16_indexed_audit": [
+              {
+                "functions": [
+                  "_InitSow",
+                  "_DoSow",
+                  "_InitPillar"
+                ],
+                "addresses": [
+                  "9:9BC8",
+                  "9:9BDA",
+                  "9:9C2A"
+                ],
+                "domain": "SI=0,2,4 in the bounded three-slot loops",
+                "result": "these accesses do not include 9:9BE4; _initControls directly writes the target word"
+              },
+              {
+                "function": "_DeadAntHere",
+                "address": "9:9C82",
+                "result": "indexed accesses start after 9:9BE4"
+              }
+            ],
+            "mac_readers": [],
+            "note": "No Win16 value reader or Mac correspondence is established."
+          }
+        },
+        {
+          "symbol": "modeButtonState",
+          "dos": {
+            "readers": [
+              "SaveGame"
+            ],
+            "writers": [
+              "initControls",
+              "LoadGame"
+            ],
+            "save_record": {
+              "index": 288,
+              "offset": 0,
+              "bytes": 2
+            }
+          },
+          "indexed_check": "InitGrassMap writes only 50F6:033A..0348. DeadAntHere indexes forward from 037C using the 0..99 ring index; no read range reaches this word at 0370.",
+          "cross_version": {
+            "win16_readers": [],
+            "win16_conditional_indexed_readers": [
+              {
+                "function": "_InitMenu",
+                "expression": "9:7276 + 2*bb06",
+                "condition": "bb06 reaches 21; target 9:72A0 is table slot 21. The function reads and writes this resource-built handle table, but its resource-driven outer count has no local upper bound in the card; the menu resource count was not independently established here."
+              }
+            ],
+            "win16_indexed_audit": [
+              {
+                "functions": [
+                  "_SetMenuItemState",
+                  "_SetMenuOptionState",
+                  "_SetMenuOptionText"
+                ],
+                "expression": "9:7262 + ((id & 0xF0) >> 3)",
+                "domain": "computed byte offset 0..30",
+                "result": "maximum address is 9:7280; cannot reach 9:72A0"
+              },
+              {
+                "function": "_initControls",
+                "address": "9:72A0",
+                "access": "write",
+                "result": "directly stores 0xFFFF to the target word"
+              }
+            ],
+            "mac_readers": [],
+            "note": "No ordinary Win16 value reader is confirmed. _InitMenu is a conditional table-slot overlap, not evidence that the variable itself has a gameplay meaning. No Mac correspondence is established."
+          }
+        },
+        {
+          "symbol": "HistGraphColors",
+          "dos": {
+            "readers": [
+              "SaveGame"
+            ],
+            "writers": [
+              "LoadGame"
+            ],
+            "save_record": {
+              "index": 99,
+              "offset": 20,
+              "bytes": 20
+            }
+          },
+          "indexed_check": "HistGraphs and AltHistGraphs are ten four-byte entries. Event IDs 3..C yield graph values 0..9, permuted to 0..9 before indexing; ordinary AltHistGraphs reads end at 3D57:0879. drawHistGraph has no local range check: invalid graph 11 transforms to index 10 and reads at 087A, so it is a conditional indexed reader under invalid/corrupt call state, not an ordinary history path.",
+          "cross_version": {
+            "win16_readers": [],
+            "win16_conditional_indexed_readers": [
+              {
+                "function": "_drawHistGraph",
+                "condition": "ordinary graph indices 0..9 read the ten-entry AltHistGraphs table ending at 8:86C1; invalid graph 11 transforms to index 10 and reads at 8:86C2, the HistGraphColors address"
+              }
+            ],
+            "mac_readers": [],
+            "note": "Win16 has the same conditional out-of-range table access and a 20-byte serialized object view; this does not establish a DOS color-table role. Mac evidence establishes ten history series but no correspondence for this region; its save display toggle at offset 2639 is separately identified."
+          },
+          "conditional_indexed_readers": [
+            {
+              "function": "drawHistGraph",
+              "condition": "invalid graph input transforms to AltHistGraphs index 10 or greater; graph 11 reaches 3D57:087A. Ordinary event IDs and stored selections yield only 0..9."
+            }
+          ]
+        },
+        {
+          "symbol": "g_1CE8",
+          "dos": {
+            "readers": [],
+            "writers": [
+              "main"
+            ],
+            "save_record": null
+          },
+          "indexed_check": "No indexed table base/range or same-group array lookup is established for 55B3:1CE8."
+        },
+        {
+          "symbol": "g_5FF8",
+          "dos": {
+            "readers": [],
+            "writers": [
+              "hotbox_initialize_dispatch"
+            ],
+            "save_record": null
+          },
+          "indexed_check": "Byte +6 of input_event_ring_state is not among the read offsets +0/+2/+4/+12; the callback mask is the next byte at +7. The small-font lookup indexes 5FBE by 80h..FFh, reaching 603E..60BD and skipping 5FF8."
+        },
+        {
+          "symbol": "g_7572",
+          "dos": {
+            "readers": [],
+            "writers": [
+              "snd_load_and_start_song"
+            ],
+            "save_record": null
+          },
+          "indexed_check": "No indexed table base/range or same-group array lookup is established for 55B3:7572."
+        },
+        {
+          "symbol": "fd_3D57_0798",
+          "dos": {
+            "readers": [
+              "AddSomeAnts",
+              "DoLifeExchange",
+              "TryMyDropOrLift"
+            ],
+            "writers": [],
+            "save_record": null
+          },
+          "indexed_check": "The direct readers are listed above. A full static write census found no direct target store; one unresolved indexed writer in DoExpMenu can alias the first byte only for cur=-30, n>=3. CurExpTool normally occupies 0..7 but is loaded from a raw two-byte save record without field validation; the malformed-state producer is conditional, not a normal gameplay path.",
+          "gate": {
+            "initialized_bytes": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "nonzero_producer_count": 1,
+            "branches": [
+              "AddSomeAnts: word==1 selects fill-to-1000 instead of +32",
+              "DoLifeExchange: nonzero word bypasses otherwise-invalid caste checks in both exchange arms",
+              "TryMyDropOrLift: nonzero word is one alternative for DigMyNewHole; MeType==0x40 && !MeNestStarted is independent"
+            ],
+            "reachability": "The initializer is zero. With normal CurExpTool values 0..7, no in-image store reaches the gate and the gate-only branch effects do not occur. A malformed loaded value or corrupted state of CurExpTool == -30 can make DoExpMenu store n-2 to the first gate byte when its matching event path runs and n >= 3. Therefore the gate is not unconditionally unreachable in DOS; the producer requires invalid state.",
+            "producer_audit": {
+              "census": "Prior static DOS census scanned 119,899 reachable instructions from the full registered function table; 10,553 memory operands and 3,520 indexed candidates were retained for review.",
+              "direct_writes_to_extent": 0,
+              "indexed_write_candidates_in_3D57_frame": 29,
+              "nearest_candidates": [
+                {
+                  "function": "ProcMenu",
+                  "site": "0326",
+                  "base": "3D57:0746",
+                  "range": "the write arm is limited to menu option IDs 31h..36h, so effective offsets are 07A8..07B2",
+                  "result": "does not reach 0798..079F"
+                },
+                {
+                  "function": "DoExpMenu",
+                  "site": "016B",
+                  "base": "3D57:07B6",
+                  "range": "the byte store uses cur as the index with no lower-bound check before the store; cur=-30 maps 07B6 to 0798, while ordinary cur=0..7 stays within ExpSubStates",
+                  "result": "conditional producer of the first gate byte if the event path runs with cur=-30 and n>=3"
+                },
+                {
+                  "function": "initControls",
+                  "sites": [
+                    "0FA7",
+                    "0F8C"
+                  ],
+                  "bases": [
+                    "3D57:07F2",
+                    "3D57:0810"
+                  ],
+                  "range": "caste and mode level initialization arrays start after 079F",
+                  "result": "does not reach the extent"
+                },
+                {
+                  "functions": [
+                    "CreateNewHole",
+                    "MakeNewHoleB",
+                    "RandWorld"
+                  ],
+                  "bases": [
+                    "3D57:0224",
+                    "3D57:0264"
+                  ],
+                  "range": "HoleMapB/R are separate 64-byte arrays ending at 02A3",
+                  "result": "does not reach the extent"
+                },
+                {
+                  "functions": [
+                    "Reproduce",
+                    "EndMigrate",
+                    "PlaceQueenInYard",
+                    "SimKidOutside",
+                    "SimColonies"
+                  ],
+                  "bases": [
+                    "3D57:0000",
+                    "3D57:00A4",
+                    "3D57:0164"
+                  ],
+                  "range": "yard population coordinates are clamped to 12 by 16 (192 bytes)",
+                  "result": "does not reach the extent"
+                }
+              ],
+              "result": "No direct store targets the extent. One conditional indexed producer exists: DoExpMenu can reach byte 0798 from ExpSubStates[cur] only when cur == -30 and the event value n >= 3. Normal CurExpTool values 0..7 cannot reach it.",
+              "limit": "The static census establishes the store and its address condition. It does not show that an invalid CurExpTool value or the matching event occurred in an original run; arbitrary escaped pointers or external memory modification remain outside the normal-state claim.",
+              "indexed_write_groups": [
+                {
+                  "bases": [
+                    "3D57:0000",
+                    "3D57:00A4",
+                    "3D57:0164"
+                  ],
+                  "functions": [
+                    "Reproduce",
+                    "EndMigrate",
+                    "PlaceQueenInYard",
+                    "SimKidOutside",
+                    "SimColonies",
+                    "CheatKeys",
+                    "GenerateTutorial",
+                    "ClrArrays",
+                    "SpecialXfer"
+                  ],
+                  "range": "Yard population arrays and their bounded yard-coordinate/clear loops occupy below 3D57:0224; the largest relevant grid is 12x16 (192 bytes)."
+                },
+                {
+                  "base": "3D57:0184",
+                  "functions": [
+                    "CountAnts",
+                    "SimColonies"
+                  ],
+                  "range": "TemCensus is 32 bytes (0184..01A3), below 0224."
+                },
+                {
+                  "bases": [
+                    "3D57:0224",
+                    "3D57:0264"
+                  ],
+                  "functions": [
+                    "CreateNewHole",
+                    "MakeNewHoleB",
+                    "MakeNewHoleR",
+                    "RandWorld"
+                  ],
+                  "range": "HoleMapB and HoleMapR are separate 64-byte arrays ending at 02A3."
+                },
+                {
+                  "base": "3D57:0746",
+                  "function": "ProcMenu",
+                  "range": "only option IDs 31h..36h reach this store, yielding 07A8..07B2."
+                },
+                {
+                  "base": "3D57:07B6",
+                  "function": "DoExpMenu",
+                  "range": "the write is ExpSubStates[cur] = n-2; there is no lower-bound check before it. cur=-30 maps to 0798; ordinary tool values 0..7 do not reach the gate."
+                },
+                {
+                  "bases": [
+                    "3D57:07F2",
+                    "3D57:0810"
+                  ],
+                  "function": "initControls",
+                  "range": "caste and mode level initialization arrays begin after 079F."
+                }
+              ],
+              "conditional_nonzero_producer_count": 1
+            },
+            "direct_nonzero_producer_count": 0,
+            "conditional_nonzero_producers": [
+              {
+                "function": "DoExpMenu",
+                "site": "016B",
+                "store": "ExpSubStates[cur] = n - 2",
+                "base": "3D57:07B6",
+                "target": "3D57:0798",
+                "index": "cur == -30 (0xFFE2)",
+                "value_condition": "the event path reaches the store and n >= 3, making n-2 nonzero",
+                "origin": "cur is initialized from CurExpTool; CurExpTool is saved as a two-byte SaveRec field and LoadGame reads fields without validating their values",
+                "ordinary_domain": "new-game initialization and valid tool selections produce CurExpTool 0..7; this does not reach the gate",
+                "classification": "conditional out-of-bounds producer under invalid saved/corrupted state; no normal-state producer is established"
+              }
+            ]
+          },
+          "cross_version": {
+            "win16_symbol_candidate": "_CommandKey at 8:85E2 (the recorded cross-version data-pair candidate for the DOS first word)",
+            "win16_readers": [
+              "AddSomeAnts",
+              "MysteryButton (four inlined checks)",
+              "TryMyDropOrLift"
+            ],
+            "win16_indexed_audit": [
+              {
+                "function": "DoExpMenu",
+                "site": "6FC7",
+                "expression": "8:8600 + SI",
+                "domain": "SI = (win_GetProxEvent() & 0xFF) - 2, therefore -2..253",
+                "result": "minimum effective address is 8:85FE; does not reach _CommandKey at 8:85E2"
+              }
+            ],
+            "mac_readers": [],
+            "note": "The existing Windows difference record calls CommandKey a recovered candidate based on paired direct readers. No accepted data-name decision exists in evidence/cross_version/decisions.json. The DOS readers and conditional underflow store are checked independently; the Win16 name does not prove a producer or intended DOS behavior."
+          }
+        },
+        {
+          "symbol": "fd_3D57_049E",
+          "dos": {
+            "readers": [],
+            "writers": [],
+            "save_record": null
+          },
+          "indexed_check": "LTab occupies 046E..049D and its proven index is life-byte>>3 = 0..31; this eight-byte object starts at 049E. CTabR begins at 04A6. SetModeProd reads distinct modeLevels at 50F6:049E."
+        },
+        {
+          "symbol": "g_5752",
+          "dos": {
+            "readers": [],
+            "writers": [],
+            "save_record": null
+          },
+          "indexed_check": "clip_window_z_order is 32 words from 55B3:5702; g_5752 is index 40. The three conditional readers are unbounded sentinel walks. Existing W16-W17 findings bound reviewed writer states to a sentinel at or before index 32; arbitrary missing-sentinel corruption remains outside the proof.",
+          "conditional_indexed_readers": [
+            {
+              "function": "win_dispatch_desktop_click",
+              "condition": "sentinel walk of clip_window_z_order reaches index 40 without an earlier 8000h sentinel"
+            },
+            {
+              "function": "win_redraw_rect",
+              "condition": "sentinel walk of clip_window_z_order reaches index 40 without an earlier 8000h sentinel"
+            },
+            {
+              "function": "win_redraw_exposed_windows",
+              "condition": "sentinel walk of clip_window_z_order reaches index 40 without an earlier 8000h sentinel"
+            }
+          ]
+        },
+        {
+          "symbol": "g_575A",
+          "dos": {
+            "readers": [],
+            "writers": [],
+            "save_record": null
+          },
+          "indexed_check": "clip_window_z_order is 32 words from 55B3:5702; g_575A is index 44. The three conditional readers are unbounded sentinel walks. Existing W16-W17 findings bound reviewed writer states to a sentinel at or before index 32; arbitrary missing-sentinel corruption remains outside the proof.",
+          "conditional_indexed_readers": [
+            {
+              "function": "win_dispatch_desktop_click",
+              "condition": "sentinel walk of clip_window_z_order reaches index 44 without an earlier 8000h sentinel"
+            },
+            {
+              "function": "win_redraw_rect",
+              "condition": "sentinel walk of clip_window_z_order reaches index 44 without an earlier 8000h sentinel"
+            },
+            {
+              "function": "win_redraw_exposed_windows",
+              "condition": "sentinel walk of clip_window_z_order reaches index 44 without an earlier 8000h sentinel"
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "path": "build/current/semantic/program.json",
+          "anchor": "fresh graph with verified object fixups; data edges and SaveRec ranges"
+        },
+        {
+          "path": "docs/data-adjacency.md",
+          "anchor": "W16-W17 clip_window_z_order bounds; T07 small-font index range"
+        },
+        {
+          "path": "src/ui/history_window.c",
+          "anchor": "graph-button event interval and graph permutation before HistGraphs/AltHistGraphs indexing"
+        },
+        {
+          "path": "src/simulation/tables.c",
+          "line": 220,
+          "anchor": "fd_3D57_0798 zero initializer"
+        },
+        {
+          "path": "src/graphics/clip_regions.c",
+          "line": 29,
+          "anchor": "clip_window_z_order[32]"
+        }
+      ],
+      "limit": "Static access edges do not prove a runtime path is taken and do not rule out escaped pointers, external memory changes, self-modifying code, or arbitrary memory corruption. SaveGame is persistence only; it is not a gameplay value consumer.",
+      "cross_version_sources": [
+        {
+          "path": "D:/Prog/simantw_recon/evidence/disassembly/cards.jsonl",
+          "anchor": "original Win16 function cards for the indexed candidates listed per object"
+        },
+        {
+          "path": "build/workers/residual-meaning/prior/w16-census.json",
+          "anchor": "reused prior direct and unresolved indexed memory census"
+        },
+        {
+          "path": "evidence/semantic/windows/differences.json",
+          "anchors": [
+            "save-records",
+            "command-key-word"
+          ]
+        },
+        {
+          "path": "docs/mac-comparison.md",
+          "anchor": "Food, history, tutorial and saves"
+        },
+        {
+          "path": "evidence/semantic/mac/differences.json",
+          "anchors": [
+            "SaveGame",
+            "LoadGame"
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "reproduce_static": "python evidence/semantic/unknowns/verify.py --static-only"
 }

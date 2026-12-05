@@ -197,8 +197,10 @@
  "canonical_storage_units": 85,
  "canonical_program_sha256": "019c6e14dcacaca40ad72b2eaa017759d76a06d7bc7c2157da939ec7ba367a3d",
  "whole_executable": "FUNCTIONAL_SOURCE_BUILD (dos/build.py links the canonical source; the original image layout is not reproduced; see docs/dos-closure.md)",
- "validation": "PASS",
- "failures": [],
+ "validation": "FAIL",
+ "failures": [
+  "reconstruction tests"
+ ],
  "verdicts": {
   "code": {
    "verdict": "NOT EQUAL",
