@@ -2,11 +2,34 @@ from pathlib import Path
 import json,subprocess,sys,unittest,tempfile
 ROOT=Path(__file__).resolve().parents[3];sys.path[:0]=[str(ROOT),str(ROOT/'portable')]
 from canonical_native_abi import integer_frontend as f,uninitialised_locals as u
-from portable.tests.uninitialised_locals.census import canonical_census
+from portable.tests.uninitialised_locals.census import canonical_census,refresh_reviewed
 from pycparser import c_parser
 CC='C:/msys64/mingw64/bin/gcc.exe'
 EVIDENCE=ROOT/'evidence/canonical/uninitialised-locals/census.json'
 class CensusTests(unittest.TestCase):
+    def test_explicit_review_refresh_rejects_stale_or_changed_inputs(self):
+        import copy,hashlib
+        row=dict(source='test.c',function='f',object='x',kind='read',expression='x',line=3)
+        reviewed=dict(row,classification='open-candidate',reason='Unresolved; no initializer.')
+        result=dict(sites=[row],units=[],converted_sites=[row],converted_units=[],gcc=dict(warnings=[]))
+        document=dict(result,sites=[reviewed],converted_sites=[reviewed],gcc_triage=[],
+                      counts={'open-candidate':1},converted_counts={'open-candidate':1})
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'census.json';baseline=b'{\r\n  "baseline": true\r\n}\r\n'
+            review=dict(baseline_sha256=hashlib.sha256(baseline).hexdigest(),census=document)
+            for field in ('sites','converted_sites','units','converted_units','gcc'):
+                path.write_bytes(baseline);changed=copy.deepcopy(result)
+                if field.endswith('sites'):changed[field][0]['line']+=1
+                elif field.endswith('units'):changed[field].append(dict(source='new.c'))
+                else:changed[field]['warnings'].append(dict(message='new warning'))
+                with self.subTest(field=field),self.assertRaises(ValueError):
+                    refresh_reviewed(review,changed,path)
+                self.assertEqual(baseline,path.read_bytes())
+            path.write_bytes(baseline+b' ')
+            with self.assertRaisesRegex(ValueError,'baseline changed'):refresh_reviewed(review,result,path)
+            path.write_bytes(baseline);refresh_reviewed(review,result,path)
+            self.assertEqual(document,json.loads(path.read_text()))
+            self.assertIn(b'\r\n',path.read_bytes())
     def scan(self,source):return u.census(c_parser.CParser().parse(source))[0]
     def test_scalar_member_array_and_address_blind_spot(self):
         rows=self.scan('void use(int*); int f(void){ int x; int a[2]; struct P{int x,y;} p; a[0]=2;p.x=1;use(&x);return a[1]+p.y+x; }')

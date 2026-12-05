@@ -52,8 +52,8 @@ TickCount calls, including the distinct short-circuit arm.
 
 ## Census method and boundaries
 
-`census.json` has two independent AST inventories: all 171 canonical C TUs,
-and all 170 converted pre-expression TUs actually compiled by this build. It
+`census.json` has two independent AST inventories: all 183 canonical C TUs,
+and all 183 converted pre-expression TUs (182 compiled; ralloc is a platform boundary). It
 also retains every automatic declaration and canonical source digest. Included
 headers are expanded as in the existing evaluation-order census. Inline ASM is
 removed only for C parsing; its outputs must be reviewed separately.
@@ -83,7 +83,7 @@ array tails. The successful decompression domain excludes malformed streams.
 
 GCC checks the final generated C with `-Wuninitialized -Wmaybe-uninitialized`
 at O0 (the actual port build has no `-O` option) and O2 (diagnostic contrast).
-All 340 compilations pass; 46 warning emissions include repeated inline sites.
+All 364 compilations pass; 46 warning emissions include repeated inline sites.
 The exact compiler identity, omitted adapted C owner, warning inventory and
 individual warning-to-site reviews are recorded. New warnings, candidate reads,
 address escapes, declarations or source changes reject the checked baseline.
@@ -128,3 +128,57 @@ The startup proof's extra-environment control modifies only its disposable BAT;
 the memory-size control modifies only its disposable DOSBox configuration. Runs
 are synchronous and exit the emulator explicitly. The native suites, reference
 identities, lane results and remaining work are in the worker RESULT.md.
+
+## Census refresh, 2026-12-05
+
+`census-refresh.json` records the baseline revision/digest, old-to-current site
+indices, and paired token hashes for every canonical candidate-owning function.
+The actual source revision matching each old digest was read from Git. Registered
+DOS identities and zero-offset same-storage aliases transport the names; numeric
+constant expansion retains MSC16 literal type and value. Comments and whitespace
+are ignored. All 2,492 automatic declarations agree, including their types,
+dimensions and initializers. All candidate-owning function tokens agree after
+those spelling changes. This does not claim unchanged whole-module declarations
+or global storage layouts. Declaration-free storage splits add no automatic sites.
+
+Canonical: 583 of 586 old sites transport with their classifications and reasons
+unchanged; no new or changed retained site. Three old `open-candidate` reads are
+retired from the emitted inventory after DOS review: two `DoScenario/ev.code`
+expressions and one `PictureDialog/ev.code` expression. `win_GetEvent` copies eight
+words at root:218D:0412..0415 before returning one at 041C; failure returns zero.
+`DoScenario` tests that return at S14:384C:04B5..04B7 before reading the event code
+at 04B9, 04D7 and 04E7. `PictureDialog` tests it at S14:384C:0DB4..0DB6 before
+the code-byte test at 0DB8. These reads are initialization false positives, not
+residue inputs. The existing success-output summary now recognizes the registered
+callee spelling; no new summary or initializer was added. The receipt retains
+the old records and this adjudication rather than silently dropping their review.
+
+Converted: all 622 old sites transport unchanged in classification/reason; three
+new sites belong solely to `enhanced_read_card_links`, appended by the existing
+`portable/whole_program/enhanced/card_observer.inc`. Its `memcpy(&content, ..., 8)`
+writes all four int16_t fields of `Rect` before either `content.left` or
+`content.top` is read. The address exposure is `false-positive-output`; both reads
+are `false-positive` (the census has no memcpy output summary). This observer has
+no DOS function or automatic-storage residue contract. DOS `DisplayCard`
+(S23:39C7:0668) was inspected to distinguish canonical card processing from this
+native observer; the three classifications rely on the actual appended native
+code. The frozen enhanced implementation is unchanged. Eight new observer
+declarations are inventoried; the sole changed old converted declaration is the
+registered private seed spelling in `rng_advance_seed/ax`.
+
+The identical GCC 12.2.0 warning list retains all 46 old warning-to-site reviews.
+Only its compiled-TU count changes from 170 to 182. Canonical and converted open
+candidates remain open; the selected startup stamp input is unchanged.
+
+Candidate generation never overwrites reviews. An explicit refresh uses:
+
+```powershell
+python portable/tests/uninitialised_locals/census.py --report BUILD/report.json --out OUT --refresh-reviewed REVIEW.json
+python portable/refresh_pins.py --check
+```
+
+`REVIEW.json` contains `baseline_sha256` and the explicitly reviewed `census`.
+The tool rejects a changed baseline, missing classifications/reasons, changed
+sites or coordinates, automatic declarations, source pins, converted inventory,
+GCC warnings or classification counts before writing. Without that option the
+ordinary census command checks the published review and does not refresh it.

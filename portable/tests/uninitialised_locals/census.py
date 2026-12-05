@@ -57,16 +57,52 @@ def gcc_census(report,out,levels=('O0','O2')):
     return dict(compiler=version,compiled_TUs=len(runs)//len(levels),optimization_levels=list(levels),
                 omitted_C_TUs=[dict(source=unit['source'],status=unit['status']) for unit in r['canonical_TUs'] if unit['lang']=='c' and 'compile' not in unit],warnings=warnings)
 
+def refresh_reviewed(review,result,path):
+    """Publish an explicit review against its original baseline and a fresh scan.
+
+    Candidate mode never writes the contract. Refresh requires canonical and
+    converted inventories plus the independent GCC warning inventory.
+    """
+    if hashlib.sha256(path.read_bytes()).hexdigest()!=review['baseline_sha256']:
+        raise ValueError('review baseline changed; reproduce and review again')
+    document=review['census']
+    for field in ('sites','converted_sites'):
+        u.verify(result[field],document[field])
+        if [{k:r[k] for k in fresh} for r,fresh in zip(document[field],result[field])]!=result[field]:
+            raise ValueError('reviewed automatic-storage coordinates drift: '+field)
+    for field in ('units','converted_units','gcc'):
+        if result[field]!=document[field]:raise ValueError('reviewed census drift: '+field)
+    if [{k:r[k] for k in ('source','module','optimization','option','message')}
+            for r in document['gcc_triage']]!=result['gcc']['warnings']:
+        raise ValueError('GCC warning review drift')
+    if any(not r.get('classification') for r in document['gcc_triage']):
+        raise ValueError('GCC warning lacks review')
+    from collections import Counter
+    for field,count in (('sites','counts'),('converted_sites','converted_counts')):
+        if dict(Counter(r['classification'] for r in document[field]))!=document[count]:
+            raise ValueError('reviewed classification counts drift')
+    raw=path.read_bytes().decode('utf-8')
+    newline='\r\n' if '\r\n' in raw else '\n'
+    path.write_text(json.dumps(document,indent=2)+'\n',encoding='utf-8',newline=newline)
+
+
 def main():
     import argparse
     from collections import Counter
     ap=argparse.ArgumentParser(description='Check the classified canonical and converted automatic-storage census, including GCC diagnostics.')
     ap.add_argument('--report',type=Path);ap.add_argument('--out',type=Path,required=True);ap.add_argument('--candidates-only',action='store_true')
-    args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
+    ap.add_argument('--refresh-reviewed',type=Path,help='Baseline-hashed review JSON (baseline_sha256 and census); requires --report')
+    args=ap.parse_args()
+    if args.refresh_reviewed and (not args.report or args.candidates_only):
+        ap.error('--refresh-reviewed requires --report and excludes --candidates-only')
+    args.out.mkdir(parents=True,exist_ok=True)
     rows,units=canonical_census();result=dict(sites=rows,units=units)
     if args.report:
         result['converted_sites'],result['converted_units']=converted_census(args.report)
         result['gcc']=gcc_census(args.report,args.out/'gcc')
+    if args.refresh_reviewed:
+        refresh_reviewed(json.loads(args.refresh_reviewed.read_text()),result,
+                         ROOT/'evidence/canonical/uninitialised-locals/census.json')
     if not args.candidates_only:
         expected=json.loads((ROOT/'evidence/canonical/uninitialised-locals/census.json').read_text())
         u.verify(rows,expected['sites'])

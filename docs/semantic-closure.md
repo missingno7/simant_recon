@@ -30,7 +30,7 @@ below.
 | Presentation effects | 3 known | 27 effect families classified, measured, specified as logical operations and compared on DOS, Win16 and Mac |
 | Verification | raw DOS replays | semantic oracle with levels 1-6; original vs canonical DOS exact under the ideal clock; original vs SDL3 port exact under the portable scheduling profile |
 | Checkpoint | save format only | exact long transfers into the original; machine-only state classified |
-| SDL3 port | not building | rebuilt and validated; source-pinned port contracts need a refresh after the comment passes |
+| SDL3 port | not building | builds; 10 native suites, 36 acceptance lanes and every source-pinned contract current |
 
 ## Baseline (2026-12-04, commit after `b251141`)
 

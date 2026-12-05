@@ -1,0 +1,6358 @@
+{
+  "schema": "automatic-storage-census-transport-review-v1",
+  "baseline_revision": "91854a32c3a12a11e3e1d8fcce10feb99934a564",
+  "baseline_sha256": "ca35fa5f0a12d29bf745440ce4781a8470c047e7720837e31dadd2a30502e8a6",
+  "status": "PARTIAL_TRIAGE_PRESERVED",
+  "counts": {
+    "canonical": {
+      "previous_sites": 586,
+      "transported": 583,
+      "new": 0,
+      "changed_retained": 0,
+      "retired_after_DOS_review": 3,
+      "reclassified_retired": 3,
+      "current_sites": 583
+    },
+    "converted": {
+      "previous_sites": 622,
+      "transported": 622,
+      "new": 3,
+      "changed_retained": 0,
+      "reclassified_existing": 0,
+      "current_sites": 625
+    }
+  },
+  "declarations": {
+    "previous": 2492,
+    "current": 2492,
+    "transported_tokens_sha256": "9386930ec30a131ce540398b86ff5aba119b1166e3876d31db8cc7b479e5c3f3",
+    "current_tokens_sha256": "9386930ec30a131ce540398b86ff5aba119b1166e3876d31db8cc7b479e5c3f3"
+  },
+  "function_continuity": [
+    {
+      "function": "AboutDialog",
+      "old_source": "src/ui/intro_credits.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/intro_credits.c",
+      "old_tokens_sha256": "7908841b1f3066c3eb05ee4d295b704b2c4bc1f85e417565a735ba6cde3cfc86",
+      "current_tokens_sha256": "7908841b1f3066c3eb05ee4d295b704b2c4bc1f85e417565a735ba6cde3cfc86"
+    },
+    {
+      "function": "AnimYellowFight",
+      "old_source": "src/simulation/yellow_ant.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/yellow_ant.c",
+      "old_tokens_sha256": "f5bbaa4b97f071c540e220da4c71f3391abfb7ed616c523695736b2bd726ffe7",
+      "current_tokens_sha256": "f5bbaa4b97f071c540e220da4c71f3391abfb7ed616c523695736b2bd726ffe7"
+    },
+    {
+      "function": "DBRecall",
+      "old_source": "src/resources/database_records.c",
+      "revision": "b0ef8fcc64d37a8da40c6a461d9472feffb64db8",
+      "current_source": "src/resources/database_records.c",
+      "old_tokens_sha256": "7282414e28f5c5f75be4a30f916829127dacbae51854ff7ef0fbc652f8ae137a",
+      "current_tokens_sha256": "7282414e28f5c5f75be4a30f916829127dacbae51854ff7ef0fbc652f8ae137a"
+    },
+    {
+      "function": "DisplayCard",
+      "old_source": "src/ui/info_cards.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/info_cards.c",
+      "old_tokens_sha256": "ab6db773bc64a13204b53e75e28ad67da1855054268b72f2fc88f3611da1694b",
+      "current_tokens_sha256": "ab6db773bc64a13204b53e75e28ad67da1855054268b72f2fc88f3611da1694b"
+    },
+    {
+      "function": "DoAntMoveY",
+      "old_source": "src/simulation/yellow_ant.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/yellow_ant.c",
+      "old_tokens_sha256": "c8c28bbb10ae916f954b53a5dc4c2b679239730810ac17cf0d6f099f56cd9740",
+      "current_tokens_sha256": "c8c28bbb10ae916f954b53a5dc4c2b679239730810ac17cf0d6f099f56cd9740"
+    },
+    {
+      "function": "DoAntSimY",
+      "old_source": "src/simulation/yellow_ant.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/yellow_ant.c",
+      "old_tokens_sha256": "8e2a1be33b1137965cdcae2b02a519c61e4e8f053a79d5f2a028293f61751ff9",
+      "current_tokens_sha256": "8e2a1be33b1137965cdcae2b02a519c61e4e8f053a79d5f2a028293f61751ff9"
+    },
+    {
+      "function": "DoEvent",
+      "old_source": "src/ui/game_events.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/game_events.c",
+      "old_tokens_sha256": "b33fbd39889c223c840ab91a951003020970f309a28ba34f8b2311394a4bb9d5",
+      "current_tokens_sha256": "b33fbd39889c223c840ab91a951003020970f309a28ba34f8b2311394a4bb9d5"
+    },
+    {
+      "function": "DoExpMenu",
+      "old_source": "src/ui/experiment_menu.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/experiment_menu.c",
+      "old_tokens_sha256": "faa56528263c777d3bf3d6cc7ad280776217a897467058126ccd85e26bd3fec4",
+      "current_tokens_sha256": "faa56528263c777d3bf3d6cc7ad280776217a897467058126ccd85e26bd3fec4"
+    },
+    {
+      "function": "DoHealthSetY",
+      "old_source": "src/ui/editor_menus.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/editor_menus.c",
+      "old_tokens_sha256": "e8a25ad66f66ec45eee84176e8673aa5de5d8c4d2a2d870a0ef66d9a60bbfc44",
+      "current_tokens_sha256": "e8a25ad66f66ec45eee84176e8673aa5de5d8c4d2a2d870a0ef66d9a60bbfc44"
+    },
+    {
+      "function": "DoLifeExchange",
+      "old_source": "src/simulation/life_tiles.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/life_tiles.c",
+      "old_tokens_sha256": "5c6835042656af9da9683fdb3e0d5dff829a4d96c937c2bcc574478cce9e55e1",
+      "current_tokens_sha256": "5c6835042656af9da9683fdb3e0d5dff829a4d96c937c2bcc574478cce9e55e1"
+    },
+    {
+      "function": "DoPillar",
+      "old_source": "src/simulation/yard_creatures.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/yard_creatures.c",
+      "old_tokens_sha256": "48b93a67701dfd8b29976da0a47c848d7cc37a096bf7691bab77f0cd3bef719f",
+      "current_tokens_sha256": "48b93a67701dfd8b29976da0a47c848d7cc37a096bf7691bab77f0cd3bef719f"
+    },
+    {
+      "function": "DoScenario",
+      "old_source": "src/ui/scenario_dialogs.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/scenario_dialogs.c",
+      "old_tokens_sha256": "80b46fce6dc810622d6dc9ff2424784aa72b2187c99be1650a65c3712b1e54df",
+      "current_tokens_sha256": "80b46fce6dc810622d6dc9ff2424784aa72b2187c99be1650a65c3712b1e54df"
+    },
+    {
+      "function": "DoWarnSetB",
+      "old_source": "src/ui/editor_menus.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/editor_menus.c",
+      "old_tokens_sha256": "10cac7725970dc1ee5efd5de6d9b609f085fa03a6c0ee9ee3172c89cc7576e38",
+      "current_tokens_sha256": "10cac7725970dc1ee5efd5de6d9b609f085fa03a6c0ee9ee3172c89cc7576e38"
+    },
+    {
+      "function": "DoWinHelp",
+      "old_source": "src/ui/scenario_dialogs.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/scenario_dialogs.c",
+      "old_tokens_sha256": "7ce4f37fed6e1aead8e76e7812c6c3e6f4fb80360d312e8a30931e914c2452a4",
+      "current_tokens_sha256": "7ce4f37fed6e1aead8e76e7812c6c3e6f4fb80360d312e8a30931e914c2452a4"
+    },
+    {
+      "function": "DrawBalloons",
+      "old_source": "src/ui/edit_view.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/edit_view.c",
+      "old_tokens_sha256": "7859c95c7402965bf6a32c3298be5f18c00839f0f654a93d3a4ec1256a1bc222",
+      "current_tokens_sha256": "7859c95c7402965bf6a32c3298be5f18c00839f0f654a93d3a4ec1256a1bc222"
+    },
+    {
+      "function": "DrawCastePopUp",
+      "old_source": "src/ui/scenario_dialogs.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/scenario_dialogs.c",
+      "old_tokens_sha256": "36bc53a1f0078ee46e98d1a7cdae4fe684dd6681810ac11089010063f3a57655",
+      "current_tokens_sha256": "36bc53a1f0078ee46e98d1a7cdae4fe684dd6681810ac11089010063f3a57655"
+    },
+    {
+      "function": "DrawControlLevels",
+      "old_source": "src/ui/colony_controls.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/colony_controls.c",
+      "old_tokens_sha256": "acba78463265cd10194d02e5f90a4a3e6be82416073c911632ed18d1928b35fa",
+      "current_tokens_sha256": "acba78463265cd10194d02e5f90a4a3e6be82416073c911632ed18d1928b35fa"
+    },
+    {
+      "function": "DrawEditGraphs",
+      "old_source": "src/ui/edit_view.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/edit_view.c",
+      "old_tokens_sha256": "d93aa893fcf4d885c33cf5df4960994588ece2547c3af3e66ab0af6b351b4719",
+      "current_tokens_sha256": "d93aa893fcf4d885c33cf5df4960994588ece2547c3af3e66ab0af6b351b4719"
+    },
+    {
+      "function": "DrawSimColonies",
+      "old_source": "src/ui/yard_window.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/yard_window.c",
+      "old_tokens_sha256": "110f705e5e5e6c8ab97125f60e0a36b7c5c3bc7399a4b2b76d31f51d2badbef7",
+      "current_tokens_sha256": "110f705e5e5e6c8ab97125f60e0a36b7c5c3bc7399a4b2b76d31f51d2badbef7"
+    },
+    {
+      "function": "DrawSimKid",
+      "old_source": "src/ui/yard_window.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/yard_window.c",
+      "old_tokens_sha256": "44f27bfb943948d2789a194cf47219174ba7fe32696d9c29d364c48d26e02af4",
+      "current_tokens_sha256": "44f27bfb943948d2789a194cf47219174ba7fe32696d9c29d364c48d26e02af4"
+    },
+    {
+      "function": "DrawSimPayoff",
+      "old_source": "src/ui/intro_credits.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/intro_credits.c",
+      "old_tokens_sha256": "766242ed73fe6c7dc145fa76c1eb8c6c112ccab472e7ab2f89b18accb7b7f4a8",
+      "current_tokens_sha256": "766242ed73fe6c7dc145fa76c1eb8c6c112ccab472e7ab2f89b18accb7b7f4a8"
+    },
+    {
+      "function": "DrawSpider",
+      "old_source": "src/ui/edit_view.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/edit_view.c",
+      "old_tokens_sha256": "bb8929933d81ae9bdff0c240dd07fd6c35e68fa2fd4378f955623104585131ad",
+      "current_tokens_sha256": "bb8929933d81ae9bdff0c240dd07fd6c35e68fa2fd4378f955623104585131ad"
+    },
+    {
+      "function": "DropMyEgg",
+      "old_source": "src/simulation/life_tiles.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/life_tiles.c",
+      "old_tokens_sha256": "08cfdce3a0d5a2e320326ec34e0e36993ac3d1337798076d3516314c15b10ab0",
+      "current_tokens_sha256": "08cfdce3a0d5a2e320326ec34e0e36993ac3d1337798076d3516314c15b10ab0"
+    },
+    {
+      "function": "DropMyFood",
+      "old_source": "src/simulation/life_tiles.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/life_tiles.c",
+      "old_tokens_sha256": "bfe92f6b9c764a2859bbc6368b2238a9ad7ee8e85cf919d732191de880ab5839",
+      "current_tokens_sha256": "bfe92f6b9c764a2859bbc6368b2238a9ad7ee8e85cf919d732191de880ab5839"
+    },
+    {
+      "function": "DropMyRock",
+      "old_source": "src/simulation/life_tiles.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/life_tiles.c",
+      "old_tokens_sha256": "b981985d8ba772444cb2e9d2ef8d9070bbbb1b8b537d7761095a4bfa7a6eaa78",
+      "current_tokens_sha256": "b981985d8ba772444cb2e9d2ef8d9070bbbb1b8b537d7761095a4bfa7a6eaa78"
+    },
+    {
+      "function": "EditToolsMenu",
+      "old_source": "src/ui/editor_menus.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/editor_menus.c",
+      "old_tokens_sha256": "e01010e41c3c853f17be5216abcb37ff4037cb3e0da48468dbcf493ac37afb85",
+      "current_tokens_sha256": "e01010e41c3c853f17be5216abcb37ff4037cb3e0da48468dbcf493ac37afb85"
+    },
+    {
+      "function": "EndGameDialog",
+      "old_source": "src/ui/scenario_dialogs.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/scenario_dialogs.c",
+      "old_tokens_sha256": "235ce37cf3b47864fbd9ce8350f83d8a02fee0ce888f32ac8782d8c5a630ab1e",
+      "current_tokens_sha256": "235ce37cf3b47864fbd9ce8350f83d8a02fee0ce888f32ac8782d8c5a630ab1e"
+    },
+    {
+      "function": "ExitHole",
+      "old_source": "src/simulation/ant_lists.c",
+      "revision": "e0233d01c45341a2ae165e0d2cc713427ee1f5ec",
+      "current_source": "src/simulation/ant_lists.c",
+      "old_tokens_sha256": "c2185fce23a1a1094d8819b3d39adf41cd8e9f6d2522d1182888a104ad47b424",
+      "current_tokens_sha256": "c2185fce23a1a1094d8819b3d39adf41cd8e9f6d2522d1182888a104ad47b424"
+    },
+    {
+      "function": "FileSelect",
+      "old_source": "src/ui/save_load.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/save_load.c",
+      "old_tokens_sha256": "e47164c8cf4f190fbdb0bd35e7a1fac1373c3c5bca5b873980b74b6806924149",
+      "current_tokens_sha256": "e47164c8cf4f190fbdb0bd35e7a1fac1373c3c5bca5b873980b74b6806924149"
+    },
+    {
+      "function": "FindEggAt",
+      "old_source": "src/simulation/life_tiles.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/life_tiles.c",
+      "old_tokens_sha256": "bab4edc2eb11eed8fffd520b54d75b2984fa8acd2d8c4c22efbc3d5788c1ca1f",
+      "current_tokens_sha256": "bab4edc2eb11eed8fffd520b54d75b2984fa8acd2d8c4c22efbc3d5788c1ca1f"
+    },
+    {
+      "function": "FindLifeAt",
+      "old_source": "src/simulation/life_tiles.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/life_tiles.c",
+      "old_tokens_sha256": "b844b2d79f826c6a2a19be1d2f7bc894a0bbced54884c501fc9956de4675a34f",
+      "current_tokens_sha256": "b844b2d79f826c6a2a19be1d2f7bc894a0bbced54884c501fc9956de4675a34f"
+    },
+    {
+      "function": "GPutPacked",
+      "old_source": "src/graphics/screen_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/screen_rects.c",
+      "old_tokens_sha256": "528bf6d7ff95f03b3aefa482288482c46554babb0e342338a91941b6347c2259",
+      "current_tokens_sha256": "528bf6d7ff95f03b3aefa482288482c46554babb0e342338a91941b6347c2259"
+    },
+    {
+      "function": "GetMyNextRandDirs",
+      "old_source": "src/simulation/yellow_ant.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/yellow_ant.c",
+      "old_tokens_sha256": "792f51b6912f948f036287295b46aea9d40585506a1d70843938c447d47a8656",
+      "current_tokens_sha256": "792f51b6912f948f036287295b46aea9d40585506a1d70843938c447d47a8656"
+    },
+    {
+      "function": "GetMyRandDirs",
+      "old_source": "src/simulation/yellow_ant.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/yellow_ant.c",
+      "old_tokens_sha256": "809dfcf7e3b5464438e3aac0100a4dd35e46d32766105db054a5cf998f044c38",
+      "current_tokens_sha256": "809dfcf7e3b5464438e3aac0100a4dd35e46d32766105db054a5cf998f044c38"
+    },
+    {
+      "function": "GetSM",
+      "old_source": "src/ui/experiment_tools.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/experiment_tools.c",
+      "old_tokens_sha256": "c13cdfe04fbd9445d00b7d7c0b1305eb0e87d6cc7b277d6508ed3f9d6f39f541",
+      "current_tokens_sha256": "c13cdfe04fbd9445d00b7d7c0b1305eb0e87d6cc7b277d6508ed3f9d6f39f541"
+    },
+    {
+      "function": "IBMInitStuff",
+      "old_source": "src/startup/dos_config.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/startup/dos_config.c",
+      "old_tokens_sha256": "5cc0836395b168f3b536b275304c2f153cc660f4098abf86d458e8788d7270ea",
+      "current_tokens_sha256": "5cc0836395b168f3b536b275304c2f153cc660f4098abf86d458e8788d7270ea"
+    },
+    {
+      "function": "InitApplicationWindows",
+      "old_source": "src/startup/application_windows.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/startup/application_windows.c",
+      "old_tokens_sha256": "aa2ac9e4d89e16720c16fb2635fe43494fa4e2475e32bf07992dd907ecca334c",
+      "current_tokens_sha256": "aa2ac9e4d89e16720c16fb2635fe43494fa4e2475e32bf07992dd907ecca334c"
+    },
+    {
+      "function": "InitTriVars",
+      "old_source": "src/ui/colony_controls.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/colony_controls.c",
+      "old_tokens_sha256": "82c3664e08c6ce284f97ab025e5a0b20a9f48f6a02f3e0fdcbfb28b43f933cae",
+      "current_tokens_sha256": "82c3664e08c6ce284f97ab025e5a0b20a9f48f6a02f3e0fdcbfb28b43f933cae"
+    },
+    {
+      "function": "InvertPatch",
+      "old_source": "src/ui/yard_window.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/yard_window.c",
+      "old_tokens_sha256": "7d551c3b91da43b578a6980f70ff0d71e82bdf6c3f31bd4d8210c51f438335e5",
+      "current_tokens_sha256": "7d551c3b91da43b578a6980f70ff0d71e82bdf6c3f31bd4d8210c51f438335e5"
+    },
+    {
+      "function": "IsItYellow",
+      "old_source": "src/simulation/life_tiles.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/life_tiles.c",
+      "old_tokens_sha256": "d334acc35a0adfeba9118f3821d31d014dd5074f1a4e73f1046efb7963d54182",
+      "current_tokens_sha256": "d334acc35a0adfeba9118f3821d31d014dd5074f1a4e73f1046efb7963d54182"
+    },
+    {
+      "function": "IsLiftable",
+      "old_source": "src/simulation/life_tiles.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/life_tiles.c",
+      "old_tokens_sha256": "4184ddff0767308034d7aeb95b13af8bb73e894f677aa038955bfab132cf2331",
+      "current_tokens_sha256": "4184ddff0767308034d7aeb95b13af8bb73e894f677aa038955bfab132cf2331"
+    },
+    {
+      "function": "LionDialog",
+      "old_source": "src/ui/yellow_commands.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/yellow_commands.c",
+      "old_tokens_sha256": "e2d5f268d5bcee0cc577d133fca055e57cbf02b10fa9c6630eec8507ef30a88c",
+      "current_tokens_sha256": "e2d5f268d5bcee0cc577d133fca055e57cbf02b10fa9c6630eec8507ef30a88c"
+    },
+    {
+      "function": "LoadGame",
+      "old_source": "src/ui/save_load.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/save_load.c",
+      "old_tokens_sha256": "b00488de54775c54766def701d6530f96413d76d128263a181559d9a13cd5abc",
+      "current_tokens_sha256": "b00488de54775c54766def701d6530f96413d76d128263a181559d9a13cd5abc"
+    },
+    {
+      "function": "MagnifyMenu",
+      "old_source": "src/ui/editor_menus.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/editor_menus.c",
+      "old_tokens_sha256": "63333b9b200e6c9097a77475eace32006983429eb0e2be42a32ad977913501d9",
+      "current_tokens_sha256": "63333b9b200e6c9097a77475eace32006983429eb0e2be42a32ad977913501d9"
+    },
+    {
+      "function": "MakeBalloon",
+      "old_source": "src/graphics/balloons.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/balloons.c",
+      "old_tokens_sha256": "088f9aa8e097c70c4764f45c3083b0513cd2ad9cd68abc4e3752baff28cfdbd8",
+      "current_tokens_sha256": "088f9aa8e097c70c4764f45c3083b0513cd2ad9cd68abc4e3752baff28cfdbd8"
+    },
+    {
+      "function": "MakeNewHoleB",
+      "old_source": "src/simulation/digging.c",
+      "revision": "b0ef8fcc64d37a8da40c6a461d9472feffb64db8",
+      "current_source": "src/simulation/digging.c",
+      "old_tokens_sha256": "e2ca39de7cb3ae4d5e4e46a2ff6ddc4e3213099d39a5428404d19c187bfb0ca8",
+      "current_tokens_sha256": "e2ca39de7cb3ae4d5e4e46a2ff6ddc4e3213099d39a5428404d19c187bfb0ca8"
+    },
+    {
+      "function": "MakeNewHoleR",
+      "old_source": "src/simulation/digging.c",
+      "revision": "b0ef8fcc64d37a8da40c6a461d9472feffb64db8",
+      "current_source": "src/simulation/digging.c",
+      "old_tokens_sha256": "8596bcc8f5969c56ccd1d8e25bd37ba92d6ec633fb290c96ba2887be2a3fb335",
+      "current_tokens_sha256": "8596bcc8f5969c56ccd1d8e25bd37ba92d6ec633fb290c96ba2887be2a3fb335"
+    },
+    {
+      "function": "MapAreaEvent",
+      "old_source": "src/ui/minimap.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/minimap.c",
+      "old_tokens_sha256": "e0be04f0795ddb127caf06c39cd09728d4d23a29abaf8bb7744d4b56229bf440",
+      "current_tokens_sha256": "e0be04f0795ddb127caf06c39cd09728d4d23a29abaf8bb7744d4b56229bf440"
+    },
+    {
+      "function": "MapToYellowAnt",
+      "old_source": "src/ui/map_window.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/map_window.c",
+      "old_tokens_sha256": "920817a86ddf2e51b90536ea214bcdbbab28862c88d042a7046073a287f1db6c",
+      "current_tokens_sha256": "920817a86ddf2e51b90536ea214bcdbbab28862c88d042a7046073a287f1db6c"
+    },
+    {
+      "function": "MapToolsMenu",
+      "old_source": "src/ui/minimap.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/minimap.c",
+      "old_tokens_sha256": "228d87caaf604d9ac7d7530ce4b0de50eece107ddd044a901e88e4f02df3806a",
+      "current_tokens_sha256": "228d87caaf604d9ac7d7530ce4b0de50eece107ddd044a901e88e4f02df3806a"
+    },
+    {
+      "function": "OpenDB",
+      "old_source": "src/resources/database_files.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/resources/database_files.c",
+      "old_tokens_sha256": "4cf2eb9e484b41a0cec8d99c159e2f0bcd9ccd21b06a78e740dda79bdcbef154",
+      "current_tokens_sha256": "4cf2eb9e484b41a0cec8d99c159e2f0bcd9ccd21b06a78e740dda79bdcbef154"
+    },
+    {
+      "function": "OpenIndex",
+      "old_source": "src/resources/database_index.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/resources/database_index.c",
+      "old_tokens_sha256": "75be7343c1e5df8b053711945c4784ec48fa63ab63fbd454d3889183a540c87c",
+      "current_tokens_sha256": "75be7343c1e5df8b053711945c4784ec48fa63ab63fbd454d3889183a540c87c"
+    },
+    {
+      "function": "OpenInfoWindow",
+      "old_source": "src/ui/info_cards.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/info_cards.c",
+      "old_tokens_sha256": "a66f1af0019a58cfffd634c2606d67a5636e0e6f277cdf55a81115ee267e4e78",
+      "current_tokens_sha256": "a66f1af0019a58cfffd634c2606d67a5636e0e6f277cdf55a81115ee267e4e78"
+    },
+    {
+      "function": "OpenMiniMapWin",
+      "old_source": "src/ui/minimap.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/minimap.c",
+      "old_tokens_sha256": "c8b57a18436c0cc8f929ae71b9e07ba6856a3000e3abee23207b02b06aff8762",
+      "current_tokens_sha256": "c8b57a18436c0cc8f929ae71b9e07ba6856a3000e3abee23207b02b06aff8762"
+    },
+    {
+      "function": "PickupMyEgg",
+      "old_source": "src/simulation/life_tiles.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/life_tiles.c",
+      "old_tokens_sha256": "738ef1d8601412e86b20475d4b286fb399a1c0deac94769da6fc2010097aadb1",
+      "current_tokens_sha256": "738ef1d8601412e86b20475d4b286fb399a1c0deac94769da6fc2010097aadb1"
+    },
+    {
+      "function": "PictureDialog",
+      "old_source": "src/ui/scenario_dialogs.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/scenario_dialogs.c",
+      "old_tokens_sha256": "ef1c4d101908d7a5c01a0117cdcc94c9ebead0f1abfb4a8059fb6a9f780e298f",
+      "current_tokens_sha256": "ef1c4d101908d7a5c01a0117cdcc94c9ebead0f1abfb4a8059fb6a9f780e298f"
+    },
+    {
+      "function": "PlaceQueenInYard",
+      "old_source": "src/ui/view_commands.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/view_commands.c",
+      "old_tokens_sha256": "83df68a225fd0a6025cdc4111e304f6d6146a346e143bad2951ee392f4845fbb",
+      "current_tokens_sha256": "83df68a225fd0a6025cdc4111e304f6d6146a346e143bad2951ee392f4845fbb"
+    },
+    {
+      "function": "PopUpInfoWindow",
+      "old_source": "src/ui/info_cards.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/info_cards.c",
+      "old_tokens_sha256": "0621ca3297217962a48a8ada18cdfb3a2439585195a6ea078784fdd286cf553f",
+      "current_tokens_sha256": "0621ca3297217962a48a8ada18cdfb3a2439585195a6ea078784fdd286cf553f"
+    },
+    {
+      "function": "ProcCasteEvent",
+      "old_source": "src/ui/colony_controls.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/colony_controls.c",
+      "old_tokens_sha256": "ec567de2746f40de0094bd5e1f283ef1d16d5080fe6b47a7e4f6639f0c6221fe",
+      "current_tokens_sha256": "ec567de2746f40de0094bd5e1f283ef1d16d5080fe6b47a7e4f6639f0c6221fe"
+    },
+    {
+      "function": "ProcInfoEvent",
+      "old_source": "src/ui/info_cards.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/info_cards.c",
+      "old_tokens_sha256": "1058d36d49d6d85b9a35b8e2caaa8316e2a92bfc6e39c78cb5fd30ba0687ee95",
+      "current_tokens_sha256": "1058d36d49d6d85b9a35b8e2caaa8316e2a92bfc6e39c78cb5fd30ba0687ee95"
+    },
+    {
+      "function": "ProcModeEvent",
+      "old_source": "src/ui/colony_controls.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/colony_controls.c",
+      "old_tokens_sha256": "9ff7361d851ac969aa0d98af916fe68dcdea24445505f712c10f2a725d55707e",
+      "current_tokens_sha256": "9ff7361d851ac969aa0d98af916fe68dcdea24445505f712c10f2a725d55707e"
+    },
+    {
+      "function": "Punt",
+      "old_source": "src/window/alerts.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/alerts.c",
+      "old_tokens_sha256": "f7e4e67050e997e1acc0edc4f68e0670586ea5e5bc45bc1e87318f7026b18efd",
+      "current_tokens_sha256": "f7e4e67050e997e1acc0edc4f68e0670586ea5e5bc45bc1e87318f7026b18efd"
+    },
+    {
+      "function": "RallocFree",
+      "old_source": "src/memory/ralloc.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/memory/ralloc.c",
+      "old_tokens_sha256": "8e3aacf53a259c58cec4bf4ddef02b89d807fd8a720608efcdf672e0ec622845",
+      "current_tokens_sha256": "8e3aacf53a259c58cec4bf4ddef02b89d807fd8a720608efcdf672e0ec622845"
+    },
+    {
+      "function": "ReadConfig",
+      "old_source": "src/startup/dos_config.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/startup/dos_config.c",
+      "old_tokens_sha256": "6cf61284ac93c5d8b699a53ea83e0cacfcbb6e0b2ddf3d3714ed9b4f5a93a92f",
+      "current_tokens_sha256": "6cf61284ac93c5d8b699a53ea83e0cacfcbb6e0b2ddf3d3714ed9b4f5a93a92f"
+    },
+    {
+      "function": "ReadWord",
+      "old_source": "src/startup/dos_config.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/startup/dos_config.c",
+      "old_tokens_sha256": "f990ca709636a6805d82194ddfa097381e6b5f443190c68e448c73523626b05f",
+      "current_tokens_sha256": "f990ca709636a6805d82194ddfa097381e6b5f443190c68e448c73523626b05f"
+    },
+    {
+      "function": "SRand1",
+      "old_source": "src/simulation/random.c",
+      "revision": "e0233d01c45341a2ae165e0d2cc713427ee1f5ec",
+      "current_source": "src/simulation/random.c",
+      "old_tokens_sha256": "00d2964329c6eab46068e111e946cd5ba3f135421a7c050d6a98430a1806b804",
+      "current_tokens_sha256": "00d2964329c6eab46068e111e946cd5ba3f135421a7c050d6a98430a1806b804"
+    },
+    {
+      "function": "SaveGame",
+      "old_source": "src/ui/save_load.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/save_load.c",
+      "old_tokens_sha256": "9a06ba32fa4ce3d723894c7d3df05506454f3d4763c6d771c7ea48e61edee054",
+      "current_tokens_sha256": "9a06ba32fa4ce3d723894c7d3df05506454f3d4763c6d771c7ea48e61edee054"
+    },
+    {
+      "function": "ScoreDialog",
+      "old_source": "src/ui/scenario_dialogs.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/scenario_dialogs.c",
+      "old_tokens_sha256": "b7ce00d54fb4ea1a7a96547026bfe6e985cf380733cedfb5e838c9e619b38853",
+      "current_tokens_sha256": "b7ce00d54fb4ea1a7a96547026bfe6e985cf380733cedfb5e838c9e619b38853"
+    },
+    {
+      "function": "SetCasteProd",
+      "old_source": "src/simulation/strategy.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/strategy.c",
+      "old_tokens_sha256": "d4d9ae616718e94c8a51506ce542af168dc6719930c40524157640bd7998bd02",
+      "current_tokens_sha256": "d4d9ae616718e94c8a51506ce542af168dc6719930c40524157640bd7998bd02"
+    },
+    {
+      "function": "SetEditWinTitle",
+      "old_source": "src/ui/edit_view.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/edit_view.c",
+      "old_tokens_sha256": "297417469b91fc2b49ebd9128911d7a9f1d32e16d292d448ad8cbef169ac0190",
+      "current_tokens_sha256": "297417469b91fc2b49ebd9128911d7a9f1d32e16d292d448ad8cbef169ac0190"
+    },
+    {
+      "function": "SetMapPlane",
+      "old_source": "src/ui/view_commands.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/view_commands.c",
+      "old_tokens_sha256": "aa27305e17b3eb5efdaeee501a3ef8179b847c6ea15eba106a7dbe8454cb2c2e",
+      "current_tokens_sha256": "aa27305e17b3eb5efdaeee501a3ef8179b847c6ea15eba106a7dbe8454cb2c2e"
+    },
+    {
+      "function": "SetModeProd",
+      "old_source": "src/simulation/strategy.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/strategy.c",
+      "old_tokens_sha256": "fa711d0d3ddf98006e7acefbe3f540bffaa5c7784e3cf52bdf2a58da80558ff9",
+      "current_tokens_sha256": "fa711d0d3ddf98006e7acefbe3f540bffaa5c7784e3cf52bdf2a58da80558ff9"
+    },
+    {
+      "function": "SimKidInside",
+      "old_source": "src/simulation/yard.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/yard.c",
+      "old_tokens_sha256": "d8723ab6b3fe52bd44d88bfb8a43939c16c83bbb1eacfa836aff0766f64e48e1",
+      "current_tokens_sha256": "d8723ab6b3fe52bd44d88bfb8a43939c16c83bbb1eacfa836aff0766f64e48e1"
+    },
+    {
+      "function": "SkipWords",
+      "old_source": "src/startup/dos_config.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/startup/dos_config.c",
+      "old_tokens_sha256": "70a544849e13351b1e66eaeed404dd3940a55bb59dc713511272ae1c0ccce225",
+      "current_tokens_sha256": "70a544849e13351b1e66eaeed404dd3940a55bb59dc713511272ae1c0ccce225"
+    },
+    {
+      "function": "SpecialXfer",
+      "old_source": "src/ui/yellow_commands.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/yellow_commands.c",
+      "old_tokens_sha256": "e1e0db8f8febcf24a742982b7c6911ceebdf428ac91b42f6926b20fb2c95c1a8",
+      "current_tokens_sha256": "e1e0db8f8febcf24a742982b7c6911ceebdf428ac91b42f6926b20fb2c95c1a8"
+    },
+    {
+      "function": "SpiderDialog",
+      "old_source": "src/ui/scenario_dialogs.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/scenario_dialogs.c",
+      "old_tokens_sha256": "118ef1d552e98294cc9b0080e6f4ce8e9f79baefdceb82c645b59bc96f3acda7",
+      "current_tokens_sha256": "118ef1d552e98294cc9b0080e6f4ce8e9f79baefdceb82c645b59bc96f3acda7"
+    },
+    {
+      "function": "TileCanBeMovedOn",
+      "old_source": "src/simulation/life_tiles.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/simulation/life_tiles.c",
+      "old_tokens_sha256": "44a46727df27aae72ceb05020badd0916928138aebd5246cf057bb177ae37e00",
+      "current_tokens_sha256": "44a46727df27aae72ceb05020badd0916928138aebd5246cf057bb177ae37e00"
+    },
+    {
+      "function": "YellowDeath",
+      "old_source": "src/ui/yellow_commands.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/yellow_commands.c",
+      "old_tokens_sha256": "0fe99064dfe00f0731a4bf6a7f193fc670273abe484f29b6ef4c1a5926b5a991",
+      "current_tokens_sha256": "0fe99064dfe00f0731a4bf6a7f193fc670273abe484f29b6ef4c1a5926b5a991"
+    },
+    {
+      "function": "YellowDialog",
+      "old_source": "src/ui/yellow_commands.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/yellow_commands.c",
+      "old_tokens_sha256": "e99fb3e781a762104e6174ee7cf572d9f1ab5eb78b2c96d8833b431384732652",
+      "current_tokens_sha256": "e99fb3e781a762104e6174ee7cf572d9f1ab5eb78b2c96d8833b431384732652"
+    },
+    {
+      "function": "YellowHelp",
+      "old_source": "src/ui/yellow_commands.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/yellow_commands.c",
+      "old_tokens_sha256": "3ef7062e4d47665806992132d7f0890e227db3facadb5e4aadbe974672b9dc38",
+      "current_tokens_sha256": "3ef7062e4d47665806992132d7f0890e227db3facadb5e4aadbe974672b9dc38"
+    },
+    {
+      "function": "ch_DumpOldest",
+      "old_source": "src/resources/object_cache.c",
+      "revision": "e0233d01c45341a2ae165e0d2cc713427ee1f5ec",
+      "current_source": "src/resources/object_cache.c",
+      "old_tokens_sha256": "d4a34197e022ef7bfb203cf7a7de86b3150ca18106a88e5610b172a46b4c4bd8",
+      "current_tokens_sha256": "d4a34197e022ef7bfb203cf7a7de86b3150ca18106a88e5610b172a46b4c4bd8"
+    },
+    {
+      "function": "clip_SubExclude",
+      "old_source": "src/graphics/clip_regions.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/graphics/clip_regions.c",
+      "old_tokens_sha256": "a6e8e38a2de13f3f513bfb0d09887ba9b1be2fdd6b55ba55318372b0ed013415",
+      "current_tokens_sha256": "a6e8e38a2de13f3f513bfb0d09887ba9b1be2fdd6b55ba55318372b0ed013415"
+    },
+    {
+      "function": "clip_SubInclude",
+      "old_source": "src/graphics/clip_regions.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/graphics/clip_regions.c",
+      "old_tokens_sha256": "1087edda4d0669c762c5fdc490689de816996b94679e812eb987a26a687531ee",
+      "current_tokens_sha256": "1087edda4d0669c762c5fdc490689de816996b94679e812eb987a26a687531ee"
+    },
+    {
+      "function": "clip_append_rect_remainders",
+      "old_source": "src/graphics/clip_regions.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/graphics/clip_regions.c",
+      "old_tokens_sha256": "20305d0fd7a8e149c567473b0b454dff30c0d872945aedac8034bce66e7772ba",
+      "current_tokens_sha256": "20305d0fd7a8e149c567473b0b454dff30c0d872945aedac8034bce66e7772ba"
+    },
+    {
+      "function": "clip_blit_bytes",
+      "old_source": "src/graphics/clip_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/clip_rects.c",
+      "old_tokens_sha256": "d9dbe66566b45fab96f97a382a3b91458498766c29856d98e48365a80367b8c5",
+      "current_tokens_sha256": "d9dbe66566b45fab96f97a382a3b91458498766c29856d98e48365a80367b8c5"
+    },
+    {
+      "function": "clip_blit_mono",
+      "old_source": "src/graphics/clip_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/clip_rects.c",
+      "old_tokens_sha256": "bfd79b20f5cd3589c68380741bf5fabd715645094114fd62d96ca8e8b23ade29",
+      "current_tokens_sha256": "bfd79b20f5cd3589c68380741bf5fabd715645094114fd62d96ca8e8b23ade29"
+    },
+    {
+      "function": "clip_blit_mono_byte_stride",
+      "old_source": "src/graphics/clip_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/clip_rects.c",
+      "old_tokens_sha256": "dbd0bae63e7806e9f9252ac7194b8a5bbda23c9b61d2a67ea44a766e08e1e041",
+      "current_tokens_sha256": "dbd0bae63e7806e9f9252ac7194b8a5bbda23c9b61d2a67ea44a766e08e1e041"
+    },
+    {
+      "function": "clip_blit_mono_indexed",
+      "old_source": "src/graphics/clip_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/clip_rects.c",
+      "old_tokens_sha256": "bd61df8381d741f2287a92f841ea4bbff086e00b0381efad8e9e8f2bf96350e1",
+      "current_tokens_sha256": "bd61df8381d741f2287a92f841ea4bbff086e00b0381efad8e9e8f2bf96350e1"
+    },
+    {
+      "function": "clip_blit_packed4",
+      "old_source": "src/graphics/clip_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/clip_rects.c",
+      "old_tokens_sha256": "901d20828fc49255bc4a60fd1a960de6691664fbf22ade2b1bcf6b9a719f0650",
+      "current_tokens_sha256": "901d20828fc49255bc4a60fd1a960de6691664fbf22ade2b1bcf6b9a719f0650"
+    },
+    {
+      "function": "clip_blit_planar",
+      "old_source": "src/graphics/clip_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/clip_rects.c",
+      "old_tokens_sha256": "5a2580dfff1633061f9927c834371aa1c3fe434ec0ea8c190f43cb5f3c0b4c19",
+      "current_tokens_sha256": "5a2580dfff1633061f9927c834371aa1c3fe434ec0ea8c190f43cb5f3c0b4c19"
+    },
+    {
+      "function": "clip_dispatch_rect",
+      "old_source": "src/graphics/clip_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/clip_rects.c",
+      "old_tokens_sha256": "350f54519212bbea519b7ae71e3f45ec9c9fafe30e4d81bcd1dbfc8b800bb5c7",
+      "current_tokens_sha256": "350f54519212bbea519b7ae71e3f45ec9c9fafe30e4d81bcd1dbfc8b800bb5c7"
+    },
+    {
+      "function": "clip_draw_line",
+      "old_source": "src/graphics/clip_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/clip_rects.c",
+      "old_tokens_sha256": "527869cb45b544afa10780fd04543dde07e063d5ae9b5b3a23535fd105561745",
+      "current_tokens_sha256": "527869cb45b544afa10780fd04543dde07e063d5ae9b5b3a23535fd105561745"
+    },
+    {
+      "function": "clip_intersect_rect_list",
+      "old_source": "src/graphics/clip_regions.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/graphics/clip_regions.c",
+      "old_tokens_sha256": "a08933f937e6ce9c9db09762bf1a1c8ae556a9536d0b590c80dbc2ce6338dc87",
+      "current_tokens_sha256": "a08933f937e6ce9c9db09762bf1a1c8ae556a9536d0b590c80dbc2ce6338dc87"
+    },
+    {
+      "function": "clip_split_rect_list",
+      "old_source": "src/graphics/clip_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/clip_rects.c",
+      "old_tokens_sha256": "50123240e4ba39708cfa7ac1393d631fb3ddfbbdb494f3bb03292bd6e27de050",
+      "current_tokens_sha256": "50123240e4ba39708cfa7ac1393d631fb3ddfbbdb494f3bb03292bd6e27de050"
+    },
+    {
+      "function": "db_Exists",
+      "old_source": "src/resources/database_objects.c",
+      "revision": "b0ef8fcc64d37a8da40c6a461d9472feffb64db8",
+      "current_source": "src/resources/database_objects.c",
+      "old_tokens_sha256": "bf739c712fd3b8702bfabe6eabc348e4e13e960e2fc8a9d2f2de131256903ab4",
+      "current_tokens_sha256": "bf739c712fd3b8702bfabe6eabc348e4e13e960e2fc8a9d2f2de131256903ab4"
+    },
+    {
+      "function": "db_LoadObject",
+      "old_source": "src/resources/database_objects.c",
+      "revision": "b0ef8fcc64d37a8da40c6a461d9472feffb64db8",
+      "current_source": "src/resources/database_objects.c",
+      "old_tokens_sha256": "442907102c0fbf99e9cda2ea926eb0b1538dd0ab7a890a52b34e24d38ebf5b5f",
+      "current_tokens_sha256": "442907102c0fbf99e9cda2ea926eb0b1538dd0ab7a890a52b34e24d38ebf5b5f"
+    },
+    {
+      "function": "db_PurgeHandle",
+      "old_source": "src/resources/database_objects.c",
+      "revision": "b0ef8fcc64d37a8da40c6a461d9472feffb64db8",
+      "current_source": "src/resources/database_objects.c",
+      "old_tokens_sha256": "42819dea419fc87a119f12398b06e6dbb7120d6353ee2a43ef256bc136345d3d",
+      "current_tokens_sha256": "42819dea419fc87a119f12398b06e6dbb7120d6353ee2a43ef256bc136345d3d"
+    },
+    {
+      "function": "db_get_ems_page",
+      "old_source": "src/resources/database_ems.c",
+      "revision": "b0ef8fcc64d37a8da40c6a461d9472feffb64db8",
+      "current_source": "src/resources/database_ems.c",
+      "old_tokens_sha256": "cae3d13c094520228cd95381c3006c6abed6bb7048f35da86b4b7e5e5528b648",
+      "current_tokens_sha256": "cae3d13c094520228cd95381c3006c6abed6bb7048f35da86b4b7e5e5528b648"
+    },
+    {
+      "function": "dos_game_main",
+      "old_source": "src/startup/main.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/startup/main.c",
+      "old_tokens_sha256": "fa29940a16230116b6002cedbaa0e74502fc23b6b50f2dbd69112a7b5dd84c0c",
+      "current_tokens_sha256": "fa29940a16230116b6002cedbaa0e74502fc23b6b50f2dbd69112a7b5dd84c0c"
+    },
+    {
+      "function": "drawHistGraph",
+      "old_source": "src/ui/history_window.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/history_window.c",
+      "old_tokens_sha256": "2bd85fb24ef79110e27f8c11e5e764c3cfe3b8dc50801e0e6aed0db9a792b9bc",
+      "current_tokens_sha256": "2bd85fb24ef79110e27f8c11e5e764c3cfe3b8dc50801e0e6aed0db9a792b9bc"
+    },
+    {
+      "function": "edit_set_viewport_clip",
+      "old_source": "src/ui/edit_view.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/edit_view.c",
+      "old_tokens_sha256": "92bf9fdd0e970ca13dad365e0ca86f18b30e133e89473c904c74b4c0bc210e6f",
+      "current_tokens_sha256": "92bf9fdd0e970ca13dad365e0ca86f18b30e133e89473c904c74b4c0bc210e6f"
+    },
+    {
+      "function": "font_printf_at_pen",
+      "old_source": "src/window/text_bitmap_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/text_bitmap_helpers.c",
+      "old_tokens_sha256": "8d8bd1a40a4bdb34a3c892da29a7061e96d3a62db86263bb7018aed76d4f1159",
+      "current_tokens_sha256": "8d8bd1a40a4bdb34a3c892da29a7061e96d3a62db86263bb7018aed76d4f1159"
+    },
+    {
+      "function": "gfx_draw_tile_at_obj",
+      "old_source": "src/window/text_bitmap_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/text_bitmap_helpers.c",
+      "old_tokens_sha256": "914cea61e20446b7e6d03cbe0a20603af873978ba43e25ec7acf9336a7eff767",
+      "current_tokens_sha256": "914cea61e20446b7e6d03cbe0a20603af873978ba43e25ec7acf9336a7eff767"
+    },
+    {
+      "function": "gfx_printf_at",
+      "old_source": "src/graphics/screen_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/screen_rects.c",
+      "old_tokens_sha256": "58465b4480bd1ef0d6b519c7c069dfce9925f9afebcc824b0ee96c540cb7b723",
+      "current_tokens_sha256": "58465b4480bd1ef0d6b519c7c069dfce9925f9afebcc824b0ee96c540cb7b723"
+    },
+    {
+      "function": "gfx_printf_cells",
+      "old_source": "src/graphics/screen_rects.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/graphics/screen_rects.c",
+      "old_tokens_sha256": "d9ebd60c025d1c825f6b118b7c0fd3c1dd5cf720763d6875f9db0bce8095d9b2",
+      "current_tokens_sha256": "d9ebd60c025d1c825f6b118b7c0fd3c1dd5cf720763d6875f9db0bce8095d9b2"
+    },
+    {
+      "function": "gfx_select_driver_resources",
+      "old_source": "src/platform/video/driver_select.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/platform/video/driver_select.c",
+      "old_tokens_sha256": "60e3d272bc6e332dbb1210fcfef37a55a790593da44b2ff17a77f45294975b4b",
+      "current_tokens_sha256": "60e3d272bc6e332dbb1210fcfef37a55a790593da44b2ff17a77f45294975b4b"
+    },
+    {
+      "function": "gr_BitMapSize",
+      "old_source": "src/window/text_bitmap_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/text_bitmap_helpers.c",
+      "old_tokens_sha256": "a411dea854a74c81b6e26c449f99dd9e4fceab291af9639ce1b13c2b7ffd2e98",
+      "current_tokens_sha256": "a411dea854a74c81b6e26c449f99dd9e4fceab291af9639ce1b13c2b7ffd2e98"
+    },
+    {
+      "function": "gr_JustifyStrInRect",
+      "old_source": "src/window/drawing.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/drawing.c",
+      "old_tokens_sha256": "6eabc380dd140b9c0317e7faa02140223d58d364a95ec2e8f477b199df4e5a55",
+      "current_tokens_sha256": "6eabc380dd140b9c0317e7faa02140223d58d364a95ec2e8f477b199df4e5a55"
+    },
+    {
+      "function": "hanim_AddAnimObject",
+      "old_source": "src/graphics/anim.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/graphics/anim.c",
+      "old_tokens_sha256": "211ad30dc12e869114c3cbc17ee46bf6cbfa5f5d8755253c6346f3a9ba2b0c2d",
+      "current_tokens_sha256": "211ad30dc12e869114c3cbc17ee46bf6cbfa5f5d8755253c6346f3a9ba2b0c2d"
+    },
+    {
+      "function": "hanim_HideObject",
+      "old_source": "src/graphics/anim.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/graphics/anim.c",
+      "old_tokens_sha256": "6068ea5e124aa67fe6a4d763f918ccb22d492c9c85fc8e3fffb1986fb85835d3",
+      "current_tokens_sha256": "6068ea5e124aa67fe6a4d763f918ccb22d492c9c85fc8e3fffb1986fb85835d3"
+    },
+    {
+      "function": "hanim_RemoveAnimObject",
+      "old_source": "src/graphics/anim.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/graphics/anim.c",
+      "old_tokens_sha256": "ad08708b1ff41afa367b5b7abea94353470d7b68343462470cbbc4e2ae6a5720",
+      "current_tokens_sha256": "ad08708b1ff41afa367b5b7abea94353470d7b68343462470cbbc4e2ae6a5720"
+    },
+    {
+      "function": "hanim_SetObjectPos",
+      "old_source": "src/graphics/anim.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/graphics/anim.c",
+      "old_tokens_sha256": "768303c9d5c081e5b28ac3c0e412a74569c84704e8f9dd6db9d70dd1d465faf0",
+      "current_tokens_sha256": "768303c9d5c081e5b28ac3c0e412a74569c84704e8f9dd6db9d70dd1d465faf0"
+    },
+    {
+      "function": "hanim_ShowObject",
+      "old_source": "src/graphics/anim.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/graphics/anim.c",
+      "old_tokens_sha256": "05730bcba06710359d17cdf036d90dcc448894ce2f23bcba245d39a660e68b90",
+      "current_tokens_sha256": "05730bcba06710359d17cdf036d90dcc448894ce2f23bcba245d39a660e68b90"
+    },
+    {
+      "function": "initControls",
+      "old_source": "src/ui/colony_controls.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/colony_controls.c",
+      "old_tokens_sha256": "8828fb20682bb93de3c845d86de6019bbbeece62b54ef932ab218352079e2fab",
+      "current_tokens_sha256": "8828fb20682bb93de3c845d86de6019bbbeece62b54ef932ab218352079e2fab"
+    },
+    {
+      "function": "initStuff",
+      "old_source": "src/resources/game_strings.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/resources/game_strings.c",
+      "old_tokens_sha256": "1aee59085693ef3899df33ff039383fcd9f6743588efaf22b089b473969590e7",
+      "current_tokens_sha256": "1aee59085693ef3899df33ff039383fcd9f6743588efaf22b089b473969590e7"
+    },
+    {
+      "function": "input_discard_queued_events",
+      "old_source": "src/window/menu_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/menu_helpers.c",
+      "old_tokens_sha256": "b46276a3df116b5a9c5b7d415fde009de4924c18b16f07aa89ef0ba946a3494c",
+      "current_tokens_sha256": "b46276a3df116b5a9c5b7d415fde009de4924c18b16f07aa89ef0ba946a3494c"
+    },
+    {
+      "function": "input_set_bitmap_hit_rect",
+      "old_source": "src/window/menu_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/menu_helpers.c",
+      "old_tokens_sha256": "66785c16ec923924579d8c5f39b5a5e0926bf80694f66fa816824dc52f85a865",
+      "current_tokens_sha256": "66785c16ec923924579d8c5f39b5a5e0926bf80694f66fa816824dc52f85a865"
+    },
+    {
+      "function": "kbd_escape_test_legacy",
+      "old_source": "src/ui/view_dialog_helpers.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/view_dialog_helpers.c",
+      "old_tokens_sha256": "fa01c212a6e2fd2e1ccfeb37e3bc60e3d6d1c933558921feda0e31942def59eb",
+      "current_tokens_sha256": "fa01c212a6e2fd2e1ccfeb37e3bc60e3d6d1c933558921feda0e31942def59eb"
+    },
+    {
+      "function": "map_render_immediate",
+      "old_source": "src/ui/map_window.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/map_window.c",
+      "old_tokens_sha256": "16d96dad76e1b1bf373a63e2ae3bcaa54a7df960506abb56fa3134e0101d36e3",
+      "current_tokens_sha256": "16d96dad76e1b1bf373a63e2ae3bcaa54a7df960506abb56fa3134e0101d36e3"
+    },
+    {
+      "function": "mem_allocate_high_block",
+      "old_source": "src/memory/ralloc.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/memory/ralloc.c",
+      "old_tokens_sha256": "5aba01bb528e9ecde315ba34ba7c0da7f169bfca65c38aa7fe773c2f32727404",
+      "current_tokens_sha256": "5aba01bb528e9ecde315ba34ba7c0da7f169bfca65c38aa7fe773c2f32727404"
+    },
+    {
+      "function": "mem_dump_heap",
+      "old_source": "src/memory/ralloc.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/memory/ralloc.c",
+      "old_tokens_sha256": "d1f50d04221f37a2aecd45846d20547b9e9214da683b097494cb48d077564815",
+      "current_tokens_sha256": "d1f50d04221f37a2aecd45846d20547b9e9214da683b097494cb48d077564815"
+    },
+    {
+      "function": "mem_dump_printf",
+      "old_source": "src/memory/ralloc.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/memory/ralloc.c",
+      "old_tokens_sha256": "e5bd00f7e09b762dc93f74336b65b510430e07e5fd400c308c575f977cc9536c",
+      "current_tokens_sha256": "e5bd00f7e09b762dc93f74336b65b510430e07e5fd400c308c575f977cc9536c"
+    },
+    {
+      "function": "mem_find_free_block",
+      "old_source": "src/memory/ralloc.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/memory/ralloc.c",
+      "old_tokens_sha256": "6730d18a0a6a5b7a2dcd1e73dd8bfec0e11ba909ef867be6234f94b36b8c3fc0",
+      "current_tokens_sha256": "6730d18a0a6a5b7a2dcd1e73dd8bfec0e11ba909ef867be6234f94b36b8c3fc0"
+    },
+    {
+      "function": "menu_open_by_index",
+      "old_source": "src/window/menu_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/menu_helpers.c",
+      "old_tokens_sha256": "ea6d0e4ee7720b11c210dcfe616625642b1ab678d22cc095e37d7a3cdbae3212",
+      "current_tokens_sha256": "ea6d0e4ee7720b11c210dcfe616625642b1ab678d22cc095e37d7a3cdbae3212"
+    },
+    {
+      "function": "menu_printf_label",
+      "old_source": "src/window/menu_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/menu_helpers.c",
+      "old_tokens_sha256": "d6e8fa4f641cdb113e23645f7f3e955bb35280d60741587009ff9f0c7fbd458c",
+      "current_tokens_sha256": "d6e8fa4f641cdb113e23645f7f3e955bb35280d60741587009ff9f0c7fbd458c"
+    },
+    {
+      "function": "menu_track_bar_selection",
+      "old_source": "src/window/menu_tracking.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/menu_tracking.c",
+      "old_tokens_sha256": "4c0c08d2a4911c261e0ebf6311571c6f9d6e7e8597a6993d42fb9e6d1b1ea045",
+      "current_tokens_sha256": "4c0c08d2a4911c261e0ebf6311571c6f9d6e7e8597a6993d42fb9e6d1b1ea045"
+    },
+    {
+      "function": "menu_track_popup",
+      "old_source": "src/window/menu_tracking.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/menu_tracking.c",
+      "old_tokens_sha256": "233de96d02640084cab37548d295ca34e9829fc92d7810ca0723a63dcbd7e0df",
+      "current_tokens_sha256": "233de96d02640084cab37548d295ca34e9829fc92d7810ca0723a63dcbd7e0df"
+    },
+    {
+      "function": "processEdit",
+      "old_source": "src/ui/yellow_commands.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/yellow_commands.c",
+      "old_tokens_sha256": "2bfc5ad83a7a7ab07aae4044694e50cb1a57da4a715bdbca283040b73cbd7c3a",
+      "current_tokens_sha256": "2bfc5ad83a7a7ab07aae4044694e50cb1a57da4a715bdbca283040b73cbd7c3a"
+    },
+    {
+      "function": "processExp",
+      "old_source": "src/ui/experiment_tools.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/experiment_tools.c",
+      "old_tokens_sha256": "07daf083d5963a7d1d0688b09bf22281bc713de9786a52f617e55005d632b51b",
+      "current_tokens_sha256": "07daf083d5963a7d1d0688b09bf22281bc713de9786a52f617e55005d632b51b"
+    },
+    {
+      "function": "snd_decode_delta_nibbles",
+      "old_source": "src/sound/sample_voices.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/sound/sample_voices.c",
+      "old_tokens_sha256": "f5858c2a204634a198dc150c465453edfb3d60cc15f9821c1e76a4802105ef82",
+      "current_tokens_sha256": "f5858c2a204634a198dc150c465453edfb3d60cc15f9821c1e76a4802105ef82"
+    },
+    {
+      "function": "snd_port_read_byte",
+      "old_source": "src/platform/port_io.c",
+      "revision": "b0ef8fcc64d37a8da40c6a461d9472feffb64db8",
+      "current_source": "src/platform/port_io.c",
+      "old_tokens_sha256": "9290eaf506bb8ef1065135b97896a6d64a5af12c94dc7a31fc47c3f1a9ff1529",
+      "current_tokens_sha256": "9290eaf506bb8ef1065135b97896a6d64a5af12c94dc7a31fc47c3f1a9ff1529"
+    },
+    {
+      "function": "snd_probe_dsp_reset_ack",
+      "old_source": "src/sound/dsp_probe.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/sound/dsp_probe.c",
+      "old_tokens_sha256": "ef993642d5bceea1a89e3c214ebbfac17199397c5328c86ce428684330d681e9",
+      "current_tokens_sha256": "ef993642d5bceea1a89e3c214ebbfac17199397c5328c86ce428684330d681e9"
+    },
+    {
+      "function": "snd_probe_tandy_sound",
+      "old_source": "src/sound/device_probe.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/sound/device_probe.c",
+      "old_tokens_sha256": "176362c01f7b98c36b2250d617fc7cf2a4767159d74fd4bf8ddef2a27b224b01",
+      "current_tokens_sha256": "176362c01f7b98c36b2250d617fc7cf2a4767159d74fd4bf8ddef2a27b224b01"
+    },
+    {
+      "function": "ui_choice_prompt",
+      "old_source": "src/window/alerts.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/alerts.c",
+      "old_tokens_sha256": "20774071b307a9da71ae4abf509f8aa0a408706b4041b9531332bc2f9ebd84a2",
+      "current_tokens_sha256": "20774071b307a9da71ae4abf509f8aa0a408706b4041b9531332bc2f9ebd84a2"
+    },
+    {
+      "function": "ui_confirm_action",
+      "old_source": "src/window/alerts.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/alerts.c",
+      "old_tokens_sha256": "37d536fd21bbaa555598c2fbdd72ad0d7a8671c6c68fe56c6b1c3658b9511919",
+      "current_tokens_sha256": "37d536fd21bbaa555598c2fbdd72ad0d7a8671c6c68fe56c6b1c3658b9511919"
+    },
+    {
+      "function": "ui_draw_centered_message_lines",
+      "old_source": "src/window/alerts.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/alerts.c",
+      "old_tokens_sha256": "e4c103325370c2d7bf127776877795c7db655931e23298ac521471ea543f9cf3",
+      "current_tokens_sha256": "e4c103325370c2d7bf127776877795c7db655931e23298ac521471ea543f9cf3"
+    },
+    {
+      "function": "ui_edit_text_field",
+      "old_source": "src/window/text_entry.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/text_entry.c",
+      "old_tokens_sha256": "7f7c730416fa556972e180ce9d859f0b4e6039ac05dfcd7786e9ec8540f2a8f3",
+      "current_tokens_sha256": "7f7c730416fa556972e180ce9d859f0b4e6039ac05dfcd7786e9ec8540f2a8f3"
+    },
+    {
+      "function": "ui_prompt_save_discard_cancel",
+      "old_source": "src/startup/game_session.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/startup/game_session.c",
+      "old_tokens_sha256": "3825a15fbb0be6fe909107bd7a2ba300ca4a895d5b882b352c21de993c99626d",
+      "current_tokens_sha256": "3825a15fbb0be6fe909107bd7a2ba300ca4a895d5b882b352c21de993c99626d"
+    },
+    {
+      "function": "ui_show_alert",
+      "old_source": "src/window/alerts.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/alerts.c",
+      "old_tokens_sha256": "1a419c59839517ae17d0486cd07c7be75c7bac2b23c7e0d62e327817b9eca3b5",
+      "current_tokens_sha256": "1a419c59839517ae17d0486cd07c7be75c7bac2b23c7e0d62e327817b9eca3b5"
+    },
+    {
+      "function": "ui_show_memory_statistics",
+      "old_source": "src/ui/game_events.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/game_events.c",
+      "old_tokens_sha256": "65095eaf9f69f816dac0fd0b9cf29bdf593b412c7fe012553129288a4e6f7c7b",
+      "current_tokens_sha256": "65095eaf9f69f816dac0fd0b9cf29bdf593b412c7fe012553129288a4e6f7c7b"
+    },
+    {
+      "function": "win_CenterStrAtObj",
+      "old_source": "src/window/object_attributes.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_attributes.c",
+      "old_tokens_sha256": "ead9fd37c68b4c7a870e2246081ba9266ca3afa855014adfedab86e097df09a1",
+      "current_tokens_sha256": "ead9fd37c68b4c7a870e2246081ba9266ca3afa855014adfedab86e097df09a1"
+    },
+    {
+      "function": "win_ClearObjToEOL",
+      "old_source": "src/window/object_attributes.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_attributes.c",
+      "old_tokens_sha256": "46f8211d51e960190c56638d959863be11828963bca9a2df36d285d1ad767599",
+      "current_tokens_sha256": "46f8211d51e960190c56638d959863be11828963bca9a2df36d285d1ad767599"
+    },
+    {
+      "function": "win_DoProxMenu",
+      "old_source": "src/window/object_attributes.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_attributes.c",
+      "old_tokens_sha256": "5c5d277400d691e52759faa3dead1c85aa8eff00652bd809cdd07e5ff7f5f567",
+      "current_tokens_sha256": "5c5d277400d691e52759faa3dead1c85aa8eff00652bd809cdd07e5ff7f5f567"
+    },
+    {
+      "function": "win_DrawHBar",
+      "old_source": "src/window/object_attributes.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_attributes.c",
+      "old_tokens_sha256": "bfc043f1ea3cff5916ea82c4a12920234fc50d86e9ad580e91cf51e377184a99",
+      "current_tokens_sha256": "bfc043f1ea3cff5916ea82c4a12920234fc50d86e9ad580e91cf51e377184a99"
+    },
+    {
+      "function": "win_DrawVBar",
+      "old_source": "src/window/object_attributes.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_attributes.c",
+      "old_tokens_sha256": "e00c5314ec7fe1e11ddd54446c94214eadd4476941aff00c383efd1fa83deac6",
+      "current_tokens_sha256": "e00c5314ec7fe1e11ddd54446c94214eadd4476941aff00c383efd1fa83deac6"
+    },
+    {
+      "function": "win_DrawWindow",
+      "old_source": "src/window/drawing.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/drawing.c",
+      "old_tokens_sha256": "541e40fe4d914d3a179c6add42e71576394c229e544b5df3167302176ca225d5",
+      "current_tokens_sha256": "541e40fe4d914d3a179c6add42e71576394c229e544b5df3167302176ca225d5"
+    },
+    {
+      "function": "win_DrawYardWindow",
+      "old_source": "src/ui/yard_window.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/yard_window.c",
+      "old_tokens_sha256": "5940aa672f15dfd11fecd91461b738725261b54bc1d1eed28db08845eed79da3",
+      "current_tokens_sha256": "5940aa672f15dfd11fecd91461b738725261b54bc1d1eed28db08845eed79da3"
+    },
+    {
+      "function": "win_FillObjRect",
+      "old_source": "src/window/drawing.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/drawing.c",
+      "old_tokens_sha256": "8cbf09050756e4cbb27edea98e4af25ed60ac5c338ce2f5cfb94504b83ac0002",
+      "current_tokens_sha256": "8cbf09050756e4cbb27edea98e4af25ed60ac5c338ce2f5cfb94504b83ac0002"
+    },
+    {
+      "function": "win_FlushEvents",
+      "old_source": "src/window/events.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/events.c",
+      "old_tokens_sha256": "3068ac43e33ff67c0c5884dfb145b2babb4542024584282f85ca666faddfac04",
+      "current_tokens_sha256": "3068ac43e33ff67c0c5884dfb145b2babb4542024584282f85ca666faddfac04"
+    },
+    {
+      "function": "win_LoadAllWindows",
+      "old_source": "src/window/lifecycle.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/lifecycle.c",
+      "old_tokens_sha256": "2995d080eecd4d8d40b29d19586b14ea87c36eb776acc7b133d1bb51424b943c",
+      "current_tokens_sha256": "2995d080eecd4d8d40b29d19586b14ea87c36eb776acc7b133d1bb51424b943c"
+    },
+    {
+      "function": "win_ObjFormatPrint",
+      "old_source": "src/window/object_attributes.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_attributes.c",
+      "old_tokens_sha256": "ca1c68a8b3dbdab424f86673e3c0935c06e30d87923b4777f856fbbd1065bf5f",
+      "current_tokens_sha256": "ca1c68a8b3dbdab424f86673e3c0935c06e30d87923b4777f856fbbd1065bf5f"
+    },
+    {
+      "function": "win_Open",
+      "old_source": "src/window/lifecycle.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/lifecycle.c",
+      "old_tokens_sha256": "432c0823568014d5fb59a85b63ea1927683f754bea3bb09407bca4883e159f0d",
+      "current_tokens_sha256": "432c0823568014d5fb59a85b63ea1927683f754bea3bb09407bca4883e159f0d"
+    },
+    {
+      "function": "win_PrintStyleTextInRect",
+      "old_source": "src/ui/info_cards.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/ui/info_cards.c",
+      "old_tokens_sha256": "a8703c22af64ca770febe261725ac18d291db249bfd9dc6a8cc3453772a6beff",
+      "current_tokens_sha256": "a8703c22af64ca770febe261725ac18d291db249bfd9dc6a8cc3453772a6beff"
+    },
+    {
+      "function": "win_PrintTextInRect",
+      "old_source": "src/window/pictures.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/pictures.c",
+      "old_tokens_sha256": "224aaa0bc97d6a43ce94d3817d1c884d12ba11263ac7c21aa5e63acc957be015",
+      "current_tokens_sha256": "224aaa0bc97d6a43ce94d3817d1c884d12ba11263ac7c21aa5e63acc957be015"
+    },
+    {
+      "function": "win_PrintfAtObj",
+      "old_source": "src/window/object_attributes.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_attributes.c",
+      "old_tokens_sha256": "7f14fd7709717166a1d62f6287f3bd980c52d67e8ad5df79d4857c5696f0d157",
+      "current_tokens_sha256": "7f14fd7709717166a1d62f6287f3bd980c52d67e8ad5df79d4857c5696f0d157"
+    },
+    {
+      "function": "win_SetObjFormatStr",
+      "old_source": "src/window/object_attributes.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_attributes.c",
+      "old_tokens_sha256": "d64fb3b5affec08343fa68abc0fbc55ca74da250a1748d482b51fb4dfcb369a3",
+      "current_tokens_sha256": "d64fb3b5affec08343fa68abc0fbc55ca74da250a1748d482b51fb4dfcb369a3"
+    },
+    {
+      "function": "win_SetPalette",
+      "old_source": "src/window/object_attributes.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_attributes.c",
+      "old_tokens_sha256": "378d21c9830505fdce6d9b7de6282fb5c6e1ddf83cf5011bc7addc0ae4f07525",
+      "current_tokens_sha256": "378d21c9830505fdce6d9b7de6282fb5c6e1ddf83cf5011bc7addc0ae4f07525"
+    },
+    {
+      "function": "win_center_text_unclipped",
+      "old_source": "src/window/text_bitmap_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/text_bitmap_helpers.c",
+      "old_tokens_sha256": "2c472aadde4abd1904b7e62e4c7ae41b0e5be605428cc0738b991d10793de43e",
+      "current_tokens_sha256": "2c472aadde4abd1904b7e62e4c7ae41b0e5be605428cc0738b991d10793de43e"
+    },
+    {
+      "function": "win_clear_obj_rect",
+      "old_source": "src/window/object_attributes.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_attributes.c",
+      "old_tokens_sha256": "d71eadadd0715406e99becf46eec6cd28deac90bba33c96452ddd8a008a53b88",
+      "current_tokens_sha256": "d71eadadd0715406e99becf46eec6cd28deac90bba33c96452ddd8a008a53b88"
+    },
+    {
+      "function": "win_deactivate_pointer_regions",
+      "old_source": "src/window/object_geometry.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_geometry.c",
+      "old_tokens_sha256": "8590bad5f6c113b38f57771dbb666c676999dca9e1ee4d1378f6709453da4953",
+      "current_tokens_sha256": "8590bad5f6c113b38f57771dbb666c676999dca9e1ee4d1378f6709453da4953"
+    },
+    {
+      "function": "win_dispatch_desktop_click",
+      "old_source": "src/window/events.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/events.c",
+      "old_tokens_sha256": "85e9a51ea9a34423f9e4263ed221486d04bd283c1cf0db3f4e8daae7a135e54e",
+      "current_tokens_sha256": "85e9a51ea9a34423f9e4263ed221486d04bd283c1cf0db3f4e8daae7a135e54e"
+    },
+    {
+      "function": "win_draw_frame_controls",
+      "old_source": "src/window/drawing.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/drawing.c",
+      "old_tokens_sha256": "51c4ae41716245622e7bf4ed98b0e624ab718e9d78c7e464f1ff51c5bf343d80",
+      "current_tokens_sha256": "51c4ae41716245622e7bf4ed98b0e624ab718e9d78c7e464f1ff51c5bf343d80"
+    },
+    {
+      "function": "win_focus_nearest_object",
+      "old_source": "src/window/events.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/events.c",
+      "old_tokens_sha256": "b10dc3725aace04f21245ce1530fbf3ef55100a8b4420dd47d2396309e2ff456",
+      "current_tokens_sha256": "b10dc3725aace04f21245ce1530fbf3ef55100a8b4420dd47d2396309e2ff456"
+    },
+    {
+      "function": "win_invert_obj_rect",
+      "old_source": "src/window/text_bitmap_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/text_bitmap_helpers.c",
+      "old_tokens_sha256": "549dbffa20e9e4755818fcf181a67e723adffab98e678ffd0a83567cafaf5c38",
+      "current_tokens_sha256": "549dbffa20e9e4755818fcf181a67e723adffab98e678ffd0a83567cafaf5c38"
+    },
+    {
+      "function": "win_outline_obj_rect",
+      "old_source": "src/window/text_bitmap_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/text_bitmap_helpers.c",
+      "old_tokens_sha256": "a34c77ff8e8468fea509cbe2885f899f0eebf29923ea15793ac29f297d1cdabf",
+      "current_tokens_sha256": "a34c77ff8e8468fea509cbe2885f899f0eebf29923ea15793ac29f297d1cdabf"
+    },
+    {
+      "function": "win_print_obj_text",
+      "old_source": "src/window/text_bitmap_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/text_bitmap_helpers.c",
+      "old_tokens_sha256": "fcd9eec5abcaf1d969332cf95e6c386a3ee9bf2dd6860e5e92fdc9ea407854d2",
+      "current_tokens_sha256": "fcd9eec5abcaf1d969332cf95e6c386a3ee9bf2dd6860e5e92fdc9ea407854d2"
+    },
+    {
+      "function": "win_print_text_at_obj_offset",
+      "old_source": "src/window/text_bitmap_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/text_bitmap_helpers.c",
+      "old_tokens_sha256": "99710c364f0c327b062b38acf934a2359fda0e9e24210efcb511387e964f2b1d",
+      "current_tokens_sha256": "99710c364f0c327b062b38acf934a2359fda0e9e24210efcb511387e964f2b1d"
+    },
+    {
+      "function": "win_printf_obj_text",
+      "old_source": "src/window/text_bitmap_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/text_bitmap_helpers.c",
+      "old_tokens_sha256": "8141830d2fdd76d82ef426a1bcc552fa07c76ab3de4cf1186b5bb9811c56695e",
+      "current_tokens_sha256": "8141830d2fdd76d82ef426a1bcc552fa07c76ab3de4cf1186b5bb9811c56695e"
+    },
+    {
+      "function": "win_raise_and_reclip",
+      "old_source": "src/graphics/clip_regions.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/graphics/clip_regions.c",
+      "old_tokens_sha256": "92bc5438c101a36a2cce502ddf63cc8f684b82f0d12c4ab236f7f608eb727785",
+      "current_tokens_sha256": "92bc5438c101a36a2cce502ddf63cc8f684b82f0d12c4ab236f7f608eb727785"
+    },
+    {
+      "function": "win_rebuild_visible_clips",
+      "old_source": "src/graphics/clip_regions.c",
+      "revision": "2b47928dba5742a7dc5e1f4a93bfcebfbb4338ed",
+      "current_source": "src/graphics/clip_regions.c",
+      "old_tokens_sha256": "a2c81da05054ca60127704d0424c0a9e50af6bd8b8c4413c0f36c7579b9752cc",
+      "current_tokens_sha256": "a2c81da05054ca60127704d0424c0a9e50af6bd8b8c4413c0f36c7579b9752cc"
+    },
+    {
+      "function": "win_redraw_exposed_windows",
+      "old_source": "src/window/drawing.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/drawing.c",
+      "old_tokens_sha256": "ebe70ae5183ad02a7fc474bd34ca959a3eb89eb2738c69c9eb776a49686faf4e",
+      "current_tokens_sha256": "ebe70ae5183ad02a7fc474bd34ca959a3eb89eb2738c69c9eb776a49686faf4e"
+    },
+    {
+      "function": "win_set_frame_hit_rects",
+      "old_source": "src/window/object_geometry.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/object_geometry.c",
+      "old_tokens_sha256": "aaa8f11c0bdd7e72cf7b66efe91686ea5506d0e3b75cb6d1cccdc3fd61ed55b3",
+      "current_tokens_sha256": "aaa8f11c0bdd7e72cf7b66efe91686ea5506d0e3b75cb6d1cccdc3fd61ed55b3"
+    },
+    {
+      "function": "win_set_obj_text_pen",
+      "old_source": "src/window/text_bitmap_helpers.c",
+      "revision": "c5e3e25b029dc0a197e4139b9cee9030bf000a91",
+      "current_source": "src/window/text_bitmap_helpers.c",
+      "old_tokens_sha256": "8d70b41f32f3f9a7f21e8349c2d74b6925903eb29777767093d68ab913f13ddf",
+      "current_tokens_sha256": "8d70b41f32f3f9a7f21e8349c2d74b6925903eb29777767093d68ab913f13ddf"
+    },
+    {
+      "function": "win_toggle_zoom",
+      "old_source": "src/window/move_resize.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/move_resize.c",
+      "old_tokens_sha256": "a618a7efb8829b5711cbe3e977e5d7a77c09385c338b50cdc6026eef02966252",
+      "current_tokens_sha256": "a618a7efb8829b5711cbe3e977e5d7a77c09385c338b50cdc6026eef02966252"
+    },
+    {
+      "function": "win_track_move",
+      "old_source": "src/window/move_resize.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/move_resize.c",
+      "old_tokens_sha256": "0efe579f0b7c7ec85e1c2d363ac6ffdec28826bca8b3818e85085d51531b07ba",
+      "current_tokens_sha256": "0efe579f0b7c7ec85e1c2d363ac6ffdec28826bca8b3818e85085d51531b07ba"
+    },
+    {
+      "function": "win_track_resize",
+      "old_source": "src/window/move_resize.c",
+      "revision": "3599a0bc32d512b0de6ad9c0d30eb1f791bff4f4",
+      "current_source": "src/window/move_resize.c",
+      "old_tokens_sha256": "6f4015cd5db21c10cb453687465b64be910c51ee746d778f29de5633fa31ac12",
+      "current_tokens_sha256": "6f4015cd5db21c10cb453687465b64be910c51ee746d778f29de5633fa31ac12"
+    }
+  ],
+  "canonical_sites": [
+    {
+      "old": 0,
+      "current": 0
+    },
+    {
+      "old": 1,
+      "current": 1
+    },
+    {
+      "old": 2,
+      "current": 2
+    },
+    {
+      "old": 3,
+      "current": 3
+    },
+    {
+      "old": 4,
+      "current": 4
+    },
+    {
+      "old": 5,
+      "current": 5
+    },
+    {
+      "old": 6,
+      "current": 6
+    },
+    {
+      "old": 7,
+      "current": 7
+    },
+    {
+      "old": 8,
+      "current": 8
+    },
+    {
+      "old": 9,
+      "current": 9
+    },
+    {
+      "old": 10,
+      "current": 10
+    },
+    {
+      "old": 11,
+      "current": 11
+    },
+    {
+      "old": 12,
+      "current": 12
+    },
+    {
+      "old": 13,
+      "current": 13
+    },
+    {
+      "old": 14,
+      "current": 14
+    },
+    {
+      "old": 15,
+      "current": 15
+    },
+    {
+      "old": 16,
+      "current": 16
+    },
+    {
+      "old": 17,
+      "current": 17
+    },
+    {
+      "old": 18,
+      "current": 18
+    },
+    {
+      "old": 19,
+      "current": 19
+    },
+    {
+      "old": 20,
+      "current": 20
+    },
+    {
+      "old": 21,
+      "current": 21
+    },
+    {
+      "old": 22,
+      "current": 22
+    },
+    {
+      "old": 23,
+      "current": 23
+    },
+    {
+      "old": 24,
+      "current": 24
+    },
+    {
+      "old": 25,
+      "current": 25
+    },
+    {
+      "old": 26,
+      "current": 26
+    },
+    {
+      "old": 27,
+      "current": 27
+    },
+    {
+      "old": 28,
+      "current": 28
+    },
+    {
+      "old": 29,
+      "current": 29
+    },
+    {
+      "old": 30,
+      "current": 30
+    },
+    {
+      "old": 31,
+      "current": 31
+    },
+    {
+      "old": 32,
+      "current": 32
+    },
+    {
+      "old": 33,
+      "current": 33
+    },
+    {
+      "old": 34,
+      "current": 34
+    },
+    {
+      "old": 35,
+      "current": 35
+    },
+    {
+      "old": 36,
+      "current": 36
+    },
+    {
+      "old": 37,
+      "current": 37
+    },
+    {
+      "old": 38,
+      "current": 38
+    },
+    {
+      "old": 39,
+      "current": 39
+    },
+    {
+      "old": 40,
+      "current": 40
+    },
+    {
+      "old": 41,
+      "current": 41
+    },
+    {
+      "old": 42,
+      "current": 42
+    },
+    {
+      "old": 43,
+      "current": 43
+    },
+    {
+      "old": 44,
+      "current": 44
+    },
+    {
+      "old": 45,
+      "current": 45
+    },
+    {
+      "old": 46,
+      "current": 46
+    },
+    {
+      "old": 47,
+      "current": 47
+    },
+    {
+      "old": 48,
+      "current": 48
+    },
+    {
+      "old": 49,
+      "current": 49
+    },
+    {
+      "old": 50,
+      "current": 50
+    },
+    {
+      "old": 51,
+      "current": 51
+    },
+    {
+      "old": 52,
+      "current": 52
+    },
+    {
+      "old": 53,
+      "current": 53
+    },
+    {
+      "old": 54,
+      "current": 54
+    },
+    {
+      "old": 55,
+      "current": 55
+    },
+    {
+      "old": 56,
+      "current": 56
+    },
+    {
+      "old": 57,
+      "current": 57
+    },
+    {
+      "old": 58,
+      "current": 58
+    },
+    {
+      "old": 59,
+      "current": 59
+    },
+    {
+      "old": 60,
+      "current": 60
+    },
+    {
+      "old": 61,
+      "current": 61
+    },
+    {
+      "old": 62,
+      "current": 62
+    },
+    {
+      "old": 63,
+      "current": 63
+    },
+    {
+      "old": 64,
+      "current": 64
+    },
+    {
+      "old": 65,
+      "current": 65
+    },
+    {
+      "old": 66,
+      "current": 66
+    },
+    {
+      "old": 67,
+      "current": 67
+    },
+    {
+      "old": 68,
+      "current": 68
+    },
+    {
+      "old": 69,
+      "current": 69
+    },
+    {
+      "old": 70,
+      "current": 70
+    },
+    {
+      "old": 71,
+      "current": 71
+    },
+    {
+      "old": 72,
+      "current": 72
+    },
+    {
+      "old": 73,
+      "current": 73
+    },
+    {
+      "old": 74,
+      "current": 74
+    },
+    {
+      "old": 75,
+      "current": 75
+    },
+    {
+      "old": 76,
+      "current": 76
+    },
+    {
+      "old": 77,
+      "current": 77
+    },
+    {
+      "old": 78,
+      "current": 78
+    },
+    {
+      "old": 79,
+      "current": 79
+    },
+    {
+      "old": 80,
+      "current": 80
+    },
+    {
+      "old": 81,
+      "current": 81
+    },
+    {
+      "old": 82,
+      "current": 82
+    },
+    {
+      "old": 83,
+      "current": 83
+    },
+    {
+      "old": 84,
+      "current": 84
+    },
+    {
+      "old": 85,
+      "current": 85
+    },
+    {
+      "old": 86,
+      "current": 86
+    },
+    {
+      "old": 87,
+      "current": 87
+    },
+    {
+      "old": 88,
+      "current": 88
+    },
+    {
+      "old": 89,
+      "current": 89
+    },
+    {
+      "old": 90,
+      "current": 90
+    },
+    {
+      "old": 91,
+      "current": 91
+    },
+    {
+      "old": 92,
+      "current": 92
+    },
+    {
+      "old": 93,
+      "current": 93
+    },
+    {
+      "old": 94,
+      "current": 94
+    },
+    {
+      "old": 95,
+      "current": 95
+    },
+    {
+      "old": 96,
+      "current": 96
+    },
+    {
+      "old": 97,
+      "current": 97
+    },
+    {
+      "old": 98,
+      "current": 98
+    },
+    {
+      "old": 99,
+      "current": 99
+    },
+    {
+      "old": 100,
+      "current": 100
+    },
+    {
+      "old": 101,
+      "current": 101
+    },
+    {
+      "old": 102,
+      "current": 102
+    },
+    {
+      "old": 103,
+      "current": 103
+    },
+    {
+      "old": 104,
+      "current": 104
+    },
+    {
+      "old": 107,
+      "current": 105
+    },
+    {
+      "old": 108,
+      "current": 106
+    },
+    {
+      "old": 109,
+      "current": 107
+    },
+    {
+      "old": 110,
+      "current": 108
+    },
+    {
+      "old": 111,
+      "current": 109
+    },
+    {
+      "old": 112,
+      "current": 110
+    },
+    {
+      "old": 113,
+      "current": 111
+    },
+    {
+      "old": 114,
+      "current": 112
+    },
+    {
+      "old": 115,
+      "current": 113
+    },
+    {
+      "old": 116,
+      "current": 114
+    },
+    {
+      "old": 117,
+      "current": 115
+    },
+    {
+      "old": 118,
+      "current": 116
+    },
+    {
+      "old": 119,
+      "current": 117
+    },
+    {
+      "old": 120,
+      "current": 118
+    },
+    {
+      "old": 121,
+      "current": 119
+    },
+    {
+      "old": 123,
+      "current": 120
+    },
+    {
+      "old": 124,
+      "current": 121
+    },
+    {
+      "old": 125,
+      "current": 122
+    },
+    {
+      "old": 126,
+      "current": 123
+    },
+    {
+      "old": 127,
+      "current": 124
+    },
+    {
+      "old": 128,
+      "current": 125
+    },
+    {
+      "old": 129,
+      "current": 126
+    },
+    {
+      "old": 130,
+      "current": 127
+    },
+    {
+      "old": 131,
+      "current": 128
+    },
+    {
+      "old": 132,
+      "current": 129
+    },
+    {
+      "old": 133,
+      "current": 130
+    },
+    {
+      "old": 134,
+      "current": 131
+    },
+    {
+      "old": 135,
+      "current": 132
+    },
+    {
+      "old": 136,
+      "current": 133
+    },
+    {
+      "old": 137,
+      "current": 134
+    },
+    {
+      "old": 138,
+      "current": 135
+    },
+    {
+      "old": 139,
+      "current": 136
+    },
+    {
+      "old": 140,
+      "current": 137
+    },
+    {
+      "old": 141,
+      "current": 138
+    },
+    {
+      "old": 142,
+      "current": 139
+    },
+    {
+      "old": 143,
+      "current": 140
+    },
+    {
+      "old": 144,
+      "current": 141
+    },
+    {
+      "old": 145,
+      "current": 142
+    },
+    {
+      "old": 146,
+      "current": 143
+    },
+    {
+      "old": 147,
+      "current": 144
+    },
+    {
+      "old": 148,
+      "current": 145
+    },
+    {
+      "old": 149,
+      "current": 146
+    },
+    {
+      "old": 150,
+      "current": 147
+    },
+    {
+      "old": 151,
+      "current": 148
+    },
+    {
+      "old": 152,
+      "current": 149
+    },
+    {
+      "old": 153,
+      "current": 150
+    },
+    {
+      "old": 154,
+      "current": 151
+    },
+    {
+      "old": 155,
+      "current": 152
+    },
+    {
+      "old": 156,
+      "current": 153
+    },
+    {
+      "old": 157,
+      "current": 154
+    },
+    {
+      "old": 158,
+      "current": 155
+    },
+    {
+      "old": 159,
+      "current": 156
+    },
+    {
+      "old": 160,
+      "current": 157
+    },
+    {
+      "old": 161,
+      "current": 158
+    },
+    {
+      "old": 162,
+      "current": 159
+    },
+    {
+      "old": 163,
+      "current": 160
+    },
+    {
+      "old": 164,
+      "current": 161
+    },
+    {
+      "old": 165,
+      "current": 162
+    },
+    {
+      "old": 166,
+      "current": 163
+    },
+    {
+      "old": 167,
+      "current": 164
+    },
+    {
+      "old": 168,
+      "current": 165
+    },
+    {
+      "old": 169,
+      "current": 166
+    },
+    {
+      "old": 170,
+      "current": 167
+    },
+    {
+      "old": 171,
+      "current": 168
+    },
+    {
+      "old": 172,
+      "current": 169
+    },
+    {
+      "old": 173,
+      "current": 170
+    },
+    {
+      "old": 174,
+      "current": 171
+    },
+    {
+      "old": 175,
+      "current": 172
+    },
+    {
+      "old": 176,
+      "current": 173
+    },
+    {
+      "old": 177,
+      "current": 174
+    },
+    {
+      "old": 178,
+      "current": 175
+    },
+    {
+      "old": 179,
+      "current": 176
+    },
+    {
+      "old": 180,
+      "current": 177
+    },
+    {
+      "old": 181,
+      "current": 178
+    },
+    {
+      "old": 182,
+      "current": 179
+    },
+    {
+      "old": 183,
+      "current": 180
+    },
+    {
+      "old": 184,
+      "current": 181
+    },
+    {
+      "old": 185,
+      "current": 182
+    },
+    {
+      "old": 186,
+      "current": 183
+    },
+    {
+      "old": 187,
+      "current": 184
+    },
+    {
+      "old": 188,
+      "current": 185
+    },
+    {
+      "old": 189,
+      "current": 186
+    },
+    {
+      "old": 190,
+      "current": 187
+    },
+    {
+      "old": 191,
+      "current": 188
+    },
+    {
+      "old": 192,
+      "current": 189
+    },
+    {
+      "old": 193,
+      "current": 190
+    },
+    {
+      "old": 194,
+      "current": 191
+    },
+    {
+      "old": 195,
+      "current": 192
+    },
+    {
+      "old": 196,
+      "current": 193
+    },
+    {
+      "old": 197,
+      "current": 194
+    },
+    {
+      "old": 198,
+      "current": 195
+    },
+    {
+      "old": 199,
+      "current": 196
+    },
+    {
+      "old": 200,
+      "current": 197
+    },
+    {
+      "old": 201,
+      "current": 198
+    },
+    {
+      "old": 202,
+      "current": 199
+    },
+    {
+      "old": 203,
+      "current": 200
+    },
+    {
+      "old": 204,
+      "current": 201
+    },
+    {
+      "old": 205,
+      "current": 202
+    },
+    {
+      "old": 206,
+      "current": 203
+    },
+    {
+      "old": 207,
+      "current": 204
+    },
+    {
+      "old": 208,
+      "current": 205
+    },
+    {
+      "old": 209,
+      "current": 206
+    },
+    {
+      "old": 210,
+      "current": 207
+    },
+    {
+      "old": 211,
+      "current": 208
+    },
+    {
+      "old": 212,
+      "current": 209
+    },
+    {
+      "old": 213,
+      "current": 210
+    },
+    {
+      "old": 214,
+      "current": 211
+    },
+    {
+      "old": 215,
+      "current": 212
+    },
+    {
+      "old": 216,
+      "current": 213
+    },
+    {
+      "old": 217,
+      "current": 214
+    },
+    {
+      "old": 218,
+      "current": 215
+    },
+    {
+      "old": 219,
+      "current": 216
+    },
+    {
+      "old": 220,
+      "current": 217
+    },
+    {
+      "old": 221,
+      "current": 218
+    },
+    {
+      "old": 222,
+      "current": 219
+    },
+    {
+      "old": 223,
+      "current": 220
+    },
+    {
+      "old": 224,
+      "current": 221
+    },
+    {
+      "old": 225,
+      "current": 222
+    },
+    {
+      "old": 226,
+      "current": 223
+    },
+    {
+      "old": 227,
+      "current": 224
+    },
+    {
+      "old": 228,
+      "current": 225
+    },
+    {
+      "old": 229,
+      "current": 226
+    },
+    {
+      "old": 230,
+      "current": 227
+    },
+    {
+      "old": 231,
+      "current": 228
+    },
+    {
+      "old": 232,
+      "current": 229
+    },
+    {
+      "old": 233,
+      "current": 230
+    },
+    {
+      "old": 234,
+      "current": 231
+    },
+    {
+      "old": 235,
+      "current": 232
+    },
+    {
+      "old": 236,
+      "current": 233
+    },
+    {
+      "old": 237,
+      "current": 234
+    },
+    {
+      "old": 238,
+      "current": 235
+    },
+    {
+      "old": 239,
+      "current": 236
+    },
+    {
+      "old": 240,
+      "current": 237
+    },
+    {
+      "old": 241,
+      "current": 238
+    },
+    {
+      "old": 242,
+      "current": 239
+    },
+    {
+      "old": 243,
+      "current": 240
+    },
+    {
+      "old": 244,
+      "current": 241
+    },
+    {
+      "old": 245,
+      "current": 242
+    },
+    {
+      "old": 246,
+      "current": 243
+    },
+    {
+      "old": 247,
+      "current": 244
+    },
+    {
+      "old": 248,
+      "current": 245
+    },
+    {
+      "old": 249,
+      "current": 246
+    },
+    {
+      "old": 250,
+      "current": 247
+    },
+    {
+      "old": 251,
+      "current": 248
+    },
+    {
+      "old": 252,
+      "current": 249
+    },
+    {
+      "old": 253,
+      "current": 250
+    },
+    {
+      "old": 254,
+      "current": 251
+    },
+    {
+      "old": 255,
+      "current": 252
+    },
+    {
+      "old": 256,
+      "current": 253
+    },
+    {
+      "old": 257,
+      "current": 254
+    },
+    {
+      "old": 258,
+      "current": 255
+    },
+    {
+      "old": 259,
+      "current": 256
+    },
+    {
+      "old": 260,
+      "current": 257
+    },
+    {
+      "old": 261,
+      "current": 258
+    },
+    {
+      "old": 262,
+      "current": 259
+    },
+    {
+      "old": 263,
+      "current": 260
+    },
+    {
+      "old": 264,
+      "current": 261
+    },
+    {
+      "old": 265,
+      "current": 262
+    },
+    {
+      "old": 266,
+      "current": 263
+    },
+    {
+      "old": 267,
+      "current": 264
+    },
+    {
+      "old": 268,
+      "current": 265
+    },
+    {
+      "old": 269,
+      "current": 266
+    },
+    {
+      "old": 270,
+      "current": 267
+    },
+    {
+      "old": 271,
+      "current": 268
+    },
+    {
+      "old": 272,
+      "current": 269
+    },
+    {
+      "old": 273,
+      "current": 270
+    },
+    {
+      "old": 274,
+      "current": 271
+    },
+    {
+      "old": 275,
+      "current": 272
+    },
+    {
+      "old": 276,
+      "current": 273
+    },
+    {
+      "old": 277,
+      "current": 274
+    },
+    {
+      "old": 278,
+      "current": 275
+    },
+    {
+      "old": 279,
+      "current": 276
+    },
+    {
+      "old": 280,
+      "current": 277
+    },
+    {
+      "old": 281,
+      "current": 278
+    },
+    {
+      "old": 282,
+      "current": 279
+    },
+    {
+      "old": 283,
+      "current": 280
+    },
+    {
+      "old": 284,
+      "current": 281
+    },
+    {
+      "old": 285,
+      "current": 282
+    },
+    {
+      "old": 286,
+      "current": 283
+    },
+    {
+      "old": 287,
+      "current": 284
+    },
+    {
+      "old": 288,
+      "current": 285
+    },
+    {
+      "old": 289,
+      "current": 286
+    },
+    {
+      "old": 290,
+      "current": 287
+    },
+    {
+      "old": 291,
+      "current": 288
+    },
+    {
+      "old": 292,
+      "current": 289
+    },
+    {
+      "old": 293,
+      "current": 290
+    },
+    {
+      "old": 294,
+      "current": 291
+    },
+    {
+      "old": 295,
+      "current": 292
+    },
+    {
+      "old": 296,
+      "current": 293
+    },
+    {
+      "old": 297,
+      "current": 294
+    },
+    {
+      "old": 298,
+      "current": 295
+    },
+    {
+      "old": 299,
+      "current": 296
+    },
+    {
+      "old": 300,
+      "current": 297
+    },
+    {
+      "old": 301,
+      "current": 298
+    },
+    {
+      "old": 302,
+      "current": 299
+    },
+    {
+      "old": 303,
+      "current": 300
+    },
+    {
+      "old": 304,
+      "current": 301
+    },
+    {
+      "old": 305,
+      "current": 302
+    },
+    {
+      "old": 306,
+      "current": 303
+    },
+    {
+      "old": 307,
+      "current": 304
+    },
+    {
+      "old": 308,
+      "current": 305
+    },
+    {
+      "old": 309,
+      "current": 306
+    },
+    {
+      "old": 310,
+      "current": 307
+    },
+    {
+      "old": 311,
+      "current": 308
+    },
+    {
+      "old": 312,
+      "current": 309
+    },
+    {
+      "old": 313,
+      "current": 310
+    },
+    {
+      "old": 314,
+      "current": 311
+    },
+    {
+      "old": 315,
+      "current": 312
+    },
+    {
+      "old": 316,
+      "current": 313
+    },
+    {
+      "old": 317,
+      "current": 314
+    },
+    {
+      "old": 318,
+      "current": 315
+    },
+    {
+      "old": 319,
+      "current": 316
+    },
+    {
+      "old": 320,
+      "current": 317
+    },
+    {
+      "old": 321,
+      "current": 318
+    },
+    {
+      "old": 322,
+      "current": 319
+    },
+    {
+      "old": 323,
+      "current": 320
+    },
+    {
+      "old": 324,
+      "current": 321
+    },
+    {
+      "old": 325,
+      "current": 322
+    },
+    {
+      "old": 326,
+      "current": 323
+    },
+    {
+      "old": 327,
+      "current": 324
+    },
+    {
+      "old": 328,
+      "current": 325
+    },
+    {
+      "old": 329,
+      "current": 326
+    },
+    {
+      "old": 330,
+      "current": 327
+    },
+    {
+      "old": 331,
+      "current": 328
+    },
+    {
+      "old": 332,
+      "current": 329
+    },
+    {
+      "old": 333,
+      "current": 330
+    },
+    {
+      "old": 334,
+      "current": 331
+    },
+    {
+      "old": 335,
+      "current": 332
+    },
+    {
+      "old": 336,
+      "current": 333
+    },
+    {
+      "old": 337,
+      "current": 334
+    },
+    {
+      "old": 338,
+      "current": 335
+    },
+    {
+      "old": 339,
+      "current": 336
+    },
+    {
+      "old": 340,
+      "current": 337
+    },
+    {
+      "old": 341,
+      "current": 338
+    },
+    {
+      "old": 342,
+      "current": 339
+    },
+    {
+      "old": 343,
+      "current": 340
+    },
+    {
+      "old": 344,
+      "current": 341
+    },
+    {
+      "old": 345,
+      "current": 342
+    },
+    {
+      "old": 346,
+      "current": 343
+    },
+    {
+      "old": 347,
+      "current": 344
+    },
+    {
+      "old": 348,
+      "current": 345
+    },
+    {
+      "old": 349,
+      "current": 346
+    },
+    {
+      "old": 350,
+      "current": 347
+    },
+    {
+      "old": 351,
+      "current": 348
+    },
+    {
+      "old": 352,
+      "current": 349
+    },
+    {
+      "old": 353,
+      "current": 350
+    },
+    {
+      "old": 354,
+      "current": 351
+    },
+    {
+      "old": 355,
+      "current": 352
+    },
+    {
+      "old": 356,
+      "current": 353
+    },
+    {
+      "old": 357,
+      "current": 354
+    },
+    {
+      "old": 358,
+      "current": 355
+    },
+    {
+      "old": 359,
+      "current": 356
+    },
+    {
+      "old": 360,
+      "current": 357
+    },
+    {
+      "old": 361,
+      "current": 358
+    },
+    {
+      "old": 362,
+      "current": 359
+    },
+    {
+      "old": 363,
+      "current": 360
+    },
+    {
+      "old": 364,
+      "current": 361
+    },
+    {
+      "old": 365,
+      "current": 362
+    },
+    {
+      "old": 366,
+      "current": 363
+    },
+    {
+      "old": 367,
+      "current": 364
+    },
+    {
+      "old": 368,
+      "current": 365
+    },
+    {
+      "old": 369,
+      "current": 366
+    },
+    {
+      "old": 370,
+      "current": 367
+    },
+    {
+      "old": 371,
+      "current": 368
+    },
+    {
+      "old": 372,
+      "current": 369
+    },
+    {
+      "old": 373,
+      "current": 370
+    },
+    {
+      "old": 374,
+      "current": 371
+    },
+    {
+      "old": 375,
+      "current": 372
+    },
+    {
+      "old": 376,
+      "current": 373
+    },
+    {
+      "old": 377,
+      "current": 374
+    },
+    {
+      "old": 378,
+      "current": 375
+    },
+    {
+      "old": 379,
+      "current": 376
+    },
+    {
+      "old": 380,
+      "current": 377
+    },
+    {
+      "old": 381,
+      "current": 378
+    },
+    {
+      "old": 382,
+      "current": 379
+    },
+    {
+      "old": 383,
+      "current": 380
+    },
+    {
+      "old": 384,
+      "current": 381
+    },
+    {
+      "old": 385,
+      "current": 382
+    },
+    {
+      "old": 386,
+      "current": 383
+    },
+    {
+      "old": 387,
+      "current": 384
+    },
+    {
+      "old": 388,
+      "current": 385
+    },
+    {
+      "old": 389,
+      "current": 386
+    },
+    {
+      "old": 390,
+      "current": 387
+    },
+    {
+      "old": 391,
+      "current": 388
+    },
+    {
+      "old": 392,
+      "current": 389
+    },
+    {
+      "old": 393,
+      "current": 390
+    },
+    {
+      "old": 394,
+      "current": 391
+    },
+    {
+      "old": 395,
+      "current": 392
+    },
+    {
+      "old": 396,
+      "current": 393
+    },
+    {
+      "old": 397,
+      "current": 394
+    },
+    {
+      "old": 398,
+      "current": 395
+    },
+    {
+      "old": 399,
+      "current": 396
+    },
+    {
+      "old": 400,
+      "current": 397
+    },
+    {
+      "old": 401,
+      "current": 398
+    },
+    {
+      "old": 402,
+      "current": 399
+    },
+    {
+      "old": 403,
+      "current": 400
+    },
+    {
+      "old": 404,
+      "current": 401
+    },
+    {
+      "old": 405,
+      "current": 402
+    },
+    {
+      "old": 406,
+      "current": 403
+    },
+    {
+      "old": 407,
+      "current": 404
+    },
+    {
+      "old": 408,
+      "current": 405
+    },
+    {
+      "old": 409,
+      "current": 406
+    },
+    {
+      "old": 410,
+      "current": 407
+    },
+    {
+      "old": 411,
+      "current": 408
+    },
+    {
+      "old": 412,
+      "current": 409
+    },
+    {
+      "old": 413,
+      "current": 410
+    },
+    {
+      "old": 414,
+      "current": 411
+    },
+    {
+      "old": 415,
+      "current": 412
+    },
+    {
+      "old": 416,
+      "current": 413
+    },
+    {
+      "old": 417,
+      "current": 414
+    },
+    {
+      "old": 418,
+      "current": 415
+    },
+    {
+      "old": 419,
+      "current": 416
+    },
+    {
+      "old": 420,
+      "current": 417
+    },
+    {
+      "old": 421,
+      "current": 418
+    },
+    {
+      "old": 422,
+      "current": 419
+    },
+    {
+      "old": 423,
+      "current": 420
+    },
+    {
+      "old": 424,
+      "current": 421
+    },
+    {
+      "old": 425,
+      "current": 422
+    },
+    {
+      "old": 426,
+      "current": 423
+    },
+    {
+      "old": 427,
+      "current": 424
+    },
+    {
+      "old": 428,
+      "current": 425
+    },
+    {
+      "old": 429,
+      "current": 426
+    },
+    {
+      "old": 430,
+      "current": 427
+    },
+    {
+      "old": 431,
+      "current": 428
+    },
+    {
+      "old": 432,
+      "current": 429
+    },
+    {
+      "old": 433,
+      "current": 430
+    },
+    {
+      "old": 434,
+      "current": 431
+    },
+    {
+      "old": 435,
+      "current": 432
+    },
+    {
+      "old": 436,
+      "current": 433
+    },
+    {
+      "old": 437,
+      "current": 434
+    },
+    {
+      "old": 438,
+      "current": 435
+    },
+    {
+      "old": 439,
+      "current": 436
+    },
+    {
+      "old": 440,
+      "current": 437
+    },
+    {
+      "old": 441,
+      "current": 438
+    },
+    {
+      "old": 442,
+      "current": 439
+    },
+    {
+      "old": 443,
+      "current": 440
+    },
+    {
+      "old": 444,
+      "current": 441
+    },
+    {
+      "old": 445,
+      "current": 442
+    },
+    {
+      "old": 446,
+      "current": 443
+    },
+    {
+      "old": 447,
+      "current": 444
+    },
+    {
+      "old": 448,
+      "current": 445
+    },
+    {
+      "old": 449,
+      "current": 446
+    },
+    {
+      "old": 450,
+      "current": 447
+    },
+    {
+      "old": 451,
+      "current": 448
+    },
+    {
+      "old": 452,
+      "current": 449
+    },
+    {
+      "old": 453,
+      "current": 450
+    },
+    {
+      "old": 454,
+      "current": 451
+    },
+    {
+      "old": 455,
+      "current": 452
+    },
+    {
+      "old": 456,
+      "current": 453
+    },
+    {
+      "old": 457,
+      "current": 454
+    },
+    {
+      "old": 458,
+      "current": 455
+    },
+    {
+      "old": 459,
+      "current": 456
+    },
+    {
+      "old": 460,
+      "current": 457
+    },
+    {
+      "old": 461,
+      "current": 458
+    },
+    {
+      "old": 462,
+      "current": 459
+    },
+    {
+      "old": 463,
+      "current": 460
+    },
+    {
+      "old": 464,
+      "current": 461
+    },
+    {
+      "old": 465,
+      "current": 462
+    },
+    {
+      "old": 466,
+      "current": 463
+    },
+    {
+      "old": 467,
+      "current": 464
+    },
+    {
+      "old": 468,
+      "current": 465
+    },
+    {
+      "old": 469,
+      "current": 466
+    },
+    {
+      "old": 470,
+      "current": 467
+    },
+    {
+      "old": 471,
+      "current": 468
+    },
+    {
+      "old": 472,
+      "current": 469
+    },
+    {
+      "old": 473,
+      "current": 470
+    },
+    {
+      "old": 474,
+      "current": 471
+    },
+    {
+      "old": 475,
+      "current": 472
+    },
+    {
+      "old": 476,
+      "current": 473
+    },
+    {
+      "old": 477,
+      "current": 474
+    },
+    {
+      "old": 478,
+      "current": 475
+    },
+    {
+      "old": 479,
+      "current": 476
+    },
+    {
+      "old": 480,
+      "current": 477
+    },
+    {
+      "old": 481,
+      "current": 478
+    },
+    {
+      "old": 482,
+      "current": 479
+    },
+    {
+      "old": 483,
+      "current": 480
+    },
+    {
+      "old": 484,
+      "current": 481
+    },
+    {
+      "old": 485,
+      "current": 482
+    },
+    {
+      "old": 486,
+      "current": 483
+    },
+    {
+      "old": 487,
+      "current": 484
+    },
+    {
+      "old": 488,
+      "current": 485
+    },
+    {
+      "old": 489,
+      "current": 486
+    },
+    {
+      "old": 490,
+      "current": 487
+    },
+    {
+      "old": 491,
+      "current": 488
+    },
+    {
+      "old": 492,
+      "current": 489
+    },
+    {
+      "old": 493,
+      "current": 490
+    },
+    {
+      "old": 494,
+      "current": 491
+    },
+    {
+      "old": 495,
+      "current": 492
+    },
+    {
+      "old": 496,
+      "current": 493
+    },
+    {
+      "old": 497,
+      "current": 494
+    },
+    {
+      "old": 498,
+      "current": 495
+    },
+    {
+      "old": 499,
+      "current": 496
+    },
+    {
+      "old": 500,
+      "current": 497
+    },
+    {
+      "old": 501,
+      "current": 498
+    },
+    {
+      "old": 502,
+      "current": 499
+    },
+    {
+      "old": 503,
+      "current": 500
+    },
+    {
+      "old": 504,
+      "current": 501
+    },
+    {
+      "old": 505,
+      "current": 502
+    },
+    {
+      "old": 506,
+      "current": 503
+    },
+    {
+      "old": 507,
+      "current": 504
+    },
+    {
+      "old": 508,
+      "current": 505
+    },
+    {
+      "old": 509,
+      "current": 506
+    },
+    {
+      "old": 510,
+      "current": 507
+    },
+    {
+      "old": 511,
+      "current": 508
+    },
+    {
+      "old": 512,
+      "current": 509
+    },
+    {
+      "old": 513,
+      "current": 510
+    },
+    {
+      "old": 514,
+      "current": 511
+    },
+    {
+      "old": 515,
+      "current": 512
+    },
+    {
+      "old": 516,
+      "current": 513
+    },
+    {
+      "old": 517,
+      "current": 514
+    },
+    {
+      "old": 518,
+      "current": 515
+    },
+    {
+      "old": 519,
+      "current": 516
+    },
+    {
+      "old": 520,
+      "current": 517
+    },
+    {
+      "old": 521,
+      "current": 518
+    },
+    {
+      "old": 522,
+      "current": 519
+    },
+    {
+      "old": 523,
+      "current": 520
+    },
+    {
+      "old": 524,
+      "current": 521
+    },
+    {
+      "old": 525,
+      "current": 522
+    },
+    {
+      "old": 526,
+      "current": 523
+    },
+    {
+      "old": 527,
+      "current": 524
+    },
+    {
+      "old": 528,
+      "current": 525
+    },
+    {
+      "old": 529,
+      "current": 526
+    },
+    {
+      "old": 530,
+      "current": 527
+    },
+    {
+      "old": 531,
+      "current": 528
+    },
+    {
+      "old": 532,
+      "current": 529
+    },
+    {
+      "old": 533,
+      "current": 530
+    },
+    {
+      "old": 534,
+      "current": 531
+    },
+    {
+      "old": 535,
+      "current": 532
+    },
+    {
+      "old": 536,
+      "current": 533
+    },
+    {
+      "old": 537,
+      "current": 534
+    },
+    {
+      "old": 538,
+      "current": 535
+    },
+    {
+      "old": 539,
+      "current": 536
+    },
+    {
+      "old": 540,
+      "current": 537
+    },
+    {
+      "old": 541,
+      "current": 538
+    },
+    {
+      "old": 542,
+      "current": 539
+    },
+    {
+      "old": 543,
+      "current": 540
+    },
+    {
+      "old": 544,
+      "current": 541
+    },
+    {
+      "old": 545,
+      "current": 542
+    },
+    {
+      "old": 546,
+      "current": 543
+    },
+    {
+      "old": 547,
+      "current": 544
+    },
+    {
+      "old": 548,
+      "current": 545
+    },
+    {
+      "old": 549,
+      "current": 546
+    },
+    {
+      "old": 550,
+      "current": 547
+    },
+    {
+      "old": 551,
+      "current": 548
+    },
+    {
+      "old": 552,
+      "current": 549
+    },
+    {
+      "old": 553,
+      "current": 550
+    },
+    {
+      "old": 554,
+      "current": 551
+    },
+    {
+      "old": 555,
+      "current": 552
+    },
+    {
+      "old": 556,
+      "current": 553
+    },
+    {
+      "old": 557,
+      "current": 554
+    },
+    {
+      "old": 558,
+      "current": 555
+    },
+    {
+      "old": 559,
+      "current": 556
+    },
+    {
+      "old": 560,
+      "current": 557
+    },
+    {
+      "old": 561,
+      "current": 558
+    },
+    {
+      "old": 562,
+      "current": 559
+    },
+    {
+      "old": 563,
+      "current": 560
+    },
+    {
+      "old": 564,
+      "current": 561
+    },
+    {
+      "old": 565,
+      "current": 562
+    },
+    {
+      "old": 566,
+      "current": 563
+    },
+    {
+      "old": 567,
+      "current": 564
+    },
+    {
+      "old": 568,
+      "current": 565
+    },
+    {
+      "old": 569,
+      "current": 566
+    },
+    {
+      "old": 570,
+      "current": 567
+    },
+    {
+      "old": 571,
+      "current": 568
+    },
+    {
+      "old": 572,
+      "current": 569
+    },
+    {
+      "old": 573,
+      "current": 570
+    },
+    {
+      "old": 574,
+      "current": 571
+    },
+    {
+      "old": 575,
+      "current": 572
+    },
+    {
+      "old": 576,
+      "current": 573
+    },
+    {
+      "old": 577,
+      "current": 574
+    },
+    {
+      "old": 578,
+      "current": 575
+    },
+    {
+      "old": 579,
+      "current": 576
+    },
+    {
+      "old": 580,
+      "current": 577
+    },
+    {
+      "old": 581,
+      "current": 578
+    },
+    {
+      "old": 582,
+      "current": 579
+    },
+    {
+      "old": 583,
+      "current": 580
+    },
+    {
+      "old": 584,
+      "current": 581
+    },
+    {
+      "old": 585,
+      "current": 582
+    }
+  ],
+  "converted_sites": [
+    {
+      "old": 0,
+      "current": 0
+    },
+    {
+      "old": 1,
+      "current": 1
+    },
+    {
+      "old": 2,
+      "current": 2
+    },
+    {
+      "old": 3,
+      "current": 3
+    },
+    {
+      "old": 4,
+      "current": 4
+    },
+    {
+      "old": 5,
+      "current": 5
+    },
+    {
+      "old": 6,
+      "current": 6
+    },
+    {
+      "old": 7,
+      "current": 7
+    },
+    {
+      "old": 8,
+      "current": 8
+    },
+    {
+      "old": 9,
+      "current": 9
+    },
+    {
+      "old": 10,
+      "current": 10
+    },
+    {
+      "old": 11,
+      "current": 11
+    },
+    {
+      "old": 12,
+      "current": 12
+    },
+    {
+      "old": 13,
+      "current": 13
+    },
+    {
+      "old": 14,
+      "current": 14
+    },
+    {
+      "old": 15,
+      "current": 15
+    },
+    {
+      "old": 16,
+      "current": 16
+    },
+    {
+      "old": 17,
+      "current": 17
+    },
+    {
+      "old": 18,
+      "current": 18
+    },
+    {
+      "old": 19,
+      "current": 19
+    },
+    {
+      "old": 20,
+      "current": 20
+    },
+    {
+      "old": 21,
+      "current": 21
+    },
+    {
+      "old": 22,
+      "current": 22
+    },
+    {
+      "old": 23,
+      "current": 23
+    },
+    {
+      "old": 24,
+      "current": 24
+    },
+    {
+      "old": 25,
+      "current": 25
+    },
+    {
+      "old": 26,
+      "current": 26
+    },
+    {
+      "old": 27,
+      "current": 27
+    },
+    {
+      "old": 28,
+      "current": 28
+    },
+    {
+      "old": 29,
+      "current": 29
+    },
+    {
+      "old": 30,
+      "current": 30
+    },
+    {
+      "old": 31,
+      "current": 31
+    },
+    {
+      "old": 32,
+      "current": 32
+    },
+    {
+      "old": 33,
+      "current": 33
+    },
+    {
+      "old": 34,
+      "current": 34
+    },
+    {
+      "old": 35,
+      "current": 35
+    },
+    {
+      "old": 36,
+      "current": 36
+    },
+    {
+      "old": 37,
+      "current": 37
+    },
+    {
+      "old": 38,
+      "current": 38
+    },
+    {
+      "old": 39,
+      "current": 39
+    },
+    {
+      "old": 40,
+      "current": 40
+    },
+    {
+      "old": 41,
+      "current": 41
+    },
+    {
+      "old": 42,
+      "current": 42
+    },
+    {
+      "old": 43,
+      "current": 43
+    },
+    {
+      "old": 44,
+      "current": 44
+    },
+    {
+      "old": 45,
+      "current": 45
+    },
+    {
+      "old": 46,
+      "current": 46
+    },
+    {
+      "old": 47,
+      "current": 47
+    },
+    {
+      "old": 48,
+      "current": 48
+    },
+    {
+      "old": 49,
+      "current": 49
+    },
+    {
+      "old": 50,
+      "current": 50
+    },
+    {
+      "old": 51,
+      "current": 51
+    },
+    {
+      "old": 52,
+      "current": 52
+    },
+    {
+      "old": 53,
+      "current": 53
+    },
+    {
+      "old": 54,
+      "current": 54
+    },
+    {
+      "old": 55,
+      "current": 55
+    },
+    {
+      "old": 56,
+      "current": 56
+    },
+    {
+      "old": 57,
+      "current": 57
+    },
+    {
+      "old": 58,
+      "current": 58
+    },
+    {
+      "old": 59,
+      "current": 59
+    },
+    {
+      "old": 60,
+      "current": 60
+    },
+    {
+      "old": 61,
+      "current": 61
+    },
+    {
+      "old": 62,
+      "current": 62
+    },
+    {
+      "old": 63,
+      "current": 63
+    },
+    {
+      "old": 64,
+      "current": 64
+    },
+    {
+      "old": 65,
+      "current": 65
+    },
+    {
+      "old": 66,
+      "current": 66
+    },
+    {
+      "old": 67,
+      "current": 67
+    },
+    {
+      "old": 68,
+      "current": 68
+    },
+    {
+      "old": 69,
+      "current": 69
+    },
+    {
+      "old": 70,
+      "current": 70
+    },
+    {
+      "old": 71,
+      "current": 71
+    },
+    {
+      "old": 72,
+      "current": 72
+    },
+    {
+      "old": 73,
+      "current": 73
+    },
+    {
+      "old": 74,
+      "current": 74
+    },
+    {
+      "old": 75,
+      "current": 75
+    },
+    {
+      "old": 76,
+      "current": 76
+    },
+    {
+      "old": 77,
+      "current": 77
+    },
+    {
+      "old": 78,
+      "current": 78
+    },
+    {
+      "old": 79,
+      "current": 79
+    },
+    {
+      "old": 80,
+      "current": 80
+    },
+    {
+      "old": 81,
+      "current": 81
+    },
+    {
+      "old": 82,
+      "current": 82
+    },
+    {
+      "old": 83,
+      "current": 83
+    },
+    {
+      "old": 84,
+      "current": 84
+    },
+    {
+      "old": 85,
+      "current": 85
+    },
+    {
+      "old": 86,
+      "current": 86
+    },
+    {
+      "old": 87,
+      "current": 87
+    },
+    {
+      "old": 88,
+      "current": 88
+    },
+    {
+      "old": 89,
+      "current": 89
+    },
+    {
+      "old": 90,
+      "current": 90
+    },
+    {
+      "old": 91,
+      "current": 91
+    },
+    {
+      "old": 92,
+      "current": 92
+    },
+    {
+      "old": 93,
+      "current": 93
+    },
+    {
+      "old": 94,
+      "current": 94
+    },
+    {
+      "old": 95,
+      "current": 95
+    },
+    {
+      "old": 96,
+      "current": 96
+    },
+    {
+      "old": 97,
+      "current": 97
+    },
+    {
+      "old": 98,
+      "current": 98
+    },
+    {
+      "old": 99,
+      "current": 99
+    },
+    {
+      "old": 100,
+      "current": 100
+    },
+    {
+      "old": 101,
+      "current": 101
+    },
+    {
+      "old": 102,
+      "current": 102
+    },
+    {
+      "old": 103,
+      "current": 103
+    },
+    {
+      "old": 104,
+      "current": 104
+    },
+    {
+      "old": 105,
+      "current": 105
+    },
+    {
+      "old": 106,
+      "current": 106
+    },
+    {
+      "old": 107,
+      "current": 107
+    },
+    {
+      "old": 108,
+      "current": 108
+    },
+    {
+      "old": 109,
+      "current": 109
+    },
+    {
+      "old": 110,
+      "current": 110
+    },
+    {
+      "old": 111,
+      "current": 111
+    },
+    {
+      "old": 112,
+      "current": 112
+    },
+    {
+      "old": 113,
+      "current": 113
+    },
+    {
+      "old": 114,
+      "current": 114
+    },
+    {
+      "old": 115,
+      "current": 115
+    },
+    {
+      "old": 116,
+      "current": 116
+    },
+    {
+      "old": 117,
+      "current": 117
+    },
+    {
+      "old": 118,
+      "current": 118
+    },
+    {
+      "old": 119,
+      "current": 119
+    },
+    {
+      "old": 120,
+      "current": 120
+    },
+    {
+      "old": 121,
+      "current": 121
+    },
+    {
+      "old": 122,
+      "current": 122
+    },
+    {
+      "old": 123,
+      "current": 123
+    },
+    {
+      "old": 124,
+      "current": 124
+    },
+    {
+      "old": 125,
+      "current": 125
+    },
+    {
+      "old": 126,
+      "current": 126
+    },
+    {
+      "old": 127,
+      "current": 127
+    },
+    {
+      "old": 128,
+      "current": 128
+    },
+    {
+      "old": 129,
+      "current": 129
+    },
+    {
+      "old": 130,
+      "current": 130
+    },
+    {
+      "old": 131,
+      "current": 131
+    },
+    {
+      "old": 132,
+      "current": 132
+    },
+    {
+      "old": 133,
+      "current": 133
+    },
+    {
+      "old": 134,
+      "current": 134
+    },
+    {
+      "old": 135,
+      "current": 135
+    },
+    {
+      "old": 136,
+      "current": 136
+    },
+    {
+      "old": 137,
+      "current": 137
+    },
+    {
+      "old": 138,
+      "current": 138
+    },
+    {
+      "old": 139,
+      "current": 139
+    },
+    {
+      "old": 140,
+      "current": 140
+    },
+    {
+      "old": 141,
+      "current": 141
+    },
+    {
+      "old": 142,
+      "current": 142
+    },
+    {
+      "old": 143,
+      "current": 143
+    },
+    {
+      "old": 144,
+      "current": 144
+    },
+    {
+      "old": 145,
+      "current": 145
+    },
+    {
+      "old": 146,
+      "current": 146
+    },
+    {
+      "old": 147,
+      "current": 147
+    },
+    {
+      "old": 148,
+      "current": 148
+    },
+    {
+      "old": 149,
+      "current": 149
+    },
+    {
+      "old": 150,
+      "current": 150
+    },
+    {
+      "old": 151,
+      "current": 151
+    },
+    {
+      "old": 152,
+      "current": 152
+    },
+    {
+      "old": 153,
+      "current": 153
+    },
+    {
+      "old": 154,
+      "current": 154
+    },
+    {
+      "old": 155,
+      "current": 155
+    },
+    {
+      "old": 156,
+      "current": 156
+    },
+    {
+      "old": 157,
+      "current": 157
+    },
+    {
+      "old": 158,
+      "current": 158
+    },
+    {
+      "old": 159,
+      "current": 159
+    },
+    {
+      "old": 160,
+      "current": 160
+    },
+    {
+      "old": 161,
+      "current": 161
+    },
+    {
+      "old": 162,
+      "current": 162
+    },
+    {
+      "old": 163,
+      "current": 163
+    },
+    {
+      "old": 164,
+      "current": 164
+    },
+    {
+      "old": 165,
+      "current": 165
+    },
+    {
+      "old": 166,
+      "current": 166
+    },
+    {
+      "old": 167,
+      "current": 167
+    },
+    {
+      "old": 168,
+      "current": 168
+    },
+    {
+      "old": 169,
+      "current": 169
+    },
+    {
+      "old": 170,
+      "current": 170
+    },
+    {
+      "old": 171,
+      "current": 171
+    },
+    {
+      "old": 172,
+      "current": 172
+    },
+    {
+      "old": 173,
+      "current": 173
+    },
+    {
+      "old": 174,
+      "current": 174
+    },
+    {
+      "old": 175,
+      "current": 175
+    },
+    {
+      "old": 176,
+      "current": 176
+    },
+    {
+      "old": 177,
+      "current": 177
+    },
+    {
+      "old": 178,
+      "current": 178
+    },
+    {
+      "old": 179,
+      "current": 179
+    },
+    {
+      "old": 180,
+      "current": 180
+    },
+    {
+      "old": 181,
+      "current": 181
+    },
+    {
+      "old": 182,
+      "current": 182
+    },
+    {
+      "old": 183,
+      "current": 183
+    },
+    {
+      "old": 184,
+      "current": 184
+    },
+    {
+      "old": 185,
+      "current": 185
+    },
+    {
+      "old": 186,
+      "current": 186
+    },
+    {
+      "old": 187,
+      "current": 187
+    },
+    {
+      "old": 188,
+      "current": 188
+    },
+    {
+      "old": 189,
+      "current": 189
+    },
+    {
+      "old": 190,
+      "current": 190
+    },
+    {
+      "old": 191,
+      "current": 191
+    },
+    {
+      "old": 192,
+      "current": 192
+    },
+    {
+      "old": 193,
+      "current": 193
+    },
+    {
+      "old": 194,
+      "current": 194
+    },
+    {
+      "old": 195,
+      "current": 195
+    },
+    {
+      "old": 196,
+      "current": 196
+    },
+    {
+      "old": 197,
+      "current": 197
+    },
+    {
+      "old": 198,
+      "current": 198
+    },
+    {
+      "old": 199,
+      "current": 199
+    },
+    {
+      "old": 200,
+      "current": 200
+    },
+    {
+      "old": 201,
+      "current": 201
+    },
+    {
+      "old": 202,
+      "current": 202
+    },
+    {
+      "old": 203,
+      "current": 203
+    },
+    {
+      "old": 204,
+      "current": 204
+    },
+    {
+      "old": 205,
+      "current": 205
+    },
+    {
+      "old": 206,
+      "current": 206
+    },
+    {
+      "old": 207,
+      "current": 207
+    },
+    {
+      "old": 208,
+      "current": 208
+    },
+    {
+      "old": 209,
+      "current": 209
+    },
+    {
+      "old": 210,
+      "current": 213
+    },
+    {
+      "old": 211,
+      "current": 214
+    },
+    {
+      "old": 212,
+      "current": 215
+    },
+    {
+      "old": 213,
+      "current": 216
+    },
+    {
+      "old": 214,
+      "current": 217
+    },
+    {
+      "old": 215,
+      "current": 218
+    },
+    {
+      "old": 216,
+      "current": 219
+    },
+    {
+      "old": 217,
+      "current": 220
+    },
+    {
+      "old": 218,
+      "current": 221
+    },
+    {
+      "old": 219,
+      "current": 222
+    },
+    {
+      "old": 220,
+      "current": 223
+    },
+    {
+      "old": 221,
+      "current": 224
+    },
+    {
+      "old": 222,
+      "current": 225
+    },
+    {
+      "old": 223,
+      "current": 226
+    },
+    {
+      "old": 224,
+      "current": 227
+    },
+    {
+      "old": 225,
+      "current": 228
+    },
+    {
+      "old": 226,
+      "current": 229
+    },
+    {
+      "old": 227,
+      "current": 230
+    },
+    {
+      "old": 228,
+      "current": 231
+    },
+    {
+      "old": 229,
+      "current": 232
+    },
+    {
+      "old": 230,
+      "current": 233
+    },
+    {
+      "old": 231,
+      "current": 234
+    },
+    {
+      "old": 232,
+      "current": 235
+    },
+    {
+      "old": 233,
+      "current": 236
+    },
+    {
+      "old": 234,
+      "current": 237
+    },
+    {
+      "old": 235,
+      "current": 238
+    },
+    {
+      "old": 236,
+      "current": 239
+    },
+    {
+      "old": 237,
+      "current": 240
+    },
+    {
+      "old": 238,
+      "current": 241
+    },
+    {
+      "old": 239,
+      "current": 242
+    },
+    {
+      "old": 240,
+      "current": 243
+    },
+    {
+      "old": 241,
+      "current": 244
+    },
+    {
+      "old": 242,
+      "current": 245
+    },
+    {
+      "old": 243,
+      "current": 246
+    },
+    {
+      "old": 244,
+      "current": 247
+    },
+    {
+      "old": 245,
+      "current": 248
+    },
+    {
+      "old": 246,
+      "current": 249
+    },
+    {
+      "old": 247,
+      "current": 250
+    },
+    {
+      "old": 248,
+      "current": 251
+    },
+    {
+      "old": 249,
+      "current": 252
+    },
+    {
+      "old": 250,
+      "current": 253
+    },
+    {
+      "old": 251,
+      "current": 254
+    },
+    {
+      "old": 252,
+      "current": 255
+    },
+    {
+      "old": 253,
+      "current": 256
+    },
+    {
+      "old": 254,
+      "current": 257
+    },
+    {
+      "old": 255,
+      "current": 258
+    },
+    {
+      "old": 256,
+      "current": 259
+    },
+    {
+      "old": 257,
+      "current": 260
+    },
+    {
+      "old": 258,
+      "current": 261
+    },
+    {
+      "old": 259,
+      "current": 262
+    },
+    {
+      "old": 260,
+      "current": 263
+    },
+    {
+      "old": 261,
+      "current": 264
+    },
+    {
+      "old": 262,
+      "current": 265
+    },
+    {
+      "old": 263,
+      "current": 266
+    },
+    {
+      "old": 264,
+      "current": 267
+    },
+    {
+      "old": 265,
+      "current": 268
+    },
+    {
+      "old": 266,
+      "current": 269
+    },
+    {
+      "old": 267,
+      "current": 270
+    },
+    {
+      "old": 268,
+      "current": 271
+    },
+    {
+      "old": 269,
+      "current": 272
+    },
+    {
+      "old": 270,
+      "current": 273
+    },
+    {
+      "old": 271,
+      "current": 274
+    },
+    {
+      "old": 272,
+      "current": 275
+    },
+    {
+      "old": 273,
+      "current": 276
+    },
+    {
+      "old": 274,
+      "current": 277
+    },
+    {
+      "old": 275,
+      "current": 278
+    },
+    {
+      "old": 276,
+      "current": 279
+    },
+    {
+      "old": 277,
+      "current": 280
+    },
+    {
+      "old": 278,
+      "current": 281
+    },
+    {
+      "old": 279,
+      "current": 282
+    },
+    {
+      "old": 280,
+      "current": 283
+    },
+    {
+      "old": 281,
+      "current": 284
+    },
+    {
+      "old": 282,
+      "current": 285
+    },
+    {
+      "old": 283,
+      "current": 286
+    },
+    {
+      "old": 284,
+      "current": 287
+    },
+    {
+      "old": 285,
+      "current": 288
+    },
+    {
+      "old": 286,
+      "current": 289
+    },
+    {
+      "old": 287,
+      "current": 290
+    },
+    {
+      "old": 288,
+      "current": 291
+    },
+    {
+      "old": 289,
+      "current": 292
+    },
+    {
+      "old": 290,
+      "current": 293
+    },
+    {
+      "old": 291,
+      "current": 294
+    },
+    {
+      "old": 292,
+      "current": 295
+    },
+    {
+      "old": 293,
+      "current": 296
+    },
+    {
+      "old": 294,
+      "current": 297
+    },
+    {
+      "old": 295,
+      "current": 298
+    },
+    {
+      "old": 296,
+      "current": 299
+    },
+    {
+      "old": 297,
+      "current": 300
+    },
+    {
+      "old": 298,
+      "current": 301
+    },
+    {
+      "old": 299,
+      "current": 302
+    },
+    {
+      "old": 300,
+      "current": 303
+    },
+    {
+      "old": 301,
+      "current": 304
+    },
+    {
+      "old": 302,
+      "current": 305
+    },
+    {
+      "old": 303,
+      "current": 306
+    },
+    {
+      "old": 304,
+      "current": 307
+    },
+    {
+      "old": 305,
+      "current": 308
+    },
+    {
+      "old": 306,
+      "current": 309
+    },
+    {
+      "old": 307,
+      "current": 310
+    },
+    {
+      "old": 308,
+      "current": 311
+    },
+    {
+      "old": 309,
+      "current": 312
+    },
+    {
+      "old": 310,
+      "current": 313
+    },
+    {
+      "old": 311,
+      "current": 314
+    },
+    {
+      "old": 312,
+      "current": 315
+    },
+    {
+      "old": 313,
+      "current": 316
+    },
+    {
+      "old": 314,
+      "current": 317
+    },
+    {
+      "old": 315,
+      "current": 318
+    },
+    {
+      "old": 316,
+      "current": 319
+    },
+    {
+      "old": 317,
+      "current": 320
+    },
+    {
+      "old": 318,
+      "current": 321
+    },
+    {
+      "old": 319,
+      "current": 322
+    },
+    {
+      "old": 320,
+      "current": 323
+    },
+    {
+      "old": 321,
+      "current": 324
+    },
+    {
+      "old": 322,
+      "current": 325
+    },
+    {
+      "old": 323,
+      "current": 326
+    },
+    {
+      "old": 324,
+      "current": 327
+    },
+    {
+      "old": 325,
+      "current": 328
+    },
+    {
+      "old": 326,
+      "current": 329
+    },
+    {
+      "old": 327,
+      "current": 330
+    },
+    {
+      "old": 328,
+      "current": 331
+    },
+    {
+      "old": 329,
+      "current": 332
+    },
+    {
+      "old": 330,
+      "current": 333
+    },
+    {
+      "old": 331,
+      "current": 334
+    },
+    {
+      "old": 332,
+      "current": 335
+    },
+    {
+      "old": 333,
+      "current": 336
+    },
+    {
+      "old": 334,
+      "current": 337
+    },
+    {
+      "old": 335,
+      "current": 338
+    },
+    {
+      "old": 336,
+      "current": 339
+    },
+    {
+      "old": 337,
+      "current": 340
+    },
+    {
+      "old": 338,
+      "current": 341
+    },
+    {
+      "old": 339,
+      "current": 342
+    },
+    {
+      "old": 340,
+      "current": 343
+    },
+    {
+      "old": 341,
+      "current": 344
+    },
+    {
+      "old": 342,
+      "current": 345
+    },
+    {
+      "old": 343,
+      "current": 346
+    },
+    {
+      "old": 344,
+      "current": 347
+    },
+    {
+      "old": 345,
+      "current": 348
+    },
+    {
+      "old": 346,
+      "current": 349
+    },
+    {
+      "old": 347,
+      "current": 350
+    },
+    {
+      "old": 348,
+      "current": 351
+    },
+    {
+      "old": 349,
+      "current": 352
+    },
+    {
+      "old": 350,
+      "current": 353
+    },
+    {
+      "old": 351,
+      "current": 354
+    },
+    {
+      "old": 352,
+      "current": 355
+    },
+    {
+      "old": 353,
+      "current": 356
+    },
+    {
+      "old": 354,
+      "current": 357
+    },
+    {
+      "old": 355,
+      "current": 358
+    },
+    {
+      "old": 356,
+      "current": 359
+    },
+    {
+      "old": 357,
+      "current": 360
+    },
+    {
+      "old": 358,
+      "current": 361
+    },
+    {
+      "old": 359,
+      "current": 362
+    },
+    {
+      "old": 360,
+      "current": 363
+    },
+    {
+      "old": 361,
+      "current": 364
+    },
+    {
+      "old": 362,
+      "current": 365
+    },
+    {
+      "old": 363,
+      "current": 366
+    },
+    {
+      "old": 364,
+      "current": 367
+    },
+    {
+      "old": 365,
+      "current": 368
+    },
+    {
+      "old": 366,
+      "current": 369
+    },
+    {
+      "old": 367,
+      "current": 370
+    },
+    {
+      "old": 368,
+      "current": 371
+    },
+    {
+      "old": 369,
+      "current": 372
+    },
+    {
+      "old": 370,
+      "current": 373
+    },
+    {
+      "old": 371,
+      "current": 374
+    },
+    {
+      "old": 372,
+      "current": 375
+    },
+    {
+      "old": 373,
+      "current": 376
+    },
+    {
+      "old": 374,
+      "current": 377
+    },
+    {
+      "old": 375,
+      "current": 378
+    },
+    {
+      "old": 376,
+      "current": 379
+    },
+    {
+      "old": 377,
+      "current": 380
+    },
+    {
+      "old": 378,
+      "current": 381
+    },
+    {
+      "old": 379,
+      "current": 382
+    },
+    {
+      "old": 380,
+      "current": 383
+    },
+    {
+      "old": 381,
+      "current": 384
+    },
+    {
+      "old": 382,
+      "current": 385
+    },
+    {
+      "old": 383,
+      "current": 386
+    },
+    {
+      "old": 384,
+      "current": 387
+    },
+    {
+      "old": 385,
+      "current": 388
+    },
+    {
+      "old": 386,
+      "current": 389
+    },
+    {
+      "old": 387,
+      "current": 390
+    },
+    {
+      "old": 388,
+      "current": 391
+    },
+    {
+      "old": 389,
+      "current": 392
+    },
+    {
+      "old": 390,
+      "current": 393
+    },
+    {
+      "old": 391,
+      "current": 394
+    },
+    {
+      "old": 392,
+      "current": 395
+    },
+    {
+      "old": 393,
+      "current": 396
+    },
+    {
+      "old": 394,
+      "current": 397
+    },
+    {
+      "old": 395,
+      "current": 398
+    },
+    {
+      "old": 396,
+      "current": 399
+    },
+    {
+      "old": 397,
+      "current": 400
+    },
+    {
+      "old": 398,
+      "current": 401
+    },
+    {
+      "old": 399,
+      "current": 402
+    },
+    {
+      "old": 400,
+      "current": 403
+    },
+    {
+      "old": 401,
+      "current": 404
+    },
+    {
+      "old": 402,
+      "current": 405
+    },
+    {
+      "old": 403,
+      "current": 406
+    },
+    {
+      "old": 404,
+      "current": 407
+    },
+    {
+      "old": 405,
+      "current": 408
+    },
+    {
+      "old": 406,
+      "current": 409
+    },
+    {
+      "old": 407,
+      "current": 410
+    },
+    {
+      "old": 408,
+      "current": 411
+    },
+    {
+      "old": 409,
+      "current": 412
+    },
+    {
+      "old": 410,
+      "current": 413
+    },
+    {
+      "old": 411,
+      "current": 414
+    },
+    {
+      "old": 412,
+      "current": 415
+    },
+    {
+      "old": 413,
+      "current": 416
+    },
+    {
+      "old": 414,
+      "current": 417
+    },
+    {
+      "old": 415,
+      "current": 418
+    },
+    {
+      "old": 416,
+      "current": 419
+    },
+    {
+      "old": 417,
+      "current": 420
+    },
+    {
+      "old": 418,
+      "current": 421
+    },
+    {
+      "old": 419,
+      "current": 422
+    },
+    {
+      "old": 420,
+      "current": 423
+    },
+    {
+      "old": 421,
+      "current": 424
+    },
+    {
+      "old": 422,
+      "current": 425
+    },
+    {
+      "old": 423,
+      "current": 426
+    },
+    {
+      "old": 424,
+      "current": 427
+    },
+    {
+      "old": 425,
+      "current": 428
+    },
+    {
+      "old": 426,
+      "current": 429
+    },
+    {
+      "old": 427,
+      "current": 430
+    },
+    {
+      "old": 428,
+      "current": 431
+    },
+    {
+      "old": 429,
+      "current": 432
+    },
+    {
+      "old": 430,
+      "current": 433
+    },
+    {
+      "old": 431,
+      "current": 434
+    },
+    {
+      "old": 432,
+      "current": 435
+    },
+    {
+      "old": 433,
+      "current": 436
+    },
+    {
+      "old": 434,
+      "current": 437
+    },
+    {
+      "old": 435,
+      "current": 438
+    },
+    {
+      "old": 436,
+      "current": 439
+    },
+    {
+      "old": 437,
+      "current": 440
+    },
+    {
+      "old": 438,
+      "current": 441
+    },
+    {
+      "old": 439,
+      "current": 442
+    },
+    {
+      "old": 440,
+      "current": 443
+    },
+    {
+      "old": 441,
+      "current": 444
+    },
+    {
+      "old": 442,
+      "current": 445
+    },
+    {
+      "old": 443,
+      "current": 446
+    },
+    {
+      "old": 444,
+      "current": 447
+    },
+    {
+      "old": 445,
+      "current": 448
+    },
+    {
+      "old": 446,
+      "current": 449
+    },
+    {
+      "old": 447,
+      "current": 450
+    },
+    {
+      "old": 448,
+      "current": 451
+    },
+    {
+      "old": 449,
+      "current": 452
+    },
+    {
+      "old": 450,
+      "current": 453
+    },
+    {
+      "old": 451,
+      "current": 454
+    },
+    {
+      "old": 452,
+      "current": 455
+    },
+    {
+      "old": 453,
+      "current": 456
+    },
+    {
+      "old": 454,
+      "current": 457
+    },
+    {
+      "old": 455,
+      "current": 458
+    },
+    {
+      "old": 456,
+      "current": 459
+    },
+    {
+      "old": 457,
+      "current": 460
+    },
+    {
+      "old": 458,
+      "current": 461
+    },
+    {
+      "old": 459,
+      "current": 462
+    },
+    {
+      "old": 460,
+      "current": 463
+    },
+    {
+      "old": 461,
+      "current": 464
+    },
+    {
+      "old": 462,
+      "current": 465
+    },
+    {
+      "old": 463,
+      "current": 466
+    },
+    {
+      "old": 464,
+      "current": 467
+    },
+    {
+      "old": 465,
+      "current": 468
+    },
+    {
+      "old": 466,
+      "current": 469
+    },
+    {
+      "old": 467,
+      "current": 470
+    },
+    {
+      "old": 468,
+      "current": 471
+    },
+    {
+      "old": 469,
+      "current": 472
+    },
+    {
+      "old": 470,
+      "current": 473
+    },
+    {
+      "old": 471,
+      "current": 474
+    },
+    {
+      "old": 472,
+      "current": 475
+    },
+    {
+      "old": 473,
+      "current": 476
+    },
+    {
+      "old": 474,
+      "current": 477
+    },
+    {
+      "old": 475,
+      "current": 478
+    },
+    {
+      "old": 476,
+      "current": 479
+    },
+    {
+      "old": 477,
+      "current": 480
+    },
+    {
+      "old": 478,
+      "current": 481
+    },
+    {
+      "old": 479,
+      "current": 482
+    },
+    {
+      "old": 480,
+      "current": 483
+    },
+    {
+      "old": 481,
+      "current": 484
+    },
+    {
+      "old": 482,
+      "current": 485
+    },
+    {
+      "old": 483,
+      "current": 486
+    },
+    {
+      "old": 484,
+      "current": 487
+    },
+    {
+      "old": 485,
+      "current": 488
+    },
+    {
+      "old": 486,
+      "current": 489
+    },
+    {
+      "old": 487,
+      "current": 490
+    },
+    {
+      "old": 488,
+      "current": 491
+    },
+    {
+      "old": 489,
+      "current": 492
+    },
+    {
+      "old": 490,
+      "current": 493
+    },
+    {
+      "old": 491,
+      "current": 494
+    },
+    {
+      "old": 492,
+      "current": 495
+    },
+    {
+      "old": 493,
+      "current": 496
+    },
+    {
+      "old": 494,
+      "current": 497
+    },
+    {
+      "old": 495,
+      "current": 498
+    },
+    {
+      "old": 496,
+      "current": 499
+    },
+    {
+      "old": 497,
+      "current": 500
+    },
+    {
+      "old": 498,
+      "current": 501
+    },
+    {
+      "old": 499,
+      "current": 502
+    },
+    {
+      "old": 500,
+      "current": 503
+    },
+    {
+      "old": 501,
+      "current": 504
+    },
+    {
+      "old": 502,
+      "current": 505
+    },
+    {
+      "old": 503,
+      "current": 506
+    },
+    {
+      "old": 504,
+      "current": 507
+    },
+    {
+      "old": 505,
+      "current": 508
+    },
+    {
+      "old": 506,
+      "current": 509
+    },
+    {
+      "old": 507,
+      "current": 510
+    },
+    {
+      "old": 508,
+      "current": 511
+    },
+    {
+      "old": 509,
+      "current": 512
+    },
+    {
+      "old": 510,
+      "current": 513
+    },
+    {
+      "old": 511,
+      "current": 514
+    },
+    {
+      "old": 512,
+      "current": 515
+    },
+    {
+      "old": 513,
+      "current": 516
+    },
+    {
+      "old": 514,
+      "current": 517
+    },
+    {
+      "old": 515,
+      "current": 518
+    },
+    {
+      "old": 516,
+      "current": 519
+    },
+    {
+      "old": 517,
+      "current": 520
+    },
+    {
+      "old": 518,
+      "current": 521
+    },
+    {
+      "old": 519,
+      "current": 522
+    },
+    {
+      "old": 520,
+      "current": 523
+    },
+    {
+      "old": 521,
+      "current": 524
+    },
+    {
+      "old": 522,
+      "current": 525
+    },
+    {
+      "old": 523,
+      "current": 526
+    },
+    {
+      "old": 524,
+      "current": 527
+    },
+    {
+      "old": 525,
+      "current": 528
+    },
+    {
+      "old": 526,
+      "current": 529
+    },
+    {
+      "old": 527,
+      "current": 530
+    },
+    {
+      "old": 528,
+      "current": 531
+    },
+    {
+      "old": 529,
+      "current": 532
+    },
+    {
+      "old": 530,
+      "current": 533
+    },
+    {
+      "old": 531,
+      "current": 534
+    },
+    {
+      "old": 532,
+      "current": 535
+    },
+    {
+      "old": 533,
+      "current": 536
+    },
+    {
+      "old": 534,
+      "current": 537
+    },
+    {
+      "old": 535,
+      "current": 538
+    },
+    {
+      "old": 536,
+      "current": 539
+    },
+    {
+      "old": 537,
+      "current": 540
+    },
+    {
+      "old": 538,
+      "current": 541
+    },
+    {
+      "old": 539,
+      "current": 542
+    },
+    {
+      "old": 540,
+      "current": 543
+    },
+    {
+      "old": 541,
+      "current": 544
+    },
+    {
+      "old": 542,
+      "current": 545
+    },
+    {
+      "old": 543,
+      "current": 546
+    },
+    {
+      "old": 544,
+      "current": 547
+    },
+    {
+      "old": 545,
+      "current": 548
+    },
+    {
+      "old": 546,
+      "current": 549
+    },
+    {
+      "old": 547,
+      "current": 550
+    },
+    {
+      "old": 548,
+      "current": 551
+    },
+    {
+      "old": 549,
+      "current": 552
+    },
+    {
+      "old": 550,
+      "current": 553
+    },
+    {
+      "old": 551,
+      "current": 554
+    },
+    {
+      "old": 552,
+      "current": 555
+    },
+    {
+      "old": 553,
+      "current": 556
+    },
+    {
+      "old": 554,
+      "current": 557
+    },
+    {
+      "old": 555,
+      "current": 558
+    },
+    {
+      "old": 556,
+      "current": 559
+    },
+    {
+      "old": 557,
+      "current": 560
+    },
+    {
+      "old": 558,
+      "current": 561
+    },
+    {
+      "old": 559,
+      "current": 562
+    },
+    {
+      "old": 560,
+      "current": 563
+    },
+    {
+      "old": 561,
+      "current": 564
+    },
+    {
+      "old": 562,
+      "current": 565
+    },
+    {
+      "old": 563,
+      "current": 566
+    },
+    {
+      "old": 564,
+      "current": 567
+    },
+    {
+      "old": 565,
+      "current": 568
+    },
+    {
+      "old": 566,
+      "current": 569
+    },
+    {
+      "old": 567,
+      "current": 570
+    },
+    {
+      "old": 568,
+      "current": 571
+    },
+    {
+      "old": 569,
+      "current": 572
+    },
+    {
+      "old": 570,
+      "current": 573
+    },
+    {
+      "old": 571,
+      "current": 574
+    },
+    {
+      "old": 572,
+      "current": 575
+    },
+    {
+      "old": 573,
+      "current": 576
+    },
+    {
+      "old": 574,
+      "current": 577
+    },
+    {
+      "old": 575,
+      "current": 578
+    },
+    {
+      "old": 576,
+      "current": 579
+    },
+    {
+      "old": 577,
+      "current": 580
+    },
+    {
+      "old": 578,
+      "current": 581
+    },
+    {
+      "old": 579,
+      "current": 582
+    },
+    {
+      "old": 580,
+      "current": 583
+    },
+    {
+      "old": 581,
+      "current": 584
+    },
+    {
+      "old": 582,
+      "current": 585
+    },
+    {
+      "old": 583,
+      "current": 586
+    },
+    {
+      "old": 584,
+      "current": 587
+    },
+    {
+      "old": 585,
+      "current": 588
+    },
+    {
+      "old": 586,
+      "current": 589
+    },
+    {
+      "old": 587,
+      "current": 590
+    },
+    {
+      "old": 588,
+      "current": 591
+    },
+    {
+      "old": 589,
+      "current": 592
+    },
+    {
+      "old": 590,
+      "current": 593
+    },
+    {
+      "old": 591,
+      "current": 594
+    },
+    {
+      "old": 592,
+      "current": 595
+    },
+    {
+      "old": 593,
+      "current": 596
+    },
+    {
+      "old": 594,
+      "current": 597
+    },
+    {
+      "old": 595,
+      "current": 598
+    },
+    {
+      "old": 596,
+      "current": 599
+    },
+    {
+      "old": 597,
+      "current": 600
+    },
+    {
+      "old": 598,
+      "current": 601
+    },
+    {
+      "old": 599,
+      "current": 602
+    },
+    {
+      "old": 600,
+      "current": 603
+    },
+    {
+      "old": 601,
+      "current": 604
+    },
+    {
+      "old": 602,
+      "current": 605
+    },
+    {
+      "old": 603,
+      "current": 606
+    },
+    {
+      "old": 604,
+      "current": 607
+    },
+    {
+      "old": 605,
+      "current": 608
+    },
+    {
+      "old": 606,
+      "current": 609
+    },
+    {
+      "old": 607,
+      "current": 610
+    },
+    {
+      "old": 608,
+      "current": 611
+    },
+    {
+      "old": 609,
+      "current": 612
+    },
+    {
+      "old": 610,
+      "current": 613
+    },
+    {
+      "old": 611,
+      "current": 614
+    },
+    {
+      "old": 612,
+      "current": 615
+    },
+    {
+      "old": 613,
+      "current": 616
+    },
+    {
+      "old": 614,
+      "current": 617
+    },
+    {
+      "old": 615,
+      "current": 618
+    },
+    {
+      "old": 616,
+      "current": 619
+    },
+    {
+      "old": 617,
+      "current": 620
+    },
+    {
+      "old": 618,
+      "current": 621
+    },
+    {
+      "old": 619,
+      "current": 622
+    },
+    {
+      "old": 620,
+      "current": 623
+    },
+    {
+      "old": 621,
+      "current": 624
+    }
+  ],
+  "retired_sites": [
+    {
+      "index": 105,
+      "function": "DoScenario",
+      "object": "ev.code",
+      "kind": "read",
+      "expression": "ev.code",
+      "line": 1330,
+      "source": "src/ui/scenario_dialogs.c",
+      "classification": "open-candidate",
+      "reason": "win_GetEvent copies the complete Event only on success (root:218D:0412..041C). DoScenario S14:384C:04B0..04BD gates the code-byte comparison and 04D7/04E7 reads; PictureDialog S14:384C:0DAF..0DB8 gates the code test. Registered call renaming now activates the existing SUCCESS_OUTPUTS summary. No initializer or summary was added.",
+      "instruction_evidence": "function-evidence.json#DoScenario",
+      "classification_after_review": "false-positive"
+    },
+    {
+      "index": 106,
+      "function": "DoScenario",
+      "object": "ev.code",
+      "kind": "read",
+      "expression": "WinPrintf(\"\\nGOT Scenario %x\", ev.code)",
+      "line": 1332,
+      "source": "src/ui/scenario_dialogs.c",
+      "classification": "open-candidate",
+      "reason": "win_GetEvent copies the complete Event only on success (root:218D:0412..041C). DoScenario S14:384C:04B0..04BD gates the code-byte comparison and 04D7/04E7 reads; PictureDialog S14:384C:0DAF..0DB8 gates the code test. Registered call renaming now activates the existing SUCCESS_OUTPUTS summary. No initializer or summary was added.",
+      "instruction_evidence": "function-evidence.json#DoScenario",
+      "classification_after_review": "false-positive"
+    },
+    {
+      "index": 122,
+      "function": "PictureDialog",
+      "object": "ev.code",
+      "kind": "read",
+      "expression": "ev.code",
+      "line": 1631,
+      "source": "src/ui/scenario_dialogs.c",
+      "classification": "open-candidate",
+      "reason": "win_GetEvent copies the complete Event only on success (root:218D:0412..041C). DoScenario S14:384C:04B0..04BD gates the code-byte comparison and 04D7/04E7 reads; PictureDialog S14:384C:0DAF..0DB8 gates the code test. Registered call renaming now activates the existing SUCCESS_OUTPUTS summary. No initializer or summary was added.",
+      "instruction_evidence": "function-evidence.json#PictureDialog",
+      "classification_after_review": "false-positive"
+    }
+  ],
+  "new_converted_sites": [
+    {
+      "function": "enhanced_read_card_links",
+      "object": "content.top",
+      "kind": "read",
+      "expression": "content.top",
+      "line": 1206,
+      "source": "src/ui/info_cards.c",
+      "classification": "false-positive",
+      "reason": "Native observer only: the unconditional memcpy(&content, entry->view.object_table[2], 8) writes the complete four-int16_t Rect before either content.left or content.top is read. No intervening branch bypasses that copy. The CFG has no memcpy output summary. See review.md, census refresh."
+    },
+    {
+      "function": "enhanced_read_card_links",
+      "object": "content.left",
+      "kind": "read",
+      "expression": "content.left",
+      "line": 1205,
+      "source": "src/ui/info_cards.c",
+      "classification": "false-positive",
+      "reason": "Native observer only: the unconditional memcpy(&content, entry->view.object_table[2], 8) writes the complete four-int16_t Rect before either content.left or content.top is read. No intervening branch bypasses that copy. The CFG has no memcpy output summary. See review.md, census refresh."
+    },
+    {
+      "function": "enhanced_read_card_links",
+      "object": "content",
+      "kind": "address-exposure",
+      "expression": "memcpy(&content, entry->view.object_table[2], 8)",
+      "line": 1202,
+      "source": "src/ui/info_cards.c",
+      "classification": "false-positive-output",
+      "reason": "Native observer only: memcpy writes all eight bytes of the four-int16_t Rect content; the destination address does not consume old contents. See portable/whole_program/enhanced/card_observer.inc and review.md, census refresh."
+    }
+  ],
+  "gcc": {
+    "previous_compiled_TUs": 170,
+    "current_compiled_TUs": 182,
+    "warning_emissions": 46,
+    "warnings_unchanged": true,
+    "compiler": "gcc.exe (Rev10, Built by MSYS2 project) 12.2.0"
+  },
+  "normalization": "Comments/whitespace removed; registered address identities and zero-offset same-storage aliases from the actual pinned revision transported; numeric *_ids.h constants expanded, preserving MSC16 literal type and value; ASM registers/instructions/order retained. Complete local declaration tokens and every candidate-owning function agree. Functionless/declaration-free storage modules do not establish anything about global storage.",
+  "private_bindings": "seed -> simulation_lfsr_state and s_584C -> clip_window_handles_initialized: evidence/promotions.jsonl RENAME 2026-12-04T17:53:19+00:00 and its promoted whole-TU binding drafts.",
+  "remaining_changes_without_candidate_sites": [
+    "DrawCurBalloons: conjunctions split into nested ifs; no candidate sites or changed automatic declarations.",
+    "DoAntSim: LastFightPnt global view field spelling; no candidate sites.",
+    "snd_load_and_start_song: Song global view field spelling; no candidate sites."
+  ],
+  "native_observer_evidence": {
+    "source": "portable/whole_program/enhanced/card_observer.inc",
+    "source_sha256": "ec2a84d441f2773683264eec41daa49bc383577b752e20793245dc18ced8e341",
+    "context": "This appended native observer has no DOS body. The canonical DisplayCard DOS context (S23:39C7) was inspected only to distinguish the canonical resource-view code; no DOS residue claim is made for native observer locals. The scalar projection gives Rect four int16_t fields, sizeof 8; memcpy precedes all content reads."
+  },
+  "reproduction": "portable/tests/uninitialised_locals/census.py --report BUILD/report.json --out OUT checks both complete current inventories and GCC; --refresh-reviewed REVIEW additionally checks the old contract digest and requires every current row, declaration, coordinate and GCC review before publishing. See review.md."
+}
