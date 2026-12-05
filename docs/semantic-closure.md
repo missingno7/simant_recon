@@ -513,3 +513,12 @@ inserted lines, so repeated anchors cannot land on the wrong occurrence) and mat
 hash-pinned ranges by their code lines; an audit found all 6,745 function-attributed
 citations inside their functions. The SDL3 port's clock now wraps the BIOS tick count at
 midnight, closing the last scheduling difference found so far.
+
+### Data classification reviewed (2026-12-05)
+
+Every data object now has a reviewed behavioural category except three unknowns: the 482
+provisional objects were checked against their consumers, definition comments and the
+registries (383 confirmed, 99 reclassified, 11 related reviews corrected for consistency).
+The largest shift is data recognised as presentation state with simulation effects (9 to 41
+objects, mostly from pure presentation, which fell from 226 to 156). Functions: 1,714 reviewed,
+20 unknown.

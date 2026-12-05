@@ -170,6 +170,40 @@ class SemanticProgram(unittest.TestCase):
         # invocation/window id. Keep that uncertainty out of category review.
         self.assertEqual(window['category'], 'historical_ui_window')
 
+    def test_data_roles_distinguish_rng_admission_commands_and_pixel_outputs(self):
+        # Speech deadlines and retained candidates decide whether/when the
+        # shared S stream is consumed; text/bitmap outputs are selected later.
+        coupled = ('BFightBalloonTicks', 'RFightBalloonTicks', 'EggBalloonTicks',
+                   'QueenBalloonTicks', 'RestBalloonTicks', 'SpidBalloonTicks',
+                   'LastSMode', 'CurEggPlane', 'CurFightPnt', 'LastRestPnt',
+                   'FightBalloonCnt', 'edit_view_columns_tiles', 'edit_view_rows_tiles',
+                   'tileWidth', 'tileHeight', 'spider_redraw_tile_left')
+        output = ('WantBFightBalloon', 'WantSpiderBalloon', 'BFightBalloonIndex',
+                  'spider_message_variant', 'CurBalloonMsgs', 'BodX', 'PxT',
+                  'spider_redraw_tile_top', 'yard_rain_anim_indices',
+                  'yard_black_swarm_anim_indices', 'yard_red_swarm_anim_indices')
+        for names, category in ((coupled, 'presentation_with_sim_effects'),
+                                (output, 'pure_presentation')):
+            for name in names:
+                with self.subTest(name=name):
+                    self.assertEqual(self.data[name]['category'], category)
+                    self.assertEqual(self.data[name]['category_status'], 'reviewed')
+                    self.assertNotIn('save_records', self.data[name])
+        # These values participate in command interpretation despite being
+        # written by geometry/drawing helpers. Writer category is insufficient.
+        for name in ('mapXsize', 'mapYsize', 'multiplier', 'miniMapRect',
+                     'minimap_x_scale', 'minimap_y_scale', 'map_viewport_rect',
+                     'triHeight', 'triWidth', 'triWidthL', 'casteVerts', 'modeVerts'):
+            with self.subTest(name=name):
+                self.assertEqual(self.data[name]['category'], 'player_control')
+        for name in ('gfx_draw_line_raw_hook', 'gfx_set_copy_hook',
+                     'map_narrow_row_converter', 'edit_tile_renderer_kind',
+                     'opl_operator_register_offsets', 'snd_sb_dsp_write_port'):
+            with self.subTest(name=name):
+                self.assertEqual(self.data[name]['category'], 'hardware_specific')
+        self.assertEqual(self.data['midi_service_countdown']['category'], 'audio_logic')
+        self.assertEqual(self.data['gfx_screen_clip_bottom']['category'], 'historical_ui_window')
+
 
 if __name__ == "__main__":
     unittest.main()

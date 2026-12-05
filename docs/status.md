@@ -30,7 +30,7 @@ retain a resolution question; provisional entries are summary/dependency inferen
 | Entries | Unknown | Provisional | Reviewed |
 | --- | ---: | ---: | ---: |
 | Functions | 20 | 0 | 1,714 |
-| Data | 3 | 482 | 493 |
+| Data | 3 | 0 | 975 |
 
 Callback edges report possible registered targets, including window drawing and sound/raster
 dispatch. Their unions do not prove that a particular window, device or guarded path runs.
