@@ -253,6 +253,85 @@ class SemanticExport(unittest.TestCase):
         self.assertIsNone(export.masm_data_size('table label byte', 'label'))
         self.assertEqual(export.masm_data_size('ring db 4096 + 18 - 1 dup (0)', 'db'),4113)
 
+    def test_assembly_sizes_distinguish_tables_access_bounds_and_interior_views(self):
+        rows = {r['id']: r for r in self.topics['globals']['globals']}
+        for name, size, verdict in (
+                ('glyph_edge_masks', 8, 'exact_emitted_table'),
+                ('snd_sample_channel_records', 80, 'exact_emitted_table'),
+                ('snd_sample_voice_status_views', 78, 'overlapping_view'),
+                ('snd_opl_volume_curve', 255, 'exact_emitted_table'),
+                ('gfx_planar_fill_patterns', 247, 'bounded_access_view')):
+            self.assertEqual(rows[name]['size_bytes']['bytes'], size, name)
+            self.assertEqual(rows[name]['size_bytes']['extent_verdict'], verdict, name)
+            self.assertFalse(rows[name]['type']['assembly_storage_view']['historical_allocation_claim'])
+        slot = rows['snd_sample_voice_status_views']['type']['assembly_storage_view']
+        self.assertEqual(slot['owner_offset_bytes'], 2)
+        self.assertEqual(slot['stride_bytes'], 20)
+        # Largest field actually touched in record three: +14, four bytes.
+        self.assertEqual(3 * 20 + 14 + 4, 78)
+        self.assertGreater(4 * 20, rows['snd_sample_voice_status_views']['size_bytes']['bytes'])
+
+    def test_planar_pattern_row_recurrence_stays_in_its_overlapping_view(self):
+        # Each possible 16-bit y has one of four even row residues. These
+        # residues and the masked pattern index cover every loop iteration.
+        residues = {((y * 2) & 0xffff) & 7 for y in range(65536)}
+        self.assertEqual(residues, {0, 2, 4, 6})
+        indices = {pattern * 16 + residue for pattern in range(16) for residue in residues}
+        self.assertEqual(max(indices), 246)
+        self.assertTrue(all(((index + 2) & 0xf7) in indices for index in indices))
+        # Stopping at the mono label (+80) loses valid planar rows.
+        self.assertTrue(any(index >= 80 for index in indices))
+
+    def test_recorded_assembly_and_runtime_extents_reproduce_from_their_sources(self):
+        import declaration_extents
+        program = export.read_json(ROOT / 'src/program.json')
+        fresh = declaration_extents.assembly_views(program) + declaration_extents.runtime_views()
+        recorded = {r['name']: r for r in export.read_json(
+            ROOT / 'evidence/semantic/declarations/extents.json')['records']}
+        for proof in fresh:
+            self.assertEqual(proof, recorded[proof['name']])
+
+    def test_original_sample_reaper_accesses_fit_the_78_byte_status_alias(self):
+        if not (ROOT / 'build/deps/unicorn/unicorn').is_dir():
+            self.skipTest('requires pinned Unicorn')
+        from types import SimpleNamespace
+        import behavior as b
+        import functions
+        pair = SimpleNamespace(function=functions.get('snd_reap_finished_sample_voices'),
+                               vectors={}, delegate={}, identity={'oracle_sha256': b.exe.load().sha256})
+        machine = b.Machine(pair)
+        base = b.symbol_address('snd_sample_channel_records')
+        alias = b.symbol_address('snd_sample_voice_status_views')
+        self.assertEqual(alias, base + 2)
+        accesses = []
+        def watch(cpu, access, address, size, value, userdata):
+            if machine.active:
+                accesses.append((address - alias, size))
+        hook = machine.cpu.hook_add(b.uc.UC_HOOK_MEM_READ | b.uc.UC_HOOK_MEM_WRITE,
+                                    watch, begin=base, end=base + 81)
+        try:
+            for channel in range(4):
+                for active in (False, True):
+                    accesses.clear()
+                    channels = bytearray(80)
+                    channels[channel * 20 + 16:channel * 20 + 20] = b.words(0, 0x7000)
+                    if active:
+                        channels[channel * 20 + 2:channel * 20 + 6] = b.words(1, 0x7000)
+                    result = machine.run(b.Case('constructed sampled-channel boundary', return_kind='void',
+                        writes=[(base, bytes(channels)),
+                                (b.symbol_address('snd_voice_slots'), bytes([1, channel, 7, 0, 0, 0]) + bytes(6)),
+                                (0x70000, bytes(12) + b.words(1))],
+                        callbacks={'snd_queue_sample_release': b.Callback(2, lambda m, a: 0)}))
+                    self.assertTrue(accesses)
+                    self.assertTrue(all(0 <= offset and offset + size <= 78 for offset, size in accesses))
+                    calls = [r for r in result['raw_trace'] if r['name'] == 'snd_queue_sample_release']
+                    self.assertEqual(len(calls), int(not active))
+                    if not active:
+                        self.assertEqual(max(offset + size for offset, size in accesses), channel * 20 + 18)
+                        self.assertEqual(machine.read(base + channel * 20 + 16, 4), bytes(4))
+        finally:
+            machine.cpu.hook_del(hook)
+
     def test_runtime_data_owners_are_pinned_library_publics(self):
         rows = {r['id']: r for r in self.topics['globals']['globals']}
         for name in ('_ctype', '_psp', 'errno', 'sys_errlist', 'sys_nerr'):
@@ -261,6 +340,13 @@ class SemanticExport(unittest.TestCase):
             self.assertIsNone(owner['canonical_source'])
             self.assertEqual(owner['runtime_member']['public'],'_' + name)
             self.assertEqual(rows[name]['meaning']['status'],'runtime_public_evidence')
+        for name, length in (('_ctype', 257), ('_psp', 2), ('sys_errlist', 152)):
+            self.assertEqual(rows[name]['size_bytes']['bytes'], length)
+            self.assertEqual(rows[name]['size_bytes']['status'], 'recorded_runtime_view_extent')
+        records = export.read_json(ROOT / 'evidence/semantic/declarations/extents.json')['records']
+        errors = next(r for r in records if r['name'] == 'sys_errlist')
+        self.assertEqual(errors['maximum_index'], 37)
+        self.assertEqual(errors['pointer_count'], 38)
 
     def test_stale_rng_c_names_resolve_to_runtime_publics_without_fake_function_rows(self):
         rng = self.topics["rng-consumers"]["consumers"]

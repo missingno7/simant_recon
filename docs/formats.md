@@ -116,8 +116,13 @@ intersections, including partial coverage. Overlapping views must agree. The
 without allowing an omission to discard their saved prefix. The
 derived `inventory` covers every semantic-graph global, retains category review
 status and names unresolved extents; no nearest-symbol size is invented. Extents
-come from canonical COMDEFs, source-pinned declaration/definition views, and
-symbolic MASM declarations. Those views do not prove original storage ownership
+come from canonical COMDEFs, source-pinned declaration/definition views, symbolic
+MASM declarations, and the semantic export's existing measured and address-checked
+views. The current public inventory has no unbound extents; allocation and liveness
+closure remain separate. The extent registry distinguishes emitted tables from
+overlapping or bounded access views: for example, the 80-byte sampled-channel table
+has a status view starting two bytes in, spanning 78 bytes with a 20-byte access
+stride, not four complete new records. Those views do not prove original storage ownership
 or read-before-write liveness. Group assignment retains the graph's classification
 review status; it is not a new liveness proof. Save membership is recorded by
 `save_coverage`, separately from the semantic group. The few unclassified views

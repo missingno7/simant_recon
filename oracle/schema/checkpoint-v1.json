@@ -52,7 +52,7 @@
           "group": {"$ref": "#/$defs/group"},
           "category": {"type": "string"}, "classification_status": {"type": "string"},
           "length": {"type": ["integer", "null"], "minimum": 1},
-          "extent_basis": {"enum": ["canonical_COMDEF", "canonical_definition_view", "canonical_declaration_view"]},
+          "extent_basis": {"enum": ["canonical_COMDEF", "canonical_definition_view", "canonical_declaration_view", "semantic_registry_view"]},
           "extent_candidates": {"type": "array", "items": {"type": "integer", "minimum": 1}},
           "extent_sources": {"type": "array", "items": {"type": "string"}},
           "address_basis": {"type": "string"},

@@ -1027,7 +1027,7 @@
     {
       "id": "red-reintroduction",
       "summary": "Full Game home-patch red queen loss may seed a house-edge population when total red colonies was exactly one and current patch is (11,8). Separately, a red yard population going to zero in column 11 causes SimColonies to assign loop y=8 and seed one red colony in columns 2..7, row 0. The assignment changes traversal in the same pass.",
-      "disassembly": "python tools/context.py SimColonies (2059\u2013207F: cmp di,0xb then mov si,8 and SRand1)",
+      "disassembly": "python tools/context.py SimColonies (2059–207F: cmp di,0xb then mov si,8 and SRand1)",
       "citations": [
         {
           "file": "src/simulation/food_water_counts.c",
@@ -2196,22 +2196,22 @@
       "citations": [
         {
           "file": "src/sound/sample_timer.asm",
-          "line": 424,
+          "line": 428,
           "anchor": "dec     word ptr g_6B3E"
         },
         {
           "file": "src/sound/sample_timer.asm",
-          "line": 400,
+          "line": 404,
           "anchor": "dec     word ptr _midi_service_countdown"
         },
         {
           "file": "src/sound/sample_timer.asm",
-          "line": 431,
+          "line": 435,
           "anchor": "dec     word ptr g_74A3"
         },
         {
           "file": "src/sound/sample_timer.asm",
-          "line": 241,
+          "line": 245,
           "anchor": "PIT divisor for the fast timer"
         }
       ]

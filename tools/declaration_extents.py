@@ -1,7 +1,7 @@
-"""Measure nontrivial canonical C definition extents with the pinned compiler.
+"""Measure nontrivial canonical definitions and explicit assembly access views.
 
-This derived registry describes today's source objects, not historical allocation
-boundaries. It measures definitions only: an extern view cannot enlarge an owner.
+This derived registry describes today's source objects and explicitly bounded
+assembly/runtime views. An extern array or next-symbol gap cannot enlarge an owner.
 Run after tools/declarations.py, then use --write to refresh the registry.
 """
 from __future__ import annotations
@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+import re
 import struct
 import sys
 
@@ -21,6 +22,165 @@ import export
 from omf import OmfReader
 
 OUTPUT = ROOT / 'evidence/semantic/declarations/extents.json'
+
+
+def assembly_views(program):
+    """Measure reviewed, symbolic DOS views, never nearest-public gaps.
+
+    The sampled-channel alias ends inside the final record: its C Slot stride
+    is 20, but four complete Slot objects would overrun the owner by two bytes.
+    The planar pattern view also overlaps the separately named mono table.
+    Neither access view establishes an independent historical allocation.
+    """
+    sys.path.insert(0, str(ROOT))
+    from portable.canonical_native_abi import asm_data
+    modules = {m['source']: m for m in program['modules']}
+    records = []
+
+    def source(path):
+        module = modules[path]
+        facts = asm_data.data_facts(ROOT / path)
+        if facts['sha256'] != module['source_sha256']:
+            raise ValueError('stale canonical assembly source: ' + path)
+        return module, facts
+
+    def emit(module, facts, segment, name, size, expression, element, verdict, **extra):
+        data = facts['segments'][segment]
+        label = data['labels'][name]
+        start, end = label['offset'], label['offset'] + size
+        covered = set()
+        lines = []
+        for directive in data['directives']:
+            lo, hi = directive['offset'], directive['offset'] + directive['width'] * len(directive['values'])
+            if lo < end and start < hi:
+                covered.update(range(max(lo, start), min(hi, end)))
+                lines.append(directive['line'])
+        if len(covered) != size:
+            raise ValueError('assembly view is not completely emitted: ' + name)
+        records.append(dict(name=name[1:], path=facts['source'], line=label['line'],
+                            source_sha256=facts['sha256'], module=module['key'],
+                            profile=module['profile'], flags=module['flags'], bytes=size,
+                            expression=expression, kind='assembly_view',
+                            extent_verdict=verdict, element_type=element,
+                            segment=segment, offset=start, emission_lines=sorted(set(lines)),
+                            historical_allocation_claim=False, **extra))
+
+    module, facts = source('src/graphics/glyph_blit.asm')
+    data = facts['segments']['_DATA']
+    label = data['labels']['_glyph_edge_masks']
+    directive = [d for d in data['directives'] if d['offset'] == label['offset']]
+    if len(directive) != 1 or directive[0]['width'] != 1 or len(directive[0]['values']) != 8:
+        raise ValueError('glyph mask declaration changed')
+    emit(module, facts, '_DATA', '_glyph_edge_masks', 8, 'eight emitted DB masks',
+         'unsigned byte[8]', 'exact_emitted_table')
+
+    module, facts = source('src/sound/sample_timer.asm')
+    text = (ROOT / facts['source']).read_text(encoding='latin1')
+    def constant(name):
+        match = re.search(r'^' + name + r'\s+equ\s+([^;\n]+)', text, re.M | re.I)
+        if not match:
+            raise ValueError('missing channel constant: ' + name)
+        return asm_data.expression(match[1], {})
+    count, stride = constant('CHANNELS'), constant('CHAN_SIZE')
+    data = facts['segments']['_DATA']
+    base = data['labels']['_snd_sample_channel_records']['offset']
+    channels = [d for d in data['directives'] if base <= d['offset'] < base + count * stride]
+    if (count != 4 or stride != 20 or len(channels) != count or
+            any(d['offset'] != base + i * stride or d['width'] != 1 or
+                len(d['values']) != stride or d['source_expression'] != 'CHAN_SIZE dup (0)'
+                for i, d in enumerate(channels))):
+        raise ValueError('four sampled-channel declarations changed')
+    emit(module, facts, '_DATA', '_snd_sample_channel_records', count * stride,
+         'CHANNELS * CHAN_SIZE; four contiguous CHAN_SIZE DB declarations',
+         'SndChan[4], 20-byte stride', 'exact_emitted_table', count=count, stride_bytes=stride)
+    alias = data['equ_views']['_snd_sample_voice_status_views']
+    if alias['expression'] != 'g_6B4C+2' or data['labels']['g_6B4C']['offset'] != base:
+        raise ValueError('sample status alias changed')
+    # Resolve this explicit source EQU, not the next registered address.
+    data['labels']['_snd_sample_voice_status_views'] = dict(offset=base + 2, line=alias['line'])
+    emit(module, facts, '_DATA', '_snd_sample_voice_status_views', count * stride - 2,
+         'CHANNELS * CHAN_SIZE - 2; source EQU g_6B4C+2',
+         'interior Slot view, 20-byte stride; only busy(+0) and snd(+14) used',
+         'overlapping_view', owner='snd_sample_channel_records', owner_offset_bytes=2,
+         count=count, stride_bytes=stride)
+    curve = data['labels']['_snd_opl_volume_curve']['offset']
+    end = data['labels']['vol_tab']['offset']
+    if end - curve != 255:
+        raise ValueError('OPL curve emission changed')
+    emit(module, facts, '_DATA', '_snd_opl_volume_curve', end - curve,
+         'vol_tab - snd_opl_volume_curve; emitted DB table', 'unsigned byte[255]',
+         'exact_emitted_table', consumer_limit='OPL C word view uses only its low byte at even offsets 0..254; not int[255].')
+
+    module, facts = source('src/platform/video/bios_bitmap.asm')
+    # Original planar_raster: (pattern & 15)*16 + ((y*2)&7), then
+    # (offset+2)&0xF7 on every row. The largest read is byte 246.
+    consumer = ROOT / 'src/platform/video/planar_raster.asm'
+    consumer_text = consumer.read_text(encoding='latin1')
+    if (not re.search(r'and dx, 0Fh\s+shl dx, 1\s+shl dx, 1\s+shl dx, 1\s+shl dx, 1', consumer_text)
+            or consumer_text.count('and si, 0F7h') != 3
+            or consumer_text.count('[si+_gfx_planar_fill_patterns]') != 3):
+        raise ValueError('planar pattern access proof changed')
+    emit(module, facts, '_DATA', '_gfx_planar_fill_patterns', 15 * 16 + 6 + 1,
+         '(15 * 16) + 6 + 1; pattern nibble and even row residues',
+         'byte access view: 16 patterns, stride 16, row offsets 0,2,4,6',
+         'bounded_access_view',
+         consumer_source='src/platform/video/planar_raster.asm',
+         consumer_sha256=hashlib.sha256(consumer.read_bytes()).hexdigest(),
+         overlap='gfx_mono_fill_patterns starts at byte 80 of this view; original allocation capacity is not inferred.')
+    return records
+
+
+def runtime_views():
+    """Bound the three extern-only views to accepted historical library data.
+
+    sys_nerr is the greatest admitted index (37), not the pointer count (38).
+    Check every pointer relocation, rather than subtracting public addresses.
+    _psp is deliberately only the word accessed by EMS, not a PSP allocation.
+    """
+    manifest = export.read_json(ROOT / 'layout/manifest.json')
+    bindings = export.runtime_data_bindings(manifest, export.read_json(ROOT / 'layout/symbols.json'))
+    runtime = manifest['runtime']
+    reader = OmfReader(communals=True)
+    library = runtime['libraries']['llibcr.lib']
+    members = reader.split_library(Path(library['path']).read_bytes())
+    accepted = {m['member']: m for m in runtime['members'] + runtime['data_members']}
+    records = []
+    for name in ('_ctype', '_psp', 'sys_errlist'):
+        binding = bindings[name]
+        member = accepted[binding['member']]
+        obj = reader.read(members[member['module_index']][1])
+        start, segment = binding['offset'], binding['segment']
+        data = obj.segments[segment]
+        extra = {}
+        if name == '_ctype':
+            if start != 0 or len(data) != 257 or obj.linker_fixups:
+                raise ValueError('ctype contribution changed')
+            size, element, verdict = len(data), 'unsigned byte[257]', 'exact_runtime_contribution'
+            expression = 'complete accepted ctype.asm _DATA contribution; EOF byte plus 256 character classes'
+        elif name == '_psp':
+            size, element, verdict = 2, 'unsigned 16-bit PSP segment word', 'word_access_view'
+            expression = 'EMS EXTRN __psp:word and word loads; not the pointed-to PSP'
+            if start + size > len(data):
+                raise ValueError('PSP segment word exceeds accepted data')
+        else:
+            public = {p['name']: p for p in obj.publics}
+            maximum = int.from_bytes(data[public['_sys_nerr']['offset']:public['_sys_nerr']['offset'] + 2], 'little')
+            fixups = [f for f in obj.linker_fixups if f['segment'] == segment]
+            size = 4 * (maximum + 1)
+            if (maximum != 37 or len(fixups) != maximum + 1 or
+                    {f['offset'] for f in fixups} != set(range(start, start + size, 4)) or
+                    any(f['width'] != 4 or f['loc'] != 'pointer32' for f in fixups) or start + size > len(data)):
+                raise ValueError('sys_errlist pointer extent changed')
+            element, verdict = 'far char pointer[38]', 'exact_runtime_pointer_table'
+            expression = '4 * (sys_nerr + 1); one pointer32 relocation per admitted index 0..37'
+            extra = dict(maximum_index=maximum, pointer_count=len(fixups),
+                         consumer_source='src/window/alerts.c',
+                         consumer_sha256=hashlib.sha256((ROOT / 'src/window/alerts.c').read_bytes()).hexdigest())
+        records.append(dict(name=name, kind='runtime_view', bytes=size, expression=expression,
+                            element_type=element, extent_verdict=verdict,
+                            historical_allocation_claim=False, runtime_binding=binding,
+                            library_sha256=library['sha256'], **extra))
+    return records
 
 
 def build(jobs=4):
@@ -68,9 +228,11 @@ def build(jobs=4):
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         records = [row for group in pool.map(measure, sorted(groups.items())) for row in group]
+    records += assembly_views(program)
+    records += runtime_views()
     return {'schema': 'simant-canonical-definition-extents-v1',
             'generator': 'tools/declaration_extents.py',
-            'scope': 'Pinned MSC sizeof over unique current canonical C definitions; source objects and pointer sizes in the DOS ABI, not proof of historical allocation boundaries or complete semantics. No extern-only view, next-symbol gap or candidate-derived expected bytes is used.',
+            'scope': 'Pinned MSC sizeof over unique current canonical C definitions, reviewed symbolic assembly emission/access views, and accepted pinned runtime-data views. Each non-C record states its extent verdict. No unknown historical allocation boundary, extern-only array size, next-symbol gap or candidate-derived expected bytes is inferred.',
             'records': sorted(records, key=lambda row: row['name'])}
 
 

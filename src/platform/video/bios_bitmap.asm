@@ -297,8 +297,10 @@ _gfx_screen_row_offsets		db	964 dup (0)
 _gfx_colour_translation		db	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15	; colour map
 		; 16-byte fill patterns
 ; Planar rectangle fill indexes 16-byte pattern records here and combines with
-; the current colour. Static pattern bytes; original ownership proof
-; unchanged.
+; the current colour. pattern&15 selects a stride-16 record; row residues
+; are 0,2,4,6, so the complete planar access view ends at byte 246.
+; The mono label starts at byte 80 inside that view: the two names overlap.
+; This is an access bound, not an original allocation-capacity claim.
 _gfx_planar_fill_patterns	label	byte
 		db	55h, 55h, 0AAh, 0AAh, 55h, 55h, 0AAh, 0AAh, 55h, 55h, 0AAh, 0AAh, 55h, 55h, 0AAh, 0AAh
 		db	0BBh, 0BBh, 0DDh, 0DDh, 0EEh, 0EEh, 77h, 77h, 0BBh, 0BBh, 0DDh, 0DDh, 0EEh, 0EEh, 77h, 77h

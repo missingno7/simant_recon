@@ -798,6 +798,35 @@ def global_topic(program, declarations, symbol_registry, storage):
             size_info = {"status": "compiler_measured_definition_extent", "bytes": measurement["bytes"],
                          "basis": "Pinned MSC sizeof over the unique canonical definition; not a historical allocation-boundary claim.",
                          "evidence": {"path": "evidence/semantic/declarations/extents.json", "name": name}}
+        if measurement and measurement.get('kind') == 'assembly_view' and asm_definition:
+            path = measurement['path']
+            if (path != asm_definition['path'] or
+                    hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != measurement['source_sha256']):
+                raise ValueError('stale assembly extent for ' + name + '; run tools/declaration_extents.py --write')
+            consumer = measurement.get('consumer_source')
+            if consumer and hashlib.sha256((ROOT / consumer).read_bytes()).hexdigest() != measurement['consumer_sha256']:
+                raise ValueError('stale assembly access proof for ' + name)
+            size_info = {'status': 'recorded_assembly_view_extent', 'bytes': measurement['bytes'],
+                         'basis': 'Symbolic canonical assembly emission/access view; not an independent allocation or C array capacity.',
+                         'extent_verdict': measurement['extent_verdict'],
+                         'evidence': {'path': 'evidence/semantic/declarations/extents.json', 'name': name}}
+            type_info['assembly_storage_view'] = {key: measurement[key] for key in (
+                'element_type', 'extent_verdict', 'historical_allocation_claim', 'expression')}
+            for key in ('owner', 'owner_offset_bytes', 'count', 'stride_bytes', 'consumer_limit', 'overlap'):
+                if key in measurement:
+                    type_info['assembly_storage_view'][key] = measurement[key]
+        if measurement and measurement.get('kind') == 'runtime_view':
+            if measurement['runtime_binding'] != runtime_bindings.get(name):
+                raise ValueError('stale runtime extent binding for ' + name)
+            consumer = measurement.get('consumer_source')
+            if consumer and hashlib.sha256((ROOT / consumer).read_bytes()).hexdigest() != measurement['consumer_sha256']:
+                raise ValueError('stale runtime access proof for ' + name)
+            size_info = {'status': 'recorded_runtime_view_extent', 'bytes': measurement['bytes'],
+                         'basis': 'Accepted pinned historical runtime data; the record distinguishes a complete table from an accessed word.',
+                         'extent_verdict': measurement['extent_verdict'],
+                         'evidence': {'path': 'evidence/semantic/declarations/extents.json', 'name': name}}
+            type_info['runtime_storage_view'] = {key: measurement[key] for key in (
+                'element_type', 'extent_verdict', 'historical_allocation_claim', 'expression')}
         if size_info["bytes"] is None and asm_definition:
             extent = masm_data_size(asm_definition.get("source_line", ""),
                                     asm_definition.get("type", {}).get("directive", ""))

@@ -24,6 +24,9 @@
 ; snd_sample_voice_status_views: Interior view two bytes into snd_sample_channel_records; MIDI
 ;   voice reaping reads busy long at +0 and snd far pointer at +14, stride 20 bytes, clears snd
 ;   after queueing release. This is not a separate allocation or the channel-record base.
+;   The four-record owner is 80 bytes; this interior view has 78 bytes, not four
+;   complete 20-byte Slot objects. The final Slot trailing word is outside the owner
+;   and is not accessed by the MIDI reaper.
 
 DGROUP          group   _DATA
 
@@ -69,8 +72,8 @@ _snd_dac_io_base   dw      10h             ; DAC port base (out to port + 1)
 ; owner pointer; the interrupt mixers advance them until the length expires.
 _snd_sample_channel_records label byte
 g_6B4C          db      CHAN_SIZE dup (0)
-; Interior view at channel base+2, stride 20: remaining sample length
-; at +0 and owner far pointer at +14. Voice reaping queues release and
+; Interior view at channel base+2, stride 20: active sample far pointer
+; at +0 (read as a busy long) and owner far pointer at +14. Voice reaping queues release and
 ; clears that pointer; this alias does not allocate another array.
 _snd_sample_voice_status_views equ g_6B4C+2
                 public _snd_sample_channel_records, _snd_sample_voice_status_views
@@ -94,7 +97,8 @@ _snd_sb_dsp_write_port   dw      0               ; Sound Blaster DSP write port
 ; AdLib output level table (indexed by sample value, read by snd_opl_set_note_level in steps of 2)
                 public _snd_opl_volume_curve
 ; 255-byte attenuation curve (next byte belongs to vol_tab).
-; snd_opl_set_note_level indexes even bytes after velocity/bias scaling;
+; snd_opl_set_note_level reads only the low byte of its int view at offsets
+; 0,2,...,254 after clamping volume to 0..127; it does not read byte 255;
 ; the sample output path also uses this curve for AdLib output.
 _snd_opl_volume_curve label byte
 g_6BA4          label   byte

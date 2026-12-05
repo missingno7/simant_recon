@@ -1,7 +1,7 @@
 {
   "schema": "simant-canonical-definition-extents-v1",
   "generator": "tools/declaration_extents.py",
-  "scope": "Pinned MSC sizeof over unique current canonical C definitions; source objects and pointer sizes in the DOS ABI, not proof of historical allocation boundaries or complete semantics. No extern-only view, next-symbol gap or candidate-derived expected bytes is used.",
+  "scope": "Pinned MSC sizeof over unique current canonical C definitions, reviewed symbolic assembly emission/access views, and accepted pinned runtime-data views. Each non-C record states its extent verdict. No unknown historical allocation boundary, extern-only array size, next-symbol gap or candidate-derived expected bytes is inferred.",
   "records": [
     {
       "name": "AMapPnt",
@@ -259,6 +259,44 @@
       "expression": "sizeof(YMapPnt)"
     },
     {
+      "name": "_ctype",
+      "kind": "runtime_view",
+      "bytes": 257,
+      "expression": "complete accepted ctype.asm _DATA contribution; EOF byte plus 256 character classes",
+      "element_type": "unsigned byte[257]",
+      "extent_verdict": "exact_runtime_contribution",
+      "historical_allocation_claim": false,
+      "runtime_binding": {
+        "library": "llibcr.lib",
+        "member": "ctype.asm",
+        "public": "__ctype",
+        "member_sha256": "9b7dd91fa60b803dfa5a4f7b3b03e45022c44e42291fc9c813ac55481839a1a2",
+        "segment": "_DATA",
+        "offset": 0,
+        "binding_source": "layout/manifest.json runtime placements and pinned library PUBDEF"
+      },
+      "library_sha256": "3d0c6ae92972789e87def01fa96351c39216d731d5c880370155c5613d78c884"
+    },
+    {
+      "name": "_psp",
+      "kind": "runtime_view",
+      "bytes": 2,
+      "expression": "EMS EXTRN __psp:word and word loads; not the pointed-to PSP",
+      "element_type": "unsigned 16-bit PSP segment word",
+      "extent_verdict": "word_access_view",
+      "historical_allocation_claim": false,
+      "runtime_binding": {
+        "library": "llibcr.lib",
+        "member": "dos\\crt0dat.asm",
+        "public": "__psp",
+        "member_sha256": "3b8d629ffcb8924d541685974c9387ac9744b783a7b0e5be0b212e170953fa18",
+        "segment": "_DATA",
+        "offset": 34,
+        "binding_source": "layout/manifest.json runtime placements and pinned library PUBDEF"
+      },
+      "library_sha256": "3d0c6ae92972789e87def01fa96351c39216d731d5c880370155c5613d78c884"
+    },
+    {
       "name": "casteLevels",
       "path": "src/ui/state/colony_controls.c",
       "line": 40,
@@ -399,6 +437,46 @@
       "expression": "sizeof(edit_object15_rect)"
     },
     {
+      "name": "gfx_planar_fill_patterns",
+      "path": "src/platform/video/bios_bitmap.asm",
+      "line": 304,
+      "source_sha256": "5d35d813ddd0188f5d3d3e7bd526253d1d43ef01e6ce23e4918ec72d02f6c47a",
+      "module": "root:1B4E",
+      "profile": "masm510",
+      "flags": [
+        "/Mx"
+      ],
+      "bytes": 247,
+      "expression": "(15 * 16) + 6 + 1; pattern nibble and even row residues",
+      "kind": "assembly_view",
+      "extent_verdict": "bounded_access_view",
+      "element_type": "byte access view: 16 patterns, stride 16, row offsets 0,2,4,6",
+      "segment": "_DATA",
+      "offset": 1200,
+      "emission_lines": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323
+      ],
+      "historical_allocation_claim": false,
+      "consumer_source": "src/platform/video/planar_raster.asm",
+      "consumer_sha256": "6810f29e29e9815bf1e5b9882cf2174ecf7b34fc83098c248130d31521d6e84d",
+      "overlap": "gfx_mono_fill_patterns starts at byte 80 of this view; original allocation capacity is not inferred."
+    },
+    {
       "name": "gfx_screen_clip_list",
       "path": "src/graphics/state/screen_clip.c",
       "line": 18,
@@ -412,6 +490,28 @@
       ],
       "bytes": 16,
       "expression": "sizeof(gfx_screen_clip_list)"
+    },
+    {
+      "name": "glyph_edge_masks",
+      "path": "src/graphics/glyph_blit.asm",
+      "line": 36,
+      "source_sha256": "905b2b24b0a165731f26ad1de60dfef2f84a42519a054e0e62f6f9ae04024ac7",
+      "module": "root:2650",
+      "profile": "masm510",
+      "flags": [
+        "/Mx"
+      ],
+      "bytes": 8,
+      "expression": "eight emitted DB masks",
+      "kind": "assembly_view",
+      "extent_verdict": "exact_emitted_table",
+      "element_type": "unsigned byte[8]",
+      "segment": "_DATA",
+      "offset": 12,
+      "emission_lines": [
+        37
+      ],
+      "historical_allocation_claim": false
     },
     {
       "name": "input_event_ring_state",
@@ -892,6 +992,44 @@
       "expression": "sizeof(snd_opl_instruments)"
     },
     {
+      "name": "snd_opl_volume_curve",
+      "path": "src/sound/sample_timer.asm",
+      "line": 103,
+      "source_sha256": "ab7a562ba37e6cc825245fce4e4bb38e368ab6a92de2121f69df1c60a683f0da",
+      "module": "root:28BC",
+      "profile": "masm510",
+      "flags": [
+        "/Mx"
+      ],
+      "bytes": 255,
+      "expression": "vol_tab - snd_opl_volume_curve; emitted DB table",
+      "kind": "assembly_view",
+      "extent_verdict": "exact_emitted_table",
+      "element_type": "unsigned byte[255]",
+      "segment": "_DATA",
+      "offset": 616,
+      "emission_lines": [
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120
+      ],
+      "historical_allocation_claim": false,
+      "consumer_limit": "OPL C word view uses only its low byte at even offsets 0..254; not int[255]."
+    },
+    {
       "name": "snd_regchip_instruments",
       "path": "src/sound/instruments.c",
       "line": 322,
@@ -907,6 +1045,62 @@
       ],
       "bytes": 336,
       "expression": "sizeof(snd_regchip_instruments)"
+    },
+    {
+      "name": "snd_sample_channel_records",
+      "path": "src/sound/sample_timer.asm",
+      "line": 73,
+      "source_sha256": "ab7a562ba37e6cc825245fce4e4bb38e368ab6a92de2121f69df1c60a683f0da",
+      "module": "root:28BC",
+      "profile": "masm510",
+      "flags": [
+        "/Mx"
+      ],
+      "bytes": 80,
+      "expression": "CHANNELS * CHAN_SIZE; four contiguous CHAN_SIZE DB declarations",
+      "kind": "assembly_view",
+      "extent_verdict": "exact_emitted_table",
+      "element_type": "SndChan[4], 20-byte stride",
+      "segment": "_DATA",
+      "offset": 528,
+      "emission_lines": [
+        74,
+        80,
+        81,
+        82
+      ],
+      "historical_allocation_claim": false,
+      "count": 4,
+      "stride_bytes": 20
+    },
+    {
+      "name": "snd_sample_voice_status_views",
+      "path": "src/sound/sample_timer.asm",
+      "line": 78,
+      "source_sha256": "ab7a562ba37e6cc825245fce4e4bb38e368ab6a92de2121f69df1c60a683f0da",
+      "module": "root:28BC",
+      "profile": "masm510",
+      "flags": [
+        "/Mx"
+      ],
+      "bytes": 78,
+      "expression": "CHANNELS * CHAN_SIZE - 2; source EQU g_6B4C+2",
+      "kind": "assembly_view",
+      "extent_verdict": "overlapping_view",
+      "element_type": "interior Slot view, 20-byte stride; only busy(+0) and snd(+14) used",
+      "segment": "_DATA",
+      "offset": 530,
+      "emission_lines": [
+        74,
+        80,
+        81,
+        82
+      ],
+      "historical_allocation_claim": false,
+      "owner": "snd_sample_channel_records",
+      "owner_offset_bytes": 2,
+      "count": 4,
+      "stride_bytes": 20
     },
     {
       "name": "snd_speaker_instruments",
@@ -1019,6 +1213,29 @@
       ],
       "bytes": 20,
       "expression": "sizeof(startup_config_strings)"
+    },
+    {
+      "name": "sys_errlist",
+      "kind": "runtime_view",
+      "bytes": 152,
+      "expression": "4 * (sys_nerr + 1); one pointer32 relocation per admitted index 0..37",
+      "element_type": "far char pointer[38]",
+      "extent_verdict": "exact_runtime_pointer_table",
+      "historical_allocation_claim": false,
+      "runtime_binding": {
+        "library": "llibcr.lib",
+        "member": "syserr.c",
+        "public": "_sys_errlist",
+        "member_sha256": "e69df544dd5695d067f6701d3784a3f6643e47c1c2be0d8f3a8618916e6355a9",
+        "segment": "_DATA",
+        "offset": 308,
+        "binding_source": "layout/manifest.json runtime placements and pinned library PUBDEF"
+      },
+      "library_sha256": "3d0c6ae92972789e87def01fa96351c39216d731d5c880370155c5613d78c884",
+      "maximum_index": 37,
+      "pointer_count": 38,
+      "consumer_source": "src/window/alerts.c",
+      "consumer_sha256": "5a28b17b2a22dd3cd1fcac58449ef4b0e2f1a88e392dea785e64362a5c4f9e67"
     },
     {
       "name": "win_offsets",

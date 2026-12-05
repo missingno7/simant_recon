@@ -226,7 +226,7 @@
     "src/platform/input_timer.asm": "25e5ec290d5d4d96fe31043baa8daae960520dde1405f56ca7cfa9483a28098d",
     "src/platform/memory_helpers.asm": "29ab3d912a93c6a94e45247cae475775b3aab4d699d078a979e6398e30e2bacb",
     "src/platform/video/adapter_probe.asm": "4160f1b4601de1b1f7a780a8b13d0a4d643c29429731fbae927c26501e251ec6",
-    "src/platform/video/bios_bitmap.asm": "4c4c2392b67ec21aada89eaa315b027c2f68fd6f06e2665c375fd5728d3977a2",
+    "src/platform/video/bios_bitmap.asm": "5d35d813ddd0188f5d3d3e7bd526253d1d43ef01e6ce23e4918ec72d02f6c47a",
     "src/platform/video/mono_minimap.asm": "f80f835220d42e7a7ce97d174d7286679c2e837469711f094bbe2ddf50f8c645",
     "src/platform/video/mono_raster.asm": "c4e571ae884f7cf0025766a878a85e78319a5e9e816539f903db9272ad13cbc5",
     "src/platform/video/mono_sprites.asm": "a674a322e6cf0878be594d28d15b01746693945de1d202f6c0cdc35c55f505ed",
@@ -241,7 +241,7 @@
     "src/resources/lzss.asm": "432cdb87fa60d1a20c120eb349261303d837f571cbdb66e89734fbbcf0e65e92",
     "src/sound/chip_registers.asm": "836714f2bcd81de758ec50620e6f64f71486d5147a60f17f463d0f283efb002f",
     "src/sound/opl2_registers.asm": "2ae06f815606b9322d5c9804fade394ab0a5fe85b1a8e65775ac6e2fe5e72e31",
-    "src/sound/sample_timer.asm": "ed3634e105ada25320767028f139e153675d5547630033638c72c1b3f520901e"
+    "src/sound/sample_timer.asm": "ab7a562ba37e6cc825245fce4e4bb38e368ab6a92de2121f69df1c60a683f0da"
   },
   "errors": [],
   "declarations": [
@@ -260338,7 +260338,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 302,
+      "line": 304,
       "name": "_gfx_planar_fill_patterns",
       "c_name": "gfx_planar_fill_patterns",
       "role": "definition",
@@ -260352,7 +260352,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 311,
+      "line": 313,
       "name": "_gfx_mono_fill_patterns",
       "c_name": "gfx_mono_fill_patterns",
       "role": "definition",
@@ -260366,7 +260366,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 331,
+      "line": 333,
       "name": "_GPutStr",
       "c_name": "GPutStr",
       "role": "declaration",
@@ -260379,7 +260379,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 355,
+      "line": 357,
       "name": "_gfx_empty_driver_callback",
       "c_name": "gfx_empty_driver_callback",
       "role": "definition",
@@ -260393,7 +260393,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 361,
+      "line": 363,
       "name": "_ConvColor",
       "c_name": "ConvColor",
       "role": "definition",
@@ -260407,7 +260407,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 378,
+      "line": 380,
       "name": "_gfx_reset_driver_callbacks",
       "c_name": "gfx_reset_driver_callbacks",
       "role": "definition",
@@ -260421,7 +260421,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 396,
+      "line": 398,
       "name": "_GPutPic",
       "c_name": "GPutPic",
       "role": "definition",
@@ -260435,7 +260435,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 417,
+      "line": 419,
       "name": "_GPutImg",
       "c_name": "GPutImg",
       "role": "definition",
@@ -260449,7 +260449,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 439,
+      "line": 441,
       "name": "_gfx_put_fixed_font_chars",
       "c_name": "gfx_put_fixed_font_chars",
       "role": "definition",
@@ -260463,7 +260463,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 480,
+      "line": 482,
       "name": "_gfx_put_string_at_pen",
       "c_name": "gfx_put_string_at_pen",
       "role": "definition",
@@ -260477,7 +260477,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 495,
+      "line": 497,
       "name": "FoldTable",
       "c_name": "FoldTable",
       "role": "definition",
@@ -260491,7 +260491,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 500,
+      "line": 502,
       "name": "_gfx_put_fixed_font_char",
       "c_name": "gfx_put_fixed_font_char",
       "role": "definition",
@@ -260505,7 +260505,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 537,
+      "line": 539,
       "name": "_gfx_video_bios_ax",
       "c_name": "gfx_video_bios_ax",
       "role": "definition",
@@ -260519,7 +260519,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 548,
+      "line": 550,
       "name": "_gfx_install_driver_callbacks",
       "c_name": "gfx_install_driver_callbacks",
       "role": "definition",
@@ -260533,7 +260533,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 564,
+      "line": 566,
       "name": "_gfx_set_dac_palette_inplace",
       "c_name": "gfx_set_dac_palette_inplace",
       "role": "definition",
@@ -260547,7 +260547,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 593,
+      "line": 595,
       "name": "_gfx_set_ega_palette",
       "c_name": "gfx_set_ega_palette",
       "role": "definition",
@@ -260561,7 +260561,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 605,
+      "line": 607,
       "name": "_gfx_set_dac_palette",
       "c_name": "gfx_set_dac_palette",
       "role": "definition",
@@ -260575,7 +260575,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 672,
+      "line": 674,
       "name": "_gfx_set_border_colour",
       "c_name": "gfx_set_border_colour",
       "role": "definition",
@@ -260589,7 +260589,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 684,
+      "line": 686,
       "name": "_gfx_get_bios_video_mode",
       "c_name": "gfx_get_bios_video_mode",
       "role": "definition",
@@ -260603,7 +260603,7 @@
     },
     {
       "path": "src/platform/video/bios_bitmap.asm",
-      "line": 694,
+      "line": 696,
       "name": "_gfx_set_bios_video_mode",
       "c_name": "gfx_set_bios_video_mode",
       "role": "definition",
@@ -267381,7 +267381,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 30,
+      "line": 33,
       "name": "_snd_song_process_due_events",
       "c_name": "snd_song_process_due_events",
       "role": "declaration",
@@ -267394,7 +267394,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 52,
+      "line": 55,
       "name": "_snd_lpt_dac_port",
       "c_name": "snd_lpt_dac_port",
       "role": "definition",
@@ -267408,7 +267408,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 53,
+      "line": 56,
       "name": "isr_stack",
       "c_name": "isr_stack",
       "role": "definition",
@@ -267422,7 +267422,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 54,
+      "line": 57,
       "name": "isr_stack_top",
       "c_name": "isr_stack_top",
       "role": "definition",
@@ -267436,7 +267436,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 55,
+      "line": 58,
       "name": "g_6B3E",
       "c_name": "g_6B3E",
       "role": "definition",
@@ -267450,7 +267450,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 56,
+      "line": 59,
       "name": "g_6B40",
       "c_name": "g_6B40",
       "role": "definition",
@@ -267464,7 +267464,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 60,
+      "line": 63,
       "name": "_midi_service_countdown",
       "c_name": "midi_service_countdown",
       "role": "definition",
@@ -267478,7 +267478,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 61,
+      "line": 64,
       "name": "g_6B44",
       "c_name": "g_6B44",
       "role": "definition",
@@ -267492,7 +267492,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 63,
+      "line": 66,
       "name": "g_6B48",
       "c_name": "g_6B48",
       "role": "definition",
@@ -267506,7 +267506,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 66,
+      "line": 69,
       "name": "_snd_dac_io_base",
       "c_name": "snd_dac_io_base",
       "role": "definition",
@@ -267520,7 +267520,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 70,
+      "line": 73,
       "name": "_snd_sample_channel_records",
       "c_name": "snd_sample_channel_records",
       "role": "definition",
@@ -267534,7 +267534,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 71,
+      "line": 74,
       "name": "g_6B4C",
       "c_name": "g_6B4C",
       "role": "definition",
@@ -267548,7 +267548,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 75,
+      "line": 78,
       "name": "_snd_sample_voice_status_views",
       "c_name": "snd_sample_voice_status_views",
       "role": "definition",
@@ -267562,7 +267562,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 77,
+      "line": 80,
       "name": "g_6B60",
       "c_name": "g_6B60",
       "role": "definition",
@@ -267576,7 +267576,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 78,
+      "line": 81,
       "name": "g_6B74",
       "c_name": "g_6B74",
       "role": "definition",
@@ -267590,7 +267590,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 79,
+      "line": 82,
       "name": "g_6B88",
       "c_name": "g_6B88",
       "role": "definition",
@@ -267604,7 +267604,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 84,
+      "line": 87,
       "name": "_snd_sample_output_routine",
       "c_name": "snd_sample_output_routine",
       "role": "definition",
@@ -267618,7 +267618,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 88,
+      "line": 91,
       "name": "_snd_volume_table_offset",
       "c_name": "snd_volume_table_offset",
       "role": "definition",
@@ -267632,7 +267632,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 89,
+      "line": 92,
       "name": "g_6B9E",
       "c_name": "g_6B9E",
       "role": "definition",
@@ -267646,7 +267646,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 92,
+      "line": 95,
       "name": "_snd_sb_dsp_write_port",
       "c_name": "snd_sb_dsp_write_port",
       "role": "definition",
@@ -267660,7 +267660,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 99,
+      "line": 103,
       "name": "_snd_opl_volume_curve",
       "c_name": "snd_opl_volume_curve",
       "role": "definition",
@@ -267674,7 +267674,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 100,
+      "line": 104,
       "name": "g_6BA4",
       "c_name": "g_6BA4",
       "role": "definition",
@@ -267688,7 +267688,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 119,
+      "line": 123,
       "name": "vol_tab",
       "c_name": "vol_tab",
       "role": "definition",
@@ -267702,7 +267702,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 237,
+      "line": 241,
       "name": "g_74A3",
       "c_name": "g_74A3",
       "role": "definition",
@@ -267716,7 +267716,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 238,
+      "line": 242,
       "name": "g_74A5",
       "c_name": "g_74A5",
       "role": "definition",
@@ -267730,7 +267730,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 239,
+      "line": 243,
       "name": "g_74A7",
       "c_name": "g_74A7",
       "role": "definition",
@@ -267744,7 +267744,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 240,
+      "line": 244,
       "name": "g_74A9",
       "c_name": "g_74A9",
       "role": "definition",
@@ -267758,7 +267758,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 241,
+      "line": 245,
       "name": "g_74AB",
       "c_name": "g_74AB",
       "role": "definition",
@@ -267772,7 +267772,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 246,
+      "line": 250,
       "name": "_snd_speaker_output_pointer",
       "c_name": "snd_speaker_output_pointer",
       "role": "definition",
@@ -267786,7 +267786,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 250,
+      "line": 254,
       "name": "_snd_adlib_output_pointer",
       "c_name": "snd_adlib_output_pointer",
       "role": "definition",
@@ -267800,7 +267800,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 254,
+      "line": 258,
       "name": "_snd_lpt_output_pointer",
       "c_name": "snd_lpt_output_pointer",
       "role": "definition",
@@ -267814,7 +267814,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 258,
+      "line": 262,
       "name": "_snd_port200_output_pointer",
       "c_name": "snd_port200_output_pointer",
       "role": "definition",
@@ -267828,7 +267828,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 262,
+      "line": 266,
       "name": "_snd_sb_output_pointer",
       "c_name": "snd_sb_output_pointer",
       "role": "definition",
@@ -267842,7 +267842,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 266,
+      "line": 270,
       "name": "_snd_port222_output_pointer",
       "c_name": "snd_port222_output_pointer",
       "role": "definition",
@@ -267856,7 +267856,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 270,
+      "line": 274,
       "name": "_snd_based_dac_output_pointer",
       "c_name": "snd_based_dac_output_pointer",
       "role": "definition",
@@ -267870,7 +267870,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 272,
+      "line": 276,
       "name": "g_74BC",
       "c_name": "g_74BC",
       "role": "definition",
@@ -267884,7 +267884,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 273,
+      "line": 277,
       "name": "g_74BE",
       "c_name": "g_74BE",
       "role": "definition",
@@ -267898,7 +267898,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 292,
+      "line": 296,
       "name": "_snd_timer_code_state",
       "c_name": "snd_timer_code_state",
       "role": "definition",
@@ -267912,7 +267912,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 293,
+      "line": 297,
       "name": "old_int8",
       "c_name": "old_int8",
       "role": "definition",
@@ -267926,7 +267926,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 294,
+      "line": 298,
       "name": "save_sp",
       "c_name": "save_sp",
       "role": "definition",
@@ -267940,7 +267940,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 295,
+      "line": 299,
       "name": "save_ss",
       "c_name": "save_ss",
       "role": "definition",
@@ -267954,7 +267954,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 296,
+      "line": 300,
       "name": "isr_sp",
       "c_name": "isr_sp",
       "role": "definition",
@@ -267968,7 +267968,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 297,
+      "line": 301,
       "name": "isr_ss",
       "c_name": "isr_ss",
       "role": "definition",
@@ -267982,7 +267982,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 298,
+      "line": 302,
       "name": "busy",
       "c_name": "busy",
       "role": "definition",
@@ -267996,7 +267996,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 303,
+      "line": 307,
       "name": "_snd_timer_reentrant_exit",
       "c_name": "snd_timer_reentrant_exit",
       "role": "definition",
@@ -268010,7 +268010,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 310,
+      "line": 314,
       "name": "_snd_timer_mix_two_channels",
       "c_name": "snd_timer_mix_two_channels",
       "role": "definition",
@@ -268023,7 +268023,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 554,
+      "line": 558,
       "name": "_snd_timer_mix_four_channels",
       "c_name": "snd_timer_mix_four_channels",
       "role": "definition",
@@ -268036,7 +268036,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 700,
+      "line": 704,
       "name": "_snd_slow_timer_interrupt",
       "c_name": "snd_slow_timer_interrupt",
       "role": "definition",
@@ -268049,7 +268049,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 755,
+      "line": 759,
       "name": "_snd_start_sample_timer",
       "c_name": "snd_start_sample_timer",
       "role": "definition",
@@ -268063,7 +268063,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 792,
+      "line": 796,
       "name": "_snd_slow_sample_timer",
       "c_name": "snd_slow_sample_timer",
       "role": "definition",
@@ -268077,7 +268077,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 814,
+      "line": 818,
       "name": "_snd_install_slow_timer_regs",
       "c_name": "snd_install_slow_timer_regs",
       "role": "definition",
@@ -268090,7 +268090,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 855,
+      "line": 859,
       "name": "_snd_select_four_channel_timer",
       "c_name": "snd_select_four_channel_timer",
       "role": "definition",
@@ -268104,7 +268104,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 872,
+      "line": 876,
       "name": "_snd_select_two_channel_timer",
       "c_name": "snd_select_two_channel_timer",
       "role": "definition",
@@ -268118,7 +268118,7 @@
     },
     {
       "path": "src/sound/sample_timer.asm",
-      "line": 914,
+      "line": 918,
       "name": "_snd_restore_bios_timer",
       "c_name": "snd_restore_bios_timer",
       "role": "definition",

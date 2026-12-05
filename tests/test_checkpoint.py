@@ -143,17 +143,48 @@ class CheckpointTests(unittest.TestCase):
             id="unsaved:array:2+1", address=102, bytes=1, hex="cc", group="simulation",
             basis="physical non-SaveRec portion of array", save_coverage=[])])
 
-    @unittest.skipUnless((ROOT / "build/current/semantic/program.json").exists(), "Generate semantic graph first")
+    @unittest.skipUnless((ROOT / "assets/SIMANT.EXE").exists(), "requires the pinned DOS oracle")
     def test_inventory_covers_graph_and_retains_allocation_views_and_unknowns(self):
-        graph, rows = checkpoint.inventory()
+        # Build the graph from the current registries; a cached build/current copy can be stale.
+        import importlib, json, sys, tempfile
+        sys.path.insert(0, str(ROOT / "tools"))
+        semantic = importlib.import_module("semantic")
+        program, _ = semantic.build()
+        with tempfile.TemporaryDirectory() as tmp:
+            graph_path = Path(tmp) / "program.json"
+            graph_path.write_text(json.dumps(program), encoding="utf-8")
+            graph, rows = checkpoint.inventory(graph_path=graph_path)
         self.assertEqual({row["id"] for row in rows}, {row["name"] for row in graph["data"]})
         by_name = {row["id"]: row for row in rows}
         # The inclusive load reconstruction reads these extra unsaved slots.
         self.assertEqual(by_name["AlistX"]["length"], 1001)
         self.assertEqual(by_name["BlistT"]["length"], 501)
         self.assertEqual(by_name["LifeA"]["length"], 8192)
-        self.assertTrue(any(row["length"] is None for row in rows))
+        # These were unbound despite an existing compiler receipt or an
+        # address-checked storage view. Never expand them to a neighbour gap.
+        for name, length in (('AltHistGraphs', 40), ('game_speed_delay_table', 12),
+                             ('input_event_buffer_offset', 2), ('gfx_set_and_hook', 4),
+                             ('simulation_lfsr_state', 2), ('midi_track_offsets', 36),
+                             ('snd_effect_note_table', 448), ('snd_driver_init_table', 36)):
+            self.assertEqual(by_name[name]['length'], length, name)
+        # The Slot access stride is twenty, but the alias begins at owner+2.
+        # Four full Slots would include the following output-vector word.
+        self.assertEqual(by_name['snd_sample_channel_records']['length'], 80)
+        self.assertEqual(by_name['snd_sample_voice_status_views']['length'], 78)
+        self.assertEqual(by_name['snd_opl_volume_curve']['length'], 255)
+        self.assertEqual(by_name['glyph_edge_masks']['length'], 8)
+        self.assertEqual(by_name['gfx_planar_fill_patterns']['length'], 247)
+        self.assertEqual(by_name['_ctype']['length'], 257)
+        self.assertEqual(by_name['_psp']['length'], 2)
+        self.assertEqual(by_name['sys_errlist']['length'], 152)
+        self.assertFalse(any(row["length"] is None for row in rows))
+        self.assertTrue(any(row['group'] == 'unresolved' for row in rows))
         self.assertTrue(all("classification_status" in row for row in rows))
+        from jsonschema import Draft202012Validator
+        schema = json.loads((ROOT / 'oracle/schema/checkpoint-v1.json').read_text())
+        candidate = document()
+        candidate['inventory'] = rows
+        Draft202012Validator(schema).validate(candidate)
 
 
 if __name__ == "__main__":

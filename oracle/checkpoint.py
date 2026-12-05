@@ -16,7 +16,7 @@ BLOCKERS = [
     "Static graph edges are not a read-before-write/alias proof at this boundary.",
     "The conventional heap is captured as historical storage, not portable logical objects; EMS heaps are unsupported.",
     "External clock/admission phase is guarded, not restored; keyboard/mouse device internals are not serialized.",
-    "Unbound extents, private statics and machine/device state remain explicit gaps.",
+    "Bounded public views do not prove private-static, alias or machine/device-state closure.",
 ]
 SIMULATION = {"core_simulation", "world_generation", "ant_ai", "colony_management",
               "strategic_yard", "player_control", "game_orchestration", "tutorial_help",
@@ -165,6 +165,31 @@ def inventory(graph_path=ROOT / "build/current/semantic/program.json"):
                          extent_sources=sorted({source for _, source in candidates}),
                          address_basis=data["grounding"],
                          users=users.get(data["id"], [])))
+    # Reuse the export's existing storage contracts, source-pinned sizeof
+    # receipts and address-checked interior views. Do not maintain a second
+    # list of sizes here, or replace a declaration conflict with a symbol gap.
+    import sys
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import export
+    projected = export.global_topic(
+        graph, json.loads((ROOT / 'evidence/semantic/declarations/inventory.json').read_text()),
+        json.loads((ROOT / 'layout/symbols.json').read_text()),
+        json.loads((ROOT / 'evidence/canonical/storage.json').read_text()))
+    views = {r['id']: r for r in projected['globals']}
+    for row in rows:
+        view = views[row['id']]
+        size = view['size_bytes']
+        if row['length'] is None and size['bytes'] is not None:
+            row['length'] = size['bytes']
+            row['extent_candidates'] = [size['bytes']]
+            row['extent_basis'] = 'semantic_registry_view'
+            evidence = size.get('evidence', {})
+            sources = [evidence.get('path'), view['owner'].get('canonical_source')]
+            if size['status'] == 'recorded_storage_view_extent':
+                sources.append('src/program.json')
+            if size['status'] == 'canonical_storage_contract_extent':
+                sources.append('evidence/canonical/storage.json')
+            row['extent_sources'] = sorted({s for s in sources if s})
     return graph, rows
 
 
