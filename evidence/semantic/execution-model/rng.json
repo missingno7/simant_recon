@@ -29,27 +29,27 @@
         },
         {
           "file": "src/simulation/random.c",
-          "line": 68,
+          "line": 76,
           "anchor": "simulation_lfsr_state = value;"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 73,
+          "line": 82,
           "anchor": "return simulation_lfsr_state;"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 122,
+          "line": 143,
           "anchor": "xor ax, 1bf5h"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 126,
+          "line": 147,
           "anchor": "div bx"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 152,
+          "line": 189,
           "anchor": "SRAND_MASK(SRand256"
         }
       ]
@@ -71,12 +71,12 @@
         },
         {
           "file": "src/simulation/random.c",
-          "line": 107,
+          "line": 125,
           "anchor": "value = rand();"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 110,
+          "line": 128,
           "anchor": "return value % limit;"
         }
       ]
@@ -87,27 +87,27 @@
       "citations": [
         {
           "file": "src/resources/game_strings.c",
-          "line": 55,
+          "line": 58,
           "anchor": "SeedSRand();"
         },
         {
           "file": "src/resources/game_strings.c",
-          "line": 56,
+          "line": 59,
           "anchor": "SeedRRand();"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 88,
+          "line": 101,
           "anchor": "^ 0x3751"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 97,
+          "line": 113,
           "anchor": "count = SRand128();"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 98,
+          "line": 114,
           "anchor": "srand((unsigned int)TickCount());"
         }
       ]
@@ -119,27 +119,27 @@
       "citations": [
         {
           "file": "src/simulation/random.c",
-          "line": 76,
+          "line": 87,
           "anchor": "void far SetRRandSeed(void)"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 83,
+          "line": 94,
           "anchor": "0x046C0000L"
         },
         {
           "file": "src/platform/bios_helpers.asm",
-          "line": 53,
+          "line": 55,
           "anchor": "mov ax, word ptr es:[46Ch]"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 224,
+          "line": 226,
           "anchor": "SetSRandSeed(seed);"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 416,
+          "line": 421,
           "anchor": "YMapSeeds[0][i] ="
         }
       ]
@@ -150,22 +150,22 @@
       "citations": [
         {
           "file": "src/simulation/random.c",
-          "line": 28,
+          "line": 30,
           "anchor": "int far SGIRand"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 40,
+          "line": 44,
           "anchor": "int far SGRand"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 52,
+          "line": 58,
           "anchor": "int far SGSRand"
         },
         {
           "file": "src/simulation/random.c",
-          "line": 61,
+          "line": 67,
           "anchor": "if (SRand2())"
         }
       ]
@@ -176,17 +176,17 @@
       "citations": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 1201,
+          "line": 1284,
           "anchor": "return TurnTab[dir][SRand8()];"
         },
         {
           "file": "src/simulation/strategy.c",
-          "line": 674,
+          "line": 732,
           "anchor": "int far Bounce(int x, int y)"
         },
         {
           "file": "src/simulation/strategy.c",
-          "line": 615,
+          "line": 664,
           "anchor": "int far GetRandDir(int x, int y, int dir)"
         }
       ]
@@ -200,12 +200,12 @@
       "citations": [
         {
           "file": "src/simulation/map_patches.c",
-          "line": 457,
+          "line": 505,
           "anchor": "AddRock5(SRand1(0x7a), SRand1(0x3a), 0);"
         },
         {
           "file": "src/simulation/map_patches.c",
-          "line": 465,
+          "line": 513,
           "anchor": "AddRock3(SRand1(0x7c), SRand1(0x3c), 0);"
         }
       ]
@@ -217,12 +217,12 @@
       "citations": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 546,
+          "line": 567,
           "anchor": "count = SRand16() - SRand16() + 0x20;"
         },
         {
           "file": "src/simulation/world_generation.c",
-          "line": 547,
+          "line": 568,
           "anchor": "col = SRand8() - SRand8() + 0x20;"
         }
       ]
@@ -234,12 +234,12 @@
       "citations": [
         {
           "file": "src/simulation/yard_creatures.c",
-          "line": 156,
+          "line": 165,
           "anchor": "x = SRand1(0x40) + SRand1(0x41);"
         },
         {
           "file": "src/simulation/yard_creatures.c",
-          "line": 157,
+          "line": 166,
           "anchor": "y = SRand1(0x20) + SRand1(0x21);"
         }
       ]
@@ -251,7 +251,7 @@
       "citations": [
         {
           "file": "src/simulation/yellow_ant.c",
-          "line": 439,
+          "line": 451,
           "anchor": "RRand(7) + x - 3, RRand(7) + y - 3"
         }
       ]
@@ -286,7 +286,7 @@
       ],
       "citation": {
         "file": "src/resources/game_strings.c",
-        "line": 55,
+        "line": 58,
         "anchor": "SeedSRand();"
       }
     },
@@ -301,7 +301,7 @@
       ],
       "citation": {
         "file": "src/resources/game_strings.c",
-        "line": 56,
+        "line": 59,
         "anchor": "SeedRRand();"
       }
     },
@@ -316,7 +316,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 96,
+        "line": 103,
         "anchor": "if (SRand256() == 0 && t != 9 && SRand32() > HealthB) {"
       }
     },
@@ -332,7 +332,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 96,
+        "line": 103,
         "anchor": "if (SRand256() == 0 && t != 9 && SRand32() > HealthB) {"
       }
     },
@@ -347,7 +347,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 224,
+        "line": 235,
         "anchor": "dir = (SRand1(3) + dirHint - 2) & 7;"
       }
     },
@@ -364,7 +364,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 229,
+        "line": 240,
         "anchor": "dir = SRand1(8);"
       }
     },
@@ -379,7 +379,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 242,
+        "line": 256,
         "anchor": "dir = SRand8();"
       }
     },
@@ -394,7 +394,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 246,
+        "line": 260,
         "anchor": "if (TryMoveDirB(x, y, SRand8()) == 0)"
       }
     },
@@ -409,7 +409,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 258,
+        "line": 274,
         "anchor": "if (SRand1(20) == 0) {"
       }
     },
@@ -424,7 +424,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 277,
+        "line": 296,
         "anchor": "attr = ((SRand1(3) + attr - 1) & 7) | (attr & ANT_TYPE_WITHOUT_DIRECTION_MASK);"
       }
     },
@@ -439,7 +439,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 280,
+        "line": 299,
         "anchor": "if (SRand1(100) == 0) {"
       }
     },
@@ -454,7 +454,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 292,
+        "line": 314,
         "anchor": "if (SRand32() == 0)"
       }
     },
@@ -470,7 +470,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 298,
+        "line": 320,
         "anchor": "TryMoveDirB(x, y, SRand8());"
       }
     },
@@ -487,7 +487,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 311,
+        "line": 336,
         "anchor": "TryMoveDirB(x, y, SRand8());"
       }
     },
@@ -502,7 +502,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 321,
+        "line": 349,
         "anchor": "BlistT[Tindex] = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);"
       }
     },
@@ -517,7 +517,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 323,
+        "line": 351,
         "anchor": "if (SRand16() == 0) {"
       }
     },
@@ -534,7 +534,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 401,
+        "line": 438,
         "anchor": "if (ModeAuto != 0 || (int)(modeLevels[2] >> 7) >= SGRand(255)) {"
       },
       "source_spelling": "SGRand"
@@ -550,7 +550,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 444,
+        "line": 485,
         "anchor": "if (SRand64() == 0) {"
       }
     },
@@ -569,7 +569,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 477,
+        "line": 518,
         "anchor": "if (!(Cycle & 0xf) && SRand128() <= HealthB) {"
       }
     },
@@ -585,7 +585,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 546,
+        "line": 593,
         "anchor": "dir = SRand8();"
       }
     },
@@ -602,7 +602,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 699,
+        "line": 762,
         "anchor": "dir = SRand8();"
       }
     },
@@ -619,7 +619,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 705,
+        "line": 768,
         "anchor": "if (SRand8() == 0)"
       }
     },
@@ -637,7 +637,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 708,
+        "line": 771,
         "anchor": "dir = SRand8();"
       }
     },
@@ -654,7 +654,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 720,
+        "line": 783,
         "anchor": "} else if (SRand1(100) > HealthB)"
       }
     },
@@ -672,7 +672,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 722,
+        "line": 785,
         "anchor": "else if (SRand16() == 0)"
       }
     },
@@ -688,7 +688,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 727,
+        "line": 790,
         "anchor": "if (SRand1(100) > HealthB)"
       }
     },
@@ -704,7 +704,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 729,
+        "line": 792,
         "anchor": "if (SRand8() == 0)"
       }
     },
@@ -719,7 +719,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 734,
+        "line": 797,
         "anchor": "TryMoveDirB(x, y, SRand8());"
       }
     },
@@ -735,7 +735,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 750,
+        "line": 816,
         "anchor": "MapB[x][y] = SRand8();"
       }
     },
@@ -750,7 +750,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 767,
+        "line": 836,
         "anchor": "MapB[x][y] = SRand8();"
       }
     },
@@ -765,7 +765,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 783,
+        "line": 854,
         "anchor": "MapB[x][y] = SRand8();"
       }
     },
@@ -780,7 +780,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 808,
+        "line": 885,
         "anchor": "if ((dir = GetEnterDirB(x, y, attr & ANT_DIRECTION_MASK)) >= 0 && SRand16() != 0) {"
       }
     },
@@ -795,7 +795,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 834,
+        "line": 911,
         "anchor": "if (SRand1(100) > HealthB)"
       }
     },
@@ -811,7 +811,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 858,
+        "line": 939,
         "anchor": "dir = SRand8();"
       }
     },
@@ -831,7 +831,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 896,
+        "line": 977,
         "anchor": "if (SRand64() > HealthB)"
       }
     },
@@ -851,7 +851,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 898,
+        "line": 979,
         "anchor": "if (SRand4() == 0)"
       }
     },
@@ -866,7 +866,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 916,
+        "line": 1001,
         "anchor": "dir = RandTurn(attr & ANT_DIRECTION_MASK);"
       },
       "source_spelling": "RandTurn"
@@ -886,7 +886,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 948,
+        "line": 1033,
         "anchor": "if (SRand64() > HealthB)"
       }
     },
@@ -901,7 +901,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 965,
+        "line": 1053,
         "anchor": "if (ExitHole(HoleMapB[x], x, SRand8() + (dir & ANT_TYPE_WITHOUT_DIRECTION_MASK),"
       }
     },
@@ -916,7 +916,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 985,
+        "line": 1077,
         "anchor": "if (ExitHole(HoleMapB[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK),"
       }
     },
@@ -931,7 +931,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 996,
+        "line": 1088,
         "anchor": "if (SRand2() != 0) {"
       }
     },
@@ -946,7 +946,7 @@
       ],
       "citation": {
         "file": "src/simulation/black_nest.c",
-        "line": 1003,
+        "line": 1095,
         "anchor": "TryMoveDirB(x, 1, SRand8());"
       }
     },
@@ -961,7 +961,7 @@
       ],
       "citation": {
         "file": "src/simulation/digging.c",
-        "line": 136,
+        "line": 145,
         "anchor": "start = SRand1(31);"
       }
     },
@@ -976,7 +976,7 @@
       ],
       "citation": {
         "file": "src/simulation/digging.c",
-        "line": 198,
+        "line": 212,
         "anchor": "start = SRand1(31);"
       }
     },
@@ -991,7 +991,7 @@
       ],
       "citation": {
         "file": "src/simulation/digging.c",
-        "line": 253,
+        "line": 273,
         "anchor": "MapB[x][y] = SRand8();"
       }
     },
@@ -1007,7 +1007,7 @@
       ],
       "citation": {
         "file": "src/simulation/digging.c",
-        "line": 261,
+        "line": 281,
         "anchor": "if (y > 0x35 && SRand1(64) == 0) {"
       }
     },
@@ -1022,7 +1022,7 @@
       ],
       "citation": {
         "file": "src/simulation/digging.c",
-        "line": 277,
+        "line": 300,
         "anchor": "MapR[x][y] = SRand8();"
       }
     },
@@ -1040,7 +1040,7 @@
       ],
       "citation": {
         "file": "src/simulation/digging.c",
-        "line": 305,
+        "line": 332,
         "anchor": "MapB[x][y] = SRand8();"
       }
     },
@@ -1057,7 +1057,7 @@
       ],
       "citation": {
         "file": "src/simulation/digging.c",
-        "line": 339,
+        "line": 370,
         "anchor": "MapR[x][y] = SRand8();"
       }
     },
@@ -1077,7 +1077,7 @@
       ],
       "citation": {
         "file": "src/simulation/digging.c",
-        "line": 396,
+        "line": 427,
         "anchor": "MapB[x][y] = SRand8();"
       }
     },
@@ -1097,7 +1097,7 @@
       ],
       "citation": {
         "file": "src/simulation/digging.c",
-        "line": 452,
+        "line": 485,
         "anchor": "MapR[x][y] = SRand8();"
       }
     },
@@ -1128,7 +1128,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 196,
+        "line": 204,
         "anchor": "if (SRand1(50) == 0)"
       },
       "entry_condition": "During every DoAntSim step, before creatures and ant lists."
@@ -1144,7 +1144,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 199,
+        "line": 207,
         "anchor": "if (SRand1(10) == 0 && WaterTable > 4) {"
       },
       "entry_condition": "During every DoAntSim step, before creatures and ant lists."
@@ -1163,7 +1163,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 211,
+        "line": 219,
         "anchor": "MapA[x][y] = SRand1(14);"
       },
       "entry_condition": "During every DoAntSim step, before creatures and ant lists."
@@ -1183,7 +1183,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 223,
+        "line": 231,
         "anchor": "MapA[x][y] = SRand1(14);"
       },
       "entry_condition": "During every DoAntSim step, before creatures and ant lists."
@@ -1201,7 +1201,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 226,
+        "line": 234,
         "anchor": "if (WaterTable < 0x40 && SRand1(10) == 0) {"
       },
       "entry_condition": "During every DoAntSim step, before creatures and ant lists."
@@ -1217,7 +1217,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 238,
+        "line": 249,
         "anchor": "x = RRand(128);"
       }
     },
@@ -1232,7 +1232,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 239,
+        "line": 250,
         "anchor": "y = RRand(64);"
       }
     },
@@ -1248,7 +1248,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 303,
+        "line": 320,
         "anchor": "t = SRand1(8);"
       }
     },
@@ -1264,7 +1264,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 309,
+        "line": 326,
         "anchor": "t = SRand1(8);"
       }
     },
@@ -1280,7 +1280,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 325,
+        "line": 344,
         "anchor": "MapA[x][y] = SRand16();"
       }
     },
@@ -1295,7 +1295,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 413,
+        "line": 440,
         "anchor": "MapB[x][y] = SRand8();"
       }
     },
@@ -1310,7 +1310,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 431,
+        "line": 460,
         "anchor": "MapR[x][y] = SRand8();"
       }
     },
@@ -1326,7 +1326,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 520,
+        "line": 566,
         "anchor": "return SRand2() * 4 + 3;"
       }
     },
@@ -1342,7 +1342,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 552,
+        "line": 601,
         "anchor": "return SRand2() * 4 + 3;"
       }
     },
@@ -1362,7 +1362,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 599,
+        "line": 651,
         "anchor": "} else if (SRand2()) {"
       }
     },
@@ -1382,7 +1382,7 @@
       ],
       "citation": {
         "file": "src/simulation/food_water_counts.c",
-        "line": 635,
+        "line": 690,
         "anchor": "} else if (SRand2()) {"
       }
     },
@@ -1401,7 +1401,7 @@
       ],
       "citation": {
         "file": "src/simulation/life_tiles.c",
-        "line": 981,
+        "line": 1064,
         "anchor": "MapA[x][y] = SRand1(7) + 0x59;"
       }
     },
@@ -1420,7 +1420,7 @@
       ],
       "citation": {
         "file": "src/simulation/life_tiles.c",
-        "line": 984,
+        "line": 1067,
         "anchor": "MapA[x][y] = SRand16();"
       }
     },
@@ -1437,7 +1437,7 @@
       ],
       "citation": {
         "file": "src/simulation/life_tiles.c",
-        "line": 991,
+        "line": 1074,
         "anchor": "SetMap(plane, x, y, SRand8());"
       }
     },
@@ -1454,7 +1454,7 @@
       ],
       "citation": {
         "file": "src/simulation/life_tiles.c",
-        "line": 1162,
+        "line": 1263,
         "anchor": "tile = SRand8();"
       }
     },
@@ -1470,7 +1470,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 185,
+        "line": 197,
         "anchor": "if (SRand1(200) == 0)"
       }
     },
@@ -1487,7 +1487,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 186,
+        "line": 198,
         "anchor": "MapA[x][y] = SRand1(2) + 0x3e;"
       }
     },
@@ -1503,7 +1503,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 392,
+        "line": 433,
         "anchor": "if (SRand1(20) == 0)"
       }
     },
@@ -1520,7 +1520,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 393,
+        "line": 434,
         "anchor": "MapA[x][y] = SRand1(5) + 0x38;"
       }
     },
@@ -1536,7 +1536,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 412,
+        "line": 457,
         "anchor": "MapA[row][col] = SRand16();"
       }
     },
@@ -1551,7 +1551,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 414,
+        "line": 459,
         "anchor": "InitAntLions(SRand4() + 1);"
       }
     },
@@ -1566,7 +1566,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 417,
+        "line": 462,
         "anchor": "row = SRand1(0x7d) + 1;"
       }
     },
@@ -1581,7 +1581,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 418,
+        "line": 463,
         "anchor": "col = SRand1(0x3d) + 1;"
       }
     },
@@ -1596,7 +1596,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 428,
+        "line": 473,
         "anchor": "row = SRand1(0x7d) + 1;"
       }
     },
@@ -1611,7 +1611,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 429,
+        "line": 474,
         "anchor": "col = SRand1(0x3d) + 1;"
       }
     },
@@ -1627,7 +1627,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 431,
+        "line": 476,
         "anchor": "t = (SRand1(2) + 0x12) << 1;"
       }
     },
@@ -1642,7 +1642,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 437,
+        "line": 482,
         "anchor": "row = SRand1(0x7d) + 1;"
       }
     },
@@ -1657,7 +1657,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 438,
+        "line": 483,
         "anchor": "col = SRand1(0x3d) + 1;"
       }
     },
@@ -1672,7 +1672,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 443,
+        "line": 488,
         "anchor": "row = SRand1(0x7d) + 1;"
       }
     },
@@ -1687,7 +1687,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 444,
+        "line": 489,
         "anchor": "col = SRand1(0x3d) + 1;"
       }
     },
@@ -1702,7 +1702,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 455,
+        "line": 503,
         "anchor": "n = SRand1(3) + 2;"
       }
     },
@@ -1720,7 +1720,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 457,
+        "line": 505,
         "anchor": "AddRock5(SRand1(0x7a), SRand1(0x3a), 0);"
       },
       "count": 2
@@ -1739,7 +1739,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 458,
+        "line": 506,
         "anchor": "AddRock5(SRand1(0x7a), SRand1(0x3a), 1);"
       },
       "count": 2
@@ -1758,7 +1758,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 459,
+        "line": 507,
         "anchor": "AddRock5(SRand1(0x7a), SRand1(0x3a), 2);"
       },
       "count": 2
@@ -1777,7 +1777,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 460,
+        "line": 508,
         "anchor": "AddRock5(SRand1(0x7a), SRand1(0x3a), 3);"
       },
       "count": 2
@@ -1796,7 +1796,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 461,
+        "line": 509,
         "anchor": "AddRock5(SRand1(0x7a), SRand1(0x3a), 4);"
       },
       "count": 2
@@ -1815,7 +1815,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 462,
+        "line": 510,
         "anchor": "AddRock5(SRand1(0x7a), SRand1(0x3a), 5);"
       },
       "count": 2
@@ -1834,7 +1834,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 465,
+        "line": 513,
         "anchor": "AddRock3(SRand1(0x7c), SRand1(0x3c), 0);"
       },
       "count": 2
@@ -1853,7 +1853,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 466,
+        "line": 514,
         "anchor": "AddRock3(SRand1(0x7c), SRand1(0x3c), 1);"
       },
       "count": 2
@@ -1872,7 +1872,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 467,
+        "line": 515,
         "anchor": "AddRock3(SRand1(0x7c), SRand1(0x3c), 2);"
       },
       "count": 2
@@ -1891,7 +1891,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 468,
+        "line": 516,
         "anchor": "AddRock3(SRand1(0x7c), SRand1(0x3c), 3);"
       },
       "count": 2
@@ -1910,7 +1910,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 469,
+        "line": 517,
         "anchor": "AddRock3(SRand1(0x7c), SRand1(0x3c), 4);"
       },
       "count": 2
@@ -1929,7 +1929,7 @@
       ],
       "citation": {
         "file": "src/simulation/map_patches.c",
-        "line": 470,
+        "line": 518,
         "anchor": "AddRock3(SRand1(0x7c), SRand1(0x3c), 5);"
       },
       "count": 2
@@ -1945,7 +1945,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 33,
+        "line": 35,
         "anchor": "first = SRand1(range);"
       }
     },
@@ -1960,7 +1960,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 34,
+        "line": 36,
         "anchor": "second = SRand1(range);"
       }
     },
@@ -1975,7 +1975,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 45,
+        "line": 49,
         "anchor": "first = SRand1(range);"
       }
     },
@@ -1990,7 +1990,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 46,
+        "line": 50,
         "anchor": "second = SRand1(range);"
       }
     },
@@ -2005,7 +2005,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 57,
+        "line": 63,
         "anchor": "first = SRand1(range);"
       }
     },
@@ -2020,7 +2020,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 58,
+        "line": 64,
         "anchor": "second = SRand1(range);"
       }
     },
@@ -2035,7 +2035,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 61,
+        "line": 67,
         "anchor": "if (SRand2())"
       }
     },
@@ -2050,7 +2050,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 96,
+        "line": 112,
         "anchor": "SeedSRand();"
       },
       "entry_condition": "During startup initStuff. SeedSRand runs again before the warm-up count."
@@ -2066,7 +2066,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 97,
+        "line": 113,
         "anchor": "count = SRand128();"
       },
       "entry_condition": "During startup initStuff. SeedSRand runs again before the warm-up count."
@@ -2082,7 +2082,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 98,
+        "line": 114,
         "anchor": "srand((unsigned int)TickCount());"
       },
       "entry_condition": "During startup initStuff. SeedSRand runs again before the warm-up count."
@@ -2098,7 +2098,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 100,
+        "line": 116,
         "anchor": "rand();"
       },
       "entry_condition": "During startup initStuff. SeedSRand runs again before the warm-up count."
@@ -2114,7 +2114,7 @@
       ],
       "citation": {
         "file": "src/simulation/random.c",
-        "line": 107,
+        "line": 125,
         "anchor": "value = rand();"
       }
     },
@@ -2129,7 +2129,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_initiator.c",
-        "line": 93,
+        "line": 100,
         "anchor": "if (SRand1(10) == 0)"
       }
     },
@@ -2147,7 +2147,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_initiator.c",
-        "line": 107,
+        "line": 114,
         "anchor": "AlistT[i] = RandTurn(t & ANT_DIRECTION_MASK) | caste;"
       }
     },
@@ -2162,7 +2162,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_initiator.c",
-        "line": 126,
+        "line": 137,
         "anchor": "if (SRand1(32) + 0x40 < MeLocX) {"
       }
     },
@@ -2178,7 +2178,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_initiator.c",
-        "line": 127,
+        "line": 138,
         "anchor": "if (SRand1(10) < ModePopB[5]) {"
       }
     },
@@ -2193,7 +2193,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 145,
+        "line": 152,
         "anchor": "if (SRand256() == 0 && t != 9 && SRand32() > HealthR) {"
       }
     },
@@ -2209,7 +2209,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 145,
+        "line": 152,
         "anchor": "if (SRand256() == 0 && t != 9 && SRand32() > HealthR) {"
       }
     },
@@ -2224,7 +2224,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 264,
+        "line": 275,
         "anchor": "if (TryMoveDirR(x, y, (SRand1(3) + dirHint - 2) & 7))"
       }
     },
@@ -2241,7 +2241,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 268,
+        "line": 279,
         "anchor": "dir = SRand1(8);"
       }
     },
@@ -2256,7 +2256,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 286,
+        "line": 300,
         "anchor": "dir = (SRand1(3) + dirHint - 2) & 7;"
       }
     },
@@ -2273,7 +2273,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 292,
+        "line": 306,
         "anchor": "dir = SRand1(8);"
       }
     },
@@ -2288,7 +2288,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 304,
+        "line": 321,
         "anchor": "dir = SRand8();"
       }
     },
@@ -2303,7 +2303,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 308,
+        "line": 325,
         "anchor": "if (TryMoveDirR(x, y, SRand8()) == 0)"
       }
     },
@@ -2318,7 +2318,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 320,
+        "line": 340,
         "anchor": "if (SRand1(20) == 0) {"
       }
     },
@@ -2333,7 +2333,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 335,
+        "line": 358,
         "anchor": "attr = ((SRand1(3) + attr - 1) & 7) | (attr & ANT_TYPE_WITHOUT_DIRECTION_MASK);"
       }
     },
@@ -2348,7 +2348,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 338,
+        "line": 361,
         "anchor": "if (SRand1(100) == 0) {"
       }
     },
@@ -2363,7 +2363,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 349,
+        "line": 375,
         "anchor": "if (SRand32() == 0)"
       }
     },
@@ -2379,7 +2379,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 355,
+        "line": 381,
         "anchor": "TryMoveDirR(x, y, SRand8());"
       }
     },
@@ -2394,7 +2394,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 364,
+        "line": 393,
         "anchor": "RlistT[Tindex] = (RlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);"
       }
     },
@@ -2409,7 +2409,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 366,
+        "line": 395,
         "anchor": "if (SRand16() == 0) {"
       }
     },
@@ -2425,7 +2425,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 437,
+        "line": 475,
         "anchor": "mode = CasteTabC[((StrategicModeR % 7) << 3) + SRand8()];"
       }
     },
@@ -2440,7 +2440,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 456,
+        "line": 498,
         "anchor": "if (SRand64() == 0) {"
       }
     },
@@ -2459,7 +2459,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 487,
+        "line": 529,
         "anchor": "if ((Cycle & 0xf) == 0 && SRand128() <= HealthR) {"
       }
     },
@@ -2475,7 +2475,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 507,
+        "line": 552,
         "anchor": "dir = SRand8();"
       }
     },
@@ -2490,7 +2490,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 626,
+        "line": 686,
         "anchor": "if (SRand4() == 0 && MapR[x][y] < 0x10) {"
       }
     },
@@ -2506,7 +2506,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 634,
+        "line": 694,
         "anchor": "if (SRand4() == 0 || (dir = GetEnterDirR(x, y, attr & ANT_DIRECTION_MASK)) < 0)"
       }
     },
@@ -2523,7 +2523,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 635,
+        "line": 695,
         "anchor": "dir = SRand8();"
       }
     },
@@ -2539,7 +2539,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 637,
+        "line": 697,
         "anchor": "if (SRand4() == 0) {"
       }
     },
@@ -2557,7 +2557,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 645,
+        "line": 705,
         "anchor": "} else if (SRand1(100) > HealthR)"
       }
     },
@@ -2573,7 +2573,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 650,
+        "line": 710,
         "anchor": "if (SRand4() != 0)"
       }
     },
@@ -2590,7 +2590,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 653,
+        "line": 713,
         "anchor": "dir = SRand8();"
       }
     },
@@ -2605,7 +2605,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 657,
+        "line": 717,
         "anchor": "TryMoveDirR(x, y, SRand8());"
       }
     },
@@ -2621,7 +2621,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 669,
+        "line": 732,
         "anchor": "MapR[y][x] = SRand8();"
       }
     },
@@ -2636,7 +2636,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 686,
+        "line": 752,
         "anchor": "MapR[x][y] = SRand8();"
       }
     },
@@ -2651,7 +2651,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 702,
+        "line": 770,
         "anchor": "MapR[x][y] = SRand8();"
       }
     },
@@ -2666,7 +2666,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 727,
+        "line": 800,
         "anchor": "if (dir < 0 || SRand16() == 0) {"
       }
     },
@@ -2681,7 +2681,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 729,
+        "line": 802,
         "anchor": "if (SRand1(100) > HealthR)"
       }
     },
@@ -2697,7 +2697,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 770,
+        "line": 847,
         "anchor": "dir = SRand8();"
       }
     },
@@ -2717,7 +2717,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 806,
+        "line": 883,
         "anchor": "if (SRand64() > HealthR)"
       }
     },
@@ -2737,7 +2737,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 808,
+        "line": 885,
         "anchor": "if (SRand4() == 0)"
       }
     },
@@ -2769,7 +2769,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 814,
+        "line": 891,
         "anchor": "AddAntToBList(nx, ny, newattr = 0x30 > (newattr & 0x7f) ? SRand8() + 0x90 : SRand8() + 0xb0, 3, 0);"
       },
       "count": 2
@@ -2785,7 +2785,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 831,
+        "line": 911,
         "anchor": "dir = RandTurn(attr & ANT_DIRECTION_MASK);"
       }
     },
@@ -2804,7 +2804,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 863,
+        "line": 943,
         "anchor": "if (SRand64() > HealthR)"
       }
     },
@@ -2819,7 +2819,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 876,
+        "line": 960,
         "anchor": "if (ExitHole(HoleMapR[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK),"
       }
     },
@@ -2834,7 +2834,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 887,
+        "line": 971,
         "anchor": "if (SRand2() != 0) {"
       }
     },
@@ -2849,7 +2849,7 @@
       ],
       "citation": {
         "file": "src/simulation/red_nest.c",
-        "line": 894,
+        "line": 978,
         "anchor": "TryMoveDirR(x, 1, SRand8());"
       }
     },
@@ -2866,7 +2866,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 154,
+        "line": 163,
         "anchor": "if (SRand1(300))"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -2885,7 +2885,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 156,
+        "line": 165,
         "anchor": "SpidX = SRand1(0x400) + 0x200;"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -2904,7 +2904,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 159,
+        "line": 168,
         "anchor": "if (SRand1(2)) {"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -2926,7 +2926,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 182,
+        "line": 191,
         "anchor": "if (SpidRevenge >= 6 && !SRand2()) {"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -2945,7 +2945,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 200,
+        "line": 209,
         "anchor": "if (!SRand1(150))"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -2964,7 +2964,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 210,
+        "line": 219,
         "anchor": "if (!SRand1(30))"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -2984,7 +2984,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 211,
+        "line": 220,
         "anchor": "SpidDir = TurnTab[SpidDir][SRand1(8)];"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3003,7 +3003,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 225,
+        "line": 234,
         "anchor": "if (!SRand1(20))"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3023,7 +3023,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 226,
+        "line": 235,
         "anchor": "SpidDir = TurnTab[SpidDir][SRand1(8)];"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3042,7 +3042,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 235,
+        "line": 244,
         "anchor": "if (!SRand1(50)) {"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3062,7 +3062,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 342,
+        "line": 351,
         "anchor": "MapA[d][r] = SRand4() + SCorpseBase + 0x10;"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3083,7 +3083,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 345,
+        "line": 354,
         "anchor": "if (EatCnt % 10 == 0 && SRand2())"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3104,7 +3104,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 346,
+        "line": 355,
         "anchor": "myBeginSound(SND_EAT, (SRand256() << 3) + 0x2777, -5);"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3125,7 +3125,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 351,
+        "line": 360,
         "anchor": "if (OptionStates[OPTION_SILLY_SOUNDS] && !SRand2())"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3144,7 +3144,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 365,
+        "line": 374,
         "anchor": "SpidDir = TurnTab[SpidDir][SRand1(8)];"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3163,7 +3163,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 375,
+        "line": 384,
         "anchor": "if (!SRand1(50)) {"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3182,7 +3182,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 388,
+        "line": 397,
         "anchor": "if (SRand1(1000) < DeathCnt) {"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3203,7 +3203,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 390,
+        "line": 399,
         "anchor": "Scycle = SRand1(3) + 1;"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3224,7 +3224,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 392,
+        "line": 401,
         "anchor": "Scycle = SRand1(2) + 2;"
       },
       "entry_condition": "During DoAntSim after antlions and before odd-cycle caterpillar work."
@@ -3241,7 +3241,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 509,
+        "line": 529,
         "anchor": "r = SRand1(12) + 1;"
       }
     },
@@ -3258,7 +3258,7 @@
       ],
       "citation": {
         "file": "src/simulation/spider.c",
-        "line": 515,
+        "line": 535,
         "anchor": "if (SRand4()) {"
       }
     },
@@ -3273,7 +3273,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 104,
+        "line": 107,
         "anchor": "FuzLocX = SRand1(5) + MeLocX - 2;"
       },
       "entry_condition": "During every DoAntSim step after creatures and before ant lists."
@@ -3289,7 +3289,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 105,
+        "line": 108,
         "anchor": "FuzLocY = SRand1(5) + MeLocY - 2;"
       },
       "entry_condition": "During every DoAntSim step after creatures and before ant lists."
@@ -3311,7 +3311,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 240,
+        "line": 253,
         "anchor": "if (SRand32() == 0 && RpopT > 20 && RpopT > BpopT && SRand128() == 0) {"
       }
     },
@@ -3333,7 +3333,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 240,
+        "line": 253,
         "anchor": "if (SRand32() == 0 && RpopT > 20 && RpopT > BpopT && SRand128() == 0) {"
       }
     },
@@ -3348,7 +3348,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 249,
+        "line": 264,
         "anchor": "JustToBeMean = SRand1(100) + 30;"
       }
     },
@@ -3364,7 +3364,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 454,
+        "line": 489,
         "anchor": "return ModeTabWB[StrategicModeB][SRand8()];"
       }
     },
@@ -3381,7 +3381,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 456,
+        "line": 491,
         "anchor": "return ModeTabSB[StrategicModeB][SRand8()];"
       }
     },
@@ -3396,7 +3396,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 467,
+        "line": 504,
         "anchor": "return ModeTabWB[StrategicModeR][SRand8()];"
       }
     },
@@ -3412,7 +3412,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 469,
+        "line": 506,
         "anchor": "return ModeTabSB[StrategicModeR][SRand8()];"
       }
     },
@@ -3429,7 +3429,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 489,
+        "line": 530,
         "anchor": "return SRand1(3) + 1;"
       }
     },
@@ -3446,7 +3446,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 493,
+        "line": 534,
         "anchor": "return SRand1(3) + 3;"
       }
     },
@@ -3464,7 +3464,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 497,
+        "line": 538,
         "anchor": "return SRand1(3) + 5;"
       }
     },
@@ -3482,7 +3482,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 499,
+        "line": 540,
         "anchor": "if (y == 63) return (SRand1(3) - 1) & 7;"
       }
     },
@@ -3500,7 +3500,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 510,
+        "line": 551,
         "anchor": "bestDir = SRand8();"
       }
     },
@@ -3519,7 +3519,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 529,
+        "line": 570,
         "anchor": "return TurnTab[dir][SRand8()];"
       }
     },
@@ -3534,7 +3534,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 548,
+        "line": 593,
         "anchor": "nx = Bounce(x, y);"
       }
     },
@@ -3550,7 +3550,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 571,
+        "line": 616,
         "anchor": "if (SRand2())"
       }
     },
@@ -3568,7 +3568,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 579,
+        "line": 624,
         "anchor": "if (nx && SRand4()) return TurnTab[dir][nx - 1];"
       }
     },
@@ -3586,7 +3586,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 582,
+        "line": 627,
         "anchor": "if (nx == 0 || SRand4() == 0) return TurnTab[dir][SRand8()];"
       }
     },
@@ -3604,7 +3604,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 582,
+        "line": 627,
         "anchor": "if (nx == 0 || SRand4() == 0) return TurnTab[dir][SRand8()];"
       }
     },
@@ -3620,7 +3620,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 585,
+        "line": 630,
         "anchor": "return TurnTab[dir][SRand8()];"
       }
     },
@@ -3635,7 +3635,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 600,
+        "line": 647,
         "anchor": "r = Bounce(x, y);"
       }
     },
@@ -3651,7 +3651,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 612,
+        "line": 659,
         "anchor": "return TurnTab[dir][SRand8()];"
       }
     },
@@ -3666,7 +3666,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 619,
+        "line": 668,
         "anchor": "r = Bounce(x, y);"
       }
     },
@@ -3681,7 +3681,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 621,
+        "line": 670,
         "anchor": "return TurnTab[dir][SRand8()];"
       }
     },
@@ -3696,7 +3696,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 628,
+        "line": 680,
         "anchor": "r = Bounce(x, y);"
       }
     },
@@ -3715,7 +3715,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 639,
+        "line": 691,
         "anchor": "r = SRand1(8) + 1;"
       }
     },
@@ -3730,7 +3730,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 655,
+        "line": 710,
         "anchor": "r = Bounce(x, y);"
       }
     },
@@ -3748,7 +3748,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 663,
+        "line": 718,
         "anchor": "r = SRand1(8) + 1;"
       }
     },
@@ -3764,7 +3764,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 677,
+        "line": 735,
         "anchor": "if (y == 0) return SRand1(3) + 3;"
       }
     },
@@ -3781,7 +3781,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 678,
+        "line": 736,
         "anchor": "if (y == 0x3f) return SRand1(3) + 1;"
       }
     },
@@ -3798,7 +3798,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 679,
+        "line": 737,
         "anchor": "return SRand1(5) + 1;"
       }
     },
@@ -3815,7 +3815,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 682,
+        "line": 740,
         "anchor": "if (x == 0x7f) return SRand1(3) + 5;"
       }
     },
@@ -3832,7 +3832,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 683,
+        "line": 741,
         "anchor": "return SRand1(5) + 3;"
       }
     },
@@ -3850,7 +3850,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 686,
+        "line": 744,
         "anchor": "if (y == 0x3f) return SRand1(3) + 7;"
       }
     },
@@ -3868,7 +3868,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 687,
+        "line": 745,
         "anchor": "return SRand1(5) + 5;"
       }
     },
@@ -3886,7 +3886,7 @@
       ],
       "citation": {
         "file": "src/simulation/strategy.c",
-        "line": 689,
+        "line": 747,
         "anchor": "if (y == 0x3f) return SRand1(5) + 7;"
       }
     },
@@ -3902,7 +3902,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 289,
+        "line": 304,
         "anchor": "NextFeed = SRand1(0x32) + 1;"
       },
       "entry_condition": "At Cycle & 63 == 0, including Cycle zero."
@@ -3918,7 +3918,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 300,
+        "line": 319,
         "anchor": "if (SRand256() == 0) {"
       },
       "entry_condition": "During the surface-list traversal of every DoAntSim step."
@@ -3936,7 +3936,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 307,
+        "line": 326,
         "anchor": "if (SRand32() > t) {"
       },
       "entry_condition": "During the surface-list traversal of every DoAntSim step."
@@ -3952,7 +3952,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 391,
+        "line": 412,
         "anchor": "if (SRand1(200) == 0) {"
       }
     },
@@ -3967,7 +3967,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 438,
+        "line": 466,
         "anchor": "else if (SRand4() == 0)"
       }
     },
@@ -3982,7 +3982,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 446,
+        "line": 477,
         "anchor": "if (SRand2())"
       }
     },
@@ -3999,7 +3999,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 472,
+        "line": 506,
         "anchor": "if (FlyAwayR != 0 && (FlyAwayR == 1 || SRand1(FlyAwayR) == 0))"
       }
     },
@@ -4016,7 +4016,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 475,
+        "line": 509,
         "anchor": "if (FlyAwayB != 0 && (FlyAwayB == 1 || SRand1(FlyAwayB) == 0))"
       }
     },
@@ -4031,7 +4031,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 485,
+        "line": 522,
         "anchor": "if (SRand32() == 0) {"
       }
     },
@@ -4048,7 +4048,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 494,
+        "line": 531,
         "anchor": "if (SRand16() == 0) {"
       }
     },
@@ -4063,7 +4063,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 542,
+        "line": 585,
         "anchor": "dir = GetRandDir(x, y, attribute & ANT_DIRECTION_MASK);"
       },
       "source_spelling": "GetRandDir"
@@ -4081,7 +4081,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 556,
+        "line": 599,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4097,7 +4097,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 574,
+        "line": 617,
         "anchor": "if (SRand8() == 0 && (caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER))"
       }
     },
@@ -4115,7 +4115,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 588,
+        "line": 631,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4133,7 +4133,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 593,
+        "line": 636,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4148,7 +4148,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 622,
+        "line": 668,
         "anchor": "dir = GetRandDir(x, y, attribute & ANT_DIRECTION_MASK);"
       },
       "source_spelling": "GetRandDir"
@@ -4165,7 +4165,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 626,
+        "line": 672,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4184,7 +4184,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 643,
+        "line": 689,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4203,7 +4203,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 648,
+        "line": 694,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4218,7 +4218,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 673,
+        "line": 722,
         "anchor": "dirindex = TurnTab[attribute & ANT_DIRECTION_MASK][SRand8()];"
       }
     },
@@ -4233,7 +4233,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 674,
+        "line": 723,
         "anchor": "bdir = Bounce(x, y);"
       },
       "source_spelling": "Bounce"
@@ -4249,7 +4249,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 684,
+        "line": 733,
         "anchor": "if (SRand8() == 0) {"
       }
     },
@@ -4266,7 +4266,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 692,
+        "line": 741,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4284,7 +4284,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 702,
+        "line": 751,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4301,7 +4301,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 751,
+        "line": 803,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4319,7 +4319,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 780,
+        "line": 832,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4337,7 +4337,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 785,
+        "line": 837,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4353,7 +4353,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 812,
+        "line": 867,
         "anchor": "if (PherMapA[x >> 1][y >> 1] == 0 && SRand4() == 0) {"
       }
     },
@@ -4370,7 +4370,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 821,
+        "line": 876,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4390,7 +4390,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 838,
+        "line": 893,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4410,7 +4410,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 843,
+        "line": 898,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4426,7 +4426,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 876,
+        "line": 934,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4441,7 +4441,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 912,
+        "line": 974,
         "anchor": "if (SRand32() == 0) {"
       }
     },
@@ -4460,7 +4460,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 929,
+        "line": 991,
         "anchor": "if (SRand8())"
       }
     },
@@ -4481,7 +4481,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 949,
+        "line": 1011,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4502,7 +4502,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 951,
+        "line": 1013,
         "anchor": "if (SRand16() == 0) {"
       }
     },
@@ -4526,7 +4526,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 983,
+        "line": 1045,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4550,7 +4550,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 988,
+        "line": 1050,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4566,7 +4566,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1023,
+        "line": 1088,
         "anchor": "AlistT[index] = SRand8() | flags;"
       }
     },
@@ -4585,7 +4585,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1045,
+        "line": 1110,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4604,7 +4604,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1050,
+        "line": 1115,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4619,7 +4619,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1122,
+        "line": 1196,
         "anchor": "if (RRand(10) < threshold) {"
       }
     },
@@ -4634,7 +4634,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1149,
+        "line": 1226,
         "anchor": "AlistT[index] = (AlistT[index] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);"
       }
     },
@@ -4649,7 +4649,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1151,
+        "line": 1228,
         "anchor": "if (SRand16() == 0) {"
       }
     },
@@ -4665,7 +4665,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1174,
+        "line": 1255,
         "anchor": "MapA[oldX][oldY] = SRand16();"
       }
     },
@@ -4682,7 +4682,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1179,
+        "line": 1260,
         "anchor": "MapA[x][y] = SRand4() + 0x14;"
       }
     },
@@ -4699,7 +4699,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1181,
+        "line": 1262,
         "anchor": "MapA[x][y] = SRand4() + 0x10;"
       }
     },
@@ -4716,7 +4716,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1191,
+        "line": 1272,
         "anchor": "MapA[x][y] = SRand1(2) + otile * 4 + 0xa;"
       }
     },
@@ -4733,7 +4733,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1193,
+        "line": 1274,
         "anchor": "MapA[x][y] = SRand1(2) + (otile + 2) * 4;"
       }
     },
@@ -4748,7 +4748,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1201,
+        "line": 1284,
         "anchor": "return TurnTab[dir][SRand8()];"
       }
     },
@@ -4764,7 +4764,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1231,
+        "line": 1317,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4783,7 +4783,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1248,
+        "line": 1334,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4802,7 +4802,7 @@
       ],
       "citation": {
         "file": "src/simulation/surface_ants.c",
-        "line": 1253,
+        "line": 1339,
         "anchor": "AlistT[index] = RandTurn(attribute & ANT_DIRECTION_MASK) | flags;"
       }
     },
@@ -4817,7 +4817,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 224,
+        "line": 226,
         "anchor": "SetSRandSeed(seed);"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4834,7 +4834,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 247,
+        "line": 249,
         "anchor": "MapB[count][0] = SRand4() + 0x1c;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4851,7 +4851,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 248,
+        "line": 250,
         "anchor": "MapR[count][0] = SRand4() + 0x1c;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4869,7 +4869,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 250,
+        "line": 252,
         "anchor": "if (mapKind > 3) MapB[count][0] = SRand1(2) + 0x1c;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4887,7 +4887,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 252,
+        "line": 254,
         "anchor": "if (mapKind > 3) MapR[count][0] = SRand1(2) + 0x1c;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4903,7 +4903,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 271,
+        "line": 273,
         "anchor": "lim1 = SRand1(6) + 7;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4919,7 +4919,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 272,
+        "line": 274,
         "anchor": "lim2 = 15 - SRand2();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4935,7 +4935,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 276,
+        "line": 278,
         "anchor": "count = SGRand(0x80);"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4951,7 +4951,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 277,
+        "line": 279,
         "anchor": "x = SRand64();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4969,7 +4969,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 283,
+        "line": 285,
         "anchor": "roll = SRand16();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -4988,7 +4988,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 284,
+        "line": 286,
         "anchor": "if (roll < lim1) LifeA[count][x] = SRand8() + 0x10;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5008,7 +5008,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 285,
+        "line": 287,
         "anchor": "else if (roll < lim2) LifeA[count][x] = SRand8() + 0x30;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5028,7 +5028,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 286,
+        "line": 288,
         "anchor": "else if (SRand2()) LifeA[count][x] = SRand8() + 0x20;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5049,7 +5049,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 286,
+        "line": 288,
         "anchor": "else if (SRand2()) LifeA[count][x] = SRand8() + 0x20;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5070,7 +5070,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 287,
+        "line": 289,
         "anchor": "else LifeA[count][x] = SRand8() + 0x40;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5086,7 +5086,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 293,
+        "line": 295,
         "anchor": "lim1 = SRand1(6) + 7;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5102,7 +5102,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 294,
+        "line": 296,
         "anchor": "lim2 = 15 - SRand2();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5118,7 +5118,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 298,
+        "line": 300,
         "anchor": "count = 0x7f - SGRand(0x80);"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5134,7 +5134,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 299,
+        "line": 301,
         "anchor": "x = SRand64();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5152,7 +5152,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 305,
+        "line": 307,
         "anchor": "roll = SRand16();"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5171,7 +5171,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 306,
+        "line": 308,
         "anchor": "if (roll < lim1) LifeA[count][x] = SRand8() - 0x70;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5191,7 +5191,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 307,
+        "line": 309,
         "anchor": "else if (roll < lim2) LifeA[count][x] = SRand8() - 0x50;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5211,7 +5211,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 308,
+        "line": 310,
         "anchor": "else if (SRand2()) LifeA[count][x] = SRand8() - 0x60;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5232,7 +5232,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 308,
+        "line": 310,
         "anchor": "else if (SRand2()) LifeA[count][x] = SRand8() - 0x60;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5253,7 +5253,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 309,
+        "line": 311,
         "anchor": "else LifeA[count][x] = SRand8() - 0x40;"
       },
       "entry_condition": "Whenever the selected patch is generated, including fresh games and patch transfers."
@@ -5269,7 +5269,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 416,
+        "line": 421,
         "anchor": "YMapSeeds[0][i] = (RRand(0x7fff) - 0xc000) & 0x7fff;"
       },
       "entry_condition": "When starting a game or performing pre-load initialization."
@@ -5285,7 +5285,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 461,
+        "line": 473,
         "anchor": "dir = (SRand1(5) + dir - 3) & 7;"
       }
     },
@@ -5300,7 +5300,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 496,
+        "line": 512,
         "anchor": "dir = (SRand1(5) + dir - 3) & 7;"
       }
     },
@@ -5322,7 +5322,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 546,
+        "line": 567,
         "anchor": "count = SRand16() - SRand16() + 0x20;"
       },
       "count": 2
@@ -5345,7 +5345,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 547,
+        "line": 568,
         "anchor": "col = SRand8() - SRand8() + 0x20;"
       },
       "count": 2
@@ -5361,7 +5361,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 574,
+        "line": 598,
         "anchor": "count = SRand4() + 7;"
       }
     },
@@ -5376,7 +5376,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 579,
+        "line": 603,
         "anchor": "if (SRand2() == 0)"
       }
     },
@@ -5392,7 +5392,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 580,
+        "line": 604,
         "anchor": "wobble = SRand1(3) - 1;"
       }
     },
@@ -5407,7 +5407,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 614,
+        "line": 644,
         "anchor": "count = SRand4() + 7;"
       }
     },
@@ -5422,7 +5422,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 618,
+        "line": 648,
         "anchor": "wobble = SRand1(3) - 1;"
       }
     },
@@ -5437,7 +5437,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 683,
+        "line": 720,
         "anchor": "cy = SRand1(0x30) + 8;"
       }
     },
@@ -5452,7 +5452,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 686,
+        "line": 723,
         "anchor": "cx = SRand128();"
       }
     },
@@ -5467,7 +5467,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 687,
+        "line": 724,
         "anchor": "cy = SRand64();"
       }
     },
@@ -5482,7 +5482,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 691,
+        "line": 728,
         "anchor": "radius = SRand8() + 5;"
       }
     },
@@ -5497,7 +5497,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 693,
+        "line": 730,
         "anchor": "angle = SRand256();"
       }
     },
@@ -5512,7 +5512,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 694,
+        "line": 731,
         "anchor": "r = SRand1(radius);"
       }
     },
@@ -5529,7 +5529,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 734,
+        "line": 774,
         "anchor": "switch (SRand1(10)) {"
       }
     },
@@ -5546,7 +5546,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 747,
+        "line": 787,
         "anchor": "type = SRand8() + base;"
       }
     },
@@ -5563,7 +5563,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 770,
+        "line": 813,
         "anchor": "switch (SRand1(10)) {"
       }
     },
@@ -5580,7 +5580,7 @@
       ],
       "citation": {
         "file": "src/simulation/world_generation.c",
-        "line": 783,
+        "line": 826,
         "anchor": "type = SRand8() + base + 0x80;"
       }
     },
@@ -5597,7 +5597,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 260,
+        "line": 268,
         "anchor": "if (RRand(32) != 0)"
       }
     },
@@ -5615,7 +5615,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 262,
+        "line": 270,
         "anchor": "if (RRand(128) != 0)"
       }
     },
@@ -5631,7 +5631,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 266,
+        "line": 274,
         "anchor": "RainCnt = SRand1(150) + 150;"
       }
     },
@@ -5648,7 +5648,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 292,
+        "line": 302,
         "anchor": "BoyDir = (SRand1(3) + BoyDir - 1) & 3;"
       }
     },
@@ -5665,7 +5665,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 297,
+        "line": 307,
         "anchor": "if (SRand1(900) == 0) {"
       }
     },
@@ -5683,7 +5683,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 301,
+        "line": 311,
         "anchor": "if (SRand1(600) == 0 || CurGameType == GAME_TYPE_EXPERIMENT || CurGameType == GAME_TYPE_TUTORIAL) {"
       }
     },
@@ -5702,7 +5702,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 305,
+        "line": 315,
         "anchor": "if (SRand1(200) == 0)"
       }
     },
@@ -5722,7 +5722,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 306,
+        "line": 316,
         "anchor": "SendBoyMsg(SRand1(8) + 7);"
       }
     },
@@ -5739,7 +5739,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 332,
+        "line": 342,
         "anchor": "if (SRand1(100) == 0)"
       }
     },
@@ -5757,7 +5757,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 333,
+        "line": 343,
         "anchor": "SendBoyMsg(SRand1(3) + 3);"
       }
     },
@@ -5774,7 +5774,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 334,
+        "line": 344,
         "anchor": "if (SRand1(200) == 0) {"
       }
     },
@@ -5791,7 +5791,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 378,
+        "line": 388,
         "anchor": "if (SRand32() == 0)"
       }
     },
@@ -5807,7 +5807,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 552,
+        "line": 571,
         "anchor": "switch (SRand1(3)) {"
       }
     },
@@ -5825,7 +5825,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 572,
+        "line": 591,
         "anchor": "SendBoyMsg(SRand1(3) + 15);"
       }
     },
@@ -5843,7 +5843,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 575,
+        "line": 594,
         "anchor": "SendBoyMsg(SRand1(2) + 18);"
       }
     },
@@ -5860,7 +5860,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 681,
+        "line": 700,
         "anchor": "if (SRand1(outChance[i]) == 0) {"
       }
     },
@@ -5878,7 +5878,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 735,
+        "line": 754,
         "anchor": "i = SRand128();"
       }
     },
@@ -5896,7 +5896,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 736,
+        "line": 755,
         "anchor": "frame = SRand64();"
       }
     },
@@ -5914,7 +5914,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 747,
+        "line": 766,
         "anchor": "if (CurGameType == GAME_TYPE_FULL && MePlane == 1 && SRand4() == 0)"
       }
     },
@@ -5933,7 +5933,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 809,
+        "line": 831,
         "anchor": "if (SRand2() == 0)"
       }
     },
@@ -5950,7 +5950,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 816,
+        "line": 838,
         "anchor": "if (CurYardPnt[0] >= 5 && SRand2() == 0 &&"
       }
     },
@@ -5967,7 +5967,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 822,
+        "line": 844,
         "anchor": "BirdY = SRand64() + 4;"
       }
     },
@@ -5983,7 +5983,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 847,
+        "line": 873,
         "anchor": "if (SRand16() != 0 && newX >= 0xfc && newX <= 0x1ef) {"
       }
     },
@@ -6000,7 +6000,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 866,
+        "line": 892,
         "anchor": "if (MapMode == 0 && YardMode < 2 && SRand64() == 0) {"
       }
     },
@@ -6017,7 +6017,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 870,
+        "line": 896,
         "anchor": "if (SRand16() == 0 && CatCycle > 100 && DogDir == 2 && BoyHere == 0) {"
       }
     },
@@ -6033,7 +6033,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 903,
+        "line": 929,
         "anchor": "if (SRand16() == 0 || GlobalKey == 0x8d) {"
       }
     },
@@ -6050,7 +6050,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 929,
+        "line": 958,
         "anchor": "DogDir = (SRand1(3) + DogDir - 1) & 3;"
       }
     },
@@ -6065,7 +6065,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 934,
+        "line": 963,
         "anchor": "if (DogDir == 1 && SRand1(10) == 0) {"
       }
     },
@@ -6080,7 +6080,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 935,
+        "line": 964,
         "anchor": "DogDir = SRand2() + 4;"
       }
     },
@@ -6095,7 +6095,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 960,
+        "line": 989,
         "anchor": "if (DogFrame >= 100 && DogFrame <= 103 && SRand1(6) == 0)"
       }
     },
@@ -6110,7 +6110,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 961,
+        "line": 990,
         "anchor": "MakeBark(SRand4(), 5);"
       }
     },
@@ -6125,7 +6125,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 1012,
+        "line": 1046,
         "anchor": "DogBarkDelay = MacTickCount() + SRand1(30) + 60;"
       },
       "entry_condition": "When dog behavior requests a bark."
@@ -6143,7 +6143,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 1072,
+        "line": 1112,
         "anchor": "if (AlistT[i] != 0 && SRand4() != 0) {"
       }
     },
@@ -6159,7 +6159,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 1076,
+        "line": 1116,
         "anchor": "if (SpidOn != 0 && SRand4() != 0)"
       }
     },
@@ -6175,7 +6175,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 1078,
+        "line": 1118,
         "anchor": "if (MeMode <= 1 && MePlane == 1 && SRand4() != 0)"
       }
     },
@@ -6197,7 +6197,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 1183,
+        "line": 1230,
         "anchor": "if (SRand1(10) == 0)"
       },
       "entry_condition": "The last DoSimYard operation. Returns unless (YardCycle & 31) == 0."
@@ -6220,7 +6220,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 1198,
+        "line": 1245,
         "anchor": "YMapPopR[SRand1(6) + 2][0] = 20;"
       },
       "entry_condition": "The last DoSimYard operation. Returns unless (YardCycle & 31) == 0."
@@ -6243,7 +6243,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 1205,
+        "line": 1252,
         "anchor": "if (SRand1(10) == 0)"
       },
       "entry_condition": "The last DoSimYard operation. Returns unless (YardCycle & 31) == 0."
@@ -6260,7 +6260,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 1213,
+        "line": 1260,
         "anchor": "if (SwarmDelayB > SRand8() + 10) {"
       },
       "entry_condition": "The last DoSimYard operation. Returns unless (YardCycle & 31) == 0."
@@ -6276,7 +6276,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 1222,
+        "line": 1269,
         "anchor": "if (SwarmDelayR > SRand8() + 10) {"
       },
       "entry_condition": "The last DoSimYard operation. Returns unless (YardCycle & 31) == 0."
@@ -6292,7 +6292,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 1295,
+        "line": 1344,
         "anchor": "nx = SGSRand(4) + x;"
       }
     },
@@ -6307,7 +6307,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard.c",
-        "line": 1296,
+        "line": 1345,
         "anchor": "ny = SGSRand(4) + y;"
       }
     },
@@ -6368,7 +6368,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 114,
+        "line": 117,
         "anchor": "if (SRand4() == 0)"
       }
     },
@@ -6384,7 +6384,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 116,
+        "line": 119,
         "anchor": "if (SRand4() == 0) {"
       }
     },
@@ -6401,7 +6401,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 117,
+        "line": 120,
         "anchor": "SowDir[i] = (SowDir[i] + SRand1(3) - 1) & 7;"
       }
     },
@@ -6419,7 +6419,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 156,
+        "line": 165,
         "anchor": "x = SRand1(0x40) + SRand1(0x41);"
       },
       "count": 2
@@ -6438,7 +6438,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 157,
+        "line": 166,
         "anchor": "y = SRand1(0x20) + SRand1(0x21);"
       },
       "count": 2
@@ -6454,7 +6454,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 202,
+        "line": 219,
         "anchor": "if (LionIndex == 0 && InitialLions > 0 && SRand1(0x400) == 0) {"
       },
       "entry_condition": "During every DoAntSim step after water."
@@ -6474,7 +6474,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 212,
+        "line": 229,
         "anchor": "if (SRand1(0x200) == 0) {"
       },
       "entry_condition": "During every DoAntSim step after water."
@@ -6495,7 +6495,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 213,
+        "line": 230,
         "anchor": "d = SRand8();"
       },
       "entry_condition": "During every DoAntSim step after water."
@@ -6516,7 +6516,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 235,
+        "line": 252,
         "anchor": "dir = SRand1(8) + 1;"
       },
       "entry_condition": "During every DoAntSim step after water."
@@ -6538,7 +6538,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 242,
+        "line": 259,
         "anchor": "if (SRand8() == 0)"
       },
       "entry_condition": "During every DoAntSim step after water."
@@ -6560,7 +6560,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 274,
+        "line": 291,
         "anchor": "LionListT[i] = SRand1(4) + 3;"
       },
       "entry_condition": "During every DoAntSim step after water."
@@ -6576,7 +6576,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 488,
+        "line": 524,
         "anchor": "switch (PillDir = SRand1(4)) {"
       }
     },
@@ -6592,7 +6592,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 490,
+        "line": 526,
         "anchor": "PillarX = SRand1(128);"
       }
     },
@@ -6608,7 +6608,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 497,
+        "line": 533,
         "anchor": "PillarY = SRand1(64);"
       }
     },
@@ -6624,7 +6624,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 502,
+        "line": 538,
         "anchor": "PillarX = SRand1(128);"
       }
     },
@@ -6640,7 +6640,7 @@
       ],
       "citation": {
         "file": "src/simulation/yard_creatures.c",
-        "line": 509,
+        "line": 545,
         "anchor": "PillarY = SRand1(64);"
       }
     },
@@ -6657,7 +6657,7 @@
       ],
       "citation": {
         "file": "src/simulation/yellow_ant.c",
-        "line": 308,
+        "line": 312,
         "anchor": "if (SRand128() <= MeHealth) {"
       },
       "entry_condition": "During the player ant phase of every DoAntSim step."
@@ -6674,7 +6674,7 @@
       ],
       "citation": {
         "file": "src/simulation/yellow_ant.c",
-        "line": 378,
+        "line": 386,
         "anchor": "if (kind == 0 && SRand2())"
       },
       "entry_condition": "On a fight or on selected player death causes. Iteration count follows kind, front edit window and music."
@@ -6691,7 +6691,7 @@
       ],
       "citation": {
         "file": "src/simulation/yellow_ant.c",
-        "line": 382,
+        "line": 390,
         "anchor": "MapA[x][y] = SRand2() ? tile - 3 : tile;"
       },
       "entry_condition": "On a fight or on selected player death causes. Iteration count follows kind, front edit window and music."
@@ -6708,7 +6708,7 @@
       ],
       "citation": {
         "file": "src/simulation/yellow_ant.c",
-        "line": 393,
+        "line": 401,
         "anchor": "MoveMyLife(plane, x, y, type, SRand8());"
       },
       "entry_condition": "On a fight or on selected player death causes. Iteration count follows kind, front edit window and music."
@@ -6729,7 +6729,7 @@
       ],
       "citation": {
         "file": "src/simulation/yellow_ant.c",
-        "line": 439,
+        "line": 451,
         "anchor": "d = GetBestDir(plane, x, y, RRand(7) + x - 3, RRand(7) + y - 3);"
       },
       "entry_condition": "On player death causes 7, 8 or 9. Count is 32 with front edit window, otherwise 8.",
@@ -6747,7 +6747,7 @@
       ],
       "citation": {
         "file": "src/simulation/yellow_ant.c",
-        "line": 446,
+        "line": 458,
         "anchor": "d = SRand8();"
       },
       "entry_condition": "On player death causes 7, 8 or 9. Count is 32 with front edit window, otherwise 8."
@@ -6765,7 +6765,7 @@
       ],
       "citation": {
         "file": "src/simulation/yellow_ant.c",
-        "line": 594,
+        "line": 617,
         "anchor": "d = SRand8();"
       }
     },

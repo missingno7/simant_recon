@@ -230,6 +230,9 @@ S03A_TEXT	segment word public 'CODE'
 ; Address the source-owned buffer symbolically so a same-segment contribution
 ; prefix cannot redirect its four CS-relative fill/copy accesses.
 linebuf	db	320 dup (0)
+; Initializes Tandy mode 9 at 320?200, sets its packed-pixel row layout and colour translation,
+; and installs drawing callbacks. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _gfx_tandy_init_tandy	proc	far
 	push ds
 	push es
@@ -270,6 +273,8 @@ L0173:
 	retf
 _gfx_tandy_init_tandy	endp
 
+; Stores the foreground and background attributes used by subsequent driver drawing calls. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_gsetattrib	proc	far
 	push bp
 	mov bp, sp
@@ -283,6 +288,8 @@ _gfx_tandy_gsetattrib	proc	far
 	retf
 _gfx_tandy_gsetattrib	endp
 
+; Returns the adapter to the BIOS text mode selected by this driver. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_tandy_restore_text_mode	proc	far
 	mov ax, 3
 	push ax
@@ -291,6 +298,8 @@ _gfx_tandy_restore_text_mode	proc	far
 	retf
 _gfx_tandy_restore_text_mode	endp
 
+; Selects the Tandy packed-pixel driver?s small fixed-font metrics and glyph table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_select_small_font	proc	far
 	les bx, dword ptr _gfx_primary_font_offset
 	mov word ptr _gfx_active_font_offset, bx
@@ -301,6 +310,8 @@ _gfx_tandy_select_small_font	proc	far
 	retf
 _gfx_tandy_select_small_font	endp
 
+; Selects the Tandy packed-pixel driver?s large fixed-font metrics and glyph table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_select_big_font	proc	far
 	les bx, dword ptr _gfx_secondary_font
 	mov word ptr _gfx_active_font_offset, bx
@@ -311,6 +322,8 @@ _gfx_tandy_select_big_font	proc	far
 	retf
 _gfx_tandy_select_big_font	endp
 
+; Fills a Tandy packed-pixel screen rectangle with its dither pattern using the current foreground
+; and background attributes. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_dither_box	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -324,6 +337,8 @@ _gfx_tandy_dither_box	proc	far
 	retf
 _gfx_tandy_dither_box	endp
 
+; Rasterizes the Tandy packed-pixel driver?s dither pattern directly into display memory. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_dither_box_raw	proc	far
 	push bp
 	mov bp, sp
@@ -515,6 +530,8 @@ L03B8:
 	retf
 _gfx_tandy_dither_box_raw	endp
 
+; Fills a Tandy packed-pixel screen rectangle with the currently selected pattern. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_gpatbox	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -528,6 +545,8 @@ _gfx_tandy_gpatbox	proc	far
 	retf
 _gfx_tandy_gpatbox	endp
 
+; Rasterizes the selected fill pattern directly into the Tandy packed-pixel driver?s display
+; memory. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_pattern_box_raw	proc	far
 	push bp
 	mov bp, sp
@@ -724,6 +743,8 @@ L0592:
 	retf
 _gfx_tandy_pattern_box_raw	endp
 
+; Fills a screen rectangle using the active driver?s foreground and fill attributes. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_gboxfill	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -894,6 +915,8 @@ L0702:
 	retf
 _gfx_tandy_gboxfill	endp
 
+; Inverts pixels in the supplied Tandy packed-pixel screen rectangle. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _gfx_tandy_ginvbox	proc	far
 	push bp
 	mov bp, sp
@@ -911,6 +934,8 @@ _gfx_tandy_ginvbox	proc	far
 	retf
 _gfx_tandy_ginvbox	endp
 
+; Returns the number of driver-format bytes required to capture the requested screen rectangle.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_picture_size	proc	far
 	push bp
 	mov bp, sp
@@ -930,6 +955,8 @@ _gfx_tandy_picture_size	proc	far
 	retf
 _gfx_tandy_picture_size	endp
 
+; Copies the requested screen rectangle into a caller-provided driver-format bitmap buffer. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_capture_box	proc	far
 	push bp
 	mov bp, sp
@@ -1012,6 +1039,8 @@ L0802:
 	retf
 _gfx_tandy_capture_box	endp
 
+; Selects the Tandy packed-pixel driver?s bitwise-XOR raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_set_xor	proc	far
 	mov ax, word ptr cs:L091B
 	mov word ptr cs:L0B05, ax
@@ -1030,6 +1059,8 @@ _gfx_tandy_set_xor	proc	far
 	retf
 _gfx_tandy_set_xor	endp
 
+; Selects the Tandy packed-pixel driver?s source-copy raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_set_copy	proc	far
 	mov ax, word ptr cs:L0EEB
 	mov word ptr cs:L0E68, ax
@@ -1048,6 +1079,8 @@ _gfx_tandy_set_copy	proc	far
 	retf
 _gfx_tandy_set_copy	endp
 
+; Selects the Tandy packed-pixel driver?s bitwise-AND raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_set_and	proc	far
 	mov ax, word ptr cs:L0919
 	mov word ptr cs:L0E68, ax
@@ -1066,6 +1099,8 @@ _gfx_tandy_set_and	proc	far
 	retf
 _gfx_tandy_set_and	endp
 
+; Selects the Tandy packed-pixel driver?s bitwise-OR raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_set_or	proc	far
 	mov ax, word ptr cs:L091D
 	mov word ptr cs:L0E68, ax
@@ -1084,6 +1119,8 @@ _gfx_tandy_set_or	proc	far
 	retf
 _gfx_tandy_set_or	endp
 
+; Selects the raster operation encoded by the supplied graphics operation value. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_set_raster_op	proc	far
 	push bp
 	mov bp, sp
@@ -1116,6 +1153,8 @@ L091D:
 	or al, ah
 _gfx_tandy_set_raster_op	endp
 
+; Dispatches a picture draw using the active driver?s picture format and clipping state. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_gputpics	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -1124,6 +1163,8 @@ _gfx_tandy_gputpics	proc	far
 	retf
 _gfx_tandy_gputpics	endp
 
+; Transfers picture pixels from the caller?s bitmap to the driver screen using its native pixel
+; layout. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_put_picture_raw	proc	far
 	push bp
 	mov bp, sp
@@ -1252,6 +1293,8 @@ L0A46:
 	jmp L09E1
 _gfx_tandy_put_picture_raw	endp
 
+; Computes the source and destination row offsets and edge masks for a driver-format bitmap blit.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_prepare_bitmap_row	proc	far
 	mov ax, word ptr _gfx_clip_left_pixels
 	mov bx, word ptr [bp+6]
@@ -1320,6 +1363,8 @@ L0AD7:
 	retn
 _gfx_tandy_prepare_bitmap_row	endp
 
+; Blits one bitmap row using the currently selected raster operation and preserves pixels outside
+; the row mask. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_blit_row_rop	proc	far
 	assume ss:DGROUP
 	add si, word ptr ss:_gfx_blit_leading_byte_carry
@@ -1372,6 +1417,8 @@ L0B39:
 	retn
 _gfx_tandy_blit_row_rop	endp
 
+; Copies one bitmap row to display memory while preserving pixels outside the row mask. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_blit_row_copy	proc	far
 	assume ss:DGROUP
 	add si, word ptr ss:_gfx_blit_leading_byte_carry
@@ -1418,6 +1465,8 @@ L0B82:
 	retn
 _gfx_tandy_blit_row_copy	endp
 
+; Shifts packed bitmap pixels to the requested horizontal destination alignment. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_shift_bitmap_row	proc	far
 	push ds
 	push bp
@@ -1497,6 +1546,8 @@ L0C0B:
 	retn
 _gfx_tandy_shift_bitmap_row	endp
 
+; Dispatches an image draw through the active driver?s image format and clipping state. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_gputimgs	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -1505,6 +1556,8 @@ _gfx_tandy_gputimgs	proc	far
 	retf
 _gfx_tandy_gputimgs	endp
 
+; Transfers image pixels from the caller?s bitmap to the driver screen using its native pixel
+; layout. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_put_image_raw	proc	far
 	push bp
 	mov bp, sp
@@ -1893,6 +1946,8 @@ L0EFA:
 	assume ss:nothing
 _gfx_tandy_put_image_raw	endp
 
+; Shifts monochrome source bits to the requested horizontal destination alignment. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_shift_mono_row	proc	far
 	push bp
 	mov bp, sp
@@ -2030,6 +2085,8 @@ L1047:
 	retn
 _gfx_tandy_shift_mono_row	endp
 
+; Draws a line between the supplied endpoints through the mode-specific rasterizer. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_gline	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -2038,6 +2095,8 @@ _gfx_tandy_gline	proc	far
 	retf
 _gfx_tandy_gline	endp
 
+; Rasterizes a line directly into the Tandy packed-pixel driver?s display memory using the current
+; raster operation. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_draw_line_raw	proc	far
 	push bp
 	mov bp, sp
@@ -2171,6 +2230,8 @@ L1178:
 	retf
 _gfx_tandy_draw_line_raw	endp
 
+; Returns without drawing a tile; this driver?s tile callback is intentionally empty. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_tile_noop	proc	far
 	push bp
 	mov bp, sp
@@ -2182,6 +2243,8 @@ _gfx_tandy_tile_noop	proc	far
 	retf
 _gfx_tandy_tile_noop	endp
 
+; Returns without work from a reserved driver callback slot. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_tandy_reserved_noop	proc	far
 	push bp
 	mov bp, sp
@@ -2193,6 +2256,9 @@ _gfx_tandy_reserved_noop	proc	far
 	retf
 _gfx_tandy_reserved_noop	endp
 
+; Copies a screen rectangle from one display position to another using the Tandy packed-pixel
+; driver?s native pixel layout. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _gfx_tandy_move_box	proc	far
 	push bp
 	mov bp, sp

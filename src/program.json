@@ -10,7 +10,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "7debaeac71ccdd4ee74901b57d85ccea70f98ef3b9fb6ab9e34ac632214e4fdf",
+      "source_sha256": "3b4e7f790e634778926ef3341c0ef5854ce72bc7fe277f648bfc61f200f84165",
       "unit": "S00",
       "summary": "Builds the small map pixel tables used by the planar display driver. It also defines dither and palette data and the driver dispatch table.",
       "windows_group": "none (DOS only)",
@@ -35,7 +35,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "5e1789ea4b716cd7db51adf3672e86355272aa98c96ea23202172ac613f24d2b",
+      "source_sha256": "6810f29e29e9815bf1e5b9882cf2174ecf7b34fc83098c248130d31521d6e84d",
       "unit": "S00",
       "owned_code_references": {
         "owners": [
@@ -273,7 +273,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "e232b80138db4d9528933b798771bc97af6ee2236ad7134c53eebeabf7502eb3",
+      "source_sha256": "dbec709764022c3e0e2e9ee74fafa8f38bf31fc2c1ae719a75a112ab3aa2b1d9",
       "unit": "S00",
       "summary": "Sets up planar display modes and performs masked planar tile blits through a scratch buffer. It is the second object in frame 31AD and remains a separate file from the main raster routines.",
       "windows_group": "none (DOS only)",
@@ -334,7 +334,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "3becdec68a4ceba06061979d1d9046510f85f1f6e819d090a24f4c5ec9f2b0d7",
+      "source_sha256": "74ae5d904ca9857a224210765e15bd5606eb55cfe476e5249126bba149e35175",
       "unit": "S00",
       "summary": "Blits masked sprite images into planar buffers and tests rectangles. The window bitmap layer calls these entries through the display callbacks.",
       "windows_group": "none (DOS only)",
@@ -395,7 +395,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "071cb630cb5c2e2f67ded4de7ae2ef225b18ad5a28914b519d6bd65754401a4a",
+      "source_sha256": "c4e571ae884f7cf0025766a878a85e78319a5e9e816539f903db9272ad13cbc5",
       "unit": "S01",
       "owned_code_references": {
         "owners": [
@@ -460,7 +460,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "935de6c1b1d1d573b53e86cceeba3624cffda75b29ac8bb06e7a3c3ff15335ce",
+      "source_sha256": "f80f835220d42e7a7ce97d174d7286679c2e837469711f094bbe2ddf50f8c645",
       "unit": "S01",
       "summary": "Builds monochrome small map representations. Its four assembly entries belong to the same display family as the monochrome screen driver.",
       "windows_group": "_TEXT",
@@ -564,7 +564,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "17410c7b0b521224c099705ac3f2cbb9aecde57ee3d10c7dd62b43627ed69a5f",
+      "source_sha256": "a674a322e6cf0878be594d28d15b01746693945de1d202f6c0cdc35c55f505ed",
       "unit": "S01",
       "summary": "Blits masked monochrome sprites and tests rectangles. The driver selector installs these functions for every odd numbered monochrome display mode.",
       "windows_group": "none (DOS only)",
@@ -625,7 +625,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "1569c7e41b23fda495a700c405b761d58ac973c74aff350878b203bdbdc9a614",
+      "source_sha256": "5acfd0283221f9a2701dbe7b46ccade7e9fbf236bfcee50c4c8ab2deccb10c4e",
       "unit": "S02",
       "owned_code_references": {
         "owners": [
@@ -727,7 +727,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "7ea8db07ca336438a7c77843ec59bbb35351c84c4198b9fb6f47b42dfb885e5a",
+      "source_sha256": "59cf9fa295f9d0e4b2b00ff6467664603c87205b77013b68547d3875f99cfbe4",
       "unit": "S03",
       "owned_code_references": {
         "owners": [
@@ -907,7 +907,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "7811e93ed0e967c4ed6128be13a2258c0b11b3a1330293323d3df8e2ed453cf2",
+      "source_sha256": "57c573b1b5fd4a418bc68d7efcd1fa7430832d93c85b674b85c2651623718730",
       "unit": "S03",
       "summary": "Translates small map pixels into packed colour nibbles for the Tandy path. The two functions use adjacent high and low nibble colour tables.",
       "windows_group": "_TEXT",
@@ -937,7 +937,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "744bff415949cd59aa737291c5178f2f2224dfa90917fefd4a6322808ebab350",
+      "source_sha256": "3e379420e635a6548f7897b333e4898bea8bf5f9d5cde14ec42d7bd4dad6e9fb",
       "unit": "S03",
       "owned_code_references": {
         "owners": [
@@ -1398,7 +1398,7 @@
         "/Oe",
         "/Zi"
       ],
-      "source_sha256": "8281d4c1ace1b8242d58f138870e442f619cefdc3785341f7084a4f7b22e13bf",
+      "source_sha256": "62b93e00157f7284983a8eccfaaac0e1f42396492888a501e595f7d3aa45f4b7",
       "unit": "S06",
       "summary": "Runs the back yard simulation, including the boy, bird, cat, dog, mower and rain. It also advances yard colonies and swarms.",
       "windows_group": "SIMTWO",
@@ -1758,7 +1758,7 @@
         "/Oe",
         "/Zi"
       ],
-      "source_sha256": "f32f3bc580e5f81fea1b1d7175d47fd49a49b3d0fc06dff48ecc40bdad845149",
+      "source_sha256": "8824960dd9ae2e0a3a89e86552e8d94de521557699616f2265a4cda15ffdadf3",
       "unit": "S08",
       "summary": "Initializes simulation variables and generates the yard, maps, nests and starting ants. It also constructs the tutorial starting world.",
       "windows_group": "SIMTWO",
@@ -2048,7 +2048,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "cb279fa41a2005874ee38eb868e30eb0d5916cb0e9367ed1655e0bc89b140f3f",
+      "source_sha256": "b38d7a76b01246825c389874366d77a07eaa49bcfc7dffd4bb7d0a08c191630f",
       "unit": "S10",
       "summary": "Draws and tracks pull down menus. It formats menu text and dispatches selection while checking the menu data length.",
       "windows_group": "unknown",
@@ -3041,7 +3041,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "a06cd14dbd3ef62ac800deff142ed2948d3044a1dcc913afa31012cd7a313df0",
+      "source_sha256": "d7e1c5131ca97f05a160ca4998103b4c4d5aeef0373e6c914f572ecf1491b784",
       "unit": "S17",
       "summary": "Initializes menu bar data and fixes up its pointers. It calculates item rectangles and applies menu colours before drawing.",
       "windows_group": "unknown",
@@ -3111,7 +3111,7 @@
         "/Oe",
         "/Zi"
       ],
-      "source_sha256": "f17fafb3624867064a7e06308e3b91082b3b50a5fdd8a6422a240dad1e8ccc93",
+      "source_sha256": "bbc70f4e48eea88ceee171bf6bec1a1a9582259164099294cf0ccdb6d68924c4",
       "unit": "S18",
       "summary": "Builds house and yard patches from map cells. It lays out floors, household fixtures, rocks and yard terrain.",
       "windows_group": "SIMONE",
@@ -3443,7 +3443,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "72128211dc26e049271f21fc2d4158de00dc34a4ba870743ad7bbbb4e376395f",
+      "source_sha256": "99897e57dd4aaded5d6b302e70848336e2634a637995b2029cc7a3200a8e06eb",
       "unit": "S20",
       "summary": "Loads the fonts required by the display modes and provides empty driver hooks. The graphics selector chooses these setup functions along with the raster driver.",
       "windows_group": "none (DOS only)",
@@ -4478,7 +4478,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "a63bc97a187f90fe5bd0d958c0da1509a2e3a005edbbe82917b0f04dd9c2d678",
+      "source_sha256": "319d5f2649646c28c99849dfb85a6c6dbedf80a057cae3f5576824e54c5fa8eb",
       "unit": "S25",
       "summary": "Advances ants in the black colony nest. It includes nest entry and exit, fighting, feeding, digging, eggs, the queen and recruitment.",
       "windows_group": "SIMANT1",
@@ -4810,7 +4810,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "4021360df38a67a85e3d7cfd6fc322e0ab1f35d3c7d4a689f9e5f4753804c63a",
+      "source_sha256": "2cda47527ecae899b85a8f9a66ddc622393ea91ef4570fc9790b6c0aab60cff3",
       "unit": "S25",
       "summary": "Advances the player yellow ant and chooses its movement directions. It handles nest exit, fighting and fight animation.",
       "windows_group": "SIMANT1",
@@ -5015,7 +5015,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "ef5ba765f86bd64322efa9562f654b38a29c8ec1388ee87a8267db9e839a0e8b",
+      "source_sha256": "9f5db959bd199d285489cab933f0fc8322a6f723b1bf86112887e7496f21ecc9",
       "unit": "S26",
       "summary": "Tracks window zooming, dragging and resizing. It constrains the resulting rectangles to the screen and uses the resize icon.",
       "windows_group": "unknown",
@@ -5439,7 +5439,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "4d2065032dbcd7dd17494773c4e6e6148b91bd7c48d69f8b74ecf296760b3c1f",
+      "source_sha256": "7927bdedda7bfb4e6936641d279d2563b573f6595c95518d9822864675e5d7ea",
       "unit": "root",
       "summary": "Loads song resources and decompresses sampled sounds through a database hook. It also manages the sample free list and releases sound resources.",
       "windows_group": "unknown",
@@ -5690,7 +5690,7 @@
         "/Oe",
         "/Zi"
       ],
-      "source_sha256": "a435e894a473eecf33cf19f3a7897f407c3d9b7837b7fd340404892146468228",
+      "source_sha256": "bb49ef6c127433330dcf6583a0bbd35fd585e0581c14676716696b774c8f86cb",
       "unit": "root",
       "summary": "Provides the simulation random number generators and seed management. It combines an LFSR with the C runtime generator and timing based seeding.",
       "windows_group": "SIMONE",
@@ -6070,7 +6070,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "1ff4753951fc6ec21a2d58b78183884692a809463c7655345894a45d61d4a3c6",
+      "source_sha256": "b961bf43eb6d5b51f4b881c50db84feab55f776bb5fad9c2b5b193521d229734",
       "unit": "root",
       "summary": "Provides the game facing sound and song interface. It initializes the sound driver shell and forwards start, reverse, completion and control requests.",
       "windows_group": "GR",
@@ -6419,7 +6419,7 @@
         "/Oe",
         "/Zi"
       ],
-      "source_sha256": "da35e1c9095442bfd6b43f2a99966ce60caf1421fb98a96543a873ee129794b0",
+      "source_sha256": "9bfc38a18a7ba7dbf5f86de757832e584c9de600db4ebd395c773036807a3374",
       "unit": "root",
       "summary": "Contains BlockMove, a debug byte swap dump and barrier level setters. These unrelated small helpers remain together because they share one original code module.",
       "windows_group": "SIMTWO",
@@ -6559,7 +6559,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "ef57ee65de23da25431b7d30608a4bbf4ac14407df30832ea29eda8b96e81371",
+      "source_sha256": "da46a2b7ebdd6f3f3b48a3ad42dfe83c22f6f97243610e3b8d63f0dcea185922",
       "unit": "root",
       "summary": "Loads startup resources and prepares game string lists. It provides the resource string lookup used by the interface and simulation messages.",
       "windows_group": "SIMONE",
@@ -6909,7 +6909,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "4794d732797d11f6963b5e4a2e91532ef9608896ca61fd4f21f357c6a0bfcebc",
+      "source_sha256": "530621e7dd770a60d4fdd6dcfc35be64acb9a758b6d265bda2b0320851ba8fb1",
       "unit": "root",
       "summary": "Runs the main ant simulation and the surface ant list. It advances scent, feeding, reproduction, foraging, recruitment, combat and nest transitions.",
       "windows_group": "SIMANT1",
@@ -7271,7 +7271,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "dbda63a8b325f9f544c6516a8154ea8541e984f63d7d1d2da68d6579ae0fbc8a",
+      "source_sha256": "ba3a1ac8dd1bbb4e897f3f655cf111cec81f0e986487a3f13f78c09b9ec1254d",
       "unit": "root",
       "summary": "Updates the moving surface creatures tracked by the Sow arrays, ant lions and the pill bug. It maintains creature lists, movement and the pill bug tile map.",
       "windows_group": "SIMTWO",
@@ -7532,7 +7532,7 @@
         "/Oe",
         "/Og"
       ],
-      "source_sha256": "c0c7600cd1fa594a6c74526e5fac51378b22afcd002bf818f2963b65faa9d1b4",
+      "source_sha256": "93908e926770765b2731e44b7e77acbec08130c45b7ce2b974838749c821086f",
       "unit": "root",
       "summary": "Updates ant counts, water, food and eggs. It also supplies direction, distance and nest entrance helpers used throughout the simulation.",
       "windows_group": "SIMONE",
@@ -7823,7 +7823,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "30e57bc1a57107f00bffb974695c898469a38e10a1e038afbb1f95f9d65912b2",
+      "source_sha256": "160c0daf9bd085373f23952df71cf5168a03312c906702f830b06e984cb19a1a",
       "unit": "root",
       "summary": "Initializes and advances the spider and scans for prey. It tracks targets, queen hunting and spider death.",
       "windows_group": "SIMONE",
@@ -7952,7 +7952,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "b9cedf0a8c8133a079b2ff9ccd2d5c8be261c982d914ce454727bc21904da91f",
+      "source_sha256": "f2cd4d1ed0db792907b039dcaee0d3c1b9e512fe2f5095e199a60762e964818d",
       "unit": "root",
       "summary": "Creates and advances the red colony initiator ant. It selects new tasks and the best directions for that ant.",
       "windows_group": "SIMANT1",
@@ -8064,7 +8064,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "62b38f5c2023f7a13555e97d1c0d7a7a701c1f50679414da2392b57eeaa9d877",
+      "source_sha256": "a505a086b39a8a24587b9ad57de702d0aca4c9f36b5834f99c87f1d6268a45dd",
       "unit": "root",
       "summary": "Runs tutorial lessons and advice feedback. It selects the next lesson and delivers the corresponding instructions.",
       "windows_group": "SIMTWO",
@@ -8175,7 +8175,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "46f9fc7a4d81271b98f37c8358c8e27567bec929f39c56c049ef737234474840",
+      "source_sha256": "b3a635e016a4848ef2ca01b5125eaecbda52e35b5323ce2a29404aff8be96c99",
       "unit": "root",
       "summary": "Maintains surface, black nest and red nest ant lists. It compacts, searches, adds and removes entries and handles drowning or hole exits.",
       "windows_group": "SIMONE",
@@ -8417,7 +8417,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "53f28d190e437b1eb4fca0239194e722f5847521eff930abb7f6530aa3423cd4",
+      "source_sha256": "526f6b48bf0d40e6efab325574c826ce27e5bab7e03c7d8d92a0783e45d8c016",
       "unit": "root",
       "summary": "Advances ants in the red colony nest. It handles nest movement, fights, food, eggs, the queen, tail following and digging.",
       "windows_group": "SIMANT1",
@@ -8749,7 +8749,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "a83e9053cbcc6f54ac4172ec2ddad503e4bee1c6455962d548e0a4364488a34b",
+      "source_sha256": "302643810de341c46b44d8c73f8e7c07a9fd0efa127ea791775598a511b062e8",
       "unit": "root",
       "summary": "Queries and updates life and terrain at map locations. It also implements the yellow ant interactions for carrying, eating, dropping, targeting and exchanging objects or lives.",
       "windows_group": "SIMONE",
@@ -9351,7 +9351,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "bd242ec1b76c35a16e996eb0f4788dd6852e611eb145cddb20cebcfad1f8b77f",
+      "source_sha256": "344bf3e9467251bf311b447fd7efb2c4f610e7db064302039726ca0f3cb7912c",
       "unit": "root",
       "summary": "Selects colony strategy, caste production and ant activity modes. It recruits ants and chooses movement directions for foraging, defence, alarms and nest return.",
       "windows_group": "SIMTWO",
@@ -9623,7 +9623,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "288b97f7181c8d7d05ed0a65a169b4770303e43963ea9b32d53de87937a8163b",
+      "source_sha256": "9108fa4c017183d17f760b61152f1a5eb67d026dde9ac7646a45c382822945ff",
       "unit": "root",
       "summary": "Updates colony scent and alarm maps. It fills nest holes in the scent representation, smooths alarms and decays pheromone levels.",
       "windows_group": "SIMANT1",
@@ -9845,7 +9845,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "69775caf92bf4a0c0b4cfd3248c2850c3525e4149796cdf140db1f8a12b56fb2",
+      "source_sha256": "b729339486126dd1b908fc50f5addd69a0f5346beb950c781396c480e6f95065",
       "unit": "root",
       "summary": "Creates nest entrances and digs or smooths tunnels. It updates both colony maps and fixes their exit maps after terrain changes.",
       "windows_group": "SIMONE",
@@ -10147,7 +10147,7 @@
         "/Og",
         "/Zi"
       ],
-      "source_sha256": "77d81d23f42b85382e91936a703b87ec05423b0817ee6e656d59204d1daa0895",
+      "source_sha256": "a9b7ef82d62e2a9805c705c77d349f5fc54b564ddafcf9528ade4ebdd1893bb1",
       "unit": "root",
       "summary": "Constructs speech balloon images from text. It converts their monochrome masks into the colour formats required by the display modes.",
       "windows_group": "GR",
@@ -10235,7 +10235,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "14b82c37a50168a006c88d2a147e5983a8c88a4fa75df45fb59d991e6b47f094",
+      "source_sha256": "6e153688f5d0fc7ac8398ed76868dd892519bcdb46e70a6d596a922b7b31b23a",
       "unit": "root",
       "summary": "Fills balloon bitmap rows and moves text into their masks. It also converts masks for the Tandy representation.",
       "windows_group": "_TEXT",
@@ -10270,7 +10270,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "fb8a2c0324b2c536297e98a276a47425f8b6a254a205d3a389aae59d8fd52e6d",
+      "source_sha256": "6074f32ccf74a9ad3d5857c39ef21bcff18c9791032d516a64554b7e1cb0d662",
       "unit": "root",
       "summary": "Draws clipped lines using Bresenham stepping. It dispatches to bitmap plot routines for each display format.",
       "windows_group": "unknown",
@@ -10363,7 +10363,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "08e65ff789577c36b57d577b9a29ed267545544e3d7cb10559af0bf0909015ec",
+      "source_sha256": "f5b45656e7794fd91dbb37d7aba1924b0a43a4b6f1c3ef615883ffb445fa2527",
       "unit": "root",
       "summary": "Implements the relocatable memory manager and its handle, lock and allocation APIs. It also provides malloc style wrappers, discardable blocks and memory diagnostics.",
       "windows_group": "GR",
@@ -10393,7 +10393,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "e4af02e6e41e0329be3ab04ddec1c1b026893f3407b0181705c3a7c880519e1f",
+      "source_sha256": "29ab3d912a93c6a94e45247cae475775b3aab4d699d078a979e6398e30e2bacb",
       "unit": "root",
       "summary": "Copies large blocks while stepping through segment paragraphs. The same assembly file also probes Tandy video memory and computes a checksum using 386 instructions.",
       "windows_group": "none (DOS only)",
@@ -10538,7 +10538,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "93d72914b824fa911be0182fc750b24e0e75d08351c4af10f9ad7467885d6ec7",
+      "source_sha256": "3b2da78da0d0ed325d5f85631dda80e442b51151147cce41450351615aa2f983",
       "unit": "root",
       "summary": "Wraps LIM EMS services for allocating, mapping and naming expanded memory pages. It detects the memory manager and establishes the page frame.",
       "windows_group": "none (DOS only)",
@@ -10603,7 +10603,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "84343074832faae14d24d0e1b0b9035c3d6ffe89cdc5a7e185be34c448f13bcd",
+      "source_sha256": "0744e5e7a492e077af6d066bda5421d882c35bf0ccb0444c576c61f0b7c2b4c5",
       "unit": "root",
       "summary": "Opens and searches database index files. Create and write-side index operations are empty in the read-only DOS game.",
       "windows_group": "SIMTWO",
@@ -10714,7 +10714,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "e0017f4cb387ccb37dc3070e95017356e59149c0d51b4aed04ff5d007477aa82",
+      "source_sha256": "2aa3f1dd1bedf314885bcf88c58d2682586fb2e7042a324308f87f555bd3349d",
       "unit": "root",
       "summary": "Reads database records and decompresses their contents when required. Add, delete and pack operations reject writes in this read-only build.",
       "windows_group": "SIMTWO",
@@ -10743,7 +10743,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "93ff93d59cf4aa6561d1a24e399a29432daa8a186c00351a59dff4e516df1a40",
+      "source_sha256": "60ff143292b897fb2ef3ee860d21bb8abb463ac704a2abd0280f01fd230c8115",
       "unit": "root",
       "summary": "Reads database files through an EMS page cache. It tracks cached pages and validates handles before returning record data.",
       "windows_group": "none (DOS only)",
@@ -10812,7 +10812,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "22074a15d50b4f769f97f8879b6ecaf284005b13ed3c6c0f5682ca6ceca5c9c9",
+      "source_sha256": "91a4e2dcc4b514ff15cdcacf7284ce6440390b723878726a45a5d879851ce28f",
       "unit": "root",
       "summary": "Opens and closes the database data files and manages file handles. It also formats DOS file errors for the application.",
       "windows_group": "SIMTWO",
@@ -10934,7 +10934,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "e5cbbb52e91c4018d5d1efbca38db162cfa0d7a818654cf69a0b786c4488ad4b",
+      "source_sha256": "99d25e8906dc60701546a6aecd0134480db38cc005d24d7e2551cb57b626f13b",
       "unit": "root",
       "summary": "Provides the database object loading and lifetime API. It selects databases and connects object handles to the cache, including purge, release and unhook operations.",
       "windows_group": "SIMTWO",
@@ -11106,7 +11106,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "08a64ac8df0acda9509078780e61a2dfaaad80ffc60318c75b78bb1cd5377281",
+      "source_sha256": "39f9a0e7a7d10035fd24486b8a1b9bc25c04a7a767e5d78c449ec16722810267",
       "unit": "root",
       "summary": "Maintains the resource object cache lookup table. It adds, finds, removes and ages entries and invokes cache hooks.",
       "windows_group": "SIMTWO",
@@ -11284,7 +11284,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "14850040772c65ac5f58ca9df1c1bd916eb7fa1d792583f3d87762c84a81e2b8",
+      "source_sha256": "432cdb87fa60d1a20c120eb349261303d837f571cbdb66e89734fbbcf0e65e92",
       "unit": "root",
       "data_frame_references": {
         "target_segment": "_DATA",
@@ -11488,7 +11488,7 @@
         "/Og",
         "/Gs"
       ],
-      "source_sha256": "340af5ee4f87b633b6e1f96b5f21bb200c9b25f66d16e803b2535be22acc15ab",
+      "source_sha256": "dfa522ed487cdd95bc3e7944c45ee12fa18d4b59aa32cdf0fca1ba2ec35f5729",
       "unit": "root",
       "summary": "Loads mouse cursor pictures and masks from the resource database. It installs or changes the selected cursor shape.",
       "windows_group": "unknown",
@@ -11523,7 +11523,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "a55756ab566d2e1e108136529f55d0d42d9b8ccdfa59acdb75764bed34a523be",
+      "source_sha256": "4c4c2392b67ec21aada89eaa315b027c2f68fd6f06e2665c375fd5728d3977a2",
       "unit": "root",
       "summary": "Provides video BIOS operations and low level bitmap and text entry points. It includes palette and pen colour handling and accented character folding for the small font.",
       "windows_group": "GR",
@@ -11703,7 +11703,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "faa2de6a1bc74bfe11027ecc834b3ad31e822f2c23734995ebd2a112216a27a0",
+      "source_sha256": "dd4fad4088929bd7da210ed7a03d31aa1582a14d325282bf47e941399885c78f",
       "unit": "root",
       "summary": "Implements DOS mouse, keyboard and timer services. It owns the input queues, hot boxes, cursor save buffer and interrupt handlers.",
       "windows_group": "GR",
@@ -11898,7 +11898,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "d633bad6b3ca720f589fb024c8a760be5a031213ac25fafada3e391f9ffdad7e",
+      "source_sha256": "5a28b17b2a22dd3cd1fcac58449ef4b0e2f1a88e392dea785e64362a5c4f9e67",
       "unit": "root",
       "summary": "Displays fatal errors, alerts and confirmation questions. It also handles DOS critical errors and timed waits for these dialogs.",
       "windows_group": "GR",
@@ -11981,7 +11981,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "2e1ca2b427811828f2b200e0ff214870f2e600967a24aa888870dcbfebde1fc0",
+      "source_sha256": "7ca99d37c345de8c872ef20825d5a37db2dbdc6b079411cd49b9b4240096ad7b",
       "unit": "root",
       "summary": "Draws screen rectangles, outlines and frames using character cell coordinates. It saves and restores rectangles and draws packed pictures.",
       "windows_group": "GR",
@@ -12205,7 +12205,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "9c9d1b6531c6e2b46f8ccf9882d142ea0f9b143a95ed8cf0ffec883dc7c01aae",
+      "source_sha256": "2dcc52420e8a0238b23df3c1aa2796ee05568e4010990aed4cd985e50b325428",
       "unit": "root",
       "summary": "Clips rectangle drawing operations against the current rectangle list. It decomposes the visible intersections before calling the drawing operations.",
       "windows_group": "unknown",
@@ -12276,7 +12276,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "e409b63d3f822a0e2c0222710dd0d0f02ec50f33f910e1f0d589563b12317894",
+      "source_sha256": "bcf1ee4f5a6c7c25534b4a63649d83e81475b77a365f712d1fb60b5723aa13b0",
       "unit": "root",
       "summary": "Maintains window clip regions and their rectangle lists. It implements include, exclude and push or pop operations on the clip stack.",
       "windows_group": "ANTEDIT",
@@ -12316,7 +12316,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "e61b36cc65b1808f1ede55868d990c07920e3fe0ad980386f0ae72d419fb8974",
+      "source_sha256": "781ce42cfffc4d6a6d18f106249d91cbf561e333055433b4caa0785ebe170f9a",
       "unit": "root",
       "summary": "Reads BIOS ticks and keyboard state and installs a Ctrl-Break hook. The same module contains a byte swapping copy helper.",
       "windows_group": "none (DOS only)",
@@ -12377,7 +12377,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "d766887d127f085734b239440b601888d59e401f9ab0da7a9757d87004ea6ac5",
+      "source_sha256": "24ab0f895dab582d183fb5de1a81ebd857ff832f23e660fd15952bcb1b840823",
       "unit": "root",
       "summary": "Matches wildcard filenames and queries directories and drives. It also contains checksum and register test helpers from the library identified by its copyright string.",
       "windows_group": "none (DOS only)",
@@ -12442,7 +12442,7 @@
         "/Og",
         "/Gs"
       ],
-      "source_sha256": "6abb8be834a214298609a23b63ec2d6f66b9a3de5521cea0e2a5d4fa40f9f313",
+      "source_sha256": "25f9b7870cfd685ddf03a65d9972aac7a3123c60f8745c457c1f0aab8d55e6d6",
       "unit": "root",
       "summary": "Measures and centres text blocks. It also includes delay and fatal text helpers in the same module.",
       "windows_group": "unknown",
@@ -12512,7 +12512,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "1d081d8d513f01d8db080ea16847617d471a11b39df9701fc6765cdca86f0f76",
+      "source_sha256": "a7f56c212268eb172390e062b2083ab4237a5c2ca4c51c56386c620958d9b0cb",
       "unit": "root",
       "summary": "Fills a quadrilateral one scanline at a time. Its edges advance using 16.16 fixed point arithmetic.",
       "windows_group": "GR",
@@ -12591,7 +12591,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "c4f432a38f9ec0e3372b435904cb0a730a8b71ea2821357181a110267914bff3",
+      "source_sha256": "220b533d374f2611e3cbb2ecd76d29c97a1f36237f0bf36ce5877d77075da6ef",
       "unit": "root",
       "summary": "Draws a string with the bitmap font. It folds accented characters and supports underlining.",
       "windows_group": "GR",
@@ -12670,7 +12670,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "0c926390b2e8d0df2c038f4180f5e35ee39619a018890703e9cc1731e2ff4907",
+      "source_sha256": "a058c437217c8385309d5de1e3cc87fc8ce43615017a9317fcbdd90fed41a9c3",
       "unit": "root",
       "summary": "Provides menu bar and menu item state helpers. It also contains timers, mouse position and button tracking functions used by the interface.",
       "windows_group": "GR",
@@ -12715,7 +12715,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "1e4df31f874196dcc2a7cbcc86c4e0669cbb17c436163a63b865472ced82fc27",
+      "source_sha256": "b7f9c181b9b0b5f4ce3d1ecb68d3fe349e4ee0ae4b3e15a0c094ed31c6b4603a",
       "unit": "root",
       "summary": "Identifies the graphics adapter and selects its display and resource drivers. It installs the screen and sprite callback tables for the chosen mode.",
       "windows_group": "none (DOS only)",
@@ -12744,7 +12744,7 @@
         "/Og",
         "/Gs"
       ],
-      "source_sha256": "0f9753731334040148e23c3ee8d1ec5126d242ba5030ecfad6faa8f55c24d72e",
+      "source_sha256": "cbd7009f51a79cf409f95aa8052079c34c7aa6265b0363c286b6b41bd8c31a0a",
       "unit": "root",
       "summary": "Provides window object text and bitmap helpers and resource loading. The file also includes delays and display format sizing helpers.",
       "windows_group": "GR",
@@ -12774,7 +12774,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "d6ecb0c24bd64a0c56efa142ae546ca8c2fb3522c21110ebd3bea8a16605df92",
+      "source_sha256": "99cc88bce5bc938c2626a4633b4ce7f6d8524382d1b32ace1aa82fee5b48f410",
       "unit": "root",
       "summary": "Loads window resources and opens or closes windows. It manages window stacking, swapping and draw hook installation.",
       "windows_group": "SIMTWO",
@@ -12824,7 +12824,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "18f65d7d6c6b7ee61dd1fae6d053776975b2683d9303a2032b39cf0495f6975e",
+      "source_sha256": "689e516d80354faad69d97c65c8df9d6aefb1dc2925976d4028fa6583f853ec2",
       "unit": "root",
       "summary": "Fetches and dispatches window events. It handles proximity events, queues and event flushing.",
       "windows_group": "SIMTWO",
@@ -12948,7 +12948,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "668b5e000262046279bbcb6f796c6ad947974f6339c2f0aacd4a32fdf9bd8e46",
+      "source_sha256": "682bdb9bf899843e27b701a1ab8ec47413b302bca9dd3bfc0dbe05b1b31ca690",
       "unit": "root",
       "summary": "Draws window frames, titles and objects. It includes colour selection, string justification and button border helpers.",
       "windows_group": "SIMTWO",
@@ -13182,7 +13182,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "199122d8af5281027a407f033acaaf8f5937c7f167d1ebf8a3cc634b074f3c49",
+      "source_sha256": "b21c35da8c014e87a4309ee44a1f3fcab668a44bea278d5cbf19e1760462903b",
       "unit": "root",
       "summary": "Updates window object selection, visibility, formatting and bitmaps. It also draws object text, bars and proximity menus.",
       "windows_group": "SIMTWO",
@@ -13212,7 +13212,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "7b0462d8482ea1dfb89fb1a4ed6787c5ebd6d63b991738faa3c060119989357e",
+      "source_sha256": "2db339c95b8e0afabaefef6a8f463251fb1ef81145b07bcf6d9bd1d057e22fae",
       "unit": "root",
       "summary": "Locks and unlocks window resources through nested access. It checks window numbers, discarded handles and lock depth.",
       "windows_group": "SIMTWO",
@@ -13343,7 +13343,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "62d4f817a8948e2d3653a6a342a23283836c2c79aef83a850de1b373afdca054",
+      "source_sha256": "60c093f4467deecb5ff8933c9ad47f615e6f11283aaffc52bec1029d1912b121",
       "unit": "root",
       "summary": "Implements list box and slider window objects. It calculates elevator geometry, draws controls and handles list movement and slider events.",
       "windows_group": "unknown",
@@ -13373,7 +13373,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "590c9e58050af619affdf5201113a9224c518530ae5c02cb30e546bdf79bc1e9",
+      "source_sha256": "d61c46346f8cfb0be97f050e64ba5812794114d4e7375578d61eee07b9a3998a",
       "unit": "root",
       "summary": "Selects the current font and prints strings with it. It initializes the display fonts and manages their output buffer.",
       "windows_group": "GR",
@@ -13492,7 +13492,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "1e06bf3c3d5d6ec69d2c532a0dfec5ae5193bcbc45009aa5f75678a23e12bc2c",
+      "source_sha256": "8c7b7b7ce59e59be39ca3e13db4f279435a301e95b6535a06dbc1d9b1c4e1d3b",
       "unit": "root",
       "summary": "Searches bytes, expands packed two bit pixels and inverts bytes. It also contains a breakpoint stub.",
       "windows_group": "SIMTWO",
@@ -13591,7 +13591,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "a550603005ce694fb0c62d4e371446e9399029c289a41610cc16edf0474099c4",
+      "source_sha256": "50e6833c40a677fffdee7d33f0732f0a7b5db508e091d5dc392a9e445d3b72a4",
       "unit": "root",
       "summary": "Locates window records and objects and fixes up their pointers. It computes object rectangles, automatic sizing and layout values.",
       "windows_group": "SIMTWO",
@@ -13764,7 +13764,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "9ec680ca113376e22d184080da1a7b5d989c12ea79e1db0c287fbd66635b5191",
+      "source_sha256": "40d99f6808c908584f2c48c1e55366ca7a3171a7a3a9611a59d8d6abcfba9c73",
       "unit": "root",
       "summary": "Draws bitmap resources at window objects. It also prints text inside a rectangle and handles picture buffer formats.",
       "windows_group": "SIMTWO",
@@ -13874,7 +13874,7 @@
         "/Od",
         "/Zi"
       ],
-      "source_sha256": "b4cb1fa66ff656de5ef2ece16c28b09be34adf9f3c345b07526fba76be2e1f4e",
+      "source_sha256": "d8cc831c4f1ceded8b54724cd4a5ae516071bda1141a2434f59f6bf96c1e7da6",
       "unit": "root",
       "summary": "Loads Macintosh format bitmap fonts and converts their byte order for DOS. It measures strings and glyphs and builds text images.",
       "windows_group": "SIMTWO",
@@ -14010,7 +14010,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "c15bd8f627a608b741409fbc6bba5061cdcad0bab2173981f04165c60785f21e",
+      "source_sha256": "905b2b24b0a165731f26ad1de60dfef2f84a42519a054e0e62f6f9ae04024ac7",
       "unit": "root",
       "summary": "Blits bit aligned glyphs between far bitmaps using OR operations. It also clears the destination byte buffer.",
       "windows_group": "SIMTWO",
@@ -14099,7 +14099,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "379115a64f6e2ba1c386b1f6e90771df926d353aee442e117f46118d62c3921b",
+      "source_sha256": "356f1ed5f9cec0f3c6bd71a2dcd7c4f5204f318e289aac4bf86c16263d838457",
       "unit": "root",
       "summary": "Manages animation object sets, their positions, priorities and backing buffers. It composites changed objects and restores obscured screen regions.",
       "windows_group": "GR",
@@ -14283,7 +14283,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "19c7e39ec69f95ebfd245626023ee5e4db33268e5e4c9769e09dbd872c3190ed",
+      "source_sha256": "d831b42af3634cecfb5b8b8609833b491e9bb608b95a05c12d6b72e32ec4af69",
       "unit": "root",
       "summary": "Contains six empty debug entry points in the DOS release. WinPrintf has a named Win16 counterpart; the other stub identities remain uncertain.",
       "windows_group": "GR",
@@ -14312,7 +14312,7 @@
         "/Og",
         "/Gs"
       ],
-      "source_sha256": "f682edd067d1d4fd11007a5f4451a5126b7f19819d2618243f386ad74cb6c848",
+      "source_sha256": "33f44c2d1bffc42d3eb467115bcc617297b425d445df00e65d8eeec7a3019f9f",
       "unit": "root",
       "summary": "Selects sound devices and builds their channel tables. It initializes and dispatches the voice backends used by the sound driver.",
       "windows_group": "none (DOS only)",
@@ -14347,7 +14347,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "b85c4cb6a10a5917eaeae08cbffd4eb05e0a8b9ca418b5c8cc1a1146e4a0a6a7",
+      "source_sha256": "0e96c1f5a753f812eebccea0981660f728d7d33aba70c7a8a0d91559292234bf",
       "unit": "root",
       "summary": "Controls AdLib OPL2 voices and their instrument settings. It converts note, pitch and volume data into chip register writes.",
       "windows_group": "none (DOS only)",
@@ -14478,7 +14478,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "700d21a3b52b7b1e7a871e89a8fd60b4ccdb266c7a70f38f8555165111ffab28",
+      "source_sha256": "d4d878801883e32cfdd469190e6db142e0de65d18718004c1bf02bb30b473840",
       "unit": "root",
       "summary": "Loads and advances MIDI songs and their tracks. It decodes timed events and sends notes through the sound driver channel layer.",
       "windows_group": "GR",
@@ -14508,7 +14508,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "0422a587b5434c4010c662505c76508ad4703eec8e7dfb39de4fdd4231d1efb1",
+      "source_sha256": "ed3634e105ada25320767028f139e153675d5547630033638c72c1b3f520901e",
       "unit": "root",
       "summary": "Mixes sampled sound channels in the timer interrupt and sends the result to the selected output device. It also schedules the MIDI sequencer on a private stack and chains the old timer vector.",
       "windows_group": "none (DOS only)",
@@ -14687,7 +14687,7 @@
         "/Gs",
         "/Zi"
       ],
-      "source_sha256": "8fc6597f897d0936d7055a670ff159ba0212414e1194a1186952d00b8535a954",
+      "source_sha256": "403d1a500a74ee53837c75c286be5e20c5e9c331e77a72c652b67647079d5a03",
       "unit": "root",
       "summary": "Allocates MIDI voices and maps instruments to channels. It sends melodic and percussion events through the MPU-401 output interface.",
       "windows_group": "none (DOS only)",
@@ -14783,7 +14783,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "4af72128d9bfb01b8aaa01a936e0d540fdbb29df44ce7891df77241e77e30884",
+      "source_sha256": "836714f2bcd81de758ec50620e6f64f71486d5147a60f17f463d0f283efb002f",
       "unit": "root",
       "summary": "Probes and writes a sound chip through index and data port pairs. It keeps register shadows and checks writes by reading back the result.",
       "windows_group": "none (DOS only)",
@@ -14979,7 +14979,7 @@
       "flags": [
         "/Mx"
       ],
-      "source_sha256": "8db47b092f178976f7c008e2bea360ce683a13166504538c5756497fc7fba9b5",
+      "source_sha256": "dede89ab920a796cf6bb588ed2a867ee3d67a2eef0773ca3584e91b5274087ac",
       "unit": "root",
       "summary": "Provides ten far jump entries into the memory manager. The database reader calls these hook addresses instead of the underlying allocation functions.",
       "windows_group": "none (DOS only)",

@@ -17,6 +17,9 @@ extern unsigned char far AlistM[];
 extern unsigned char far AlistS[];
 extern int far RedTask;
 
+/* If BpopT>=30, convert the last red surface entry into a soldier initiator regardless
+ * of its previous caste/mode; reset its S, RedTask and RedInitOn. No RNG or Life update
+ * here. */
 void far MakeRedInitiator(void)
 {
     int index;
@@ -59,6 +62,10 @@ extern int far IsYellowAnt(int life);
 extern void far YellowFight(int a, int index);
 extern int far RandTurn(int dir);
 
+/* Maintain red leader coordinates and task, then take a greedy surface step toward its
+ * destination. A failed direction takes S(10) to reconsider task; friendly collisions
+ * use RandTurn (one S(8)), player collisions invoke combat. Update list/Life; task
+ * selection adds conditional S. */
 void far DoRedInitiator(register int i)
 {
     int y;
@@ -117,6 +124,10 @@ extern int far CastePopR[];
 extern void far UnRecruitRed(void);
 extern void far RecruitRed(int count);
 
+/* Release current red recruits, then with a surface player test S(32)+64 against player
+ * X and conditional S(10) against black recruits to choose pursuit. Otherwise offset
+ * LastFoodDrop and recruit a fraction of red adults; write RedTask/destination and list
+ * modes. */
 void far GetNewRedTask(void)
 {
     int redPopulation;
@@ -154,6 +165,9 @@ extern int far TileCanBeMovedOn(int plane, int x, int y, int fromPlane, int from
 extern int far GetLife(int plane, int x, int y);
 extern int far IsClearTile(int plane, int x, int y);
 
+/* Choose a traversable surface neighbour strictly reducing squared destination distance,
+ * preferring clear unoccupied candidates. Return -1 at the goal or -2 without
+ * improvement; no RNG or state writes. */
 int far GetRedBestDirs(int plane, int x, int y, int a, int b)
 {
     int best;

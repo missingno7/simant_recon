@@ -47,6 +47,8 @@ KBD_TEXT	segment word public 'CODE'
 	public	_kbd_restore_ctrl_break_vector
 	public	_kbd_install_ctrl_break_vector
 
+; Reads and returns the BIOS data-area tick counter as a 32-bit value. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _timer_bios_tick_count	proc	far
 	xor ax, ax
 	mov es, ax
@@ -55,11 +57,15 @@ _timer_bios_tick_count	proc	far
 	retf
 _timer_bios_tick_count	endp
 
+; Returns zero for a compatibility callback that requires no input result. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _input_return_zero	proc	far
 	xor ax, ax
 	retf
 _input_return_zero	endp
 
+; Swaps the requested number of bytes between two far memory ranges. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _mem_exchange_byte_ranges	proc	far
 	push bp
 	mov bp, sp
@@ -85,6 +91,8 @@ L0033:
 	retf
 _mem_exchange_byte_ranges	endp
 
+; Returns a pending or currently available BIOS key state and clears Num Lock when the emulation
+; flag requests it. The recorded static call path contains no S/R draw or SaveRec write.
 _kbd_poll_bios_key	proc	far
 	mov ax, word ptr _kbd_pending_key
 	and ax, ax
@@ -103,6 +111,8 @@ L0059:
 	retf
 _kbd_poll_bios_key	endp
 
+; Reads a BIOS character, preserving an extended scan code in the pending-key slots for the next
+; read. The recorded static call path contains no S/R draw or SaveRec write.
 _kbd_read_bios_char	proc	far
 	mov ax, word ptr _kbd_pending_key
 	and ax, ax
@@ -125,6 +135,8 @@ L0072:
 	retf
 _kbd_read_bios_char	endp
 
+; Pushes one character back into the two-word BIOS-key buffer, preserving the scan-code marker
+; used by the next read. The recorded static call path contains no S/R draw or SaveRec write.
 _kbd_unread_char	proc	far
 	push bp
 	mov bp, sp
@@ -136,6 +148,8 @@ _kbd_unread_char	proc	far
 	retf
 _kbd_unread_char	endp
 
+; Returns the next BIOS key code, using the scan-code byte when the first read is an extended-key
+; marker. The recorded static call path contains no S/R draw or SaveRec write.
 _kbd_read_key_code	proc	far
 	call far ptr _kbd_read_bios_char
 	and ax, ax
@@ -146,6 +160,8 @@ L00A0:
 	retf
 _kbd_read_key_code	endp
 
+; Restores the saved INT 23h Ctrl-Break vector. The recorded static call path contains no S/R draw
+; or SaveRec write.
 _kbd_restore_ctrl_break_vector	proc	far
 	cli
 	xor ax, ax
@@ -158,6 +174,8 @@ _kbd_restore_ctrl_break_vector	proc	far
 	retf
 _kbd_restore_ctrl_break_vector	endp
 
+; Installs the supplied INT 23h handler, saves the previous vector, and registers its restore
+; routine with atexit. The recorded static call path contains no S/R draw or SaveRec write.
 _kbd_install_ctrl_break_vector	proc	far
 	push bp
 	mov bp, sp

@@ -69,10 +69,16 @@ void far mouse_load_builtin_cursor_pairs(void)
     }
 }
 
+/*
+ * Returns without running resource-cache maintenance; the DOS maintenance hook is empty. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far res_cache_maintenance_noop(void)
 {
 }
 
+/*
+ * Returns without preprocessing UI events; this DOS hook has an empty body. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far ui_pre_event_hook_noop(void)
 {
 }
@@ -119,6 +125,9 @@ int far mouse_select_cursor_shape(int shape)
 
 extern void far RallocFree(Handle h);
 
+/*
+ * Loads the built-in cursor image and mask resources and stores their handles for the pointer renderer. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far mouse_load_cursor_resources(int object)
 {
     Handle image;
@@ -139,6 +148,9 @@ int far mouse_load_cursor_resources(int object)
     return 1;
 }
 
+/*
+ * Loads the alternate cursor image and mask resources and stores their handles for the pointer renderer. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far mouse_load_alternate_cursor(int object)
 {
     Handle image;

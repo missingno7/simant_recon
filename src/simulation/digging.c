@@ -55,6 +55,9 @@ int far RIsItDirt(int v);
 void far FixExitMapB(int x, int y);
 void far FixExitMapR(int x, int y);
 
+/* Test player-requested surface entrance placement: house terrain requires tile<0xc8,
+ * yard requires a clear 3x3. Return that test result even when CreateNewHole's stricter
+ * edge bounds prevent creation; excavation descendants may consume S. */
 int far DigMyNewHole(int x, int y)
 {
     int result;
@@ -103,6 +106,9 @@ void far CreateNewHole(int x, int y)
     }
 }
 
+/* If the nest tile is diggable, excavate it in the chosen colony; rows 0/1 also open the
+ * top tile and create its surface hole. Terrain, hole correspondence and dig accounting
+ * change; delegated excavation consumes S. */
 void far DigMyTile(int colony, int x, int y)
 {
     if (IsItDigable(colony, x, y)) {
@@ -126,6 +132,9 @@ void far DigMyTile(int colony, int x, int y)
     }
 }
 
+/* Take S(31) once for a scan origin, then try 34 wrapped candidate surface X positions
+ * for nest column x. Write terrain, hole correspondence and last-hole/exit coordinates
+ * on success and excavate row one, with further S draws in digging/smoothing. */
 void far MakeNewHoleB(int x)
 {
     int i;
@@ -169,6 +178,8 @@ void far MakeNewHoleB(int x)
     DigTileB(x, 1);
 }
 
+/* Map supported house floor/wall bytes to entrance tiles (0x80..0x8a); return zero for
+ * unsupported terrain without modifying state. */
 int far CanBeHouseHole(int v)
 {
     if (v == 0)
@@ -188,6 +199,9 @@ int far CanBeHouseHole(int v)
     return 0;
 }
 
+/* Take S(31) once for a mirrored scan origin, then try 34 candidate surface X positions
+ * for nest column x. Write terrain, hole correspondence and last-hole/exit coordinates
+ * on success and excavate row one, with further S draws in digging/smoothing. */
 void far MakeNewHoleR(int x)
 {
     int i;
@@ -231,6 +245,8 @@ void far MakeNewHoleR(int x)
     DigTileR(x, 1);
 }
 
+/* Stamp directional entrance-border tiles on valid neighbouring surface cells below
+ * WORLD_YARD_HOLE; leave the centre and higher terrain untouched. */
 void far HoleBorder(int x, int y)
 {
     int i;
@@ -247,6 +263,10 @@ void far HoleBorder(int x, int y)
     }
 }
 
+/* Excavate black dry dirt with S(8), update tile sums/count/centroid, then smooth four
+ * neighbours and refresh local exit potential even if no dirt changed. Below row 53 draw
+ * S(64) for a connecting hole into red, whose excavation adds S; smoothing can also draw
+ * S. */
 void far DigTileB(int x, int y)
 {
     if (IsItDirt(MapB[x][y])) {
@@ -271,6 +291,9 @@ void far DigTileB(int x, int y)
     FixExitMapB(x, y);
 }
 
+/* Excavate red dry dirt with S(8) and update tile sums/count/centroid; always smooth
+ * four neighbours and refresh local exit potential. Smoothing may draw additional S;
+ * this path does not roll for a cross-nest connection. */
 void far DigTileR(int x, int y)
 {
     if (IsItDirt(MapR[x][y])) {
@@ -290,6 +313,10 @@ void far DigTileR(int x, int y)
     FixExitMapR(x, y);
 }
 
+/* Reject edge columns or sites beside existing vertical openings; otherwise excavate,
+ * update black dig accounting, smooth neighbours and refresh exit potential. Nonzero
+ * rows take S(8); row zero creates a surface hole, whose helpers draw S. Return accepted
+ * excavation. */
 int far DigTileThemB(int x, int y)
 {
     if (y < 0x3f && !IsItDirt(MapB[x][y + 1]))
@@ -318,6 +345,10 @@ int far DigTileThemB(int x, int y)
     return 1;
 }
 
+/* Reject edge columns or sites beside existing vertical openings; otherwise excavate,
+ * update red dig accounting, smooth neighbours and refresh exit potential. Nonzero rows
+ * take S(8); row zero creates a surface hole, whose helpers draw S. Return accepted
+ * excavation. */
 int far DigTileThemR(int x, int y)
 {
     if (y < 0x3f) {
@@ -399,6 +430,8 @@ void far SmoothEdgesB(int x, int y)
 }
 
 
+/* Recognize smoothing-solid bytes >=0x20 except 0x30..0x4e; this intentionally includes
+ * values beyond the dry diggable range. */
 int far RIsItDirt(int v)
 {
     if (v < 0x20)

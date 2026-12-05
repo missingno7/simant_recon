@@ -36,6 +36,8 @@ S00B_TEXT	segment word public 'CODE'
 	public	_gfx_planar_draw_life_hires
 	public	_gfx_planar_compose_life_hires
 
+; Initializes the 640?350 planar mode and installs its raster callbacks and screen-row layout. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_init_640x350	proc	far
 	push bp
 	mov bp, sp
@@ -63,6 +65,8 @@ L2AC8:
 	retf
 _gfx_planar_init_640x350	endp
 
+; Initializes the 640?480 planar mode and installs its raster callbacks and screen-row layout. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_init_640x480	proc	far
 	push bp
 	mov bp, sp
@@ -91,6 +95,8 @@ L2AFD:
 	retf
 _gfx_planar_init_640x480	endp
 
+; Composes a Life-tile image into the planar EMS-backed bitmap layout. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _gfx_planar_compose_life_ems	proc	far
 	push bp
 	mov bp, sp
@@ -807,6 +813,8 @@ _gfx_planar_compose_life_ems	proc	far
 	retf
 _gfx_planar_compose_life_ems	endp
 
+; Draws the current Life-tile image using the planar EMS-backed screen layout. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _gfx_planar_draw_life_ems	proc	far
 	push bp
 	mov bp, sp
@@ -831,6 +839,8 @@ _gfx_planar_draw_life_ems	proc	far
 	retf
 _gfx_planar_draw_life_ems	endp
 
+; Draws the current Life-tile image using the high-resolution planar screen layout. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_draw_life_hires	proc	far
 	push bp
 	mov bp, sp
@@ -856,6 +866,8 @@ _gfx_planar_draw_life_hires	proc	far
 	retf
 _gfx_planar_draw_life_hires	endp
 
+; Composes a Life-tile image into the high-resolution planar bitmap layout. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _gfx_planar_compose_life_hires	proc	far
 	push bp
 	mov bp, sp

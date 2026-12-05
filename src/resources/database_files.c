@@ -48,6 +48,9 @@ int far GetFreeHandle(void);
 void far CopyRootName(char far *dst, char far *src);
 void far DosPunt(char far *message);
 
+/*
+ * Claims one of four database slots, normalizes its root name, opens or creates the DAT file, and reads its header plus NDX index on the existing-file path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far OpenDB(char far *name)
 {
     char path[100];
@@ -77,6 +80,9 @@ void far f_1A28_0148(void)
 {
 }
 
+/*
+ * Writes the 14-byte database header when marked dirty, closes its file and index, then clears the slot?s root name. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far CloseDB(int db)
 {
     int file;
@@ -91,6 +97,9 @@ void far CloseDB(int db)
     openDBData[db].name[0] = 0;
 }
 
+/*
+ * Copies a database path into the 80-byte root field, removes leading dots, and strips an extension after the last backslash-delimited component. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far CopyRootName(char far *dst, char far *src)
 {
     char far *dot;
@@ -103,6 +112,9 @@ void far CopyRootName(char far *dst, char far *src)
         *dot = 0;
 }
 
+/*
+ * Initializes the four database-slot names on first use, then returns the first slot whose root name is empty or -1 when all are occupied. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far GetFreeHandle(void)
 {
     int i;
@@ -118,6 +130,9 @@ int far GetFreeHandle(void)
     return -1;
 }
 
+/*
+ * Formats DOS file errors for Punt, with a specific message for error 24 (too many open files); it terminates the current operation. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far DosPunt(char far *message)
 {
     if (errno == 24)

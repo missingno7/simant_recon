@@ -131,6 +131,9 @@ void far menu_set_enabled(int id, int on)
         menu_disable(id);
 }
 
+/*
+ * Sets or clears the menu-title prefix marker while preserving the string?s high-bit control flag. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far menu_set_prefix_10(int id)
 {
     char far *p;
@@ -142,6 +145,9 @@ void far menu_set_prefix_10(int id)
     *p = (*p & 0x80) + 0x10;
 }
 
+/*
+ * Sets or clears the menu-item prefix marker while preserving the string?s high-bit control flag. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far menu_set_prefix_20(int id)
 {
     char far *p;
@@ -155,6 +161,9 @@ void far menu_set_prefix_20(int id)
 
 extern char far * far _fstrcpy(char far *dest, char far *src);
 
+/*
+ * Copies the supplied string into the selected menu option?s text storage. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far SetMenuOptionText(int id, char far *text)
 {
     char far *p;
@@ -232,6 +241,9 @@ void far menu_set_draw_colours(int mode)
 extern struct Rect far * far gfx_screen_rect(void);
 void far input_prepend_cursor_region(struct Rect far *r, void (far *fn)(), int ticks);
 
+/*
+ * Registers a full-screen cursor hot-box with identifier 100 so the caller can capture subsequent pointer events. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far input_capture_screen(void)
 {
     input_prepend_cursor_region(gfx_screen_rect(), mouse_default_cursor_thunk, 100);
@@ -240,6 +252,9 @@ void far input_capture_screen(void)
 extern char far input_cursor_regions[];
 extern void far hotbox_remove_id(int ticks, char far *slot);
 
+/*
+ * Removes the full-screen cursor hot-box used to capture pointer events. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far input_release_screen_capture(void)
 {
     hotbox_remove_id(100, input_cursor_regions);
@@ -288,6 +303,9 @@ void far input_append_cursor_region(struct Rect far *r, void (far *fn)(), int ti
 
 extern char far input_object_hit_regions[];
 
+/*
+ * Adds an object rectangle to the object-hit queue under its window/object identifier. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far input_register_object_rect(struct Rect far *r, int ticks)
 {
     g_6004.r.left = r->left;
@@ -299,6 +317,9 @@ void far input_register_object_rect(struct Rect far *r, int ticks)
     hotbox_prepend(&g_6004, input_object_hit_regions);
 }
 
+/*
+ * Removes the object-hit queue entry associated with the supplied window/object identifier. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far input_remove_object_rect(int ticks)
 {
     hotbox_remove_id(ticks, input_object_hit_regions);
@@ -341,12 +362,18 @@ int far input_get_object_hit_rect(int id, struct Rect far *out)
 extern int near mouse_x_pixels;
 extern int near mouse_y_pixels;
 
+/*
+ * Returns the current stored pointer coordinates to the caller. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GetMousePos(Point far *pt)
 {
     pt->x = mouse_x_pixels;
     pt->y = mouse_y_pixels;
 }
 
+/*
+ * Tests whether a point lies inside a rectangle using inclusive left/top and exclusive right/bottom edges. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far PointInRect(Point far *pt, struct Rect far *r)
 {
     if (r->right > pt->x && r->left <= pt->x && r->top <= pt->y && pt->y < r->bottom)
@@ -367,6 +394,9 @@ void far input_probe_object_hit_rect(int ticks)
 extern unsigned char near mouse_button_state;
 extern int far kbd_scan_state(int key);
 
+/*
+ * Reports whether a mouse button or the configured Enter, Space or Delete key remains pressed. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far StillDown(void)
 {
     int mods;
@@ -384,6 +414,9 @@ static int shiftHeld;
 static int countdown;
 extern unsigned long far TickCount(void);
 
+/*
+ * Starts repeat tracking by recording TickCount and initializing the held-button delay and shift state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far ButtonHeldInit(void)
 {
     lastTick = TickCount();
@@ -391,6 +424,9 @@ void far ButtonHeldInit(void)
     shiftHeld = 0;
 }
 
+/*
+ * Waits through the initial two TickCount changes, then reports whether the button or key is still held. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far ButtonHeld(void)
 {
     if (countdown) {
@@ -411,6 +447,9 @@ int far ButtonHeld(void)
 
 extern void far win_FlushEvents(void);
 
+/*
+ * Waits until the button/key is released, then flushes pending window events. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far ButtonHeldEnd(void)
 {
     while (StillDown())
@@ -421,6 +460,9 @@ void far ButtonHeldEnd(void)
 extern void far GMixedFill(struct Rect far *r, int fore, int back);
 int far menu_layout_bar(int draw);
 
+/*
+ * Fills the desktop presentation and redraws the menu bar using the current menu layout. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_redraw_desktop_menu(void)
 {
     GMixedFill(gfx_screen_rect(), desktop_fill_colour_a, desktop_fill_colour_b);
@@ -429,6 +471,9 @@ void far win_redraw_desktop_menu(void)
 
 extern void far Punt(char far *format, ...);
 
+/*
+ * Stores the requested state in the selected menu item; an invalid menu/item reference takes the fatal error path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far SetMenuItemState(int id, char state)
 {
     if (!menu_resource_tables)

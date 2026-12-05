@@ -124,6 +124,8 @@ S00B_TEXT	segment word public 'CODE'
 	public	_gfx_planar_draw_life_320
 	public	_gfx_planar_compose_life_320
 
+; Fills a planar four-plane screen rectangle with its dither pattern using the current foreground
+; and background attributes. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_dither_box	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -137,6 +139,8 @@ _gfx_planar_dither_box	proc	far
 	retf
 _gfx_planar_dither_box	endp
 
+; Rasterizes the planar four-plane driver?s dither pattern directly into display memory. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_dither_box_raw	proc	far
 	push bp
 	mov bp, sp
@@ -251,6 +255,8 @@ L0118:
 	retf
 _gfx_planar_dither_box_raw	endp
 
+; Fills a planar four-plane screen rectangle with the currently selected pattern. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_gpatbox	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -264,6 +270,8 @@ _gfx_planar_gpatbox	proc	far
 	retf
 _gfx_planar_gpatbox	endp
 
+; Rasterizes the selected fill pattern directly into the planar four-plane driver?s display
+; memory. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_pattern_box_raw	proc	far
 	push bp
 	mov bp, sp
@@ -550,6 +558,8 @@ L037A:
 	not bh
 _gfx_planar_pattern_box_raw	endp
 
+; Inverts pixels in the supplied planar four-plane screen rectangle. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_planar_ginvbox	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -563,6 +573,8 @@ _gfx_planar_ginvbox	proc	far
 	retf
 _gfx_planar_ginvbox	endp
 
+; Inverts the selected planar four-plane screen rectangle directly in display memory. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_invert_box_raw	proc	far
 	push bp
 	mov bp, sp
@@ -755,6 +767,8 @@ L051A:
 	retf
 _gfx_planar_invert_box_raw	endp
 
+; Returns the number of driver-format bytes required to capture the requested screen rectangle.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_gpicsize	proc	far
 	push bp
 	mov bp, sp
@@ -782,6 +796,8 @@ L0537:
 	retn
 _gfx_planar_gpicsize	endp
 
+; Copies the requested screen rectangle into a caller-provided driver-format bitmap buffer. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_capture_box	proc	far
 	push bp
 	mov bp, sp
@@ -884,21 +900,29 @@ L0622:
 	retf
 _gfx_planar_capture_box	endp
 
+; Selects the planar four-plane driver?s bitwise-OR raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_set_or	proc	far
 	mov al, 10h
 	jmp short L0638
 _gfx_planar_set_or	endp
 
+; Selects the planar four-plane driver?s bitwise-XOR raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_set_xor	proc	far
 	mov al, 18h
 	jmp short L0638
 _gfx_planar_set_xor	endp
 
+; Selects the planar four-plane driver?s bitwise-AND raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_set_and	proc	far
 	mov al, 8
 	jmp short L0638
 _gfx_planar_set_and	endp
 
+; Selects the planar four-plane driver?s source-copy raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_set_copy	proc	far
 	xor al, al
 L0638:
@@ -906,6 +930,8 @@ L0638:
 	retf
 _gfx_planar_set_copy	endp
 
+; Selects the raster operation encoded by the supplied graphics operation value. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_set_raster_op	proc	far
 	push bp
 	mov bp, sp
@@ -915,6 +941,8 @@ _gfx_planar_set_raster_op	proc	far
 	retf
 _gfx_planar_set_raster_op	endp
 
+; Draws the cached tile pixels at the requested screen position through the planar display path.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_put_cached_tile	proc	far
 	push bp
 	mov bp, sp
@@ -1196,6 +1224,8 @@ L0833:
 	retf
 _gfx_planar_put_cached_tile	endp
 
+; Combines a masked tile with the current planar screen pixels at the requested position. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_mask_tile_to_screen	proc	far
 	push bp
 	mov bp, sp
@@ -1912,6 +1942,8 @@ _gfx_planar_mask_tile_to_screen	proc	far
 	retf
 _gfx_planar_mask_tile_to_screen	endp
 
+; Dispatches a picture draw using the active driver?s picture format and clipping state. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_gputpics	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -1920,6 +1952,8 @@ _gfx_planar_gputpics	proc	far
 	retf
 _gfx_planar_gputpics	endp
 
+; Transfers picture pixels from the caller?s bitmap to the driver screen using its native pixel
+; layout. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_put_picture_raw	proc	far
 	push bp
 	mov bp, sp
@@ -2209,6 +2243,8 @@ L0F34:
 	jmp L0EDE
 _gfx_planar_put_picture_raw	endp
 
+; Computes the source and destination row offsets and edge masks for a driver-format bitmap blit.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_prepare_bitmap_row	proc	far
 	assume ss:DGROUP
 	mov ch, byte ptr ss:_gfx_raster_operation
@@ -2283,6 +2319,8 @@ L0FF0:
 	retn
 _gfx_planar_prepare_bitmap_row	endp
 
+; Blits one bitmap row using the currently selected raster operation and preserves pixels outside
+; the row mask. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_blit_row_rop	proc	far
 	assume ss:DGROUP
 	add si, word ptr ss:_gfx_blit_leading_byte_carry
@@ -2349,6 +2387,8 @@ L105F:
 	retn
 _gfx_planar_blit_row_rop	endp
 
+; Copies one bitmap row to display memory while preserving pixels outside the row mask. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_blit_row_copy	proc	far
 	assume ss:DGROUP
 	add si, word ptr ss:_gfx_blit_leading_byte_carry
@@ -2436,6 +2476,8 @@ L110A:
 	not al
 _gfx_planar_blit_row_copy	endp
 
+; Shifts source bitmap bits to the destination pixel alignment and blits the row to display
+; memory. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_shift_and_blit_row	proc	far
 	push bp
 	mov bp, sp
@@ -2583,6 +2625,8 @@ L11F5:
 	retn
 _gfx_planar_shift_and_blit_row	endp
 
+; Returns the number of driver-format bytes needed for the requested image dimensions. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_gimgsize	proc	far
 	push bp
 	mov bp, sp
@@ -2592,6 +2636,8 @@ _gfx_planar_gimgsize	proc	far
 	retf
 _gfx_planar_gimgsize	endp
 
+; Dispatches an image draw through the active driver?s image format and clipping state. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_gputimgs	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -2600,6 +2646,8 @@ _gfx_planar_gputimgs	proc	far
 	retf
 _gfx_planar_gputimgs	endp
 
+; Transfers image pixels from the caller?s bitmap to the driver screen using its native pixel
+; layout. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_put_image_raw	proc	far
 	push bp
 	mov bp, sp
@@ -2853,6 +2901,8 @@ L141D:
 	retn
 _gfx_planar_put_image_raw	endp
 
+; Restores the display adapter?s graphics-controller registers to the planar four-plane driver?s
+; drawing defaults. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_reset_gc	proc	far
 	mov al, 5
 	mov dx, 3CEh
@@ -2887,12 +2937,16 @@ _gfx_planar_reset_gc	proc	far
 	retf
 _gfx_planar_reset_gc	endp
 
+; Installs the selected mode?s raster, bitmap and font callbacks in the active dispatch table. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_install_dispatch	proc	far
 	les si, dword ptr _gfx_planar_dispatch_pointer
 	call far ptr _gfx_install_driver_callbacks
 	retf
 _gfx_planar_install_dispatch	endp
 
+; Returns the video-memory capacity available to the active planar display driver. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_video_capacity	proc	far
 	xor ax, ax
 	mov es, ax
@@ -2906,6 +2960,8 @@ _gfx_planar_video_capacity	proc	far
 	retf
 _gfx_planar_video_capacity	endp
 
+; Returns the adapter to the BIOS text mode selected by this driver. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_planar_restore_text_mode	proc	far
 	mov ax, 3
 	push ax
@@ -2914,6 +2970,8 @@ _gfx_planar_restore_text_mode	proc	far
 	retf
 _gfx_planar_restore_text_mode	endp
 
+; Draws a line between the supplied endpoints through the mode-specific rasterizer. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_gline	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -2922,6 +2980,8 @@ _gfx_planar_gline	proc	far
 	retf
 _gfx_planar_gline	endp
 
+; Rasterizes a line directly into the planar four-plane driver?s display memory using the current
+; raster operation. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_draw_line_raw	proc	far
 	push bp
 	mov bp, sp
@@ -3139,6 +3199,8 @@ L164F:
 	retn
 _gfx_planar_draw_line_raw	endp
 
+; Stores the foreground and background attributes used by subsequent driver drawing calls. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_gsetattrib	proc	far
 	push bp
 	mov bp, sp
@@ -3150,6 +3212,8 @@ _gfx_planar_gsetattrib	proc	far
 	retf
 _gfx_planar_gsetattrib	endp
 
+; Selects the planar four-plane driver?s small fixed-font metrics and glyph table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_select_small_font	proc	far
 	push bp
 	mov ax, 1130h
@@ -3164,6 +3228,8 @@ _gfx_planar_select_small_font	proc	far
 	retf
 _gfx_planar_select_small_font	endp
 
+; Selects the planar four-plane driver?s large fixed-font metrics and glyph table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_select_big_font	proc	far
 	push bp
 	mov ax, 1130h
@@ -3177,6 +3243,8 @@ _gfx_planar_select_big_font	proc	far
 	retf
 _gfx_planar_select_big_font	endp
 
+; Fills a screen rectangle using the active driver?s foreground and fill attributes. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_gboxfill	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -3208,6 +3276,8 @@ L16E2:
 	jmp short L1702
 _gfx_planar_gboxfill	endp
 
+; Orders the supplied box coordinates, then fills the resulting planar four-plane screen
+; rectangle. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_fill_box_unsorted	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -3221,6 +3291,8 @@ _gfx_planar_fill_box_unsorted	proc	far
 	retf
 _gfx_planar_fill_box_unsorted	endp
 
+; Fills a planar four-plane screen rectangle directly in the adapter?s native pixel layout. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_fill_box_raw	proc	far
 	push bp
 	mov bp, sp
@@ -3399,6 +3471,8 @@ L1862:
 	retf
 _gfx_planar_fill_box_raw	endp
 
+; Copies one planar pixel plane from the caller?s buffer into video memory. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _gfx_planar_upload_plane	proc	far
 	push bp
 	mov bp, sp
@@ -3446,6 +3520,8 @@ L18B1:
 	retf
 _gfx_planar_upload_plane	endp
 
+; Copies the supplied tile-pattern bytes into the planar four-plane driver?s video-memory tile
+; area. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_upload_tiles	proc	far
 	push bp
 	mov bp, sp
@@ -3527,6 +3603,9 @@ L18E2:
 	retf
 _gfx_planar_upload_tiles	endp
 
+; Copies a screen rectangle from one display position to another using the planar four-plane
+; driver?s native pixel layout. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _gfx_planar_move_box	proc	far
 	push bp
 	mov bp, sp
@@ -3671,6 +3750,8 @@ L1A87:
 	retf
 _gfx_planar_move_box	endp
 
+; Copies the requested tile plane from video memory into the caller?s buffer. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _gfx_planar_read_tile_plane	proc	far
 	push bp
 	mov bp, sp
@@ -3702,6 +3783,8 @@ _gfx_planar_read_tile_plane	proc	far
 	retf
 _gfx_planar_read_tile_plane	endp
 
+; Selects the planar four-plane driver?s tiny fixed-font metrics and glyph table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_select_tiny_font	proc	far
 	mov ax, word ptr _gfx_primary_font_segment
 	and ax, ax
@@ -3716,6 +3799,9 @@ L1AE6:
 	retf
 _gfx_planar_select_tiny_font	endp
 
+; Initializes the 320?200 planar video mode: row offsets, raster callbacks, BIOS mode and graphics
+; registers are set for drawing. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _gfx_planar_init_320x200	proc	far
 	push bp
 	mov bp, sp
@@ -3757,6 +3843,8 @@ L1B22:
 	retf
 _gfx_planar_init_320x200	endp
 
+; Draws the current Life-tile image using the 320-pixel-wide planar screen layout. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_draw_life_320	proc	far
 	push bp
 	mov bp, sp
@@ -3782,6 +3870,8 @@ _gfx_planar_draw_life_320	proc	far
 	retf
 _gfx_planar_draw_life_320	endp
 
+; Composes a Life-tile image into the 320-pixel-wide planar bitmap layout. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _gfx_planar_compose_life_320	proc	far
 	push bp
 	mov bp, sp

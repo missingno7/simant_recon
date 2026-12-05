@@ -53,6 +53,9 @@ TEXTOUT_TEXT	segment word public 'CODE'
 
 	public	_GPutStr
 
+; Draws a zero-terminated string at the requested pixel position through the fixed-font or
+; text-bitmap path selected by display mode; it updates the text pen and bitmap scratch, not
+; simulation state. The recorded static call path contains no S/R draw or SaveRec write.
 _GPutStr	proc	far
 	push bp
 	mov bp, sp

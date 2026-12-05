@@ -37,6 +37,8 @@ extern unsigned char far LifeB[64][64];
 extern unsigned char far LifeR[64][64];
 extern int far IsYellowAnt(int value);
 
+/* Pack live surface entries stably across all five parallel arrays and lower ListIndexA;
+ * stale tail bytes and Life occupancy are left as they were. */
 void far CompactListA(void)
 {
     int i;
@@ -60,6 +62,8 @@ void far CompactListA(void)
     ListIndexA += shift;
 }
 
+/* Pack live black-nest entries stably across all five parallel arrays and lower
+ * ListIndexB; stale tail bytes and Life occupancy are left as they were. */
 void far CompactListB(void)
 {
     int i;
@@ -83,6 +87,8 @@ void far CompactListB(void)
     ListIndexB += shift;
 }
 
+/* Pack live red-nest entries stably across all five parallel arrays and lower
+ * ListIndexR; stale tail bytes and Life occupancy are left as they were. */
 void far CompactListR(void)
 {
     int i;
@@ -106,6 +112,8 @@ void far CompactListR(void)
     ListIndexR += shift;
 }
 
+/* Clear the indexed surface Life tile, decrement the list length and shift all five
+ * following byte arrays down. The caller must supply a valid active index. */
 void far RemoveFromAList(int index)
 {
     long count;
@@ -123,6 +131,8 @@ void far RemoveFromAList(int index)
     BlockMove(&AlistS[next], &AlistS[index], count);
 }
 
+/* Search surface entries backwards for a live ant at tile coordinates; return the last
+ * matching slot or -1. */
 int far FindInAList(int x, int y)
 {
     int i;
@@ -136,6 +146,8 @@ int far FindInAList(int x, int y)
     return -1;
 }
 
+/* Search black-nest entries backwards for matching coordinates and exact attribute,
+ * including zero if requested; return a slot or -1. */
 int far FindInBList(int x, int y, int t)
 {
     int i;
@@ -149,6 +161,8 @@ int far FindInBList(int x, int y, int t)
     return -1;
 }
 
+/* Search red-nest entries backwards for matching coordinates and exact attribute,
+ * including zero if requested; return a slot or -1. */
 int far FindInRList(int x, int y, int t)
 {
     int i;
@@ -162,6 +176,8 @@ int far FindInRList(int x, int y, int t)
     return -1;
 }
 
+/* Assign drowning mode to live black-nest-list adults on row y; exclude eggs and
+ * queen/fight castes and do not alter Life yet. */
 void far DrownBList(int y)
 {
     int i;
@@ -181,6 +197,8 @@ void far DrownBList(int y)
     }
 }
 
+/* Assign drowning mode to live red-nest-list adults on row y; exclude eggs and
+ * queen/fight castes and do not alter Life yet. */
 void far DrownRList(int y)
 {
     int i;
@@ -200,6 +218,10 @@ void far DrownRList(int y)
     }
 }
 
+/* Append beside a surface entrance using the first valid neighbour with terrain below
+ * 0x50. Initialize mode-dependent S without setting Life; the capacity test follows the
+ * slot write, and a still-full compacted list returns success without increasing its
+ * length. */
 int far ExitHole(int x, int y, int type, int mode, int stat)
 {
     int i;
@@ -241,6 +263,8 @@ int far ExitHole(int x, int y, int type, int mode, int stat)
     return 1;
 }
 
+/* Append coordinates, packed attribute, mode and S to the surface list and stamp Life,
+ * unless the 1000-entry capacity is reached. */
 void far AddAntToAList(int x, int y, int type, int mode, int stat)
 {
     int n;
@@ -257,6 +281,8 @@ void far AddAntToAList(int x, int y, int type, int mode, int stat)
     ListIndexA++;
 }
 
+/* Append coordinates, packed attribute, mode and S to the black nest list and stamp
+ * Life, unless the 500-entry capacity is reached. */
 void far AddAntToBList(int x, int y, int type, int mode, int stat)
 {
     int n;
@@ -273,6 +299,8 @@ void far AddAntToBList(int x, int y, int type, int mode, int stat)
     ListIndexB++;
 }
 
+/* Append coordinates, packed attribute, mode and S to the red nest list and stamp Life,
+ * unless the 500-entry capacity is reached. */
 void far AddAntToRList(int x, int y, int type, int mode, int stat)
 {
     int n;
@@ -289,6 +317,8 @@ void far AddAntToRList(int x, int y, int type, int mode, int stat)
     ListIndexR++;
 }
 
+/* Remove the last live surface ant of the requested colony using RemoveFromAList; the
+ * DOS index test leaves a match at slot zero in place and reports failure. */
 int far GetFromAlist(int colony)
 {
     int i;
@@ -311,6 +341,9 @@ int far GetFromAlist(int colony)
     return 0;
 }
 
+/* Rebuild the surface list from Life in x-major order, excluding player markers and
+ * assigning forage mode/S=0. The count stops advancing at 996 while subsequent matches
+ * overwrite that slot. */
 void far BuildAntListA(void)
 {
     int x;
@@ -334,11 +367,13 @@ void far BuildAntListA(void)
     }
 }
 
+/* Reset only the black nest list length to zero; list storage and Life remain untouched. */
 void far ClearListB(void)
 {
     ListIndexB = 0;
 }
 
+/* Reset only the red nest list length to zero; list storage and Life remain untouched. */
 void far ClearListR(void)
 {
     ListIndexR = 0;

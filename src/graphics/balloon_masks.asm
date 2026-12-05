@@ -46,6 +46,9 @@ BALLOON_TEXT	segment word public 'CODE'
 	public	_MaskMono2Tandy
 	public	_exchange
 
+; Copies a 16-row, eight-pixel-wide pattern into the destination picture at the supplied cell
+; coordinates; its scratch row-byte word is transient. The recorded static call path contains no
+; S/R draw or SaveRec write.
 _CopyChar	proc	far
 	push bp
 	mov bp, sp
@@ -89,6 +92,9 @@ L0044:
 	retf
 _CopyChar	endp
 
+; Copies the supplied 16-row pattern repeatedly across a destination picture row beginning at the
+; requested cell; it writes balloon bitmap pixels only. The recorded static call path contains no
+; S/R draw or SaveRec write.
 _CopyCharRep	proc	far
 	push bp
 	mov bp, sp
@@ -136,6 +142,9 @@ L0096:
 	retf
 _CopyCharRep	endp
 
+; Moves a font image into the balloon mask at the requested pixel origin, combining each source
+; scanline with the destination mask. The recorded static call path contains no S/R draw or
+; SaveRec write.
 _MoveTextToBalloon	proc	far
 	push bp
 	mov bp, sp
@@ -194,6 +203,9 @@ L00FE:
 	retf
 _MoveTextToBalloon	endp
 
+; Expands a monochrome mask into the Tandy balloon pixel representation and records the mask width
+; and row count in per-call scratch bytes. The recorded static call path contains no S/R draw or
+; SaveRec write.
 _MaskMono2Tandy	proc	far
 	push bp
 	mov bp, sp
@@ -273,6 +285,8 @@ L018E:
 	retf
 _MaskMono2Tandy	endp
 
+; Swaps n bytes between two far memory ranges; balloon construction uses it to reorder adjacent
+; bitmap rows. The recorded static call path contains no S/R draw or SaveRec write.
 _exchange	proc	far
 	push bp
 	mov bp, sp

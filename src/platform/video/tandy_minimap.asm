@@ -35,6 +35,8 @@ S03B_TEXT	segment word public 'CODE'
 	public	_gfx_tandy_map_duplicate_rows
 	public	_Windows_MakeTable1x1
 
+; Duplicates source minimap rows into the Tandy display?s packed-pixel row layout. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_map_duplicate_rows	proc	far
 	push bp
 	mov bp, sp
@@ -61,6 +63,8 @@ L001D:
 	retf
 _gfx_tandy_map_duplicate_rows	endp
 
+; Builds the Tandy minimap colour-conversion table for a one-source-pixel grouping. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _Windows_MakeTable1x1	proc	far
 	push bp
 	mov bp, sp

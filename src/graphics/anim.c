@@ -83,6 +83,9 @@ static int g_67DE = 8;
 int far hanim_AddAnimObject(Handle h, int x, int y, int pic, int pri);
 void far hanim_RemoveAnimObject(Handle h, int id);
 
+/*
+ * Prints a diagnostic description of an animation set and its objects; it reads animation records and does not advance simulation state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far hanim_PrintSet(Handle h, char far *name)
 {
     struct AnimSet far *set;
@@ -105,6 +108,9 @@ void far hanim_PrintSet(Handle h, char far *name)
 }
 
 
+/*
+ * Locks and validates the three render buffers belonging to an animation set. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 struct AnimSet far * far anim_lock_render_buffers(Handle h)
 {
     struct AnimSet far *set;
@@ -122,6 +128,9 @@ struct AnimSet far * far anim_lock_render_buffers(Handle h)
     return set;
 }
 
+/*
+ * Unlocks the animation set?s render buffers after drawing. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far anim_unlock_render_buffers(Handle h)
 {
     struct AnimSet far *set;
@@ -138,12 +147,18 @@ void far anim_unlock_render_buffers(Handle h)
 }
 
 
+/*
+ * Captures the current screen pixels for the supplied animation rectangle into its background buffer. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far anim_capture_screen_rect(struct Rect far *r, char far *buf)
 {
     (*gfx_capture_rect_hook)(r->left, r->top, r->right, r->bottom, buf);
 }
 
 
+/*
+ * Composes selected animation objects into a destination buffer over their overlapping rectangle range. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far anim_compose_object_range(struct AnimObj far *obj, int from, int to, int which, struct Rect far *clip, char far *save)
 {
     struct Rect far *r;
@@ -174,6 +189,9 @@ void far anim_compose_object_range(struct AnimObj far *obj, int from, int to, in
     }
 }
 
+/*
+ * Finds an animation object by its identifier in the selected animation set and returns its record pointer. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 struct AnimObj far * far _hanim_FindObject(struct AnimObj far *obj, int far *count, int id, int far *index)
 {
     int i;
@@ -188,6 +206,9 @@ struct AnimObj far * far _hanim_FindObject(struct AnimObj far *obj, int far *cou
 }
 
 
+/*
+ * Adds or updates an animation object, allocates its screen buffers from bitmap dimensions, and marks it for redraw. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far hanim_AddAnimObject(Handle h, int x, int y, int pic, int pri)
 {
     struct AnimSet far *set;
@@ -253,6 +274,9 @@ int far hanim_AddAnimObject(Handle h, int x, int y, int pic, int pri)
     return id;
 }
 
+/*
+ * Marks the selected animation object for removal from its animation set. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far hanim_RemoveAnimObject(Handle h, int id)
 {
     struct AnimSet far *set;
@@ -272,6 +296,9 @@ void far hanim_RemoveAnimObject(Handle h, int id)
     mem_Unlock(h);
 }
 
+/*
+ * Marks every object in the animation set for removal. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far hanim_RemoveAllAnimObjects(Handle h)
 {
     struct AnimSet far *set;
@@ -289,6 +316,9 @@ void far hanim_RemoveAllAnimObjects(Handle h)
 }
 
 
+/*
+ * Compacts the animation-object table, frees removed objects? render buffers and shrinks the table. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far hanim_ActuallyRemoveAnimObjects(Handle h)
 {
     struct AnimSet far *set;
@@ -320,6 +350,9 @@ void far hanim_ActuallyRemoveAnimObjects(Handle h)
     mem_Unlock(h);
 }
 
+/*
+ * Marks an animation object hidden so its prior screen area is restored on the next render. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far hanim_HideObject(Handle h, int id)
 {
     struct AnimSet far *set;
@@ -336,6 +369,9 @@ void far hanim_HideObject(Handle h, int id)
     mem_Unlock(h);
 }
 
+/*
+ * Marks an animation object visible and dirty so it is composed and drawn on the next render. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far hanim_ShowObject(Handle h, int id)
 {
     struct AnimSet far *set;
@@ -352,6 +388,9 @@ void far hanim_ShowObject(Handle h, int id)
     mem_Unlock(h);
 }
 
+/*
+ * Updates an animation object?s pixel position and bitmap-sized bounds, adding the object if it is absent. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far hanim_SetObjectPos(int x, int y, int pic, Handle h, int id, int pri)
 {
     /* STEERED: only the folded read below retains this zero store and its home.
@@ -421,6 +460,9 @@ again:
 
 static int s_688A = 0;
 
+/*
+ * Allocates and initializes an animation set with an empty object table. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far hanim_MakeAnimSet(void)
 {
     Handle h;
@@ -444,6 +486,9 @@ Handle far hanim_MakeAnimSet(void)
     return h;
 }
 
+/*
+ * Releases the animation set?s object table and set record. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far hanim_RemoveAnimSet(Handle h)
 {
     struct AnimSet far *set;
@@ -461,6 +506,9 @@ void far hanim_RemoveAnimSet(Handle h)
 }
 
 
+/*
+ * Captures backgrounds, composes dirty animation bitmaps in z-order, restores old areas, draws visible objects and processes removals. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far hanim_RenderAnimSet(Handle h)
 {
     struct AnimSet far *set;
@@ -546,6 +594,9 @@ void far hanim_RenderAnimSet(Handle h)
     clip_Pop();
 }
 
+/*
+ * Loads a picture and converts its pixels or mask into the supplied render buffer; low-numbered resources are marked discardable afterward. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far anim_bitmap_to_buffer(int shift, int flag, char far *dest, int pic)
 {
     Handle h;

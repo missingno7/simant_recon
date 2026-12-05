@@ -174,7 +174,9 @@ extern unsigned char far YMapPopR[12][16];
 extern int far RColoniesKilled;
 extern int far GrassMap[12];
 
-/* InitSimYard */
+/* Reset yard actors, animation phases, weather, local foot/mower state, swarm delays and
+ * last-population markers; initialize YardCycle=-1 so the first yard step is phase zero.
+ * No RNG draw. */
 void far InitSimYard(void)
 {
     BoyMsgCnt = 0L;          /* BoyMsgCnt */
@@ -221,7 +223,9 @@ void far InitSimYard(void)
 
 
 
-/* DoSimYard */
+/* Increment YardCycle modulo 1024, then run human, bird, cat, dog only before eviction,
+ * rain and colonies in that order. These descendants consume S and R, read clocks and
+ * write saved simulation and presentation state. */
 void far DoSimYard(void)
 {
     YardCycle++;
@@ -240,7 +244,9 @@ void far DoSimYard(void)
 }
 
 
-/* SendBoyMsg */
+/* For message<=22, enable human speech with its offset and a deadline of
+ * MacTickCount+300; no lower-bound check or RNG. Drawing later expires this saved speech
+ * flag. */
 void far SendBoyMsg(int message)
 {
     if (message <= 22) {
@@ -251,7 +257,9 @@ void far SendBoyMsg(int message)
 }
 
 
-/* SimRain */
+/* Outside house terrain, inactive rain tests R(32) then conditional R(128), unless the
+ * debug key bypasses both. Start takes S(150)+150, initializes 100 drops with 200 R
+ * draws and posts human speech; active rain decrements its step count to zero. */
 void far SimRain(void)
 {
     if (TERRAINset != 1) {            /* TERRAINset */
@@ -275,9 +283,11 @@ void far SimRain(void)
     }
 }
 
-/* SimKidOutside: the boy walks and mows the yard; the grass bytes of both
- * colonies under his mower lose a quarter (the second-to-last count goes to
- * BColoniesKilled / RColoniesKilled, Win16 BColoniesKilled / RColoniesKilled). */
+/* Advance outdoor walking/mowing, slowing updates to every fourth yard phase while the
+ * foot is local. State-dependent S rolls choose turns, actions, speech and standing.
+ * Local feet/mower kill ants through helpers; remote mower population bytes lose their
+ * floor quarter, which leaves positive 1..3 unchanged. Write human, terrain/colony and
+ * speech state. */
 void far SimKidOutside(void)
 {
     register int v;
@@ -455,7 +465,9 @@ void far SimKidOutside(void)
         }
 }
 
-/* GetMowDir (Win16 unit order): direction toward an adjacent uncut grass cell */
+/* Consume the first uncut adjacent grass bit in west/south/east/north search order and
+ * return that cardinal direction. Fallback follows boundaries/yard phase; at the top
+ * edge post stop-mowing speech and switch human state. No RNG. */
 int far GetMowDir(int x, int y)
 {
     int i, ny, nx;
@@ -479,7 +491,8 @@ int far GetMowDir(int x, int y)
 }
 
 
-/* NotMowed (Win16 unit order): cut the grass bit of a yard cell */
+/* Test and CLEAR the selected GrassMap column bit; return one only when an uncut bit was
+ * consumed. This query changes the mower's future path. */
 int far NotMowed(int x, int y)
 {
     int bit;
@@ -492,7 +505,8 @@ int far NotMowed(int x, int y)
     return 0;
 }
 
-/* IsValidYard */
+/* Accept yard patch coordinates x=0..11,y=0..15, including house cells; no terrain or
+ * occupancy test. */
 int far IsValidYard(int x, int y)
 {
     if (x >= 0 && y >= 0 && x <= 11 && y <= 15)
@@ -500,7 +514,8 @@ int far IsValidYard(int x, int y)
     return 0;
 }
 
-/* InitGrassMap */
+/* Clear grass bits for yard columns 0..2 and set all 16 bits for columns 3..11; mower
+ * direction selection consumes these bits later. */
 void far InitGrassMap(void)
 {
     int i;
@@ -539,7 +554,11 @@ extern void far DeadAntHere(int x, int y, int flag);
 extern void far KillSpider(void);
 extern void far YellowDeath(int a);
 
-/* SimKidInside: the boy's walk through the house, node by node */
+/* Advance indoor human nodes/frames: S(3) chooses successor at a node boundary, terminal
+ * nodes use S(outChance), and selected speech takes more S. View state gates door sound.
+ * On the active patch, footfall and 8*(BpopT+RpopT) random S(128)/S(64) trials kill
+ * ants/spider; Full Game surface player also faces S(4). Writes human/list/Life/corpse
+ * state. */
 void far SimKidInside(void)
 {
     int x, y, frame;
@@ -760,7 +779,10 @@ extern void far InvalQueenStorageDisp(void);
 extern int far SRand2(void);
 extern long far main_iteration_count;
 
-/* SimBird (Win16 pair MEDIUM, unit order): the bird flies over the yard and eats swarms */
+/* Advance the bird toward the current patch, reducing both swarm and stored-queen counts
+ * by ceiling eighths at arrival. Retry deadlines use main_iteration_count+20/+30.
+ * Eligible spawn draws S(2), then S(64) for Y; graphical yard/house selection admits an
+ * extra S(2) feeding-sound coin, independent of actual window visibility. */
 void far SimBird(void)
 {
     int d;
@@ -833,7 +855,11 @@ extern signed char far Dy8[];
 extern int far SRand16(void);
 extern unsigned long far GetDis(int x1, int y1, int x2, int y2);
 
-/* SimCat (Win16 pair MEDIUM, unit order) */
+/* Advance walking/sitting/chased states with clock-based inactive retry deadlines (+200,
+ * or +600 after escape). Walking takes S(16) for movement, then view-gated S(64) meow;
+ * zero returns BEFORE sit/chase tests. Sit takes another S(16) before its other guards.
+ * Spawn takes S(16) even with debug key; logical MapMode/YardMode, not window
+ * visibility, gates meow. */
 void far SimCat(void)
 {
     register int newX;
@@ -918,7 +944,10 @@ int far FollowBoyDir(void);
 int far FollowCatDir(void);
 void far MakeBark(int kind, int level);
 
-/* SimDog (Win16 unit order) */
+/* Update dog steering on its turn countdown: follow cat, wander with S(3) indoors, or
+ * follow boy. East-facing S(10)==0 takes S(2) for idle pose; idle frames take S(6) then
+ * conditional S(4) bark selection, and admitted MakeBark takes S(30). Write dog
+ * coordinates/frame/heading and bark deadline. */
 void far SimDog(void)
 {
     if (--DogTurnCnt < 0) {
@@ -961,7 +990,9 @@ void far SimDog(void)
         MakeBark(SRand4(), 5);
 }
 
-/* FollowBoyDir (Win16 unit order): dog direction toward the boy */
+/* Choose cardinal dog movement from yard-coordinate separation, using YardCycle at close
+ * range. At the mowing boy's cell request a bark, whose logical-view/deadline gate can
+ * consume S(30) and write DogBarkDelay. */
 int far FollowBoyDir(void)
 {
     register int dy;
@@ -984,7 +1015,8 @@ int far FollowBoyDir(void)
     return YardCycle & 3;
 }
 
-/* FollowCatDir (Win16 unit order) */
+/* Steer the dog toward the top strip of yard columns 5..8 while a cat is present;
+ * elsewhere return YardCycle's cardinal phase. No direct cat-coordinate read or RNG. */
 int far FollowCatDir(void)
 {
     if (DogPx < 5) return 1;
@@ -993,7 +1025,9 @@ int far FollowCatDir(void)
     return YardCycle & 3;
 }
 
-/* MakeBark (Win16 unit order) */
+/* When graphical yard/house is selected and MacTickCount exceeds DogBarkDelay, request
+ * the chosen bark and set deadline from a fresh tick sample plus S(30)+60. Closed
+ * windows do not suppress this logical-view gate; rejected requests draw nothing. */
 void far MakeBark(int kind, int level)
 {
     if (MapMode == 0 && YardMode < 2 && MacTickCount() > DogBarkDelay) {
@@ -1018,7 +1052,10 @@ extern int far SuserX;
 extern int far SuserY;
 extern int far MeMode;
 
-/* FootFall: the boy's foot squashes ants under it */
+/* Request footstep sound and kill occupants in the orientation-dependent 16x6 or 6x16
+ * footprint, with corpse/player-death helpers. DOS permits Y through 127 although LifeA
+ * is 64 high. Spider test uses SuserX/Y, not SpidX/Y; helper effects consume RNG and
+ * mutate lists/Life/terrain. */
 void far FootFall(int x, int y)
 {
     int i, j, a, x2, y2;
@@ -1059,7 +1096,10 @@ extern unsigned char far AlistX[];
 extern unsigned char far AlistY[];
 extern int far SpidOn;
 
-/* MowerFall (Win16 unit order): the mower kills ants in the yard */
+/* Outside tutorial, scan the ENTIRE surface list: each live slot takes S(4), killing on
+ * nonzero. Then separately roll S(4) for active spider and eligible surface player.
+ * Coordinates x,y are unused; list/Life/player/spider state changes without corpse
+ * placement here. */
 void far MowerFall(int x, int y)
 {
     register int i;
@@ -1079,7 +1119,9 @@ void far MowerFall(int x, int y)
         YellowDeath(6);
 }
 
-/* MaintainSwarm (Win16 unit order) */
+/* For each colony decay positive airborne swarm by floor quarter (or one below four),
+ * raise to stored-queen count if larger, then cap at 50. Write swarm counts without
+ * consuming RNG. */
 void far MaintainSwarm(void)
 {
     register int n;
@@ -1130,6 +1172,11 @@ void far Reproduce(int x, int y, int colony);
  * HouseColonies counts either colour and uses x==3,y<5; CalcScore uses x==2,y<5 instead. */
 /* r also carries the two home-nest populations before the loops and b is read before r: both
  * decide the frame layout (r at [bp-8], b [bp-4], patches [bp-2]). */
+/* Every 32 yard steps decay swarm and copy current populations (mask 0x3ff, cap 250),
+ * then grow remote colonies in x-major in-place order. Capped colonies take S(10) for
+ * six-draw Reproduce; lost red at X=11 mutates loop Y to 8 and takes S(6). Swarm release
+ * takes S(8) per admitted side; update saved totals/outcomes and invoke eviction/victory
+ * presentation effects. */
 void far SimColonies(void)
 {
     int patches, b, y, r;
@@ -1286,7 +1333,9 @@ extern int far SGSRand(int range);
 extern int far RColoniesStarted;
 extern int far BColoniesStarted;
 
-/* grows a colony in a random neighbouring yard cell */
+/* Take two SGSRand(4) offsets (six S advances, X then Y), clamp to yard bounds and skip
+ * the origin. Increment the chosen colony byte in place and started counter only for an
+ * empty destination; no capacity cap here. */
 void far Reproduce(int x, int y, int colony)
 {
     register int nx;

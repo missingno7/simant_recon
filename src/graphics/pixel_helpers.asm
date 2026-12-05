@@ -21,6 +21,8 @@ BITS_TEXT	segment word public 'CODE'
 	public	_invert
 	public	_debug_breakpoint
 
+; Searches a byte range backward for the requested value and returns the far address of the last
+; match, or null. The recorded static call path contains no S/R draw or SaveRec write.
 _MemRChr	proc	far
 	push bp
 	mov bp, sp
@@ -48,6 +50,8 @@ _MemRChr	endp
 ; 2-bit pixel -> 8 pixels of the byte (0, 1, 2, 3 -> FFh, F0h, 0Fh, 0)
 ExpandTable	db	0FFh, 0F0h, 0Fh, 0
 
+; Expands packed two-bit pixels into the byte pattern used by the Tandy display buffer; it writes
+; only the supplied bitmap. The recorded static call path contains no S/R draw or SaveRec write.
 _ConvertMonoToTandy	proc	far
 	push bp
 	mov bp, sp
@@ -115,6 +119,8 @@ L0096:
 	retf
 _ConvertMonoToTandy	endp
 
+; Bitwise-complements the requested number of bytes at the supplied far pointer. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _invert	proc	far
 	push bp
 	mov bp, sp
@@ -131,6 +137,8 @@ L00AA:
 	retf
 _invert	endp
 
+; Executes the DOS INT 3 breakpoint instruction; it has no normal game-state update. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _debug_breakpoint	proc	far
 	int 3
 _debug_breakpoint	endp

@@ -109,6 +109,9 @@ void far DoFoodInR(int x, int y, int attr);
 void far DoDigInR(int x, int y, int attr, int caste);
 void far DoDigOutR(int x, int y, int attr);
 
+/* Visit red-nest list slots in descending shared Tindex order, dispatching only nonzero
+ * attributes. Handlers update saved lists and live occupancy, and consume S or R on
+ * their own paths. */
 void far DoAntSimR(void)
 {
     int x;
@@ -131,6 +134,10 @@ void far DoAntSimR(void)
    decided by the bytes: 5/6/7 and 11/12 merged with 15 and 16 separate is one of several forms
    that give `mov bx,si` for the mode index; the fully merged 15/16 form gives `mov bx,ax`
    (worker resG, work/resG/v8.py: 108 of 406 groupings are exact). */
+/* Tally/dispatch residents and black raiders in the red nest. Residents draw S(256),
+ * then only on zero outside queen mode S(32) for starvation; black eggs are removed and
+ * raiders can steal red eggs or replace a defender with a fight marker. Handlers/combat
+ * add RNG and presentation effects. */
 void far DoNestAntR(int x, int y, int attr)
 {
     int caste;
@@ -250,6 +257,10 @@ void far DoNestAntR(int x, int y, int attr)
     }
 }
 
+/* A black raider steals red food underfoot and switches to return-food mode; otherwise
+ * take S(3) for its first move, then seek decreasing exit potential with S tie breaks
+ * and optional S(8) fallback. Failed movement changes to nest mode; writes list and
+ * Life. */
 void far RaidInR(int x, int y, int dirHint)
 {
     int dir;
@@ -272,6 +283,9 @@ void far RaidInR(int x, int y, int dirHint)
     LifeR[x][y] = RlistT[Tindex];
 }
 
+/* Keep a black recruit in the red nest while its player is there: steal food or take
+ * S(3) for a forward-biased move, then inward-gradient/S(8) fallback. Unlike RaidInR,
+ * failure does not change mode; update facing and Life. */
 void far StayInR(int x, int y, int dirHint)
 {
     int dir;
@@ -295,6 +309,9 @@ void far StayInR(int x, int y, int dirHint)
     LifeR[x][y] = RlistT[Tindex];
 }
 
+/* Move a raider toward a red-nest exit, using S(8) if no exit gradient and another S(8)
+ * if the first move fails. Exit selection and movement helpers may consume further S or
+ * transfer to the surface. */
 void far RaidOutR(int x, int y, int attr)
 {
     int dir;
@@ -310,6 +327,9 @@ void far RaidOutR(int x, int y, int attr)
     }
 }
 
+/* Check same-tile combat, refresh Life, then take S(20) to choose a new mode on zero;
+ * otherwise nonzero silly-sounds storage admits a rest balloon and its additional S
+ * draws. */
 void far DoRestR(int x, int y, int attacker)
 {
     int type;
@@ -326,6 +346,9 @@ void far DoRestR(int x, int y, int attacker)
         RestBalloons(x, y, 3);
 }
 
+/* Resume a caste mode on terrain below 0x14; otherwise draw S(3) for orientation and
+ * S(100) for death. Update the current attribute/Life and the dead ant's colony
+ * expiration counter. */
 void far DoDrownR(int x, int y, int attr)
 {
     if (MapR[x][y] < 0x14) {
@@ -344,6 +367,9 @@ void far DoDrownR(int x, int y, int attr)
     }
 }
 
+/* Take S(32) once to reconsider a red resident's mode, then check combat and try its
+ * current heading; failed movement takes S(8) for one retry. Helpers can fight or leave
+ * the nest. */
 void far DoRandR(int x, int y, int attr, int modeArg)
 {
     if (SRand32() == 0)
@@ -359,6 +385,9 @@ static unsigned char near nestFightMode[16] = {
     1, 1, 1, 3, 0, 5, 2, 3, 0, 5, 0, 0, 9, 9, 10, 0
 };
 
+/* Take S(7) for the fight marker and S(16) for completion each call. Restore saved
+ * survivor and rebuild a queen tail if needed; black survivors attack, red survivors use
+ * the fixed caste-mode table. Incomplete fights can request S-consuming balloons. */
 void far DoNestFightR(int x, int y)
 {
     RlistT[Tindex] = (RlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);
@@ -375,6 +404,9 @@ void far DoNestFightR(int x, int y)
         FightBalloons(x, y, 3);
 }
 
+/* Detect a black/player occupant on a red-nest tile. A found black defender gets a fight
+ * marker, saved winner and fight mode through GetWinner (one R(10) unless invincible);
+ * player encounters invoke YellowFight. Return whether combat was admitted. */
 int far CheckNestFightR(int x, int y, int attacker)
 {
     int ant;
@@ -399,6 +431,9 @@ int far CheckNestFightR(int x, int y, int attacker)
     return 0;
 }
 
+/* Try to create/increase a red-nest food tile through 0x13; always increment FoodR and
+ * clear the current ant's carrying bit even if terrain placement fails. Return only
+ * tile-placement success. */
 int far DropFoodR(int x, int y)
 {
     int level;
@@ -419,6 +454,9 @@ int far DropFoodR(int x, int y)
     return result;
 }
 
+/* Age a red egg on Cycle mask 31 only at RpopT==1, otherwise 127. At hatch draw S(8)
+ * into the strategy caste table and select its mode through GetNewModeR; clear S and
+ * update list/Life. Nonhatching eggs may admit S-consuming balloons. */
 void far SimEggR(int x, int y)
 {
     int attr;
@@ -446,6 +484,10 @@ void far SimEggR(int x, int y)
     RlistS[Tindex] = 0;
 }
 
+/* Advance red queen integrity, movement, starvation and egg laying. Head takes S(64)
+ * once; eligible tail takes S(128) every 16 cycles against HealthR, then places an egg
+ * and charges feeding. Writes queen/list/Life state and admits dialogs/balloons; helpers
+ * add S. */
 void far SimQueenR(int x, int y, int caste, int attr)
 {
     int type;
@@ -492,6 +534,9 @@ void far SimQueenR(int x, int y, int caste, int attr)
     }
 }
 
+/* Move a red queen head toward the dug-tile centroid and relocate its matching tail into
+ * the old head tile. GetBestDir -2 takes S(8), -1 stops; reject northward headings near
+ * the top. TryMoveDirR can transfer out of the nest. */
 int far QueenMoveR(int x, int y, int dirHint)
 {
     int dir;
@@ -525,6 +570,8 @@ int far QueenMoveR(int x, int y, int dirHint)
     return 0;
 }
 
+/* Append a queen-tail segment one tile behind the indexed red-nest head with attribute+8
+ * and queen mode; the list-capacity helper may refuse it. */
 void far MakeNewTailR(int index)
 {
     unsigned char type;
@@ -540,12 +587,16 @@ void far MakeNewTailR(int index)
     AddAntToRList(life, column, type + 8, 9, 0);
 }
 
+/* Clear the indexed red-nest list attribute and its Life cell; no tail search or
+ * population-counter update is performed here. */
 void far KillTailR(int index)
 {
     RlistT[index] = 0;
     LifeR[RlistX[index]][RlistY[index]] = 0;
 }
 
+/* Test for the expected queen head one step forward, accepting either the Life byte or
+ * an exact-coordinate/attribute red-list match; return one if neither exists. */
 int far LostHeadR(int x, int y, int attr)
 {
     int dir;
@@ -567,6 +618,8 @@ int far LostHeadR(int x, int y, int attr)
     return 1;
 }
 
+/* Test for the expected queen tail one step backward, accepting either the Life byte or
+ * an exact-coordinate/attribute red-list match; return one if neither exists. */
 int far LostTailR(int x, int y, int attr)
 {
     int dir;
@@ -588,6 +641,9 @@ int far LostTailR(int x, int y, int attr)
     return 1;
 }
 
+/* Move current Tindex to a valid neighbour with terrain below 0x1c, overwriting
+ * occupancy; a step above row one delegates to GetOutR. Write list coordinates/attribute
+ * and Life; no direct RNG, but exits consume S. */
 int far TryMoveDirR(int x, int y, int dir)
 {
     int dx;
@@ -615,6 +671,10 @@ int far TryMoveDirR(int x, int y, int dir)
     return 1;
 }
 
+/* Handle red egg carrying and nursing: S(4) gates egg deposition, inward steering and
+ * pickup/feeding work, with S(8) random fallback. Deposits create attribute 0x82 rather
+ * than preserving carried age; pickups remove the egg entry. Update list/Life/food;
+ * helpers add S and excavation effects. */
 void far DoNestingR(int x, int y, int attr, int caste)
 {
     int dir;
@@ -657,6 +717,9 @@ void far DoNestingR(int x, int y, int attr, int caste)
         TryMoveDirR(x, y, SRand8());
 }
 
+/* Consume only red food tiles 0x10..0x13, decrement positive FoodR and add five to
+ * EatCountR; exceeding the population threshold raises HealthR up to 100. Exhaustion
+ * takes S(8); parameter names y,x still index the first/second axes respectively. */
 void far TryEatFoodR(int y, int x)
 {
     int threshold;
@@ -680,6 +743,9 @@ void far TryEatFoodR(int y, int x)
     }
 }
 
+/* Consume one assumed red food unit without checking the tile range; draw S(8) only at
+ * 0x10. Decrement positive FoodR and use the EatCountR population threshold to increase
+ * colony health. */
 void far EatFoodR(int x, int y)
 {
     if (MapR[x][y] == 0x10)
@@ -696,6 +762,8 @@ void far EatFoodR(int x, int y)
     }
 }
 
+/* Remove an assumed red food unit without improving health; decrement positive FoodR and
+ * take S(8) only when exposing floor from tile 0x10. */
 void far StealFoodR(int x, int y)
 {
     if (MapR[x][y] == 0x10)
@@ -706,6 +774,8 @@ void far StealFoodR(int x, int y)
         FoodR--;
 }
 
+/* Charge one EatCountR unit; on underflow reload RpopT>>5 and reduce positive HealthR.
+ * No RNG draw or AlwaysHealthy exemption. */
 void far DecEatR(void)
 {
     --EatCountR;
@@ -716,6 +786,9 @@ void far DecEatR(void)
     }
 }
 
+/* Carry food down decreasing red exit potential, with S tie breaks and one S(16) if a
+ * direction exists. Otherwise deposit, take S(100) against HealthR for eating and select
+ * a mode. Movement can fight or leave the nest; update list/Life/food and delegated RNG. */
 void far DoFoodInR(int x, int y, int attr)
 {
     int dir;
@@ -754,6 +827,10 @@ void far DoFoodInR(int x, int y, int attr)
     RlistY[Tindex] = ny;
 }
 
+/* Steer workers/soldiers inward, excavate dirt into a carried load and switch to dig-out
+ * mode. A move draws S(64) for feeding at the OLD tile and S(4) for exit-potential
+ * refresh; tile 0x14 transfers into the black list with one S(8) facing.
+ * Steering/digging/combat add RNG; saved lists and terrain change. */
 void far DoDigInR(int x, int y, int attr, int caste)
 {
     int dir;
@@ -816,6 +893,9 @@ void far DoDigInR(int x, int y, int attr, int caste)
     }
 }
 
+/* Follow red exit potential or use RandTurn when absent. A blocked wet/obstacle tile
+ * weakens nonzero potential and resets eligible castes to digging. Successful movement
+ * takes S(64) for feeding at the OLD tile; exit, steering and combat helpers add RNG. */
 void far DoDigOutR(int x, int y, int attr)
 {
     int dir;
@@ -864,6 +944,10 @@ void far DoDigOutR(int x, int y, int attr)
         TryEatFoodR(x, y);
 }
 
+/* At a top-row hole transfer current ant to surface with one S(8), creating missing hole
+ * correspondence if needed. Otherwise weaken top exit potential, take S(2) for a side
+ * dig and S(8) for movement retry; digging/exits add S. Return success only for a
+ * completed surface transfer. */
 int far GetOutR(int x)
 {
     int raw;

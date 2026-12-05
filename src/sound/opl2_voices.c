@@ -85,6 +85,9 @@ extern int far snd_opl_volume_curve[];
 #include "fm_patch.h"
 #pragma pack()
 
+/*
+ * Combines the instrument patch level, volume bias and requested volume, clamps the OPL level to 0..127, then writes carrier-level and valid note-frequency registers. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far snd_opl_set_note_level(int instr, int note, unsigned vol, int voice)
 {
     unsigned char far *p;

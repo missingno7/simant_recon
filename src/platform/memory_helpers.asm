@@ -26,6 +26,9 @@ HUGE_TEXT	segment word public 'CODE'
 	public	_gfx_probe_tandy_video_area
 	public	_mem_block_dword_checksum
 
+; Copies the requested number of 16-byte paragraphs from source to destination; it is the
+; allocator?s block-move primitive. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _mem_copy_paragraphs	proc	far
 	push bp
 	mov bp, sp
@@ -62,6 +65,9 @@ L001E:
 	retf
 _mem_copy_paragraphs	endp
 
+; Checks a candidate Tandy video-memory region by writing and reading an AA55h pattern after
+; selecting BIOS mode 9; returns whether it survived. The recorded static call path contains no
+; S/R draw or SaveRec write.
 _gfx_probe_tandy_video_area	proc	far
 	push bp
 	mov bp, sp
@@ -102,6 +108,8 @@ _gfx_probe_tandy_video_area	endp
 
 ; 386 code inside the 16-bit segment (the segment was opened before .386, so it stays USE16)
 	.386
+; Sums the dwords in a far memory block and folds the 32-bit accumulator to a 16-bit return value.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _mem_block_dword_checksum	proc	far
 	push bp
 	mov bp, sp

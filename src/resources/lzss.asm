@@ -51,6 +51,9 @@ LZSS_TEXT	segment word public 'CODE'
 	public	_UnpackFileRead
 	public	_UnpackFileClose
 
+; Initializes the LZSS decoder?s 0FEEh-position ring buffer, clears its flag/state words, and
+; records the packed input pointer and byte limit. The recorded static call path contains no S/R
+; draw or SaveRec write.
 _UnpackInit	proc	far
 	push bp
 	mov bp, sp
@@ -77,6 +80,9 @@ L0040:
 	retf
 _UnpackInit	endp
 
+; Expands the initialized LZSS stream into the caller?s destination, retaining the ring position
+; and decoder state for the next chunk; it writes decoder scratch only. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _Unpack	proc	far
 	push bp
 	mov bp, sp
@@ -208,6 +214,8 @@ L0157:
 	retf
 _Unpack	endp
 
+; Stores the far input-buffer pointer and read-size limit used by the file-backed LZSS reader. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _UnpackSetBuf	proc	far
 	push bp
 	mov bp, sp
@@ -220,6 +228,8 @@ _UnpackSetBuf	proc	far
 	retf
 _UnpackSetBuf	endp
 
+; Opens the packed input file, initializes the LZSS decoder from the stored buffer state, and
+; returns success or failure. The recorded static call path contains no S/R draw or SaveRec write.
 _UnpackFileOpen	proc	far
 	push bp
 	mov bp, sp
@@ -250,6 +260,9 @@ L01C5:
 	retf
 _UnpackFileOpen	endp
 
+; Reads packed bytes as needed and expands them into the caller?s output until the requested byte
+; count is produced or input ends. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _UnpackFileRead	proc	far
 	push bp
 	mov bp, sp
@@ -294,6 +307,8 @@ L0226:
 	retf
 _UnpackFileRead	endp
 
+; Closes the file handle used by the LZSS file reader. The recorded static call path contains no
+; S/R draw or SaveRec write.
 _UnpackFileClose	proc	far
 	push word ptr Handle
 	call far ptr _close

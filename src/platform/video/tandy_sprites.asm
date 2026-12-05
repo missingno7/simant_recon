@@ -70,10 +70,14 @@ hi	=	hi + 1
 	nibmap	4
 	nibmap	8
 	nibmap	0Eh
+; Implements the Tandy driver?s empty buffer operation; it returns without changing bitmap or game
+; state. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_buffer_noop	proc	far
 	retf
 _gfx_tandy_buffer_noop	endp
 
+; Applies a Tandy-format picture mask to a captured packed-pixel background buffer at the
+; requested horizontal shift. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_mask_to_buffer	proc	far
 	push bp
 	mov bp, sp
@@ -178,6 +182,8 @@ L0491:
 	retf
 _gfx_tandy_mask_to_buffer	endp
 
+; Copies packed Tandy sprite pixels into the off-screen destination at the supplied pixel shift
+; and row offset. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_copy_to_buffer	proc	far
 	push bp
 	mov bp, sp
@@ -296,6 +302,9 @@ L0575:
 	retf
 _gfx_tandy_copy_to_buffer	endp
 
+; Intersects a Tandy sprite rectangle with a destination rectangle and copies the overlapping
+; packed pixels; returns zero when disjoint. The recorded static call path contains no S/R draw or
+; SaveRec write.
 _gfx_tandy_buffer_intersection	proc	far
 	push bp
 	mov bp, sp
@@ -407,6 +416,8 @@ L067D:
 	retf
 _gfx_tandy_buffer_intersection	endp
 
+; Draws the selected Life-tile bitmap to the screen through this display driver. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_draw_life_tile	proc	far
 	push bp
 	mov bp, sp
@@ -1524,6 +1535,8 @@ L06B8:
 	retf
 _gfx_tandy_draw_life_tile	endp
 
+; Composes the selected Life-tile pixels into the Tandy packed-pixel driver?s intermediate bitmap
+; buffer. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_compose_life_tile	proc	far
 	push bp
 	mov bp, sp
@@ -2631,6 +2644,8 @@ L0F2C:
 	retf
 _gfx_tandy_compose_life_tile	endp
 
+; Copies the Tandy raster row scratch words into the corresponding off-screen bitmap row. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_tandy_scratch_to_buffer	proc	far
 	push bp
 	mov bp, sp

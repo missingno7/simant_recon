@@ -298,10 +298,15 @@ isr_ss          dw      DGROUP
 busy            db      0               ; handler nesting count
                 even
 
+; Leaves the sample-timer interrupt through the re-entrant path, decrements its busy guard, and
+; returns with IRET. The recorded static call path contains no S/R draw or SaveRec write.
 _snd_timer_reentrant_exit    label   near
                 pop     ax
                 dec     byte ptr cs:busy
                 iret
+; Timer ISR mixes the two active sample voices, emits their averaged sample through the selected
+; audio output, services due MIDI events, and chains the previous timer as scheduled. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _snd_timer_mix_two_channels:
                 push    ax
                 mov     al, 20h
@@ -543,6 +548,9 @@ L01F8:
                 and     al, 0FCh
                 out     61h, al
                 jmp     out_done
+; Timer ISR mixes four active sample voices, emits their averaged sample through the selected
+; audio output, services due MIDI events, and chains the previous timer as scheduled. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _snd_timer_mix_four_channels:
                 push    ax
                 push    bx
@@ -686,6 +694,9 @@ L033C:
                 shr     ax, 1
                 shr     ax, 1
                 jmp     word ptr _snd_sample_output_routine
+; Timer ISR advances the MIDI service countdown, processes due events when it expires, and chains
+; to the previous timer vector. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _snd_slow_timer_interrupt:
                 inc     byte ptr cs:busy
                 push    ax
@@ -738,6 +749,9 @@ L038A:
                 mov     ss, word ptr cs:save_ss
                 mov     sp, word ptr cs:save_sp
                 jmp     L036A
+; Programs PIT channel 0 and installs the selected sound timer interrupt handler so sample voices
+; can be serviced; this changes audio/hardware timing state only. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _snd_start_sample_timer    proc    far
                 push    bp
                 mov     bp, sp
@@ -773,6 +787,8 @@ _snd_start_sample_timer    proc    far
                 ret
 _snd_start_sample_timer    endp
 
+; Installs the slower MIDI timer divisor and interrupt routine through the timer-register helper.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _snd_slow_sample_timer    proc    far
                 push    bp
                 mov     bp, sp
@@ -793,6 +809,8 @@ _snd_slow_sample_timer    proc    far
                 ret
 _snd_slow_sample_timer    endp
 
+; Programs PIT channel 0 for the slow service interval and installs the slow sample/MIDI timer
+; interrupt vector. The recorded static call path contains no S/R draw or SaveRec write.
 _snd_install_slow_timer_regs:
                 push    ax
                 push    bx
@@ -832,6 +850,8 @@ L0428:
                 pop     ax
                 dec     byte ptr cs:busy
                 iret
+; Selects the four-channel sample-mixing interrupt routine and installs it as the timer callback.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _snd_select_four_channel_timer    proc    far
                 push    bp
                 mov     bp, sp
@@ -847,6 +867,8 @@ _snd_select_four_channel_timer    proc    far
                 jmp     short L04A3
 _snd_select_four_channel_timer    endp
 
+; Selects the two-channel sample-mixing interrupt routine and installs it as the timer callback.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _snd_select_two_channel_timer    proc    far
                 push    bp
                 mov     bp, sp
@@ -887,6 +909,8 @@ L04BE:
                 ret
 _snd_select_two_channel_timer    endp
 
+; Restores the saved BIOS timer divisor and INT 08h vector after sound timing is stopped. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _snd_restore_bios_timer    proc    far
                 push    bp
                 mov     bp, sp

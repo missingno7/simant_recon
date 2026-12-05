@@ -52,6 +52,9 @@ extern void _fastcall win_DrawWindow(int win);
 extern void _fastcall win_deactivate_pointer_regions(int win);
 extern void _fastcall win_activate_pointer_regions(int win);
 
+/*
+ * Toggles the window zoom flag, saves or restores its prior rectangle, recalculates bounds and visible clips, and redraws affected windows. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_toggle_zoom(int win)
 {
     struct Win far *w;

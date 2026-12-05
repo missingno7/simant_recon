@@ -81,6 +81,8 @@ L0023:
 	retf
 _WindowsMono_MakeTable4x4a	endp
 
+; Builds a monochrome minimap conversion table for the pixel grouping encoded by this entry. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _WindowsMono_MakeTable4x4b	proc	far
 	push bp
 	mov bp, sp
@@ -141,6 +143,8 @@ L00B6:
 	retf
 _WindowsMono_MakeTable4x4b	endp
 
+; Builds a monochrome minimap conversion table for the pixel grouping encoded by this entry. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _WindowsMono_MakeTable2x2a	proc	far
 	push bp
 	mov bp, sp
@@ -218,6 +222,8 @@ L01D0:
 	retf
 _WindowsMono_MakeTable2x2a	endp
 
+; Builds a monochrome minimap conversion table for the pixel grouping encoded by this entry. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _WindowsMono_MakeTable2x2b	proc	far
 	push bp
 	mov bp, sp

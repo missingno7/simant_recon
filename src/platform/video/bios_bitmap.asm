@@ -350,10 +350,14 @@ VIDEO_TEXT	segment word public 'CODE'
 	public _gfx_get_bios_video_mode
 	public _gfx_set_bios_video_mode
 
+; Returns without work; the video driver installs this shared empty routine in unused callback
+; slots. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_empty_driver_callback	proc	far
 	retf
 _gfx_empty_driver_callback	endp
 
+; Translates the low colour nibble through the active Tandy colour table while preserving the
+; upper nibble. The recorded static call path contains no S/R draw or SaveRec write.
 _ConvColor	proc	far
 	push bp
 	mov bp, sp
@@ -369,6 +373,8 @@ _ConvColor	proc	far
 	retf
 _ConvColor	endp
 
+; Resets every graphics callback slot to the shared empty handler before installing a video
+; driver. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_reset_driver_callbacks	proc	far
 	push di
 	les bx, dword ptr _gfx_empty_callback_pointer
@@ -385,6 +391,8 @@ L0033:
 	retf
 _gfx_reset_driver_callbacks	endp
 
+; Reads width and height from a bitmap header and dispatches its pixels to the active picture
+; callback at (x,y). The recorded static call path contains no S/R draw or SaveRec write.
 _GPutPic	proc	far
 	push bp
 	mov bp, sp
@@ -404,6 +412,8 @@ _GPutPic	proc	far
 	retf
 _GPutPic	endp
 
+; Reads dimensions from an image header and dispatches its pixels to the active image callback at
+; (x,y). The recorded static call path contains no S/R draw or SaveRec write.
 _GPutImg	proc	far
 	push bp
 	mov bp, sp
@@ -423,6 +433,9 @@ _GPutImg	proc	far
 	retf
 _GPutImg	endp
 
+; Draws a zero-terminated fixed-width string through the active glyph callback and stores the
+; resulting text-pen coordinates. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _gfx_put_fixed_font_chars	proc	far
 	push bp
 	mov bp, sp
@@ -462,6 +475,8 @@ L00BB:
 	retf
 _gfx_put_fixed_font_chars	endp
 
+; Draws the supplied string at the current graphics text pen through GPutStr. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _gfx_put_string_at_pen	proc	far
 	push bp
 	mov bp, sp
@@ -479,6 +494,9 @@ _gfx_put_string_at_pen	endp
 ; characters 80h-A7h folded to plain letters for the 6-pixel font
 FoldTable	db	'cueaaaaceeeiiiAAEaAooouuyoucLYPfaiounNao'
 
+; Locates the glyph in the active fixed-width font and draws it through the image callback;
+; narrow-font high-bit characters use the fold table. The recorded static call path contains no
+; S/R draw or SaveRec write.
 _gfx_put_fixed_font_char	proc	far
 	push bp
 	mov bp, sp
@@ -514,6 +532,8 @@ L0135:
 	retf
 _gfx_put_fixed_font_char	endp
 
+; Invokes BIOS video interrupt 10h with the supplied AX function and returns the BIOS result
+; registers. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_video_bios_ax	proc	far
 	push bp
 	mov bp, sp
@@ -523,6 +543,8 @@ _gfx_video_bios_ax	proc	far
 	retf
 _gfx_video_bios_ax	endp
 
+; Copies 25 far callback pointers from the selected driver table into the active graphics callback
+; table. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_install_driver_callbacks	proc	far
 	push ds
 	push di
@@ -536,6 +558,9 @@ _gfx_install_driver_callbacks	proc	far
 	retf
 _gfx_install_driver_callbacks	endp
 
+; Reduces the supplied 256-entry RGB palette components to DAC precision in place, then installs
+; all 256 entries through BIOS. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _gfx_set_dac_palette_inplace	proc	far
 	push bp
 	mov bp, sp
@@ -563,6 +588,8 @@ L0186:
 	retf
 _gfx_set_dac_palette_inplace	endp
 
+; Passes the EGA palette entries to BIOS video function 1002h. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_set_ega_palette	proc	far
 	push bp
 	mov bp, sp
@@ -573,6 +600,8 @@ _gfx_set_ega_palette	proc	far
 	retf
 _gfx_set_ega_palette	endp
 
+; Converts and installs the requested VGA DAC palette entries using BIOS video functions. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_set_dac_palette	proc	far
 	push bp
 	mov bp, sp
@@ -638,6 +667,8 @@ L0221:
 	retf
 _gfx_set_dac_palette	endp
 
+; Sets the BIOS display border colour from the supplied palette index. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _gfx_set_border_colour	proc	far
 	push bp
 	mov bp, sp
@@ -648,6 +679,8 @@ _gfx_set_border_colour	proc	far
 	retf
 _gfx_set_border_colour	endp
 
+; Returns the current BIOS video mode byte from the BIOS data area. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_get_bios_video_mode	proc	far
 	xor ax, ax
 	mov es, ax
@@ -656,6 +689,8 @@ _gfx_get_bios_video_mode	proc	far
 	retf
 _gfx_get_bios_video_mode	endp
 
+; Sets the supplied BIOS video mode and returns the resulting mode byte from the BIOS data area.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_set_bios_video_mode	proc	far
 	push bp
 	mov bp, sp

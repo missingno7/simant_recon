@@ -53,6 +53,9 @@ int far ch_CleanupTable(CacheHandle table);
 int far ch_DumpOldest(CacheHandle table);
 char far * far ch_LookUpId(int object, int type, CacheHandle table);
 
+/*
+ * Allocates a resource cache with the requested prime-sized capacity, or 503 entries for zero, and initializes its key and handle slots as empty. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 CacheHandle far ch_CreateTable(int size)
 {
     CacheHandle table;
@@ -67,6 +70,9 @@ CacheHandle far ch_CreateTable(int size)
     return table;
 }
 
+/*
+ * Finds a matching key, marks its id empty, clears the paired handle and decrements the used count; returns whether an entry was removed. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far ch_RemoveEntry(int object, int type, CacheHandle table)
 {
     if (ch_LookUpId(object, type, table)) {
@@ -78,6 +84,9 @@ int far ch_RemoveEntry(int object, int type, CacheHandle table)
     return 0;
 }
 
+/*
+ * Frees every resource handle still represented by a live cache key, then releases the cache table itself. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far ch_PurgeCache(CacheHandle table)
 {
     int count;
@@ -93,6 +102,9 @@ void far ch_PurgeCache(CacheHandle table)
     RallocFree(table);
 }
 
+/*
+ * Scans paired key/handle arrays for a live handle and returns its object id and kind through the output pointers. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far ch_LookUpHandle(char far *handle, CacheHandle table, int far *object, int far *type)
 {
     int i;
@@ -113,6 +125,9 @@ int far ch_LookUpHandle(char far *handle, CacheHandle table, int far *object, in
     return 0;
 }
 
+/*
+ * Uses the optional lookup hook, then probes the descending wrapped hash table for an id/kind pair; records probe counters and slot, refreshes the hit?s age, and removes stale discarded handles through cleanup. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * far ch_LookUpId(int object, int type, CacheHandle table)
 {
     char far *handle;
@@ -165,6 +180,9 @@ missing:
     return 0L;
 }
 
+/*
+ * Cleans stale entries or discards the oldest unlocked soft object when capacity or the maintenance threshold is reached, then stores a unique id/kind/handle pair. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far ch_AddEntry(int object, int type, CacheHandle table, char far *handle)
 {
     register int used;
@@ -187,6 +205,9 @@ int far ch_AddEntry(int object, int type, CacheHandle table, char far *handle)
     return 1;
 }
 
+/*
+ * Marks a found key empty, clears its paired handle and decrements the used count; returns whether the key existed. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far ch_DeleteEntry(int object, int type, CacheHandle table)
 {
     if (ch_LookUpId(object, type, table)) {
@@ -198,6 +219,9 @@ int far ch_DeleteEntry(int object, int type, CacheHandle table)
     return 0;
 }
 
+/*
+ * Removes cache entries whose blocks were discarded and are no longer locked, freeing their stale handles and updating the used count. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far ch_CleanupTable(CacheHandle table)
 {
     int count;
@@ -219,6 +243,9 @@ int far ch_CleanupTable(CacheHandle table)
     return (*table)->used;
 }
 
+/*
+ * Finds the oldest unlocked soft block represented in the table, frees it and clears its cache entry; faults if live entries exist but no positive-age candidate is found. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far ch_DumpOldest(CacheHandle table)
 {
     unsigned long oldest;
@@ -258,6 +285,9 @@ int far ch_DumpOldest(CacheHandle table)
     return (*table)->used;
 }
 
+/*
+ * Finds the first prime at least as large as the requested capacity by trial division, using a temporary array of up to 400 primes. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far ch_GetPrime(int n)
 {
     int prime;
@@ -283,6 +313,9 @@ next:   ;
     return prime;
 }
 
+/*
+ * Installs optional object-lookup and release callbacks used by the resource cache. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far ch_SetCacheHooks(char far * (far *cache)(int object, int type),
                      char far * (far *release)(int object, int type))
 {

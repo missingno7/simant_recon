@@ -54,6 +54,9 @@ void far win_set_obj_text_pen(int obj, int col)
 extern void _fastcall win_SetColorFromObjNum(int obj);
 extern void far font_PrintStr(int x, int y, char far *text);
 
+/*
+ * Sets the object?s configured text colour and prints a string at the object origin plus the supplied pixel offsets. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_print_text_at_obj_offset(int obj, char far *text, int dx, int dy)
 {
     struct Rect r;
@@ -66,6 +69,9 @@ void far win_print_text_at_obj_offset(int obj, char far *text, int dx, int dy)
 extern int far font_StringWidth(char far *text);
 extern int far font_FontHeight(void);
 
+/*
+ * Centers a string horizontally and vertically in a rectangle using active-font metrics, then draws it. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gr_CenterStrInRect(struct Rect far *rect, char far *text)
 {
     struct Rect r;
@@ -87,6 +93,9 @@ void far gr_CenterStrInRect(struct Rect far *rect, char far *text)
 extern int near gfx_background_colour;
 extern void (far * near gfx_fill_rect_hook)(int left, int top, int right, int bottom, int color);
 
+/*
+ * Clears the rectangle before centering and drawing a string within it. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gr_CenterStrInRectClear(struct Rect far *rect, char far *text)
 {
     struct Rect r;
@@ -256,6 +265,9 @@ extern unsigned int far Unpack(char far *dest, unsigned int length);
 extern char far * far * far mem_Unlock(char far * far * h);
 extern void far db_ReleaseObject(unsigned int object, int kind);
 
+/*
+ * Loads or unpacks the requested picture long enough to return its pixel dimensions, then releases the resource. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far gr_BitMapSize(Point far *size, int object)
 {
     char far *h;
@@ -353,6 +365,9 @@ int far kbd_poll_escape_key(void)
     return 0;
 }
 
+/*
+ * Returns DOS critical-error response code 3 to the interrupt handler. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far dos_critical_error_return_3(void)
 {
     return 3;

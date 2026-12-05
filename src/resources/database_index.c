@@ -51,6 +51,9 @@ extern void far DosPunt(char far *message);
 extern char far * far * far Ralloc(long size, int flags, char far * name);
 extern void far free(void far *p);
 
+/*
+ * Opens the database?s NDX file, reads its 20-byte header and eight-byte index entries into movable memory, then closes the index descriptor. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far OpenIndex(char far *path, int db)
 {
     char name[100];
@@ -71,10 +74,16 @@ void far OpenIndex(char far *path, int db)
     close(fd);
 }
 
+/*
+ * The current DOS implementation returns without creating index contents; the caller invokes it on the new-database path, so the intended creation work is not present here. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far CreateIndex(char far *name, int db)
 {
 }
 
+/*
+ * Releases the in-memory index array when one is attached to the database record. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far CloseIndex(int db)
 {
     if (openDBData[db].index)
@@ -82,6 +91,9 @@ void far CloseIndex(int db)
 }
 
 
+/*
+ * Binary-searches the sorted index by resource kind and then id, storing the search bounds and candidate entry in shared scratch; it returns the matching entry or null. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 IndexEntry far * far FindIndex(int db, int id, int kind)
 {
     int mid;

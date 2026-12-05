@@ -172,6 +172,10 @@ int far RandTurn(int dir);
 void far StartFightA(int index, int x, int y, int nx, int ny);
 int far GetWinner(int a, int b);
 
+/* Advance one game step: wrap Cycle after 4096 and increment GameTime; feed every 64
+ * cycles and run the four scent phases every 32. Preserve yard/water/creatures/strategy,
+ * surface/black/red/player, tally/movement/feedback order. Descendants consume S and R,
+ * including sound and balloon paths; mark the game dirty after outcome handling. */
 void far DoAntSim(void)
 {
     if (++Cycle > 0x1000)
@@ -212,6 +216,10 @@ void far DoAntSim(void)
     gGameNeedsSaving = 1;
 }
 
+/* Select one of four maintenance phases from Cycle bits 5..6: surface
+ * compact/count/history/alarm, black compact/hole scent/decay, count/history/alarm, red
+ * compact/hole scent/decay. Count/feedback descendants can change outcomes and consume
+ * randomness; this is not only scent decay. */
 void far DoSmells(void)
 {
     switch ((Cycle & 0x60) >> 5) {
@@ -241,6 +249,8 @@ void far DoSmells(void)
     }
 }
 
+/* Clear both 20-slot per-step mode tallies and decrement nonzero reproductive flight
+ * countdowns before dispatch. */
 void far ClrModePop(void)
 {
     int i;
@@ -255,6 +265,8 @@ void far ClrModePop(void)
         --FlyAwayR;
 }
 
+/* Reduce this step's detailed mode tallies into six activity groups for each colony; if
+ * no red initiator was counted, attempt conversion of a red surface ant. */
 void far TallyModePop(void)
 {
     ModePopB[0] = TemBModePop[2] + TemBModePop[3];
@@ -273,6 +285,9 @@ void far TallyModePop(void)
         MakeRedInitiator();
 }
 
+/* Lower colony health once per feeding phase, honoring AlwaysHealthy only for black.
+ * Outside experimental mode, replenish low surface stock through AddFood and then take
+ * one S(50)+1 for NextFeed; AddFood has its own S draws and sound coupling. */
 void far FeedAnts(void)
 {
     if (AlwaysHealthy == 0) {
@@ -289,6 +304,10 @@ void far FeedAnts(void)
     NextFeed = SRand1(0x32) + 1;
 }
 
+/* Visit surface slots in descending Tindex order, including empty slots in the S(256)
+ * mortality gate; a live gated slot draws S(32) against colony health. Dispatch
+ * survivors by mode and tally them; surface deaths charge BAntsExpired even for red
+ * ants. Handlers mutate lists, Life, terrain and scents and may draw both streams. */
 void far DoAntSimA(void)
 {
     int t;
@@ -378,6 +397,8 @@ void far DoAntSimA(void)
     }
 }
 
+/* Refresh surface egg occupancy and draw S(200) once; zero removes both the list
+ * attribute and Life marker. Surface eggs do not hatch here. */
 void far SimEggA(int index)
 {
     int x;
@@ -394,6 +415,8 @@ void far SimEggA(int index)
     }
 }
 
+/* Refresh a surface queen segment's Life marker; remove a tail if its forward head is
+ * absent from both occupancy and the surface list. */
 void far SimQueenA(int index)
 {
     int x;
@@ -412,6 +435,8 @@ void far SimQueenA(int index)
     }
 }
 
+/* Return whether the forward queen head is absent; the DOS fallback accepts any live
+ * surface-list entry at that tile, without requiring the expected head attribute. */
 int far LostHeadA(int x, int y, int life)
 {
     int row;
@@ -426,6 +451,9 @@ int far LostHeadA(int x, int y, int life)
     return 1;
 }
 
+/* Enter a hole immediately; otherwise draw S(4) once to resume foraging on zero, or
+ * request a rest balloon when silly sounds equals one. Balloon admission may consume
+ * additional S. */
 void far DoRestAnt(int index)
 {
     int x;
@@ -441,6 +469,9 @@ void far DoRestAnt(int index)
         RestBalloons(x, y, 1);
 }
 
+/* Draw S(2) once to choose plain wandering or nestward movement, then switch the current
+ * Tindex to reproductive exit when its colony's flight countdown exceeds 100. Movement
+ * helpers consume further S. */
 void far DoRepoLoit(int index)
 {
     if (SRand2())
@@ -456,6 +487,9 @@ void far DoRepoLoit(int index)
     }
 }
 
+/* Wander when home scent is at least 100, otherwise move nestward. A nonzero colony
+ * flight countdown admits flight immediately at one, or on one S(countdown)==0; movement
+ * helpers consume S first. */
 void far DoRepoExit(int index)
 {
     int scent;
@@ -477,6 +511,9 @@ void far DoRepoExit(int index)
     }
 }
 
+/* Draw S(32) once to remove an airborne reproductive when swarm capacity permits. In
+ * Full Game increment the colony swarm and draw S(16) once for queen storage; black
+ * storage also invalidates its display. */
 void far DoRepoFly(int index)
 {
     int red;
@@ -503,6 +540,8 @@ void far DoRepoFly(int index)
     }
 }
 
+/* Keep the ant near its own entrance scent: nestward below 110, plain wandering
+ * otherwise. Delegated movement changes list/Life and consumes S. */
 void far DoDefendNest(int index)
 {
     int scent;
@@ -518,6 +557,10 @@ void far DoDefendNest(int index)
 }
 
 
+/* Wander with food pickup, home-scent deposition, trail decay and colony/player
+ * encounters. Direction/turn/mode helpers consume S; a successful move draws S(8) before
+ * the worker/soldier forage test. Encounters can resolve combat with R and invoke player
+ * animations. */
 void far DoRandAntA(int index)
 {
     int x;
@@ -599,6 +642,9 @@ void far DoRandAntA(int index)
 }
 
 
+/* Wander without food pickup or scent updates; enter holes, turn at barriers or allies
+ * and fight enemies. Direction and blocked turns consume S through helpers; combat can
+ * consume R and run player animations. */
 void far DoRandAntAA(int index)
 {
     int x;
@@ -653,6 +699,9 @@ void far DoRandAntAA(int index)
 }
 
 
+/* Move a surface dirt carrier while laying home scent. Draw S(8) for steering before
+ * Bounce, then another S(8) to discard dirt for eligible carriers; invalid castes change
+ * mode. Barriers and occupants invoke S-based turns; list, Life and scent are updated. */
 void far DoDigOutAntA(int index)
 {
     int x;
@@ -713,6 +762,9 @@ void far DoDigOutAntA(int index)
 }
 
 
+/* Follow own-colony entrance scent, entering holes and taking food opportunistically.
+ * Moves update list/Life and home scent; S is consumed by steering, pickup and collision
+ * helpers, and enemy encounters can consume R or invoke player combat. */
 void far DoToNestAnt(int index)
 {
     int x;
@@ -790,6 +842,9 @@ void far DoToNestAnt(int index)
 }
 
 
+/* Follow alarm scent, enter holes and fight enemies. When the current alarm cell is zero
+ * draw S(4) to reconsider mode; steering and turns draw further S, and combat can draw
+ * R. Update list and Life on movement. */
 void far DoToAlarm(int index)
 {
     int x;
@@ -851,6 +906,9 @@ void far DoToAlarm(int index)
 extern void far JamScentRT(int x, int y, int level);
 extern void far JamScentBT(int x, int y, int level);
 
+/* Carry food toward home and deposit decreasing trail scent. After S-based nest
+ * steering, a nonbarrier destination overwrites Life without an occupancy check; update
+ * surface coordinates and trail strength, or enter a nest hole. */
 void far DoReturnFoodAnt(int index)
 {
     int x;
@@ -890,6 +948,10 @@ void far DoReturnFoodAnt(int index)
     }
 }
 
+/* After hole entry checks draw S(32) once for rest, then prioritize alarm and caste
+ * correction before trail following. Pickups, turns and mode changes draw S on their
+ * reached paths; collisions may draw R. Writes list/Life, food and scents; the failed-
+ * gradient path passes already-halved coordinates to DecTSmell. */
 void far DoForageAnt(int index)
 {
     int x;
@@ -992,6 +1054,9 @@ void far DoForageAnt(int index)
     StartFightA(index, x, y, nx, ny);
 }
 
+/* Move a recruit toward alarm, otherwise its colony leader's defence target. A barrier
+ * takes one S(8); steering/turn helpers add S. Update list/Life or resolve enemy combat
+ * with R/player animation; friendly hungry-player encounters request food sharing. */
 void far DoRecruitAnt(int index)
 {
     int x;
@@ -1054,6 +1119,9 @@ void far DoRecruitAnt(int index)
     StartFightA(index, x, y, nx, ny);
 }
 
+/* Transfer a surface entry to black or red nest by surface X, using nest coordinates
+ * (surfaceY,1) and direction 4. Compact at capacity and retain the surface entry if
+ * still full; otherwise clear it and its Life marker. Entrance excavation can consume S. */
 void far GoInNest(int x, int y, int index)
 {
     if (x < 0x40) {
@@ -1077,6 +1145,9 @@ void far GoInNest(int x, int y, int index)
     LifeA[x][y] = 0;
 }
 
+/* Remove the attacking surface entry first; if a defender is found, resolve GetWinner,
+ * store its attribute in S, replace it with a fight marker and raise local alarm to at
+ * least 40. GetWinner consumes one R(10) unless invincibility bypasses it. */
 void far StartFightA(int ant, int x, int y, int nx, int ny)
 {
     int loser;
@@ -1104,6 +1175,9 @@ static unsigned char near combatOdds[16] = {
     5, 2, 7, 3, 8, 5, 9, 4, 3, 1, 5, 2, 7, 6, 8, 5
 };
 
+/* Select a combat survivor from caste strength and odds tables using one R(10), updating
+ * the losing colony's loss/kill counters. Invincible instead chooses the black
+ * participant without a draw and increments RAntsKilled. */
 int far GetWinner(int a, int b)
 {
     int levelA;
@@ -1139,6 +1213,9 @@ int far GetWinner(int a, int b)
     return b;
 }
 
+/* Draw S(7) for the fight marker and S(16) for completion each call. Completion restores
+ * the saved survivor, chooses a mode, clears S and writes a corpse through DeadAntHere,
+ * which also clears Life. Otherwise silly-sound balloons can draw additional S. */
 void far DoFightA(int index)
 {
     int x;
@@ -1158,6 +1235,10 @@ void far DoFightA(int index)
         FightBalloons(x, y, 1);
 }
 
+/* Advance the 100-entry corpse ring, restore its previous terrain and stamp a new corpse
+ * only on eligible ground; always clear Life at the new tile. Yard restoration draws
+ * S(16), eligible yard corpses S(4), eligible house corpses S(2), each only on that
+ * branch. */
 void far DeadAntHere(int x, int y, int type)
 {
     int oldX;
@@ -1196,11 +1277,16 @@ void far DeadAntHere(int x, int y, int type)
     LifeA[x][y] = 0;
 }
 
+/* Return TurnTab[dir] indexed by one S(8) draw; direction is zero-based and only the S
+ * stream changes. */
 int far RandTurn(int dir)
 {
     return TurnTab[dir][SRand8()];
 }
 
+/* Strip carrying caste locally and steer toward the opposite colony's entrance scent.
+ * Update list/Life on movement or turn on allies/barriers; S comes from steering/turn
+ * helpers, R from combat, and player encounters can run combat animation. */
 void far DoAttackAnt(int index)
 {
     int x;
@@ -1257,6 +1343,8 @@ void far DoAttackAnt(int index)
     StartFightA(index, x, y, nx, ny);
 }
 
+/* Test a valid surface tile for a yard entrance (0x50) or house entrance (0x80..0x8f),
+ * according to TERRAINset. */
 int far IsItHole(int x, int y)
 {
     int tile;
@@ -1276,6 +1364,8 @@ int far IsItHole(int x, int y)
     return 1;
 }
 
+/* Classify a surface terrain byte as food using the active yard (0x48..0x4b) or house
+ * (0x18..0x27) tile set. */
 int far IsItFood(int tile)
 {
     if (TERRAINset == 0) {

@@ -23,6 +23,9 @@ extern int near gfx_background_colour;
 extern void (far * near gfx_fill_rect_hook)(int left, int top, int right, int bottom, int color);
 void far GBoxOutline(int left, int top, int right, int bottom, int width);
 
+/*
+ * Fills a rectangle with the current background pattern, then draws its outline in the requested foreground colour. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GBoxFillOutline(int left, int top, int right, int bottom, int width)
 {
     gfx_fill_rect_hook(left, top, right, bottom, gfx_background_colour);
@@ -44,6 +47,9 @@ void far gfx_draw_outlined_char(int x, int y, int c, int width)
 
 #define CELLY(v) (((v) & 0xff) * gfx_font_height_pixels + (char)((v) >> 8) * gfx_font_height_pixels / 14)
 
+/*
+ * Draws the text-box frame and background using the supplied rectangle and character-grid dimensions. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GTextBox(int left, int top, int right, int bottom, int color)
 {
     gfx_fill_rect_hook(left << 3, CELLY(top), right << 3, CELLY(bottom + 1), color);
@@ -71,11 +77,17 @@ void far gfx_draw_rect_overlay(struct Rect far *r, int mode)
 extern int near _foreColor;
 extern void (far * near gfx_pattern_rect_hook)(int left, int top, int right, int bottom, int mode);
 
+/*
+ * Fills a rectangle with the checker pattern selected by the current foreground colour. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GRectChecker(struct Rect far *r)
 {
     gfx_pattern_rect_hook(r->left, r->top, r->right, r->bottom, (char)((_foreColor >> 8) + 0x10) << 8 | 0x20);
 }
 
+/*
+ * Draws a checker-filled box from pixel coordinates by constructing a rectangle and using the checker fill path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GCheckerBox(int left, int top, int right, int bottom)
 {
     gfx_pattern_rect_hook(left, top, right, bottom, (char)((_foreColor >> 8) + 0x10) << 8 | 0x20);
@@ -95,6 +107,9 @@ void far gfx_printf_cells(int x, int y, char far *format, ...)
     font_PrintStr((x & 0xff) << 3, CELLY(y), buf);
 }
 
+/*
+ * Formats a string and draws it at the supplied pixel origin using the active graphics text path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gfx_printf_at(int x, int y, char far *format, ...)
 {
     char buf[200];
@@ -103,6 +118,9 @@ void far gfx_printf_at(int x, int y, char far *format, ...)
     font_PrintStr(x, y, buf);
 }
 
+/*
+ * Draws the rectangle outline as narrow horizontal and vertical strips through the active fill hook. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GBoxOutline(int left, int top, int right, int bottom, int width)
 {
     if (width) {
@@ -113,6 +131,9 @@ void far GBoxOutline(int left, int top, int right, int bottom, int width)
     }
 }
 
+/*
+ * Draws only the rectangle edges selected by the side mask, using the current outline colour. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GRectPartialOutline(struct Rect far *r, int width, char sides, int color)
 {
     if (width == 0)
@@ -129,6 +150,9 @@ void far GRectPartialOutline(struct Rect far *r, int width, char sides, int colo
 
 extern void (far * near gfx_invert_rect_hook)(int left, int top, int right, int bottom);
 
+/*
+ * Inverts the one-pixel outline around the supplied rectangle. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GInvOutline(int left, int top, int right, int bottom, int width)
 {
     if (width) {
@@ -153,26 +177,41 @@ struct Rect far * far gfx_cell_rect_to_pixels(struct Rect far *r)
     return &g_8CCC;
 }
 
+/*
+ * Builds a rectangle from coordinate arguments and inverts its border. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GRectInvOutline(struct Rect far *r, int width)
 {
     GInvOutline(r->left, r->top, r->right, r->bottom, width);
 }
 
+/*
+ * Builds a rectangle from coordinate arguments and inverts the covered pixels. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GRectInv(struct Rect far *r)
 {
     gfx_invert_rect_hook(r->left, r->top, r->right, r->bottom);
 }
 
+/*
+ * Builds a rectangle from coordinate arguments and draws its outline. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GRectOutline(struct Rect far *r, int width)
 {
     GBoxOutline(r->left, r->top, r->right, r->bottom, width);
 }
 
+/*
+ * Fills the supplied rectangle through the active graphics fill callback. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GRectFill(struct Rect far *r, int color)
 {
     gfx_fill_rect_hook(r->left, r->top, r->right, r->bottom, color);
 }
 
+/*
+ * Fills the rectangle interior with the current background, then draws its border with the current foreground. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GRectFillOutline(struct Rect far *r, int width)
 {
     gfx_fill_rect_hook(r->left, r->top, r->right, r->bottom, gfx_background_colour);
@@ -184,6 +223,9 @@ extern int (far * near gfx_picture_size_hook)(int left, int top, int right, int 
 extern char far * far mem_malloc(unsigned size, char far * name);
 extern void (far * near gfx_capture_rect_hook)(int left, int top, int right, int bottom, char far *buffer);
 
+/*
+ * Captures the screen pixels under a rectangle into a temporary movable block; horizontal bounds are aligned to the display byte grid. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * far GSaveRect(struct Rect far *r)
 {
     int x;
@@ -212,6 +254,9 @@ void far gfx_restore_rect(struct Rect far *r, char far *buf)
     gfx_restore_rect_with_release(r, buf, 0);
 }
 
+/*
+ * Restores a saved screen rectangle and releases its temporary capture block. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gfx_restore_and_free_rect(struct Rect far *r, char far *buf)
 {
     gfx_restore_rect_with_release(r, buf, 1);
@@ -272,6 +317,9 @@ extern void (far * far gfx_mask_to_buffer_hook)();
 extern char far * far * far mem_Unlock(char far * far * handle);
 extern void far mem_Free(char far * far *handle);
 
+/*
+ * Unpacks a packed picture into scratch storage and paints the decoded bitmap at the requested pixel origin. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GPutPacked(int x, int y, char far *pic)
 {
     int row;
@@ -347,6 +395,9 @@ void far GPutPacked(int x, int y, char far *pic)
 
 extern void (far * near gfx_set_attributes_hook)(int fore, int back, int pattern);
 
+/*
+ * Fills a rectangle using the active mixed-pattern callback and the current foreground/background attributes. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GMixedFill(struct Rect far *r, int fore, int back)
 {
     if (gfx_display_mode & 1) {
@@ -362,6 +413,9 @@ void far GMixedFill(struct Rect far *r, int fore, int back)
         GRectFill(r, fore);
 }
 
+/*
+ * Constructs a rectangle from coordinates and fills it with the mixed pattern. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GMixedFillBox(int left, int top, int right, int bottom, int fore, int back)
 {
     if (fore != back) {
@@ -372,6 +426,9 @@ void far GMixedFillBox(int left, int top, int right, int bottom, int fore, int b
     gfx_fill_rect_hook(left, top, right, bottom, fore);
 }
 
+/*
+ * Draws only the side-mask-selected rectangle edges using the mixed-pattern drawing path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far GRectPartialMixedOutline(struct Rect far *r, int width, char sides, int fore, int back)
 {
     if (width == 0)

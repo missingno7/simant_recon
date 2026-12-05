@@ -101,6 +101,9 @@ void far DoEditUpdateDraw(void);
 void far ResetYellowVars(int, int, int);
 int far IsItYellow(int, int, int);
 void far SetMyHealth(int);
+/* Test player-requested surface entrance placement: house terrain requires tile<0xc8,
+ * yard requires a clear 3x3. Return that test result even when CreateNewHole's stricter
+ * edge bounds prevent creation; excavation descendants may consume S. */
 int far DigMyNewHole(int, int);
 void far EnterNest(void);
 void far GotoMyAnt(void);
@@ -129,6 +132,8 @@ void far myDelay(long);
 void far myBeginSong(unsigned int, unsigned int);
 int far IsItNFood(int);
 
+/* Check surface bounds for plane<=1 or nest bounds otherwise; this bounds helper does
+ * not itself reject unsupported plane numbers. */
 int far IsValidLocation(int map, int index, int out)
 {
     if (map <= 1)
@@ -137,12 +142,17 @@ int far IsValidLocation(int map, int index, int out)
         return IsValidB(index, out);
 }
 
+/* Recognize the player head/tail occupancy markers 0xff and 0xfe, rather than ordinary
+ * packed ant attributes. */
 int far IsYellowAnt(int value)
 {
     if (value != 0xff && value != 0xfe) return 0;
     return 1;
 }
 
+/* Read an active slot from the selected parallel list into five outputs (X,Y,T,M,S);
+ * return zero for an out-of-range index. Lists <=1 select surface, 2 black, others red;
+ * parameter names do not describe the actual five fields. */
 int far GetAntIndex(int list, int index, int far *life, int far *column,
                     int far *attribute, int far *state, int far *direction)
 {
@@ -174,6 +184,8 @@ int far GetAntIndex(int list, int index, int far *life, int far *column,
     return 1;
 }
 
+/* Overwrite the five bytes X,Y,T,M,S of an active selected list slot, narrowing inputs
+ * to bytes; invalid indices are ignored. Does not synchronize Life or list length. */
 void far SetAntIndex(int list, int index, int life, int column,
                       int attribute, int state, int direction)
 {
@@ -204,6 +216,9 @@ void far SetAntIndex(int list, int index, int life, int column,
     }
 }
 
+/* Search the selected list backwards for coordinates and a masked attribute within
+ * inclusive low..high; return the last slot or -1. Zero attributes are not separately
+ * excluded. */
 int far FindLifeIndex(int list, int matchLife, int matchColumn, int low, int high, int mask)
 {
     unsigned char far *lifeArr;
@@ -238,6 +253,8 @@ int far FindLifeIndex(int list, int matchLife, int matchColumn, int low, int hig
     return i;
 }
 
+/* Search the selected list backwards for coordinates and the exact attribute; return the
+ * last slot or -1, with no independent live-entry filter. */
 int far FindAntIndex(int list, int matchLife, int matchColumn, int attribute)
 {
     unsigned char far *lifeArr;
@@ -270,6 +287,8 @@ int far FindAntIndex(int list, int matchLife, int matchColumn, int attribute)
     return i;
 }
 
+/* Require the centre and all eight adjacent tiles to satisfy IsClearTile, including its
+ * occupancy and terrain tests; no RNG or writes. */
 int far IsClear3x3(int type, int y, int x)
 {
     register int index;
@@ -284,6 +303,8 @@ int far IsClear3x3(int type, int y, int x)
     return 0;
 }
 
+/* Accept a valid tile with empty or player-marked occupancy and plain ground below 16 on
+ * surface or below 8 underground; other terrain/occupants reject it. */
 int far IsClearTile(int plane, int x, int y)
 {
     int result;
@@ -307,6 +328,9 @@ int far IsClearTile(int plane, int x, int y)
     return result;
 }
 
+/* Append an ant to the selected surface/nest list if capacity permits, then call
+ * SetLife. Return append success; underground Life placement can excavate terrain,
+ * consume S and request digging sound. */
 int far AddAntToList(int plane, int x, int y, int type, int a, int b)
 {
     int added;
@@ -331,6 +355,9 @@ int far AddAntToList(int plane, int x, int y, int type, int a, int b)
     return added;
 }
 
+/* Write a valid plane's occupancy and invalidate its map tile. Positive underground
+ * occupancy on diggable terrain also calls DigMyTile and requests sound, changing
+ * terrain/exit state and consuming S through excavation. */
 void far SetLife(int plane, int x, int y, int value)
 {
     if (IsValidLocation(plane, x, y) == 1) {
@@ -358,6 +385,8 @@ void far SetLife(int plane, int x, int y, int value)
     }
 }
 
+/* Recognize byte attributes whose low seven bits are 1..7; zero and player markers are
+ * excluded, and the colony bit is ignored. */
 int far IsThisEgg(value)
 unsigned char value;
 {
@@ -368,6 +397,8 @@ unsigned char value;
     return 0;
 }
 
+/* Recognize nest grass tiles only for category>=2; surface categories always return
+ * false. */
 int far IsThisGrass(int category, int tile)
 {
     if (category < 2)
@@ -377,6 +408,8 @@ int far IsThisGrass(int category, int tile)
     return 1;
 }
 
+/* Select surface food classification for category<=1 using TERRAINset, otherwise the
+ * nest food range. */
 int far IsThisFood(int category, int tile)
 {
     if (category <= 1)
@@ -384,6 +417,8 @@ int far IsThisFood(int category, int tile)
     return IsItNFood(tile);
 }
 
+/* Recognize surface pebble bytes 0x51..0x53 only on plane 1, or nest pebble/hole-block
+ * bytes on planes above one; surface plane zero is deliberately excluded. */
 int far IsThisPebble(int plane, int tile)
 {
     if (plane <= 1) {
@@ -396,12 +431,15 @@ int far IsThisPebble(int plane, int tile)
     return 0;
 }
 
+/* Recognize nest food terrain in the inclusive WORLD_NEST_FOOD_FIRST..LAST range. */
 int far IsItNFood(int value)
 {
     if (value < WORLD_NEST_FOOD_FIRST || value > WORLD_NEST_FOOD_LAST) return 0;
     return 1;
 }
 
+/* Read terrain at a valid location and apply surface or nest food classification;
+ * invalid coordinates return false. */
 int far IsItFoodAt(int plane, int x, int y)
 {
     register int tile;
@@ -440,6 +478,8 @@ int far GetLife(int plane, int x, int y)
     return result;
 }
 
+/* Return the terrain byte for planes 0/1 surface, 2 black or 3 red; invalid coordinates
+ * or unsupported planes return -1. Stored zero remains zero. */
 int far GetMap(int plane, int x, int y)
 {
     int result;
@@ -462,6 +502,8 @@ int far GetMap(int plane, int x, int y)
     return result;
 }
 
+/* Write terrain on a valid plane/location, narrowing to a byte, and invalidate its map
+ * tile; no list, food-count or RNG update here. */
 void far SetMap(int plane, int x, int y, int value)
 {
     if (IsValidLocation(plane, x, y) == 1) {
@@ -481,6 +523,8 @@ void far SetMap(int plane, int x, int y, int value)
     }
 }
 
+/* Clear occupancy only if it equals value at a valid location, then invalidate the tile
+ * even on mismatch; terrain and list entries remain untouched. */
 void far ClearLife(int plane, int x, int y, int value)
 {
     if (IsValidLocation(plane, x, y) == 1) {
@@ -490,6 +534,8 @@ void far ClearLife(int plane, int x, int y, int value)
     }
 }
 
+/* Clear matching player head marker and, for queen type 0x60, matching tail marker one
+ * tile behind; other occupants survive this conditional clear. */
 void far ClearMyLife(int plane, int x, int y, int type, int dir)
 {
     ClearLife(plane, x, y, 0xff);
@@ -497,12 +543,17 @@ void far ClearMyLife(int plane, int x, int y, int type, int dir)
         ClearLife(plane, x + Dx8[dir ^ 4], y + Dy8[dir ^ 4], 0xfe);
 }
 
+/* Write occupancy one tile behind a queen direction; player head value 0xff maps to tail
+ * 0xfe, other supplied values pass through. SetLife can excavate and draw S. */
 void far SetQueenTail(int plane, int x, int y, int dir, int value)
 {
     SetLife(plane, x + Dx8[dir ^ 4], y + Dy8[dir ^ 4],
                 (value == 0xff) ? 0xfe : value);
 }
 
+/* Place the supplied player occupancy and optional queen tail. For nonzero life also
+ * update player plane, tile coordinates, type and heading; SetLife can excavate terrain
+ * and consume S underground. */
 void far SetMyLife(int plane, int x, int y, int type, int dir, int life)
 {
     if (IsValidLocation(plane, x, y) == 1) {
@@ -519,16 +570,22 @@ void far SetMyLife(int plane, int x, int y, int type, int dir, int life)
     }
 }
 
+/* Conditionally clear old player markers, then place the head and optional queen tail at
+ * the new location, mapping plane zero to surface one. Placement overwrites occupancy
+ * and can excavate terrain with S draws. */
 void far MoveMyLife(int plane, int x, int y, int type, int dir)
 {
     ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);
     SetMyLife(plane == 0 ? 1 : plane, x, y, type, dir, 0xff);
 }
 
+/* Empty DOS entry: performs no map mutation or drawing and consumes no RNG. */
 void far DoMapUpdateDraw(void)
 {
 }
 
+/* Invoke the empty map-update hook then redraw the editor; reached presentation
+ * descendants can consume simulation RNG and change logical presentation state. */
 void far DoEditAndMapUpdateDraw(void)
 {
     DoMapUpdateDraw();
@@ -547,12 +604,16 @@ void far TargetAnt(void)
     PauseGame(GAME_PAUSED);
 }
 
+/* Restore the normal tool and the pause state captured on target-tool entry; PauseGame
+ * also runs its UI/scheduling effects. */
 void far EndTargetMode(void)
 {
     CurGameTool = GAME_TOOL_NORMAL;
     PauseGame(SaveGamePaused);
 }
 
+/* Toggle body-transfer mode, saving the current pause state and pausing on entry or
+ * restoring it through EndLifeTransferMode on exit. */
 void far StartLifeTransfer(void)
 {
     if (CurGameTool == GAME_TOOL_LIFE_TRANSFER) {
@@ -564,12 +625,17 @@ void far StartLifeTransfer(void)
     PauseGame(GAME_PAUSED);
 }
 
+/* Restore the normal tool and the pause state captured on body-transfer entry; PauseGame
+ * also runs its UI/scheduling effects. */
 void far EndLifeTransferMode(void)
 {
     CurGameTool = GAME_TOOL_NORMAL;
     PauseGame(SaveGamePaused);
 }
 
+/* Set the tutorial interaction marker and attempt body exchange; success exits transfer
+ * mode and plays acknowledgement, with queen-specific redraw/sound wait/song. Failure
+ * plays rejection. The exchange may mutate lists/Life before returning failure. */
 void far ExchangeLives(int a, int b, int c)
 {
     LessonTemp = 1;
@@ -587,6 +653,10 @@ void far ExchangeLives(int a, int b, int c)
         myBeginSound(SND_REJECT, 0, 0x7e);
 }
 
+/* Transfer control between a listed ant and the player, or to the nearby spider;
+ * preserve/recreate queen segments and carried-egg data while rewriting lists and player
+ * state. Red/special bodies require keyboard modifier gates. Return success/failure
+ * without rollback of earlier writes; SetLife descendants can excavate and consume S. */
 int far DoLifeExchange(int plane, int x, int y)
 {
     int newLife;
@@ -745,6 +815,10 @@ fail:
     return 0;
 }
 
+/* Search neighbours in target-biased order, then the current tile, for a food drop. On
+ * success update terrain/stock and facing, clear carrying unless modifier-gated and
+ * request sound; surface placement delegates its own success semantics to DropFoodA. No
+ * direct RNG. */
 int far DropMyFood(int plane, int x, int y, int tx, int ty)
 {
     int i;
@@ -837,6 +911,9 @@ void far DropPebble(int plane, int x, int y)
     SetMap(plane, x, y, tile);
 }
 
+/* Search neighbours in target-biased order, then the current tile, for a pebble drop;
+ * permit plugging a hole through DropPebble. Success changes terrain, facing and
+ * carrying caste unless modifier-gated and requests sound. No direct RNG. */
 int far DropMyRock(int plane, int x, int y, int tx, int ty)
 {
     int tile;
@@ -901,6 +978,9 @@ int far DropMyRock(int plane, int x, int y, int tx, int ty)
     return done;
 }
 
+/* Search target-biased neighbours then current tile and append the carried egg if list
+ * capacity allows. Success updates facing and player markers, normally clears carried
+ * egg to 0xfd and restores worker caste; SetLife can excavate and consume S. */
 int far DropMyEgg(int plane, int x, int y, int tx, int ty)
 {
     int i;
@@ -954,6 +1034,9 @@ int far DropMyEgg(int plane, int x, int y, int tx, int ty)
     return done;
 }
 
+/* Lift eligible pebbles, restoring blocked entrance correspondence or floor terrain and
+ * changing player caste. Exposed yard floor draws S(16), house hole appearance S(7),
+ * ordinary nest floor S(8), each only on that branch; success requests sound. */
 int far PickupMyRock(int plane, int x, int y)
 {
     int tile;
@@ -1010,6 +1093,9 @@ int far PickupMyRock(int plane, int x, int y)
     return done;
 }
 
+/* Resolve an egg at tile coordinates from Life first, then a masked list search; return
+ * its attribute and list index, or -1/-1 if absent. A Life-only egg may return a
+ * nonnegative attribute with index -1. */
 int far FindEggAt(int far *index, int plane, int x, int y)
 {
     int i;
@@ -1034,6 +1120,9 @@ int far FindEggAt(int far *index, int plane, int x, int y)
     return -1;
 }
 
+/* Resolve a nonplayer occupant from Life first, otherwise search lists by coordinates
+ * and low-seven-bit attribute range 1..127. Return attribute plus index, or -1/-1; a
+ * Life-only occupant may have no list match. */
 int far FindLifeAt(int far *index, int plane, int x, int y)
 {
     int i;
@@ -1058,6 +1147,8 @@ int far FindLifeAt(int far *index, int plane, int x, int y)
     return -1;
 }
 
+/* Set player health to 0..100, or 100 under NeverHungry; reset the death countdown for a
+ * positive preclamp value and recompute MeWantFood from warning/10-point thresholds. */
 void far SetMyHealth(int health)
 {
     if (!NeverHungry)
@@ -1076,6 +1167,9 @@ void far SetMyHealth(int health)
         MeWantFood = 1;
 }
 
+/* Apply eating/donation effects by kind: normally restore player health and possibly
+ * share old health with the black colony; donation instead costs ten player points above
+ * ten. Update prompts/dialogs and sound waits, whose redraw descendants can consume RNG. */
 void far EatMyFood(int kind)
 {
     switch (kind) {
@@ -1111,6 +1205,9 @@ void far EatMyFood(int kind)
         SetMyHealth(MeHealth - 10);
 }
 
+/* Find and remove an egg when the player is a worker or below ten health. A healthy
+ * worker carries its exact attribute; a starving player records cannibal-food kind
+ * instead. Clear the list slot and, unless under the player, occupancy. */
 int far PickupMyEgg(int plane, int x, int y)
 {
     int egg;
@@ -1135,6 +1232,10 @@ int far PickupMyEgg(int plane, int x, int y)
     return 0;
 }
 
+/* Consume a surface/nest food unit for hunger or carrying. Carrying surface food starts
+ * black trail scent and distance tracking; nest exhaustion takes S(8), surface
+ * exhaustion delegates its S draw. Update food counts, player food-kind/type and sound
+ * state. */
 int far PickupMyFood(int plane, int x, int y)
 {
     int eat;
@@ -1178,6 +1279,9 @@ int far PickupMyFood(int plane, int x, int y)
     return 1;
 }
 
+/* Dispatch dropping by the player's carrying caste to egg, food or rock placement;
+ * return zero when no supported object is carried. Helpers mutate terrain/lists/player
+ * state and can consume S. */
 int far DropMyObject(int first, int second, int third, int fourth, int fifth)
 {
     switch (MeType) {
@@ -1193,6 +1297,9 @@ int far DropMyObject(int first, int second, int third, int fourth, int fifth)
     return 0;
 }
 
+/* If not already carrying, try egg, then rock, then food pickup until one succeeds.
+ * Helpers update list/terrain/player state and may consume S; return the first success
+ * or zero. */
 int far PickupMyObject(int plane, int x, int y)
 {
     int result;
@@ -1208,6 +1315,9 @@ int far PickupMyObject(int plane, int x, int y)
     return result;
 }
 
+/* Test terrain traversal with optional nest digging and top-row shaft restrictions
+ * relative to supplied reference coordinates. Surface yard/house limits differ;
+ * occupancy is not tested and no state or RNG changes. */
 int far TileCanBeMovedOn(int plane, int x, int y, int fromPlane, int fromX, int fromY, int digging)
 {
     int dig;
@@ -1262,6 +1372,8 @@ int far TileCanBeMovedOn(int plane, int x, int y, int fromPlane, int fromX, int 
     return ok;
 }
 
+/* Test the active surface tile byte against yard limit 0x50 or house limit 0x5f; unlike
+ * IsNotObstacle this has no coordinate/bounds check. */
 int far IsNotBarrier(int x)
 {
     if (!TERRAINset)
@@ -1269,6 +1381,9 @@ int far IsNotBarrier(int x)
     return x <= 0x5f;
 }
 
+/* Check valid terrain for general path selection: yard through 0x53, house through
+ * IsNotBarrier, nests through 0x18 or pebble tiles. Occupancy does not affect the
+ * result. */
 int far IsNotObstacle(int plane, int x, int y)
 {
     int tile;
@@ -1289,6 +1404,8 @@ int far IsNotObstacle(int plane, int x, int y)
     return ok;
 }
 
+/* Accept in-bounds nest dirt or grass for planes>=2; surface terrain is never diggable
+ * through this helper. */
 int far IsItDigable(int plane, int x, int y)
 {
     int tile;
@@ -1303,6 +1420,9 @@ int far IsItDigable(int plane, int x, int y)
     return 0;
 }
 
+/* Check player presence on the same logical plane: occupancy markers for ant control, or
+ * squared pixel distance<512 from the controlled spider on surface. No state/RNG
+ * changes. */
 int far IsItYellow(int plane, int x, int y)
 {
     int life;
@@ -1331,6 +1451,8 @@ int far IsItYellow(int plane, int x, int y)
     return IsYellowAnt(life);
 }
 
+/* Compare a surface tile byte with yard entrance threshold 0x50 or house threshold 0x59;
+ * this is a terrain-order test, not a hole predicate. */
 int far IsLessThanHole(int x)
 {
     if (!TERRAINset)
@@ -1338,6 +1460,7 @@ int far IsLessThanHole(int x)
     return x < 0x59;
 }
 
+/* Compare MePlane with the supplied plane, normalizing zero to surface one. */
 int far IsSamePlane(int plane)
 {
     if (MePlane == (plane == 0 ? 1 : plane))
@@ -1345,6 +1468,8 @@ int far IsSamePlane(int plane)
     return 0;
 }
 
+/* Report whether food, a pebble or an egg is available at the location using terrain and
+ * egg-list fallback; it does not test the player's caste or carrying state. */
 int far IsLiftable(int plane, int x, int y)
 {
     int tile;
@@ -1356,6 +1481,10 @@ int far IsLiftable(int plane, int x, int y)
     return IsThisFood(plane, tile) || IsThisPebble(plane, tile) || IsThisEgg(egg);
 }
 
+/* Attempt a carried-object drop, otherwise pickup, otherwise allowed player entrance
+ * creation. Return 1 for action, -1 for a failed drop/dig or 0 for no action; update
+ * facing, health/feeding and redraw on success. Delegated placement/redraw can consume S
+ * and change terrain/Life. */
 int far TryMyDropOrLift(int plane, int x, int y)
 {
     int dir;
@@ -1388,6 +1517,8 @@ int far TryMyDropOrLift(int plane, int x, int y)
     return result;
 }
 
+/* Use the active surface hole predicate for plane<=1; underground require row zero and
+ * WORLD_NEST_HOLE. This does not classify blocked-hole tiles as open entrances. */
 int far IsItAHole(int plane, int x, int y)
 {
     if (plane <= 1)
@@ -1399,6 +1530,7 @@ int far IsItAHole(int plane, int x, int y)
     return 0;
 }
 
+/* Accept surface tile coordinates x=0..127, y=0..63, including all edge cells. */
 int far IsValidA(int x, int y)
 {
     if (x >= 0 && x <= 127 && y >= 0 && y <= 63)
@@ -1406,6 +1538,7 @@ int far IsValidA(int x, int y)
     return 0;
 }
 
+/* Accept nest tile coordinates x=0..63, y=0..63, including the entrance row zero. */
 int far IsValidB(int x, int y)
 {
     if (x >= 0 && x <= 63 && y >= 0 && y <= 63)

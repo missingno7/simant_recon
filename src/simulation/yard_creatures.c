@@ -103,6 +103,9 @@ void far InitSow(void)
     }
 }
 
+/* Update all three surface sow slots: S(4) gates movement, then S(4) gates a heading
+ * change with conditional S(3). Move only onto empty ground<16, restoring the saved old
+ * terrain and storing the destination underlay; no list ants are displaced. */
 void far DoSow(void)
 {
     int i;
@@ -133,6 +136,9 @@ void far DoSow(void)
     }
 }
 
+/* Reset lion list and completed-cycle count, clamp requested count to storage slots and
+ * attempt that many random placements; InitialLions records requested/clamped count even
+ * if attempts fail. Placement consumes S. */
 void far InitAntLions(int count)
 {
     int i;
@@ -146,6 +152,9 @@ void far InitAntLions(int count)
     InitialLions = count;
 }
 
+/* Try up to 200 sites, taking S(65), S(64), S(33), S(32) in that DOS order per attempt;
+ * sum the first pair for X and second for Y. Require clear 3x3 for first 100 attempts,
+ * then allow a clear centre; on success create pit terrain/list state. */
 void far AddRandAntLion(void)
 {
     int tries;
@@ -164,6 +173,9 @@ void far AddRandAntLion(void)
 
 static unsigned char lionRing[8] = {1, 2, 4, 7, 6, 5, 3, 0};
 
+/* Stamp the pit centre and clear neighbouring rim tiles, then initialize the next lion
+ * slot to waiting. Write the slot before incrementing only below LION_TRAVERSAL_LIMIT;
+ * no RNG here. */
 void far AddAntLion(int x, int y)
 {
     int i;
@@ -185,6 +197,11 @@ void far AddAntLion(int x, int y)
         LionIndex++;
 }
 
+/* Advance waiting/active/retract pit states, capture nearby ants/player, dislodge
+ * food/pebbles and allow surrounding ants to kill a lion. S gates respawn (1024),
+ * obstacle release (512), search directions and active poses; swallowed ants also take
+ * an S(8) sound gate. Writes pit terrain, lists, eating counters and lifecycle state;
+ * completed obstacle cycles count toward reproduction too. */
 void far DoAntLions(void)
 {
     int i;
@@ -295,11 +312,15 @@ next:
     }
 }
 
+/* Write the lion's current phase as surface centre tile 0x38+T and invalidate its map
+ * tile; no RNG. */
 void far SetAntLion(int index)
 {
     SetMap(1, LionListX[index], LionListY[index], LionListT[index] + 0x38);
 }
 
+/* Search lion coordinates backwards and return the last matching slot or -1; no separate
+ * live/state predicate. */
 int far FindInLionList(int x, int y)
 {
     int i;
@@ -310,6 +331,8 @@ int far FindInLionList(int x, int y)
     return i;
 }
 
+/* Replace pit centre with tile 0x3f, lower LionIndex and shift all five following lion
+ * arrays down; rim terrain and stale tail storage remain. */
 void far KillAntLion(int index)
 {
     int i;
@@ -327,6 +350,9 @@ void far KillAntLion(int index)
     }
 }
 
+/* Clear the large creature's position, segment phase, heading and six-slot terrain
+ * underlay ring; on yard terrain initialize sow slots through InitSow, consuming its
+ * retry-dependent S draws. */
 void far InitPillar(void)
 {
     int i;
@@ -342,6 +368,10 @@ void far InitPillar(void)
         InitSow();
 }
 
+/* On nonhouse terrain update sow creatures, then advance the large six-tile creature's
+ * body phases and restore/stamp terrain. Occupancy ahead stalls it and surrounding
+ * occupancy can kill it into food; inactive state respawns via two S draws. Other S
+ * consumption comes from DoSow; no direct draw here. */
 void far DoPillar(void)
 {
     int life;
@@ -463,6 +493,8 @@ void far DoPillar(void)
     PillarSeg = 5;
 }
 
+/* Save a valid surface tile in the six-slot underlay ring indexed by X for horizontal
+ * movement or Y for vertical movement; no terrain mutation or RNG. */
 void far StorePillarMap(int x, int y)
 {
     if (IsValidA(x, y) == 1) {
@@ -473,6 +505,8 @@ void far StorePillarMap(int x, int y)
     }
 }
 
+/* Restore a valid surface tile from the six-slot underlay ring indexed along the
+ * creature's movement axis; no list/food-count adjustment. */
 void far ReplacePillarMap(int x, int y)
 {
     if (IsValidA(x, y) == 1) {
@@ -483,6 +517,8 @@ void far ReplacePillarMap(int x, int y)
     }
 }
 
+/* Take S(4) for a cardinal entry side and one S(128) or S(64) for the corresponding edge
+ * coordinate. Save the underlay and stamp the leading creature tile on that boundary. */
 void far MakeAPill(void)
 {
     switch (PillDir = SRand1(4)) {
@@ -513,12 +549,16 @@ void far MakeAPill(void)
     }
 }
 
+/* Write a creature terrain byte only within valid surface bounds; occupancy, food counts
+ * and display invalidation are untouched. */
 void far PlacePillTile(int x, int y, int value)
 {
     if (IsValidA(x, y) == 1)
         MapA[x][y] = value;
 }
 
+/* Return a surface occupancy byte, or zero outside the map, for the large creature's
+ * blocking/death tests. */
 int far PillGetLife(int x, int y)
 {
     if (IsValidA(x, y) == 0)
@@ -526,6 +566,8 @@ int far PillGetLife(int x, int y)
     return LifeA[x][y];
 }
 
+/* Count occupied cells in the 3x3 square around the creature's leading position; return
+ * true above five, with off-map cells treated as empty. */
 int far IsPillDead(void)
 {
     int x;
@@ -540,6 +582,8 @@ int far IsPillDead(void)
     return count > 5;
 }
 
+/* Convert six body-axis cells behind the leading creature position through PillFoodTile;
+ * preserve direction order and perform no RNG draw. */
 void far MakePillFood(void)
 {
     int i;
@@ -564,6 +608,8 @@ void far MakePillFood(void)
     }
 }
 
+/* Restore the saved surface underlay at a valid body cell, then replace terrain<0x18
+ * with full food tile 0x4b. Does not increment FoodA. */
 void far PillFoodTile(int x, int y)
 {
     if (IsValidA(x, y) == 1) {

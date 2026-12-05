@@ -26,11 +26,16 @@ GOLDMAN_TEXT	segment word public 'CODE'
 
 Copyright	db	'Copyright (C)1990, Daniel Goldman'
 
+; Searches a filename for the supplied wildcard pattern and returns the matching position, or zero
+; when no match is found. The recorded static call path contains no S/R draw or SaveRec write.
 _file_wildcard_search	proc	far
 	mov dl, 1
 	jmp short L0031
 _file_wildcard_search	endp
 
+; Matches a filename against the supplied wildcard pattern and returns the matching position, or
+; zero when it does not match. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _file_wildcard_match	proc	far
 	mov dl, 0
 	jmp short L0031
@@ -113,6 +118,8 @@ L00AA:
 	retf
 _file_wildcard_match	endp
 
+; Writes the drive prefix and current directory into the caller?s buffer and returns DOS success
+; status. The recorded static call path contains no S/R draw or SaveRec write.
 _file_drive_current_directory	proc	far
 	push bp
 	mov bp, sp
@@ -141,6 +148,8 @@ _file_drive_current_directory	proc	far
 	retf
 _file_drive_current_directory	endp
 
+; Adds each input byte to a 16-bit accumulator, rotates the accumulator left once per byte, and
+; returns the result. The recorded static call path contains no S/R draw or SaveRec write.
 _data_rotating_byte_checksum	proc	far
 	push bp
 	mov bp, sp
@@ -162,6 +171,8 @@ L00E9:
 	retf
 _data_rotating_byte_checksum	endp
 
+; Reads DOS?s drive count and returns eight when the reported count is zero. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _file_dos_drive_count	proc	far
 	mov ah, 52h
 	int 21h
@@ -174,6 +185,9 @@ L0106:
 	retf
 _file_dos_drive_count	endp
 
+; Runs a 64-iteration register-pattern exercise across general and segment registers; its broader
+; external purpose is uncertain. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _system_register_stress	proc	far
 	push bp
 	mov bp, sp

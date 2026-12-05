@@ -174,17 +174,25 @@ void far CountAnts(void)
 }
 
 
+/* Recompute caste populations and queen-loss outcomes, then run feedback. Descendants
+ * can display dialogs and consume S; this is not a read-only census. */
 void far FullCount(void)
 {
     CountAnts();
     CountUpdate();
 }
 
+/* Run gameplay feedback, including its tutorial, hunger, outcome and presentation paths;
+ * no separate counting is done here. */
 void far CountUpdate(void)
 {
     Feedback();
 }
 
+/* On yard terrain, advance 100 raindrop tiles and wet/dry nest rows. Wet steps draw
+ * S(50) for sound and S(10) for rising water, with per-expired-drop S(14) and two R
+ * draws via PlaceDrop. Clearing rain draws S(14) per rain tile; draining draws S(10)
+ * only below row 64, then DropWater draws per open tile. */
 void far DoWater(void)
 {
     int i;
@@ -230,6 +238,9 @@ void far DoWater(void)
     }
 }
 
+/* Draw R(128), then R(64), storing one rain slot's surface coordinates. On ground below
+ * 14 write the first rain tile, clear alarm/F/trail scents and reduce both entrance
+ * scents by up to 20 at half resolution. */
 void far PlaceDrop(int i)
 {
     int x;
@@ -257,6 +268,8 @@ void far PlaceDrop(int i)
     }
 }
 
+/* Initialize all 100 rain slots via PlaceDrop: 200 R draws total, with its terrain and
+ * scent writes even before rain animation advances. */
 void far InitWater(void)
 {
     int i;
@@ -265,6 +278,8 @@ void far InitWater(void)
         PlaceDrop(i);
 }
 
+/* Flood row y in both nests, marking eligible ants to drown and invalidating map tiles.
+ * Open tiles become 0x4e; others gain 0x2f. No RNG is drawn here. */
 void far AddWater(int y)
 {
     int x;
@@ -291,6 +306,8 @@ void far AddWater(int y)
     }
 }
 
+/* Drain one row in black-then-red order per X; each open-water 0x4e tile takes one S(8),
+ * other tiles subtract 0x2f. Write terrain and invalidate both nest views. */
 void far DropWater(int y)
 {
     int x;
@@ -315,6 +332,8 @@ void far DropWater(int y)
     }
 }
 
+/* Remove one surface food unit and decrement positive FoodA. Exhausting yard tile 0x48
+ * takes one S(16); house exhaustion restores its encoded floor without a draw. */
 void far PickupFoodA(int x, int y)
 {
     int v;
@@ -335,6 +354,9 @@ void far PickupFoodA(int x, int y)
         FoodA--;
 }
 
+/* Attempt one surface food placement, increasing FoodA on direct success; house barriers
+ * below 0x40 delegate to FoodFall and report success even if its walk places nothing. No
+ * RNG is drawn. */
 int far DropFoodA(int x, int y)
 {
     int v;
@@ -376,6 +398,9 @@ int far DropFoodA(int x, int y)
     return 0;
 }
 
+/* Walk from (a,b) using DROPdir until a house floor below 4 receives food or bounds
+ * terminate the walk. Offsets are unsigned bytes, so 0xff advances by 255 rather than
+ * -1; increment FoodA only on placement. */
 void far FoodFall(int a, int b)
 {
     int v;
@@ -402,6 +427,8 @@ void far FoodFall(int a, int b)
     }
 }
 
+/* Remove food only from black nest tiles 0x10..0x13 and decrement positive FoodB;
+ * exhausting 0x10 draws S(8) once for the exposed floor. */
 void far PickupFoodB(int x, int y)
 {
     int v;
@@ -420,6 +447,8 @@ void far PickupFoodB(int x, int y)
         FoodB--;
 }
 
+/* Remove food only from red nest tiles 0x10..0x13 and decrement positive FoodR;
+ * exhausting 0x10 draws S(8) once for the exposed floor. */
 void far PickupFoodR(int x, int y)
 {
     int v;
@@ -439,6 +468,9 @@ void far PickupFoodR(int x, int y)
 }
 
 
+/* If black list capacity and interior nest bounds permit, excavate the tile and append
+ * the supplied egg attribute in mode 8 with S=0, overwriting Life. Excavation can
+ * consume S and change exit potentials. */
 void far PlaceEggB(int x, int y, int life)
 {
     if (ListIndexB < ANT_NEST_LIMIT && InNestBounds(x, y)) {
@@ -448,6 +480,9 @@ void far PlaceEggB(int x, int y, int life)
     }
 }
 
+/* If red list capacity and interior nest bounds permit, excavate the tile and append the
+ * supplied egg attribute in mode 8 with S=0, overwriting Life. Excavation can consume S
+ * and change exit potentials. */
 void far PlaceEggR(int x, int y, int life)
 {
     if (ListIndexR < ANT_NEST_LIMIT && InNestBounds(x, y)) {
@@ -457,6 +492,8 @@ void far PlaceEggR(int x, int y, int life)
     }
 }
 
+/* Return an eight-way direction numbered 1..8 from coordinate signs, or zero for
+ * coincident points; north is 1 and east is 3. No distance weighting or RNG. */
 int far GetDir(int x1, int y1, int x2, int y2)
 {
     int dx;
@@ -485,11 +522,15 @@ int far GetDir(int x1, int y1, int x2, int y2)
     return 8;
 }
 
+/* Return squared Euclidean distance in coordinate units squared, with signed long
+ * products; callers sometimes narrow the result to a DOS word. */
 long far GetDis(int x1, int y1, int x2, int y2)
 {
     return (long)(y2 - y1) * (y2 - y1) + (long)(x2 - x1) * (x2 - x1);
 }
 
+/* Accept interior nest coordinates x=0..63, y=1..63; row zero is excluded even though it
+ * exists in the terrain arrays. */
 int far InNestBounds(int x, int y)
 {
     if (x >= 0 && x <= 0x3f && y >= 1 && y <= 0x3f)
@@ -497,6 +538,8 @@ int far InNestBounds(int x, int y)
     return 0;
 }
 
+/* Recognize dry diggable nest dirt bytes 0x20..0x2e; this predicate differs from the
+ * broader smoothing predicate RIsItDirt. */
 int far IsItDirt(int value)
 {
     if (value >= 0x20 && value <= 0x2e)
@@ -504,6 +547,9 @@ int far IsItDirt(int value)
     return 0;
 }
 
+/* Choose the strongest black exit-potential neighbour excluding the reverse direction,
+ * returning 1..8 or zero. At y=1 return north for a hole, otherwise draw S(2) once for
+ * east/west. */
 int far GetExitDirB(int x, int y, int dir)
 {
     int back;
@@ -536,6 +582,9 @@ int far GetExitDirB(int x, int y, int dir)
     return best;
 }
 
+/* Choose the strongest red exit-potential neighbour excluding the reverse direction,
+ * returning 1..8 or zero. At y=1 return north for a hole, otherwise draw S(2) once for
+ * east/west. */
 int far GetExitDirR(int x, int y, int dir)
 {
     int back;
@@ -568,6 +617,9 @@ int far GetExitDirR(int x, int y, int dir)
     return best;
 }
 
+/* Return a zero-based nonreverse neighbour with nonzero black exit potential no greater
+ * than the current tile's, or -1. Each equal-best candidate draws S(2) once for
+ * replacement; lower values replace deterministically. */
 int far GetEnterDirB(int x, int y, int dir)
 {
     int back;
@@ -604,6 +656,9 @@ int far GetEnterDirB(int x, int y, int dir)
     return best;
 }
 
+/* Return a zero-based nonreverse neighbour with nonzero red exit potential no greater
+ * than the current tile's, or -1. Each equal-best candidate draws S(2) once for
+ * replacement; lower values replace deterministically. */
 int far GetEnterDirR(int x, int y, int dir)
 {
     int back;
@@ -641,6 +696,9 @@ int far GetEnterDirR(int x, int y, int dir)
 }
 
 
+/* After 7200 TickCount ticks, save a new deadline origin, cycle the theme variant and
+ * request its song. This sound schedule writes saved theme state without consuming RNG
+ * here. */
 void far TryAntTheme(void)
 {
     if (TickCount() >= LastThemeTime + 0x1c20) {

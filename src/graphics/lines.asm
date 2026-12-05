@@ -122,6 +122,8 @@ LINE_TEXT	segment word public 'CODE'
 	public	_gfx_buffer_line_packed4
 	public	_gfx_buffer_clip_line
 
+; Draws one clipped line into the currently selected off-screen bitmap by dispatching to its
+; format-specific rasterizer. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_buffer_line	proc	far
 	push bp
 	mov bp, sp
@@ -149,6 +151,9 @@ _gfx_buffer_line	proc	far
 	retf
 _gfx_buffer_line	endp
 
+; Reads the target bitmap dimensions and pixel-data pointer, builds row offsets, and selects the
+; matching line initializer and drawing routine. The recorded static call path contains no S/R
+; draw or SaveRec write.
 _gfx_buffer_line_target	proc	far
 	push bp
 	mov bp, sp
@@ -187,6 +192,8 @@ _gfx_buffer_line_target	proc	far
 	retf
 _gfx_buffer_line_target	endp
 
+; Builds row offsets and bytes-per-four-pixels for a packed monochrome bitmap target. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_buffer_line_init_mono	proc	near
 	mov bx, word ptr _line_bitmap_width_pixels
 	shr bx, 1
@@ -208,16 +215,22 @@ L0097:
 	retn
 _gfx_buffer_line_init_mono	endp
 
+; Builds row offsets and plane stride for a four-plane bitmap target. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _gfx_buffer_line_init_planar	proc	near
 	mov bx, word ptr _line_bitmap_width_pixels
 	jmp L0087
 _gfx_buffer_line_init_planar	endp
 
+; Builds row offsets and byte stride for a packed four-bit bitmap target. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _gfx_buffer_line_init_packed4	proc	near
 	mov bx, word ptr _line_bitmap_width_pixels
 	jmp L0087
 _gfx_buffer_line_init_packed4	endp
 
+; Rasterizes a clipped line into one-bit monochrome bitmap pixels using the supplied colour bit.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_buffer_line_mono	proc	near
 	call near ptr _gfx_buffer_clip_line
 	jae L00B7
@@ -363,6 +376,8 @@ L01CF:
 	retn
 _gfx_buffer_line_mono	endp
 
+; Rasterizes a clipped line into four planar bitmaps, distributing the four-bit colour across
+; planes. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_buffer_line_planar4	proc	near
 	call near ptr _gfx_buffer_clip_line
 	jae L01DA
@@ -588,6 +603,8 @@ L03AD:
 	jmp L031A
 _gfx_buffer_line_planar4	endp
 
+; Rasterizes a clipped line into packed four-bit bitmap pixels. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_buffer_line_packed4	proc	near
 	call near ptr _gfx_buffer_clip_line
 	jae L03BB

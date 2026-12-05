@@ -119,6 +119,9 @@ S00A_TEXT	segment word public 'CODE'
 	public	_gfx_planar_map64_pack8
 	public	_gfx_planar_fatal_display_jump
 
+; Converts colour-index input to planar minimap pattern bytes with this mode?s dither table,
+; processing two samples per loop iteration; output row geometry is not established. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_map128_pack2	proc	far
 	push bp
 	mov bp, sp
@@ -236,6 +239,9 @@ L0132:
 	retf
 _gfx_planar_map128_pack2	endp
 
+; Converts colour-index input to planar minimap pattern bytes with this mode?s dither table,
+; processing two samples per loop iteration; output row geometry is not established. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_map64_pack2	proc	far
 	push bp
 	mov bp, sp
@@ -353,6 +359,9 @@ L0265:
 	retf
 _gfx_planar_map64_pack2	endp
 
+; Converts colour-index input to planar minimap pattern bytes with this mode?s dither table,
+; processing four samples per loop iteration; output row geometry is not established. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_map128_pack4	proc	far
 	push bp
 	mov bp, sp
@@ -488,6 +497,9 @@ L03A4:
 	retf
 _gfx_planar_map128_pack4	endp
 
+; Converts colour-index input to planar minimap pattern bytes with this mode?s dither table,
+; processing four samples per loop iteration; output row geometry is not established. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_planar_map64_pack4	proc	far
 	push bp
 	mov bp, sp
@@ -623,6 +635,9 @@ L04D3:
 	retf
 _gfx_planar_map64_pack4	endp
 
+; Converts colour-index input to planar minimap pattern bytes with this mode?s dither table; exact
+; row geometry is not established. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _gfx_planar_map128_pack8	proc	far
 	push bp
 	mov bp, sp
@@ -842,6 +857,9 @@ L069E:
 	retf
 _gfx_planar_map128_pack8	endp
 
+; Converts colour-index input to planar minimap pattern bytes with this mode?s dither table; exact
+; row geometry is not established. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _gfx_planar_map64_pack8	proc	far
 	push bp
 	mov bp, sp
@@ -1061,6 +1079,8 @@ L0869:
 	retf
 _gfx_planar_map64_pack8	endp
 
+; Transfers control to the planar display-failure handler when the mode cannot continue. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_fatal_display_jump	proc	far
 	jmp far ptr _app_exit_demo_expired
 _gfx_planar_fatal_display_jump	endp

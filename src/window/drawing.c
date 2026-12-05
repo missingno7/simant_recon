@@ -73,6 +73,9 @@ extern void (far * near gfx_pattern_rect_hook)(int left, int top, int right, int
 
 static char far *colorEntry;
 
+/*
+ * Lays out and draws a string within a rectangle using the requested justification and active-font metrics. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall gr_JustifyStrInRect(int mode, struct Rect far *rect, char far *text)
 {
     struct Rect r;
@@ -101,6 +104,9 @@ void _fastcall gr_JustifyStrInRect(int mode, struct Rect far *rect, char far *te
     }
 }
 
+/*
+ * Sets the current window drawing colour from the supplied colour number. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetColorNum(int color)
 {
     colorEntry = win_colors[color];
@@ -110,6 +116,9 @@ void _fastcall win_SetColorNum(int color)
         (*gfx_set_attributes_hook)(colorEntry[0] * 0x101, colorEntry[3] * 0x101, colorEntry[0] * 0x101);
 }
 
+/*
+ * Sets drawing colour from the selected object?s stored colour attributes. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetColorFromObj(char far *obj)
 {
     if (obj[0x24] & OBJ_FLAG_SELECTED) /* Known Obj.flags; earlier shared tag changes exact code or original declaration context is unresolved. */
@@ -122,6 +131,9 @@ void _fastcall win_SetColorFromObj(char far *obj)
         (*gfx_set_attributes_hook)(colorEntry[0] * 0x101, colorEntry[3] * 0x101, colorEntry[0] * 0x101);
 }
 
+/*
+ * Locks the containing window, selects the numbered object?s drawing colours, and unlocks it. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetColorFromObjNum(int obj)
 {
     win_LockWin(obj);
@@ -129,6 +141,9 @@ void _fastcall win_SetColorFromObjNum(int obj)
     win_UnlockWin(obj);
 }
 
+/*
+ * Fills a window rectangle with the currently selected fill attributes. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_RectFill(struct Rect far *rect)
 {
     if (colorEntry[2] != colorEntry[3] && (gfx_display_mode & 1) == 0) {
@@ -139,6 +154,9 @@ void _fastcall win_RectFill(struct Rect far *rect)
         GRectFill(rect, colorEntry[2] * 0x101);
 }
 
+/*
+ * Fills an object?s rectangle using the colours stored for that object. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_FillObjRect(int obj, int color)
 {
     struct Rect r;
@@ -147,17 +165,26 @@ void _fastcall win_FillObjRect(int obj, int color)
     GRectFill(&r, color);
 }
 
+/*
+ * Fills a window rectangle and draws its outline using current window colours. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_RectFillOutline(int width, struct Rect far *rect)
 {
     win_RectFill(rect);
     GRectOutline(rect, width);
 }
 
+/*
+ * Draws the outline of a window rectangle with current window colours. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_RectOutline(struct Rect far *rect, int width)
 {
     GRectOutline(rect, width);
 }
 
+/*
+ * Draws the vertical sides of a rectangle using the current outline colour. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_RectVOutline(struct Rect far *rect, int width)
 {
     struct Sides sides;
@@ -169,6 +196,9 @@ void far win_RectVOutline(struct Rect far *rect, int width)
     GRectPartialMixedOutline(rect, width, sides, _foreColor, _foreColor);
 }
 
+/*
+ * Draws the horizontal sides of a rectangle using the current outline colour. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_RectHOutline(struct Rect far *rect, int width)
 {
     struct Sides sides;
@@ -180,6 +210,9 @@ void far win_RectHOutline(struct Rect far *rect, int width)
     GRectPartialMixedOutline(rect, width, sides, _foreColor, _foreColor);
 }
 
+/*
+ * Draws the raised or pressed button border around the supplied rectangle. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_DrawButtonBorder(char far *obj)
 {
     struct Rect far *rect;
@@ -217,6 +250,9 @@ void _fastcall win_DrawButtonBorder(char far *obj)
  * LEDATA record breaks inside this function). */
 #include "obj.h"
 
+/*
+ * Draws one object record according to its UI kind, stored text/bitmap payload and current presentation attributes. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_DrawObjectI(struct Obj far *obj)
 {
     char far * far *h;
@@ -318,12 +354,18 @@ void _fastcall win_DrawObjectI(struct Obj far *obj)
         clip_Pop();
 }
 
+/*
+ * Checks object visibility and draw precedence, then draws the selected window object. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_DrawObject(struct Obj far *obj)
 {
     if (obj->flags & 1)
         win_DrawObjectI(obj);
 }
 
+/*
+ * Resolves a window/object identifier and draws that object when it is visible. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_DrawObjectNum(int objNum)
 {
     win_LockWin(objNum);
@@ -331,6 +373,9 @@ void _fastcall win_DrawObjectNum(int objNum)
     win_UnlockWin(objNum);
 }
 
+/*
+ * Draws the frame controls enabled for a window, including its close, zoom and resize affordances. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_draw_frame_controls(char far *w)
 {
     struct Rect rect;
@@ -416,6 +461,9 @@ hooks:
     win_UnlockWin(win);
 }
 
+/*
+ * Draws the window title and its frame title area using the current window presentation state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_DrawTitle(int win)
 {
     win_DrawObjectNum(win);
@@ -444,6 +492,9 @@ void _fastcall win_redraw_rect(char far *p)
     clip_Off();
 }
 
+/*
+ * Redraws desktop and window regions uncovered by a close, move or resize, respecting visible clip lists. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_redraw_exposed_windows(char far *p)
 {
     char buf[20];

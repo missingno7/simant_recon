@@ -38,6 +38,9 @@ extern int far BpopT;
 extern int far MeNestStarted;
 extern void far SetDefaultWindPrompt(int);
 
+/* Poll tutorial rules when active, then choose advice in priority order: player hunger,
+ * black health, nest crowding, default prompt. Tutorial descendants can mutate
+ * simulation state and draw S; messages also update logical presentation state. */
 void far Feedback(void)
 {
     if (CurGameType == GAME_TYPE_TUTORIAL)
@@ -101,6 +104,9 @@ extern void far AddBlackAnts(int count);
 extern unsigned int far modeLevels[3];
 extern unsigned char far PherMapA[64][32];
 
+/* Present the selected tutorial dialog and initialize its interaction markers/deadlines;
+ * some lessons force player hunger, add black ants or clear all alarm scent. Added ants
+ * draw two S values per accepted site; dialog redraw descendants can consume more RNG. */
 void far GiveLesson(int lesson)
 {
     int row, col;

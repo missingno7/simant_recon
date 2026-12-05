@@ -67,6 +67,9 @@ char far *g_36F6[] = {
     "", "", "", "", "", ""
 };
 
+/*
+ * Returns zero without changing the recalled handle or size; this is the default post-recall callback until a resource-specific hook replaces it. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far db_default_recall_hook(char far * far *handle, int far *size, int object, int type)
 {
     return 0;
@@ -80,6 +83,9 @@ void far db_set_recall_hook(int (far *hook)(char far * far *handle, int far *siz
     g_36F2 = hook;
 }
 
+/*
+ * Finds a database record, reads its header and payload, optionally expands packed bytes into a movable handle, then calls the installed recall hook and returns the handle and decoded byte count. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * far DBRecall(int db, int object, int type, int far *size)
 {
     IndexEntry far *entry;
@@ -145,16 +151,25 @@ char far * far DBRecall(int db, int object, int type, int far *size)
     return handle;
 }
 
+/*
+ * Stops through Punt because record insertion is unsupported in this read-only database build. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far DBAdd(void)
 {
     Punt("Attempt to ADD during a READ-ONLY run");
 }
 
+/*
+ * Stops through Punt because record deletion is unsupported in this read-only database build. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far DBDelete(void)
 {
     Punt("Attempt to DELETE during a READ-ONLY run");
 }
 
+/*
+ * Stops through Punt because database packing is unsupported in this read-only database build. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far DBPack(void)
 {
     Punt("Attempt to PACK during a READ-ONLY run");

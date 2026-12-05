@@ -50,6 +50,9 @@ int g_62FE = 0;
  */
 int win_bypass_lock_format_checks = 0;
 
+/*
+ * Returns without running the default window hook; it is an empty callback used until another hook is installed. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_default_hook_noop(void)
 {
 }
@@ -62,6 +65,9 @@ extern void _fastcall RepointObjects(int win);
 extern struct Rect far win_offsets[];
 extern void _fastcall win_UnlockWin(int win);
 
+/*
+ * Loads a window resource, repoints its packed object records, restores its saved origin, and clears transient formatting state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_LoadWindow(int win)
 {
     char far * far *h;
@@ -119,6 +125,9 @@ extern int far win_numOfGroups;
 extern char far win_colors[][6];
 extern void far db_UnhookObject(int object, int kind);
 
+/*
+ * Initializes window resources and fonts, sets up window offsets and menu resources, and preloads windows not marked purgeable. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far win_LoadAllWindows(void)
 {
     char purge[0x28];
@@ -177,6 +186,9 @@ extern void far clip_SetWin(int win);
 extern void _fastcall win_DrawWindow(int win);
 extern void far clip_Off(void);
 
+/*
+ * Closes one window and opens another while carrying origin and parameter words across the swap, then updates z-order, callbacks and clips. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_Swap(int from, int to, int unused, int p0, int p1, int p2, int p3)
 {
     char far *w;
@@ -230,6 +242,9 @@ extern struct Rect far menu_bar_rect;
 extern int near gfx_screen_width_pixels;
 extern void far win_FlushEvents(void);
 
+/*
+ * Opens a window with the supplied parameters, recalculates and constrains its bounds, raises it, activates pointer regions and draws it. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_Open(int win, ...)
 {
     char far *w;
@@ -282,6 +297,9 @@ void far win_Open(int win, ...)
 
 extern void _fastcall win_redraw_exposed_windows(char far * rect);
 
+/*
+ * Closes an open window, removes its pointer regions and z-order entry, runs close callbacks and redraws the newly exposed area. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_Close(int win)
 {
     char far *w;
@@ -316,6 +334,9 @@ void _fastcall win_Close(int win)
 
 extern char far * _fastcall win_WinAddr(int win);
 
+/*
+ * Dismisses the front auto-dismiss window when required, then opens and raises the requested window. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_ToTop(int win)
 {
     int top;
@@ -377,16 +398,25 @@ void _fastcall win_lower_or_dismiss(int win)
     clip_Off();
 }
 
+/*
+ * Installs the callback used to draw the selected window. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetWinDrawHook(int win, void (far *hook)(int))
 {
     win_drawHooks[win >> 8] = hook;
 }
 
+/*
+ * Installs the callback invoked when window state changes. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_set_state_change_hook(void (far *hook)(int))
 {
     win_state_change_hook = hook;
 }
 
+/*
+ * Installs the callback run before a window closes. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_set_before_close_hook(void (far *hook)(int))
 {
     g_62F4 = hook;
@@ -408,11 +438,17 @@ void _fastcall win_set_after_update_hook(void (far *hook)(void))
     g_62E8 = hook;
 }
 
+/*
+ * Installs the callback invoked after a window layout change. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_set_layout_change_hook(void (far *hook)(void))
 {
     win_layout_change_hook = hook;
 }
 
+/*
+ * Installs the auxiliary callback associated with window operations. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_set_auxiliary_hook(void (far *hook)(void))
 {
     g_62F0 = hook;
@@ -473,6 +509,9 @@ void _fastcall win_set_obj_absolute_rect(int obj, int far *rect)
 
 #include "win.h"
 
+/*
+ * Closes the front window when its auto-dismiss flag is set. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_close_auto_dismiss(void)
 {
     int top;

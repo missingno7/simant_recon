@@ -34,6 +34,9 @@ int db_numOfHandles = 0;
 void far *db_cacheTable = 0L;
 int db_closed = 1;
 
+/*
+ * Tests whether the named DAT file can be found with access mode zero; it does not open or modify the database. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far db_Exists(char far *name)
 {
     char path[100];
@@ -44,6 +47,9 @@ int far db_Exists(char far *name)
     return 0;
 }
 
+/*
+ * Opens the named database, records its slot in the active-handle list, and lazily creates the resource cache table. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far db_SetDataBase(char far *name)
 {
     int handle;
@@ -75,6 +81,9 @@ char far * far res_load_firm_object(int object, int kind)
     return handle;
 }
 
+/*
+ * Loads a cached resource object and changes its allocator class only when a handle is returned. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * far res_load_with_alloc_type(int object, int kind, int type)
 {
     char far *handle;
@@ -85,6 +94,9 @@ char far * far res_load_with_alloc_type(int object, int kind, int type)
     return handle;
 }
 
+/*
+ * Returns a cached object when present or recalls it from the open databases and inserts it in the cache; a cache hit reclassifies the block as hard. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * far db_LoadObject(int object, int kind)
 {
     char far *handle;
@@ -110,6 +122,9 @@ char far * far db_LoadObject(int object, int kind)
     return handle;
 }
 
+/*
+ * Removes a matching object from the cache and frees its handle when the cache is active. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far db_PurgeObject(int object, int kind)
 {
     char far *handle;
@@ -123,6 +138,9 @@ void far db_PurgeObject(int object, int kind)
     }
 }
 
+/*
+ * Looks up a cached handle, removes its entry and frees it; an unknown handle only emits a diagnostic. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far db_PurgeHandle(char far *handle)
 {
     int object;
@@ -137,11 +155,17 @@ void far db_PurgeHandle(char far *handle)
         WinPrintf("\a\nPurge handle - handle not found!! handle=%p", handle);
 }
 
+/*
+ * Changes the handle?s allocator class to soft/discardable without removing its cache entry. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far db_ReleaseHandle(char far *handle)
 {
     RallocSetType(handle, 3);
 }
 
+/*
+ * For object ids below 30000, marks a cached object soft/discardable; a missing cached id faults. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far db_ReleaseObject(unsigned int object, int kind)
 {
     char far *handle;
@@ -157,6 +181,9 @@ void far db_ReleaseObject(unsigned int object, int kind)
     }
 }
 
+/*
+ * Removes the object id and kind from the resource cache but leaves its movable block allocated. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far db_UnhookObject(int object, int kind)
 {
     if (db_numOfHandles < 0)
@@ -164,6 +191,9 @@ void far db_UnhookObject(int object, int kind)
     ch_RemoveEntry(object, kind, db_cacheTable);
 }
 
+/*
+ * Closes open database handles in reverse order, purges the resource cache, and clears the cache-table pointer. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far db_CloseDataBase(void)
 {
     while (db_numOfHandles > 0) {
@@ -174,6 +204,9 @@ void far db_CloseDataBase(void)
     db_cacheTable = 0L;
 }
 
+/*
+ * Runs the maintenance hook, deletes and unhooks the old record, then calls the unsupported add path with the replacement arguments. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far db_ReplaceObject(int object, int kind, int a3, int a4, int a5, int a6)
 {
     res_cache_maintenance_noop();
@@ -182,6 +215,9 @@ void far db_ReplaceObject(int object, int kind, int a3, int a4, int a5, int a6)
     DBAdd(db_handles[0], a4, a5, a6, object, kind, a3);
 }
 
+/*
+ * Runs the maintenance hook, unhooks the cached object, then calls the unsupported add path; the current build therefore faults on save. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far db_SaveObject(int object, int kind, int a3, int a4, int a5, int a6)
 {
     res_cache_maintenance_noop();

@@ -25,6 +25,8 @@ int far SRand128(void);
 /* Private 16-bit state of the SRand LFSR (feedback 0x1BF5). */
 static unsigned int simulation_lfsr_state;
 
+/* Return the larger of two consecutive S(range) draws, advancing the original LFSR
+ * twice; range must be nonzero. */
 int far SGIRand(int range)
 {
     int first;
@@ -37,6 +39,8 @@ int far SGIRand(int range)
     return second;
 }
 
+/* Return the smaller of two consecutive S(range) draws, advancing the original LFSR
+ * twice; range must be nonzero. */
 int far SGRand(int range)
 {
     int first;
@@ -49,6 +53,8 @@ int far SGRand(int range)
     return second;
 }
 
+/* Take two S(range) draws, retain their minimum, then one S(2) draw to choose its sign;
+ * exactly three S advances, including a zero magnitude. */
 int far SGSRand(int range)
 {
     int first;
@@ -63,16 +69,21 @@ int far SGSRand(int range)
     return second;
 }
 
+/* Store the low 16 bits as the live S LFSR state without advancing it; zero remains an
+ * absorbing state. */
 void far SetSRandSeed(int value)
 {
     simulation_lfsr_state = value;
 }
 
+/* Return the live 16-bit S state widened unsigned to 32 bits without advancing it. */
 unsigned long far GetSRandSeed(void)
 {
     return simulation_lfsr_state;
 }
 
+/* Empty DOS entry: it neither accepts nor changes a seed and does not advance either
+ * random stream. */
 void far SetRRandSeed(void)
 {
 }
@@ -83,11 +94,16 @@ unsigned long far GetRRandSeed(void)
     return *(unsigned long far *)0x046C0000L;
 }
 
+/* Replace S state with low16(TickCount) XOR 0x3751; seeding reads the software clock and
+ * takes no random draw. */
 void far SeedSRand(void)
 {
     simulation_lfsr_state = (unsigned int)TickCount() ^ 0x3751;
 }
 
+/* Reseed S from TickCount, take one S(128) for a warm-up count, seed the CRT R generator
+ * from a second low-word clock sample and discard count R values. Both live streams
+ * change. */
 void far SeedRRand(void)
 {
     int count;
@@ -100,6 +116,8 @@ void far SeedRRand(void)
         rand();
 }
 
+/* Advance the original CRT R LCG once, apply the DOS sign check and return its remainder
+ * by limit; limit zero divides by zero. */
 int far RRand(int limit)
 {
     int value;
@@ -110,6 +128,9 @@ int far RRand(int limit)
     return value % limit;
 }
 
+/* Advance the 16-bit S LFSR once (left shift, feedback 0x1bf5 on old high bit) and
+ * return unsigned remainder by range. Store the next state before division; range zero
+ * traps. */
 int far SRand1(unsigned int range)
 {
     int result;
@@ -142,11 +163,27 @@ int far name(void)                    \
     _asm { and ax, mask }             \
 }
 
+/* Advance S once with the same LFSR recurrence as SRand1 and return the new low bit
+ * (0..1). */
 SRAND_MASK(SRand2, d2, 1)
+/* Advance S once with the same LFSR recurrence as SRand1 and return the new low two bits
+ * (0..3). */
 SRAND_MASK(SRand4, d4, 3)
+/* Advance S once with the same LFSR recurrence as SRand1 and return the new low three
+ * bits (0..7). */
 SRAND_MASK(SRand8, d8, 7)
+/* Advance S once with the same LFSR recurrence as SRand1 and return the new low four
+ * bits (0..15). */
 SRAND_MASK(SRand16, d16, 0fh)
+/* Advance S once with the same LFSR recurrence as SRand1 and return the new low five
+ * bits (0..31). */
 SRAND_MASK(SRand32, d32, 1fh)
+/* Advance S once with the same LFSR recurrence as SRand1 and return the new low six bits
+ * (0..63). */
 SRAND_MASK(SRand64, d64, 3fh)
+/* Advance S once with the same LFSR recurrence as SRand1 and return the new low seven
+ * bits (0..127). */
 SRAND_MASK(SRand128, d128, 7fh)
+/* Advance S once with the same LFSR recurrence as SRand1 and return the new low eight
+ * bits (0..255). */
 SRAND_MASK(SRand256, d256, 0ffh)

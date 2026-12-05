@@ -136,6 +136,9 @@ Handle far MakeBalloon(char far *text, int tail)
 extern void far MaskMono2Tandy(char far *src, char far *dst);
 extern void far mem_Free(Handle h);
 
+/*
+ * Allocates a Tandy-format picture with the source width and height, converts its mono mask, then unlocks and frees the old handle. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far ConvertMonoMaskToTandy(Handle h)
 {
     struct Pic far *src;
@@ -165,6 +168,9 @@ extern void far * far _fmemcpy(void far *, void far *, unsigned);
 extern int near gfx_screen_width_pixels;
 extern void far invert(char far *, int);
 
+/*
+ * Allocates the five-row-per-source-row colour picture, writes the source row and adjacent row pattern, then unlocks and frees the mono handle; this is bitmap conversion only. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far ConvertMonoMaskToColor(Handle h)
 {
     struct Pic far *src;

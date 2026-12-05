@@ -20,10 +20,14 @@ S01C_TEXT	segment word public 'CODE'
 	public	_gfx_mono_buffer_intersection
 	public	_gfx_mono_scratch_to_buffer
 
+; Implements the monochrome driver?s empty buffer operation; it returns without changing bitmap or
+; game state. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_buffer_noop	proc	far
 	retf
 _gfx_mono_buffer_noop	endp
 
+; Applies a monochrome bitmap mask to the captured background buffer at the requested pixel
+; alignment. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_mask_bitmap_to_buffer	proc	far
 	push bp
 	mov bp, sp
@@ -105,6 +109,8 @@ L0078:
 	retf
 _gfx_mono_mask_bitmap_to_buffer	endp
 
+; Copies packed monochrome sprite bits into an off-screen bitmap, preserving untouched destination
+; bits at the edges. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_copy_bitmap_to_buffer	proc	far
 	push bp
 	mov bp, sp
@@ -192,6 +198,9 @@ L0128:
 	retf
 _gfx_mono_copy_bitmap_to_buffer	endp
 
+; Intersects a monochrome sprite with a destination rectangle and copies the overlapping bitmap
+; bytes; returns zero when disjoint. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _gfx_mono_buffer_intersection	proc	far
 	push bp
 	mov bp, sp
@@ -313,6 +322,8 @@ L023C:
 	retf
 _gfx_mono_buffer_intersection	endp
 
+; Copies the monochrome raster row scratch words into the destination bitmap row. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_mono_scratch_to_buffer	proc	far
 	push bp
 	mov bp, sp

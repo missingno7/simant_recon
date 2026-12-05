@@ -498,3 +498,18 @@ in both sound modes. The port's omitted sound-off BIOS day modulus is repaired i
 clock: both lanes now read tick 1 at step 91, with all 160 midnight-byte samples also equal in
 each mode. Countdown and replay admission use elapsed delivered ticks independently of the
 wrapping BDA value. Open: the yard and the spider visible at the same time.
+
+### Purpose comments on functions (2026-12-05)
+
+Every game function whose purpose the evidence establishes now has a leading comment in the
+canonical source (what it decides or changes in game terms, the RNG it draws, the state it
+writes, any presentation coupling): 261 in `src/ui` and `src/startup`, 319 in
+`src/simulation` (all 374 simulation functions are now commented), 660 in the platform,
+window, graphics, memory, resource and sound code, plus expansions; every module re-proven
+exact. The export's missing-purpose count fell from 1,350 to 110: the 90 runtime-library
+members and 20 game functions whose purpose is not established, each listed in the workers'
+results. `tools/citations.py --since` now transports citations through a line diff (exact for
+inserted lines, so repeated anchors cannot land on the wrong occurrence) and matches
+hash-pinned ranges by their code lines; an audit found all 6,745 function-attributed
+citations inside their functions. The SDL3 port's clock now wraps the BIOS tick count at
+midnight, closing the last scheduling difference found so far.

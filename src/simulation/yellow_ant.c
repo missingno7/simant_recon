@@ -280,6 +280,10 @@ extern void far PlaceEggR(int x, int y, int type);
 extern void far DecEatR(void);
 extern int far MeHealthCntDwn;
 
+/* Maintain player ant occupancy, health decay, flooding damage and death countdown. An
+ * in-bounds queen egg site every 16 cycles draws S(128) against player health; accepted
+ * attempts charge colony feeding and five health. Red placement supplies attribute 1 as
+ * in DOS; placement may draw more S. */
 void far DoAntSimY(void)
 {
     int newy, newx;
@@ -337,6 +341,10 @@ extern int far mySongIsDone(void);
 extern void far SetMap(int plane, int x, int y, int value);
 extern int far SRand8(void);
 
+/* Run a clock-paced player animation whose iteration count depends on kind, editor-front
+ * state, sound option and song completion. Each completed iteration takes S(8) for
+ * facing; kind 0/10 also takes S(2). Moves overwrite Life and can excavate; kind 2
+ * writes terrain that remains changed. Redraw descendants add RNG/effects. */
 void far AnimYellowFight(int plane, int x, int y, int dir, int type, int kind)
 {
     long t;
@@ -408,6 +416,10 @@ extern long far GetDis(int x1, int y1, int x2, int y2);
 extern int far RRand(int range);
 extern int far GetBestDir(int plane, int x, int y, int gx, int gy);
 
+/* Run 32 iterations when the editor is in front, otherwise 8, paced by MacTickCount. At
+ * the saved origin before the last iteration draw R(7) for Y then X for a wandering
+ * goal; failed direction draws S(8). Temporary MoveMyLife can excavate and erase
+ * occupants; restoring player fields does not undo those effects or redraw RNG. */
 void far AnimYellowInsane(int plane, int x, int y, int dir, int type)
 {
     long t;
@@ -470,6 +482,10 @@ extern void far ClearLife(int plane, int x, int y, int value);
 extern int far GetWinner(int a, int b);
 extern void far DeadAntHere(int x, int y, int type);
 
+/* Resolve player-versus-list combat with GetWinner, animate it, then remove the loser or
+ * invoke YellowDeath. GetWinner draws one R(10) unless invincible; animation consumes S
+ * and can change terrain/Life, while surface corpses add S. Successful targeted fights
+ * reset movement commands. */
 void far YellowFight(int list, int index)
 {
     int type;
@@ -531,6 +547,9 @@ extern int far TileCanBeMovedOn(int plane, int x, int y, int fromPlane, int from
 extern int far GetLife(int plane, int x, int y);
 extern int far IsClearTile(int plane, int x, int y);
 extern int far MeCrazyRot;
+/* Move the player from its surface hole to (surfaceY,1), or depth 2 for a queen, facing
+ * south. X>64 selects red, otherwise black; clear alarm drop, attempt theme and
+ * excavate/place markers with delegated S draws. */
 void far EnterNest(void)
 {
     TryAntTheme();
@@ -557,6 +576,10 @@ void far EnterNest(void)
 }
 
 
+/* Map the player's nest column through HoleMap to surface, creating missing
+ * correspondence. Choose a goal-biased free neighbour, two tiles away for queen, or
+ * wrapped east fallback; update markers/plane/facing. Only failed cross-plane direction
+ * takes direct S(8); hole creation/redraw helpers add effects. */
 void far ExitNest(void)
 {
     int step;
@@ -614,6 +637,9 @@ void far ExitNest(void)
 }
 
 
+/* Return a DOS-word sum of squared distances via latest entrance/exit coordinates for
+ * cross-plane travel. The surface-to-red case uses LastNewExitB, as DOS does; this is a
+ * heuristic, not a shortest-path metric. No RNG or writes. */
 int far GetMyDis(int p1, int x1, int y1, int p2, int x2, int y2)
 {
     if (p2 == p1)
@@ -643,6 +669,9 @@ int far GetMyDis(int p1, int x1, int y1, int p2, int x2, int y2)
 }
 
 
+/* Choose a zero-based traversable neighbour strictly reducing squared goal distance,
+ * preferring clear unoccupied tiles; MeCmd==2 permits digging. Return -1 at goal or -2
+ * with no improving candidate; no RNG or state writes. */
 int far GetMyBestDirs(int plane, int x, int y, int a, int b)
 {
     int best;
@@ -766,6 +795,9 @@ int far GetMyRandDirs(int far *rot, int far *dir, int plane, int x, int y, int a
 }
 
 
+/* Look ahead through repeated greedy player steps for up to 64 iterations, returning the
+ * terminal -1/-2 and the iteration count through steps. It neither moves the player nor
+ * consumes RNG; reaching the bound also returns -1. */
 int far CheckMyBestDirs(int far *steps, int plane, int x, int y, int a, int b)
 {
     int nx;
@@ -794,6 +826,9 @@ int far CheckMyBestDirs(int far *steps, int plane, int x, int y, int a, int b)
 }
 
 
+/* Probe greedy reachability: if blocked (-2), continue obstacle-following through
+ * MeCrazyRot/Dir, otherwise set MeCrazyCnt=-1 and take a greedy step. Despite the name
+ * these direction helpers draw no RNG. */
 int far GetMyNextRandDirs(int plane, int x, int y, int a, int b)
 {
     int dir;
@@ -810,6 +845,9 @@ int far GetMyNextRandDirs(int plane, int x, int y, int a, int b)
 
 /* The original epilogue preserves AX from GetMyRandDirs; GetMyBestDir
  * consumes that direction result. The current C has no explicit return. */
+/* Initialize player obstacle-following heading toward the goal, countdown 16 and
+ * rotation zero, then delegate to GetMyRandDirs without RNG. The DOS result remains in
+ * AX; current C has no explicit return and the pointer parameters are unused. */
 int far GetMyInitialRandDir(int far *rot, int far *dir, int plane, int x, int y, int a, int b)
 {
     MeCrazyDir = GetDir(x, y, a, b) - 1;
@@ -818,6 +856,9 @@ int far GetMyInitialRandDir(int far *rot, int far *dir, int plane, int x, int y,
     GetMyRandDirs(&MeCrazyRot, &MeCrazyDir, plane, x, y, a, b);
 }
 
+/* Select greedy or obstacle-following player steering from MeCrazyCnt, initialize a
+ * detour only on the -2 sentinel, and decrement an active detour countdown. Return a
+ * direction or negative status; this path consumes no RNG itself. */
 int far GetMyBestDir(int plane, int x, int y, int a, int b)
 {
     int dir;
@@ -835,6 +876,9 @@ int far GetMyBestDir(int plane, int x, int y, int a, int b)
 
 /* The result goes through a local that MSC eliminates (value only returned); as a
  * register candidate it still takes SI first, so p1 lands in DI as in the original. */
+/* Route a player destination across planes via the latest appropriate surface hole or
+ * nest exit, then choose a local step through GetMyBestDir. Steering updates detour
+ * state but takes no random draws despite helper names. */
 int far GetMyDir(int p1, int x1, int y1, int p2, int x2, int y2)
 {
     int r;

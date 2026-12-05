@@ -40,6 +40,9 @@ int far clip_point_outcode(int x, int y, struct Rect far *r)
     return code;
 }
 
+/*
+ * Splits a rectangle against a clip rectangle, writing sentinel-terminated inside and/or outside rectangle lists; returns the end of the written list. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 struct Rect far * far clip_split_rect(struct Rect far *r, struct Rect far *c,
                                   struct Rect far *in, struct Rect far *out)
 {

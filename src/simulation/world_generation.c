@@ -197,6 +197,8 @@ void far MakeRedQueen(int x, int y, int dir);
 void far PlaceRedQueen(void);
 void far AddFood(int count, int sound);
 
+/* Set Normal speed, 30-point player/colony health warning thresholds and magnify tool,
+ * clearing both colony swarm and stored-queen counts. No RNG. */
 void far InitSimVars(void)
 {
     GameSpeed = GAME_SPEED_NORMAL;
@@ -376,6 +378,9 @@ void far RandWorld(unsigned seed, int blackSize, int redSize, int mapWidth, int 
     RMapPnt[1] = 1;
 }
 
+/* Reset new-game arrays, controls, history, yard/player/game flags and views at patch
+ * (11,8). Draw 192 R(32767) patch seeds, then RandWorld reseeds S from the selected seed
+ * and generates the starting world; update the appropriate camera centre. */
 void far RandYard(void)
 {
     int i;
@@ -432,6 +437,9 @@ void far RandYard(void)
     }
 }
 
+/* Generate a Quick Game world, add 32 ants per colony and recount, then switch to Full
+ * Game and write 30 fixed yard population entries. Generation consumes R/S; added sites
+ * take two S draws each and feedback/redraw descendants retain their effects. */
 void far GenerateTutorial(void)
 {
     int i;
@@ -449,6 +457,10 @@ void far GenerateTutorial(void)
     }
 }
 
+/* Expand black tunnels by count random-walk attempts from (32,1). Each attempt takes
+ * S(5), clamps inward at boundaries, and advances only on accepted excavation;
+ * excavation/smoothing and new surface holes consume further S and update dig/exit
+ * accounting. */
 void far DigOutBNest(int count)
 {
     int dir, y, x, newX, newY;
@@ -484,6 +496,10 @@ void far DigOutBNest(int count)
     }
 }
 
+/* Expand red tunnels by count random-walk attempts from (32,1). Each attempt takes S(5),
+ * clamps inward at boundaries, and advances only on accepted excavation;
+ * excavation/smoothing and new surface holes consume further S and update dig/exit
+ * accounting. */
 void far DigOutRNest(int count)
 {
     int dir, y, x, newX, newY;
@@ -519,6 +535,11 @@ void far DigOutRNest(int count)
     }
 }
 
+/* Reset player health/carrying/alarm state and choose its starting body: worker at
+ * rebirth site, founding queen on surface, or inactive experimental player. A founding
+ * queen tries up to 100 sites with two S(16) then two S(8) per try; DOS evaluates each
+ * subtraction right operand first (32+second-first). SetMyLife can excavate and draw
+ * further S. */
 void far InitYelloAnt(void)
 {
     MeBase = 0;
@@ -567,6 +588,9 @@ done:
     ResetYellowVars(MePlane, MeLocX, MeLocY);
 }
 
+/* Excavate a starting black queen shaft and chamber, record egg/rebirth coordinates and
+ * construct a facing-2 queen. Take S(4)+7 for depth, then S(2) each shaft row and
+ * conditional S(3) for persistent wobble; excavation adds S. */
 void far PlaceBlackQueen(void)
 {
     int x, y, count, wobble;
@@ -594,6 +618,9 @@ void far PlaceBlackQueen(void)
     MakeBlkQueen(x + 2, y, 2);
 }
 
+/* Excavate head, tail and egg-side tiles, append head/tail queen entries and increment
+ * BlkQueens regardless of append refusal. Direction is zero-based; digging/smoothing
+ * consume S. */
 void far MakeBlkQueen(int x, int y, int dir)
 {
     int d;
@@ -607,6 +634,9 @@ void far MakeBlkQueen(int x, int y, int dir)
     BlkQueens++;
 }
 
+/* Excavate a starting red queen shaft and chamber, record LastRedEgg and construct a
+ * facing-2 queen. Take S(4)+7 for depth and one S(3)-1 per shaft row for wobble;
+ * excavation adds S. */
 void far PlaceRedQueen(void)
 {
     int x, y, count, wobble;
@@ -630,6 +660,9 @@ void far PlaceRedQueen(void)
     MakeRedQueen(x + 2, y, 2);
 }
 
+/* Excavate head, tail and egg-side tiles, append head/tail queen entries and increment
+ * RedQueens regardless of append refusal. Direction is zero-based; digging/smoothing
+ * consume S. */
 void far MakeRedQueen(int x, int y, int dir)
 {
     int d;
@@ -643,6 +676,8 @@ void far MakeRedQueen(int x, int y, int dir)
     RedQueens++;
 }
 
+/* Return signed sine scaled to 32767 using a 256-unit full turn, reflected 64-sample
+ * resource quadrant and synthesized endpoint; angles wrap through their low byte. */
 int far fracSIN(int angle)
 {
     int index;
@@ -664,6 +699,8 @@ int far fracSIN(int angle)
     return value;
 }
 
+/* Return cosine scaled to 32767 by shifting the 256-unit sine angle a quarter turn; no
+ * RNG or writes. */
 int far fracCOS(int angle)
 {
     return fracSIN(angle + 0x40);
@@ -720,6 +757,9 @@ void far AddFood(int count, int sound)
     }
 }
 
+/* Scan surface X ascending 0..63 and Y=16..47, appending black soldiers/foragers or
+ * workers/diggers on empty terrain<0x50. Each accepted site takes S(10), then S(8) for
+ * facing; terrain Life is stamped before list capacity is checked. */
 void far AddBlackAnts(int count)
 {
     int x;
@@ -756,6 +796,9 @@ void far AddBlackAnts(int count)
     }
 }
 
+/* Scan surface X descending 127..64 and Y=16..47, appending red soldiers/foragers or
+ * workers/diggers on empty terrain<0x50. Each accepted site takes S(10), then S(8) for
+ * facing; terrain Life is stamped before list capacity is checked. */
 void far AddRedAnts(int count)
 {
     int x;
@@ -792,6 +835,9 @@ void far AddRedAnts(int count)
     }
 }
 
+/* Read surface terrain with one-step boundary wrapping: X above 127 maps to zero,
+ * negative X to 127, and likewise Y above 63 to zero or negative to 63. This is not
+ * general modulo for arbitrary out-of-range coordinates; no writes or RNG. */
 int far GrabMap(int x, int y)
 {
     int col, row;
@@ -814,6 +860,9 @@ int far GrabMap(int x, int y)
 /* The zero is held in a local: its constant-propagated definition before the first
  * loop keeps that loop's entry test (sub di,di / jmp <outer test>), which a literal 0
  * lets MSC rotate away (worker resB). */
+/* Zero surface/nest terrain and Life, exit and scent grids, active-capacity list T/M/S
+ * bytes and both yard population grids. Leave list X/Y, lengths and extra overflow slots
+ * unchanged; no RNG. */
 void far ClrArrays(void)
 {
     int x, y, v;

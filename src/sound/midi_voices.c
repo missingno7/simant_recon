@@ -186,6 +186,9 @@ void far snd_stop_instrument_note(int dev, int note)
 
 extern struct EffectNote far snd_effect_note_table[];
 
+/*
+ * Starts the effect selected by the configured sound-effect identifier when the audio driver is available. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far snd_start_configured_effect(int n)
 {
     snd_start_instrument_note(snd_effect_note_table[n].priority, snd_effect_note_table[n].instrument, snd_effect_note_table[n].note, snd_effect_note_table[n].volume);
@@ -282,6 +285,9 @@ void far snd_midi_percussion_off(int a, int b, int dev)
     snd_mpu_write_data(0);
 }
 
+/*
+ * Returns without handling MIDI program changes; this backend hook is empty. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far snd_program_change_noop(void)
 {
 }

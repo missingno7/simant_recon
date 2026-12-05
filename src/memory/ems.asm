@@ -85,6 +85,8 @@ EMS_TEXT	segment word public 'CODE'
 	public	_ems_initialize
 	public	_ems_fatal_error
 
+; Calls EMS function 46h and stores the manager version when the status reports success. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _ems_query_version	proc	far
 	mov ah, 46h
 	int 67h
@@ -95,12 +97,15 @@ L0017:
 	retf
 _ems_query_version	endp
 
+; Returns the EMS manager status from INT 67h function 40h. The recorded static call path contains
+; no S/R draw or SaveRec write.
 _ems_query_status	proc	far
 	mov ah, 40h
 	int 67h
 	retf
 _ems_query_status	endp
 
+; Queries the EMS page-frame segment through INT 67h and stores the frame pointer; an EMS error takes the fatal path.
 _ems_query_page_frame	proc	far
 	mov ah, 41h
 	int 67h
@@ -113,6 +118,7 @@ L002A:
 	retf
 _ems_query_page_frame	endp
 
+; Queries and stores the EMS free-page and total-page counts from INT 67h.
 _ems_query_page_counts	proc	far
 	mov ah, 42h
 	int 67h
@@ -125,6 +131,7 @@ L0042:
 	retf
 _ems_query_page_counts	endp
 
+; Allocates the requested number of EMS pages and returns the manager handle; manager errors are fatal.
 _ems_allocate_pages	proc	far
 	push bp
 	mov bp, sp
@@ -140,6 +147,7 @@ L005E:
 	retf
 _ems_allocate_pages	endp
 
+; Maps a logical EMS page to the requested physical page-frame slot; manager errors are fatal.
 _ems_map_page	proc	far
 	push bp
 	mov bp, sp
@@ -156,6 +164,7 @@ L007B:
 	retf
 _ems_map_page	endp
 
+; Releases an EMS allocation handle through INT 67h; manager errors are fatal.
 _ems_free_handle	proc	far
 	push bp
 	mov bp, sp
@@ -170,6 +179,8 @@ L0090:
 	retf
 _ems_free_handle	endp
 
+; Writes the current EMS page-map representation into the caller?s buffer using function 4E00h.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _ems_get_page_map	proc	far
 	push bp
 	mov bp, sp
@@ -187,6 +198,8 @@ L00A7:
 	retf
 _ems_get_page_map	endp
 
+; Installs the EMS page map supplied by the caller using function 4E01h. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _ems_set_page_map	proc	far
 	push bp
 	mov bp, sp
@@ -206,6 +219,8 @@ L00C2:
 	retf
 _ems_set_page_map	endp
 
+; Exchanges the current EMS map with the caller?s buffer using function 4E02h. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _ems_exchange_page_map	proc	far
 	push bp
 	mov bp, sp
@@ -228,6 +243,8 @@ L00E2:
 	retf
 _ems_exchange_page_map	endp
 
+; Returns the EMS page-map buffer size reported by function 4E03h. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _ems_query_page_map_size	proc	far
 	mov ax, 4E03h
 	int 67h
@@ -238,6 +255,8 @@ L00F7:
 	retf
 _ems_query_page_map_size	endp
 
+; Saves the current EMS map context for the supplied handle. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _ems_save_handle_map	proc	far
 	push bp
 	mov bp, sp
@@ -252,6 +271,8 @@ L010B:
 	retf
 _ems_save_handle_map	endp
 
+; Restores the EMS map context saved for the supplied handle. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _ems_restore_handle_map	proc	far
 	push bp
 	mov bp, sp
@@ -266,6 +287,8 @@ L0120:
 	retf
 _ems_restore_handle_map	endp
 
+; Maps the requested logical EMS pages from a caller-supplied descriptor list. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _ems_map_multiple_pages	proc	far
 	push bp
 	mov bp, sp
@@ -287,6 +310,8 @@ L013E:
 	retf
 _ems_map_multiple_pages	endp
 
+; Maps multiple EMS logical pages to segments using the supplied descriptor list. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _ems_map_multiple_segments	proc	far
 	push bp
 	mov bp, sp
@@ -308,6 +333,8 @@ L0160:
 	retf
 _ems_map_multiple_segments	endp
 
+; Requests the EMS manager to copy the region described by the caller?s move descriptor. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _ems_move_region	proc	far
 	push bp
 	mov bp, sp
@@ -327,6 +354,8 @@ L017C:
 	retf
 _ems_move_region	endp
 
+; Changes an EMS allocation?s page count for the supplied handle. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _ems_resize_handle	proc	far
 	push bp
 	mov bp, sp
@@ -343,6 +372,8 @@ L0198:
 	retf
 _ems_resize_handle	endp
 
+; Queries and stores the number of EMS pages that can be mapped simultaneously. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _ems_query_mappable_count	proc	far
 	mov ax, 5801h
 	int 67h
@@ -354,6 +385,8 @@ L01AA:
 	retf
 _ems_query_mappable_count	endp
 
+; Writes the list of currently mappable EMS pages into the caller?s buffer and stores its count.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _ems_get_mappable_pages	proc	far
 	push bp
 	mov bp, sp
@@ -371,6 +404,7 @@ L01C4:
 	retf
 _ems_get_mappable_pages	endp
 
+; Assigns the supplied name to an EMS handle using the EMS name function.
 _ems_set_handle_name	proc	far
 	push bp
 	mov bp, sp
@@ -386,6 +420,8 @@ _ems_set_handle_name	proc	far
 	retf
 _ems_set_handle_name	endp
 
+; Looks up an EMS allocation by its supplied name and returns the manager?s handle result. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _ems_find_named_handle	proc	far
 	push bp
 	mov bp, sp
@@ -401,6 +437,8 @@ _ems_find_named_handle	proc	far
 	retf
 _ems_find_named_handle	endp
 
+; Associates the supplied page-map buffer with an EMS alternate-map slot. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _ems_set_alternate_map	proc	far
 	push bp
 	mov bp, sp
@@ -415,6 +453,8 @@ _ems_set_alternate_map	proc	far
 	retf
 _ems_set_alternate_map	endp
 
+; Returns the EMS alternate-map slot selected by the manager. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _ems_get_alternate_map	proc	far
 	push di
 	mov ax, 5B00h
@@ -424,6 +464,8 @@ _ems_get_alternate_map	proc	far
 	retf
 _ems_get_alternate_map	endp
 
+; Queries and stores the byte size of an EMS alternate-map buffer. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _ems_query_alternate_map_size	proc	far
 	mov ax, 5B02h
 	int 67h
@@ -431,6 +473,8 @@ _ems_query_alternate_map_size	proc	far
 	retf
 _ems_query_alternate_map_size	endp
 
+; Requests allocation of an EMS alternate-map slot and returns the slot result. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _ems_allocate_alternate_map	proc	far
 	mov ax, 5B03h
 	int 67h
@@ -438,6 +482,8 @@ _ems_allocate_alternate_map	proc	far
 	retf
 _ems_allocate_alternate_map	endp
 
+; Releases the EMS alternate-map slot supplied by the caller. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _ems_free_alternate_map	proc	far
 	push bp
 	mov bp, sp
@@ -451,6 +497,8 @@ _ems_free_alternate_map	endp
 
 emm_name	db	'EMMXXXX0', 0
 
+; Opens the EMMXXXX0 device name, closes it, then checks EMS status; returns whether an EMS
+; manager responds. The recorded static call path contains no S/R draw or SaveRec write.
 _ems_detect_manager	proc	far
 	push ds
 	push cs
@@ -475,6 +523,7 @@ L025D:
 	retf
 _ems_detect_manager	endp
 
+; Enables EMS only when it is not disabled by the command line and a compatible manager/version and page frame are found.
 _ems_initialize	proc	far
 	push si
 	test ems_active, 0FFh
@@ -516,6 +565,8 @@ L02B5:
 	retf
 _ems_initialize	endp
 
+; Executes a breakpoint and transfers to Punt for a failed EMS operation. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _ems_fatal_error	proc	far
 	int	3
 	push ds

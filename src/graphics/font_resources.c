@@ -38,6 +38,9 @@ int g_6740 = 16;
 
 extern unsigned far fread(void far *buf, unsigned size, unsigned count, FILE far *fp);
 
+/*
+ * Byte-swaps the word fields in a loaded font image into the DOS host word order. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far font_read_big_endian_words(int far *p, int count, FILE far *fp)
 {
     int w;
@@ -62,6 +65,9 @@ extern int far fclose(FILE far *fp);
 
 int far _font_StringWidth(unsigned char far *s, struct Font far *font);
 
+/*
+ * Loads a font resource and initializes its glyph data and metric tables. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 struct Font far * far font_ReadFont(char far *name)
 {
     FILE far *fp;
@@ -96,6 +102,9 @@ struct Font far * far font_ReadFont(char far *name)
     return font;
 }
 
+/*
+ * Writes a diagnostic dump of the currently loaded font data; it does not change game simulation state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 struct Font far * far font_DumpFont(struct Font far *font)
 {
     if (font == 0)
@@ -121,6 +130,9 @@ extern int far source_bitmap_width;
 extern int far dest_bitmap_width;
 extern void far DrawChar(char far *, char far *, int, int, int, int);
 
+/*
+ * Returns the pixel width of a string using the explicitly supplied font record. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far _font_StringWidth(unsigned char far *s, struct Font far *font)
 {
     char c;
@@ -151,6 +163,9 @@ int far _font_StringWidth(unsigned char far *s, struct Font far *font)
     return result;
 }
 
+/*
+ * Returns the pixel width of one character using the explicitly supplied font record. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far _font_CharWidth(int ch, struct Font far *font)
 {
     int extra;
@@ -176,16 +191,25 @@ int far _font_CharWidth(int ch, struct Font far *font)
     return result;
 }
 
+/*
+ * Returns the pixel height stored in the explicitly supplied font record. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far _font_FontHeight(struct Font far *font)
 {
     return font->fRectHeight - 1;
 }
 
+/*
+ * Returns the line advance for the supplied font record. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far _font_LineHeight(struct Font far *font)
 {
     return font->leading + font->fRectHeight - 1;
 }
 
+/*
+ * Allocates and renders a string into a bitmap using the supplied font, returning its pixel buffer. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 struct Bitmap far * far font_MakeImage(unsigned char far *s, int x, struct Font far *font)
 {
     register int i;

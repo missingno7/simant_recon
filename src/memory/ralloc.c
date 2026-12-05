@@ -204,6 +204,9 @@ char far * far mem_type_name(int type)
     return "BAD";
 }
 
+/*
+ * Returns a paragraph block to the free chain, merges adjacent neighbours when requested, and updates free and per-type paragraph counts. It changes allocator metadata only; it draws no game RNG and writes no simulation or SaveRec state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Block far * far mem_free_and_coalesce(Block far *b, int merge)
 {
     unsigned paras;
@@ -335,6 +338,9 @@ void far f_171C_0674(void)
 {
 }
 
+/*
+ * Accepts the allocator debug-option hook without changing allocator or game state; the DOS body is empty. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far mem_debug_option_noop(void)
 {
 }
@@ -348,6 +354,9 @@ void far mem_release_dos_heap(void)
     s_2F34 = 0;
 }
 
+/*
+ * Splits a free paragraph block when space remains, marks the requested prefix with its allocation type, and updates free and per-type paragraph totals. The sizes are 16-byte paragraphs; no game RNG or simulation state is involved. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far mem_carve_free_block(Block far *b, unsigned paras, int type)
 {
     unsigned seg;
@@ -401,6 +410,9 @@ void far mem_carve_free_block(Block far *b, unsigned paras, int type)
     }
 }
 
+/*
+ * Reserves the conventional-memory arena, optionally maps three EMS pages, and seeds the free-list boundaries and allocator counters. This initializes storage only; it draws no game RNG and does not initialize saved or simulation fields. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far mem_init_movable_heap(void)
 {
     Block far *b;
@@ -448,6 +460,9 @@ void far mem_init_movable_heap(void)
 }
 
 
+/*
+ * Shrinks a block by returning its tail or grows it only into the immediately following free block; returns whether the requested paragraph count fit. It changes allocator metadata only. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far mem_resize_in_place(Handle h, unsigned paras, int type)
 {
     Block far *b;
@@ -624,11 +639,17 @@ found:
 }
 
 
+/*
+ * Runs the allocator compactor with EMS exclusion disabled and returns its success result; it changes block placement and heap metadata only. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far mem_compact_any_region(void)
 {
     return mem_compact_region(0);
 }
 
+/*
+ * Searches the free chain for enough paragraphs, then compacts and discards unlocked soft blocks before reporting allocation failure. The no-EMS flag restricts the search boundary; this is heap policy, with no game RNG or simulation writes. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Block far * far mem_find_free_block(unsigned paras, int type, char far *name, int noems)
 {
     Block far *b;
@@ -747,12 +768,18 @@ void far mem_find_free_list_neighbors(Block far *b)
     b->next = SEG(cur);
 }
 
+/*
+ * Decrements the live-handle count and clears the selected master pointer after its block is released. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far mem_release_handle_slot(Handle h)
 {
     g_2F44--;
     *h = 0L;
 }
 
+/*
+ * Rounds the requested byte size to 16-byte paragraphs, finds a block, claims a handle slot, and records the block type, lock, name, size and age. It changes heap and handle-table state only. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far mem_alloc_handle_block(long size, int flags, char far *name, int unused)
 {
     int noems;
@@ -787,11 +814,17 @@ Handle far mem_alloc_handle_block(long size, int flags, char far *name, int unus
     return h;
 }
 
+/*
+ * Allocates a movable heap block and returns its master handle; flags select the block type and allocator options. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far Ralloc(long size, int flags, char far *name)
 {
     return mem_alloc_handle_block(size, flags, name);
 }
 
+/*
+ * Releases a handle?s block unless already discarded, rejects a still-locked block, then clears the handle slot. It changes allocator state only. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far RallocFree(Handle h)
 {
     Block far *b;
@@ -811,6 +844,9 @@ void far RallocFree(Handle h)
     mem_release_handle_slot(h);
 }
 
+/*
+ * Returns the block?s age relative to the allocator?s next age value; it does not refresh the block. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 long far mem_handle_age_delta(Handle h)
 {
     INIT();
@@ -818,6 +854,9 @@ long far mem_handle_age_delta(Handle h)
     return HDR(h)->age - s_2F30;
 }
 
+/*
+ * Moves a block to the newest allocator age by storing and advancing the shared age counter; this affects later discard order only. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far RallocFreshen(Handle h)
 {
     INIT();
@@ -825,6 +864,9 @@ void far RallocFreshen(Handle h)
     HDR(h)->age = s_2F30++;
 }
 
+/*
+ * Changes a locked block?s allocation class and attribute bits, adjusting the hard, firm and soft paragraph counters; discarded blocks cannot be retyped. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far RallocSetType(Handle h, int flags)
 {
     long paras;
@@ -869,6 +911,9 @@ void far RallocSetType(Handle h, int flags)
     HDR(h)->type = flags;
 }
 
+/*
+ * Returns the block?s current allocator class, including the discarded sentinel; it reads heap metadata only. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far RallocType(Handle h)
 {
     INIT();
@@ -876,6 +921,9 @@ int far RallocType(Handle h)
     return HDR(h)->type;
 }
 
+/*
+ * Returns the requested byte count stored in the block header, excluding paragraph rounding and its two-paragraph header. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 long far RallocSize(Handle h)
 {
     INIT();
@@ -883,18 +931,27 @@ long far RallocSize(Handle h)
     return HDR(h)->size;
 }
 
+/*
+ * Returns total free heap capacity in bytes by converting the free paragraph count at 16 bytes per paragraph. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 long far RallocMemoryFree(void)
 {
     INIT();
     return (unsigned long)s_2F3E << 4;
 }
 
+/*
+ * Returns soft/discardable heap capacity in bytes by converting its paragraph count at 16 bytes per paragraph. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 long far RallocMemorySoft(void)
 {
     INIT();
     return (unsigned long)s_2F38 << 4;
 }
 
+/*
+ * Reports whether the handle?s block has the discarded type; a discarded block keeps its handle slot but is not usable. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far RallocFreed(Handle h)
 {
     INIT();
@@ -920,6 +977,9 @@ void far mem_discard_handle(Handle h)
     }
 }
 
+/*
+ * Resizes an unlocked, non-encoded handle in place when adjacent space permits, otherwise allocates a replacement and copies the retained paragraphs; the block age is refreshed. It changes heap state only. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far RallocRealloc(Handle h, long size, int flags)
 {
     unsigned paras;
@@ -960,6 +1020,9 @@ Handle far RallocRealloc(Handle h, long size, int flags)
     return h;
 }
 
+/*
+ * Allocates a movable block and returns the legacy encoded handle representation used by this API family. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far mem_Alloc(long size, int flags, char far *name)
 {
     Handle h;
@@ -968,18 +1031,27 @@ Handle far mem_Alloc(long size, int flags, char far *name)
     return (Handle)((long)(s_2F46 - h) + 0xF0EFFFFL);
 }
 
+/*
+ * Returns the current nesting count for a handle?s lock without changing it. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far mem_LockLevel(Handle h)
 {
     CHECKH(h);
     return HDR(h)->lock;
 }
 
+/*
+ * Resolves the encoded handle form and forwards the requested byte size and flags to the movable-heap resize path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far mem_Realloc(Handle h, long size, int flags)
 {
     CHECKH(h);
     return RallocRealloc(h, size, flags);
 }
 
+/*
+ * Increments the block lock depth and refreshes its discard age, then returns the block data pointer; discarded blocks and depth above 100 fault. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * far mem_Lock(Handle h)
 {
     Handle p;
@@ -990,17 +1062,26 @@ char far * far mem_Lock(Handle h)
     return *p;
 }
 
+/*
+ * Validates the handle range, decrements its lock depth, and returns the legacy encoded handle representation. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far mem_Unlock(Handle h)
 {
     CHECKH(h);
     return mem_unlock_encoded_handle(h);
 }
 
+/*
+ * Forwards the handle to the movable-heap release path; it does not touch simulation or SaveRec fields. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far mem_Free(Handle h)
 {
     RallocFree(h);
 }
 
+/*
+ * Returns the requested byte size recorded in a handle?s block header. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 long far mem_Size(Handle h)
 {
     INIT();
@@ -1008,6 +1089,9 @@ long far mem_Size(Handle h)
     return HDR(h)->size;
 }
 
+/*
+ * Marks the referenced block soft/discardable and updates the allocator?s class totals. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far mem_mark_discardable_1c82(Handle h)
 {
     CHECKH(h);
@@ -1067,6 +1151,9 @@ void far mem_set_alloc_type(Handle h, int flags)
     RallocSetType(h, flags);
 }
 
+/*
+ * Reports whether the block data segment lies above the recorded EMS boundary; this is an allocator placement query. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far mem_handle_above_ems_boundary(Handle h)
 {
     CHECKH(h);
@@ -1075,6 +1162,9 @@ int far mem_handle_above_ems_boundary(Handle h)
     return 0;
 }
 
+/*
+ * Scans live handles from the high slot downward and marks each soft block discarded without freeing its handle slot. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far mem_discard_soft_blocks(void)
 {
     Handle h;
@@ -1090,6 +1180,9 @@ void far mem_discard_soft_blocks(void)
     }
 }
 
+/*
+ * Scans handles downward and compares 13 bytes using the sign-extended first character of the supplied name as an address; no callers were found, so the intended tag lookup is unresolved. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far mem_find_handle_tag_legacy(char far *name)
 {
     Handle h;
@@ -1103,6 +1196,9 @@ Handle far mem_find_handle_tag_legacy(char far *name)
     return 0L;
 }
 
+/*
+ * Rejects discarded blocks and lock depth above 100, then increments the lock count and refreshes the block age. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far mem_lock_handle(Handle h)
 {
     CHECKH(h);
@@ -1115,6 +1211,9 @@ Handle far mem_lock_handle(Handle h)
     return h;
 }
 
+/*
+ * Checks that the handle lies in the live handle-table range, decrements its lock count, and returns the encoded form expected by the legacy wrapper. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far mem_unlock_encoded_handle(Handle h)
 {
     if (h > s_2F46 - 1 || h < s_2F46 - g_2F42)
@@ -1123,12 +1222,18 @@ Handle far mem_unlock_encoded_handle(Handle h)
     return (Handle)((long)(s_2F46 - h) + 0xF0EFFFFL);
 }
 
+/*
+ * Marks the referenced block soft/discardable and updates the allocator?s class totals. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far mem_mark_discardable_20e2(Handle h)
 {
     CHECKH(h);
     RallocSetType(h, 3);
 }
 
+/*
+ * Finds the handle slot recorded in the paragraph header for a data pointer and faults if that slot does not point back to the same address. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far mem_handle_from_pointer(char far *p)
 {
     char far *q;
@@ -1141,6 +1246,9 @@ Handle far mem_handle_from_pointer(char far *p)
     return h;
 }
 
+/*
+ * Allocates a hard movable block through the handle API and returns its unlocked data pointer; the temporary malloc-depth counter brackets the call. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * far mem_malloc(unsigned size, char far *name)
 {
     char far *p;
@@ -1152,6 +1260,9 @@ char far * far mem_malloc(unsigned size, char far *name)
     return p;
 }
 
+/*
+ * Allocates a hard movable block tagged ?malloc? and returns its data pointer for the C runtime allocator bridge. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * far mem_malloc_bridge(unsigned size)
 {
     char far *p;
@@ -1163,11 +1274,17 @@ char far * far mem_malloc_bridge(unsigned size)
     return p;
 }
 
+/*
+ * Adapts the C allocator entry point to the movable-heap pointer allocator. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far * far malloc(unsigned size)
 {
     return mem_malloc_bridge(size);
 }
 
+/*
+ * Maps the data pointer back to its handle, clears the lock count, and releases the block through the movable allocator. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far _ffree(char far *p)
 {
     Handle h;
@@ -1182,11 +1299,17 @@ void far _ffree(char far *p)
     s_2F2A--;
 }
 
+/*
+ * Adapts the C deallocator entry point to the movable-heap pointer release path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far free(void far *p)
 {
     _ffree(p);
 }
 
+/*
+ * Resizes a C-runtime data pointer through its handle; a null pointer takes the allocation path, and the returned pointer may move. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * far _frealloc(char far *p, unsigned size)
 {
     Handle h;

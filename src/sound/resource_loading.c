@@ -169,6 +169,9 @@ int far snd_load_song_resources(struct Song far *song, int number)
     return 0;
 }
 
+/*
+ * Frees the song-data handle, downgrades loaded sample descriptors from state 2 to 1, and queues each referenced sample for release; it changes audio-resource state only. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far snd_release_song_resources(struct Song far *song, int number)
 {
     int i;
@@ -208,6 +211,9 @@ extern int far midi_playback_state;
 extern struct Song far * far snd_active_song_record;
 extern void far snd_reap_finished_sample_voices(void);
 
+/*
+ * When a sound driver is active, completes a pending MIDI stop, reaps finished sample voices for a loaded song, and drains queued sample releases. Audio service crosses the device/IRQ clock boundary; it draws no game RNG and writes no SaveRec field.
+ */
 void far snd_service_pending(void)
 {
     if (snd_driver_capabilities[0] != 0) {

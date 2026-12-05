@@ -28,6 +28,9 @@ extern int far snd_initialize_device_channels(int mode, int flag);
 extern int far WinPrintf(char far * fmt, ...);
 extern int far * snd_capabilities_pointer;
 
+/*
+ * Chooses the requested or probed sound driver, prints its reported channel counts, and sets the initialization latch after setup; mode zero returns without initializing. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far snd_init_driver_once(void)
 {
     if (snd_interface_initialized)
@@ -65,6 +68,9 @@ extern int far OptionStates[];
 extern void far edit_release_life_tiles(void);
 extern void far snd_load_and_start_song(int song);
 
+/*
+ * Starts the requested song only when music is initialized and enabled; it first releases cached Life-tile images, with no simulation or SaveRec writes. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far myBeginSong(int song)
 {
     if (snd_interface_initialized && OptionStates[OPTION_MUSIC]) {
@@ -73,23 +79,35 @@ void far myBeginSong(int song)
     }
 }
 
+/*
+ * Returns without handling cheat sound requests; the DOS hook has no audio or game-state effect. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far snd_cheat_request_noop(void)
 {
 }
 
 extern void far snd_start_configured_effect(int sound);
 
+/*
+ * Starts the configured effect in argument a only when the sound driver is initialized and sound effects are enabled; arguments b and c do not affect this body. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far myBeginSound(int a, int b, int c)
 {
     if (snd_interface_initialized && OptionStates[OPTION_SOUND_EFFECTS])
         snd_start_configured_effect(a);
 }
 
+/*
+ * Forwards the same three arguments to the ordinary sound-effect gate; it selects no separate reverse playback state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far myBeginSoundReverse(int a, int b, int c)
 {
     myBeginSound(a, b, c);
 }
 
+/*
+ * Always reports completion for the game-facing one-shot sound query; it does not inspect a voice or mutate game state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far mySoundIsDone(void)
 {
     return 1;
@@ -97,6 +115,9 @@ int far mySoundIsDone(void)
 
 extern int far snd_service_and_test_stopped(void);
 
+/*
+ * Services MIDI playback and reports its stopped state when music is enabled; otherwise it reports completion. A caller may use completion to choose a theme, whose separate selection path can draw RNG.
+ */
 int far mySongIsDone(void)
 {
     if (snd_interface_initialized && OptionStates[OPTION_MUSIC])
@@ -104,10 +125,16 @@ int far mySongIsDone(void)
     return 1;
 }
 
+/*
+ * Returns without sound work when the yellow-ant animation invokes this hook. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far snd_yellow_ant_hook_noop(void)
 {
 }
 
+/*
+ * Returns without sound work when the antlion simulation requests this hook. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far snd_antlion_effect_noop(void)
 {
 }

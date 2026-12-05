@@ -96,6 +96,9 @@ extern int far menu_bar_title_count;
 extern void far mouse_set_position(int x, int y);
 extern void far kbd_unread_char(int c);
 
+/*
+ * Tracks pointer or button movement across a menu bar and returns the selected menu item index after the selection gesture. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far menu_track_bar_selection(struct Event far *ev)
 {
     int m;

@@ -45,6 +45,8 @@ BLIT_TEXT	segment word public 'CODE'
 	public	_ClearBuffer
 
 LeftMasks	db	0, 80h, 0C0h, 0E0h, 0F0h, 0F8h, 0FCh, 0FEh, 0FFh
+; Copies one 8?16 glyph mask into the balloon character buffer at the supplied cell coordinates.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _DrawChar	proc	far
 	push bp
 	mov bp, sp
@@ -165,6 +167,8 @@ L0101:
 	retf
 _DrawChar	endp
 
+; Clears the requested number of bytes at a far buffer address. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _ClearBuffer	proc	far
 	push bp
 	mov bp, sp

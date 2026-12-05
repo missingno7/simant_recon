@@ -573,6 +573,9 @@ L00BA:
 	retf
 _mouse_initialize_driver	endp
 
+; Raises the cursor show level once, selects any pointer-region callback under the current
+; coordinates, and redraws through the video hooks; it changes cursor presentation state only. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _mouse_show_cursor	proc	far
 	push di
 	inc word ptr _mouse_show_call_count
@@ -653,6 +656,9 @@ L0173:
 	retn
 _mouse_cursor_action	endp
 
+; Lowers the pointer show level and restores the pixels under the drawn cursor on the
+; visible-to-hidden transition; underflow is fatal. The recorded static call path contains no S/R
+; draw or SaveRec write.
 _mouse_hide_cursor	proc	far
 	mov al, 1
 	mov byte ptr _g_4332, al
@@ -679,12 +685,16 @@ L01CA:
 	retf
 _mouse_hide_cursor	endp
 
+; Locks cursor drawing and hides the pointer before a caller accesses screen pixels. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _mouse_begin_screen_access	proc	far
 	inc byte ptr _gfx_cursor_draw_lock
 	call far ptr _mouse_hide_cursor
 	retf
 _mouse_begin_screen_access	endp
 
+; Releases the screen-access cursor lock and redraws the pointer when the outermost access ends.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _mouse_end_screen_access	proc	far
 	dec byte ptr _gfx_cursor_draw_lock
 	jne L01E0
@@ -693,6 +703,9 @@ L01E0:
 	retf
 _mouse_end_screen_access	endp
 
+; Stores the far pointers for the cursor image and mask, reads their width and height words, and
+; marks the cursor for redraw after driver initialization. The recorded static call path contains
+; no S/R draw or SaveRec write.
 _mouse_set_cursor_bitmaps	proc	far
 	push bp
 	mov bp, sp
@@ -718,6 +731,8 @@ L0215:
 	retf
 _mouse_set_cursor_bitmaps	endp
 
+; Passes the requested horizontal and vertical mickey-to-pointer ratios to INT 33h function 0Fh.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _mouse_set_mickey_ratio	proc	far
 	push bp
 	mov bp, sp
@@ -729,6 +744,8 @@ _mouse_set_mickey_ratio	proc	far
 	retf
 _mouse_set_mickey_ratio	endp
 
+; Passes the requested double-speed threshold to the mouse driver with INT 33h function 13h. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _mouse_set_double_speed	proc	far
 	push bp
 	mov bp, sp
@@ -825,6 +842,8 @@ L0301:
 	retf
 _input_remove_hooks	endp
 
+; Builds an input record from the supplied event arguments and enqueues it in the DOS input ring.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _input_enqueue_event_args	proc	far
 	push bp
 	mov bp, sp
@@ -839,6 +858,8 @@ _input_enqueue_event_args	proc	far
 	retf
 _input_enqueue_event_args	endp
 
+; Returns the number of queued 16-byte input records in the DOS event ring. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _input_event_count	proc	far
 	mov ax, word ptr _input_event_ring_state
 	retf
@@ -1045,6 +1066,8 @@ L04AA:
 	retf
 _mouse_event_callback	endp
 
+; Restores the prior cursor, dispatches the pointer?s current cursor-region callbacks, then marks
+; the cursor for redraw. The recorded static call path contains no S/R draw or SaveRec write.
 _mouse_refresh_cursor	proc	far
 	push di
 	inc word ptr _mouse_refresh_call_count
@@ -1086,23 +1109,33 @@ _TickCount	proc	far
 	retf
 _TickCount	endp
 
+; Returns immediately; this compatibility hook has no DOS state or game effect. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _input_noop_050e	proc	far
 	retf
 _input_noop_050e	endp
 
+; Returns immediately; this compatibility entry has an empty DOS body. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _input_noop_050f	proc	far
 	retf
 _input_noop_050f	endp
 
+; Returns immediately; this compatibility hook has no DOS state or game effect. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _input_noop_0510	proc	far
 	retf
 _input_noop_0510	endp
 
+; Disables the software TickCount increment performed by the INT 08h handler. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _timer_disable_tick_count	proc	far
 	mov byte ptr cs:tick_count_on, 0
 	retf
 _timer_disable_tick_count	endp
 
+; Enables the software TickCount increment performed by the INT 08h handler. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _timer_enable_tick_count	proc	far
 	mov byte ptr cs:tick_count_on, 1
 	retf
@@ -1677,6 +1710,9 @@ L09E3:
 	jmp L07F3
 _kbd_process_scan	endp
 
+; Applies the requested screen coordinates through the mouse-driver position path and refreshes
+; the stored pointer position. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _mouse_set_position	proc	far
 	push bp
 	mov bp, sp
@@ -1687,11 +1723,15 @@ _mouse_set_position	proc	far
 	retf
 _mouse_set_position	endp
 
+; Feeds the stored pointer coordinates back through the mouse position-update path. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _mouse_refresh_position	proc	near
 	mov cx, word ptr _mouse_x_pixels
 	mov dx, word ptr _mouse_y_pixels
 _mouse_refresh_position	endp
 
+; Refreshes the hardware mouse-button state when applicable, then dispatches the current pointer
+; event. The recorded static call path contains no S/R draw or SaveRec write.
 _mouse_update_position_regs	proc	near
 	mov bl, byte ptr _mouse_button_state
 	mov al, 1
@@ -1710,6 +1750,8 @@ L0A16:
 	retn
 _mouse_update_position_regs	endp
 
+; Dispatches a keyboard-generated pointer action using the current stored pointer coordinates. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _kbd_dispatch_pointer_action	proc	near
 	call near ptr L0A21
 	jmp L07F3
@@ -1722,6 +1764,8 @@ L0A21:
 	retn
 _kbd_dispatch_pointer_action	endp
 
+; Returns the selected scan-code state byte with its high-bit encoding normalized. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _kbd_scan_state	proc	far
 	push bp
 	mov bp, sp
@@ -1733,6 +1777,9 @@ _kbd_scan_state	proc	far
 	retf
 _kbd_scan_state	endp
 
+; Disables keyboard-driven pointer emulation, clears pointer-step biases and shift state, and
+; refreshes the hardware mouse-button state. The recorded static call path contains no S/R draw or
+; SaveRec write.
 _kbd_disable_mouse_emulation	proc	far
 	call far ptr _kbd_enable_mouse_emulation
 	xor bx, bx
@@ -1750,6 +1797,8 @@ _kbd_disable_mouse_emulation	proc	far
 	retf
 _kbd_disable_mouse_emulation	endp
 
+; Clears the scan-code state table and enables keyboard scan processing; the next BIOS-key poll
+; also clears Num Lock. The recorded static call path contains no S/R draw or SaveRec write.
 _kbd_enable_mouse_emulation	proc	far
 	push di
 	mov ax, ds
@@ -1764,6 +1813,8 @@ _kbd_enable_mouse_emulation	proc	far
 	retf
 _kbd_enable_mouse_emulation	endp
 
+; Searches a hot-box queue for the requested identifier and returns carry set when no record
+; matches. The recorded static call path contains no S/R draw or SaveRec write.
 _hotbox_find_id	proc	near
 	mov cx, word ptr es:[di]
 	add di, 2
@@ -1783,6 +1834,9 @@ L0AA1:
 	retn
 _hotbox_find_id	endp
 
+; Clears the proximity and object-hit queues, resets the dispatch selector, and installs the near
+; callback with event mask 1Fh. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _hotbox_initialize_dispatch	proc	far
 	les bx, dword ptr _input_hotbox_dispatch_table
 	xor ax, ax
@@ -1797,6 +1851,9 @@ _hotbox_initialize_dispatch	proc	far
 	retf
 _hotbox_initialize_dispatch	endp
 
+; Appends a 18-byte rectangle/callback record to a hot-box queue under interrupt exclusion; a full
+; queue reports HotBox overflow through Punt. The recorded static call path contains no S/R draw
+; or SaveRec write.
 _hotbox_append	proc	far
 	push bp
 	mov bp, sp
@@ -1831,6 +1888,9 @@ L0AF1:
 	call far ptr _Punt
 _hotbox_append	endp
 
+; Inserts a rectangle/callback record at the head of a hot-box queue, shifting existing entries;
+; cursor-region changes hide and redraw the cursor around the edit. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _hotbox_prepend	proc	far
 	push bp
 	mov bp, sp
@@ -1880,6 +1940,9 @@ L0B46:
 	retf
 _hotbox_prepend	endp
 
+; Removes the first queue record with the requested identifier and compacts later records;
+; cursor-region changes hide and redraw the cursor around the edit. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _hotbox_remove_id	proc	far
 	push bp
 	mov bp, sp
@@ -1933,6 +1996,8 @@ L0BBF:
 	retf
 _hotbox_remove_id	endp
 
+; Tests the current pointer against the rectangle stored for an identifier, with inclusive right
+; and bottom edges. The recorded static call path contains no S/R draw or SaveRec write.
 _hotbox_contains_pointer	proc	far
 	push bp
 	mov bp, sp
@@ -1964,6 +2029,8 @@ L0BFA:
 	retf
 _hotbox_contains_pointer	endp
 
+; Returns the id of the first registered dispatch rectangle containing the pointer, or zero when
+; none matches. The recorded static call path contains no S/R draw or SaveRec write.
 _hotbox_pointer_hit_id	proc	far
 	push si
 	push di
@@ -2000,6 +2067,8 @@ L0C3E:
 	retf
 _hotbox_pointer_hit_id	endp
 
+; Copies the registered rectangle for an identifier to the caller and returns whether that id
+; exists. The recorded static call path contains no S/R draw or SaveRec write.
 _hotbox_get_rect	proc	far
 	push bp
 	mov bp, sp
@@ -2031,6 +2100,8 @@ L0C7B:
 	retf
 _hotbox_get_rect	endp
 
+; Moves the mouse to the integer center of the registered dispatch rectangle for the requested id.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _hotbox_center_pointer	proc	far
 	push bp
 	mov bp, sp
@@ -2059,6 +2130,9 @@ L0CAF:
 	retf
 _hotbox_center_pointer	endp
 
+; Processes the active hot-box queues for the current mouse state and invokes the registered event
+; callback when its mask admits the event. The recorded static call path contains no S/R draw or
+; SaveRec write.
 _hotbox_dispatch_event	proc	near
 	push es
 	push ds
@@ -2094,6 +2168,8 @@ L0CEA:
 	retn
 _hotbox_dispatch_event	endp
 
+; Finds the first hot-box record containing the pointer, invokes its callback, and reports whether
+; a hit occurred. The recorded static call path contains no S/R draw or SaveRec write.
 _hotbox_hit_and_callback	proc	near
 	mov bl, byte ptr [di]
 	and bl, bl
@@ -2145,8 +2221,14 @@ _hotbox_hit_and_callback	endp
 cursor_mode	db	0FFh		; current cursor mode (1 or 2)
 
 	public	_mouse_default_cursor_thunk
+; Provides the cursor-region callback entry used to select the built-in pointer image from the
+; current mouse-button mode; it aliases the default cursor action. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _mouse_default_cursor_thunk	label	far
 	even
+; Selects and switches the built-in pointer image from the low two mouse-button mode bits;
+; restores the saved under-cursor picture when returning to the arrow. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _mouse_default_cursor_action	proc	far
 	push bp
 	mov bp, sp
@@ -2186,6 +2268,9 @@ L0D95:
 	jmp L0D93
 _mouse_default_cursor_action	endp
 
+; Chooses the default, alternate-region or custom cursor bitmap, captures the background under it,
+; then paints its mask and image. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _mouse_draw_default_cursor	proc	near
 	les bx, dword ptr _cursor_putimg_bitmap_pointer
 	mov word ptr _cursor_selected_putimg_pointer, bx
@@ -2304,6 +2389,8 @@ L0E62:
 	retn
 _mouse_draw_default_cursor	endp
 
+; Returns whether BIOS keyboard flag bit 10h (Scroll Lock) is set. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _kbd_scroll_lock_state	proc	far
 	xor ax, ax
 	mov es, ax

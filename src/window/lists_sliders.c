@@ -29,6 +29,9 @@ extern char far * far * far mem_Unlock(char far * far * handle);
 extern unsigned int far _fstrlen(char far *s);
 
 
+/*
+ * Searches a packed list-text buffer for the record corresponding to a zero-based line index. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * _fastcall list_find_line_record(int line, struct List far *list)
 {
     int n;
@@ -61,6 +64,9 @@ extern void _fastcall win_LockWin(int win);
 extern char far * _fastcall win_ObjAddr(int obj);
 extern void _fastcall win_UnlockWin(int win);
 
+/*
+ * Returns whether the list object?s current selection identifies the requested line. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall list_is_line_selected(int obj, int line)
 {
     struct List far *list;
@@ -75,6 +81,9 @@ int _fastcall list_is_line_selected(int obj, int line)
     return sel;
 }
 
+/*
+ * Returns the number of line records in the selected list object. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall list_line_count(int obj)
 {
     int count;
@@ -85,6 +94,9 @@ int _fastcall list_line_count(int obj)
     return count;
 }
 
+/*
+ * Returns the text pointer for the requested list line record. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * _fastcall list_line_record(int obj, int line)
 {
     char far *s;
@@ -95,6 +107,9 @@ char far * _fastcall list_line_record(int obj, int line)
     return s;
 }
 
+/*
+ * Clears the selected line state for the list object and updates its selection bookkeeping. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall list_clear_selection(int obj)
 {
     char far *o;
@@ -141,6 +156,9 @@ extern char far * far * far Ralloc(long size, int flags, char far *name);
 extern void far * far _fmemcpy(void far *dst, void far *src, unsigned int n);
 extern void far font_SetFont(int font);
 
+/*
+ * Replaces a list row?s text, growing its movable text block when needed and updating the row buffer. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall list_replace_text(int obj, char far *text)
 {
     char far *p;
@@ -184,6 +202,9 @@ extern int near gfx_background_colour;
 extern void (far * near gfx_fill_rect_hook)(int left, int top, int right, int bottom, int color);
 extern void far clip_Pop(void);
 
+/*
+ * Draws the list rows intersecting the current visible clip, using selection state and row text. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall list_draw_visible_rows(char far *o)
 {
     struct List far *list;
@@ -242,6 +263,9 @@ extern struct Pt far window_scroll_arrow_size;
 extern int far WinPrintf(char far *format, ...);
 extern int near _foreColor;
 
+/*
+ * Draws a slider elevator within its track from the current slider position and extent. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_DrawElevator(char far *o)
 {
     struct Rect r;
@@ -283,6 +307,9 @@ void _fastcall win_DrawElevator(char far *o)
 
 extern int _fastcall win_DrawBitMap(int x, int y, int id);
 
+/*
+ * Draws the vertical slider track and its bitmap controls for the selected window object. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_draw_vertical_slider(char far *o)
 {
     struct Rect r;
@@ -296,6 +323,9 @@ void _fastcall win_draw_vertical_slider(char far *o)
     }
 }
 
+/*
+ * Moves the list viewport to the requested line and redraws the visible rows. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall list_scroll_to_line(int line, char far *o)
 {
     struct List far *list;
@@ -330,6 +360,9 @@ void _fastcall list_scroll_to_line(int line, char far *o)
 
 extern void (far * near gfx_copy_screen_rect_hook)(int left, int top, int right, int bottom, int x, int y);
 
+/*
+ * Advances the list viewport by one line and redraws the newly visible content. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall list_scroll_forward_line(char far *o)
 {
     struct List far *list;
@@ -359,6 +392,9 @@ int _fastcall list_scroll_forward_line(char far *o)
 
 extern char far * far MemRChr(char far *p, char c, unsigned int n);
 
+/*
+ * Finds the previous line boundary in the packed list text and returns its record position. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall PrevListLine(char far *o)
 {
     struct List far *list;
@@ -427,6 +463,9 @@ void _fastcall list_process_click(struct Event far *ev)
 extern void far timer_wait_double_ticks(int ticks);
 extern int far StillDown(void);
 
+/*
+ * Tracks slider dragging and repeat timing, updates the list position, and redraws the elevator and visible rows. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_ProcSliderEvent(struct Event far *ev)
 {
     char far *o;

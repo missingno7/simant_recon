@@ -121,6 +121,9 @@ void far win_DrawHBar(int, long);
 void far win_DrawVBar(int, long);
 void far win_copy_obj_layout_origin(int, int);
 
+/*
+ * Returns the active-font pixel width and height for the supplied object string. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 struct Pt _fastcall win_StringSize(char far *text)
 {
     struct Pt size;
@@ -130,6 +133,9 @@ struct Pt _fastcall win_StringSize(char far *text)
     return size;
 }
 
+/*
+ * Locks the window, returns the selected object rectangle?s width and height, then unlocks it. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_GetObjSize(int obj, struct Pt far *size)
 {
     char far *w;
@@ -143,6 +149,9 @@ void _fastcall win_GetObjSize(int obj, struct Pt far *size)
     win_UnlockWin(obj);
 }
 
+/*
+ * Copies an object?s current x, y, width and height layout values to the caller. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_get_obj_layout_rect(int obj, struct Rect far *r)
 {
     win_LockWin(obj);
@@ -150,6 +159,9 @@ void _fastcall win_get_obj_layout_rect(int obj, struct Rect far *r)
     win_UnlockWin(obj);
 }
 
+/*
+ * Stores the supplied x, y, width and height layout values in an object record. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_set_obj_layout_rect(int obj, struct Rect far *r)
 {
     win_LockWin(obj);
@@ -157,6 +169,9 @@ void _fastcall win_set_obj_layout_rect(int obj, struct Rect far *r)
     win_UnlockWin(obj);
 }
 
+/*
+ * Changes an object?s selectable flag and registers or removes its hit region when its window is frontmost. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetObjSelectableState(int obj, int state)
 {
     unsigned char far *o;
@@ -175,16 +190,25 @@ void _fastcall win_SetObjSelectableState(int obj, int state)
     win_UnlockWin(obj);
 }
 
+/*
+ * Marks one object selectable and updates its hit region when active. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeObjSelectable(int obj)
 {
     win_SetObjSelectableState(obj, 1);
 }
 
+/*
+ * Marks one object unselectable and removes its hit region when active. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeObjUnselectable(int obj)
 {
     win_SetObjSelectableState(obj, 0);
 }
 
+/*
+ * Changes selectable state for every object in a group and updates active hit regions. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetGroupSelectableState(int win, int group, int state)
 {
     char far *w;
@@ -212,16 +236,25 @@ void _fastcall win_SetGroupSelectableState(int win, int group, int state)
     win_UnlockWin(win);
 }
 
+/*
+ * Marks every object in the group selectable. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeGroupSelectable(int win, int group)
 {
     win_SetGroupSelectableState(win, group, 1);
 }
 
+/*
+ * Marks every object in the group unselectable. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeGroupUnselectable(int win, int group)
 {
     win_SetGroupSelectableState(win, group, 0);
 }
 
+/*
+ * Inverts the visible pixels inside an object rectangle. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_ObjInv(int obj)
 {
     char far *w;
@@ -232,6 +265,9 @@ void _fastcall win_ObjInv(int obj)
     win_UnlockWin(obj);
 }
 
+/*
+ * Sets or clears an object?s selected state and redraws it when the state changes in an open window. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetObjSelectedStateI(int obj, int selected)
 {
     char far *o;
@@ -253,6 +289,9 @@ void _fastcall win_SetObjSelectedStateI(int obj, int selected)
     win_UnlockWin(obj);
 }
 
+/*
+ * Sets or clears an object?s selected state, optionally clearing selected peers in its exclusive group. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetObjSelectedState(int obj, int selected)
 {
     unsigned char far *o;
@@ -265,16 +304,25 @@ void _fastcall win_SetObjSelectedState(int obj, int selected)
     win_UnlockWin(obj);
 }
 
+/*
+ * Marks the object selected through the ordinary selection-state update path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeObjSelected(int obj)
 {
     win_SetObjSelectedState(obj, 1);
 }
 
+/*
+ * Clears the object?s selected state through the ordinary selection-state update path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeObjUnselected(int obj)
 {
     win_SetObjSelectedState(obj, 0);
 }
 
+/*
+ * Sets the selected state for a group; exclusive selection clears peer objects before updating the target. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetGroupSelectedState(int win, int group, int selected)
 {
     char far *w;
@@ -291,11 +339,17 @@ void _fastcall win_SetGroupSelectedState(int win, int group, int selected)
     win_UnlockWin(win);
 }
 
+/*
+ * Selects the specified object group. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeGroupSelected(int win, int group)
 {
     win_SetGroupSelectedState(win, group, 1);
 }
 
+/*
+ * Clears selection from the specified object group. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeGroupUnselected(int win, int group)
 {
     win_SetGroupSelectedState(win, group, 0);
@@ -303,6 +357,9 @@ void _fastcall win_MakeGroupUnselected(int win, int group)
 
 #include "obj.h"
 
+/*
+ * Changes an object?s visible flag and updates the rendered rectangle when its window is open. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetObjVisibleState(int obj, int visible)
 {
     unsigned char far *o;
@@ -315,11 +372,17 @@ void _fastcall win_SetObjVisibleState(int obj, int visible)
     }
 }
 
+/*
+ * Marks an object visible and redraws it through the visibility-state update path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeObjVisible(int obj)
 {
     win_SetObjVisibleState(obj, 1);
 }
 
+/*
+ * Marks an object invisible and erases its current presentation through the visibility-state update path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeObjInvisible(int obj)
 {
     win_SetObjVisibleState(obj, 0);
@@ -327,6 +390,9 @@ void _fastcall win_MakeObjInvisible(int obj)
 
 #include "win.h"
 
+/*
+ * Changes visibility for each object in the group and updates their rendered rectangles. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetGroupVisibleState(int win, int group, int visible)
 {
     char far *w;
@@ -348,11 +414,17 @@ void _fastcall win_SetGroupVisibleState(int win, int group, int visible)
     win_UnlockWin(win);
 }
 
+/*
+ * Makes the selected object group visible. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeGroupVisible(int win, int group)
 {
     win_SetGroupVisibleState(win, group, 1);
 }
 
+/*
+ * Makes the selected object group invisible. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_MakeGroupInvisible(int win, int group)
 {
     win_SetGroupVisibleState(win, group, 0);
@@ -370,6 +442,9 @@ void _fastcall win_replace_obj_text_suffix(int obj, char far *text)
         _fstrcpy(p + 1, text);
 }
 
+/*
+ * Formats an object?s text and stores the result in its movable text handle, resizing that handle when necessary. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_SetObjFormatStr(int obj, ...)
 {
     char far *o;
@@ -396,6 +471,9 @@ void far win_SetObjFormatStr(int obj, ...)
     win_UnlockWin(obj);
 }
 
+/*
+ * Sets the object?s colour and draws the supplied string centered within its rectangle. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_CenterStrAtObj(int obj, char far *text)
 {
     struct Rect r;
@@ -408,6 +486,9 @@ void far win_CenterStrAtObj(int obj, char far *text)
     clip_Pop();
 }
 
+/*
+ * Formats and stores an object string, selects its font, draws it centered, then restores the prior font. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_ObjFormatPrint(int obj, ...)
 {
     char far *o;
@@ -437,6 +518,9 @@ void far win_ObjFormatPrint(int obj, ...)
     win_UnlockWin(obj);
 }
 
+/*
+ * Loads a palette resource, applies it using the active EGA or DAC path, and releases the resource. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_SetPalette(int id)
 {
     char far * far *h;
@@ -476,6 +560,9 @@ void _fastcall win_set_obj_colour_index(int obj, int color)
     ((struct Obj far *)win_ObjAddr(obj))->palette = color;
 }
 
+/*
+ * Stores a bitmap identifier in the payload of an object whose type is the bitmap-bearing kind. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_SetObjBitmap(int obj, int bitmap)
 {
     char far *o;
@@ -488,6 +575,9 @@ void _fastcall win_SetObjBitmap(int obj, int bitmap)
     win_UnlockWin(obj);
 }
 
+/*
+ * Returns the window open flag; if its resource handle cannot be locked, clears the stale handle slot. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_IsWinOpen(int win)
 {
     int open;
@@ -506,6 +596,9 @@ int _fastcall win_IsWinOpen(int win)
     return open;
 }
 
+/*
+ * Reports whether the selected window occupies the front entry in window z-order. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_IsWinInFront(int win)
 {
     if (clip_window_z_order[0] == win)
@@ -513,6 +606,9 @@ int _fastcall win_IsWinInFront(int win)
     return 0;
 }
 
+/*
+ * Returns whether bit 0040h is set in the window flags; the bit?s higher-level meaning is not established here. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_test_flag_0040(int win)
 {
     int r;
@@ -523,6 +619,9 @@ int _fastcall win_test_flag_0040(int win)
     return r;
 }
 
+/*
+ * Returns whether the window?s zoom flag is set. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_is_zoomed(int win)
 {
     int r;
@@ -559,6 +658,9 @@ int _fastcall win_object_count(int win)
     return n;
 }
 
+/*
+ * Sets window flag bit 0040h and returns its previous value; the bit?s higher-level meaning is not established here. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_set_flag_0040(int win)
 {
     char far *w;
@@ -572,6 +674,9 @@ int _fastcall win_set_flag_0040(int win)
     return r;
 }
 
+/*
+ * Clears window flag bit 0040h and returns its previous value; the bit?s higher-level meaning is not established here. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_clear_flag_0040(int win)
 {
     char far *w;
@@ -596,6 +701,9 @@ void _fastcall win_offset_rect_edges(struct Rect far *dst, struct Rect far *src,
     dst->bottom = src->bottom + b;
 }
 
+/*
+ * Opens a proximity menu, highlights the current item while tracking input, then closes it and returns the chosen item or -1. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far win_DoProxMenu(int win, int item, ...)
 {
     int result;
@@ -625,6 +733,9 @@ int far win_DoProxMenu(int win, int item, ...)
     return result;
 }
 
+/*
+ * Fills from the text pen to the object?s right and bottom edges using the object?s palette attributes. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_ClearObjToEOL(int obj)
 {
     struct Rect r;
@@ -665,6 +776,9 @@ void far win_clear_obj_rect(int obj)
     win_UnlockWin(obj);
 }
 
+/*
+ * Formats a string and draws it centered inside the selected object rectangle. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_PrintfAtObj(int obj, char far *format, ...)
 {
     char buf[100];
@@ -699,6 +813,9 @@ rest:
     }
 }
 
+/*
+ * Draws the vertical bar?s filled percentage and remaining background portion. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_DrawVBar(int obj, long fraction)
 {
     struct Rect r;
@@ -722,6 +839,9 @@ void far win_DrawVBar(int obj, long fraction)
     }
 }
 
+/*
+ * Copies the object?s current layout origin coordinates to the supplied destination. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_copy_obj_layout_origin(int src, int dst)
 {
     int far *o;

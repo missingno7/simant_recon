@@ -34,6 +34,9 @@ extern unsigned char far BlistY[];
 extern unsigned char far BlistT[];
 void far DoNestAntB(int x, int y, int attr);
 
+/* Visit black-nest list slots in descending shared Tindex order, dispatching only
+ * nonzero attributes. Handlers update saved lists and live occupancy, and consume S or R
+ * on their own paths. */
 void far DoAntSimB(void)
 {
     int x;
@@ -82,6 +85,10 @@ extern unsigned char far BlistS[];
 void far RaidInB(int x, int y, int attr);
 void far RaidOutB(int x, int y, int attr);
 
+/* Tally and dispatch the current black-nest entry, separating residents from red
+ * raiders. Residents take S(256) once and, only on zero outside queen mode, S(32) for
+ * starvation. Raiders can steal eggs or replace a defender with a fight marker; combat
+ * and handlers add RNG and presentation effects. */
 void far DoNestAntB(int x, int y, int attr)
 {
     int caste;
@@ -210,6 +217,10 @@ extern int far GetNewMode(int caste, int type);
 extern int far OptionStates[];
 extern void far RestBalloons(int x, int y, int plane);
 
+/* A red raider steals black food underfoot and switches to return-food mode; otherwise
+ * take S(3) for its first move, then seek decreasing exit potential with S tie breaks
+ * and optional S(8) fallback. Failed movement changes to nest mode; writes list and
+ * Life. */
 void far RaidInB(int x, int y, int dirHint)
 {
     int dir;
@@ -233,6 +244,9 @@ void far RaidInB(int x, int y, int dirHint)
     LifeB[x][y] = BlistT[Tindex];
 }
 
+/* Move a raider toward a black-nest exit, using S(8) if no exit gradient and another
+ * S(8) if the first move fails. Exit selection and movement helpers may consume further
+ * S or transfer to the surface. */
 void far RaidOutB(int x, int y, int attr)
 {
     int dir;
@@ -248,6 +262,8 @@ void far RaidOutB(int x, int y, int attr)
     }
 }
 
+/* Check same-tile combat, refresh Life, then take S(20) to choose a new mode on zero;
+ * otherwise option slot 5 admits a rest balloon and its additional S draws. */
 void far DoRestB(int x, int y, int attacker)
 {
     int type;
@@ -268,6 +284,9 @@ extern int far GetNewModeB(int caste);
 extern long far RAntsExpired;
 extern int far MePlane;
 
+/* Resume a caste mode on terrain below 0x14; otherwise draw S(3) for orientation and
+ * S(100) for death. Update the current attribute/Life and the dead ant's colony
+ * expiration counter. */
 void far DoDrownB(int x, int y, int attr)
 {
     if (MapB[x][y] < 0x14) {
@@ -287,6 +306,9 @@ void far DoDrownB(int x, int y, int attr)
     }
 }
 
+/* Take S(32) once to reconsider a black resident's mode, then check combat and try its
+ * current heading; failed movement takes S(8) for one retry. Helpers can fight, feed the
+ * player or leave the nest. */
 void far DoRandB(int x, int y, int attr, int caste)
 {
     if (SRand32() == 0)
@@ -298,6 +320,9 @@ void far DoRandB(int x, int y, int attr, int caste)
     TryMoveDirB(x, y, SRand8());
 }
 
+/* If the player is outside the black nest, send its recruit toward the exit. Otherwise
+ * check combat, move forward and draw S(8) only for a failed-move retry; movement may
+ * feed a hungry player. */
 void far DoRecruitN(int x, int y, int attr)
 {
     if (MePlane != 2) {
@@ -316,6 +341,9 @@ void far MakeNewTailB(int index);
 extern void far FightBalloons(int x, int y, int plane);
 extern int far FoodB;
 
+/* Take S(7) for the fight marker and S(16) for completion each call. Restore the saved
+ * survivor, rebuilding a queen tail if needed; red survivors attack, black survivors
+ * select a mode. Incomplete fights can request S-consuming balloons. */
 void far DoNestFightB(int x, int y)
 {
     BlistT[Tindex] = (BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + SRand1(7);
@@ -333,6 +361,9 @@ void far DoNestFightB(int x, int y)
         FightBalloons(x, y, 2);
 }
 
+/* Detect an enemy/player occupying the black-nest tile. Player encounters invoke
+ * YellowFight; a found red defender gets a fight marker, saved winner and fight mode
+ * through GetWinner (one R(10) unless invincible). Return whether combat was admitted. */
 int far CheckNestFightB(int x, int y, int attacker)
 {
     int ant;
@@ -355,6 +386,9 @@ int far CheckNestFightB(int x, int y, int attacker)
     return 0;
 }
 
+/* Try to create/increase a black-nest food tile through 0x13; always increment FoodB and
+ * clear the current ant's carrying bit even if terrain placement fails. Return only
+ * tile-placement success. */
 int far DropFoodB(int x, int y)
 {
     int result;
@@ -383,6 +417,9 @@ extern unsigned int far modeLevels[3];
 extern int far MakeMe;
 extern void far EggBalloons(int x, int y, int plane);
 
+/* Age the current black egg on Cycle mask 31 when BpopT<=2, otherwise 127. At hatch,
+ * manual production tests two-draw SGRand(255), then uses MakeMe or kills the egg; mode
+ * selection can draw S. Clear S, update Life/list and optionally admit egg balloons. */
 void far SimEggB(int x, int y)
 {
     int attr;
@@ -434,6 +471,10 @@ extern void far PlaceEggB(int x, int y, int type);
 void far DecEatB(void);
 extern long far TotalEggsLaidB;
 
+/* Advance black queen head/tail integrity, movement, starvation and egg laying. Head
+ * draws S(64) once; eligible tail draws S(128) every 16 cycles against HealthB, then
+ * places an egg, charges feeding and increments laid count. Writes queen/list/Life state
+ * and admits dialogs/balloons; helpers add S. */
 void far SimQueenB(int x, int y, int caste, int attr)
 {
     int t;
@@ -492,6 +533,9 @@ extern int far IsClearTile(int plane, int x, int y);
 extern int far TileMassYB;
 extern int far TileMassXB;
 
+/* Choose a zero-based traversable, nonpebble neighbour strictly reducing squared
+ * distance, preferring clear unoccupied candidates. Return -1 at the goal or -2 with no
+ * improving candidate; no RNG or map writes. */
 int far GetBestDir(int plane, int x, int y, int a, int b)
 {
     int fallback;
@@ -531,6 +575,9 @@ done:
     return best;
 }
 
+/* Move a black queen head toward the dug-tile centroid and relocate its matching tail
+ * into the old head tile. GetBestDir -2 takes S(8), -1 stops; reject northward headings
+ * near the top. TryMoveDirB may leave the nest or feed the player. */
 int far QueenMoveB(int x, int y, int dirHint)
 {
     int newRow;
@@ -566,6 +613,8 @@ int far QueenMoveB(int x, int y, int dirHint)
 
 extern void far AddAntToBList(int x, int y, int type, int mode, int flag);
 
+/* Append a queen-tail segment one tile behind the indexed black-nest head with
+ * attribute+8 and queen mode; the list-capacity helper may refuse it. */
 void far MakeNewTailB(int index)
 {
     unsigned char type;
@@ -581,11 +630,15 @@ void far MakeNewTailB(int index)
     AddAntToBList(life, column, type + 8, 9, 0);
 }
 
+/* Clear the indexed black-nest list attribute and its Life cell; no tail search or
+ * population-counter update is performed here. */
 void far KillTailB(int index)
 {
     LifeB[BlistX[index]][BlistY[index]] = BlistT[index] = 0;
 }
 
+/* Test for the expected queen head one step forward, accepting either the Life byte or
+ * an exact-coordinate/attribute black-list match; return one if neither exists. */
 int far LostHeadB(int x, int y, int attr)
 {
     int dir;
@@ -607,6 +660,8 @@ int far LostHeadB(int x, int y, int attr)
     return 1;
 }
 
+/* Test for the expected queen tail one step backward, accepting either the Life byte or
+ * an exact-coordinate/attribute black-list match; return one if neither exists. */
 int far LostTailB(int x, int y, int attr)
 {
     int dir;
@@ -632,6 +687,10 @@ int far GetOutB(int x);
 extern int far MeWantFood;
 extern void far DoTroph(int x, int y, int dir);
 
+/* Move current Tindex to a valid neighbour with terrain below 0x1c, overwriting
+ * occupancy; a step above row one delegates to GetOutB. A hungry player marker can
+ * trigger trophallaxis first. Writes list coordinates/attribute and Life; no direct RNG,
+ * but exit helpers consume S. */
 int far TryMoveDirB(int x, int y, int dir)
 {
     int dy;
@@ -668,6 +727,10 @@ int far TryMoveDirB(int x, int y, int dir)
 void far TryEatFoodB(int x, int y);
 
 /* autosearch: exact after rules IF-NEG */
+/* Nurse/carry black eggs, preserving age in S low bits and placement phase in S>>3. Seek
+ * interior before dropping, or carry away from a drop; feeding and task reconsideration
+ * use branch-specific S(100)/S(16)/S(8). Gradient, movement and egg placement helpers
+ * add S and can change terrain/list/Life. */
 void far DoNestingB(int x, int y, int attr, int caste)
 {
     int dir;
@@ -738,6 +801,9 @@ extern int far CastePopB[6];
 extern int far EatCountB;
 extern int far AlwaysHealthy;
 
+/* Consume only black food tiles 0x10..0x13, decrement positive FoodB and add five to
+ * EatCountB; exceeding the population threshold raises HealthB up to 100. Exhausted food
+ * takes one S(8) for floor terrain. */
 void far TryEatFoodB(int x, int y)
 {
     int threshold;
@@ -761,6 +827,9 @@ void far TryEatFoodB(int x, int y)
     }
 }
 
+/* Consume one assumed black food unit without checking the tile range; draw S(8) only at
+ * 0x10. Decrement positive FoodB and use the EatCountB population threshold to increase
+ * colony health. */
 void far EatFoodB(int x, int y)
 {
     if (MapB[x][y] == 0x10)
@@ -777,6 +846,8 @@ void far EatFoodB(int x, int y)
     }
 }
 
+/* Remove an assumed black food unit without improving health; decrement positive FoodB
+ * and take S(8) only when exposing floor from tile 0x10. */
 void far StealFoodB(int x, int y)
 {
     if (MapB[x][y] == 0x10)
@@ -787,6 +858,8 @@ void far StealFoodB(int x, int y)
         FoodB--;
 }
 
+/* Charge one EatCountB unit; on underflow reload BpopT>>5 and reduce positive HealthB
+ * unless AlwaysHealthy. No RNG draw. */
 void far DecEatB(void)
 {
     --EatCountB;
@@ -798,6 +871,10 @@ void far DecEatB(void)
 }
 
 
+/* Carry food down decreasing black exit potential, with S tie breaks and one S(16) if a
+ * direction exists. Otherwise deposit, take S(100) against HealthB for eating and select
+ * a mode. Movement can enter combat or leave the nest; update list/Life/food and
+ * delegated RNG. */
 void far DoFoodInB(int x, int y, int attr)
 {
     int nx;
@@ -842,6 +919,10 @@ extern void far myBeginSound(int sound, int a, int b);
 extern void far FixExitMapB(int x, int y);
 extern int far SRand4(void);
 
+/* Steer workers/soldiers inward, excavate eligible dirt into a carried load and switch
+ * to dig-out mode. Steering, excavation and combat helpers consume RNG; successful
+ * movement draws S(64) for feeding and S(4) for exit-potential refresh. Writes terrain,
+ * list/Life and dig accounting. */
 void far DoDigInB(int x, int y, int attr, int caste)
 {
     int dir;
@@ -902,6 +983,10 @@ void far DoDigInB(int x, int y, int attr, int caste)
 extern int far RandTurn(int dir);
 extern unsigned char far ExitMapB[64][64];
 
+/* Follow black exit potential while carrying dirt, or turn via RandTurn when no
+ * direction exists. Blocked wet/obstacle terrain decrements the byte potential without a
+ * zero guard and resets eligible castes to digging. Moved ants draw S(64) for food;
+ * exits/combat/helpers add RNG. */
 void far DoDigOutB(int x, int y, int attr)
 {
     int ny;
@@ -954,6 +1039,9 @@ extern void far MakeNewHoleB(int x);
 extern int far ExitHole(int hole, int x, int dir, int mode, int state);
 extern int far SRand2(void);
 
+/* Remove current nest attribute provisionally, create a missing surface hole and take
+ * S(8) for exit facing. ExitHole success clears old Life; failure restores the attribute
+ * and sets random mode. Hole creation consumes additional S. */
 int far LeaveNestB(int x, int y)
 {
     int dir;
@@ -973,6 +1061,10 @@ int far LeaveNestB(int x, int y)
 }
 
 
+/* At a top-row hole transfer current ant to surface with one S(8), creating missing hole
+ * correspondence if needed. Otherwise weaken top exit potential, take S(2) for a side
+ * dig and S(8) for movement retry; digging/exits add S. Return success only for a
+ * completed surface transfer. */
 int far GetOutB(int x)
 {
     int raw;

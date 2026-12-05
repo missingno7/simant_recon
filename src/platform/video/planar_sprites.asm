@@ -27,6 +27,8 @@ S00C_TEXT	segment word public 'CODE'
 	public	_gfx_planar_buffer_intersection
 	public	_gfx_planar_scratch_to_buffer
 
+; Implements the planar driver?s empty buffer operation; it returns without changing bitmap or
+; game state. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_buffer_noop	proc	far
 	retf
 _gfx_planar_buffer_noop	endp
@@ -211,6 +213,8 @@ L0103:
 	retf
 _gfx_planar_mask_to_buffer	endp
 
+; Copies packed planar sprite pixels into the off-screen destination at the supplied pixel shift
+; and row offset. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_copy_to_buffer	proc	far
 	push bp
 	mov bp, sp
@@ -401,6 +405,9 @@ L028F:
 	retf
 _gfx_planar_copy_to_buffer	endp
 
+; Intersects a planar sprite rectangle with a destination rectangle and copies the overlapping
+; bitmap bytes; returns zero when disjoint. The recorded static call path contains no S/R draw or
+; SaveRec write.
 _gfx_planar_buffer_intersection	proc	far
 	push bp
 	mov bp, sp
@@ -528,6 +535,8 @@ L03F3:
 	retf
 _gfx_planar_buffer_intersection	endp
 
+; Copies the planar raster row scratch words into the corresponding row of an off-screen bitmap.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_planar_scratch_to_buffer	proc	far
 	push bp
 	mov bp, sp

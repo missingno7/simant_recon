@@ -20,6 +20,9 @@ extern unsigned char far pheromone_diffusion_snapshot[WORLD_SCENT_WIDTH][WORLD_S
 extern signed char far Dy8[8];
 extern signed char far Dx8[8];
 
+/* Refresh black entrance scent at half-resolution surface hole coordinates to 255 unless
+ * the surface tile is blocked pebble 0x51, then zero. Entries with HoleMapB[y]==0 are
+ * skipped. */
 void far FillHolesBN(void)
 {
     int y;
@@ -34,6 +37,9 @@ void far FillHolesBN(void)
     }
 }
 
+/* Refresh red entrance scent at half-resolution surface hole coordinates to 255 unless
+ * the surface tile is blocked pebble 0x51, then zero. Entries with HoleMapR[y]==0 are
+ * skipped. */
 void far FillHolesRN(void)
 {
     int y;
@@ -48,6 +54,7 @@ void far FillHolesRN(void)
     }
 }
 
+/* Subtract one from every nonzero black entrance-scent cell; leave zero unchanged. */
 void far ColonySmellBN(void)
 {
     int x;
@@ -61,6 +68,7 @@ void far ColonySmellBN(void)
     }
 }
 
+/* Subtract one from every nonzero red entrance-scent cell; leave zero unchanged. */
 void far ColonySmellRN(void)
 {
     int x;
@@ -74,6 +82,8 @@ void far ColonySmellRN(void)
     }
 }
 
+/* Decay black trail scent to its ceiling half, clearing values below
+ * WORLD_TRAIL_DECAY_CUTOFF across the half-resolution grid. */
 void far ColonySmellBT(void)
 {
     int x;
@@ -91,6 +101,8 @@ void far ColonySmellBT(void)
     }
 }
 
+/* Decay red trail scent to its ceiling half, clearing positive values below
+ * WORLD_TRAIL_DECAY_CUTOFF across the half-resolution grid. */
 void far ColonySmellRT(void)
 {
     int x;
@@ -143,6 +155,8 @@ void far SmoothAlarm(void)
     }
 }
 
+/* Add level to the surface tile's half-resolution alarm cell and cap the result at 200;
+ * no lower clamp is applied. */
 void far AlarmHere(int x, int y, int level)
 {
     int v;
@@ -155,6 +169,8 @@ void far AlarmHere(int x, int y, int level)
     PherMapA[x][y] = v;
 }
 
+/* Raise the surface tile's half-resolution alarm cell to at least level; unlike
+ * AlarmHere, this setter imposes no 200 cap. */
 void far AlarmHere2(int x, int y, int level)
 {
     int v;
@@ -167,6 +183,8 @@ void far AlarmHere2(int x, int y, int level)
     PherMapA[x][y] = level;
 }
 
+/* Raise black entrance scent at surface (x,y) to at least scent, storing in its half-
+ * resolution byte cell. */
 void far JamScentBN(int x, int y, int scent)
 {
     int v;
@@ -176,6 +194,8 @@ void far JamScentBN(int x, int y, int scent)
         PherMapBN[x >> 1][y >> 1] = scent;
 }
 
+/* Raise red entrance scent at surface (x,y) to at least scent, storing in its half-
+ * resolution byte cell. */
 void far JamScentRN(int x, int y, int scent)
 {
     int v;
@@ -185,6 +205,8 @@ void far JamScentRN(int x, int y, int scent)
         PherMapRN[x >> 1][y >> 1] = scent;
 }
 
+/* Raise black trail scent at surface (x,y) to at least scent, storing in its half-
+ * resolution byte cell. */
 void far JamScentBT(int x, int y, int scent)
 {
     int v;
@@ -194,6 +216,8 @@ void far JamScentBT(int x, int y, int scent)
         PherMapBT[x >> 1][y >> 1] = scent;
 }
 
+/* Raise red trail scent at surface (x,y) to at least scent, storing in its half-
+ * resolution byte cell. */
 void far JamScentRT(int x, int y, int scent)
 {
     int v;
@@ -203,6 +227,8 @@ void far JamScentRT(int x, int y, int scent)
         PherMapRT[x >> 1][y >> 1] = scent;
 }
 
+/* Decrease a nonzero colony trail cell by one; x,y are surface tile coordinates and red
+ * selects the trail grid. */
 void far DecTSmell(int x, int y, int red)
 {
     int xh;

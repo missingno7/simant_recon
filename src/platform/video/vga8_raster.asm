@@ -154,6 +154,8 @@ S02A_TEXT	segment word public 'CODE'
 	public	_gfx_vga8_reserved_noop
 	public	_gfx_vga8_move_box
 
+; Initializes VGA mode 13h at 320?200, builds row offsets and installs the VGA8 drawing callback
+; table. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_init_vga256	proc	far
 	push ds
 	push es
@@ -184,6 +186,8 @@ L0020:
 	retf
 _gfx_vga8_init_vga256	endp
 
+; Stores the foreground and background attributes used by subsequent driver drawing calls. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_gsetattrib	proc	far
 	push bp
 	mov bp, sp
@@ -195,6 +199,8 @@ _gfx_vga8_gsetattrib	proc	far
 	retf
 _gfx_vga8_gsetattrib	endp
 
+; Returns the adapter to the BIOS text mode selected by this driver. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_vga8_restore_text_mode	proc	far
 	mov ax, 3
 	push ax
@@ -203,6 +209,8 @@ _gfx_vga8_restore_text_mode	proc	far
 	retf
 _gfx_vga8_restore_text_mode	endp
 
+; Selects the VGA8 packed-pixel driver?s small fixed-font metrics and glyph table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_select_small_font	proc	far
 	les bx, dword ptr _gfx_primary_font_offset
 	mov word ptr _gfx_active_font_offset, bx
@@ -213,6 +221,8 @@ _gfx_vga8_select_small_font	proc	far
 	retf
 _gfx_vga8_select_small_font	endp
 
+; Selects the VGA8 packed-pixel driver?s large fixed-font metrics and glyph table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_select_big_font	proc	far
 	les bx, dword ptr _gfx_secondary_font
 	mov word ptr _gfx_active_font_offset, bx
@@ -223,6 +233,8 @@ _gfx_vga8_select_big_font	proc	far
 	retf
 _gfx_vga8_select_big_font	endp
 
+; Fills a VGA8 packed-pixel screen rectangle with its dither pattern using the current foreground
+; and background attributes. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_dither_box	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -236,6 +248,8 @@ _gfx_vga8_dither_box	proc	far
 	retf
 _gfx_vga8_dither_box	endp
 
+; Rasterizes the VGA8 packed-pixel driver?s dither pattern directly into display memory. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_dither_box_raw	proc	far
 	push bp
 	mov bp, sp
@@ -327,6 +341,8 @@ L017B:
 	retf
 _gfx_vga8_dither_box_raw	endp
 
+; Fills a VGA8 packed-pixel screen rectangle with the currently selected pattern. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_gpatbox	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -340,6 +356,8 @@ _gfx_vga8_gpatbox	proc	far
 	retf
 _gfx_vga8_gpatbox	endp
 
+; Rasterizes the selected fill pattern directly into the VGA8 packed-pixel driver?s display
+; memory. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_pattern_box_raw	proc	far
 	push bp
 	mov bp, sp
@@ -434,6 +452,8 @@ L0272:
 	retf
 _gfx_vga8_pattern_box_raw	endp
 
+; Fills a screen rectangle using the active driver?s foreground and fill attributes. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_gboxfill	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -575,6 +595,8 @@ L03A9:
 	retf
 _gfx_vga8_gboxfill	endp
 
+; Inverts pixels in the supplied VGA8 packed-pixel screen rectangle. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_vga8_ginvbox	proc	far
 	push bp
 	mov bp, sp
@@ -592,6 +614,8 @@ _gfx_vga8_ginvbox	proc	far
 	retf
 _gfx_vga8_ginvbox	endp
 
+; Returns the number of driver-format bytes required to capture the requested screen rectangle.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_picture_size	proc	far
 	push bp
 	mov bp, sp
@@ -607,6 +631,8 @@ _gfx_vga8_picture_size	proc	far
 	retf
 _gfx_vga8_picture_size	endp
 
+; Copies the requested screen rectangle into a caller-provided driver-format bitmap buffer. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_capture_box	proc	far
 	push bp
 	mov bp, sp
@@ -673,6 +699,8 @@ L0488:
 	retf
 _gfx_vga8_capture_box	endp
 
+; Selects the VGA8 packed-pixel driver?s bitwise-XOR raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_set_xor	proc	far
 	mov ax, word ptr cs:L0501
 	mov word ptr cs:L06D4, ax
@@ -681,6 +709,8 @@ _gfx_vga8_set_xor	proc	far
 	retf
 _gfx_vga8_set_xor	endp
 
+; Selects the VGA8 packed-pixel driver?s source-copy raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_set_copy	proc	far
 	mov ax, word ptr cs:L0736
 	mov word ptr cs:L06D4, ax
@@ -689,6 +719,8 @@ _gfx_vga8_set_copy	proc	far
 	retf
 _gfx_vga8_set_copy	endp
 
+; Selects the VGA8 packed-pixel driver?s bitwise-AND raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_set_and	proc	far
 	mov ax, word ptr cs:L04FF
 	mov word ptr cs:L06D4, ax
@@ -697,6 +729,8 @@ _gfx_vga8_set_and	proc	far
 	retf
 _gfx_vga8_set_and	endp
 
+; Selects the VGA8 packed-pixel driver?s bitwise-OR raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_set_or	proc	far
 	mov ax, word ptr cs:L0503
 	mov word ptr cs:L06D4, ax
@@ -705,6 +739,8 @@ _gfx_vga8_set_or	proc	far
 	retf
 _gfx_vga8_set_or	endp
 
+; Selects the raster operation encoded by the supplied graphics operation value. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_set_raster_op	proc	far
 	push bp
 	mov bp, sp
@@ -737,6 +773,8 @@ L0503:
 	or al, ah
 _gfx_vga8_set_raster_op	endp
 
+; Dispatches a picture draw using the active driver?s picture format and clipping state. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_gputpics	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -745,6 +783,8 @@ _gfx_vga8_gputpics	proc	far
 	retf
 _gfx_vga8_gputpics	endp
 
+; Transfers picture pixels from the caller?s bitmap to the driver screen using its native pixel
+; layout. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_put_picture_raw	proc	far
 	push bp
 	mov bp, sp
@@ -868,6 +908,8 @@ L062C:
 	retf
 _gfx_vga8_put_picture_raw	endp
 
+; Dispatches an image draw through the active driver?s image format and clipping state. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_gputimgs	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -876,6 +918,8 @@ _gfx_vga8_gputimgs	proc	far
 	retf
 _gfx_vga8_gputimgs	endp
 
+; Transfers image pixels from the caller?s bitmap to the driver screen using its native pixel
+; layout. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_put_image_raw	proc	far
 	push bp
 	mov bp, sp
@@ -980,6 +1024,8 @@ L0736:
 	not al
 _gfx_vga8_put_image_raw	endp
 
+; Draws a line between the supplied endpoints through the mode-specific rasterizer. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_gline	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -988,6 +1034,8 @@ _gfx_vga8_gline	proc	far
 	retf
 _gfx_vga8_gline	endp
 
+; Rasterizes a line directly into the VGA8 packed-pixel driver?s display memory using the current
+; raster operation. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_draw_line_raw	proc	far
 	push bp
 	mov bp, sp
@@ -1107,6 +1155,8 @@ L0846:
 	retf
 _gfx_vga8_draw_line_raw	endp
 
+; Returns without drawing a tile; this driver?s tile callback is intentionally empty. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_vga8_tile_noop	proc	far
 	push bp
 	mov bp, sp
@@ -1118,6 +1168,8 @@ _gfx_vga8_tile_noop	proc	far
 	retf
 _gfx_vga8_tile_noop	endp
 
+; Returns without work from a reserved driver callback slot. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_vga8_reserved_noop	proc	far
 	push bp
 	mov bp, sp
@@ -1129,6 +1181,9 @@ _gfx_vga8_reserved_noop	proc	far
 	retf
 _gfx_vga8_reserved_noop	endp
 
+; Copies a screen rectangle from one display position to another using the VGA8 packed-pixel
+; driver?s native pixel layout. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _gfx_vga8_move_box	proc	far
 	push bp
 	mov bp, sp

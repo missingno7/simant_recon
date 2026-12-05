@@ -31,6 +31,9 @@ extern void far SeedSRand(void);
 extern void far SeedRRand(void);
 extern void far SetSimCursor(int cursor);
 
+/*
+ * Loads the startup strings and sine-quadrant resource, installs the outside-terrain barrier value, then initializes simulation variables and seeds S and R only when the startup hook returns zero. It seeds each stream once on that branch; it performs no random draws itself. It seeds both simulation random states once at this guarded startup point, consumes no random values, and writes no SaveRec field.
+ */
 void far initStuff(void)
 {
     Handle handle;
@@ -58,6 +61,9 @@ void far initStuff(void)
     SetSimCursor(0);
 }
 
+/*
+ * Runs after the sine resource is installed but has an empty DOS body; it changes no state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far res_post_sine_load_noop(void)
 {
 }
@@ -82,6 +88,9 @@ extern StrList far RestMsgs;
 extern StrList far EndGameRatingStrs;
 extern StrList far MiscStrs;
 
+/*
+ * Loads the string-resource lists used for titles, prompts, tooltips, names, ant speech and end-game text into their shared pointers; it draws no RNG and does not edit simulation or SaveRec fields. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far PrepareStrings(void)
 {
     MwinTitle = LoadStringAnt(STR_WINDOW_TITLES);
@@ -108,6 +117,9 @@ extern Handle far mem_Alloc(long size, int flags, char far *name);
 extern char far * far mem_Lock(Handle h);
 extern void far * far _fmemmove(void far *dst, void far *src, unsigned n);
 
+/*
+ * Loads one type-4 string object, expands its length-prefixed entries in place into zero-terminated strings, and returns a locked pointer list terminated by null; the result is resource heap state, not SaveRec state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 StrList far LoadStringAnt(int object)
 {
     Handle h;

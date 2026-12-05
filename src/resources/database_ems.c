@@ -155,6 +155,9 @@ static long s_8C76;
 
 int far db_read_cached_range(int file, long offset, char far *buffer, long count);
 
+/*
+ * Reads bytes from the cached database-file cursor position; the range reader advances that shared position to the end of the request. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far db_read_at_cursor(int file, char far *buffer, long count)
 {
     db_read_cached_range(file, s_8C76, buffer, count);
@@ -164,6 +167,9 @@ int g_390C = 0;
 
 #define CHECK_FILE() if (s_8C74 != file) Punt("Handle mismatch")
 
+/*
+ * Reads a byte range from the EMS page cache when available, copying across 16 KiB pages; otherwise latches plain-file mode and uses seek/read. It changes resource-cache cursor state, not game state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far db_read_cached_range(int file, long offset, char far *buffer, long count)
 {
     int page;

@@ -1797,17 +1797,17 @@
       "rng_sites": [
         {
           "caller": "SimCat",
-          "line": 847,
+          "line": 873,
           "callee": "SRand16"
         },
         {
           "caller": "SimCat",
-          "line": 866,
+          "line": 892,
           "callee": "SRand64"
         },
         {
           "caller": "SimCat",
-          "line": 870,
+          "line": 896,
           "callee": "SRand16"
         }
       ]
@@ -1898,7 +1898,7 @@
       "rng_sites": [
         {
           "caller": "SimCat",
-          "line": 903,
+          "line": 929,
           "callee": "SRand16"
         }
       ]
@@ -2070,22 +2070,22 @@
       "rng_sites": [
         {
           "caller": "SimBird",
-          "line": 809,
+          "line": 831,
           "callee": "SRand2"
         },
         {
           "caller": "SimDog",
-          "line": 960,
+          "line": 989,
           "callee": "SRand1"
         },
         {
           "caller": "SimDog",
-          "line": 961,
+          "line": 990,
           "callee": "SRand4"
         },
         {
           "caller": "MakeBark",
-          "line": 1012,
+          "line": 1046,
           "callee": "SRand1"
         }
       ]
@@ -2177,12 +2177,12 @@
       "rng_sites": [
         {
           "caller": "SimBird",
-          "line": 816,
+          "line": 838,
           "callee": "SRand2"
         },
         {
           "caller": "SimBird",
-          "line": 822,
+          "line": 844,
           "callee": "SRand64"
         }
       ]
@@ -2408,47 +2408,47 @@
       "rng_sites": [
         {
           "caller": "SimKidOutside",
-          "line": 297,
+          "line": 307,
           "callee": "SRand1"
         },
         {
           "caller": "SimKidOutside",
-          "line": 301,
+          "line": 311,
           "callee": "SRand1"
         },
         {
           "caller": "SimKidOutside",
-          "line": 305,
+          "line": 315,
           "callee": "SRand1"
         },
         {
           "caller": "SimKidOutside",
-          "line": 306,
+          "line": 316,
           "callee": "SRand1"
         },
         {
           "caller": "SimKidOutside",
-          "line": 332,
+          "line": 342,
           "callee": "SRand1"
         },
         {
           "caller": "SimKidOutside",
-          "line": 333,
+          "line": 343,
           "callee": "SRand1"
         },
         {
           "caller": "SimKidOutside",
-          "line": 334,
+          "line": 344,
           "callee": "SRand1"
         },
         {
           "caller": "SimKidInside",
-          "line": 572,
+          "line": 591,
           "callee": "SRand1"
         },
         {
           "caller": "SimKidInside",
-          "line": 575,
+          "line": 594,
           "callee": "SRand1"
         }
       ]
@@ -2628,27 +2628,27 @@
       "rng_sites": [
         {
           "caller": "DoWater",
-          "line": 196,
+          "line": 204,
           "callee": "SRand1"
         },
         {
           "caller": "MoveSpider",
-          "line": 345,
+          "line": 354,
           "callee": "SRand2"
         },
         {
           "caller": "MoveSpider",
-          "line": 346,
+          "line": 355,
           "callee": "SRand256"
         },
         {
           "caller": "MoveSpider",
-          "line": 351,
+          "line": 360,
           "callee": "SRand2"
         },
         {
           "caller": "DoAntLions",
-          "line": 242,
+          "line": 259,
           "callee": "SRand8"
         },
         {
@@ -2856,17 +2856,17 @@
       "rng_sites": [
         {
           "caller": "AnimYellowFight",
-          "line": 378,
+          "line": 386,
           "callee": "SRand2"
         },
         {
           "caller": "AnimYellowFight",
-          "line": 382,
+          "line": 390,
           "callee": "SRand2"
         },
         {
           "caller": "AnimYellowFight",
-          "line": 393,
+          "line": 401,
           "callee": "SRand8"
         }
       ]
@@ -3065,12 +3065,12 @@
       "citations": [
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 343,
+          "line": 370,
           "anchor": "LifeB[x][y] = value;"
         },
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 350,
+          "line": 377,
           "anchor": "LifeR[x][y] = value;"
         }
       ],
@@ -3078,12 +3078,12 @@
       "rng_sites": [
         {
           "caller": "AnimYellowInsane",
-          "line": 439,
+          "line": 451,
           "callee": "RRand"
         },
         {
           "caller": "AnimYellowInsane",
-          "line": 446,
+          "line": 458,
           "callee": "SRand8"
         }
       ]

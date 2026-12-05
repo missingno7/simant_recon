@@ -99,6 +99,9 @@ void far win_reset_proximity_object(void)
     lastProxObj = -1;
 }
 
+/*
+ * Returns the object identifier most recently selected by proximity dispatch. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far win_GetProxEvent(void)
 {
     return lastProxObj;
@@ -108,6 +111,9 @@ extern void far clip_restrict_rect(char far *p);
 extern char gfx_screen_clip_list[];
 extern void _fastcall win_ObjInv(int obj);
 
+/*
+ * Inverts the old and new proximity-object rectangles and records the new highlighted object. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall _win_SetProxItem(int obj)
 {
     clip_Push();
@@ -154,6 +160,9 @@ extern void _fastcall win_track_resize(struct Event far *ev);
 extern void _fastcall win_toggle_zoom(int win);
 void _fastcall win_step_object_focus(int dir);
 
+/*
+ * Consumes one queued input event, services pending sound, and routes pointer actions to window movement, controls or installed UI callbacks. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_translate_pending_event(void)
 {
     ui_pre_event_hook_noop();
@@ -207,12 +216,18 @@ void far win_translate_pending_event(void)
     g_8CEC = 1;
 }
 
+/*
+ * Translates a pending input event and reports whether window event processing remains busy. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far win_Events(void)
 {
     win_translate_pending_event();
     return g_8CEC;
 }
 
+/*
+ * Returns the current translated event, clears its pending flag, and admits the next queued event. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_GetEvent(struct Event far *ev)
 {
     win_translate_pending_event();
@@ -225,6 +240,9 @@ int _fastcall win_GetEvent(struct Event far *ev)
     return 0;
 }
 
+/*
+ * Drains pending input records and clears the translated window-event flag. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_FlushEvents(void)
 {
     struct Event ev;

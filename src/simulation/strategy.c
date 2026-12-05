@@ -95,6 +95,9 @@ int far GetNewModeR(int caste);
 int far GetNestDir(int x, int y, int dir, int type);
 int far Bounce(int x, int y);
 
+/* Refresh target/strategy/production state before ant dispatch. A surface player takes
+ * two S(5) fuzz draws, even though FuzLocX is then overwritten with exact MeLocX; nearby
+ * spider sets ChaseSpid. Red strategy may draw further S and start attack feedback. */
 void far GetStrategy(void)
 {
     int dis;
@@ -124,6 +127,8 @@ void far GetStrategy(void)
     SetModeProd();
 }
 
+/* Choose black strategy by ordered health, nest-size and population-advantage tests;
+ * return the first applicable strategy without RNG or state writes. */
 int far GstrB(void)
 {
     if (HealthB < 10 && (BpopT >> 1) > RpopT && RpopT > 0 && RedQueens > 0)
@@ -141,6 +146,9 @@ int far GstrB(void)
     return STRATEGY_DEFAULT;
 }
 
+/* Set MakeMe to the caste with the largest deficit between current adult percentages and
+ * IdealCaste percentages, using integer truncation and first strict deficit; defaults to
+ * CasteTabB[0]. */
 void far SetCasteProd(void)
 {
     int i;
@@ -186,6 +194,8 @@ void far SetCasteProd(void)
     }
 }
 
+/* Set ModeMe from the greatest positive deficit between modeLevels-scaled population
+ * targets and current activity totals; normalize by 65535 and default to ModeTabB[0]. */
 void far SetModeProd(void)
 {
     int scaled[6];
@@ -213,6 +223,9 @@ void far SetModeProd(void)
     ModeMe = ModeTabB[best];
 }
 
+/* Choose red strategy, arm reproductive flight above 20 reproductive adults and count
+ * down forced aggression. Only the final opportunistic branch takes S(32), then
+ * conditional S(128); starting an attack adds S(100), song and advice effects. */
 int far GstrR(void)
 {
     if (FlyAwayR == 0 && CastePopR[3] + CastePopR[4] > 20)
@@ -244,6 +257,8 @@ int far GstrR(void)
     return STRATEGY_DEFAULT;
 }
 
+/* Set forced red aggression to S(100)+30 and request the attack song and a 120-tick
+ * advice message; exactly one direct S draw. */
 void far StartAttack(void)
 {
     JustToBeMean = SRand1(100) + 30;
@@ -251,6 +266,9 @@ void far StartAttack(void)
     EditMessage(AdviceStrs[5], 120L, 0);
 }
 
+/* Convert supported surface castes to the requested mode, discarding carried loads and
+ * resetting S; food carriers may stamp surface food without adjusting FoodA. Surface
+ * recruitment packs player coordinates into S. No RNG is drawn here. */
 void far ForceModeA(int index, int caste, int mode)
 {
     switch (caste) {
@@ -280,6 +298,9 @@ void far ForceModeA(int index, int caste, int mode)
         AlistS[index] = ((MeLocY & 0x3c) << 2) | (MeLocX >> 3);
 }
 
+/* Convert supported black-list castes to the requested mode, discarding carried loads
+ * and resetting S; surface recruitment packs player coordinates into S even for this
+ * nest list. Does not refresh Life or draw RNG. */
 void far ForceModeB(int index, int caste, int mode)
 {
     switch (caste) {
@@ -307,6 +328,8 @@ void far ForceModeB(int index, int caste, int mode)
         BlistS[index] = ((MeLocY & 0x3c) << 2) | (MeLocX >> 3);
 }
 
+/* Assign up to count idle worker/soldier recruits in descending surface-then-black-nest
+ * list order, excluding red attributes and existing recruits; set mode 6 and S=0. */
 void far Recruit(int count)
 {
     int i;
@@ -351,6 +374,9 @@ void far Recruit(int count)
     }
 }
 
+/* Release half the temporary black recruit tally, or tally+100 when all is nonzero,
+ * scanning surface then black then red nest backwards. Set mode 0 except in red nest,
+ * where released black recruits become attackers. */
 void far UnRecruit(int all)
 {
     int n;
@@ -397,6 +423,8 @@ void far UnRecruit(int all)
     }
 }
 
+/* Assign up to count red surface workers/soldiers to mode 6 with S=0, scanning backwards
+ * and excluding existing recruits and initiators. */
 void far RecruitRed(int count)
 {
     int cur;
@@ -426,6 +454,8 @@ void far RecruitRed(int count)
     }
 }
 
+/* Set every red surface recruit to random mode, scanning backwards; leave S and
+ * occupancy unchanged. */
 void far UnRecruitRed(void)
 {
     int i;
@@ -440,6 +470,8 @@ void far UnRecruitRed(void)
     }
 }
 
+/* Choose the caste-mode policy by the attribute's colony bit; delegated worker/soldier
+ * choices may take one S(8). */
 int far GetNewMode(int caste, int type)
 {
     if (type & 0x80)
@@ -447,6 +479,9 @@ int far GetNewMode(int caste, int type)
     return GetNewModeB(caste);
 }
 
+/* In automatic mode choose a worker/soldier task from the strategy row using one S(8);
+ * manual mode returns ModeMe for those castes. Other castes use a fixed table without a
+ * draw. */
 int far GetNewModeB(int caste)
 {
     if (ModeAuto == 1) {
@@ -461,6 +496,8 @@ int far GetNewModeB(int caste)
     return CasteModeTabB[caste];
 }
 
+/* Choose red worker/soldier tasks from the current strategy row with one S(8); other
+ * castes use the fixed caste-mode table without a draw. */
 int far GetNewModeR(int caste)
 {
     if (caste == 2)
@@ -470,6 +507,10 @@ int far GetNewModeR(int caste)
     return CasteModeTabB[caste];
 }
 
+/* Steer toward the colony trail maximum through TurnTab, returning -1 if the current
+ * scent exceeds all neighbours. Edges take S(3) except fixed corner returns; scent-free
+ * interior takes S(8). Neighbour lookup wraps half-resolution coordinates; no state
+ * writes except S. */
 int far GetForageDir(int x, int y, int dir, int attribute)
 {
     int xCell;
@@ -529,6 +570,10 @@ int far GetForageDir(int x, int y, int dir, int attribute)
     return TurnTab[dir][SRand8()];
 }
 
+/* Follow own entrance scent, otherwise the latest hole, using Bounce first. Scent
+ * present takes S(2) once for turn smoothing; absent scent conditionally takes S(4) and
+ * fallback S(8). Bounce takes its own edge draw. Return zero-based direction without map
+ * writes. */
 int far GetNestDir(int x, int y, int dir, int type)
 {
     int xCell;
@@ -585,6 +630,8 @@ int far GetNestDir(int x, int y, int dir, int type)
     return TurnTab[dir][SRand8()];
 }
 
+/* After Bounce, turn toward the strongest wrapped half-resolution alarm neighbour; with
+ * no alarm take S(8) once. Bounce can draw S at edges; return zero-based direction. */
 int far GetAlarmDir(int x, int y, int dir)
 {
     int xc;
@@ -612,6 +659,8 @@ int far GetAlarmDir(int x, int y, int dir)
     return TurnTab[dir][SRand8()];
 }
 
+/* After Bounce's edge correction, choose TurnTab[dir][S(8)] in the interior. Each
+ * reached helper consumes only S; return a zero-based direction. */
 int far GetRandDir(int x, int y, int dir)
 {
     int r;
@@ -621,6 +670,9 @@ int far GetRandDir(int x, int y, int dir)
     return TurnTab[dir][SRand8()];
 }
 
+/* After Bounce, steer recruits toward a nearby spider or the fuzzed player position, or
+ * toward its nest entrance. Close surface followers draw S(8)+1 once; nested steering
+ * delegates S draws. Return the TurnTab-adjusted zero-based heading. */
 int far GetDefendDir(int x, int y, int dir)
 {
     int r;
@@ -648,6 +700,9 @@ int far GetDefendDir(int x, int y, int dir)
     return dir;
 }
 
+/* After Bounce, steer red recruits toward RedLoc on the surface or the selected nest
+ * entrance. Nearby surface recruits draw S(8)+1 once; nested steering delegates S draws.
+ * Return the TurnTab-adjusted zero-based heading. */
 int far GetRedDefendDir(int x, int y, int dir)
 {
     int r;
@@ -671,6 +726,9 @@ int far GetRedDefendDir(int x, int y, int dir)
     return dir;
 }
 
+/* Return an inward edge heading numbered from one, or zero in the interior. Exactly one
+ * S(3) at corners or S(5) at other edges; callers mask the returned heading to eight
+ * directions. */
 int far Bounce(int x, int y)
 {
     if (x == 0) {

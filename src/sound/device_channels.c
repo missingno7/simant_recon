@@ -154,6 +154,9 @@ void far snd_shutdown_device_channels(void)
     snd_restore_bios_timer(0);
 }
 
+/*
+ * Returns success for the disabled sound backend without initializing device or timer state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far snd_disabled_init_success(void)
 {
     return 1;
@@ -462,6 +465,9 @@ int far snd_init_midi_channels(void)
     return 1;
 }
 
+/*
+ * Returns without stopping or releasing anything; this selected sound-driver hook is empty. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far snd_shutdown_noop(void)
 {
 }

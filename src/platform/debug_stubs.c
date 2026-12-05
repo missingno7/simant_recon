@@ -18,6 +18,9 @@ int far WinPrintf(char far *format, ...)
 {
 }
 
+/*
+ * Returns without emitting a debug message; the DOS debug-message hook has an empty body. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far debug_message_noop(void)
 {
 }

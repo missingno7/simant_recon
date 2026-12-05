@@ -17,6 +17,9 @@ extern void far mouse_set_mickey_ratio(int a, int b);
 extern struct Rect far gfx_screen_clip_list;
 extern void far input_register_object_rect(struct Rect far *r, int ticks);
 
+/*
+ * Registers the full desktop pointer region and its callback so desktop clicks enter the normal hot-box dispatch path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far input_init_desktop_region(void)
 {
     mouse_select_cursor_shape(0);
@@ -68,6 +71,9 @@ extern int far menu_normal_background_colour;
 extern int far menu_normal_text_colour;
 extern int far menu_disabled_text_colour;
 
+/*
+ * Stores the menu item colours used for enabled and disabled menu presentation. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far menu_set_state_colours(int a, int b, int c)
 {
     menu_normal_background_colour = a;
@@ -78,6 +84,9 @@ void far menu_set_state_colours(int a, int b, int c)
 extern int far desktop_fill_colour_a;
 extern int far desktop_fill_colour_b;
 
+/*
+ * Updates the desktop foreground/background colours used by the window drawing routines. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_set_desktop_colours(int a, int b)
 {
     desktop_fill_colour_a = a;

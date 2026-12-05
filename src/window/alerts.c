@@ -33,6 +33,9 @@ extern void (far * near gfx_set_attributes_hook)(int fore, int back, int pattern
 extern void far gfx_printf_at(int x, int y, char far *format, ...);
 extern void far app_cleanup_and_exit(char far *message, int code);
 
+/*
+ * Formats and prints a fatal diagnostic, prevents recursive error handling, then runs application cleanup and exits. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far Punt(char far *format, ...)
 {
     char text[140];
@@ -80,11 +83,17 @@ void far input_shutdown_hooks(void)
  * hit[] retains the original dead store of -1 ([bp-0Ch], never read). */
 void far ui_show_alert(char far *msg, int timed);
 
+/*
+ * Displays an alert that waits for user acknowledgement before returning. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far ui_message_acknowledge(char far *msg)
 {
     ui_show_alert(msg, 0);
 }
 
+/*
+ * Displays a transient alert that returns according to the alert timing path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far ui_message_transient(char far *msg)
 {
     ui_show_alert(msg, 1);
@@ -386,6 +395,9 @@ char far * far ui_error_text(int err)
     return sys_errlist[err];
 }
 
+/*
+ * Uses TickCount elapsed time, including wrap handling, to report whether the requested delay has passed. This UI wait feeds the redraw-clock admission path, which affects when timing-dependent operations run; it draws no RNG itself and writes no SaveRec field.
+ */
 int far WaitedEnough(long far *timer, int delay)
 {
     int result;

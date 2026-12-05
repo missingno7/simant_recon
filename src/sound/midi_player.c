@@ -55,6 +55,9 @@ int midi_loaded_song_number = 0;
 
 extern void far snd_service_pending(void);
 
+/*
+ * Services pending sound releases and voice cleanup before reporting whether MIDI playback state is zero. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far snd_service_and_test_stopped(void)
 {
     snd_service_pending();
@@ -85,6 +88,9 @@ extern int far midi_channel_instruments[];
 extern int far midi_channel_priorities[];
 extern void far snd_control_interrupts_enable(void);
 
+/*
+ * Stops the prior song, loads the requested resources, initializes MIDI track and clock state, then marks playback active with a five-unit service countdown and copies 14 channel instrument/priority entries. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far snd_load_and_start_song(int number)
 {
     int i;
@@ -114,6 +120,9 @@ void far snd_load_and_start_song(int number)
 extern void far snd_release_song_resources(struct Song far *song, int number);
 extern void far snd_stop_assigned_voices(void);
 
+/*
+ * When playback is active, clears the MIDI playing state, releases the loaded song and sample resources, and stops assigned voices. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far StopSong(void)
 {
     if (midi_playback_state) {
@@ -243,6 +252,9 @@ void far snd_song_reset_clock(void)
     midi_service_countdown = 99;
 }
 
+/*
+ * Returns without additional work when the song-finished callback is invoked. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far snd_song_finished_noop(void)
 {
 }

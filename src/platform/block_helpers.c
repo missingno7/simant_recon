@@ -9,6 +9,9 @@
 
 extern void far * far _fmemcpy(void far *dest, void far *src, unsigned n);
 
+/*
+ * Copies n bytes from the far source to the far destination; this is a memory helper and does not change game state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far BlockMove(void far *src, void far *dst, unsigned n)
 {
     _fmemcpy(dst, src, n);
@@ -17,6 +20,9 @@ void far BlockMove(void far *src, void far *dst, unsigned n)
 extern long far RallocSize(char far * far * h);
 extern int far WinPrintf(char far *format, ...);
 
+/*
+ * Byte-swaps every 16-bit word in the movable block in place, converting the loaded resource?s word order; it writes resource bytes only. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far FlipHandleWords(unsigned far * far *h)
 {
     unsigned far *p;
@@ -36,11 +42,17 @@ void far FlipHandleWords(unsigned far * far *h)
 
 extern int far Barrier;
 
+/*
+ * Selects the outside-yard terrain barrier value 50h used by terrain traversal; it writes Barrier and does not draw or consume RNG. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far OverlayOutsideTiles(void)
 {
     Barrier = 0x50;
 }
 
+/*
+ * Selects the inside/house terrain barrier value 90h used by terrain traversal; it writes Barrier and does not draw or consume RNG. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far OverlayInsideTiles(void)
 {
     Barrier = 0x90;

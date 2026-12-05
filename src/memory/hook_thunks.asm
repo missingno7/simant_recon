@@ -42,15 +42,35 @@ MEMHOOK_TEXT    segment word public 'CODE'
                 public  _mem_hook_ralloctype
                 public  _mem_hook_rallocsettype
 
+; Far-jumps to Ralloc through the resource database allocator hook table. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _mem_hook_ralloc:  jmp     _Ralloc
+; Far-jumps to the allocator?s handle-release entry so resource modules can call it through their
+; hook table. The recorded static call path contains no S/R draw or SaveRec write.
 _mem_hook_rallocfree:  jmp     _RallocFree
+; Far-jumps to RallocFreshen through the resource database allocator hook table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _mem_hook_rallocfreshen:  jmp     _RallocFreshen
+; Far-jumps to the allocator block-age query through the resource database hook table. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _mem_hook_age_delta:  jmp     _mem_handle_age_delta
+; Far-jumps to RallocSize through the resource database allocator hook table. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _mem_hook_rallocsize:  jmp     _RallocSize
+; Far-jumps to RallocFreed through the resource database allocator hook table. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _mem_hook_rallocfreed:  jmp     _RallocFreed
+; Far-jumps to RallocMemoryFree through the resource database allocator hook table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _mem_hook_rallocmemoryfree:  jmp     _RallocMemoryFree
+; Far-jumps to RallocRealloc through the resource database allocator hook table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _mem_hook_rallocrealloc:  jmp     _RallocRealloc
+; Far-jumps to RallocType through the resource database hook table. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _mem_hook_ralloctype:  jmp     _RallocType
+; Far-jumps to the allocator?s block-class setter so resource modules can call it through their
+; hook table. The recorded static call path contains no S/R draw or SaveRec write.
 _mem_hook_rallocsettype:  jmp     _RallocSetType
 
 MEMHOOK_TEXT    ends

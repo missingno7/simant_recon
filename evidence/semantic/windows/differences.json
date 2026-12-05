@@ -723,7 +723,7 @@
       "dos": [
         {
           "file": "src/simulation/random.c",
-          "line": 107,
+          "line": 125,
           "anchor": "value = rand();",
           "symbol": "RRand",
           "address": "root:0093:0118"
@@ -806,7 +806,7 @@
       "dos": [
         {
           "file": "src/simulation/random.c",
-          "line": 97,
+          "line": 113,
           "anchor": "count = SRand128();",
           "symbol": "SeedRRand",
           "address": "root:0093:00E1"
@@ -877,7 +877,7 @@
       "dos": [
         {
           "file": "src/simulation/random.c",
-          "line": 83,
+          "line": 94,
           "anchor": "return *(unsigned long far *)0x046C0000L;",
           "symbol": "GetRRandSeed",
           "address": "root:0093:00B8"
@@ -926,7 +926,7 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 177,
+          "line": 181,
           "anchor": "if (++Cycle > 0x1000)",
           "symbol": "DoAntSim",
           "address": "root:0894:000E"
@@ -1236,7 +1236,7 @@
       "dos": [
         {
           "file": "src/simulation/black_nest.c",
-          "line": 44,
+          "line": 47,
           "anchor": "while (Tindex > 0)",
           "symbol": "DoAntSimB",
           "address": "S25:39C7:0000"
@@ -1264,7 +1264,7 @@
       "dos": [
         {
           "file": "src/simulation/red_nest.c",
-          "line": 119,
+          "line": 122,
           "anchor": "while (Tindex > 0)",
           "symbol": "DoAntSimR",
           "address": "root:0F3F:0008"
@@ -1292,7 +1292,7 @@
       "dos": [
         {
           "file": "src/simulation/yellow_ant.c",
-          "line": 305,
+          "line": 309,
           "anchor": "newx = MeLocX + 2 * Dx8[bx];",
           "symbol": "DoAntSimY",
           "address": "S25:3BA4:07CE"
@@ -1320,14 +1320,14 @@
       "dos": [
         {
           "file": "src/simulation/strategy.c",
-          "line": 121,
+          "line": 124,
           "anchor": "StrategicModeB = GstrB();",
           "symbol": "GetStrategy",
           "address": "root:1383:0002"
         },
         {
           "file": "src/simulation/strategy.c",
-          "line": 129,
+          "line": 134,
           "anchor": "HealthB < 10 &&",
           "symbol": "GstrB",
           "address": "root:1383:012B"
@@ -1355,7 +1355,7 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 224,
+          "line": 226,
           "anchor": "SetSRandSeed(seed);",
           "symbol": "RandWorld",
           "address": "S08:35F5:0050"
@@ -1383,7 +1383,7 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 416,
+          "line": 421,
           "anchor": "YMapSeeds[0][i] = (RRand(0x7fff) - 0xc000) & 0x7fff;",
           "symbol": "RandYard",
           "address": "S08:35F5:059B"
@@ -1411,7 +1411,7 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 630,
+          "line": 660,
           "anchor": "MakeRedQueen(x + 2, y, 2);",
           "symbol": "PlaceRedQueen",
           "address": "S08:35F5:0D12"
@@ -1439,7 +1439,7 @@
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 228,
+          "line": 232,
           "anchor": "if (YardCycle >= YARD_CYCLE_LIMIT)",
           "symbol": "DoSimYard",
           "address": "S06:35F5:0173"
@@ -1517,14 +1517,14 @@
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 266,
+          "line": 274,
           "anchor": "RainCnt = SRand1(150) + 150",
           "symbol": "SimRain",
           "address": "S06:35F5:020C"
         },
         {
           "file": "src/simulation/yard.c",
-          "line": 247,
+          "line": 253,
           "anchor": "BoyMsgCnt = MacTickCount() + 300L;",
           "symbol": "SendBoyMsg",
           "address": "S06:35F5:01CA"
@@ -1578,7 +1578,7 @@
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 866,
+          "line": 892,
           "anchor": "MapMode == 0 && YardMode < 2 && SRand64() == 0",
           "symbol": "SimCat",
           "address": "S06:35F5:14CC"
@@ -1656,7 +1656,7 @@
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 1138,
+          "line": 1185,
           "anchor": "if (YardCycle & YARD_COLONY_PERIOD_MASK)",
           "symbol": "SimColonies",
           "address": "S06:35F5:1E54"
@@ -1789,7 +1789,7 @@
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 1273,
+          "line": 1320,
           "anchor": "px = PatchX[i] + x;",
           "symbol": "GetNearbyPatches",
           "address": "S06:35F5:2314"
@@ -1887,14 +1887,14 @@
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 1295,
+          "line": 1344,
           "anchor": "nx = SGSRand(4) + x;",
           "symbol": "Reproduce",
           "address": "S06:35F5:2381"
         },
         {
           "file": "src/simulation/yard.c",
-          "line": 1310,
+          "line": 1359,
           "anchor": "YMapPopR[nx][ny]++;",
           "symbol": "Reproduce",
           "address": "S06:35F5:2381"
@@ -3456,7 +3456,7 @@
       "dos": [
         {
           "file": "src/window/lifecycle.c",
-          "line": 272,
+          "line": 287,
           "anchor": "win_raise_and_reclip(win);",
           "symbol": "win_Open",
           "address": "root:20E8:04B6"
@@ -3503,7 +3503,7 @@
       "dos": [
         {
           "file": "src/window/events.c",
-          "line": 261,
+          "line": 279,
           "anchor": "!PointInRect(&ev->h, &r)",
           "symbol": "win_dispatch_desktop_click",
           "address": "root:218D:0451"
@@ -3552,7 +3552,7 @@
         },
         {
           "file": "src/window/events.c",
-          "line": 233,
+          "line": 251,
           "anchor": "input_pop_event(&ev);",
           "symbol": "win_FlushEvents",
           "address": "root:218D:042B"
@@ -3777,7 +3777,7 @@
         },
         {
           "file": "src/sound/game_interface.c",
-          "line": 82,
+          "line": 94,
           "anchor": "void far myBeginSound(int a, int b, int c)",
           "symbol": "myBeginSound",
           "address": "root:00DF:00E8"
@@ -3943,11 +3943,11 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 507,
+          "line": 553,
           "anchor": "int far GetExitDirB(int x, int y, int dir)",
           "symbol": "GetExitDirB",
           "address": "root:0BE8:0C0F",
-          "end_line": 537,
+          "end_line": 583,
           "extent_sha256": "66148cdbcf827c194da83f18439cb767c5f6220fcb61249445316ff708ad2189"
         }
       ],
@@ -3976,11 +3976,11 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 539,
+          "line": 588,
           "anchor": "int far GetExitDirR(int x, int y, int dir)",
           "symbol": "GetExitDirR",
           "address": "root:0BE8:0CBB",
-          "end_line": 569,
+          "end_line": 618,
           "extent_sha256": "ca2cf9eadf480625be6e0e2bfb3f74a606f60e618ac72334bef17b05955a21c3"
         }
       ],
@@ -4009,11 +4009,11 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 260,
+          "line": 273,
           "anchor": "void far InitWater(void)",
           "symbol": "InitWater",
           "address": "root:0BE8:063A",
-          "end_line": 266,
+          "end_line": 279,
           "extent_sha256": "dace38a492ecc837d005c00445ac27a7b24591f432d1cf02536d6eaf32d86b25"
         }
       ],
@@ -4042,11 +4042,11 @@
       "dos": [
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 1402,
+          "line": 1534,
           "anchor": "int far IsValidA(int x, int y)",
           "symbol": "IsValidA",
           "address": "root:10F7:2867",
-          "end_line": 1407,
+          "end_line": 1539,
           "extent_sha256": "432c4f4b23bf008cfd916863c3089ebd31a51946c49ada0f83998bc4169cbb64"
         }
       ],
@@ -4075,11 +4075,11 @@
       "dos": [
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 310,
+          "line": 334,
           "anchor": "int far AddAntToList(int plane, int x, int y, int type, int a, int b)",
           "symbol": "AddAntToList",
           "address": "root:10F7:054D",
-          "end_line": 332,
+          "end_line": 356,
           "extent_sha256": "423ac4e3f476dae879cc646954d2f092f83b3212adec6da2874c1d4725c236b4"
         }
       ],
@@ -4108,11 +4108,11 @@
       "dos": [
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 273,
+          "line": 292,
           "anchor": "int far IsClear3x3(int type, int y, int x)",
           "symbol": "IsClear3x3",
           "address": "root:10F7:048E",
-          "end_line": 285,
+          "end_line": 304,
           "extent_sha256": "62566ce87963e15b2ad734114cf4be413c61fba1884390f386e6aa01d698272e"
         }
       ],
@@ -4141,11 +4141,11 @@
       "dos": [
         {
           "file": "src/simulation/strategy.c",
-          "line": 674,
+          "line": 732,
           "anchor": "int far Bounce(int x, int y)",
           "symbol": "Bounce",
           "address": "root:1383:10A8",
-          "end_line": 691,
+          "end_line": 749,
           "extent_sha256": "151e08811540758860e80f2bc90749eb209aa0a3e1d1692483507ce89dc1065f"
         }
       ],
@@ -4174,11 +4174,11 @@
       "dos": [
         {
           "file": "src/simulation/strategy.c",
-          "line": 473,
+          "line": 514,
           "anchor": "int far GetForageDir(int x, int y, int dir, int attribute)",
           "symbol": "GetForageDir",
           "address": "root:1383:0A95",
-          "end_line": 530,
+          "end_line": 571,
           "extent_sha256": "37722df1c053be4c3dfc743c2f92676f29a8564173c6d08861b215e34dbaaf8b"
         }
       ],
@@ -4207,11 +4207,11 @@
       "dos": [
         {
           "file": "src/simulation/strategy.c",
-          "line": 144,
+          "line": 152,
           "anchor": "void far SetCasteProd(void)",
           "symbol": "SetCasteProd",
           "address": "root:1383:01F8",
-          "end_line": 187,
+          "end_line": 195,
           "extent_sha256": "d27e38b588867d989a208b3a39aed98b46ed6e2533460ea4081df70d6b30e61f"
         }
       ],
@@ -4240,11 +4240,11 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 444,
+          "line": 475,
           "anchor": "void far DoRepoLoit(int index)",
           "symbol": "DoRepoLoit",
           "address": "root:0894:0751",
-          "end_line": 457,
+          "end_line": 488,
           "extent_sha256": "8b1cfa2dfad3ff675de9d43da646d1dfdc066defef7d5f0e5a00d4a286e8cf42"
         }
       ],
@@ -4273,11 +4273,11 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 215,
+          "line": 223,
           "anchor": "void far DoSmells(void)",
           "symbol": "DoSmells",
           "address": "root:0894:0138",
-          "end_line": 242,
+          "end_line": 250,
           "extent_sha256": "788349f796df34b8fb19729d32c198a3ed70d9d17f27168b929e5be71e1cb5fa"
         }
       ],
@@ -4306,11 +4306,11 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 276,
+          "line": 291,
           "anchor": "void far FeedAnts(void)",
           "symbol": "FeedAnts",
           "address": "root:0894:02D2",
-          "end_line": 290,
+          "end_line": 305,
           "extent_sha256": "ff5e446038cd6355cb9453d383cf764c4aac5b414c2aff396896accfc97eb4b1"
         }
       ],
@@ -4339,23 +4339,23 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 1107,
+          "line": 1181,
           "anchor": "int far GetWinner(int a, int b)",
           "symbol": "GetWinner",
           "address": "root:0894:1E34",
-          "end_line": 1140,
+          "end_line": 1214,
           "extent_sha256": "e0b29164ae1619f38b3461d5c3b0e724af1da532230f207bcffee2b1848674c4"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 1100,
+          "line": 1171,
           "anchor": "static unsigned char near combatLevel[16]",
           "symbol": "GetWinner",
           "address": "root:0894:1E34"
         },
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 1103,
+          "line": 1174,
           "anchor": "static unsigned char near combatOdds[16]",
           "symbol": "GetWinner",
           "address": "root:0894:1E34"
@@ -4430,11 +4430,11 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 258,
+          "line": 270,
           "anchor": "void far TallyModePop(void)",
           "symbol": "TallyModePop",
           "address": "root:0894:01E5",
-          "end_line": 274,
+          "end_line": 286,
           "extent_sha256": "0ce2db872a6008c3123d510a6d018ccb35a6b5554af62fdd9f887dd7442f4bfb"
         }
       ],
@@ -4463,11 +4463,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 435,
+          "line": 443,
           "anchor": "void far GenerateTutorial(void)",
           "symbol": "GenerateTutorial",
           "address": "S08:35F5:07C2",
-          "end_line": 450,
+          "end_line": 458,
           "extent_sha256": "bcfdb575e9e1f653211639c5fb41b386cf3ed2f586d66355bad7f8702b8c6919"
         }
       ],
@@ -4496,11 +4496,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 200,
+          "line": 202,
           "anchor": "void far InitSimVars(void)",
           "symbol": "InitSimVars",
           "address": "S08:35F5:0000",
-          "end_line": 210,
+          "end_line": 212,
           "extent_sha256": "4d5e86912f00e6cc499cb25be0f1e5a0c6d6d247a5955bb398241b006456369e"
         }
       ],
@@ -4529,11 +4529,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 522,
+          "line": 543,
           "anchor": "void far InitYelloAnt(void)",
           "symbol": "InitYelloAnt",
           "address": "S08:35F5:0A00",
-          "end_line": 568,
+          "end_line": 589,
           "extent_sha256": "71ec10d3a5fb9712577b87b551abc1ed325cdcae089079dacd9482a0e004304f"
         }
       ],
@@ -4562,11 +4562,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 597,
+          "line": 624,
           "anchor": "void far MakeBlkQueen(int x, int y, int dir)",
           "symbol": "MakeBlkQueen",
           "address": "S08:35F5:0C4C",
-          "end_line": 608,
+          "end_line": 635,
           "extent_sha256": "e3f4b9179b6bb8e9c249e31bfb3e3dbbcd55d1febe7b3da8d3ba28aa30d2dee7"
         }
       ],
@@ -4595,11 +4595,11 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 633,
+          "line": 666,
           "anchor": "void far MakeRedQueen(int x, int y, int dir)",
           "symbol": "MakeRedQueen",
           "address": "S08:35F5:0DA0",
-          "end_line": 644,
+          "end_line": 677,
           "extent_sha256": "16b35d4d92dfdd12c8668c74695814dc6ad5dcb768ac39f9bdce395a2ad913ab"
         }
       ],
@@ -4628,11 +4628,11 @@
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 178,
+          "line": 180,
           "anchor": "void far InitSimYard(void)",
           "symbol": "InitSimYard",
           "address": "S06:35F5:0000",
-          "end_line": 220,
+          "end_line": 222,
           "extent_sha256": "8b68b92bee583cbfac86cd85a968dd9b54b177cb82be31a1fbc2a6a5c3448a85"
         }
       ],
@@ -4661,11 +4661,11 @@
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 244,
+          "line": 250,
           "anchor": "void far SendBoyMsg(int message)",
           "symbol": "SendBoyMsg",
           "address": "S06:35F5:01CA",
-          "end_line": 251,
+          "end_line": 257,
           "extent_sha256": "a893afaee13e088bd986a49e8670ab5e58fe08647016bebe8651c60f566164c6"
         }
       ],
@@ -4694,11 +4694,11 @@
       "dos": [
         {
           "file": "src/simulation/red_nest.c",
-          "line": 709,
+          "line": 779,
           "anchor": "void far DecEatR(void)",
           "symbol": "DecEatR",
           "address": "root:0F3F:143C",
-          "end_line": 717,
+          "end_line": 787,
           "extent_sha256": "32044189f0b07745a1f6eb7f658abab8b4bd5a9bbdd1155d6cefd8674fa0b18e"
         }
       ],
@@ -4727,11 +4727,11 @@
       "dos": [
         {
           "file": "src/simulation/yellow_ant.c",
-          "line": 769,
+          "line": 801,
           "anchor": "int far CheckMyBestDirs(int far *steps, int plane, int x, int y, int a, int b)",
           "symbol": "CheckMyBestDirs",
           "address": "S25:3BA4:188A",
-          "end_line": 794,
+          "end_line": 826,
           "extent_sha256": "33196a8f89cc4a0c3d2677e473f4a812724eb742b8573021896551b2bfc06a5c"
         }
       ],
@@ -4991,7 +4991,7 @@
         },
         {
           "file": "src/simulation/life_tiles.c",
-          "line": 1367,
+          "line": 1496,
           "anchor": "if ((fd_3D57_0798 || (MeType == 0x40 && !MeNestStarted)) &&",
           "symbol": "TryMyDropOrLift",
           "address": "root:10F7:26D4"
@@ -5042,14 +5042,14 @@
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
-          "line": 659,
+          "line": 694,
           "anchor": "value = sine_quadrant_resource[index];",
           "symbol": "fracSIN",
           "address": "S08:35F5:0E67"
         },
         {
           "file": "src/resources/game_strings.c",
-          "line": 46,
+          "line": 49,
           "anchor": "sine_quadrant_resource = *handle;"
         }
       ],
@@ -5105,7 +5105,7 @@
         },
         {
           "file": "src/simulation/yard.c",
-          "line": 1198,
+          "line": 1245,
           "anchor": "YMapPopR[SRand1(6) + 2][0] = 20;",
           "symbol": "SimColonies",
           "address": "S06:35F5:1E54"
@@ -5156,7 +5156,7 @@
       "dos": [
         {
           "file": "src/simulation/surface_ants.c",
-          "line": 180,
+          "line": 184,
           "anchor": "if (SillySoundsOptionStorage == 1)",
           "symbol": "DoAntSim",
           "address": "root:0894:000E"
@@ -5220,7 +5220,7 @@
       "dos": [
         {
           "file": "src/simulation/yellow_ant.c",
-          "line": 540,
+          "line": 559,
           "anchor": "if (MeLocX > 0x40)",
           "symbol": "EnterNest",
           "address": "S25:3BA4:1035"
@@ -5344,7 +5344,7 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 180,
+          "line": 182,
           "anchor": "CountUpdate();",
           "symbol": "FullCount",
           "address": "root:0BE8:038F"
@@ -5385,7 +5385,7 @@
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 1012,
+          "line": 1046,
           "anchor": "DogBarkDelay = MacTickCount() + SRand1(30) + 60;",
           "symbol": "MakeBark",
           "address": "S06:35F5:1B08"
@@ -5447,7 +5447,7 @@
       "dos": [
         {
           "file": "src/simulation/strategy.c",
-          "line": 251,
+          "line": 266,
           "anchor": "EditMessage(AdviceStrs[5], 120L, 0);",
           "symbol": "StartAttack",
           "address": "root:1383:0505"
@@ -5501,7 +5501,7 @@
       "dos": [
         {
           "file": "src/simulation/tutorial.c",
-          "line": 79,
+          "line": 82,
           "anchor": "if (TutorCnt & TUTOR_POLL_MASK)",
           "symbol": "RunTutor",
           "address": "root:0E2E:0145"
@@ -5574,14 +5574,14 @@
       "dos": [
         {
           "file": "src/simulation/tutorial.c",
-          "line": 250,
+          "line": 256,
           "anchor": "PictStrnDialog(PIC_TUTORIAL_HELP, STR_TUTORIAL_OPEN_HELP, 1);",
           "symbol": "GiveLesson",
           "address": "root:0E2E:0204"
         },
         {
           "file": "src/simulation/tutorial.c",
-          "line": 274,
+          "line": 280,
           "anchor": "PherMapA[row][col] = 0;",
           "symbol": "GiveLesson",
           "address": "root:0E2E:0204"
@@ -5753,7 +5753,7 @@
       "dos": [
         {
           "file": "src/simulation/black_nest.c",
-          "line": 96,
+          "line": 103,
           "anchor": "if (SRand256() == 0 && t != 9 && SRand32() > HealthB)",
           "symbol": "DoNestAntB",
           "address": "S25:39C7:006D"
@@ -5826,7 +5826,7 @@
       "dos": [
         {
           "file": "src/simulation/red_nest.c",
-          "line": 145,
+          "line": 152,
           "anchor": "if (SRand256() == 0 && t != 9 && SRand32() > HealthR)",
           "symbol": "DoNestAntR",
           "address": "root:0F3F:0075"
@@ -5899,7 +5899,7 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 283,
+          "line": 298,
           "anchor": "v = MapR[x][y];",
           "symbol": "DropWater",
           "address": "root:0BE8:06EE"
@@ -5927,14 +5927,14 @@
       "dos": [
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 227,
+          "line": 235,
           "anchor": "DropWater(WaterTable);",
           "symbol": "DoWater",
           "address": "root:0BE8:03AC"
         },
         {
           "file": "src/simulation/food_water_counts.c",
-          "line": 283,
+          "line": 298,
           "anchor": "v = MapR[x][y];",
           "symbol": "DropWater",
           "address": "root:0BE8:06EE"
@@ -6096,14 +6096,14 @@
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 790,
+          "line": 812,
           "anchor": "BirdDelay = main_iteration_count + 30L;",
           "symbol": "SimBird",
           "address": "S06:35F5:11FF"
         },
         {
           "file": "src/simulation/yard.c",
-          "line": 815,
+          "line": 837,
           "anchor": "BirdDelay = main_iteration_count + 20L;",
           "symbol": "SimBird",
           "address": "S06:35F5:11FF"

@@ -16,6 +16,9 @@ static int g_644E = 0;
 static unsigned char g_8DA6[45];
 static char far *g_8CF2[45];
 
+/*
+ * Checks the window lock table and reports a fatal error if any window remains locked. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_NoWindowsShouldBeLocked(void)
 {
     int i;
@@ -25,6 +28,9 @@ void far win_NoWindowsShouldBeLocked(void)
             Punt("Window %d locked when it should not be!");
 }
 
+/*
+ * Clears the window-lock tracking table before window resources are used. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_LockInit(void)
 {
     _fmemset(g_8CF2, 0, sizeof g_8CF2);
@@ -32,6 +38,9 @@ void far win_LockInit(void)
     g_644C = 1;
 }
 
+/*
+ * Returns whether the selected window is currently recorded as locked. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_IsWinLocked(int win)
 {
     if (g_644C == 0)
@@ -50,6 +59,9 @@ extern void far mem_set_alloc_type(char far * far *handle, int flag);
 extern void _fastcall RepointObjects(int win);
 extern void _fastcall win_Recalc(int win);
 
+/*
+ * Loads a window resource if needed, selects its allocator class, moves it high when requested, and locks its handle for access. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_load_and_lock_resource(int win, int high)
 {
     int loaded = 0;
@@ -116,6 +128,9 @@ extern struct Rect far win_offsets[];
 
 extern int far WinPrintf(char far *format, ...);
 extern void far debug_breakpoint(void);
+/*
+ * Unlocks a window resource and updates its allocator/discardable state; invalid lock state takes the fatal path. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_UnlockWin(int win)
 {
     char far * far * far *p;
@@ -180,11 +195,17 @@ void far win_report_already_locked(void)
     debug_breakpoint();
 }
 
+/*
+ * Loads and locks a window while requesting high-memory placement. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_LockWinHigh(int win)
 {
     win_load_and_lock_resource(win, 1);
 }
 
+/*
+ * Loads and locks a window resource for ordinary access. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_LockWin(int win)
 {
     win_load_and_lock_resource(win, 0);

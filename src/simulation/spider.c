@@ -31,6 +31,8 @@ extern int far StargLife;
 extern int far SuserX;
 extern int far SuserY;
 
+/* Reset spider animation, hunting, corpse and command state, start at pixel (1024,512)
+ * with idle mode and no target, and enable it for nonzero game types. No RNG draw. */
 void far InitSpider(void)
 {
     SpidBurpCnt = 10;
@@ -96,6 +98,13 @@ extern int far SRand256(void);
 extern void far DeadAntHere(int x, int y, int type);
 extern int far IsValidA(int x, int y);
 
+/* Advance spider movement, hunting, feeding, evasion and 500-step death; positions are
+ * sixteenth-tile units. S: spawn gate 300 then 1024/2; idle 150 and conditional turn
+ * 30/8; wander 20/8 and 50; evade 8/50; dying 1000 then conditional pose 3 or 2. Feeding
+ * draws S(4) per eligible corpse tile, S(2) at ten-count boundaries then S(256) on
+ * nonzero; silly burp takes S(2) each tenth feeding completion. Early returns/scans
+ * alter reached draws. Ant/player removal, sound, corpses and autotrack retain their
+ * effects. */
 void far MoveSpider(void)
 {
     int x;
@@ -404,6 +413,8 @@ void far MoveSpider(void)
         SpidOn = 0;
 }
 
+/* Count nonzero surface Life bytes in the clipped 4x4 square from spider tile (-1,-1)
+ * through (+2,+2); includes player markers and any nonzero caste, with no RNG or writes. */
 int far ScanForAnts(void)
 {
     int x;
@@ -427,6 +438,8 @@ int far ScanForAnts(void)
     return count;
 }
 
+/* Enter the dying state with DeathCnt=500 and animation phase zero; removal and three
+ * food drops occur later in MoveSpider. */
 void far KillSpider(void)
 {
     SMode = SPIDER_STATE_DYING;
@@ -442,6 +455,9 @@ extern signed char far Dx8[8];
 
 /* SFoundAnt: the scan loop of the queen-hunt mode reuses i; the walk result goes through n
  * (eliminated, REG-2) so life keeps its own slot. */
+/* Select spider prey: long-hunt searches live surface entries backwards within squared
+ * tile distance 800, then the player; normal scan walks up to 20 tiles forward within
+ * distance 400. Return list index, player -1 or none -2; no RNG or writes. */
 int far SFoundAnt(void)
 {
     int sx;
@@ -490,6 +506,10 @@ extern void far DoLaserFire(int x1, int y1, int x2, int y2);
 /* Mac C12:1B6A retains an independent kill counter, cleared at 1B94 and
  * incremented at 1C9C after DeadAntHere. Its original local name is unknown.
  * Radius has no entry initialization in that witness. */
+/* Try two 64-angle sweeps in front of the spider, drawing S(12)+1 radius per trial. On
+ * the first listed occupant fire the laser, take S(4) and kill on nonzero, then return
+ * its index; corpse/redraw helpers add effects. With no valid hit return the last lookup
+ * result, initially -1. */
 int far SpiderScan(void)
 {
     int dir = ((SpidDir - 2) & 7) << 5;

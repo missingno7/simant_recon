@@ -30,26 +30,44 @@ void far gfx_hercules_setup_noop(void)
 {
 }
 
+/*
+ * Returns without running a Tandy font setup routine; this driver hook has an empty DOS body. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gfx_tandy_setup_noop(void)
 {
 }
 
+/*
+ * Returns without running the 640?480 monochrome font setup hook; the DOS body is empty. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gfx_mono480_setup_noop(void)
 {
 }
 
+/*
+ * Returns without running the 640?350 monochrome font setup hook; the DOS body is empty. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gfx_mono350_setup_noop(void)
 {
 }
 
+/*
+ * Returns without additional font setup for the 320?200 planar mode; the DOS body is empty. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gfx_planar320_setup_noop(void)
 {
 }
 
+/*
+ * Returns without additional font setup for the planar 640-line mode; the DOS body is empty. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gfx_planar640_setup_noop(void)
 {
 }
 
+/*
+ * Returns without additional font setup for VGA256 mode; the DOS body is empty. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gfx_vga256_setup_noop(void)
 {
 }
@@ -136,6 +154,9 @@ void far gfx_load_font_planar_320(void)
     }
 }
 
+/*
+ * Returns without changing the planar 640-line font state; this selected hook is empty in DOS. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gfx_planar640_font_noop(void)
 {
 }

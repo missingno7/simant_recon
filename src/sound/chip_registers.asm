@@ -76,6 +76,8 @@ _snd_regchip_initialize    proc    far
                 ret
 _snd_regchip_initialize    endp
 
+; Stores the default register-chip mode byte and resets the device register shadow and hardware
+; registers. The recorded static call path contains no S/R draw or SaveRec write.
 _snd_regchip_reset_default    proc    near
                 mov     al, 0F0h
                 mov     g_75DE, al
@@ -247,6 +249,8 @@ _snd_regchip_detect    proc    far
                 ret
 _snd_regchip_detect    endp
 
+; Tests each candidate register-chip base by resetting the chip and returns the first responding
+; port, or zero. The recorded static call path contains no S/R draw or SaveRec write.
 _snd_regchip_probe_ports    proc    near
                 push    si
                 mov     si, 0

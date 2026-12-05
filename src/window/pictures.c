@@ -40,6 +40,9 @@ extern void (far * near gfx_capture_rect_hook)(int x0, int y0, int x1, int y1, c
 int _fastcall win_DrawBitMap(int x, int y, int id);
 
 
+/*
+ * Loads and draws a picture resource at pixel coordinates, converting masked pictures to a captured background buffer when needed; returns whether the resource loaded. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_DrawBitMap(int x, int y, int id)
 {
     char far *h;
@@ -101,12 +104,18 @@ int _fastcall win_DrawBitMap(int x, int y, int id)
 
 
 
+/*
+ * Draws a bitmap at the rectangle origin, filling the rectangle with the current pattern if the resource cannot be loaded. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_DrawBitMapAtObj(int id, struct Rect far *rect)
 {
     if (!win_DrawBitMap(rect->left, rect->top, id))
         GRectFill(rect, gfx_fill_pattern | _foreColor);
 }
 
+/*
+ * Locks the containing window, draws the bitmap at the numbered object origin (or fills on load failure), then unlocks it. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_DrawBitMapAtObjNum(int obj, int id)
 {
     struct Rect far *rect;

@@ -53,6 +53,9 @@ struct Pt far gfx_measure_text_cells(char far *text)
 
 extern long far TickCount(void);
 
+/*
+ * Waits for twice the requested number of TickCount changes; this is a busy wait and writes no simulation state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far timer_wait_double_ticks(int ticks)
 {
     long t;

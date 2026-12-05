@@ -32,6 +32,9 @@ extern int win_bypass_lock_format_checks;
 extern int clip_window_z_order;
 extern char far * far * near win_handles[];
 
+/*
+ * Returns the locked window resource pointer; unless checks are bypassed, an unlocked access is fatal. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * far win_locked_resource_ptr(int win)
 {
     if (win_bypass_lock_format_checks == 0 && !win_IsWinLocked(win))
@@ -39,6 +42,9 @@ char far * far win_locked_resource_ptr(int win)
     return *win_handles[win >> 8];
 }
 
+/*
+ * Rebuilds each window object pointer from the packed variable-length object records in the loaded resource. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall RepointObjects(int win)
 {
     char far *w;
@@ -115,6 +121,9 @@ int _fastcall win_object_record_size(char far *obj)
     return size;
 }
 
+/*
+ * Computes an object?s width and height from its kind: fixed rect, text metrics, or referenced bitmap dimensions. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 struct Pt _fastcall win_AutoSize(char far *obj)
 {
     static struct Pt size;
@@ -150,6 +159,9 @@ struct Pt _fastcall win_AutoSize(char far *obj)
     return size;
 }
 
+/*
+ * Returns the window resource base after checking that its resource is locked. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * _fastcall win_WinRectAddr(int win)
 {
     if (!win_IsWinLocked(win))
@@ -157,6 +169,9 @@ char far * _fastcall win_WinRectAddr(int win)
     return win_locked_resource_ptr(win);
 }
 
+/*
+ * Locks a window, copies an object?s current rectangle, and unlocks the resource. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_GetObjRect(int obj, struct Rect far *rect)
 {
     char far *w;
@@ -167,6 +182,9 @@ void _fastcall win_GetObjRect(int obj, struct Rect far *rect)
     win_UnlockWin(obj);
 }
 
+/*
+ * Returns the selected object record pointer after validating window lock and object index. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * _fastcall win_ObjAddr(int obj)
 {
     if (!win_IsWinLocked(obj))
@@ -176,11 +194,17 @@ char far * _fastcall win_ObjAddr(int obj)
     return ((struct Win far *)win_locked_resource_ptr(obj))->objs[obj & OBJ_INDEX_MASK];
 }
 
+/*
+ * Resolves an object index relative to a window and returns that object record pointer. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * _fastcall win_WinObjAddr(int win, int obj)
 {
     return win_ObjAddr((win & WIN_ID_MASK) + obj);
 }
 
+/*
+ * Returns the window resource base; it prints a diagnostic if the resource is not locked. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 char far * _fastcall win_WinAddr(int win)
 {
     if (!win_IsWinLocked(win))
@@ -211,6 +235,9 @@ extern void far kbd_read_key_code(void);
 int _fastcall win_GetVal(int, int);
 int _fastcall win_GetArg(int win, int idx);
 
+/*
+ * Evaluates one object rectangle coordinate from its layout mode, referenced value or window argument; unresolved references retain sentinel 8000h. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall _win_CalcObjElement(int axis, int win, char far *obj)
 {
     int v;
@@ -248,6 +275,9 @@ int _fastcall _win_CalcObjElement(int axis, int win, char far *obj)
 
 extern int far win_numOfWindows;
 
+/*
+ * Reads the requested value field from a referenced object, returning sentinel 8000h for invalid window/object references. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_GetVal(int obj, int kind)
 {
     int win;
@@ -269,6 +299,9 @@ int _fastcall win_GetVal(int obj, int kind)
     return 0x8000;
 }
 
+/*
+ * Returns the selected word from a window?s argument area; the extent of this argument array remains unknown. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int _fastcall win_GetArg(int win, int idx)
 {
     /* Declaration layout is inferred: both temporaries carry real values; together
@@ -284,6 +317,9 @@ int _fastcall win_GetArg(int win, int idx)
     return result;
 }
 
+/*
+ * Orders each rectangle?s left/right and top/bottom coordinates from low to high in place. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_sort_rect_coords(struct Rect far *r)
 {
     int t;
@@ -306,6 +342,9 @@ void _fastcall win_activate_pointer_regions(int win);
 extern char far * far mem_Lock(char far * far *handle);
 extern char far * far * far mem_Unlock(char far * far * handle);
 
+/*
+ * Resolves object layout expressions, applies auto-sizing, sorts object rectangles and copies the first object rectangle to the window bounds. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_Recalc(int win)
 {
     char far * far *handle;
@@ -406,6 +445,9 @@ extern void far win_reset_proximity_object(void);
 
 #include "obj.h"
 
+/*
+ * Registers selectable object hit rectangles and any proximity region for an open window, then resets proximity selection. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_activate_pointer_regions(int win)
 {
     struct Win far *w;
@@ -436,6 +478,9 @@ void _fastcall win_activate_pointer_regions(int win)
 extern void far input_remove_object_rect(int objNum);
 extern void far input_remove_proximity_rect(int id);
 
+/*
+ * Removes the window?s selectable and proximity hit regions from pointer dispatch. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void _fastcall win_deactivate_pointer_regions(int win)
 {
     struct Win far *w;

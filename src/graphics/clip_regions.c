@@ -57,10 +57,16 @@ int clip_saved_state_depth = 0;
 int clip_saved_rectangle_total = 0;
 int g_575A[12] = { 0 };
 
+/*
+ * Returns without recording clip-list counts; this instrumentation hook has an empty DOS body. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_list_count_hook_noop(int n, int kind)
 {
 }
 
+/*
+ * Returns without post-processing after visible clip reconstruction; this hook has an empty DOS body. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_rebuild_end_noop(void)
 {
 }
@@ -74,6 +80,9 @@ void far f_1E57_0008(void)
 extern void far mem_Free(Handle h);
 extern struct Rect far * near clip_active_list_offset;
 
+/*
+ * Frees the temporary clipping region and clears selected-window and active-list state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_reset_temporary_state(void)
 {
     if (clip_temporary_region_handle) {
@@ -120,6 +129,9 @@ void far clip_lower_window(int win)
 
 extern void far * far _fmemcpy(void far *dst, void far *src, unsigned n);
 
+/*
+ * Moves the selected window to the front of z-order and rebuilds visible clip regions for the new stacking. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_raise_and_reclip(int win)
 {
     int buf[32];
@@ -141,6 +153,9 @@ void far win_raise_and_reclip(int win)
 
 extern int far WinPrintf(char far *format, ...);
 
+/*
+ * Removes a window from clip z-order and rebuilds the visible clip lists. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_KillWin(int win)
 {
     int i;
@@ -166,6 +181,9 @@ extern char far * far mem_Lock(Handle h);
 extern struct Rect far clip_rectangle_workspace[];
 extern Handle far mem_Unlock(Handle h);
 
+/*
+ * Selects the open window?s saved clip list as the active clipping region, or clears it when the window is closed. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_SetWin(int win)
 {
     struct Rect far *p;
@@ -242,6 +260,9 @@ void far clip_set_screen_region(void)
     clip_active_list_offset = &gfx_screen_clip_list;
 }
 
+/*
+ * Clears temporary and active clipping state so drawing is no longer restricted to a window clip list. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_Off(void)
 {
     clip_reset_temporary_state();
@@ -271,6 +292,9 @@ extern struct Rect far * far clip_split_rect_list(struct Rect far *c, struct Rec
 extern Handle far mem_Realloc(Handle h, long size, int flags);
 
 
+/*
+ * Recomputes each stacked window?s visible rectangles and the uncovered desktop region, allocating sentinel-terminated clip lists. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far win_rebuild_visible_clips(void)
 {
     int i;
@@ -348,6 +372,9 @@ void far win_rebuild_visible_clips(void)
 extern struct Rect far * far clip_split_rect(struct Rect far *r, struct Rect far *c,
                                          struct Rect far *in, struct Rect far *out);
 
+/*
+ * Restricts the current clip list to its intersection with the supplied rectangle and installs the result as temporary clip state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_SubInclude(struct Rect far *r)
 {
     Handle h;
@@ -424,11 +451,17 @@ void far clip_intersect_rect_list(struct Rect far *r)
     clip_list_count_hook_noop(n, 1);
 }
 
+/*
+ * Restricts drawing to the supplied rectangle by applying the clip-list include operation. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_restrict_rect(struct Rect far *r)
 {
     clip_SubInclude(r);
 }
 
+/*
+ * Subtracts the supplied rectangle from the active clip list and installs the remaining visible regions as temporary state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_SubExclude(struct Rect far *r)
 {
     Handle h;
@@ -518,6 +551,9 @@ void far clip_expand_by_rect(struct Rect far *r)
 
 extern Handle far clip_saved_state_stack;
 
+/*
+ * Saves the active clip list on a movable-handle stack so nested drawing can change clipping temporarily. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_Push(void)
 {
     struct Rect far *p;
@@ -556,6 +592,9 @@ void far clip_push_and_disable(void)
     clip_Off();
 }
 
+/*
+ * Restores the last clip list saved by clip_Push; an empty stack is a fatal clip-state error. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_Pop(void)
 {
     Handle far *node;
@@ -594,6 +633,9 @@ void far clip_screen_if_rect_outside(struct Rect far *r)
 }
 
 
+/*
+ * Replaces active clipping with the intersection of the supplied rectangle and the screen clip. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far clip_set_screen_intersection(struct Rect far *r)
 {
     if (r) {

@@ -96,6 +96,9 @@ extern void far gfx_planar_mask_to_buffer();
 extern void far gfx_planar_copy_to_buffer();
 extern void far gfx_planar_scratch_to_buffer();
 
+/*
+ * Detects the display adapter and mode, selects driver callbacks, opens the matching resource database, loads cursor/font resources and initializes video state. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far gfx_select_driver_resources(char far *dbname)
 {
     char path[100];

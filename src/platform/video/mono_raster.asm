@@ -174,6 +174,8 @@ S01A_TEXT	segment word public 'CODE'
 	public	_gfx_mono_set_mda_text
 	public	_gfx_mono_program_mono_crtc
 
+; Initializes the banked 640?400 monochrome display, including row offsets, callback table and
+; BIOS mode. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_init_banked_640x400	proc	far
 	push bp
 	mov bp, sp
@@ -219,6 +221,8 @@ L002F:
 	retf
 _gfx_mono_init_banked_640x400	endp
 
+; Initializes 640?480 monochrome EGA mode and its raster dispatch table. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _gfx_mono_init_ega480_mono	proc	far
 	push bp
 	mov bp, sp
@@ -232,6 +236,8 @@ _gfx_mono_init_ega480_mono	proc	far
 	jmp short L00A1
 _gfx_mono_init_ega480_mono	endp
 
+; Selects the EGA monochrome BIOS mode from equipment state, then initializes the 640?350 raster
+; layout and callbacks. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_init_ega350_mono	proc	far
 	push bp
 	mov bp, sp
@@ -301,6 +307,8 @@ L00B4:
 	retf
 _gfx_mono_init_ega350_mono	endp
 
+; Initializes Hercules graphics memory addressing, screen row offsets and monochrome drawing
+; callbacks. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_init_hercules	proc	far
 	push bp
 	mov bp, sp
@@ -343,6 +351,8 @@ L0139:
 	retf
 _gfx_mono_init_hercules	endp
 
+; Stores the foreground and background attributes used by subsequent driver drawing calls. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_gsetattrib	proc	far
 	push bp
 	mov bp, sp
@@ -368,6 +378,8 @@ L0198:
 	retf
 _gfx_mono_gsetattrib	endp
 
+; Selects the monochrome one-bit driver?s small fixed-font metrics and glyph table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_mono_select_small_font	proc	far
 	mov byte ptr _gfx_font_height_pixels, 8
 	les bx, dword ptr _gfx_primary_font_offset
@@ -377,6 +389,8 @@ _gfx_mono_select_small_font	proc	far
 	retf
 _gfx_mono_select_small_font	endp
 
+; Selects the monochrome one-bit driver?s large fixed-font metrics and glyph table. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_mono_select_big_font	proc	far
 	mov byte ptr _gfx_font_height_pixels, 0Eh
 	les bx, dword ptr _gfx_secondary_font
@@ -386,6 +400,8 @@ _gfx_mono_select_big_font	proc	far
 	retf
 _gfx_mono_select_big_font	endp
 
+; Fills a monochrome one-bit screen rectangle with its dither pattern using the current foreground
+; and background attributes. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_dither_box	proc	far
 	push bp
 	mov bp, sp
@@ -433,6 +449,9 @@ L0246:
 	retf
 _gfx_mono_dither_box	endp
 
+; Fills a monochrome rectangle using the current graphics attributes, choosing solid or patterned
+; output from the selected fill state. The recorded static call path contains no S/R draw or
+; SaveRec write.
 _gfx_mono_fill_or_pattern_box	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -642,6 +661,8 @@ L040A:
 	retf
 _gfx_mono_fill_or_pattern_box	endp
 
+; Inverts pixels in the supplied monochrome one-bit screen rectangle. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _gfx_mono_ginvbox	proc	far
 	push bp
 	mov bp, sp
@@ -659,6 +680,8 @@ _gfx_mono_ginvbox	proc	far
 	retf
 _gfx_mono_ginvbox	endp
 
+; Returns the number of driver-format bytes required to capture the requested screen rectangle.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_picture_size	proc	far
 	push bp
 	mov bp, sp
@@ -682,6 +705,8 @@ L0444:
 	retn
 _gfx_mono_picture_size	endp
 
+; Copies the requested screen rectangle into a caller-provided driver-format bitmap buffer. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_capture_box	proc	far
 	push bp
 	mov bp, sp
@@ -764,6 +789,8 @@ L050C:
 	retf
 _gfx_mono_capture_box	endp
 
+; Dispatches an image draw through the active driver?s image format and clipping state. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_gputimgs	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -772,6 +799,8 @@ _gfx_mono_gputimgs	proc	far
 	retf
 _gfx_mono_gputimgs	endp
 
+; Transfers image pixels from the caller?s bitmap to the driver screen using its native pixel
+; layout. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_put_image_raw	proc	far
 	push bp
 	mov bp, sp
@@ -966,6 +995,8 @@ L0696:
 	retn
 _gfx_mono_put_image_raw	endp
 
+; Shifts a monochrome image row to the requested pixel alignment for display. The recorded static
+; call path contains no S/R draw or SaveRec write.
 _gfx_mono_shift_mono_image_row	proc	far
 	push bp
 	mov bp, sp
@@ -1065,6 +1096,8 @@ L0737:
 	retn
 _gfx_mono_shift_mono_image_row	endp
 
+; Dispatches a picture draw using the active driver?s picture format and clipping state. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_gputpics	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -1073,6 +1106,8 @@ _gfx_mono_gputpics	proc	far
 	retf
 _gfx_mono_gputpics	endp
 
+; Transfers picture pixels from the caller?s bitmap to the driver screen using its native pixel
+; layout. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_put_picture_raw	proc	far
 	push bp
 	mov bp, sp
@@ -1186,6 +1221,8 @@ L0827:
 	jmp L07D0
 _gfx_mono_put_picture_raw	endp
 
+; Computes the source and destination row offsets and edge masks for a driver-format bitmap blit.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_prepare_bitmap_row	proc	far
 	mov cl, 3
 	mov ax, word ptr _gfx_clip_left_pixels
@@ -1255,6 +1292,8 @@ L08C8:
 	retn
 _gfx_mono_prepare_bitmap_row	endp
 
+; Blits one bitmap row using the currently selected raster operation and preserves pixels outside
+; the row mask. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_blit_row_rop	proc	far
 	assume ss:DGROUP
 	add si, word ptr ss:_gfx_blit_leading_byte_carry
@@ -1313,6 +1352,8 @@ L0936:
 	retn
 _gfx_mono_blit_row_rop	endp
 
+; Copies one bitmap row to display memory while preserving pixels outside the row mask. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_blit_row_copy	proc	far
 	assume ss:DGROUP
 	add si, word ptr ss:_gfx_blit_leading_byte_carry
@@ -1365,6 +1406,8 @@ L0988:
 	retn
 _gfx_mono_blit_row_copy	endp
 
+; Shifts packed bitmap pixels to the requested horizontal destination alignment. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_mono_shift_bitmap_row	proc	far
 	push bp
 	mov bp, sp
@@ -1454,6 +1497,8 @@ L0A1B:
 	retn
 _gfx_mono_shift_bitmap_row	endp
 
+; Selects the monochrome one-bit driver?s bitwise-XOR raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_set_xor	proc	far
 	mov ax, word ptr cs:L0BFB
 	mov word ptr cs:L0653, ax
@@ -1480,6 +1525,8 @@ _gfx_mono_set_xor	proc	far
 	retf
 _gfx_mono_set_xor	endp
 
+; Selects the monochrome one-bit driver?s source-copy raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_set_copy	proc	far
 	mov ax, word ptr cs:L0BED
 	mov word ptr cs:L0653, ax
@@ -1504,6 +1551,8 @@ _gfx_mono_set_copy	proc	far
 	retf
 _gfx_mono_set_copy	endp
 
+; Selects the monochrome one-bit driver?s bitwise-AND raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_set_and	proc	far
 	mov ax, word ptr cs:L0BF1
 	mov word ptr cs:L0653, ax
@@ -1530,6 +1579,8 @@ _gfx_mono_set_and	proc	far
 	retf
 _gfx_mono_set_and	endp
 
+; Selects the monochrome one-bit driver?s bitwise-OR raster operation for subsequent drawing. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_set_or	proc	far
 	mov ax, word ptr cs:L0BFD
 	mov word ptr cs:L0653, ax
@@ -1660,6 +1711,8 @@ L0C4D:
 	retn
 _gfx_mono_set_or	endp
 
+; Selects the raster operation encoded by the supplied graphics operation value. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_mono_set_raster_op	proc	far
 	push bp
 	mov bp, sp
@@ -1686,6 +1739,8 @@ L0C78:
 	retf
 _gfx_mono_set_raster_op	endp
 
+; Draws a line between the supplied endpoints through the mode-specific rasterizer. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_mono_gline	proc	far
 	mov ax, word ptr _clip_active_list_segment
 	and ax, ax
@@ -1694,6 +1749,8 @@ _gfx_mono_gline	proc	far
 	retf
 _gfx_mono_gline	endp
 
+; Rasterizes a line directly into the monochrome one-bit driver?s display memory using the current
+; raster operation. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_draw_line_raw	proc	far
 	push bp
 	mov bp, sp
@@ -2003,6 +2060,8 @@ L0F03:
 	retn
 _gfx_mono_draw_line_raw	endp
 
+; Restores the display adapter?s graphics-controller registers to the monochrome one-bit driver?s
+; drawing defaults. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_reset_gc	proc	far
 	mov al, 5
 	mov dx, 3CEh
@@ -2037,6 +2096,8 @@ _gfx_mono_reset_gc	proc	far
 	retn
 _gfx_mono_reset_gc	endp
 
+; Returns without drawing a tile; this driver?s tile callback is intentionally empty. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_mono_tile_noop	proc	far
 	push bp
 	mov bp, sp
@@ -2048,6 +2109,8 @@ _gfx_mono_tile_noop	proc	far
 	retf
 _gfx_mono_tile_noop	endp
 
+; Returns without work from a reserved driver callback slot. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_mono_reserved_noop	proc	far
 	push bp
 	mov bp, sp
@@ -2059,6 +2122,8 @@ _gfx_mono_reserved_noop	proc	far
 	retf
 _gfx_mono_reserved_noop	endp
 
+; Returns the adapter to the BIOS text mode selected by this driver. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_mono_restore_text_mode	proc	far
 	push word ptr _gfx_screen_bitmap_offset
 	call far ptr _gfx_video_bios_ax
@@ -2066,6 +2131,8 @@ _gfx_mono_restore_text_mode	proc	far
 	retf
 _gfx_mono_restore_text_mode	endp
 
+; Copies a linearly addressed display rectangle to another position in monochrome video memory.
+; The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_move_linear_box	proc	far
 	push bp
 	mov bp, sp
@@ -2188,6 +2255,9 @@ L1095:
 	retf
 _gfx_mono_move_linear_box	endp
 
+; Copies a screen rectangle from one display position to another using the monochrome one-bit
+; driver?s native pixel layout. The recorded static call path contains no S/R draw or SaveRec
+; write.
 _gfx_mono_move_box	proc	far
 	push bp
 	mov bp, sp
@@ -2341,6 +2411,8 @@ L11EB:
 	jmp L119D
 _gfx_mono_move_box	endp
 
+; Copies a rectangle in the banked 640?400 monochrome layout. The recorded static call path
+; contains no S/R draw or SaveRec write.
 _gfx_mono_move_box_640x400	proc	far
 	push bp
 	mov bp, sp
@@ -2494,6 +2566,8 @@ L133E:
 	jmp L12F0
 _gfx_mono_move_box_640x400	endp
 
+; Draws the selected Life-tile bitmap to the screen through this display driver. The recorded
+; static call path contains no S/R draw or SaveRec write.
 _gfx_mono_draw_life_tile	proc	far
 	push bp
 	mov bp, sp
@@ -2651,6 +2725,8 @@ _gfx_mono_draw_life_tile	proc	far
 	retf
 _gfx_mono_draw_life_tile	endp
 
+; Composes the selected Life-tile pixels into the monochrome one-bit driver?s intermediate bitmap
+; buffer. The recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_compose_life_tile	proc	far
 	push bp
 	mov bp, sp
@@ -2798,6 +2874,8 @@ _gfx_mono_compose_life_tile	proc	far
 	retf
 _gfx_mono_compose_life_tile	endp
 
+; Selects Hercules graphics mode through the adapter?s control registers. The recorded static call
+; path contains no S/R draw or SaveRec write.
 _gfx_mono_set_hercules_graphics	proc	far
 	mov dx, 3BFh
 	mov al, 1
@@ -2814,6 +2892,8 @@ _gfx_mono_set_hercules_graphics	proc	far
 	retf
 _gfx_mono_set_hercules_graphics	endp
 
+; Restores the MDA text-mode adapter settings. The recorded static call path contains no S/R draw
+; or SaveRec write.
 _gfx_mono_set_mda_text	proc	far
 	mov al, 20h
 	lea si, _gfx_mda_text_crtc_values
@@ -2827,6 +2907,8 @@ _gfx_mono_set_mda_text	proc	far
 	retf
 _gfx_mono_set_mda_text	endp
 
+; Programs the monochrome adapter CRTC registers with the selected display timing values. The
+; recorded static call path contains no S/R draw or SaveRec write.
 _gfx_mono_program_mono_crtc	proc	far
 	push ds
 	push es

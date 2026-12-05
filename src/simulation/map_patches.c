@@ -63,6 +63,10 @@ void far MakeMap(int x, int y)
 
 
 
+/* Select the house tileset when needed, clear lions and initialize creature state, then
+ * construct the selected room/fixture layout and DROPdir. Carpet/lint and furniture-
+ * floor descendants draw S; tileset/pillar initialization can add logical presentation
+ * or terrain effects. */
 void far MakeHousePatch(int n)
 {
     if (TERRAINset != 1) {
@@ -131,6 +135,9 @@ void far MakeHousePatch(int n)
 }
 
 
+/* Fill MapA with alternating 16-tile floor squares and grout/intersection tiles, then
+ * set food-fall direction north. This is simulation terrain used by movement and
+ * carrying rules, not pixel-only drawing. */
 void far FloorTiles(void)
 {
     int x, y;
@@ -164,6 +171,9 @@ void far FloorTiles(void)
 }
 
 
+/* Build a left wall/carpet surface layout, scatter lint and stamp a horizontal outlet;
+ * set food-fall direction east. MakeLint2 draws S per scanned cell and per accepted lint
+ * site. */
 void far CarpetFloorL(void)
 {
     FillMap(0, 0x14, 0, 0x3f, 0x64);
@@ -176,6 +186,8 @@ void far CarpetFloorL(void)
 }
 
 
+/* Scan an inclusive surface rectangle: draw S(200) once per cell and, on zero, S(2) once
+ * to write lint tile 0x3e/0x3f. Other terrain is preserved. */
 void far MakeLint2(int x1, int x2, int y1, int y2)
 {
     int x, y;
@@ -186,6 +198,9 @@ void far MakeLint2(int x1, int x2, int y1, int y2)
                 MapA[x][y] = SRand1(2) + 0x3e;
 }
 
+/* Build a right wall/carpet surface layout, scatter lint and stamp a horizontal outlet;
+ * set food-fall direction west. MakeLint2 draws S per scanned cell and per accepted lint
+ * site. */
 void far CarpetFloorR(void)
 {
     FillMap(0, 0x69, 0, 0x3f, 3);
@@ -198,6 +213,8 @@ void far CarpetFloorR(void)
 }
 
 
+/* Construct the kitchen wall/floor grid and two vertical outlets in MapA; set food-fall
+ * direction south. Terrain bytes affect traversability; no RNG here. */
 void far MakeKitchenWall(void)
 {
     int x, y;
@@ -224,6 +241,8 @@ void far MakeKitchenWall(void)
 }
 
 
+/* Stamp the fixed sink, basin frames, taps and drain terrain into MapA through inclusive
+ * fills and fixture stamps; no RNG or Life updates. */
 void far MakeSink(void)
 {
     FillMap(0x25, 0x5b, 0x1a, 0x38, 1);
@@ -248,6 +267,8 @@ void far MakeSink(void)
     FillMap(0x39, 0x3a, 0x23, 0x2a, 0xc2);
 }
 
+/* Stamp one style of inclusive rectangular terrain border with distinct corner tiles
+ * into MapA; coordinates are tile units and no clipping is performed. */
 void far TileFrame1(int x1, int x2, int y1, int y2)
 {
     FillMap(x1, x2, y1, y1, 0x54);
@@ -260,6 +281,8 @@ void far TileFrame1(int x1, int x2, int y1, int y2)
     MapA[x2][y2] = 0x52;
 }
 
+/* Stamp the second style of inclusive rectangular terrain border and its corner tiles
+ * into MapA; coordinates are tile units and no clipping is performed. */
 void far TileFrame2(int x1, int x2, int y1, int y2)
 {
     FillMap(x1, x2, y1, y1, 0x51);
@@ -273,6 +296,8 @@ void far TileFrame2(int x1, int x2, int y1, int y2)
 }
 
 
+/* Fill and frame a 9x13 vertical outlet footprint in surface terrain, stamp two plugs
+ * and the centre screw; no clipping or RNG. */
 void far MakeOutletV(int x, int y)
 {
     FillMap(x, x + 8, y, y + 12, 0x63);
@@ -289,6 +314,8 @@ static unsigned char plugV[4][5] = {
     0x6e, 0x6f, 0x6f, 0x6f, 0x70
 };
 
+/* Copy the fixed 5x4 vertical plug terrain stamp to MapA at tile (x,y), with no clipping
+ * or RNG. */
 void far MakePlugV(int x, int y)
 {
     int i, j;
@@ -299,6 +326,8 @@ void far MakePlugV(int x, int y)
 }
 
 
+/* Fill and frame a 13x9 horizontal outlet footprint in surface terrain, stamp two plugs
+ * and the centre screw; no clipping or RNG. */
 void far MakeOutletH(int x, int y)
 {
     FillMap(x, x + 12, y, y + 8, 0x63);
@@ -316,6 +345,8 @@ static unsigned char plugH[5][4] = {
     0x6e, 0x6f, 0x6f, 0x70
 };
 
+/* Copy the fixed 4x5 horizontal plug terrain stamp to MapA at tile (x,y), with no
+ * clipping or RNG. */
 void far MakePlugH(int x, int y)
 {
     int i, j;
@@ -333,6 +364,8 @@ static unsigned char knob[5][5] = {
     0x46, 0x47, 0x47, 0x47, 0x49
 };
 
+/* Copy the fixed 5x5 tap/knob terrain stamp to MapA at tile (x,y), with no clipping or
+ * RNG. */
 void far MakeKnob(int x, int y)
 {
     int i, j;
@@ -348,6 +381,7 @@ static unsigned char penny[3][3] = {
     0x2e, 0x2f, 0x30
 };
 
+/* Copy the fixed 3x3 penny terrain stamp to MapA at tile (x,y), with no clipping or RNG. */
 void far MakePenny(int x, int y)
 {
     int i, j;
@@ -363,6 +397,8 @@ static unsigned char clip[3][3] = {
     0x36, 0x37, 0x00
 };
 
+/* Copy nonzero cells of the fixed 3x3 paperclip terrain stamp to MapA; zero cells
+ * preserve the underlying terrain. No clipping or RNG. */
 void far MakeClip(int x, int y)
 {
     int i, j;
@@ -373,6 +409,8 @@ void far MakeClip(int x, int y)
                 MapA[x + i][y + j] = clip[j][i];
 }
 
+/* Fill an inclusive rectangle of MapA with a terrain byte, narrowing tile to byte;
+ * caller supplies bounds and no occupancy or RNG changes occur. */
 void far FillMap(int x1, int x2, int y1, int y2, int tile)
 {
     int x, y;
@@ -382,6 +420,9 @@ void far FillMap(int x1, int x2, int y1, int y2, int tile)
             MapA[x][y] = tile;
 }
 
+/* Fill a furniture rectangle, taking S(20) per cell and conditional S(5)+0x38 for
+ * scattered terrain, then overwrite four 4x4 leg blocks with 0xc0. No bounds clipping or
+ * Life updates. */
 void far FillMapLegs(int x1, int x2, int y1, int y2, int tile)
 {
     int x, y;
@@ -399,6 +440,10 @@ void far FillMapLegs(int x1, int x2, int y1, int y2, int tile)
 
 
 
+/* Select yard tileset, fill all 8192 ground cells with S(16), add rocks and choose lion
+ * count with S(4)+1, then initialize creatures. Scatter passes attempt 20/30/100/128
+ * features using S(125),S(61) per site and an extra S(2) on accepted two-cell sites; all
+ * writes are terrain. */
 void far MakeYardPatch(void)
 {
     int row, col, i, t;
@@ -448,6 +493,9 @@ void far MakeYardPatch(void)
 }
 
 
+/* Choose n=S(3)+2, then attempt six 5x5 stamps per n and twelve 3x3 stamps per n. Each
+ * attempt draws Y then X (S(58),S(122) or S(60),S(124)), even if stamping rejects it;
+ * helpers write surface terrain atomically per stamp. */
 void far AddRocks(void)
 {
     int i, n;

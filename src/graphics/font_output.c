@@ -34,6 +34,9 @@ extern Handle far mem_Unlock(Handle h);
 
 #include "picture.h"
 
+/*
+ * Builds a display-format glyph bitmap for a string from the active font and returns its allocated buffer. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 Handle far font_make_display_bitmap(char far *text)
 {
     Handle h;
@@ -90,6 +93,9 @@ extern void (far * near gfx_select_large_font_hook)(void);
 extern void (far * near gfx_select_small_font_hook)(void);
 extern void far *font_loaded_font_pointers[];
 
+/*
+ * Selects the active font resource and updates the font metrics used by subsequent text drawing. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far font_SetFont(int font)
 {
     switch (font) {
@@ -118,6 +124,9 @@ void far font_SetFont(int font)
 extern char near gfx_font_height_pixels;
 extern int far _font_FontHeight(void far *font);
 
+/*
+ * Returns the pixel height of the active font. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far font_FontHeight(void)
 {
     if (curFontPtr == 0)
@@ -129,6 +138,9 @@ extern unsigned far _fstrlen(char far *s);
 extern char near fontWidth;
 extern int far _font_StringWidth(char far *s, void far *font);
 
+/*
+ * Returns the pixel width of a zero-terminated string under the active font. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far font_StringWidth(char far *s)
 {
     if (curFontPtr == 0)
@@ -138,6 +150,9 @@ int far font_StringWidth(char far *s)
 
 extern int far _font_CharWidth(int c, void far *font);
 
+/*
+ * Returns the active-font pixel width for one character. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 int far font_CharWidth(int c)
 {
     if (curFontPtr == 0)
@@ -149,6 +164,9 @@ extern struct Pt far gfx_text_pen_x;
 extern void far GPutStr(int x, int y, char far *text);
 extern void (far * near gfx_put_image_hook)(int x, int y, char far *bits, int width, int height);
 
+/*
+ * Draws a string at pixel coordinates using the selected font and advances the text pen. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far font_PrintStr(int x, int y, char far *text)
 {
     if (*text == 0) {
@@ -177,6 +195,9 @@ void far font_print_at_pen(char far *text)
 extern int near gfx_background_colour;
 extern void (far * near gfx_fill_rect_hook)(int left, int top, int right, int bottom, int color);
 
+/*
+ * Draws the current text row, then clears its row buffer for subsequent output. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far font_print_and_clear_row(struct Rect far *r, int y, char far *text)
 {
     int x;
@@ -191,6 +212,9 @@ void far font_print_and_clear_row(struct Rect far *r, int y, char far *text)
 extern char far text_bitmap_pixels[];
 extern void far * far font_ReadFont(char far *name);
 
+/*
+ * Loads and initializes the built-in font resources and selects the initial font for graphics text. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far font_InitFonts(void)
 {
     out_buffer.bits = text_bitmap_pixels;

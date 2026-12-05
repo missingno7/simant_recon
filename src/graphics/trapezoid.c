@@ -19,6 +19,9 @@ extern void (far * near gfx_invert_rect_hook)(int left, int top, int right, int 
 extern void (far * near gfx_fill_rect_hook)(int x0, int y0, int x1, int y1, int color);
 extern void (far * near gfx_pattern_rect_hook)(int x0, int y0, int x1, int y1, int color);
 
+/*
+ * Rasterizes a four-point trapezoid one scanline at a time through the active fill, pattern or invert callbacks. The recorded static call path contains no S/R draw or SaveRec write.
+ */
 void far TrapFill(struct Pt far *q, int fore, int back)
 {
     int top;
