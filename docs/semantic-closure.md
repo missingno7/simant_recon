@@ -604,3 +604,20 @@ them only when the end marker is missing, which the reviewed writers never allow
 `fd_3D57_049E` has no access at all. Its stale `layout/symbols.json` grounding described `modeLevels` in another
 segment and is corrected. No descriptive name was
 justified, so all keep their recovered or address names.
+
+### Matching lane: one more exact function, one steering removed (2026-12-07)
+
+Five Opus agents took the 18 historical matching blockers in subsystem groups (Fable 5.2 was
+unavailable because of API overload). `snd_song_read_be16` is now exact with natural C: a
+based-pointer parameter stepped between the two reads (new rule FWD-1), so 1,639 of 1,644
+game functions are exact. `snd_stop_assigned_voices` is unsteered: its always-true `>= 0`
+test reads as the assigned-instrument check against the 0xFF sentinel in an unsigned byte
+(the sentinel reading is marked as a hypothesis). `FindIndex` and `edit_redraw_changed_tile`
+keep a narrower steering construct (`FindIndex` now uses an ordinary forward goto, explained
+by the new rule GOTO-1; the redraw point is now a full point). `snd_probe_mpu_reset` lost its
+cast but stays steered. The other targets have sharper diagnoses, recorded in each agent's
+`build/workers/opus-*/RESULT.md`: `DrawMapCursor`'s 9-instruction residue survives 1,500
+declaration layouts and every pinned compiler; `InvertPatch`'s construct stands for a
+conditional adjustment of `h` that the Windows build has as a real test; the dialog prompt's
+two bytes are the frame order of `text` and one never-used slot. The declaration parser now
+reads MSC `_based(...)` pointers.

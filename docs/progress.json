@@ -1,12 +1,12 @@
 {
  "schema": "simant-progress-v1",
- "generated": "2026-12-05",
+ "generated": "2026-12-07",
  "oracle_sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
  "known_functions": 1734,
  "known_game_functions": 1644,
- "exact_c_functions": 1271,
+ "exact_c_functions": 1272,
  "historical_exact_source_rebuilt_functions": [],
- "exact_c_bytes": 250181,
+ "exact_c_bytes": 250206,
  "exact_asm_functions": 367,
  "exact_asm_bytes": 50441,
  "exact_code_segment_data_bytes": 1481,
@@ -15,7 +15,7 @@
  "historical_runtime_bytes_located_unaccepted": 0,
  "runtime_functions_known": 90,
  "runtime_functions_owned": 90,
- "owned_functions": 1728,
+ "owned_functions": 1729,
  "rtlink_manager_bytes_unaccepted": 17001,
  "data_bytes_accepted": 113900,
  "far_data_bytes_accepted": 80310,
@@ -36,7 +36,7 @@
  "far_bss_sizes_unverified_bytes": 14928,
  "bss_bytes_placed": 496,
  "game_code_span_bytes": 304798,
- "unresolved_code_bytes": 2695,
+ "unresolved_code_bytes": 2670,
  "unresolved_data_bytes": 113,
  "overlay_coverage": {
   "S00": {
@@ -148,16 +148,16 @@
    "claimed": 2236
   }
  },
- "root_claimed_bytes": 169968,
+ "root_claimed_bytes": 169993,
  "scaffold_functions": 0,
  "exact_translation_units": 117,
  "claims_within_group_order_pending": 0,
- "inplace_draft_functions": 6,
- "claims_exact_steered": 12,
+ "inplace_draft_functions": 5,
+ "claims_exact_steered": 11,
  "exact_c_bytes_in_complete_tus": 220660,
- "exact_c_bytes_in_partial_modules": 29521,
- "exact_c_bytes_steered": 6715,
- "exact_c_bytes_layout_inferred": 77271,
+ "exact_c_bytes_in_partial_modules": 29546,
+ "exact_c_bytes_steered": 6640,
+ "exact_c_bytes_layout_inferred": 79090,
  "exact_c_bytes_within_group_pending": 0,
  "claims_layout_inferred": 28,
  "modules_layout_inferred": [
@@ -175,7 +175,8 @@
   "root:1C62",
   "root:1E57",
   "root:2505",
-  "root:2662"
+  "root:2662",
+  "root:284A"
  ],
  "asm_transcribed_bytes": 51922,
  "exact_asm_bytes_genuine": 50441,
@@ -184,25 +185,25 @@
  "runtime_oracle_derived_words": 244,
  "released_claims_unowned": [],
  "modules_origin_unevidenced": [],
- "manifest_sha256": "fffd03eb976a8f5a00c8d401bd08997d18087af7f7fff480649d74ba77326550",
+ "manifest_sha256": "f77f739782e21b3eddbc8fdaba2d6080b4f4c54365cfc263c5942c662bcbbdad",
  "complete_tus_relocation_order_proven": 115,
  "complete_tus_cross_function_order_pending": [
   "S00:31AD",
   "root:1B73"
  ],
- "codegen_rules_reproduced": 51,
- "behavior_exact_confirmed_functions": 6,
+ "codegen_rules_reproduced": 53,
+ "behavior_exact_confirmed_functions": 5,
  "historical_exact_source_rebuilt_function_count": 0,
  "canonical_translation_units": 212,
  "canonical_storage_units": 85,
- "canonical_program_sha256": "019c6e14dcacaca40ad72b2eaa017759d76a06d7bc7c2157da939ec7ba367a3d",
+ "canonical_program_sha256": "338b7291b5bae01a613ac3de72ad2a4fc60e72fd9d32e448b02fdb64612147de",
  "whole_executable": "FUNCTIONAL_SOURCE_BUILD (dos/build.py links the canonical source; the original image layout is not reproduced; see docs/dos-closure.md)",
  "validation": "PASS",
  "failures": [],
  "verdicts": {
   "code": {
    "verdict": "NOT EQUAL",
-   "detail": "1638 of 1644 game functions exact; 6 not exact",
+   "detail": "1639 of 1644 game functions exact; 5 not exact",
    "proves": "each exact function's bytes, fixups and relocations, compiled from the current source by the pinned tools in its whole module",
    "excludes": "where the linker places the module; functions listed as not exact"
   },

@@ -45,6 +45,17 @@ class MSCLexer(c_lexer.CLexer):
                 self._msc_previous = nxt.type
                 return nxt
             self._msc_pending = nxt
+        if tok and tok.value in {'_based', '__based'}:
+            # MSC based pointer: `_based(segment)` qualifies the pointer that follows.
+            # Keep it as one qualifier naming its base, like far/near.
+            parts = []
+            for _ in range(3):
+                parts.append(super().token())
+            if [p.type if p else None for p in parts] != ['LPAREN', 'ID', 'RPAREN']:
+                raise ValueError(f'unsupported _based form at line {tok.lineno}')
+            tok.type, tok.value = 'CONST', f'_based({parts[1].value})'
+            self._msc_previous = tok.type
+            return tok
         if tok and tok.value in DIALECT:
             tok.type = 'UNSIGNED' if tok.value == '_segment' else 'CONST'
         self._msc_previous = tok.type if tok else None

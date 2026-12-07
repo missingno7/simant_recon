@@ -58,7 +58,7 @@
       "id": "routine-word-BoundEditPosition",
       "function": "BoundEditPosition",
       "source": "src/ui/edit_view.c",
-      "source_sha256": "6f40e426594d0cc3860f2088b04f59aa55b324d76a0255c076abafb5e956a5eb",
+      "source_sha256": "45ca05a8324a8f542c15fcf8fb28ce2037914094daf46fb98d58974573be2603",
       "original_address": "root:0250:0F2C",
       "summary": "Signed comparisons consume the low word sums; clamped stores already narrow through int16 storage.",
       "sites": [
@@ -88,7 +88,7 @@
       "id": "routine-word-BalloonIsVisible",
       "function": "BalloonIsVisible",
       "source": "src/ui/edit_view.c",
-      "source_sha256": "6f40e426594d0cc3860f2088b04f59aa55b324d76a0255c076abafb5e956a5eb",
+      "source_sha256": "45ca05a8324a8f542c15fcf8fb28ce2037914094daf46fb98d58974573be2603",
       "original_address": "root:0250:4225",
       "summary": "Viewport sums and y-3 are signed low words before comparisons. The published failing witness is an X-sum wrap, not a y-3 wrap.",
       "sites": [

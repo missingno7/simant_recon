@@ -197,8 +197,13 @@ void far snd_start_configured_effect(int n)
 extern unsigned char far snd_port_read_byte(int port);
 extern void far snd_port_write_byte(int port, int value);
 
-/* CSE-1: the folded unsigned-byte >= 0 check retains the original byte
- * temporary and index spill. STEERED: original eliminated expression unknown. */
+/*
+ * Stop the note of every voice whose instrument is assigned and whose priority is set.
+ * `instrument >= 0` tests the -1 'unassigned' sentinel that snd_reset_channel_tables
+ * stores (0xFF); the field is an unsigned byte, so the test is always true and MSC
+ * folds it late, keeping a byte CSE temporary and index spill (CSE-1). The sentinel
+ * reading is a hypothesis: the bytes show only the folded test.
+ */
 void far snd_stop_assigned_voices(void)
 {
     int i;

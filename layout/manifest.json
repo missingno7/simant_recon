@@ -14462,7 +14462,7 @@
     ]
    },
    "source": "src/ui/edit_view.c",
-   "source_sha256": "6f40e426594d0cc3860f2088b04f59aa55b324d76a0255c076abafb5e956a5eb",
+   "source_sha256": "45ca05a8324a8f542c15fcf8fb28ce2037914094daf46fb98d58974573be2603",
    "claims": [
     {
      "name": "edit_scroll_delta",
@@ -15027,8 +15027,14 @@
      "target_sha256": "d8ad09647417f00d37bd81c3f7ed193ba2cd532ad8152f15b7c91bad3f121091",
      "kind": "C",
      "provenance": "EXACT_STEERED",
-     "steered": "edit_redraw_changed_tile=a point local of which only y is read keeps two frame words, and copying y through the later index variable selects the early DI load; the original locals are unknown",
-     "reloc_order": "EXACT"
+     "reloc_order": "EXACT",
+     "steered_history": [
+      {
+       "steered": "edit_redraw_changed_tile=a point local of which only y is read keeps two frame words, and copying y through the later index variable selects the early DI load; the original locals are unknown",
+       "cleared": "the half-used point is replaced by a full absolute point (x and y computed, dead x store eliminated as an aggregate member), which explains the two frame words"
+      }
+     ],
+     "steered": "copying y through the later index variable (i = y; row = i) selects the early DI load; a direct row = y loads DI after the far read; the original locals are unknown"
     }
    ],
    "scaffold": [],
@@ -24100,7 +24106,7 @@
     "end": 105112
    },
    "source": "src/resources/database_index.c",
-   "source_sha256": "0744e5e7a492e077af6d066bda5421d882c35bf0ccb0444c576c61f0b7c2b4c5",
+   "source_sha256": "cff6bbf3f67a41fecf2f9044aca5051918745406b7e04804abfb54351499b496",
    "claims": [
     {
      "name": "OpenIndex",
@@ -24177,12 +24183,18 @@
      "target_sha256": "cd7dc4c9f31b0130089cdd098142e038285519096270ec05a653e61c07baf64d",
      "kind": "C",
      "provenance": "EXACT_STEERED",
-     "steered": "FindIndex=block layout only: goto into the else block reproduces the original order of the two search branches; the original control structure is unknown",
-     "reloc_order": "EXACT"
+     "reloc_order": "EXACT",
+     "steered_history": [
+      {
+       "steered": "FindIndex=block layout only: goto into the else block reproduces the original order of the two search branches; the original control structure is unknown",
+       "cleared": "the goto into the else block is replaced by a forward goto to the shared upper-bound store at loop level (GOTO-1)"
+      }
+     ],
+     "steered": "block layout only: 'if (kind > k) goto high; else if (...) { low; continue; } high: top = mid - 1;' reproduces the original branch order (GOTO-1: the else after the goto is required); the original control structure is unknown"
     }
    ],
    "scaffold": [],
-   "object_sha256": "524a894c738d1994c0f23c9552f3d214a994ffbfa431272d55ed8069bcc4a447"
+   "object_sha256": "9cb1698d8120e07525791ef7ae41563e99dcc57a3883f02f7f002820603777f7"
   },
   "root:19A9": {
    "unit": "root",
@@ -34566,8 +34578,11 @@
      }
     ]
    },
+   "layout_inferred": [
+    "midi_header_division is declared at its first use (snd_song_initialize_tracks) so that the extra identifier of the based-pointer snd_song_read_be16 keeps the modulo-17 declaration numbers that the exact snd_song_schedule_next_track needs; the original declaration position is unknown"
+   ],
    "source": "src/sound/midi_player.c",
-   "source_sha256": "d4d878801883e32cfdd469190e6db142e0de65d18718004c1bf02bb30b473840",
+   "source_sha256": "d7654dc3b73187cea2782a4a8acaef5cc383e79bd20a24fd2c7ca45660fc5053",
    "claims": [
     {
      "name": "snd_service_and_test_stopped",
@@ -34766,10 +34781,21 @@
      "kind": "C",
      "provenance": "EXACT_NATURAL",
      "reloc_order": "EXACT"
+    },
+    {
+     "name": "snd_song_read_be16",
+     "unit": "root",
+     "seg": 10314,
+     "off": 312,
+     "size": 25,
+     "target_sha256": "f8eeb2ddee45f7b5400553639e06d5cacc9254e223f8858913ba9928c372f122",
+     "kind": "C",
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT"
     }
    ],
    "scaffold": [],
-   "object_sha256": "1d36491b7ef42275b330ed1f7ee121beac7dd321ad2a8aa913b73cd1dd396167"
+   "object_sha256": "b84a2afa18ceb450fdbb620d3e62a2abf7e9508eb04ca52801804203ca3ea66a"
   },
   "root:28BC": {
    "unit": "root",
@@ -35185,7 +35211,7 @@
     "end": 169418
    },
    "source": "src/sound/device_probe.c",
-   "source_sha256": "b4e6c3d1baf615ddc52468a420acc8eb03a286e7600745fda12100992a787776",
+   "source_sha256": "1ed92e1249868179df5904d84e02919aadaee941b5f5271c9c9ec3566927b339",
    "claims": [
     {
      "name": "snd_probe_preferred_device",
@@ -35290,7 +35316,7 @@
     }
    ],
    "scaffold": [],
-   "object_sha256": "56c9dfe15f9284ec1cb223befacd6e19b4c3c4a843344b6ab54233d07c6d014f"
+   "object_sha256": "a69a18a59c9868626cb69b7223beb65d646ea974a6f0f2171b28f5aa2affcc3b"
   },
   "root:295C": {
    "unit": "root",
@@ -35344,7 +35370,7 @@
     "end": 170880
    },
    "source": "src/sound/midi_voices.c",
-   "source_sha256": "403d1a500a74ee53837c75c286be5e20c5e9c331e77a72c652b67647079d5a03",
+   "source_sha256": "ffb930734bcd220dbd0f2e3ded7d887eade7e0e2c65261f2342913a7e52ba901",
    "claims": [
     {
      "name": "snd_reap_finished_sample_voices",
@@ -35508,13 +35534,18 @@
      "size": 75,
      "target_sha256": "befc2d8998779764e4849afa043bd0b8a94a1b19f3a0b86aebbf7e79b0fb75ad",
      "kind": "C",
-     "provenance": "EXACT_STEERED",
-     "steered": "CSE-1: folded unsigned-byte c3 >= 0 check retains the byte CSE temporary and index spill; the eliminated original expression is unknown",
-     "reloc_order": "EXACT"
+     "provenance": "EXACT_NATURAL",
+     "reloc_order": "EXACT",
+     "steered_history": [
+      {
+       "steered": "CSE-1: folded unsigned-byte c3 >= 0 check retains the byte CSE temporary and index spill; the eliminated original expression is unknown",
+       "cleared": "the folded instrument >= 0 test is the natural assigned-instrument check against the -1 sentinel that snd_reset_channel_tables stores into the unsigned byte field; MSC folds the always-true test late (CSE-1), so the construct has a plausible original purpose and is not a dummy"
+      }
+     ]
     }
    ],
    "scaffold": [],
-   "object_sha256": "d54f5e4336ade5afe7dbc65410bb3fb517806a8690bc10936726c6a1a4296452"
+   "object_sha256": "d0ca8faa4aea2dfaa210ccbecc525e6e91d1f809ecf87e9b142d55344505b2e4"
   },
   "root:29B8": {
    "unit": "root",

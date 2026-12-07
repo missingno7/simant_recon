@@ -1,6 +1,6 @@
 {
  "id": "CSE-1",
- "question": "Under /Oe /Og, does a folded unsigned-byte >=0 check retain a byte CSE temporary and an index spill? Positive: f_295C_0391; the exact draft is marked steered because the eliminated original expression is unknown.",
+ "question": "Under /Oe /Og, does a folded unsigned-byte >=0 check retain a byte CSE temporary and an index spill? Positive: snd_stop_assigned_voices (f_295C_0391), where the test reads as a check of the -1 'unassigned' sentinel that snd_reset_channel_tables stores into the unsigned byte field.",
  "results": [
   {
    "variant": "folded_range",
@@ -46,7 +46,35 @@
      "big": false
     }
    },
-   "communals": {}
+   "communals": {},
+   "bindings": {
+    "fixup_target_counts": {
+     "CONST|base16|external|_chans": 1,
+     "UNIT_TEXT|offset16|external|_chans": 4,
+     "UNIT_TEXT|offset16|segment|CONST": 1,
+     "UNIT_TEXT|offset16|external|_noteoff": 1
+    },
+    "ordered_const_fixups": [
+     {
+      "offset": 0,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_chans",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_chans",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     }
+    ],
+    "external_scopes": {
+     "_chans": "external",
+     "_noteoff": "external",
+     "_f": "external"
+    },
+    "data_publics": []
+   }
   },
   {
    "variant": "no_range",
@@ -92,7 +120,35 @@
      "big": false
     }
    },
-   "communals": {}
+   "communals": {},
+   "bindings": {
+    "fixup_target_counts": {
+     "CONST|base16|external|_chans": 1,
+     "UNIT_TEXT|offset16|external|_chans": 4,
+     "UNIT_TEXT|offset16|segment|CONST": 1,
+     "UNIT_TEXT|offset16|external|_noteoff": 1
+    },
+    "ordered_const_fixups": [
+     {
+      "offset": 0,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_chans",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_chans",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     }
+    ],
+    "external_scopes": {
+     "_chans": "external",
+     "_noteoff": "external",
+     "_f": "external"
+    },
+    "data_publics": []
+   }
   },
   {
    "variant": "explicit_local",
@@ -138,7 +194,35 @@
      "big": false
     }
    },
-   "communals": {}
+   "communals": {},
+   "bindings": {
+    "fixup_target_counts": {
+     "CONST|base16|external|_chans": 1,
+     "UNIT_TEXT|offset16|external|_chans": 4,
+     "UNIT_TEXT|offset16|segment|CONST": 1,
+     "UNIT_TEXT|offset16|external|_noteoff": 1
+    },
+    "ordered_const_fixups": [
+     {
+      "offset": 0,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_chans",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_chans",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     }
+    ],
+    "external_scopes": {
+     "_chans": "external",
+     "_noteoff": "external",
+     "_f": "external"
+    },
+    "data_publics": []
+   }
   }
  ],
  "checks": [

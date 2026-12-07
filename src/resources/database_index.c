@@ -106,15 +106,17 @@ IndexEntry far * far FindIndex(int db, int id, int kind)
     while (db_index_lower_bound <= top) {
         mid = (db_index_lower_bound + top) / 2;
         db_index_search_entry = &openDBData[db].index[mid];
-        if (db_index_search_entry->kind > kind) goto high;
-        else {
-            if (db_index_search_entry->kind != kind || db_index_search_entry->id < id) {
-                db_index_lower_bound = mid + 1;
-                continue;
-            }
-high:
-            top = mid - 1;
+        /* Steering (GOTO-1): a forward goto to the shared upper-bound store, with an
+         * else after it, gives the original branch order; without the else, or as one
+         * condition, the lower-bound store comes first. Original structure unknown. */
+        if (db_index_search_entry->kind > kind)
+            goto high;
+        else if (db_index_search_entry->kind != kind || db_index_search_entry->id < id) {
+            db_index_lower_bound = mid + 1;
+            continue;
         }
+high:
+        top = mid - 1;
     }
     db_index_search_entry = &openDBData[db].index[db_index_lower_bound];
     if (db_index_search_entry->id == id && db_index_search_entry->kind == kind)

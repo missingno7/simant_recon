@@ -1,7 +1,7 @@
 {
   "schema": "simant-declaration-conflicts-v1",
   "inventory": "evidence/semantic/declarations/inventory.json",
-  "inventory_sha256": "882ed07fe9d74ca51e430f52ae810cbeb07039748ea4fe37851262599cebccb0",
+  "inventory_sha256": "1ede9c7df64d7132daf90f0953f9216ae7ed47296e8216f2a5733fb030d6bb2b",
   "policy": {
     "a": "Documented address-only serialization view or an isolated strict regression; proof_kind distinguishes them.",
     "b": "Fresh whole-program strict verification, equal live contribution and reparsed compatible target types.",
@@ -37151,7 +37151,7 @@
       "reference_policy": "one canonical definition",
       "declarations": [
         "D03547",
-        "D03382"
+        "D03381"
       ],
       "assessments": [
         {
@@ -37160,7 +37160,7 @@
           "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
         },
         {
-          "declaration": "D03382",
+          "declaration": "D03381",
           "classification": "compatible",
           "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
         }
@@ -37172,7 +37172,7 @@
       "reference_policy": "one canonical definition",
       "declarations": [
         "D03546",
-        "D03383"
+        "D03382"
       ],
       "assessments": [
         {
@@ -37181,7 +37181,7 @@
           "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
         },
         {
-          "declaration": "D03383",
+          "declaration": "D03382",
           "classification": "compatible",
           "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
         }
@@ -39781,15 +39781,15 @@
           ],
           "probe_edits": [
             {
-              "start": 4079,
-              "end": 4083,
+              "start": 4312,
+              "end": 4316,
               "old": "char",
               "new": "int"
             }
           ],
           "probe_module": "root:293A",
-          "probe": "build/workers/integrate-4/drafts/negative-D03231/src/sound/device_probe.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D03231/src/sound/device_probe.json"
+          "probe": "build/workers/decl-reprobe/a/src/sound/device_probe.c",
+          "verify_log": "build/workers/decl-reprobe/a.log"
         },
         {
           "declaration": "D03234",
@@ -39915,8 +39915,8 @@
             }
           ],
           "probe_module": "root:295C",
-          "probe": "build/workers/integrate-4/drafts/negative-D03431/src/sound/midi_voices.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D03431/src/sound/midi_voices.json"
+          "probe": "build/workers/decl-reprobe/b/src/sound/midi_voices.c",
+          "verify_log": "build/workers/decl-reprobe/b.log"
         }
       ]
     },
@@ -41486,15 +41486,15 @@
           ],
           "probe_edits": [
             {
-              "start": 32357,
-              "end": 32371,
+              "start": 37800,
+              "end": 37814,
               "old": "char far *text",
               "new": "..."
             }
           ],
           "probe_module": "root:0250",
-          "probe": "build/workers/integrate-4/drafts/negative-D04115/src/ui/edit_view.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D04115/src/ui/edit_view.json"
+          "probe": "build/workers/decl-reprobe/c/src/ui/edit_view.c",
+          "verify_log": "build/workers/decl-reprobe/c.log"
         },
         {
           "declaration": "D04682",

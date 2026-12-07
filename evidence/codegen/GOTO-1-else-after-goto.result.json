@@ -1,0 +1,330 @@
+{
+ "id": "GOTO-1",
+ "question": "Does an else after 'if (c) goto L;' change block layout under MSC 6.00AX /Os /Oeg? Positive control root:1986 FindIndex (worker opus-memory): in a binary-search loop, 'if (A) goto high; else if (B || C) { low = mid + 1; continue; } high: top = mid - 1;' compiles B||C with jumps to the lower-bound block and falls through into the upper-bound block (jg high; jne low; jl low; high: ...; low: ...), the original order. Negative contrasts: the same statements without the else, and the single condition 'if (A || (B' && C')) top = mid - 1; else low = mid + 1;', place the lower-bound block first (jg high; jne low; jge high; low: ...; high: ...).",
+ "results": [
+  {
+   "variant": "goto_else",
+   "profile_index": 0,
+   "profile": "msc600ax",
+   "flags": [
+    "/AL",
+    "/Os",
+    "/Oeg",
+    "/Gs",
+    "/Zi"
+   ],
+   "source_sha256": "b155b5df6703e3f4172701cd30df1a5bc8867dcaf635e40d71fd9f5585bcf590",
+   "bytes": "558bec83ec085756bb00008e060000895efc8c46fe26c70700008b7e064feb6d268b0703c7992bc2d1f88bf0b103d3e08e0602002603060000268b160200bb00008e060400895ef88c46fa268907268957028ec28bd8268a47062ae43b460a7f1ec45ef826c41f268a47063b460a75148b4608c45ef826c41f263947047c058d7cffeb098d4401c45efc268907c45efc26393f7e8b8e06040026a10000268b1602005e5f8be55dcb",
+   "disasm": "push bp; mov bp, sp; sub sp, 8; push di; push si; mov bx, 0; mov es, word ptr [0]; mov word ptr [bp - 4], bx; mov word ptr [bp - 2], es; mov word ptr es:[bx], 0; mov di, word ptr [bp + 6]; dec di; jmp 0x8d; mov ax, word ptr es:[bx]; add ax, di; cdq; sub ax, dx; sar ax, 1; mov si, ax; mov cl, 3; shl ax, cl; mov es, word ptr [2]; add ax, word ptr es:[0]; mov dx, word ptr es:[2]; mov bx, 0; mov es, word ptr [4]; mov word ptr [bp - 8], bx; mov word ptr [bp - 6], es; mov word ptr es:[bx], ax; mov word ptr es:[bx + 2], dx; mov es, dx; mov bx, ax; mov al, byte ptr es:[bx + 6]; sub ah, ah; cmp ax, word ptr [bp + 0xa]; jg 0x7f; les bx, ptr [bp - 8]; les bx, ptr es:[bx]; mov al, byte ptr es:[bx + 6]; cmp ax, word ptr [bp + 0xa]; jne 0x84; mov ax, word ptr [bp + 8]; les bx, ptr [bp - 8]; les bx, ptr es:[bx]; cmp word ptr es:[bx + 4], ax; jl 0x84; lea di, [si - 1]; jmp 0x8d; lea ax, [si + 1]; les bx, ptr [bp - 4]; mov word ptr es:[bx], ax; les bx, ptr [bp - 4]; cmp word ptr es:[bx], di; jle 0x20; mov es, word ptr [4]; mov ax, word ptr es:[0]; mov dx, word ptr es:[2]; pop si; pop di; mov sp, bp; pop bp; retf",
+   "segments": {
+    "UNIT_TEXT": {
+     "class": "CODE",
+     "align": "word",
+     "combine": "public",
+     "length": 168,
+     "big": false
+    },
+    "_DATA": {
+     "class": "DATA",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "CONST": {
+     "class": "CONST",
+     "align": "word",
+     "combine": "public",
+     "length": 6,
+     "big": false
+    },
+    "_BSS": {
+     "class": "BSS",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    }
+   },
+   "communals": {},
+   "bindings": {
+    "fixup_target_counts": {
+     "CONST|base16|external|_probe": 1,
+     "CONST|base16|external|_table": 1,
+     "CONST|base16|external|_low": 1,
+     "UNIT_TEXT|offset16|segment|CONST": 4,
+     "UNIT_TEXT|offset16|external|_probe": 3,
+     "UNIT_TEXT|offset16|external|_table": 2,
+     "UNIT_TEXT|offset16|external|_low": 1
+    },
+    "ordered_const_fixups": [
+     {
+      "offset": 4,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_probe",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_probe",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     },
+     {
+      "offset": 2,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_table",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_table",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     },
+     {
+      "offset": 0,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_low",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_low",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     }
+    ],
+    "external_scopes": {
+     "_low": "external",
+     "_probe": "external",
+     "_table": "external",
+     "_find": "external"
+    },
+    "data_publics": []
+   }
+  },
+  {
+   "variant": "goto_no_else",
+   "profile_index": 0,
+   "profile": "msc600ax",
+   "flags": [
+    "/AL",
+    "/Os",
+    "/Oeg",
+    "/Gs",
+    "/Zi"
+   ],
+   "source_sha256": "039d43623ab42a8f9e4f6223ca5229042af97fd3f50bffb2ba370c0badbf04ad",
+   "bytes": "558bec83ec085756bb00008e060000895efc8c46fe26c70700008b7e064feb6d268b0703c7992bc2d1f88bf0b103d3e08e0602002603060000268b160200bb00008e060400895ef88c46fa268907268957028ec28bd8268a47062ae43b460a7f29c45ef826c41f268a47063b460a750f8b4608c45ef826c41f263947047d0b8d4401c45efc268907eb038d7cffc45efc26393f7e8b8e06040026a10000268b1602005e5f8be55dcb",
+   "disasm": "push bp; mov bp, sp; sub sp, 8; push di; push si; mov bx, 0; mov es, word ptr [0]; mov word ptr [bp - 4], bx; mov word ptr [bp - 2], es; mov word ptr es:[bx], 0; mov di, word ptr [bp + 6]; dec di; jmp 0x8d; mov ax, word ptr es:[bx]; add ax, di; cdq; sub ax, dx; sar ax, 1; mov si, ax; mov cl, 3; shl ax, cl; mov es, word ptr [2]; add ax, word ptr es:[0]; mov dx, word ptr es:[2]; mov bx, 0; mov es, word ptr [4]; mov word ptr [bp - 8], bx; mov word ptr [bp - 6], es; mov word ptr es:[bx], ax; mov word ptr es:[bx + 2], dx; mov es, dx; mov bx, ax; mov al, byte ptr es:[bx + 6]; sub ah, ah; cmp ax, word ptr [bp + 0xa]; jg 0x8a; les bx, ptr [bp - 8]; les bx, ptr es:[bx]; mov al, byte ptr es:[bx + 6]; cmp ax, word ptr [bp + 0xa]; jne 0x7f; mov ax, word ptr [bp + 8]; les bx, ptr [bp - 8]; les bx, ptr es:[bx]; cmp word ptr es:[bx + 4], ax; jge 0x8a; lea ax, [si + 1]; les bx, ptr [bp - 4]; mov word ptr es:[bx], ax; jmp 0x8d; lea di, [si - 1]; les bx, ptr [bp - 4]; cmp word ptr es:[bx], di; jle 0x20; mov es, word ptr [4]; mov ax, word ptr es:[0]; mov dx, word ptr es:[2]; pop si; pop di; mov sp, bp; pop bp; retf",
+   "segments": {
+    "UNIT_TEXT": {
+     "class": "CODE",
+     "align": "word",
+     "combine": "public",
+     "length": 168,
+     "big": false
+    },
+    "_DATA": {
+     "class": "DATA",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "CONST": {
+     "class": "CONST",
+     "align": "word",
+     "combine": "public",
+     "length": 6,
+     "big": false
+    },
+    "_BSS": {
+     "class": "BSS",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    }
+   },
+   "communals": {},
+   "bindings": {
+    "fixup_target_counts": {
+     "CONST|base16|external|_probe": 1,
+     "CONST|base16|external|_table": 1,
+     "CONST|base16|external|_low": 1,
+     "UNIT_TEXT|offset16|segment|CONST": 4,
+     "UNIT_TEXT|offset16|external|_probe": 3,
+     "UNIT_TEXT|offset16|external|_table": 2,
+     "UNIT_TEXT|offset16|external|_low": 1
+    },
+    "ordered_const_fixups": [
+     {
+      "offset": 4,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_probe",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_probe",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     },
+     {
+      "offset": 2,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_table",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_table",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     },
+     {
+      "offset": 0,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_low",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_low",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     }
+    ],
+    "external_scopes": {
+     "_low": "external",
+     "_probe": "external",
+     "_table": "external",
+     "_find": "external"
+    },
+    "data_publics": []
+   }
+  },
+  {
+   "variant": "one_condition",
+   "profile_index": 0,
+   "profile": "msc600ax",
+   "flags": [
+    "/AL",
+    "/Os",
+    "/Oeg",
+    "/Gs",
+    "/Zi"
+   ],
+   "source_sha256": "defd4c42a6bffb61d2b29c9b4aebe2c157526197deb13ada653f88e3fd7d6547",
+   "bytes": "558bec83ec085756bb00008e060000895efc8c46fe26c70700008b7e064feb6d268b0703c7992bc2d1f88bf0b103d3e08e0602002603060000268b160200bb00008e060400895ef88c46fa268907268957028ec28bd8268a47062ae43b460a7f29c45ef826c41f268a47063b460a750f8b4608c45ef826c41f263947047d0b8d4401c45efc268907eb038d7cffc45efc26393f7e8b8e06040026a10000268b1602005e5f8be55dcb",
+   "disasm": "push bp; mov bp, sp; sub sp, 8; push di; push si; mov bx, 0; mov es, word ptr [0]; mov word ptr [bp - 4], bx; mov word ptr [bp - 2], es; mov word ptr es:[bx], 0; mov di, word ptr [bp + 6]; dec di; jmp 0x8d; mov ax, word ptr es:[bx]; add ax, di; cdq; sub ax, dx; sar ax, 1; mov si, ax; mov cl, 3; shl ax, cl; mov es, word ptr [2]; add ax, word ptr es:[0]; mov dx, word ptr es:[2]; mov bx, 0; mov es, word ptr [4]; mov word ptr [bp - 8], bx; mov word ptr [bp - 6], es; mov word ptr es:[bx], ax; mov word ptr es:[bx + 2], dx; mov es, dx; mov bx, ax; mov al, byte ptr es:[bx + 6]; sub ah, ah; cmp ax, word ptr [bp + 0xa]; jg 0x8a; les bx, ptr [bp - 8]; les bx, ptr es:[bx]; mov al, byte ptr es:[bx + 6]; cmp ax, word ptr [bp + 0xa]; jne 0x7f; mov ax, word ptr [bp + 8]; les bx, ptr [bp - 8]; les bx, ptr es:[bx]; cmp word ptr es:[bx + 4], ax; jge 0x8a; lea ax, [si + 1]; les bx, ptr [bp - 4]; mov word ptr es:[bx], ax; jmp 0x8d; lea di, [si - 1]; les bx, ptr [bp - 4]; cmp word ptr es:[bx], di; jle 0x20; mov es, word ptr [4]; mov ax, word ptr es:[0]; mov dx, word ptr es:[2]; pop si; pop di; mov sp, bp; pop bp; retf",
+   "segments": {
+    "UNIT_TEXT": {
+     "class": "CODE",
+     "align": "word",
+     "combine": "public",
+     "length": 168,
+     "big": false
+    },
+    "_DATA": {
+     "class": "DATA",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "CONST": {
+     "class": "CONST",
+     "align": "word",
+     "combine": "public",
+     "length": 6,
+     "big": false
+    },
+    "_BSS": {
+     "class": "BSS",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    }
+   },
+   "communals": {},
+   "bindings": {
+    "fixup_target_counts": {
+     "CONST|base16|external|_probe": 1,
+     "CONST|base16|external|_table": 1,
+     "CONST|base16|external|_low": 1,
+     "UNIT_TEXT|offset16|external|_probe": 3,
+     "UNIT_TEXT|offset16|segment|CONST": 4,
+     "UNIT_TEXT|offset16|external|_table": 2,
+     "UNIT_TEXT|offset16|external|_low": 1
+    },
+    "ordered_const_fixups": [
+     {
+      "offset": 4,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_probe",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_probe",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     },
+     {
+      "offset": 2,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_table",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_table",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     },
+     {
+      "offset": 0,
+      "width": 2,
+      "loc": "base16",
+      "target_kind": "external",
+      "target": "_low",
+      "target_method": 2,
+      "frame_kind": "target",
+      "frame": "_low",
+      "frame_method": 5,
+      "encoded_addend": "0000"
+     }
+    ],
+    "external_scopes": {
+     "_low": "external",
+     "_probe": "external",
+     "_table": "external",
+     "_find": "external"
+    },
+    "data_publics": []
+   }
+  }
+ ],
+ "checks": [
+  {
+   "check": "goto_else@0",
+   "needle": "jl 0x84; lea di, [si - 1]; jmp 0x8d; lea ax, [si + 1]",
+   "ok": true
+  },
+  {
+   "check": "goto_no_else@0",
+   "needle": "jge 0x8a; lea ax, [si + 1]; les bx, ptr [bp - 4]; mov word ptr es:[bx], ax; jmp 0x8d; lea di, [si - 1]",
+   "ok": true
+  },
+  {
+   "check": "one_condition@0",
+   "needle": "jge 0x8a; lea ax, [si + 1]; les bx, ptr [bp - 4]; mov word ptr es:[bx], ax; jmp 0x8d; lea di, [si - 1]",
+   "ok": true
+  }
+ ],
+ "all_checks_pass": true
+}

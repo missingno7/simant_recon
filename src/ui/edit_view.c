@@ -982,8 +982,8 @@ noscent:
 
 extern unsigned char far edit_cached_terrain_tiles[30 * 40];
 
-/* STEERED: the point retains two frame words though only y is read.
- * Copying y through i selects the early DI load; original locals are unknown. */
+/* STEERED: copying y through i selects the early DI load; the original locals are unknown.
+ * The aggregate point keeps two frame words; one line holds both coordinates (/Zi records). */
 
 /*
  * Recompute a viewport tile and redraw changed imagery, preserving the deferred-cache
@@ -997,7 +997,7 @@ void far edit_redraw_changed_tile(int x, int y)
 
     i = y;
     row = i;
-    absolute.y = MapPnt.y + row;
+    absolute.x = MapPnt.x + x; absolute.y = MapPnt.y + row;
     if (x < 0 || row < 0 || x >= 40 || row >= 30)
         return;
     if (absolute.y > 0x3f)

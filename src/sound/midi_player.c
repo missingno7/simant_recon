@@ -5,7 +5,6 @@
  * DOS: resident code; segment 284A; partial original translation unit.
  * Windows: GR, from recorded function pairs in the Windows symbol inventory.
  * Build profile: msc600ax; /AL /Os /Oe /Og /Gs /Zi.
- * Functions not yet exact: snd_song_read_be16.
  *
  * Descriptive symbol notes from DOS (names are ours):
  * snd_song_finished_noop: root:284A:0324 is one RETF; snd_song_schedule_next_track calls it
@@ -133,18 +132,26 @@ void far StopSong(void)
 }
 
 
-extern int far midi_header_division;
 extern long far midi_track_event_ticks[];
 extern unsigned char far midi_track_status[];
 extern long far midi_tick_delay_scale;
 extern void far snd_stop_instrument_note(int program, int note);
 extern void far snd_start_instrument_note(int bank, int program, int note, int velocity);
 /*
- * Read two song bytes in big-endian order without changing a track cursor.
+ * Read two song bytes in big-endian order at a song offset (no track cursor changes).
+ * The parameter is a based pointer, not an int offset: only stepping the pointer
+ * parameter between the two reads keeps the first byte in an int register and gives
+ * the original byte merge (MOV CH,AL) with the [BX+1] load; every int-offset spelling
+ * tried either folds the shift into the load or increments BX (FWD-1).
+ * The statement split is byte-equivalent to `v = *p; p++;` and to `|` for `+`.
  */
-int far snd_song_read_be16(int off)
+int far snd_song_read_be16(unsigned char _based(midi_song_data_segment) *p)
 {
-    return SONG(off) << 8 | SONG(off + 1);
+    int v;
+
+    v = *p++;
+    v = (v << 8) + *p;
+    return v;
 }
 
 
@@ -214,6 +221,11 @@ void far snd_song_set_volume(unsigned volume)
 }
 
 
+/* Declared at its first use: the based-pointer reader above adds one identifier, and this
+ * placement restores the identifier numbering that the exact snd_song_schedule_next_track
+ * requires (layout-inferred, docs/codegen-rules.md modulo-17 declaration numbers). */
+extern int far midi_header_division;
+
 /*
  * Read the song header and initialize track positions, times and status bytes.
  */
@@ -223,8 +235,8 @@ void far snd_song_initialize_tracks(void)
     int i;
 
     len = snd_song_read_be32(4);
-    midi_track_count = snd_song_read_be16(10);
-    midi_header_division = snd_song_read_be16(12);
+    midi_track_count = snd_song_read_be16(SONGP(10));
+    midi_header_division = snd_song_read_be16(SONGP(12));
     snd_song_index_track_chunks(midi_track_count, len + 8);
     for (i = 0; i < midi_track_count; i++) {
         midi_active_offset_pointer = &midi_track_offsets[i];

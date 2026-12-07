@@ -1,0 +1,27 @@
+{
+ "id": "GOTO-1",
+ "question": "Does an else after 'if (c) goto L;' change block layout under MSC 6.00AX /Os /Oeg? Positive control root:1986 FindIndex (worker opus-memory): in a binary-search loop, 'if (A) goto high; else if (B || C) { low = mid + 1; continue; } high: top = mid - 1;' compiles B||C with jumps to the lower-bound block and falls through into the upper-bound block (jg high; jne low; jl low; high: ...; low: ...), the original order. Negative contrasts: the same statements without the else, and the single condition 'if (A || (B' && C')) top = mid - 1; else low = mid + 1;', place the lower-bound block first (jg high; jne low; jge high; low: ...; high: ...).",
+ "header": "typedef struct { char far *data; int id; unsigned char kind; unsigned char spare; } Entry;\nextern int far low;\nextern Entry far * far probe;\nextern Entry far * far table;\n",
+ "variants": {
+  "goto_else": "Entry far * far find(int count, int id, int kind)\n{\n    int mid;\n    int top;\n\n    low = 0;\n    top = count - 1;\n    while (low <= top) {\n        mid = (low + top) / 2;\n        probe = &table[mid];\n        if (probe->kind > kind)\n            goto high;\n        else if (probe->kind != kind || probe->id < id) {\n            low = mid + 1;\n            continue;\n        }\nhigh:\n        top = mid - 1;\n    }\n    return probe;\n}\n",
+  "goto_no_else": "Entry far * far find(int count, int id, int kind)\n{\n    int mid;\n    int top;\n\n    low = 0;\n    top = count - 1;\n    while (low <= top) {\n        mid = (low + top) / 2;\n        probe = &table[mid];\n        if (probe->kind > kind)\n            goto high;\n        if (probe->kind != kind || probe->id < id) {\n            low = mid + 1;\n            continue;\n        }\nhigh:\n        top = mid - 1;\n    }\n    return probe;\n}\n",
+  "one_condition": "Entry far * far find(int count, int id, int kind)\n{\n    int mid;\n    int top;\n\n    low = 0;\n    top = count - 1;\n    while (low <= top) {\n        mid = (low + top) / 2;\n        probe = &table[mid];\n        if (probe->kind > kind || (probe->kind == kind && probe->id >= id))\n            top = mid - 1;\n        else\n            low = mid + 1;\n    }\n    return probe;\n}\n"
+ },
+ "profiles": [
+  {
+   "profile": "msc600ax",
+   "flags": [
+    "/AL",
+    "/Os",
+    "/Oeg",
+    "/Gs",
+    "/Zi"
+   ]
+  }
+ ],
+ "expect": {
+  "goto_else@0": "jl 0x84; lea di, [si - 1]; jmp 0x8d; lea ax, [si + 1]",
+  "goto_no_else@0": "jge 0x8a; lea ax, [si + 1]; les bx, ptr [bp - 4]; mov word ptr es:[bx], ax; jmp 0x8d; lea di, [si - 1]",
+  "one_condition@0": "jge 0x8a; lea ax, [si + 1]; les bx, ptr [bp - 4]; mov word ptr es:[bx], ax; jmp 0x8d; lea di, [si - 1]"
+ }
+}

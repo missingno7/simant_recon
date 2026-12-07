@@ -1,0 +1,31 @@
+{
+ "id": "FWD-1",
+ "question": "Under /Oe /Og, a byte read into an int local is normally substituted into the next statement, where (byte << 8) + byte fuses the shift into the load (MOV AH,mem; SUB AL,AL ... OR/ADD AX,CX). Does stepping a based-pointer PARAMETER between the two reads keep the first byte as a zero-extended int (MOV AL,mem; SUB AH,AH) and give the byte merge MOV CH,AL with the second load at [BX+1]? Positive: snd_song_read_be16 (root:284A:0138). Contrasts: the same statements on a local pointer copied from an int offset, an int offset stepped between the reads, and one expression.",
+ "header": "static _segment seg;\nvoid far set_seg(_segment s) { seg = s; }\n",
+ "variants": {
+  "param_step": "int far f(unsigned char _based(seg) *p)\n{\n    int v;\n\n    v = *p++;\n    v = (v << 8) + *p;\n    return v;\n}\n",
+  "param_step_stmt": "int far f(unsigned char _based(seg) *p)\n{\n    int v;\n\n    v = *p;\n    p++;\n    v = (v << 8) | *p;\n    return v;\n}\n",
+  "local_step": "int far f(int off)\n{\n    unsigned char _based(seg) *p;\n    int v;\n\n    p = (unsigned char _based(seg) *)off;\n    v = *p++;\n    v = (v << 8) + *p;\n    return v;\n}\n",
+  "int_step": "int far f(int off)\n{\n    int v;\n\n    v = *(unsigned char _based(seg) *)off++;\n    v = (v << 8) + *(unsigned char _based(seg) *)off++;\n    return v;\n}\n",
+  "param_expr": "int far f(unsigned char _based(seg) *p)\n{\n    return p[0] << 8 | p[1];\n}\n"
+ },
+ "profiles": [
+  {
+   "profile": "msc600ax",
+   "flags": [
+    "/AL",
+    "/Os",
+    "/Oe",
+    "/Og",
+    "/Gs"
+   ]
+  }
+ ],
+ "expect": {
+  "param_step@0": "mov al, byte ptr es:[bx]; sub ah, ah; mov cl, byte ptr es:[bx + 1]; mov ch, al; mov ax, cx",
+  "param_step_stmt@0": "mov al, byte ptr es:[bx]; sub ah, ah; mov cl, byte ptr es:[bx + 1]; mov ch, al; mov ax, cx",
+  "local_step@0": "mov ah, byte ptr es:[bx]; sub al, al; mov cl, byte ptr es:[bx + 1]; sub ch, ch; add ax, cx",
+  "int_step@0": "mov al, byte ptr es:[bx]; sub ah, ah; inc bx; mov cl, byte ptr es:[bx]; mov ch, al",
+  "param_expr@0": "mov ah, byte ptr es:[bx]; sub al, al; mov cl, byte ptr es:[bx + 1]; sub ch, ch; or ax, cx"
+ }
+}

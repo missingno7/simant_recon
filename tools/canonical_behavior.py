@@ -144,7 +144,7 @@ MUTATIONS = {
     'win_DrawBitMap': ('GPutPic(x, y, (char far *)pic + 8);', 'GPutPic(x, y, (char far *)pic + 9);'),
     'snd_opl_set_note_level': ('snd_opl_write(voice + 0xa0, opl_semitone_f_numbers[note % 12]);',
                    'snd_opl_write(voice + 0xa1, opl_semitone_f_numbers[note % 12]);'),
-    'snd_song_read_be16': ('return SONG(off) << 8 | SONG(off + 1);', 'return SONG(off + 1) << 8 | SONG(off);'),
+    'snd_song_read_be16': ('v = (v << 8) + *p;', 'v = (*p << 8) + v;'),
     'snd_ps1_set_note': ('snd_port_write_byte(0x205, f >> 4);', 'snd_port_write_byte(0x205, (f >> 4) ^ 1);'),
     'menu_track_popup': ('k = (k + 1) % nItems;', 'k = (k + 2) % nItems;'),
     'DrawMapCursor': ('mapXsize * MapPnt[0]', 'mapXsize * MapPnt[1]'),

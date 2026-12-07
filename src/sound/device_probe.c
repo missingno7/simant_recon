@@ -186,8 +186,8 @@ int far snd_probe_mpu_reset(void)
 {
     int i;
     int tries;
-    int ok;
-    int ready;
+    unsigned ok;
+    unsigned ready;
 
     ok = 0;
     ready = 0;
@@ -202,7 +202,7 @@ int far snd_probe_mpu_reset(void)
 write_ready:
     if (ok) {
         snd_port_write_byte(PORT_MPU_STATUS_COMMAND, 0xff);
-        for (tries = 0; tries < 3 && ((unsigned)ok >= 0); tries++) {
+        for (tries = 0; tries < 3 && ok >= 0; tries++) {
             for (i = 0; i < 5000; i++) {
                 if (!(snd_port_read_byte(PORT_MPU_STATUS_COMMAND) & 0x80)) {
                     ready = 1;
@@ -220,7 +220,9 @@ read_ready:
     return 0;
 }
 
-/* snd_probe_mpu_reset is STEERED: the folded unsigned flag check retains the original
- * stack homes. The eliminated original expression is unknown; LIFE-1 keeps
- * the whole-module positive and negative controls. The two polling continuation
+/* snd_probe_mpu_reset is STEERED: the always-true `ok >= 0` retry condition keeps the
+ * flag live through the retry loop, so its frame word is not shared with tries (LIFE-1).
+ * The eliminated original expression is unknown. Both flags must have one type: with
+ * `unsigned ok` and `int ready` the two zero stores are no longer one SUB AX,AX.
+ * The two polling continuation
  * labels are inferred from relocation record boundaries (ZI-2). */

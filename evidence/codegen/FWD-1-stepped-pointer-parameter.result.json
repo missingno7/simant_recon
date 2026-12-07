@@ -1,0 +1,319 @@
+{
+ "id": "FWD-1",
+ "question": "Under /Oe /Og, a byte read into an int local is normally substituted into the next statement, where (byte << 8) + byte fuses the shift into the load (MOV AH,mem; SUB AL,AL ... OR/ADD AX,CX). Does stepping a based-pointer PARAMETER between the two reads keep the first byte as a zero-extended int (MOV AL,mem; SUB AH,AH) and give the byte merge MOV CH,AL with the second load at [BX+1]? Positive: snd_song_read_be16 (root:284A:0138). Contrasts: the same statements on a local pointer copied from an int offset, an int offset stepped between the reads, and one expression.",
+ "results": [
+  {
+   "variant": "param_step",
+   "profile_index": 0,
+   "profile": "msc600ax",
+   "flags": [
+    "/AL",
+    "/Os",
+    "/Oe",
+    "/Og",
+    "/Gs"
+   ],
+   "source_sha256": "f49e7e58026d892b57dbe4ece1fddc8ae4585f8116f3c13a9fd4fb74b5c0ebc3",
+   "bytes": "558bec8b4606a300005dcb558bec8e0600008b5e06268a072ae4268a4f018ae88bc15dcb",
+   "disasm": "push bp; mov bp, sp; mov ax, word ptr [bp + 6]; mov word ptr [0], ax; pop bp; retf; push bp; mov bp, sp; mov es, word ptr [0]; mov bx, word ptr [bp + 6]; mov al, byte ptr es:[bx]; sub ah, ah; mov cl, byte ptr es:[bx + 1]; mov ch, al; mov ax, cx; pop bp; retf",
+   "segments": {
+    "UNIT_TEXT": {
+     "class": "CODE",
+     "align": "word",
+     "combine": "public",
+     "length": 36,
+     "big": false
+    },
+    "_DATA": {
+     "class": "DATA",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "CONST": {
+     "class": "CONST",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "_BSS": {
+     "class": "BSS",
+     "align": "word",
+     "combine": "public",
+     "length": 2,
+     "big": false
+    }
+   },
+   "communals": {},
+   "bindings": {
+    "fixup_target_counts": {
+     "UNIT_TEXT|offset16|segment|_BSS": 2
+    },
+    "ordered_const_fixups": [],
+    "external_scopes": {
+     "_set_seg": "external",
+     "_f": "external"
+    },
+    "data_publics": []
+   }
+  },
+  {
+   "variant": "param_step_stmt",
+   "profile_index": 0,
+   "profile": "msc600ax",
+   "flags": [
+    "/AL",
+    "/Os",
+    "/Oe",
+    "/Og",
+    "/Gs"
+   ],
+   "source_sha256": "75335aaaa24bd81147586e685c5960c2dec5cd53fa599f057bff7b6467b0be76",
+   "bytes": "558bec8b4606a300005dcb558bec8e0600008b5e06268a072ae4268a4f018ae88bc15dcb",
+   "disasm": "push bp; mov bp, sp; mov ax, word ptr [bp + 6]; mov word ptr [0], ax; pop bp; retf; push bp; mov bp, sp; mov es, word ptr [0]; mov bx, word ptr [bp + 6]; mov al, byte ptr es:[bx]; sub ah, ah; mov cl, byte ptr es:[bx + 1]; mov ch, al; mov ax, cx; pop bp; retf",
+   "segments": {
+    "UNIT_TEXT": {
+     "class": "CODE",
+     "align": "word",
+     "combine": "public",
+     "length": 36,
+     "big": false
+    },
+    "_DATA": {
+     "class": "DATA",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "CONST": {
+     "class": "CONST",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "_BSS": {
+     "class": "BSS",
+     "align": "word",
+     "combine": "public",
+     "length": 2,
+     "big": false
+    }
+   },
+   "communals": {},
+   "bindings": {
+    "fixup_target_counts": {
+     "UNIT_TEXT|offset16|segment|_BSS": 2
+    },
+    "ordered_const_fixups": [],
+    "external_scopes": {
+     "_set_seg": "external",
+     "_f": "external"
+    },
+    "data_publics": []
+   }
+  },
+  {
+   "variant": "local_step",
+   "profile_index": 0,
+   "profile": "msc600ax",
+   "flags": [
+    "/AL",
+    "/Os",
+    "/Oe",
+    "/Og",
+    "/Gs"
+   ],
+   "source_sha256": "f4bc634e2b6f89225c33e0bec03449433def5bc02a83c22288ee1c8bd8cbdb7a",
+   "bytes": "558bec8b4606a300005dcb558bec8e0600008b5e06268a272ac0268a4f012aed03c15dcb",
+   "disasm": "push bp; mov bp, sp; mov ax, word ptr [bp + 6]; mov word ptr [0], ax; pop bp; retf; push bp; mov bp, sp; mov es, word ptr [0]; mov bx, word ptr [bp + 6]; mov ah, byte ptr es:[bx]; sub al, al; mov cl, byte ptr es:[bx + 1]; sub ch, ch; add ax, cx; pop bp; retf",
+   "segments": {
+    "UNIT_TEXT": {
+     "class": "CODE",
+     "align": "word",
+     "combine": "public",
+     "length": 36,
+     "big": false
+    },
+    "_DATA": {
+     "class": "DATA",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "CONST": {
+     "class": "CONST",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "_BSS": {
+     "class": "BSS",
+     "align": "word",
+     "combine": "public",
+     "length": 2,
+     "big": false
+    }
+   },
+   "communals": {},
+   "bindings": {
+    "fixup_target_counts": {
+     "UNIT_TEXT|offset16|segment|_BSS": 2
+    },
+    "ordered_const_fixups": [],
+    "external_scopes": {
+     "_set_seg": "external",
+     "_f": "external"
+    },
+    "data_publics": []
+   }
+  },
+  {
+   "variant": "int_step",
+   "profile_index": 0,
+   "profile": "msc600ax",
+   "flags": [
+    "/AL",
+    "/Os",
+    "/Oe",
+    "/Og",
+    "/Gs"
+   ],
+   "source_sha256": "8b5e79141c02a8859e09d268389062759c584dc97b31235d4634cf3cf38be9a9",
+   "bytes": "558bec8b4606a300005dcb558bec8e0600008b5e06268a072ae443268a0f8ae88bc15dcb",
+   "disasm": "push bp; mov bp, sp; mov ax, word ptr [bp + 6]; mov word ptr [0], ax; pop bp; retf; push bp; mov bp, sp; mov es, word ptr [0]; mov bx, word ptr [bp + 6]; mov al, byte ptr es:[bx]; sub ah, ah; inc bx; mov cl, byte ptr es:[bx]; mov ch, al; mov ax, cx; pop bp; retf",
+   "segments": {
+    "UNIT_TEXT": {
+     "class": "CODE",
+     "align": "word",
+     "combine": "public",
+     "length": 36,
+     "big": false
+    },
+    "_DATA": {
+     "class": "DATA",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "CONST": {
+     "class": "CONST",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "_BSS": {
+     "class": "BSS",
+     "align": "word",
+     "combine": "public",
+     "length": 2,
+     "big": false
+    }
+   },
+   "communals": {},
+   "bindings": {
+    "fixup_target_counts": {
+     "UNIT_TEXT|offset16|segment|_BSS": 2
+    },
+    "ordered_const_fixups": [],
+    "external_scopes": {
+     "_set_seg": "external",
+     "_f": "external"
+    },
+    "data_publics": []
+   }
+  },
+  {
+   "variant": "param_expr",
+   "profile_index": 0,
+   "profile": "msc600ax",
+   "flags": [
+    "/AL",
+    "/Os",
+    "/Oe",
+    "/Og",
+    "/Gs"
+   ],
+   "source_sha256": "3fb2803e318693d9ed6043bf5e836baa1715230724e051256ad599c281fac652",
+   "bytes": "558bec8b4606a300005dcb558bec8e0600008b5e06268a272ac0268a4f012aed0bc15dcb",
+   "disasm": "push bp; mov bp, sp; mov ax, word ptr [bp + 6]; mov word ptr [0], ax; pop bp; retf; push bp; mov bp, sp; mov es, word ptr [0]; mov bx, word ptr [bp + 6]; mov ah, byte ptr es:[bx]; sub al, al; mov cl, byte ptr es:[bx + 1]; sub ch, ch; or ax, cx; pop bp; retf",
+   "segments": {
+    "UNIT_TEXT": {
+     "class": "CODE",
+     "align": "word",
+     "combine": "public",
+     "length": 36,
+     "big": false
+    },
+    "_DATA": {
+     "class": "DATA",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "CONST": {
+     "class": "CONST",
+     "align": "word",
+     "combine": "public",
+     "length": 0,
+     "big": false
+    },
+    "_BSS": {
+     "class": "BSS",
+     "align": "word",
+     "combine": "public",
+     "length": 2,
+     "big": false
+    }
+   },
+   "communals": {},
+   "bindings": {
+    "fixup_target_counts": {
+     "UNIT_TEXT|offset16|segment|_BSS": 2
+    },
+    "ordered_const_fixups": [],
+    "external_scopes": {
+     "_set_seg": "external",
+     "_f": "external"
+    },
+    "data_publics": []
+   }
+  }
+ ],
+ "checks": [
+  {
+   "check": "param_step@0",
+   "needle": "mov al, byte ptr es:[bx]; sub ah, ah; mov cl, byte ptr es:[bx + 1]; mov ch, al; mov ax, cx",
+   "ok": true
+  },
+  {
+   "check": "param_step_stmt@0",
+   "needle": "mov al, byte ptr es:[bx]; sub ah, ah; mov cl, byte ptr es:[bx + 1]; mov ch, al; mov ax, cx",
+   "ok": true
+  },
+  {
+   "check": "local_step@0",
+   "needle": "mov ah, byte ptr es:[bx]; sub al, al; mov cl, byte ptr es:[bx + 1]; sub ch, ch; add ax, cx",
+   "ok": true
+  },
+  {
+   "check": "int_step@0",
+   "needle": "mov al, byte ptr es:[bx]; sub ah, ah; inc bx; mov cl, byte ptr es:[bx]; mov ch, al",
+   "ok": true
+  },
+  {
+   "check": "param_expr@0",
+   "needle": "mov ah, byte ptr es:[bx]; sub al, al; mov cl, byte ptr es:[bx + 1]; sub ch, ch; or ax, cx",
+   "ok": true
+  }
+ ],
+ "all_checks_pass": true
+}
