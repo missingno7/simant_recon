@@ -90,6 +90,13 @@ instruction `line` retain review-time coordinates in generated/expanded inputs;
 they are not current canonical citations. Instruction offsets and the fresh
 retained MSC listings reproduce those witnesses independently of line numbers.
 
+Reviewed refresh, 2026-12-07: d3ba9b8a inserted one statement
+(`absolute.x = MapPnt.x + x`) in `edit_redraw_changed_tile`, which owns no region,
+so the token gate refused `src/ui/edit_view.c`. `DrawSpider` and `DrawCurBalloons`
+were checked definition-equal to the pinned revision, then the same
+`census.refresh_contract` reproduced an identical census and all 17 module
+objects and witnesses; only the edit_view source digests changed.
+
 The production-object regression traces `AddRandAntLion` calls to the real RNG:
 **65, 64, 33, 32**. Its negative control regenerates and compiles the same whole
 TU, with only sequencing disabled, and requires the old **64, 65, 32, 33** trace.

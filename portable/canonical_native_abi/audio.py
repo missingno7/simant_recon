@@ -35,10 +35,15 @@ def _convert_29f0(source: str) -> tuple[str, dict[str, Any]]:
 
 def _convert_284a(source: str) -> tuple[str, dict[str, Any]]:
     original_songp = source.count('SONGP(')
-    if original_songp != 6:
-        raise ValueError(f'm284A: expected six SONGP source forms, found {original_songp}')
+    if original_songp != 8:
+        raise ValueError(f'm284A: expected eight SONGP source forms, found {original_songp}')
     output = source
     output = _replace_once(output, '#define SONGP(off) ((unsigned char _based(midi_song_data_segment) *)(off))\n#define SONG(off) (*SONGP(off))', '#define SONG(off) (*dos_audio_song_span((uint8_t *)midi_song_data_segment, (size_t)(uint16_t)midi_song_data_bytes, (uint16_t)(off), 1u))', 'm284A based song macros')
+    # A based pointer is the 16-bit offset in midi_song_data_segment: the parameter
+    # keeps that offset (pointer steps wrap like uint16_t) and reads go through SONG.
+    output = _replace_once(output, 'int far snd_song_read_be16(unsigned char _based(midi_song_data_segment) *p)\n{\n    int v;\n\n    v = *p++;\n    v = (v << 8) + *p;\n    return v;\n}', 'int far snd_song_read_be16(uint16_t p)\n{\n    int v;\n\n    v = SONG(p++);\n    v = (v << 8) + SONG(p);\n    return v;\n}', 'm284A based song offset parameter')
+    for offset in ('10', '12'):
+        output = _replace_once(output, f'snd_song_read_be16(SONGP({offset}))', f'snd_song_read_be16({offset})', 'm284A based song offset argument')
     output = output.replace('SONGP(*midi_active_offset_pointer)[1]', '((SONG(*midi_active_offset_pointer + 1)))')
     output = output.replace('SONGP(pos)[0]', 'SONG(pos)')
     output = output.replace('SONGP(pos)[1]', 'SONG(pos + 1)')
@@ -54,7 +59,7 @@ def _convert_284a(source: str) -> tuple[str, dict[str, Any]]:
     if re.search(r'\b(?:_segment|_based)\b', output):
         raise AssertionError('m284A segment-only pointer residue')
     output = '#include "portable/whole_program/platform/audio.h"\n\n' + output
-    return (output, {'transformed_accesses': original_songp, 'handle_base': 'midi_song_data_segment is the native pointer stored in *midi_song_data_handle after snd_load_song_resources locks the handle', 'record_bound': 'mem_Size returns long in m171C, but m284A declares the call as int and stores it in int midi_song_data_bytes; the source-visible bound is therefore the returned low 16 bits. The host span uses that same uint16_t size and checks each source offset at width 1.', 'invalid_offset_boundary': 'dos_audio_host_song_bounds_fault is called instead of dereferencing outside the recorded song allocation', 'leaves_unprovided': ['dos_audio_host_song_bounds_fault']})
+    return (output, {'transformed_accesses': original_songp, 'based_offset_parameter': 'snd_song_read_be16 receives the based pointer as its uint16_t segment offset; its two byte reads use SONG at that offset and the next', 'handle_base': 'midi_song_data_segment is the native pointer stored in *midi_song_data_handle after snd_load_song_resources locks the handle', 'record_bound': 'mem_Size returns long in m171C, but m284A declares the call as int and stores it in int midi_song_data_bytes; the source-visible bound is therefore the returned low 16 bits. The host span uses that same uint16_t size and checks each source offset at width 1.', 'invalid_offset_boundary': 'dos_audio_host_song_bounds_fault is called instead of dereferencing outside the recorded song allocation', 'leaves_unprovided': ['dos_audio_host_song_bounds_fault']})
 
 def _convert_277e_pointer(source: str) -> tuple[str, dict[str, Any]]:
     output = _replace_once(source, 'struct Voice {\n    int a;\n    long b;\n};', 'struct Voice {\n    int a;\n    void *b;\n};', 'm277E voice table pointer')

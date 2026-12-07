@@ -182,3 +182,23 @@ The tool rejects a changed baseline, missing classifications/reasons, changed
 sites or coordinates, automatic declarations, source pins, converted inventory,
 GCC warnings or classification counts before writing. Without that option the
 ordinary census command checks the published review and does not refresh it.
+
+## Census refresh, 2026-12-07 (after d3ba9b8a)
+
+Five canonical sources changed. The fresh census of all 183 canonical and 183
+converted TUs reproduces every one of the 583 canonical and 625 converted sites
+with identical coordinates, classifications and reasons, and the identical GCC
+inventory (182 TUs, 46 warning emissions). No site was added, retired or
+reclassified. Only the declaration/source-digest inventory changed:
+
+* `midi_player.c`: one new declaration, `snd_song_read_be16/v` (`int`). Its only
+  definition `v = *p++` precedes the read in `v = (v << 8) + *p`; the census
+  finds no site. Every other declaration moves by line only. The based-pointer
+  parameter is not automatic storage in the census; the port converts it to its
+  `uint16_t` segment offset (`canonical_native_abi/audio.py`, m284A).
+* `device_probe.c`: `snd_probe_mpu_reset/ok` and `/ready` change from `int` to
+  `unsigned`; both are stored zero at entry before any read.
+* `midi_voices.c`: four declarations move by line (comment only).
+* `database_index.c` (`FindIndex` control flow) and `edit_view.c`
+  (`edit_redraw_changed_tile` also stores `absolute.x`): source digests only;
+  neither function owns a site before or after.

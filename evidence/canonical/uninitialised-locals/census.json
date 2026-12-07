@@ -13079,7 +13079,7 @@
     },
     {
       "source": "src/ui/edit_view.c",
-      "source_sha256": "6f40e426594d0cc3860f2088b04f59aa55b324d76a0255c076abafb5e956a5eb",
+      "source_sha256": "45ca05a8324a8f542c15fcf8fb28ce2037914094daf46fb98d58974573be2603",
       "declarations": [
         {
           "function": "ZapEuMapAt",
@@ -18155,7 +18155,7 @@
     },
     {
       "source": "src/resources/database_index.c",
-      "source_sha256": "0744e5e7a492e077af6d066bda5421d882c35bf0ccb0444c576c61f0b7c2b4c5",
+      "source_sha256": "cff6bbf3f67a41fecf2f9044aca5051918745406b7e04804abfb54351499b496",
       "declarations": [
         {
           "function": "OpenIndex",
@@ -22528,127 +22528,133 @@
     },
     {
       "source": "src/sound/midi_player.c",
-      "source_sha256": "d4d878801883e32cfdd469190e6db142e0de65d18718004c1bf02bb30b473840",
+      "source_sha256": "d7654dc3b73187cea2782a4a8acaef5cc383e79bd20a24fd2c7ca45660fc5053",
       "declarations": [
         {
           "function": "snd_load_and_start_song",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 107
+          "line": 106
+        },
+        {
+          "function": "snd_song_read_be16",
+          "object": "v",
+          "declaration": "int16_t v",
+          "line": 161
         },
         {
           "function": "snd_song_read_be32",
           "object": "v",
           "declaration": "int32_t v",
-          "line": 167
+          "line": 174
         },
         {
           "function": "snd_song_read_be32",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 168
+          "line": 175
         },
         {
           "function": "snd_song_index_track_chunks",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 183
+          "line": 190
         },
         {
           "function": "snd_song_index_track_chunks",
           "object": "len",
           "declaration": "int32_t len",
-          "line": 184
+          "line": 191
         },
         {
           "function": "snd_song_read_varlen",
           "object": "v",
           "declaration": "int32_t v",
-          "line": 203
+          "line": 210
         },
         {
           "function": "snd_song_read_varlen",
           "object": "c",
           "declaration": "uint8_t c",
-          "line": 204
+          "line": 211
         },
         {
           "function": "snd_song_read_varlen",
           "object": "pos",
           "declaration": "int16_t pos",
-          "line": 205
+          "line": 212
         },
         {
           "function": "snd_song_initialize_tracks",
           "object": "len",
           "declaration": "int32_t len",
-          "line": 233
+          "line": 245
         },
         {
           "function": "snd_song_initialize_tracks",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 234
+          "line": 246
         },
         {
           "function": "snd_song_set_tempo",
           "object": "v",
           "declaration": "int32_t v",
-          "line": 279
+          "line": 291
         },
         {
           "function": "snd_song_schedule_next_track",
           "object": "delta",
           "declaration": "int32_t delta",
-          "line": 293
+          "line": 305
         },
         {
           "function": "snd_song_schedule_next_track",
           "object": "t",
           "declaration": "int32_t t",
-          "line": 294
+          "line": 306
         },
         {
           "function": "snd_song_schedule_next_track",
           "object": "best",
           "declaration": "int16_t best",
-          "line": 295
+          "line": 307
         },
         {
           "function": "snd_song_schedule_next_track",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 296
+          "line": 308
         },
         {
           "function": "snd_song_dispatch_channel_event",
           "object": "type",
           "declaration": "int16_t type",
-          "line": 354
+          "line": 366
         },
         {
           "function": "snd_song_dispatch_channel_event",
           "object": "chan",
           "declaration": "int16_t chan",
-          "line": 355
+          "line": 367
         },
         {
           "function": "snd_song_dispatch_meta_event",
           "object": "tempo",
           "declaration": "int32_t tempo",
-          "line": 380
+          "line": 392
         },
         {
           "function": "snd_song_dispatch_meta_event",
           "object": "pos",
           "declaration": "int16_t pos",
-          "line": 381
+          "line": 393
         },
         {
           "function": "snd_song_process_due_events",
           "object": "r",
           "declaration": "int16_t r",
-          "line": 411
+          "line": 423
         }
       ]
     },
@@ -22720,7 +22726,7 @@
     },
     {
       "source": "src/sound/device_probe.c",
-      "source_sha256": "b4e6c3d1baf615ddc52468a420acc8eb03a286e7600745fda12100992a787776",
+      "source_sha256": "1ed92e1249868179df5904d84e02919aadaee941b5f5271c9c9ec3566927b339",
       "declarations": [
         {
           "function": "snd_probe_preferred_device",
@@ -22785,20 +22791,20 @@
         {
           "function": "snd_probe_mpu_reset",
           "object": "ok",
-          "declaration": "int16_t ok",
+          "declaration": "uint16_t ok",
           "line": 254
         },
         {
           "function": "snd_probe_mpu_reset",
           "object": "ready",
-          "declaration": "int16_t ready",
+          "declaration": "uint16_t ready",
           "line": 255
         }
       ]
     },
     {
       "source": "src/sound/midi_voices.c",
-      "source_sha256": "403d1a500a74ee53837c75c286be5e20c5e9c331e77a72c652b67647079d5a03",
+      "source_sha256": "ffb930734bcd220dbd0f2e3ded7d887eade7e0e2c65261f2342913a7e52ba901",
       "declarations": [
         {
           "function": "snd_reap_finished_sample_voices",
@@ -22870,25 +22876,25 @@
           "function": "snd_stop_assigned_voices",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 291
+          "line": 296
         },
         {
           "function": "snd_midi_note_on",
           "object": "info",
           "declaration": "int16_t *info",
-          "line": 327
+          "line": 332
         },
         {
           "function": "snd_midi_percussion_on",
           "object": "info",
           "declaration": "int16_t *info",
-          "line": 343
+          "line": 348
         },
         {
           "function": "snd_midi_select_program",
           "object": "info",
           "declaration": "int16_t *info",
-          "line": 387
+          "line": 392
         }
       ]
     },
@@ -45360,121 +45366,127 @@
           "function": "snd_load_and_start_song",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 110
+          "line": 109
+        },
+        {
+          "function": "snd_song_read_be16",
+          "object": "v",
+          "declaration": "int16_t v",
+          "line": 164
         },
         {
           "function": "snd_song_read_be32",
           "object": "v",
           "declaration": "int32_t v",
-          "line": 170
+          "line": 177
         },
         {
           "function": "snd_song_read_be32",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 171
+          "line": 178
         },
         {
           "function": "snd_song_index_track_chunks",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 186
+          "line": 193
         },
         {
           "function": "snd_song_index_track_chunks",
           "object": "len",
           "declaration": "int32_t len",
-          "line": 187
+          "line": 194
         },
         {
           "function": "snd_song_read_varlen",
           "object": "v",
           "declaration": "int32_t v",
-          "line": 206
+          "line": 213
         },
         {
           "function": "snd_song_read_varlen",
           "object": "c",
           "declaration": "uint8_t c",
-          "line": 207
+          "line": 214
         },
         {
           "function": "snd_song_read_varlen",
           "object": "pos",
           "declaration": "int16_t pos",
-          "line": 208
+          "line": 215
         },
         {
           "function": "snd_song_initialize_tracks",
           "object": "len",
           "declaration": "int32_t len",
-          "line": 236
+          "line": 248
         },
         {
           "function": "snd_song_initialize_tracks",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 237
+          "line": 249
         },
         {
           "function": "snd_song_set_tempo",
           "object": "v",
           "declaration": "int32_t v",
-          "line": 282
+          "line": 294
         },
         {
           "function": "snd_song_schedule_next_track",
           "object": "delta",
           "declaration": "int32_t delta",
-          "line": 296
+          "line": 308
         },
         {
           "function": "snd_song_schedule_next_track",
           "object": "t",
           "declaration": "int32_t t",
-          "line": 297
+          "line": 309
         },
         {
           "function": "snd_song_schedule_next_track",
           "object": "best",
           "declaration": "int16_t best",
-          "line": 298
+          "line": 310
         },
         {
           "function": "snd_song_schedule_next_track",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 299
+          "line": 311
         },
         {
           "function": "snd_song_dispatch_channel_event",
           "object": "type",
           "declaration": "int16_t type",
-          "line": 357
+          "line": 369
         },
         {
           "function": "snd_song_dispatch_channel_event",
           "object": "chan",
           "declaration": "int16_t chan",
-          "line": 358
+          "line": 370
         },
         {
           "function": "snd_song_dispatch_meta_event",
           "object": "tempo",
           "declaration": "int32_t tempo",
-          "line": 383
+          "line": 395
         },
         {
           "function": "snd_song_dispatch_meta_event",
           "object": "pos",
           "declaration": "int16_t pos",
-          "line": 384
+          "line": 396
         },
         {
           "function": "snd_song_process_due_events",
           "object": "r",
           "declaration": "int16_t r",
-          "line": 414
+          "line": 426
         }
       ]
     },
@@ -45633,13 +45645,13 @@
         {
           "function": "snd_probe_mpu_reset",
           "object": "ok",
-          "declaration": "int16_t ok",
+          "declaration": "uint16_t ok",
           "line": 247
         },
         {
           "function": "snd_probe_mpu_reset",
           "object": "ready",
-          "declaration": "int16_t ready",
+          "declaration": "uint16_t ready",
           "line": 248
         }
       ]
@@ -45717,25 +45729,25 @@
           "function": "snd_stop_assigned_voices",
           "object": "i",
           "declaration": "int16_t i",
-          "line": 266
+          "line": 271
         },
         {
           "function": "snd_midi_note_on",
           "object": "info",
           "declaration": "int16_t *info",
-          "line": 302
+          "line": 307
         },
         {
           "function": "snd_midi_percussion_on",
           "object": "info",
           "declaration": "int16_t *info",
-          "line": 318
+          "line": 323
         },
         {
           "function": "snd_midi_select_program",
           "object": "info",
           "declaration": "int16_t *info",
-          "line": 362
+          "line": 367
         }
       ]
     },
