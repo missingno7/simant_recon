@@ -18,10 +18,10 @@ class OriginalUnknowns(unittest.TestCase):
         result=json.loads((ROOT/'build/current/semantic/unknowns/static.json').read_text())
         self.assertEqual(result['result'],'PASS')
         self.assertEqual(len(result['objects']),12)
-        self.assertEqual(result['gate']['nonzero_producer_count'],1)
+        self.assertEqual(result['gate']['nonzero_producer_count'],0)
         self.assertEqual(result['gate']['producer_audit']['indexed_write_candidates_in_3D57_frame'],29)
-        self.assertEqual(result['gate']['producer_audit']['conditional_nonzero_producer_count'],1)
-        self.assertEqual(result['gate']['conditional_nonzero_producers'][0]['function'],'DoExpMenu')
+        self.assertEqual(result['gate']['producer_audit']['conditional_nonzero_producer_count'],0)
+        self.assertEqual(result['gate']['indexed_alias_candidates'][0]['function'],'DoExpMenu')
         self.assertEqual(result['conditional_indexed_reader_count'],7)
         self.assertEqual(result['modeLevels_address'],'50F6:049E')
         rows={row['symbol']:row for row in result['objects']}

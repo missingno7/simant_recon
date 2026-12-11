@@ -47,19 +47,20 @@ def verify_static():
                                   'conditional_indexed_readers':row.get('conditional_indexed_readers',[]),
                                   'indexed_check':row.get('indexed_check'),
                                   'cross_version':row.get('cross_version')})
-    # The gate has no code writer, save record or nonzero initialized byte.
+    # Arithmetic indexed aliases are separate from feasible control-flow producers.
     gate=next(r for r in record['objects'] if r['symbol']=='fd_3D57_0798')['gate']
     source=(ROOT/'src/simulation/tables.c').read_text(encoding='utf-8')
     assert re.search(r'unsigned char far fd_3D57_0798\[8\]\s*=\s*\{\s*0\s*\}\s*;',source)
-    assert gate['nonzero_producer_count']==1
+    assert gate['nonzero_producer_count']==0
     assert gate['initialized_bytes']==[0]*8
     producer_audit=gate['producer_audit']
     assert producer_audit['direct_writes_to_extent']==0
     assert producer_audit['indexed_write_candidates_in_3D57_frame']==29
-    assert producer_audit['conditional_nonzero_producer_count']==1
-    conditional_gate_writer=gate['conditional_nonzero_producers'][0]
-    assert (conditional_gate_writer['function'],conditional_gate_writer['base'],
-            conditional_gate_writer['target'],conditional_gate_writer['index']) == (
+    assert producer_audit['conditional_nonzero_producer_count']==0
+    assert producer_audit['indexed_alias_candidate_count']==1
+    gate_alias_candidate=gate['indexed_alias_candidates'][0]
+    assert (gate_alias_candidate['function'],gate_alias_candidate['base'],
+            gate_alias_candidate['target'],gate_alias_candidate['index']) == (
                 'DoExpMenu','3D57:07B6','3D57:0798','cur == -30 (0xFFE2)')
     other_candidates=[x for x in producer_audit['nearest_candidates'] if x.get('function')!='DoExpMenu']
     assert all('does not reach' in x.get('result','') or 'does not reach' in x.get('range','')
@@ -102,7 +103,7 @@ def verify_static():
                     'initialized_bytes':gate['initialized_bytes'],
                     'branch_count':len(gate['branches']),
                     'producer_audit':producer_audit,
-                    'conditional_nonzero_producers':gate['conditional_nonzero_producers']}
+                    'indexed_alias_candidates':gate['indexed_alias_candidates']}
     report['conditional_indexed_reader_count']=sum(
         len(row.get('conditional_indexed_readers',[])) for row in record['objects'])
     report['modeLevels_address']='50F6:049E'
@@ -110,7 +111,7 @@ def verify_static():
     (OUT/'static.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     print({'result':report['result'],'objects':len(report['objects']),
            'gate_nonzero_producers':report['gate']['nonzero_producer_count'],
-           'conditional_gate_producers':len(report['gate']['conditional_nonzero_producers']),
+           'arithmetic_gate_alias_candidates':len(report['gate']['indexed_alias_candidates']),
            'modeLevels':report['modeLevels_address']})
 
 if '--static-only' in sys.argv:

@@ -449,7 +449,7 @@ def _balloon_case(label, *, mode=1, plane=0, x=80, y=80, picw=8, pich=8,
     text_linear = BALLOON_TEXT[1] * 16 + BALLOON_TEXT[0]
     # BalloonIsVisible checks tile coordinates. The source cell follows the
     # same pixel-to-tile conversion used by AddMsgBalloon(style != 10).
-    tx, ty = x // 16, y // 16
+    tx, ty = int(x / 16), int(y / 16)  # DOS signed division truncates toward zero.
     writes = list(arena.writes) + [
         (resource_ptr[0] * 16 + resource_ptr[1], picture + bytes(224 - len(picture))),
         (text_linear, BALLOON_MESSAGE + b"\0"),
@@ -488,8 +488,8 @@ def _balloon_case(label, *, mode=1, plane=0, x=80, y=80, picw=8, pich=8,
     # entries. The common runner hooks those addresses in both machines.
     bpp, rowbytes = ({1: (2, 0x80), 2: (6, 0x48), 3: (2, 0x20)}[mode])
     bx, by = x + 4, y - pich - 4
-    wt = (bx % 16 + picw + 15) // 16
-    ht = (by % 16 + pich + 15) // 16
+    wt = int((bx - int(bx / 16) * 16 + picw + 15) / 16)
+    ht = int((by - int(by / 16) * 16 + pich + 15) / 16)
     buf_size = ht * wt * rowbytes + 4
     callbacks = {
         "f_1629_000C": b.Callback(3, _balloon_load, project=lambda m, a: {"message": _read_cstring(m, a), "flags": a[2]}),

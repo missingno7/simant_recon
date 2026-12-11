@@ -73,6 +73,8 @@ class SemanticExport(unittest.TestCase):
                 actual_rows = len(document["resource_kinds"])
             elif topic == "coverage":
                 actual_rows = len(document["rows"])
+            elif topic == "commands":
+                actual_rows = len(document["commands"])
             else:
                 actual_rows = len(document["artifacts"])
             self.assertEqual(item["row_count"], actual_rows, item["name"])
@@ -178,6 +180,86 @@ class SemanticExport(unittest.TestCase):
             if row['status'] == 'exact_scenario':
                 self.assertTrue(any(e['kind'] == 'gcov' and e['level'] == 3
                                     and e['scope'] in {'cited_lines', 'function'} for e in row['evidence']), row['id'])
+
+    def test_commands_use_current_registry_and_routine_graph_evidence(self):
+        topic = self.topics["commands"]
+        catalogue = json.loads((ROOT / topic["catalogue"]).read_text())
+        self.assertEqual([{k: v for k, v in c.items() if k != "source_site_projection"}
+                          for c in topic["commands"]], catalogue["commands"])
+        functions = {f["id"]: f for f in self.topics["functions"]["functions"]}
+        names = {r["name"] for r in topic["routine_evidence"]}
+        for command in topic["commands"]:
+            for handler in command["handlers"]:
+                self.assertIn(handler["function"], names)
+                self.assertEqual(functions[handler["function_id"]]["name"], handler["function"])
+        for routine in topic["routine_evidence"]:
+            expected = {r["global_id"] for r in functions[routine["function_id"]]["writes"]}
+            self.assertEqual({e["target"] for e in routine["writes"]}, expected)
+        by_name = {r["name"]: r for r in topic["routine_evidence"]}
+        cheats = {c["id"]: c for c in topic["commands"] if c["id"].startswith("cheat.")}
+        # A non-random cheat must not inherit the egg/yard RNG sites in CheatKeys.
+        restore = cheats["cheat.restore_player_health"]["source_site_projection"]
+        self.assertEqual(restore[0]["rng_site_indices"], [])
+        eggs = cheats["cheat.black_eggs"]["source_site_projection"][0]["rng_site_indices"]
+        sites = {s["registry_index"]: s for s in by_name["CheatKeys"]["rng_sites"]}
+        self.assertEqual({stream for i in eggs for stream in sites[i]["streams"]}, {"S", "R"})
+        reported = {r["id"] for r in self.index["missing"]["items"] if r["topic"] == "commands"}
+        self.assertTrue({c["id"] for c in topic["commands"] if c["unknowns"]} <= reported)
+
+    def test_draft_vocabulary_accepts_semantic_arguments_and_rejects_dos_bindings(self):
+        topic = self.topics["commands"]
+        vocabulary = json.loads((ROOT / topic["draft_vocabulary"]).read_text())
+        Draft202012Validator.check_schema(vocabulary)
+        validator = Draft202012Validator(vocabulary)
+
+        def example(schema):
+            if "enum" in schema:
+                return schema["enum"][0]
+            kind = schema["type"]
+            if isinstance(kind, list) and "null" in kind:
+                return None
+            if kind == "array":
+                return [example(schema["items"]) for _ in range(schema["minItems"])]
+            if kind == "integer":
+                return schema.get("minimum", 0)
+            if kind == "boolean":
+                return False
+            return "A" * schema.get("minLength", 1)
+
+        for command in topic["commands"]:
+            action = {"command": command["id"],
+                      **{name: example(p["schema"]) for name, p in command["parameters"].items()}}
+            document = {"schema": "simant-commands-v3-draft", "commands": [action]}
+            self.assertEqual(list(validator.iter_errors(document)), [], command["id"])
+            action["dos"] = {"pixel": [1, 2]}
+            self.assertFalse(validator.is_valid(document), command["id"])
+
+    def test_command_parameter_domains_preserve_source_contexts(self):
+        topic = self.topics["commands"]
+        rows = {c["id"]: c for c in topic["commands"]}
+        for ident in ("view.center_tile", "player.walk", "player.dig", "player.pick_up",
+                      "player.attack", "player.request_food", "player.exchange", "experiment.inspect"):
+            self.assertIn("surface", rows[ident]["parameters"]["plane"]["schema"]["enum"], ident)
+        for command in rows.values():
+            self.assertNotIn("subsystem_effects", command)
+            for name, parameter in command["parameters"].items():
+                self.assertTrue(parameter["bounds"]["citations"], (command["id"], name))
+        self.assertEqual(rows["file.name"]["parameters"]["name"]["schema"]["maxLength"], 8)
+        self.assertNotIn("minimum", rows["view.scroll"]["parameters"]["dx"]["schema"])
+        self.assertNotIn("maximum", rows["player.health_warning"]["parameters"]["percent"]["schema"])
+        vocabulary = json.loads((ROOT / topic["draft_vocabulary"]).read_text())
+        validator = Draft202012Validator(vocabulary)
+
+        def accepted(action):
+            return validator.is_valid({"schema": "simant-commands-v3-draft", "commands": [action]})
+
+        self.assertTrue(accepted({"command": "player.exchange", "plane": "surface", "x": 70, "y": 20}))
+        self.assertTrue(accepted({"command": "experiment.add_ant", "plane": "surface", "x": 127, "y": 63, "color": "black"}))
+        self.assertFalse(accepted({"command": "experiment.add_ant", "plane": "black_nest", "x": 64, "y": 20, "color": "black"}))
+        self.assertTrue(accepted({"command": "experiment.select_tool", "tool": "scent", "subtype": 4}))
+        self.assertFalse(accepted({"command": "experiment.select_tool", "tool": "ant", "subtype": 4}))
+        self.assertTrue(accepted({"command": "experiment.select_tool", "tool": "magnify", "subtype": None}))
+        self.assertFalse(accepted({"command": "experiment.select_tool", "tool": "magnify", "subtype": 0}))
 
     def test_function_sources_signatures_and_name_kinds_use_their_registries(self):
         functions = self.topics["functions"]["functions"]

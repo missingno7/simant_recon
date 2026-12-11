@@ -25,8 +25,8 @@
   ],
   "counts": {
     "PORT_INTRODUCED": 104,
-    "ORIGINAL": 14,
-    "UNATTRIBUTED": 286,
+    "ORIGINAL": 15,
+    "UNATTRIBUTED": 285,
     "RECONSTRUCTION_INTRODUCED": 1,
     "PORT_DEVIATION_DOCUMENTED": 6
   },
@@ -850,34 +850,38 @@
     },
     {
       "id": "yard-animation-overreads",
-      "description": "Yard animation nominal arrays have suspected cross-owner over-read effects at boundary indices.",
-      "classification": "UNATTRIBUTED",
-      "status": "open",
-      "scope": "bounded contract",
+      "description": "The four G10 array index ranges fit working capacities; the earlier neighboring-word suspicion is excluded on reviewed producer paths.",
+      "classification": "ORIGINAL",
+      "status": "preserved",
+      "scope": "Original bounded index/length contracts, not recovered original allocation sizes.",
       "evidence": {
         "level": "PROVEN",
         "paths": [
           "src/ui/yard_window.c",
           "src/ui/state/yard_animation.c",
-          "evidence/canonical/storage.json"
+          "evidence/canonical/storage.json",
+          "evidence/semantic/yard-model/fields.json",
+          "evidence/semantic/yard-model/boundaries.py"
         ],
         "commits": [],
         "original_exe": {
           "path": "assets/SIMANT.EXE",
           "sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
-          "observation": "Original instruction-derived animation accesses and separate array extents are inventoried; no retained three-way boundary witness establishes all returned neighboring values."
+          "observation": "Original read/write hooks and boundary calls show GrassMap0..11 of12, rain0..13 creation/0..14 cleanup of15, swarms0..15 of17; no neighboring object-id value consumed.",
+          "method": "RUNTIME_OBSERVATION"
         },
         "canonical_dos": {
           "path": "build/current/dos/link/SOURCE.EXE",
           "sha256": "a553c992c0f8d303d30f7f23d2f9545f8f22154842a2fe5bb3c7d3c727531a2e",
-          "observation": "Canonical owners are 0334[12],38CA[15],38E8[17],390A[17]; source loops remain, but historical neighboring storage is not recreated."
+          "observation": "Canonical whole-exact bodies carry the same guards and loop limits; current source-owned capacities cover every access in the reviewed domains. No three-way runtime claim.",
+          "relation_to_original": "STATIC_CONTRACT_EQUAL"
         },
         "native": {
           "observation": "Host owners need not be adjacent; no exact failing index/value trace available."
         }
       },
       "related_items": [],
-      "decisive_experiment": "Identify each source loop boundary index from the original S13 instructions and SaveRec counts; run original/canonical instruction or DOS watch controls with contrasted neighbor values and capture the consumed animation handle/observer, then run native with the same source-produced state."
+      "decisive_experiment": "Completed: python evidence/semantic/yard-model/boundaries.py. Sprite offset adjacency G13 remains a separate established contract."
     },
     {
       "id": "original-save-alert-Alt209-ctype",

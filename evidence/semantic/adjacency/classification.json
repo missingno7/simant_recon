@@ -1410,9 +1410,7 @@
       "id": "E01",
       "title": "### E01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Four-word enqueue calls inherit Event.v from the stack",
       "category": "unresolved",
-      "secondary": [
-        "essential_behavior"
-      ],
+      "secondary": [],
       "reached_in_play": {
         "status": "yes",
         "basis": "Ordinary menu and keyboard callers use four-word enqueue; original controls change only ambient stack words to change Event.v, but no interactive observer history is proved."
@@ -1430,18 +1428,28 @@
       ],
       "related_artifacts": [
         "evidence/canonical/event-omitted-word/review.md",
-        "evidence/canonical/event-omitted-word/probe.py"
+        "evidence/canonical/event-omitted-word/probe.py",
+        "evidence/semantic/events/queue.json",
+        "evidence/semantic/events/verify.py"
       ],
-      "effect": "The caller's next stack word becomes queued vertical/event data and can affect downstream coordinate consumers.",
-      "reimplementation_need": "Need an original end-to-end event trace from a normal caller through the first observer to decide which game result depends on Event.v."
+      "effect": "The saved caller SI word becomes queued v. A coordinate reader exists, but an ordinary-input causal observer history remains unproven.",
+      "reimplementation_need": "A live original input history that places a four-word-posted event in the modal minimap queue while its inherited coordinates pass the actual minimap rectangle. The unused ui_pump_events_periodically entry also has no bound caller SI. Synthetic ambient words do not establish reachability.",
+      "observer_evidence": {
+        "status": "unresolved",
+        "registry": "evidence/semantic/events/queue.json",
+        "record": "E01",
+        "checks": [
+          "inherited_word",
+          "translation"
+        ],
+        "missing_evidence": "A live original input history that places a four-word-posted event in the modal minimap queue while its inherited coordinates pass the actual minimap rectangle. The unused ui_pump_events_periodically entry also has no bound caller SI. Synthetic ambient words do not establish reachability."
+      }
     },
     {
       "id": "E02",
       "title": "### E02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Keyboard make events retain interrupted registers",
       "category": "unresolved",
-      "secondary": [
-        "essential_behavior"
-      ],
+      "secondary": [],
       "reached_in_play": {
         "status": "yes",
         "basis": "Keyboard make interrupts run in the input path; original code takes h/v from interrupted registers, while retained register matrix is reconstructed-DOS evidence and observer completeness is unknown."
@@ -1458,18 +1466,27 @@
         }
       ],
       "related_artifacts": [
-        "evidence/canonical/native-input-irq/README.md"
+        "evidence/canonical/native-input-irq/README.md",
+        "evidence/semantic/events/queue.json",
+        "evidence/semantic/events/verify.py"
       ],
       "effect": "Keyboard make records can encode CH/DX segment context into event coordinates and modifiers.",
-      "reimplementation_need": "Need original-interleaving input execution through event consumption to determine whether these register values alter ordinary key behavior."
+      "reimplementation_need": "Original IRQ09/INT15 entry-to-modal-observer traces with register provenance and valid UI history. Earlier native-input-irq live observations used the reconstructed DOS build; they are not original runtime observer evidence.",
+      "observer_evidence": {
+        "status": "unresolved",
+        "registry": "evidence/semantic/events/queue.json",
+        "record": "E02-E03",
+        "checks": [
+          "translation"
+        ],
+        "missing_evidence": "Original IRQ09/INT15 entry-to-modal-observer traces with register provenance and valid UI history. Earlier native-input-irq live observations used the reconstructed DOS build; they are not original runtime observer evidence."
+      }
     },
     {
       "id": "E03",
       "title": "### E03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Keyboard command events also retain DX",
       "category": "unresolved",
-      "secondary": [
-        "essential_behavior"
-      ],
+      "secondary": [],
       "reached_in_play": {
         "status": "conditional",
         "basis": "Original command-event path is conditional on keyboard commands; register analysis shows v equals incoming DX, but the full original observer history is absent."
@@ -1486,18 +1503,27 @@
         }
       ],
       "related_artifacts": [
-        "evidence/canonical/native-input-irq/README.md"
+        "evidence/canonical/native-input-irq/README.md",
+        "evidence/semantic/events/queue.json",
+        "evidence/semantic/events/verify.py"
       ],
       "effect": "F081..F087 events carry DX residue as their v coordinate field.",
-      "reimplementation_need": "Need an original command-key event and consumer trace to decide whether residue affects a game command or only event representation."
+      "reimplementation_need": "Original IRQ09/INT15 entry-to-modal-observer traces with register provenance and valid UI history. Earlier native-input-irq live observations used the reconstructed DOS build; they are not original runtime observer evidence.",
+      "observer_evidence": {
+        "status": "unresolved",
+        "registry": "evidence/semantic/events/queue.json",
+        "record": "E02-E03",
+        "checks": [
+          "translation"
+        ],
+        "missing_evidence": "Original IRQ09/INT15 entry-to-modal-observer traces with register provenance and valid UI history. Earlier native-input-irq live observations used the reconstructed DOS build; they are not original runtime observer evidence."
+      }
     },
     {
       "id": "E04",
       "title": "### E04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Enqueue leaves the first event word from the previous slot contents",
       "category": "unresolved",
-      "secondary": [
-        "essential_behavior"
-      ],
+      "secondary": [],
       "reached_in_play": {
         "status": "yes",
         "basis": "Every enqueue leaves Event.what untouched and dequeue copies all words; no proof establishes its initialized value or all downstream uses."
@@ -1515,10 +1541,22 @@
       ],
       "related_artifacts": [
         "evidence/canonical/native-input-irq/README.md",
-        "src/platform/input_timer.asm"
+        "src/platform/input_timer.asm",
+        "evidence/semantic/events/queue.json",
+        "evidence/semantic/events/verify.py"
       ],
-      "effect": "On ring-slot reuse, the dequeued first word can be prior contents of that slot.",
-      "reimplementation_need": "Need an original queue-reuse trace through event dispatch that records Event.what before and after slot reuse."
+      "effect": "The original ring-reuse check preserves distinct +0 words across wraps and copies them into the pop destination. No logical +0 observer is established.",
+      "reimplementation_need": "A complete original instruction-level consumer/alias audit, or an original observer trace showing a branch/state change depending on +0. No claim that arbitrary checkpoint readers may discard this raw byte.",
+      "observer_evidence": {
+        "status": "unresolved",
+        "registry": "evidence/semantic/events/queue.json",
+        "record": "E04",
+        "checks": [
+          "ring",
+          "translation"
+        ],
+        "missing_evidence": "A complete original instruction-level consumer/alias audit, or an original observer trace showing a branch/state change depending on +0. No claim that arbitrary checkpoint readers may discard this raw byte."
+      }
     },
     {
       "id": "E05",
@@ -2269,14 +2307,12 @@
     },
     {
       "id": "G10",
-      "title": "### G10 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Yard-animation boundary overreads remain suspicions",
-      "category": "unresolved",
-      "secondary": [
-        "presentation"
-      ],
+      "title": "### G10 ? Yard animation index ranges fit the working capacities",
+      "category": "irrelevant",
+      "secondary": [],
       "reached_in_play": {
-        "status": "unknown",
-        "basis": "The ledger labels four yard-animation bases as overread leads, but retained evidence has no instruction-index or victim trace."
+        "status": "no",
+        "basis": "Original index-range controls: GrassMap0..11 of12, rain0..13 creation and0..14 cleanup of15, swarms0..15 of17. These paths do not consume a neighboring word."
       },
       "evidence": [
         {
@@ -2291,10 +2327,12 @@
       ],
       "related_artifacts": [
         "evidence/canonical/behavior-attribution/ledger.json",
-        "evidence/canonical/storage.json"
+        "evidence/canonical/storage.json",
+        "evidence/semantic/yard-model/fields.json",
+        "evidence/semantic/yard-model/boundaries.py"
       ],
-      "effect": "No confirmed animation table is shown to read a neighboring value; only working allocation sizes are known.",
-      "reimplementation_need": "Need per-loop original index bounds, target address and returned-byte/output trace before assigning adjacency semantics."
+      "effect": "No index/length mismatch at the four G10 bases on the reviewed producer paths; no victim value is read.",
+      "reimplementation_need": "Use the recorded capacities and explicit ranges; historical defining TU and original extent remain separate storage debt."
     },
     {
       "id": "G11",

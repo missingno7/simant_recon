@@ -18,6 +18,12 @@ def run(*args):
 
 
 class SemanticEvidence(unittest.TestCase):
+    def test_command_catalogue(self):
+        if not ORACLE.exists():
+            self.skipTest('command reachability requires the pinned DOS oracle')
+        result = run(ROOT / 'evidence/semantic/commands/verify.py', '--negative-controls')
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
     def test_game_model_registries(self):
         extra = ['--original'] if ORACLE.exists() else []
         result = run(ROOT / 'evidence/semantic/game-model/verify.py', '--negative-controls', *extra)

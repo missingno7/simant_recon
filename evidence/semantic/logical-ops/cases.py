@@ -174,6 +174,30 @@ def balloons():
         inputs = queue | dict(message_balloon_count=3, CurBalloonMsgs=msg + [0] * 3,
                               CurBalloonPlane=planes + [0] * 3, CurBalloonPnts=[72, 88] * 6)
         yield Case("balloon-composite", label, "DrawBalloons", model.composite, inputs, services="composite")
+    # Complete queue exits and each supported renderer/clip branch. These are
+    # completed-call contracts; stale queues with later visible rows after index2
+    # have a separate frame-alias frontier in render_closure.py.
+    for mode in (1, 2, 3):
+        for index in range(6):
+            inputs = queue | dict(message_balloon_count=index + 1,
+                CurBalloonMsgs=list(range(1, index + 2)) + [0] * (5-index),
+                CurBalloonPlane=[3]*index + [1]*(6-index), CurBalloonPnts=[72,88]*6)
+            yield Case("balloon-composite", f"renderer-{mode}-visible-{index}", "DrawBalloons",
+                       model.composite, inputs, services="composite",
+                       setup={"edit_tile_renderer_kind":mode,
+                              "spider_redraw_tile_left":500 if index&1 else 0})
+    for index in range(6):
+        inputs=queue | dict(message_balloon_count=6,
+            CurBalloonMsgs=list(range(1,index+1)) + [0] + list(range(index+2,7)),
+            CurBalloonPlane=[3]*index+[1]*(6-index),CurBalloonPnts=[72,88]*6)
+        yield Case("balloon-composite", f"null-at-{index}", "DrawBalloons",model.composite,inputs,services="composite")
+    yield Case("balloon-composite", "empty-queue", "DrawBalloons",model.composite,queue,services="composite")
+    yield Case("balloon-composite", "all-off-plane", "DrawBalloons",model.composite,
+               queue | dict(message_balloon_count=6,CurBalloonMsgs=list(range(1,7)),
+                            CurBalloonPlane=[3]*6,CurBalloonPnts=[72,88]*6),services="composite")
+    yield Case("balloon-composite", "first-of-six", "DrawBalloons",model.composite,
+               queue | dict(message_balloon_count=6,CurBalloonMsgs=list(range(1,7)),
+                            CurBalloonPlane=[1]*6,CurBalloonPnts=[72,88]*6),services="composite")
     for label, s_mode, me_mode, seed in (
         ("static", 1, 5, 1), ("wild", 2, 5, 1), ("controlled", 1, 6, 0x8000),
         ("variant-three", 2, 0, 0x8001), ("variant-zero-from-roll", 2, 0, 2),

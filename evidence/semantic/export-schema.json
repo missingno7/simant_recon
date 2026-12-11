@@ -9,7 +9,7 @@
     "index": {"$ref": "#/$defs/index"},
     "topics": {
       "type": "object",
-      "required": ["functions", "globals", "types", "constants", "state-machines", "rng-consumers", "presentation-effects", "save-records", "resources", "contracts", "coverage"],
+      "required": ["functions", "globals", "types", "constants", "state-machines", "rng-consumers", "presentation-effects", "save-records", "resources", "contracts", "coverage", "commands"],
       "properties": {
         "functions": {"$ref": "#/$defs/functions"},
         "globals": {"$ref": "#/$defs/globals"},
@@ -21,13 +21,119 @@
         "save-records": {"$ref": "#/$defs/saveRecords"},
         "resources": {"$ref": "#/$defs/resources"},
         "contracts": {"$ref": "#/$defs/contracts"},
-        "coverage": {"$ref": "#/$defs/coverage"}
+        "coverage": {"$ref": "#/$defs/coverage"},
+        "commands": {"$ref": "#/$defs/commands"}
       },
       "additionalProperties": false
     }
   },
   "additionalProperties": false,
   "$defs": {
+    "commands": {
+      "type": "object",
+      "required": [
+        "schema",
+        "catalogue",
+        "draft_vocabulary",
+        "scope",
+        "coverage",
+        "commands",
+        "not_a_command",
+        "routine_evidence",
+        "unknowns",
+        "evidence_scope"
+      ],
+      "properties": {
+        "schema": {
+          "const": "simant-semantic-export-commands-v1"
+        },
+        "catalogue": {
+          "type": "string"
+        },
+        "draft_vocabulary": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "coverage": {
+          "type": "object"
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "parameters",
+              "availability",
+              "handlers",
+              "effects",
+              "random_draws",
+              "timing",
+              "feedback",
+              "coverage",
+              "commands_v1",
+              "exercise",
+              "unknowns"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "parameters": {
+                "type": "object"
+              },
+              "unknowns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "not_a_command": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "reason",
+              "citations"
+            ]
+          }
+        },
+        "routine_evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "function_id",
+              "writes",
+              "rng_sites",
+              "transitive_rng_witness",
+              "callback_rng_witness"
+            ]
+          }
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "question",
+              "source"
+            ]
+          }
+        },
+        "evidence_scope": {
+          "type": "string"
+        },
+        "admission_defaults": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
     "sha256Map": {
       "type": "object",
       "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}

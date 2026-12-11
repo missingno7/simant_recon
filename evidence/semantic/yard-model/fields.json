@@ -50315,6 +50315,474 @@
           }
         }
       ]
+    },
+    {
+      "id": "yard_rain_anim_indices",
+      "kind": "global",
+      "symbol": "yard_rain_anim_indices",
+      "meaning": "Animation object ids for rain",
+      "units_range_sentinels": "15 DOS words; -1 means no animation object. See animation_boundaries/G10 for access ranges.",
+      "initialization_lifetime": "Draw_SimYard initializes the complete extent to-1 when making a new animation set.",
+      "consumer_type": "int",
+      "dimensions": [
+        15
+      ],
+      "index_order": "slot",
+      "logical_byte_length": 30,
+      "storage_declarations": [
+        {
+          "type": "int far",
+          "dimensions": [
+            15
+          ],
+          "citation": {
+            "path": "src/ui/state/yard_animation.c",
+            "line": 14,
+            "anchor": "int far yard_rain_anim_indices[15];"
+          }
+        }
+      ],
+      "initial": {
+        "kind": "uninitialized source storage",
+        "historical_initial_value": "not established by a definition in the original TU; source-owned zero initialization is separate",
+        "original_zero_load": true,
+        "scope": "Zero bytes in original50F6 load frame and source-owned C startup; does not establish historical defining TU or whether a prior game resets this field."
+      },
+      "writers": [
+        "DrawRain",
+        "Draw_SimYard"
+      ],
+      "readers": [
+        "DrawRain",
+        "Draw_SimYard"
+      ],
+      "address_takers": [],
+      "accesses": [
+        {
+          "function": "Draw_SimYard",
+          "spelling": "yard_rain_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 596,
+            "anchor": "_fmemset(yard_rain_anim_indices, -1, 0x1e);",
+            "function": "Draw_SimYard"
+          }
+        },
+        {
+          "function": "Draw_SimYard",
+          "spelling": "yard_rain_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 642,
+            "anchor": "if (yard_rain_anim_indices[i] != -1) {",
+            "function": "Draw_SimYard"
+          }
+        },
+        {
+          "function": "Draw_SimYard",
+          "spelling": "yard_rain_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 643,
+            "anchor": "hanim_RemoveAnimObject(yardAnimHandle, yard_rain_anim_indices[i]);",
+            "function": "Draw_SimYard"
+          }
+        },
+        {
+          "function": "Draw_SimYard",
+          "spelling": "yard_rain_anim_indices",
+          "role": "write",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 644,
+            "anchor": "yard_rain_anim_indices[i] = -1;",
+            "function": "Draw_SimYard"
+          }
+        },
+        {
+          "function": "DrawRain",
+          "spelling": "yard_rain_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 707,
+            "anchor": "if (yard_rain_anim_indices[i] != -1)",
+            "function": "DrawRain"
+          }
+        },
+        {
+          "function": "DrawRain",
+          "spelling": "yard_rain_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 708,
+            "anchor": "hanim_SetObjectPos(x, y, PIC_YARD_RAIN, yardAnimHandle, yard_rain_anim_indices[i], 0x8000);",
+            "function": "DrawRain"
+          }
+        },
+        {
+          "function": "DrawRain",
+          "spelling": "yard_rain_anim_indices",
+          "role": "write",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 710,
+            "anchor": "yard_rain_anim_indices[i] = hanim_AddAnimObject(yardAnimHandle, x, y, PIC_YARD_RAIN, 1000);",
+            "function": "DrawRain"
+          }
+        }
+      ],
+      "save_records": [],
+      "citations": [
+        {
+          "path": "src/ui/state/yard_animation.c",
+          "line": 14,
+          "anchor": "int far yard_rain_anim_indices[15];"
+        }
+      ],
+      "storage_proof": {
+        "module": "source-owned:yard-animation-arrays",
+        "kind": "consumer-supported capacity; original owner/extent unproven"
+      },
+      "original_base": {
+        "segment": "50F6",
+        "offset": "38CA"
+      },
+      "indirect_save_access": {
+        "writer": "LoadGame",
+        "reader": "SaveGame",
+        "description": "Generic SaveRec traversal; serialized bytes are not a type/owner proof.",
+        "citations": [
+          {
+            "path": "src/ui/save_load.c",
+            "line": 142,
+            "anchor": "read(fd, p->data, n = p->count * p->size)",
+            "function": "LoadGame"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "line": 212,
+            "anchor": "write(fd, p->data, p->count * p->size)",
+            "function": "SaveGame"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yard_black_swarm_anim_indices",
+      "kind": "global",
+      "symbol": "yard_black_swarm_anim_indices",
+      "meaning": "Animation object ids for black swarm",
+      "units_range_sentinels": "17 DOS words; -1 means no animation object. See animation_boundaries/G10 for access ranges.",
+      "initialization_lifetime": "Draw_SimYard initializes the complete extent to-1 when making a new animation set.",
+      "consumer_type": "int",
+      "dimensions": [
+        17
+      ],
+      "index_order": "slot",
+      "logical_byte_length": 34,
+      "storage_declarations": [
+        {
+          "type": "int far",
+          "dimensions": [
+            17
+          ],
+          "citation": {
+            "path": "src/ui/state/yard_animation.c",
+            "line": 18,
+            "anchor": "int far yard_black_swarm_anim_indices[17];"
+          }
+        }
+      ],
+      "initial": {
+        "kind": "uninitialized source storage",
+        "historical_initial_value": "not established by a definition in the original TU; source-owned zero initialization is separate",
+        "original_zero_load": true,
+        "scope": "Zero bytes in original50F6 load frame and source-owned C startup; does not establish historical defining TU or whether a prior game resets this field."
+      },
+      "writers": [
+        "DrawSwarm",
+        "Draw_SimYard"
+      ],
+      "readers": [
+        "DrawSwarm",
+        "Draw_SimYard"
+      ],
+      "address_takers": [],
+      "accesses": [
+        {
+          "function": "Draw_SimYard",
+          "spelling": "yard_black_swarm_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 597,
+            "anchor": "_fmemset(yard_black_swarm_anim_indices, -1, 0x22);",
+            "function": "Draw_SimYard"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_black_swarm_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 757,
+            "anchor": "if (yard_black_swarm_anim_indices[i] != -1)",
+            "function": "DrawSwarm"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_black_swarm_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 758,
+            "anchor": "hanim_SetObjectPos(x, y, PIC_YARD_BLACK_SWARM, yardAnimHandle, yard_black_swarm_anim_indices[i], -1);",
+            "function": "DrawSwarm"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_black_swarm_anim_indices",
+          "role": "write",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 760,
+            "anchor": "yard_black_swarm_anim_indices[i] = hanim_AddAnimObject(yardAnimHandle, x, y, PIC_YARD_BLACK_SWARM, -1);",
+            "function": "DrawSwarm"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_black_swarm_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 763,
+            "anchor": "if (yard_black_swarm_anim_indices[i] != -1) {",
+            "function": "DrawSwarm"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_black_swarm_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 764,
+            "anchor": "hanim_RemoveAnimObject(yardAnimHandle, yard_black_swarm_anim_indices[i]);",
+            "function": "DrawSwarm"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_black_swarm_anim_indices",
+          "role": "write",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 765,
+            "anchor": "yard_black_swarm_anim_indices[i] = -1;",
+            "function": "DrawSwarm"
+          }
+        }
+      ],
+      "save_records": [],
+      "citations": [
+        {
+          "path": "src/ui/state/yard_animation.c",
+          "line": 18,
+          "anchor": "int far yard_black_swarm_anim_indices[17];"
+        }
+      ],
+      "storage_proof": {
+        "module": "source-owned:yard-animation-arrays",
+        "kind": "consumer-supported capacity; original owner/extent unproven"
+      },
+      "original_base": {
+        "segment": "50F6",
+        "offset": "38E8"
+      },
+      "indirect_save_access": {
+        "writer": "LoadGame",
+        "reader": "SaveGame",
+        "description": "Generic SaveRec traversal; serialized bytes are not a type/owner proof.",
+        "citations": [
+          {
+            "path": "src/ui/save_load.c",
+            "line": 142,
+            "anchor": "read(fd, p->data, n = p->count * p->size)",
+            "function": "LoadGame"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "line": 212,
+            "anchor": "write(fd, p->data, p->count * p->size)",
+            "function": "SaveGame"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yard_red_swarm_anim_indices",
+      "kind": "global",
+      "symbol": "yard_red_swarm_anim_indices",
+      "meaning": "Animation object ids for red swarm",
+      "units_range_sentinels": "17 DOS words; -1 means no animation object. See animation_boundaries/G10 for access ranges.",
+      "initialization_lifetime": "Draw_SimYard initializes the complete extent to-1 when making a new animation set.",
+      "consumer_type": "int",
+      "dimensions": [
+        17
+      ],
+      "index_order": "slot",
+      "logical_byte_length": 34,
+      "storage_declarations": [
+        {
+          "type": "int far",
+          "dimensions": [
+            17
+          ],
+          "citation": {
+            "path": "src/ui/state/yard_animation.c",
+            "line": 22,
+            "anchor": "int far yard_red_swarm_anim_indices[17];"
+          }
+        }
+      ],
+      "initial": {
+        "kind": "uninitialized source storage",
+        "historical_initial_value": "not established by a definition in the original TU; source-owned zero initialization is separate",
+        "original_zero_load": true,
+        "scope": "Zero bytes in original50F6 load frame and source-owned C startup; does not establish historical defining TU or whether a prior game resets this field."
+      },
+      "writers": [
+        "DrawSwarm",
+        "Draw_SimYard"
+      ],
+      "readers": [
+        "DrawSwarm",
+        "Draw_SimYard"
+      ],
+      "address_takers": [],
+      "accesses": [
+        {
+          "function": "Draw_SimYard",
+          "spelling": "yard_red_swarm_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 598,
+            "anchor": "_fmemset(yard_red_swarm_anim_indices, -1, 0x22);",
+            "function": "Draw_SimYard"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_red_swarm_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 782,
+            "anchor": "if (yard_red_swarm_anim_indices[i] != -1)",
+            "function": "DrawSwarm"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_red_swarm_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 783,
+            "anchor": "hanim_SetObjectPos(x, y, PIC_YARD_RED_SWARM, yardAnimHandle, yard_red_swarm_anim_indices[i], -1);",
+            "function": "DrawSwarm"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_red_swarm_anim_indices",
+          "role": "write",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 785,
+            "anchor": "yard_red_swarm_anim_indices[i] = hanim_AddAnimObject(yardAnimHandle, x, y, PIC_YARD_RED_SWARM, -1);",
+            "function": "DrawSwarm"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_red_swarm_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 788,
+            "anchor": "if (yard_red_swarm_anim_indices[i] != -1) {",
+            "function": "DrawSwarm"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_red_swarm_anim_indices",
+          "role": "read",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 789,
+            "anchor": "hanim_RemoveAnimObject(yardAnimHandle, yard_red_swarm_anim_indices[i]);",
+            "function": "DrawSwarm"
+          }
+        },
+        {
+          "function": "DrawSwarm",
+          "spelling": "yard_red_swarm_anim_indices",
+          "role": "write",
+          "citation": {
+            "path": "src/ui/yard_window.c",
+            "line": 790,
+            "anchor": "yard_red_swarm_anim_indices[i] = -1;",
+            "function": "DrawSwarm"
+          }
+        }
+      ],
+      "save_records": [],
+      "citations": [
+        {
+          "path": "src/ui/state/yard_animation.c",
+          "line": 22,
+          "anchor": "int far yard_red_swarm_anim_indices[17];"
+        }
+      ],
+      "storage_proof": {
+        "module": "source-owned:yard-animation-arrays",
+        "kind": "consumer-supported capacity; original owner/extent unproven"
+      },
+      "original_base": {
+        "segment": "50F6",
+        "offset": "390A"
+      },
+      "indirect_save_access": {
+        "writer": "LoadGame",
+        "reader": "SaveGame",
+        "description": "Generic SaveRec traversal; serialized bytes are not a type/owner proof.",
+        "citations": [
+          {
+            "path": "src/ui/save_load.c",
+            "line": 142,
+            "anchor": "read(fd, p->data, n = p->count * p->size)",
+            "function": "LoadGame"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "line": 212,
+            "anchor": "write(fd, p->data, p->count * p->size)",
+            "function": "SaveGame"
+          }
+        ]
+      }
     }
   ],
   "layout_accesses": [
@@ -50374,5 +50842,268 @@
     "A complete shipped-input reachability and safe C adaptation proof for FootFall row aliases, StartMigrate invalid indices, and MoveSpider final terrain access after disabling an invalid-position spider remains open.",
     "The10th ant-lion slot is writable by InitAntLions(10), but ordinary callers request0 (house) or1..4 (yard), and dynamic replenishment stops before index9 insertion. No ordinary orphan-tenth-pit witness is claimed.",
     "The complete admissible/corrupt saved-state domain is not validated by these local ranges; counters, timestamps and loaded indices can exceed nominal producer domains."
+  ],
+  "animation_boundaries": [
+    {
+      "id": "G10",
+      "category": "irrelevant",
+      "facts": [
+        "The four alleged boundary dependencies are excluded by index/length accounting on the reviewed paths, corroborated by original read/write hooks. This does not recover the historical defining TU or allocation size.",
+        "GrassMap: twelve words, column0..11 and bit0..15. InitGrassMap writes exactly0..11. GetMowDir validates each neighbor before the stateful NotMowed query; NotMowed has no independent bounds guard and requires that caller domain. bit15 is a real high bit, not a terminator.",
+        "Rain: fifteen object-id words initialized to-1. DrawRain iterates13 down to0, leaving slot14 unused for particle creation; no-rain cleanup reads/clears0..14. Swarms: seventeen words per color initialized to-1; creation uses min(count,queen stock,16), cleanup ends at15. Slot16 is unused by draw/cleanup. The -1 sentinel means absent object, not an array terminator.",
+        "Adversarial large/negative swarm counts still cannot move the draw/cleanup index outside0..15: the explicit cap and zero-start loop dominate. No tested state consumes a neighboring object-id word. The handle values themselves come from hanim, not from an array sentinel scan."
+      ],
+      "field_ids": [
+        "GrassMap",
+        "yard_rain_anim_indices",
+        "yard_black_swarm_anim_indices",
+        "yard_red_swarm_anim_indices"
+      ],
+      "checks": [
+        "sprite_arrays",
+        "grass"
+      ],
+      "sources": [
+        {
+          "path": "src/ui/state/yard_animation.c",
+          "lines": [
+            10,
+            22
+          ],
+          "sha256": "f95ddfd051256ae93970edd8ae161ba3e9008bc0a43a1379d5431cafdb5e1150"
+        },
+        {
+          "path": "src/ui/yard_window.c",
+          "lines": [
+            593,
+            648
+          ],
+          "sha256": "3bc04d7473fca3d371026e01785983629ae8646e1b3c9dadd1f807683ce8c233"
+        },
+        {
+          "path": "src/ui/yard_window.c",
+          "lines": [
+            690,
+            793
+          ],
+          "sha256": "1216221379ca5f8fadbf7928c7cc5c803314c4b28714ad6007ed68aed3dda638"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "lines": [
+            470,
+            528
+          ],
+          "sha256": "36f806b387698299c85055269f64d3c1d996a74ec186b53a122967fa7eeb5acb"
+        }
+      ]
+    },
+    {
+      "id": "indoor-script-samples",
+      "category": "essential_behavior",
+      "facts": [
+        "Lengths, initialized values and dimensions remain in the existing static-table field records. The verifier derives the node graph and each sample count from those records and checks their initializers against the original data bytes.",
+        "InitSimYard starts node0; the outdoor return path can assign21. Closure of nodeNext0/1/2 and outNext from those roots is0..15,20,21,30..34,38. Nodes16..19,22..29,35..37 have no producer in this graph. nodeLen has22 entries; branch NodeNum<30 alone is not a guard for arbitrary loaded values22..29 or negative values.",
+        "nodeLen is the last inclusive sample index. ++NodeCnt above it resets to0 and selects a successor before sampling. The 133 reachable node/sample outputs fit every kidF/X/Y declared extent, including F21 five words with samples0..4 and F20 eight words with samples0..7. Trailing zero entries are unused samples/storage or frame0; they are not sentinel-driven stops.",
+        "Pause nodes30..34/38 use indices0..4/8 in outF (nine words) and companion ten-byte arrays. outChance zeros at6/7 are not used by the producer closure. Corrupt raw saved NodeNum/NodeCnt can exceed these ranges; ordinary graph transitions cannot."
+      ],
+      "field_ids": [
+        "src/simulation/yard.c::nodeLen",
+        "src/simulation/yard.c::kidF0",
+        "src/simulation/yard.c::kidX0",
+        "src/simulation/yard.c::kidY0",
+        "src/simulation/yard.c::kidF1",
+        "src/simulation/yard.c::kidX1",
+        "src/simulation/yard.c::kidY1",
+        "src/simulation/yard.c::kidF2",
+        "src/simulation/yard.c::kidX2",
+        "src/simulation/yard.c::kidY2",
+        "src/simulation/yard.c::kidF3",
+        "src/simulation/yard.c::kidX3",
+        "src/simulation/yard.c::kidY3",
+        "src/simulation/yard.c::kidF4",
+        "src/simulation/yard.c::kidX4",
+        "src/simulation/yard.c::kidY4",
+        "src/simulation/yard.c::kidF5",
+        "src/simulation/yard.c::kidX5",
+        "src/simulation/yard.c::kidY5",
+        "src/simulation/yard.c::kidF6",
+        "src/simulation/yard.c::kidX6",
+        "src/simulation/yard.c::kidY6",
+        "src/simulation/yard.c::kidF7",
+        "src/simulation/yard.c::kidX7",
+        "src/simulation/yard.c::kidY7",
+        "src/simulation/yard.c::kidF8",
+        "src/simulation/yard.c::kidX8",
+        "src/simulation/yard.c::kidY8",
+        "src/simulation/yard.c::kidF9",
+        "src/simulation/yard.c::kidX9",
+        "src/simulation/yard.c::kidY9",
+        "src/simulation/yard.c::kidF10",
+        "src/simulation/yard.c::kidX10",
+        "src/simulation/yard.c::kidY10",
+        "src/simulation/yard.c::kidF11",
+        "src/simulation/yard.c::kidX11",
+        "src/simulation/yard.c::kidY11",
+        "src/simulation/yard.c::kidF12",
+        "src/simulation/yard.c::kidX12",
+        "src/simulation/yard.c::kidY12",
+        "src/simulation/yard.c::kidF13",
+        "src/simulation/yard.c::kidX13",
+        "src/simulation/yard.c::kidY13",
+        "src/simulation/yard.c::kidF14",
+        "src/simulation/yard.c::kidX14",
+        "src/simulation/yard.c::kidY14",
+        "src/simulation/yard.c::kidF15",
+        "src/simulation/yard.c::kidX15",
+        "src/simulation/yard.c::kidY15",
+        "src/simulation/yard.c::kidF20",
+        "src/simulation/yard.c::kidX20",
+        "src/simulation/yard.c::kidY20",
+        "src/simulation/yard.c::kidF21",
+        "src/simulation/yard.c::kidX21",
+        "src/simulation/yard.c::kidY21",
+        "src/simulation/yard.c::nodeNext0",
+        "src/simulation/yard.c::nodeNext1",
+        "src/simulation/yard.c::nodeNext2",
+        "src/simulation/yard.c::outF",
+        "src/simulation/yard.c::outX",
+        "src/simulation/yard.c::outY",
+        "src/simulation/yard.c::outChance",
+        "src/simulation/yard.c::outNext"
+      ],
+      "checks": [
+        "scripts"
+      ],
+      "sources": [
+        {
+          "path": "src/simulation/yard.c",
+          "lines": [
+            24,
+            86
+          ],
+          "sha256": "a2fe2c699b788722ec5e6d3fc02138f8b57972390b6479a2974f8c7a5479d8d5"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "lines": [
+            562,
+            748
+          ],
+          "sha256": "db34d62350fdaaf43e4a49026266f3ea348d1e41eb3d780dca65339f54356bf6"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "lines": [
+            415,
+            430
+          ],
+          "sha256": "7e15214b77cc432dd95ff4bb90f0ace7afa7eaf64e47cb1b20ce49f9ac692cb9"
+        }
+      ]
+    },
+    {
+      "id": "surface-creature-indices",
+      "category": "essential_behavior",
+      "facts": [
+        "Sow arrays contain three slots. InitSow fills2/1, while DoSow consumes0..2; the existing slot0 lifetime uncertainty is not an index-range failure. Heading comes from S(8) and every turn masks&7, so SowTab and Dx8/Dy8 use0..7 in ordinary generated state. Directed original cases cover all8 incoming headings and3 turn draws.",
+        "PillarMap has six word slots. StorePillarMap/ReplacePillarMap first require IsValidA(x,y), then take x%6 for horizontal travel or y%6 for vertical travel. Nonnegative valid coordinates imply indices0..5. Store writes a word; restore reads only its low byte. Entering/exiting creature coordinates may be negative but fail this guard before the remainder access.",
+        "No sentinel-driven walk extends either table. Raw loaded headings can be outside nominal ranges; the local producer proof does not validate malformed saves."
+      ],
+      "field_ids": [
+        "SowX",
+        "SowY",
+        "SowDir",
+        "SowSave",
+        "PillarMap",
+        "PillDir",
+        "PillarSeg"
+      ],
+      "checks": [
+        "sow",
+        "creature_ring"
+      ],
+      "sources": [
+        {
+          "path": "src/simulation/yard_creatures.c",
+          "lines": [
+            81,
+            137
+          ],
+          "sha256": "5b9815b05d2cc34c3dd84762e9087feff82cdc79e37ba979dc09a13039bafb15"
+        },
+        {
+          "path": "src/simulation/yard_creatures.c",
+          "lines": [
+            496,
+            520
+          ],
+          "sha256": "f9476ea8c305b4e6aa2d4f2edee96f655371a5980382a691ccfe305f53fc4399"
+        }
+      ]
+    },
+    {
+      "id": "sprite-offset-views",
+      "category": "presentation",
+      "facts": [
+        "G13 already establishes a contiguous116-byte signed offset view across kidX/kidY/dogWalkX/dogWalkY/catOfs. The new original tests derive this view from canonical initializers, compare all bytes with the original, then compare69 frame-to-position outputs. This is separate from the excluded G10 object-id allegation.",
+        "Outdoor human producers give walking0..11, standing20..23 and mowing100..111; indoor scripts also yield200/201 and900..903, which do not read offset tables. Human indices can pass the individual kidX declaration while remaining within the recorded contiguous view. DogDir0..5 and phase produce frames0..11 or100..103; dogWalkY indices8..11 and the high-frame kidX indices likewise select the following view. These ordinary paths require the proven cross-table values.",
+        "Cat walking frames0..5 read no offsets; sit frames10..12 read offsets12..14 and16..18; chase frames20..29 read offsets20..29 and30..39. All stay within catOfs40. No index beyond that contiguous view is produced by these state machines; arbitrary loaded frames remain outside the claim."
+      ],
+      "field_ids": [],
+      "checks": [
+        "sprite_offsets"
+      ],
+      "sources": [
+        {
+          "path": "src/ui/yard_window.c",
+          "lines": [
+            46,
+            64
+          ],
+          "sha256": "47c031f197f42cc6875f151b160dcc06deae927cdd5ad000a5cc4f397cfd39e8"
+        },
+        {
+          "path": "src/ui/yard_window.c",
+          "lines": [
+            337,
+            418
+          ],
+          "sha256": "6ce9c2befcbae6cb369b55c75b2ec02f991fc86cff0b27f6718a321955258f7c"
+        },
+        {
+          "path": "src/ui/yard_window.c",
+          "lines": [
+            458,
+            485
+          ],
+          "sha256": "6a1aa4e7c8e8f4608dba6f9fc5cc1b37eb033159db91f86e49c94f51cd8426a9"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "lines": [
+            381,
+            399
+          ],
+          "sha256": "57e3a9c341f33d9114710cbb0f98426833a86ea849db68f4e5c973c5a32c12d8"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "lines": [
+            862,
+            935
+          ],
+          "sha256": "9ced7e312f1a6c9c288c053dd136874081e7f17fd35076181ef5f2b0e7701d84"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "lines": [
+            953,
+            973
+          ],
+          "sha256": "d8d9d7eb58a07d2aab001bd2dea535b846d6ba50044e57f17f4da659e3df3e8e"
+        }
+      ]
+    }
   ]
 }

@@ -1,0 +1,2665 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "simant-commands-v3-draft",
+  "title": "SimAnt semantic command vocabulary v3 DRAFT",
+  "description": "Draft vocabulary projected from evidence/semantic/commands/catalogue.json. No DOS gestures or scheduling/admission contract. Runtime preconditions, context-dependent parameter limits and open questions remain in the catalogue. This does not replace v1 or the v2 admission contract.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "simant-commands-v3-draft"
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Create a new scenario",
+            "properties": {
+              "command": {
+                "const": "session.new_game"
+              },
+              "game": {
+                "type": "string",
+                "enum": [
+                  "tutorial",
+                  "quick",
+                  "full",
+                  "experimental"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: tutorial=GAME_TYPE_TUTORIAL, quick=GAME_TYPE_QUICK, full=GAME_TYPE_FULL, experimental=GAME_TYPE_EXPERIMENT. Outside: Only the four type choices initialize a new world. Load and Cancel are handled before this bound; other chooser codes do not initialize a fresh type."
+              }
+            },
+            "required": [
+              "command",
+              "game"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Cancel the scenario chooser",
+            "properties": {
+              "command": {
+                "const": "session.cancel_new_game"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Load a saved game",
+            "properties": {
+              "command": {
+                "const": "session.load"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Source domain (overapproximation schema): FileSelect constructs a nonempty selected path from current directory plus a chosen/typed basename; save_normalize_basename forces .ant. The catalogue path is a semantic replacement for that selection, not an actual LoadGame parameter. Outside: No general source path-length or character validator; fixed local arrays and strcpy/sprintf are not accepted-length bounds. Open/read/write failures produce prompts/unsuccessful results."
+              }
+            },
+            "required": [
+              "command",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Save or save as",
+            "properties": {
+              "command": {
+                "const": "session.save"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Source domain (overapproximation schema): FileSelect constructs a nonempty selected path from current directory plus a chosen/typed basename; save_normalize_basename forces .ant. The catalogue path is a semantic replacement for that selection, not an actual LoadGame parameter. Outside: No general source path-length or character validator; fixed local arrays and strcpy/sprintf are not accepted-length bounds. Open/read/write failures produce prompts/unsuccessful results."
+              },
+              "reuse_last": {
+                "type": "boolean",
+                "description": "Source domain (exact schema): Save policy calls use 0/1. Raw useLast is tested for nonzero, and absent/empty last filename still opens the selector. Outside: No third semantic branch. Raw C nonzero integers/bit masks follow the cited branch rather than a JSON-style type rejection."
+              }
+            },
+            "required": [
+              "command",
+              "path",
+              "reuse_last"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Quit the application",
+            "properties": {
+              "command": {
+                "const": "session.quit"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Answer a save/discard/cancel prompt",
+            "properties": {
+              "command": {
+                "const": "dialog.save_decision"
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "discard",
+                  "save",
+                  "cancel"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: discard=SAVE_PROMPT_DISCARD, save=SAVE_PROMPT_SAVE, cancel=SAVE_PROMPT_CANCEL. Outside: Only the three keyboard/object branches produce a result; other input is ignored inside the loop."
+              }
+            },
+            "required": [
+              "command",
+              "decision"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Answer a named choice prompt",
+            "properties": {
+              "command": {
+                "const": "dialog.choose"
+              },
+              "result": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2,
+                "description": "Source domain (overapproximation schema): Nominal button/keyboard results are 0..count-1: count=2 for Yes/No or Retry/Cancel, count=3 for Yes/No/Cancel. The schema union 0..2 depends on the active choice set. Outside: Keyboard searches only existing buttons. An arbitrary queued class-9 event is returned as its unsigned low byte without a count check; malformed event values are not a clean rejection."
+              }
+            },
+            "required": [
+              "command",
+              "result"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Continue or dismiss the active informational dialog",
+            "properties": {
+              "command": {
+                "const": "dialog.continue"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Continue from the final score dialog",
+            "properties": {
+              "command": {
+                "const": "dialog.end_game_continue"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Cancel an active proximity menu",
+            "properties": {
+              "command": {
+                "const": "dialog.cancel_popup"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Select a listed save file",
+            "properties": {
+              "command": {
+                "const": "file.select"
+              },
+              "entry": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Source domain (overapproximation schema): A current FileSelect list member, constructed from matching *.ant directory entries. The string parameter is a semantic entry key; DOS selects list indices, not arbitrary supplied strings. Outside: An arbitrary/nonmember string has no DOS caller route. There is no independent string-length acceptance check for this semantic key."
+              }
+            },
+            "required": [
+              "command",
+              "entry"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Navigate the file selector directory or drive",
+            "properties": {
+              "command": {
+                "const": "file.navigate"
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Source domain (overapproximation schema): Either a listed directory (including ..) or a drive button A..H. The semantic string selects one of these current targets; it is not passed to FileSelect as a general path. Outside: Unlisted destinations are not produced. A drive read failure enters the error/fallback loop; one-floppy B is normalized to A. No general directory-string bound is checked."
+              }
+            },
+            "required": [
+              "command",
+              "destination"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Edit the save basename",
+            "properties": {
+              "command": {
+                "const": "file.name"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 8,
+                "description": "Source domain (overapproximation schema): FileSelect calls ui_edit_text_field with maxLen=9; the editor decrements it, yielding at most eight entered characters. Empty editing/clearing is allowed. Printable keys 0x20..0x7f are accepted except :;,.=+-_\\/*; leading spaces are removed on completion. Outside: At capacity/for forbidden keys the editor sounds its reject effect and does not insert. An empty name does not accept a file; FileSelect keeps waiting. No guarantee about arbitrarily injected pre-existing text is implied."
+              }
+            },
+            "required": [
+              "command",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Accept the current file selection",
+            "properties": {
+              "command": {
+                "const": "file.accept"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Cancel file selection",
+            "properties": {
+              "command": {
+                "const": "file.cancel"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Choose simulation speed",
+            "properties": {
+              "command": {
+                "const": "simulation.speed"
+              },
+              "speed": {
+                "type": "string",
+                "enum": [
+                  "slow",
+                  "normal",
+                  "fast",
+                  "ultra"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: slow=GAME_SPEED_SLOW, normal=GAME_SPEED_NORMAL, fast=GAME_SPEED_FAST, ultra=GAME_SPEED_ULTRA. Outside: Four speed cases assign n=0..3. Other menu ids do not execute the speed label; loaded raw GameSpeed words are not validated here."
+              }
+            },
+            "required": [
+              "command",
+              "speed"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Toggle pause",
+            "properties": {
+              "command": {
+                "const": "simulation.pause_toggle"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Toggle a game option",
+            "properties": {
+              "command": {
+                "const": "options.toggle"
+              },
+              "option": {
+                "type": "string",
+                "enum": [
+                  "autotrack",
+                  "music",
+                  "sound_effects",
+                  "events",
+                  "messages",
+                  "silly"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: autotrack=OPTION_AUTOTRACK, music=OPTION_MUSIC, sound_effects=OPTION_SOUND_EFFECTS, events=OPTION_EVENTS, messages=OPTION_MESSAGES, silly=OPTION_SILLY_SOUNDS. Outside: Only six menu selectors derive the OptionStates index item-MENU_CMD_AUTOTRACK; other menu cases execute their own operations."
+              }
+            },
+            "required": [
+              "command",
+              "option"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Open or focus edit",
+            "properties": {
+              "command": {
+                "const": "view.open_edit"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Open or focus map",
+            "properties": {
+              "command": {
+                "const": "view.open_map"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Open or focus behavior",
+            "properties": {
+              "command": {
+                "const": "view.open_behavior"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Open or focus caste",
+            "properties": {
+              "command": {
+                "const": "view.open_caste"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Open or focus history",
+            "properties": {
+              "command": {
+                "const": "view.open_history"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Open or focus info",
+            "properties": {
+              "command": {
+                "const": "view.open_info"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Show status and score",
+            "properties": {
+              "command": {
+                "const": "view.score"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Show caste population breakdown",
+            "properties": {
+              "command": {
+                "const": "view.population"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Show credits",
+            "properties": {
+              "command": {
+                "const": "view.about"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Switch between Edit and Map/Yard",
+            "properties": {
+              "command": {
+                "const": "view.switch_primary"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Select the local map plane",
+            "properties": {
+              "command": {
+                "const": "view.plane"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: surface=MAP_PLANE_SURFACE, black_nest=MAP_PLANE_BLACK_NEST, red_nest=MAP_PLANE_RED_NEST. Outside: SetMapPlane also receives plane 0 through Yard paths; values outside 0..3 are not guarded before MapPlane2EditTab indexing. This command contains only the three local-view choices."
+              }
+            },
+            "required": [
+              "command",
+              "plane"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Select Yard/House/Strategic/Graphic view",
+            "properties": {
+              "command": {
+                "const": "view.yard_mode"
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "yard",
+                  "house",
+                  "strategic",
+                  "graphic"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: yard=YARD_VIEW_YARD, house=YARD_VIEW_HOUSE, strategic=YARD_VIEW_STRATEGIC, graphic=YARD_VIEW_GRAPHIC. Outside: Menu produces 0..3; SetYardMode(4) restores a local map through a separate path. Other raw values are not checked before the g_1984 lookup."
+              }
+            },
+            "required": [
+              "command",
+              "mode"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Return from Yard to local Map",
+            "properties": {
+              "command": {
+                "const": "view.return_patch"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Select or toggle a Map scent overlay",
+            "properties": {
+              "command": {
+                "const": "view.map_scent"
+              },
+              "scent": {
+                "type": "string",
+                "enum": [
+                  "black_nest",
+                  "black_trail",
+                  "red_nest",
+                  "red_trail",
+                  "alarm"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: black_nest=MAP_MODE_BLACK_NEST_SCENT, black_trail=MAP_MODE_BLACK_TRAIL_SCENT, red_nest=MAP_MODE_RED_NEST_SCENT, red_trail=MAP_MODE_RED_TRAIL_SCENT, alarm=MAP_MODE_ALARM_SCENT. Outside: Other in-domain map modes 0..3 are terrain/Yard operations, not scent choices; values outside 0..8 fall through the switch without a mode assignment."
+              }
+            },
+            "required": [
+              "command",
+              "scent"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Select Edit scent layer",
+            "properties": {
+              "command": {
+                "const": "view.edit_scent"
+              },
+              "scent": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "alarm",
+                  "black_nest",
+                  "black_trail",
+                  "red_nest",
+                  "red_trail"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: none=EDIT_SCENT_NONE, alarm=EDIT_SCENT_ALARM, black_nest=EDIT_SCENT_BLACK_NEST, black_trail=EDIT_SCENT_BLACK_TRAIL, red_nest=EDIT_SCENT_RED_NEST, red_trail=EDIT_SCENT_RED_TRAIL. Outside: Shipped scent menu has six choices r=0..5; r=-1 cancels. Other raw r is not range-checked and would store r-1."
+              }
+            },
+            "required": [
+              "command",
+              "scent"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Center the Edit camera on a tile",
+            "properties": {
+              "command": {
+                "const": "view.center_tile"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Map hits normally generate grid points (MapAreaEvent checks x); GotoMapPoint/CenterEdit also accept integer points without a point-domain guard. Outside: CenterEdit computes a camera displacement; BoundEditPosition clamps the resulting viewport to its plane dimensions. It does not reject an out-of-map requested point."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Map hits normally generate grid points (MapAreaEvent checks x); GotoMapPoint/CenterEdit also accept integer points without a point-domain guard. Outside: CenterEdit computes a camera displacement; BoundEditPosition clamps the resulting viewport to its plane dimensions. It does not reject an out-of-map requested point."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Scroll the Edit camera",
+            "properties": {
+              "command": {
+                "const": "view.scroll"
+              },
+              "dx": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Held-key combinations in DoEvent add direction contributions; simultaneous combinations can reach -3..3. Edge-scroll callers use -1/0/1. CenterEdit also reaches the same routine via edit_scroll_delta with a computed displacement, so there is no universal -2..2 or -3..3 handler bound. Outside: The routine accepts its integer deltas and steps proportionally; BoundEditPosition clamps the resulting camera. Zero/zero returns 0. No delta-magnitude rejection is performed."
+              },
+              "dy": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Held-key combinations in DoEvent add direction contributions; simultaneous combinations can reach -3..3. Edge-scroll callers use -1/0/1. CenterEdit also reaches the same routine via edit_scroll_delta with a computed displacement, so there is no universal -2..2 or -3..3 handler bound. Outside: The routine accepts its integer deltas and steps proportionally; BoundEditPosition clamps the resulting camera. Zero/zero returns 0. No delta-magnitude rejection is performed."
+              }
+            },
+            "required": [
+              "command",
+              "dx",
+              "dy"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Focus player",
+            "properties": {
+              "command": {
+                "const": "view.focus_player"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Focus spider",
+            "properties": {
+              "command": {
+                "const": "view.focus_spider"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Focus black queen",
+            "properties": {
+              "command": {
+                "const": "view.focus_black_queen"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Focus red queen",
+            "properties": {
+              "command": {
+                "const": "view.focus_red_queen"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Open the miniature map",
+            "properties": {
+              "command": {
+                "const": "view.minimap"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Show help for the active view",
+            "properties": {
+              "command": {
+                "const": "view.help"
+              },
+              "view": {
+                "type": "string",
+                "enum": [
+                  "edit",
+                  "map",
+                  "yard",
+                  "history",
+                  "caste",
+                  "behavior",
+                  "player"
+                ],
+                "description": "Source domain (exact schema): Seven semantic contexts map to the concrete help controls: Edit picture 2; Map/Yard/History/Caste/Behavior *_HELP_PICTURE; player help selects a queen/ant/spider picture from current player state. Outside: Unrecognized native labels have no original caller route. DoWinHelp itself accepts an object id without a seven-view range check."
+              }
+            },
+            "required": [
+              "command",
+              "view"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Toggle retained Map image traces",
+            "properties": {
+              "command": {
+                "const": "view.map_traces_toggle"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Choose automatic or manual behavior",
+            "properties": {
+              "command": {
+                "const": "behavior.automatic"
+              },
+              "automatic": {
+                "type": "boolean",
+                "description": "Source domain (exact schema): Objects Help+1/Help+2 set 1/0. Other object codes do not supply a boolean value. Outside: No third semantic branch. Raw C nonzero integers/bit masks follow the cited branch rather than a JSON-style type rejection."
+              }
+            },
+            "required": [
+              "command",
+              "automatic"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Select a behavior allocation preset",
+            "properties": {
+              "command": {
+                "const": "behavior.preset"
+              },
+              "preset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2,
+                "description": "Source domain (exact schema): Only cases Help+3,+4,+5 select a slot; code-FIRST_PRESET yields 0..2. Outside: Other object codes take their distinct/default branches; there is no direct integer-preset setter that clamps a supplied index."
+              }
+            },
+            "required": [
+              "command",
+              "preset"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Set manual behavior allocation weights",
+            "properties": {
+              "command": {
+                "const": "behavior.weights"
+              },
+              "weights": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "Source domain (overapproximation schema): Not arbitrary triples: the caller passes a point accepted by IsPointInIsoTri, bounds held points, then GetTriLatDist generates (frac,mid,weight). Each stored member is unsigned 16-bit. The exact accepted set is the image of that mapping for the live triangle geometry. Outside: Outside initial triangle: ignored. Held point outside: clamped by BoundPointToTri before conversion. There is no raw-triple input path or validation/clamping of arbitrary three-word arrays; raw triples bypass this command route."
+              }
+            },
+            "required": [
+              "command",
+              "weights"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Toggle the behavior chart count/percentage display",
+            "properties": {
+              "command": {
+                "const": "behavior.display_toggle"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Choose automatic or manual caste",
+            "properties": {
+              "command": {
+                "const": "caste.automatic"
+              },
+              "automatic": {
+                "type": "boolean",
+                "description": "Source domain (exact schema): Objects Help+1/Help+2 set 1/0. Other object codes do not supply a boolean value. Outside: No third semantic branch. Raw C nonzero integers/bit masks follow the cited branch rather than a JSON-style type rejection."
+              }
+            },
+            "required": [
+              "command",
+              "automatic"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Select a caste allocation preset",
+            "properties": {
+              "command": {
+                "const": "caste.preset"
+              },
+              "preset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2,
+                "description": "Source domain (exact schema): Only cases Help+3,+4,+5 select a slot; code-FIRST_PRESET yields 0..2. Outside: Other object codes take their distinct/default branches; there is no direct integer-preset setter that clamps a supplied index."
+              }
+            },
+            "required": [
+              "command",
+              "preset"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Set manual caste allocation weights",
+            "properties": {
+              "command": {
+                "const": "caste.weights"
+              },
+              "weights": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "Source domain (overapproximation schema): Not arbitrary triples: the caller passes a point accepted by IsPointInIsoTri, bounds held points, then GetTriLatDist generates (frac,mid,weight). Each stored member is unsigned 16-bit. The exact accepted set is the image of that mapping for the live triangle geometry. Outside: Outside initial triangle: ignored. Held point outside: clamped by BoundPointToTri before conversion. There is no raw-triple input path or validation/clamping of arbitrary three-word arrays; raw triples bypass this command route."
+              }
+            },
+            "required": [
+              "command",
+              "weights"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Toggle the caste chart count/percentage display",
+            "properties": {
+              "command": {
+                "const": "caste.display_toggle"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Toggle a history series",
+            "properties": {
+              "command": {
+                "const": "history.toggle_series"
+              },
+              "series": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9,
+                "description": "Source domain (exact schema): ProcHistoryEvent admits graph button IDs from FIRST_GRAPH_BUTTON through LAST_GRAPH_BUTTON; subtracting FIRST yields 0..9. Outside: Out-of-range object events do not call ToggleHistButton; direct out-of-range ToggleHistButton would index arrays unchecked."
+              }
+            },
+            "required": [
+              "command",
+              "series"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Inspect the history graph while held",
+            "properties": {
+              "command": {
+                "const": "history.inspect"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Follow an information card link",
+            "properties": {
+              "command": {
+                "const": "info.follow_link"
+              },
+              "card": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 32767,
+                "description": "Source domain (overapproximation schema): Content hotspot id must be positive and not 1, hence >=2, stored in the signed DOS int hotspot id. Only resource-provided IDs actually occur; 2..32767 is the storage envelope, not a resource-existence guarantee. Outside: id=1 means Back; nonpositive ids select a popup. Missing/unavailable card resources follow DisplayCard behavior; arbitrary in-range IDs are not necessarily caller-produced."
+              }
+            },
+            "required": [
+              "command",
+              "card"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Go back in information cards",
+            "properties": {
+              "command": {
+                "const": "info.back"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Show contextual information popup",
+            "properties": {
+              "command": {
+                "const": "info.popup"
+              },
+              "card": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Negative content hotspot IDs are negated; the second popup-hotspot table passes its signed id directly. No positivity test bounds that second route and PopUpInfoWindow does not validate rez before resource lookup. Outside: Unrecognized resource id may fail lookup. The missing-text path still reaches restoration of frame/bits without their success-branch initialization, so no safe universal reject/no-op contract is claimed."
+              }
+            },
+            "required": [
+              "command",
+              "card"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Set the yellow ant destination",
+            "properties": {
+              "command": {
+                "const": "player.walk"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Direct yellow ant digging",
+            "properties": {
+              "command": {
+                "const": "player.dig"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Attempt to pick up a target object",
+            "properties": {
+              "command": {
+                "const": "player.pick_up"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Attempt to drop the carried object",
+            "properties": {
+              "command": {
+                "const": "player.drop"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              },
+              "retain_load": {
+                "type": "boolean",
+                "description": "Source domain (exact schema): Derived from Shift and Alt bit tests, also used by DropMyFood/DropMyRock; every flag word maps to true or false, not to an arbitrary numeric retain value. Outside: No third semantic branch. Raw C nonzero integers/bit masks follow the cited branch rather than a JSON-style type rejection."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y",
+              "retain_load"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Pursue and attack another ant",
+            "properties": {
+              "command": {
+                "const": "player.attack"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Approach a same-color ant for food",
+            "properties": {
+              "command": {
+                "const": "player.request_food"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: SetGoalsY stores coordinates; for nest y<2 it clamps goal x into 1..62. GetMap/GetLife return -1 outside valid grids, but this is not a uniform rejection guarantee for every downstream helper."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Stop current player movement",
+            "properties": {
+              "command": {
+                "const": "player.stop"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Center on the current player",
+            "properties": {
+              "command": {
+                "const": "player.center"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Recruit black workers and soldiers",
+            "properties": {
+              "command": {
+                "const": "player.recruit"
+              },
+              "count": {
+                "type": "integer",
+                "enum": [
+                  5,
+                  10,
+                  1000
+                ],
+                "description": "Source domain (exact schema): YellowCommand invokes Recruit with the three literal counts 5, 10 and 1000. Outside: Other counts are not produced by these command cases. Recruit itself accepts an int quota, stops when n<=0, and may recruit fewer than requested when eligible lists are exhausted."
+              }
+            },
+            "required": [
+              "command",
+              "count"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Release recruited ants",
+            "properties": {
+              "command": {
+                "const": "player.release"
+              },
+              "all": {
+                "type": "boolean",
+                "description": "Source domain (exact schema): Callers pass 0 for half or 1 for all; UnRecruit treats any nonzero raw int as all quota. Outside: No third semantic branch. Raw C nonzero integers/bit masks follow the cited branch rather than a JSON-style type rejection."
+              }
+            },
+            "required": [
+              "command",
+              "all"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Toggle alarm scent deposition",
+            "properties": {
+              "command": {
+                "const": "player.alarm_toggle"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Toggle body exchange selection",
+            "properties": {
+              "command": {
+                "const": "player.exchange_begin_or_cancel"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Exchange control with another body",
+            "properties": {
+              "command": {
+                "const": "player.exchange"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: GetLife returns -1 for an invalid cell, which enters the empty-cell/spider branch. DoLifeExchange has no independent global coordinate guard; the surface distance and remaining body/list predicates decide success."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Edit coordinates come from division plus camera origin with no general point-bound check; nominal addressed cells use the per-plane grid below. Outside: GetLife returns -1 for an invalid cell, which enters the empty-cell/spider branch. DoLifeExchange has no independent global coordinate guard; the surface distance and remaining body/list predicates decide success."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Unnested queen drop/lift action",
+            "properties": {
+              "command": {
+                "const": "player.queen_drop_or_lift"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Start the queen nest and become a worker",
+            "properties": {
+              "command": {
+                "const": "player.queen_become_worker"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Set the yellow health warning threshold",
+            "properties": {
+              "command": {
+                "const": "player.health_warning"
+              },
+              "percent": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Received state is MeWarnHealth=(r.bottom-ev.v)*100/(r.bottom-r.top). Ordinary gauge hits select percentages from this geometry, not an independently validated integer 0..100 argument. Outside: No clamp or percentage range check. A raw event outside the object can store values outside 0..100 (subject to DOS int arithmetic); the handler still redraws."
+              }
+            },
+            "required": [
+              "command",
+              "percent"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Set the black colony health warning threshold",
+            "properties": {
+              "command": {
+                "const": "colony.health_warning"
+              },
+              "percent": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Received state is BlkWarnHealth=(r.bottom-ev.v)*100/(r.bottom-r.top). Ordinary gauge hits select percentages from this geometry, not an independently validated integer 0..100 argument. Outside: No clamp or percentage range check. A raw event outside the object can store values outside 0..100 (subject to DOS int arithmetic); the handler still redraws."
+              }
+            },
+            "required": [
+              "command",
+              "percent"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Set controlled spider destination",
+            "properties": {
+              "command": {
+                "const": "spider.walk"
+              },
+              "x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Surface/yard-view coordinates are converted by processEdit and passed to processSpider without a general point bounds check. Surface grid is nominally 128x64. Outside: Walk path stores SuserX/Y directly; prey path directly indexes LifeA[x][y]. Invalid coordinates are not uniformly rejected or clamped here."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Surface/yard-view coordinates are converted by processEdit and passed to processSpider without a general point bounds check. Surface grid is nominally 128x64. Outside: Walk path stores SuserX/Y directly; prey path directly indexes LifeA[x][y]. Invalid coordinates are not uniformly rejected or clamped here."
+              }
+            },
+            "required": [
+              "command",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Toggle spider prey selection",
+            "properties": {
+              "command": {
+                "const": "spider.target_begin_or_cancel"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Select controlled spider prey",
+            "properties": {
+              "command": {
+                "const": "spider.target"
+              },
+              "x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Surface/yard-view coordinates are converted by processEdit and passed to processSpider without a general point bounds check. Surface grid is nominally 128x64. Outside: Walk path stores SuserX/Y directly; prey path directly indexes LifeA[x][y]. Invalid coordinates are not uniformly rejected or clamped here."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Surface/yard-view coordinates are converted by processEdit and passed to processSpider without a general point bounds check. Surface grid is nominally 128x64. Outside: Walk path stores SuserX/Y directly; prey path directly indexes LifeA[x][y]. Invalid coordinates are not uniformly rejected or clamped here."
+              }
+            },
+            "required": [
+              "command",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Toggle spider hunt mode",
+            "properties": {
+              "command": {
+                "const": "spider.hunt_toggle"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Toggle shipped spider laser mode",
+            "properties": {
+              "command": {
+                "const": "spider.laser_toggle"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Select a yard patch",
+            "properties": {
+              "command": {
+                "const": "yard.select_patch"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 11,
+                "description": "Source domain (exact schema): Patch x=0..11 and y=0..15. The cited input path tests the board bounds before storing/using the selection. Outside: Input path ignores or prompts on out-of-board selection. XferPatch itself trusts YMapPnt and has no independent board-range guard; malformed saved/direct state must not be assumed safe."
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15,
+                "description": "Source domain (exact schema): Patch x=0..11 and y=0..15. The cited input path tests the board bounds before storing/using the selection. Outside: Input path ignores or prompts on out-of-board selection. XferPatch itself trusts YMapPnt and has no independent board-range guard; malformed saved/direct state must not be assumed safe."
+              }
+            },
+            "required": [
+              "command",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Transfer the active Full Game patch",
+            "properties": {
+              "command": {
+                "const": "yard.transfer_patch"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 11,
+                "description": "Source domain (exact schema): Patch x=0..11 and y=0..15. The cited input path tests the board bounds before storing/using the selection. Outside: Input path ignores or prompts on out-of-board selection. XferPatch itself trusts YMapPnt and has no independent board-range guard; malformed saved/direct state must not be assumed safe."
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15,
+                "description": "Source domain (exact schema): Patch x=0..11 and y=0..15. The cited input path tests the board bounds before storing/using the selection. Outside: Input path ignores or prompts on out-of-board selection. XferPatch itself trusts YMapPnt and has no independent board-range guard; malformed saved/direct state must not be assumed safe."
+              }
+            },
+            "required": [
+              "command",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Choose a black colony after player death",
+            "properties": {
+              "command": {
+                "const": "yard.relocate_after_death"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 11,
+                "description": "Source domain (exact schema): Patch x=0..11 and y=0..15. The cited input path tests the board bounds before storing/using the selection. Outside: Input path ignores or prompts on out-of-board selection. XferPatch itself trusts YMapPnt and has no independent board-range guard; malformed saved/direct state must not be assumed safe."
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15,
+                "description": "Source domain (exact schema): Patch x=0..11 and y=0..15. The cited input path tests the board bounds before storing/using the selection. Outside: Input path ignores or prompts on out-of-board selection. XferPatch itself trusts YMapPnt and has no independent board-range guard; malformed saved/direct state must not be assumed safe."
+              }
+            },
+            "required": [
+              "command",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Start black colony mating flight",
+            "properties": {
+              "command": {
+                "const": "yard.mating_flight"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Choose queen placement mode",
+            "properties": {
+              "command": {
+                "const": "yard.queen_placement_mode"
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "drop",
+                  "place"
+                ],
+                "description": "Source domain (exact schema): DROP_QUEEN_MODE and PLACE_QUEEN_MODE object cases assign LayDownQueenMode=1 or 0. Outside: Other object codes do not assign this selector. There is no direct semantic string or integer-mode parser."
+              }
+            },
+            "required": [
+              "command",
+              "mode"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Spend stored queens to seed yard colonies",
+            "properties": {
+              "command": {
+                "const": "yard.place_queen"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 11,
+                "description": "Source domain (exact schema): Patch x=0..11 and y=0..15. Placement further requires the clipped current-patch +/-3 rectangle; it does not clamp the selected target into it. Outside: Out-of-rectangle selection displays PROMPT_OUT_OF_BOUNDS/SND_REJECT and does not spend a queen."
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15,
+                "description": "Source domain (exact schema): Patch x=0..11 and y=0..15. Placement further requires the clipped current-patch +/-3 rectangle; it does not clamp the selected target into it. Outside: Out-of-rectangle selection displays PROMPT_OUT_OF_BOUNDS/SND_REJECT and does not spend a queen."
+              }
+            },
+            "required": [
+              "command",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Switch current Quick game into Experimental",
+            "properties": {
+              "command": {
+                "const": "experiment.enter"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Return current Experimental world to Quick ant control",
+            "properties": {
+              "command": {
+                "const": "experiment.leave"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Select an Experimental tool and subtype",
+            "properties": {
+              "command": {
+                "const": "experiment.select_tool"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "magnify",
+                  "wall",
+                  "dig",
+                  "ant",
+                  "food",
+                  "scent",
+                  "kill"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: magnify=EXP_TOOL_MAGNIFY, wall=EXP_TOOL_WALL, dig=EXP_TOOL_DIG, ant=EXP_TOOL_ANT, food=EXP_TOOL_FOOD, scent=EXP_TOOL_SCENT, kill=EXP_TOOL_KILL. Outside: The menu can also return 7 (Return to Ant), catalogued as experiment.leave, or -1 cancellation. SetExpTool itself stores its argument without validation."
+              },
+              "subtype": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 4,
+                "description": "Source domain (contextual schema): Submenu result n is an object low byte; the nominal choices are n-2. Wall/dig/ant/food/kill have two choices 0/1; scent has five 0..4; magnify has no submenu. null denotes making no submenu choice, retaining history (whose initial -1 is not a selectable submenu item). Outside: DoExpMenu checks only n>=2 before storing n-2 into the signed-byte history. A malformed low byte can therefore store non-nominal/wrapped values; there is no maximum subtype validation. Consumers have the individual fallback behaviors documented on their commands."
+              }
+            },
+            "required": [
+              "command",
+              "tool",
+              "subtype"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "tool": {
+                      "const": "magnify"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "subtype": {
+                      "const": null
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "tool": {
+                      "enum": [
+                        "wall",
+                        "dig",
+                        "ant",
+                        "food",
+                        "kill"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "subtype": {
+                      "enum": [
+                        null,
+                        0,
+                        1
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "description": "Inspect an occupied tile",
+            "properties": {
+              "command": {
+                "const": "experiment.inspect"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): MagnifyMenu receives converted Edit coordinates without its own coordinate check; the Experimental path normally passes the processExp valid-target guard. Outside: MagnifyMenu directly indexes the Life grid; invalid coordinates are unchecked on the ordinary Edit path, not safely rejected."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): MagnifyMenu receives converted Edit coordinates without its own coordinate check; the Experimental path normally passes the processExp valid-target guard. Outside: MagnifyMenu directly indexes the Life grid; invalid coordinates are unchecked on the ordinary Edit path, not safely rejected."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Paint or remove surface walls",
+            "properties": {
+              "command": {
+                "const": "experiment.wall"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; this operation is admitted only on surface. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 63,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "from_x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Previous drag point is copied to ExpLastPnt before validating the new point; it can be outside the map. Nominal grid dimensions are recorded separately. Outside: No start-point range check in ExpDig; DropWall stops its path if IsValidA(start) is false. Do not impose the valid-target bound on the previous point."
+              },
+              "from_y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Previous drag point is copied to ExpLastPnt before validating the new point; it can be outside the map. Nominal grid dimensions are recorded separately. Outside: No start-point range check in ExpDig; DropWall stops its path if IsValidA(start) is false. Do not impose the valid-target bound on the previous point."
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "connected",
+                  "pebbles"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: connected=EXP_WALL_CONNECTED, pebbles=EXP_WALL_PEBBLES. Outside: Two shipped submenu values; any raw nonzero subtype (including the initial -1 history sentinel) takes the pebble branch unless removal is active."
+              },
+              "remove": {
+                "type": "boolean",
+                "description": "Source domain (exact schema): Alt bit nonzero removes; zero uses chosen wall style. Every flag word maps to one boolean. Outside: No third semantic branch. Raw C nonzero integers/bit masks follow the cited branch rather than a JSON-style type rejection."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y",
+              "from_x",
+              "from_y",
+              "style",
+              "remove"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Dig/open or fill terrain",
+            "properties": {
+              "command": {
+                "const": "experiment.dig"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 63,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "from_x": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Previous drag point is copied to ExpLastPnt before validating the new point; it can be outside the map. Nominal grid dimensions are recorded separately. Outside: No start-point range check in ExpDig; DropWall stops its path if IsValidA(start) is false. Do not impose the valid-target bound on the previous point."
+              },
+              "from_y": {
+                "type": "integer",
+                "description": "Source domain (exact schema): Previous drag point is copied to ExpLastPnt before validating the new point; it can be outside the map. Nominal grid dimensions are recorded separately. Outside: No start-point range check in ExpDig; DropWall stops its path if IsValidA(start) is false. Do not impose the valid-target bound on the previous point."
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "fill"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: open=EXP_DIG_OPEN, fill=EXP_DIG_FILL. Outside: Effective fill is the stored subtype XOR 1 with Alt; zero opens, every other raw effective value takes fill. Surface fill rejects; nest row zero is ignored."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y",
+              "from_x",
+              "from_y",
+              "operation"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "plane": {
+                      "enum": [
+                        "black_nest",
+                        "red_nest"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "x": {
+                      "maximum": 63
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "description": "Place a black or red ant",
+            "properties": {
+              "command": {
+                "const": "experiment.add_ant"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 63,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "color": {
+                "type": "string",
+                "enum": [
+                  "black",
+                  "red"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: black=EXP_ANT_BLACK, red=EXP_ANT_RED. Outside: Only equality with EXP_ANT_RED chooses red; every other stored raw subtype chooses black."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y",
+              "color"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "plane": {
+                      "enum": [
+                        "black_nest",
+                        "red_nest"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "x": {
+                      "maximum": 63
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "description": "Add food at one tile or scattered targets",
+            "properties": {
+              "command": {
+                "const": "experiment.add_food"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 63,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "distribution": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "scatter"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: single=EXP_FOOD_SINGLE, scatter=EXP_FOOD_SCATTER. Outside: Only equality with SINGLE chooses the single cell; every other raw subtype scatters 20 samples."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y",
+              "distribution"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "plane": {
+                      "enum": [
+                        "black_nest",
+                        "red_nest"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "x": {
+                      "maximum": 63
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "description": "Increase or decrease a surface scent field",
+            "properties": {
+              "command": {
+                "const": "experiment.scent"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; this operation is admitted only on surface. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 63,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "scent": {
+                "type": "string",
+                "enum": [
+                  "black_nest",
+                  "black_trail",
+                  "red_nest",
+                  "red_trail",
+                  "alarm"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: black_nest=EXP_SCENT_BLACK_NEST, black_trail=EXP_SCENT_BLACK_TRAIL, red_nest=EXP_SCENT_RED_NEST, red_trail=EXP_SCENT_RED_TRAIL, alarm=EXP_SCENT_ALARM. Outside: Only five shipped choices select a field. Other raw subtype leaves GetSM v uninitialized and SetSM has no matching store; it is not a clean rejection."
+              },
+              "decrease": {
+                "type": "boolean",
+                "description": "Source domain (exact schema): Alt bit nonzero subtracts 40; zero adds 70. Resulting scent is clamped 0..255; the input choice is boolean. Outside: No third semantic branch. Raw C nonzero integers/bit masks follow the cited branch rather than a JSON-style type rejection."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y",
+              "scent",
+              "decrease"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Kill occupants at single or scattered targets",
+            "properties": {
+              "command": {
+                "const": "experiment.kill"
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "black_nest",
+                  "red_nest"
+                ],
+                "description": "Source domain (exact schema): Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included. Outside: Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper."
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 63,
+                "description": "Source domain (exact schema): DoTool target passes IsValidLocation: surface x=0..127, nest x=0..63, all local y=0..63. Outside: processExp skips DoTool for invalid target cells; individual direct tool helpers do not all repeat this check. Nest row zero remains a received input, with operation-specific ignore/reject behavior."
+              },
+              "distribution": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "scatter"
+                ],
+                "description": "Source domain (exact schema): Native labels map to these source selectors: single=EXP_KILL_SINGLE, scatter=EXP_KILL_SCATTER. Outside: Only SCATTER selects random targets; every other raw subtype selects the repeated single-cell path."
+              }
+            },
+            "required": [
+              "command",
+              "plane",
+              "x",
+              "y",
+              "distribution"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "plane": {
+                      "enum": [
+                        "black_nest",
+                        "red_nest"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "x": {
+                      "maximum": 63
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "description": "Add surface ants through the modifier icon",
+            "properties": {
+              "command": {
+                "const": "cheat.add_ants"
+              },
+              "color": {
+                "type": "string",
+                "enum": [
+                  "black",
+                  "red"
+                ],
+                "description": "Source domain (exact schema): MapToYellowAnt splits the icon at its midpoint and passes side 1=black or 0=red. Outside: Other native labels have no caller mapping. Raw kind/mode==1 chooses black; every other integer takes the red branch."
+              }
+            },
+            "required": [
+              "command",
+              "color"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Remove surface ants through the modifier icon",
+            "properties": {
+              "command": {
+                "const": "cheat.remove_ants"
+              },
+              "color": {
+                "type": "string",
+                "enum": [
+                  "black",
+                  "red"
+                ],
+                "description": "Source domain (exact schema): MapToYellowAnt splits the icon at its midpoint and passes side 1=black or 0=red. Outside: Other native labels have no caller mapping. Raw kind/mode==1 chooses black; every other integer takes the red branch."
+              }
+            },
+            "required": [
+              "command",
+              "color"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Add random surface food through the modifier icon",
+            "properties": {
+              "command": {
+                "const": "cheat.add_food"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Remove all surface food through the modifier icon",
+            "properties": {
+              "command": {
+                "const": "cheat.remove_food"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Invoke the shipped random mystery action",
+            "properties": {
+              "command": {
+                "const": "cheat.mystery"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Red queen stock",
+            "properties": {
+              "command": {
+                "const": "cheat.red_queen_stock"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Restore player health",
+            "properties": {
+              "command": {
+                "const": "cheat.restore_player_health"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Reduce player health",
+            "properties": {
+              "command": {
+                "const": "cheat.reduce_player_health"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Money message",
+            "properties": {
+              "command": {
+                "const": "cheat.money_message"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Riddle messages",
+            "properties": {
+              "command": {
+                "const": "cheat.riddle_messages"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Open black nest",
+            "properties": {
+              "command": {
+                "const": "cheat.open_black_nest"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Open red nest",
+            "properties": {
+              "command": {
+                "const": "cheat.open_red_nest"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Create black queen",
+            "properties": {
+              "command": {
+                "const": "cheat.create_black_queen"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Create red queen",
+            "properties": {
+              "command": {
+                "const": "cheat.create_red_queen"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Black eggs",
+            "properties": {
+              "command": {
+                "const": "cheat.black_eggs"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Red eggs",
+            "properties": {
+              "command": {
+                "const": "cheat.red_eggs"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Restore black health",
+            "properties": {
+              "command": {
+                "const": "cheat.restore_black_health"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Restore red health",
+            "properties": {
+              "command": {
+                "const": "cheat.restore_red_health"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Kill red colony",
+            "properties": {
+              "command": {
+                "const": "cheat.kill_red_colony"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Kill black colony",
+            "properties": {
+              "command": {
+                "const": "cheat.kill_black_colony"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Black queen stock",
+            "properties": {
+              "command": {
+                "const": "cheat.black_queen_stock"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Invincible toggle",
+            "properties": {
+              "command": {
+                "const": "cheat.invincible_toggle"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Reverse spider toggle",
+            "properties": {
+              "command": {
+                "const": "cheat.reverse_spider_toggle"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Black yard population",
+            "properties": {
+              "command": {
+                "const": "cheat.black_yard_population"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Mixed yard population",
+            "properties": {
+              "command": {
+                "const": "cheat.mixed_yard_population"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Payoff animation",
+            "properties": {
+              "command": {
+                "const": "cheat.payoff_animation"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Hunger toggle",
+            "properties": {
+              "command": {
+                "const": "cheat.hunger_toggle"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Colony health toggle",
+            "properties": {
+              "command": {
+                "const": "cheat.colony_health_toggle"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Show startup/free/discardable/available memory",
+            "properties": {
+              "command": {
+                "const": "debug.memory_statistics"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Discard soft memory/cache blocks",
+            "properties": {
+              "command": {
+                "const": "debug.flush_cache"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Dump the heap with the User Request label",
+            "properties": {
+              "command": {
+                "const": "debug.heap_report"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Show version_message_pointer",
+            "properties": {
+              "command": {
+                "const": "debug.version"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Move a game window",
+            "properties": {
+              "command": {
+                "const": "window.move"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Resize a game window",
+            "properties": {
+              "command": {
+                "const": "window.resize"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Zoom a game window",
+            "properties": {
+              "command": {
+                "const": "window.zoom"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Close a game window",
+            "properties": {
+              "command": {
+                "const": "window.close"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Lower a game window",
+            "properties": {
+              "command": {
+                "const": "window.lower"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Step selectable control focus",
+            "properties": {
+              "command": {
+                "const": "window.focus_step"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "next",
+                  "previous"
+                ],
+                "description": "Source domain (exact schema): The event dispatcher calls win_step_object_focus(1) or (-1) for next/previous. Outside: Other raw integer deltas are not rejected by the helper: cur+=dir then wrapping/selection rules apply; semantic labels outside next/previous have no caller mapping."
+              }
+            },
+            "required": [
+              "command",
+              "direction"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Focus a window or dismiss an auto-close popup",
+            "properties": {
+              "command": {
+                "const": "window.focus_or_dismiss"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "commands"
+  ],
+  "additionalProperties": false
+}

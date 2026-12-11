@@ -319,7 +319,7 @@
             "writers": [],
             "save_record": null
           },
-          "indexed_check": "The direct readers are listed above. A full static write census found no direct target store; one unresolved indexed writer in DoExpMenu can alias the first byte only for cur=-30, n>=3. CurExpTool normally occupies 0..7 but is loaded from a raw two-byte save record without field validation; the malformed-state producer is conditional, not a normal gameplay path.",
+          "indexed_check": "The direct readers are listed above. The full static census finds no direct target store and one arithmetic indexed candidate in DoExpMenu. Address arithmetic alone reaches the gate for cur=-30..-23, but coupled local-state constraints exclude that store path; see game-model experiment_closure/ant-action-gate and its original whole-function controls.",
           "gate": {
             "initialized_bytes": [
               0,
@@ -331,13 +331,13 @@
               0,
               0
             ],
-            "nonzero_producer_count": 1,
+            "nonzero_producer_count": 0,
             "branches": [
               "AddSomeAnts: word==1 selects fill-to-1000 instead of +32",
               "DoLifeExchange: nonzero word bypasses otherwise-invalid caste checks in both exchange arms",
               "TryMyDropOrLift: nonzero word is one alternative for DigMyNewHole; MeType==0x40 && !MeNestStarted is independent"
             ],
-            "reachability": "The initializer is zero. With normal CurExpTool values 0..7, no in-image store reaches the gate and the gate-only branch effects do not occur. A malformed loaded value or corrupted state of CurExpTool == -30 can make DoExpMenu store n-2 to the first gate byte when its matching event path runs and n >= 3. Therefore the gate is not unconditionally unreachable in DOS; the producer requires invalid state.",
+            "reachability": "No feasible menu producer is established. The initial local openSub is -1; signed high-byte comparison with a zero-extended event low byte cannot pass. Opening a submenu first requires cur0..6. Thereafter every cur assignment is unchanged or byte/object-derived and at least-2, excluding gate indices-30..-23. Even raw saved CurExpTool=-30 cannot both survive and open a submenu. Mid-invocation memory corruption is outside this proof.",
             "producer_audit": {
               "census": "Prior static DOS census scanned 119,899 reachable instructions from the full registered function table; 10,553 memory operands and 3,520 indexed candidates were retained for review.",
               "direct_writes_to_extent": 0,
@@ -354,8 +354,8 @@
                   "function": "DoExpMenu",
                   "site": "016B",
                   "base": "3D57:07B6",
-                  "range": "the byte store uses cur as the index with no lower-bound check before the store; cur=-30 maps 07B6 to 0798, while ordinary cur=0..7 stays within ExpSubStates",
-                  "result": "conditional producer of the first gate byte if the event path runs with cur=-30 and n>=3"
+                  "range": "cur=-30..-23 would address the gate, but openSub=-1 blocks the store before any submenu is opened; later cur cannot be below-2",
+                  "result": "arithmetic alias only; infeasible coupled local state, not a producer"
                 },
                 {
                   "function": "initControls",
@@ -400,8 +400,8 @@
                   "result": "does not reach the extent"
                 }
               ],
-              "result": "No direct store targets the extent. One conditional indexed producer exists: DoExpMenu can reach byte 0798 from ExpSubStates[cur] only when cur == -30 and the event value n >= 3. Normal CurExpTool values 0..7 cannot reach it.",
-              "limit": "The static census establishes the store and its address condition. It does not show that an invalid CurExpTool value or the matching event occurred in an original run; arbitrary escaped pointers or external memory modification remain outside the normal-state claim.",
+              "result": "One arithmetic indexed alias candidate, zero feasible nonzero producers under the protected DoExpMenu control flow.",
+              "limit": "This proof constrains the function locals and every assignment in the protected original/source body. It does not cover external memory modification or mid-invocation frame corruption.",
               "indexed_write_groups": [
                 {
                   "bases": [
@@ -451,7 +451,7 @@
                 {
                   "base": "3D57:07B6",
                   "function": "DoExpMenu",
-                  "range": "the write is ExpSubStates[cur] = n-2; there is no lower-bound check before it. cur=-30 maps to 0798; ordinary tool values 0..7 do not reach the gate."
+                  "range": "ExpSubStates[cur]=n-2: gate indices-30..-23 are arithmetically possible but infeasible through the protected local-state transitions."
                 },
                 {
                   "bases": [
@@ -462,10 +462,26 @@
                   "range": "caste and mode level initialization arrays begin after 079F."
                 }
               ],
-              "conditional_nonzero_producer_count": 1
+              "conditional_nonzero_producer_count": 0,
+              "indexed_alias_candidate_count": 1
             },
             "direct_nonzero_producer_count": 0,
-            "conditional_nonzero_producers": [
+            "selection_closure": {
+              "registry": "evidence/semantic/game-model/fields.json",
+              "record": "ant-action-gate",
+              "verifier": "evidence/semantic/game-model/experiment.py",
+              "classification": "irrelevant",
+              "ordinary_input_bound": [
+                -2,
+                253
+              ],
+              "required_index_range": [
+                -30,
+                -23
+              ],
+              "note": "Nominal 0..7 closure is not assumed: ordinary invalid-selection reach remains unresolved separately. Even the conservative byte-derived range cannot reach any gate byte."
+            },
+            "indexed_alias_candidates": [
               {
                 "function": "DoExpMenu",
                 "site": "016B",
@@ -475,8 +491,9 @@
                 "index": "cur == -30 (0xFFE2)",
                 "value_condition": "the event path reaches the store and n >= 3, making n-2 nonzero",
                 "origin": "cur is initialized from CurExpTool; CurExpTool is saved as a two-byte SaveRec field and LoadGame reads fields without validating their values",
-                "ordinary_domain": "new-game initialization and valid tool selections produce CurExpTool 0..7; this does not reach the gate",
-                "classification": "conditional out-of-bounds producer under invalid saved/corrupted state; no normal-state producer is established"
+                "ordinary_domain": "Nominal0..7, conservative input-derived range-2..253; ordinary stored-value closure unresolved separately.",
+                "classification": "irrelevant",
+                "path_feasibility": "infeasible: initial openSub=-1 fails signed-high/unsigned-low comparison; opening requires cur0..6 and later assignments cannot produce cur<-2"
               }
             ]
           },
@@ -497,7 +514,7 @@
               }
             ],
             "mac_readers": [],
-            "note": "The existing Windows difference record calls CommandKey a recovered candidate based on paired direct readers. No accepted data-name decision exists in evidence/cross_version/decisions.json. The DOS readers and conditional underflow store are checked independently; the Win16 name does not prove a producer or intended DOS behavior."
+            "note": "The Win16 name is an unaccepted recovered candidate and proves no DOS producer. The earlier conditional-store interpretation is superseded by the original whole-function signed comparison and coupled-state audit in game-model experiment_closure."
           }
         },
         {

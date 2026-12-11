@@ -1,0 +1,337 @@
+{
+  "schema": "simant-events-v1",
+  "oracle_sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
+  "verification_scope": "Bounded level-1 original instruction contracts with synthetic callers; service boundaries explicitly stubbed. Unresolved ordinary-play observer dependencies remain unresolved.",
+  "records": [
+    {
+      "id": "event-record",
+      "category": "historical_artifact",
+      "facts": [
+        "The record is eight DOS words: pad00, BIOS shift word, low BIOS tick word, producer AX, producer CX, producer DX, producer BX, producer ES. This is not the Macintosh EventRecord.",
+        "Enqueue samples both BIOS bytes at 0040:0017 and low word at 0040:006C. shift_state bit 7 ORs bit 0 into the BIOS flags; accepted events with AH & 0x0A clear that latch. It is not a full timestamp and the sampled word is not the internal TickCount used for repeated-click classification.",
+        "Seven allocated records, an 18-byte Timer-spelled descriptor with count at +0, write at +2, read at +4, callback mask at +7, near callback at +8, and a near buffer offset at +12. The field type name is not a timer meaning."
+      ],
+      "checks": [
+        "ring"
+      ],
+      "sources": [
+        {
+          "path": "include/event.h",
+          "lines": [
+            1,
+            23
+          ],
+          "sha256": "99067ebd665944d96174b88a7ec3d48daad27534d418700947a7c72ee9b9b0dd"
+        },
+        {
+          "path": "src/platform/input_timer.asm",
+          "lines": [
+            910,
+            969
+          ],
+          "sha256": "efdbeca4b31cd8ee692e7b7288dbc312ab0c3ed9903c21a99652c7806b3c7d44"
+        },
+        {
+          "path": "src/window/menu_helpers.c",
+          "lines": [
+            66,
+            84
+          ],
+          "sha256": "abccb1027a98833d42abb4cd3edcb43271e1474df39b3399ab568809ba2f15db"
+        }
+      ]
+    },
+    {
+      "id": "ring-capacity-and-order",
+      "category": "essential_behavior",
+      "facts": [
+        "Modulus 7 permits six queued records. Enqueue stores at the old write index, advances modulo 7, and rejects a new record when next-write equals read. Full drops the new event silently; existing records and indices stay unchanged. No type priority, replacement or merging occurs in enqueue.",
+        "Pop copies all sixteen bytes from the old read index, advances modulo 7 and decrements count. Empty pop leaves destination unchanged. The assembly AX result is remaining count, or -1 on empty; C callers declare it void.",
+        "Keyboard scan, mouse/hot-box callbacks and application posts share this FIFO: their relative delivery order is enqueue execution order. Interrupt exclusion in enqueue protects its update. This does not impose a deterministic host-time order between interrupts and foreground posting."
+      ],
+      "checks": [
+        "ring"
+      ],
+      "sources": [
+        {
+          "path": "src/platform/input_timer.asm",
+          "lines": [
+            872,
+            969
+          ],
+          "sha256": "2f18962d3175eae44256754761a5ebd323d9affe48927ea74c66ef58849f3d58"
+        }
+      ]
+    },
+    {
+      "id": "producers-and-suppression",
+      "category": "presentation",
+      "facts": [
+        "Mouse callback updates live button/position, then dispatches hot boxes by table order. First containing admitted record can stop the scan according to callback AX. Its five argument words are code/payload, AX, CX, DX.",
+        "Scan processing tracks make/break state: unchanged scan state suppresses another make event. Changed make posts FAxx before keypad-specific processing, which may post an F081..F087 command. Releases change the scan state but do not take the FA make path. This suppression is upstream of the ring, not event coalescing.",
+        "Direct C posters are the menu popup and game key dispatcher/scan translator. The popup reforward path passes (ev.code, ev.payload_segment, ev.h, ev.v, 0), so the output modifiers become previous h and output h becomes previous v. Do not silently interpret this call as a struct copy.",
+        "The timer updates keyboard-driven pointer position and invokes the same hot-box machinery. Movement without an admitted hot box does not itself become a queued record."
+      ],
+      "checks": [
+        "ring",
+        "do_event"
+      ],
+      "sources": [
+        {
+          "path": "src/platform/input_timer.asm",
+          "lines": [
+            1020,
+            1068
+          ],
+          "sha256": "cc77f643ef77421691b3da5266214d46abd249da5c04744a8ac43e16ab9ff18e"
+        },
+        {
+          "path": "src/platform/input_timer.asm",
+          "lines": [
+            1382,
+            1476
+          ],
+          "sha256": "95f4ca0994240b06dde01148d705add68c3ea4d43c0d646c8cbf16afec2ee1c4"
+        },
+        {
+          "path": "src/platform/input_timer.asm",
+          "lines": [
+            1544,
+            1556
+          ],
+          "sha256": "16ddd6c316f2584bb8f57fc1c1c0fe8328134d104785c2b1ace47cfbedb1b4e1"
+        },
+        {
+          "path": "src/platform/input_timer.asm",
+          "lines": [
+            2139,
+            2222
+          ],
+          "sha256": "67bff8278bd742e56d9ce6bca467a8c8a5ab19422ceacba87ffc10aa6969cfca"
+        },
+        {
+          "path": "src/window/menu_tracking.c",
+          "lines": [
+            383,
+            407
+          ],
+          "sha256": "6d20f0f46ae84837da21d88e36be62702e7455b6c03fe3edcec616907e434e15"
+        },
+        {
+          "path": "src/ui/game_events.c",
+          "lines": [
+            191,
+            224
+          ],
+          "sha256": "c9b9c2914de6891acc1e982f5bdeadd9a9c4fa829693850b58f5559c66fc2510"
+        },
+        {
+          "path": "src/ui/game_events.c",
+          "lines": [
+            251,
+            306
+          ],
+          "sha256": "2c35228770382ad86a56748796ca221e1e5722008bb55e772914ccbd64e065e2"
+        }
+      ]
+    },
+    {
+      "id": "translated-event-and-outer-dispatch",
+      "category": "essential_behavior",
+      "facts": [
+        "win_translate_pending_event services the pre-event hook and pending sound even when the pending slot is already occupied. Otherwise it removes at most one ring record.",
+        "FF00 dispatches desktop click, FBxx proximity. With a front window F081 move and F086/F087 focus remain deliverable; F082 lower, F083 close and F085 zoom flush pending input and return; F084 resize returns without making an event pending. A low-bit object event for another window is consumed without becoming pending. No-window and other high-bit events remain deliverable.",
+        "win_GetEvent first translates, copies the pending record into the caller and clears the pending bit, then translates one more record before returning 1. This lookahead can perform window actions before the caller handles the returned event. win_FlushEvents drains the FIFO and clears the pending flag.",
+        "DoEvent guards reentry, executes one deferred load/save/quit action, dispatches at most one translated record by high byte, processes held Ctrl scroll, then polls and dispatches at most one BIOS key. A BIOS shortcut posted here is queued for a later invocation; it does not jump ahead of older ring records. Modal handlers can pump their own events."
+      ],
+      "checks": [
+        "translation",
+        "do_event"
+      ],
+      "sources": [
+        {
+          "path": "src/window/events.c",
+          "lines": [
+            163,
+            253
+          ],
+          "sha256": "e4740f131065f8dc7d431177edcf9e7b8a796ee4ade66e7f615457f822b29d1c"
+        },
+        {
+          "path": "src/ui/game_events.c",
+          "lines": [
+            72,
+            175
+          ],
+          "sha256": "aa2ec70a7fbdae1ed1d6a6e1645280555d17bac9747e4c445f76574bee071c5b"
+        }
+      ]
+    },
+    {
+      "id": "implicit-field-consumers",
+      "category": "unresolved",
+      "facts": [
+        "Direct named field uses in current C have no pad00 or bios_tick_low read; whole-record copies preserve both. bios_shift_flags is read by input_translate_special_key for Ctrl/Alt; payload_segment is read by the menu reforward path.",
+        "Repeated-click classification reads the previous/current code and modifiers and uses TickCount at dispatch time, not the queued BIOS timestamp. On equal code/masked click flags within ten ticks it replaces click bits with 0x2000/0x4000 and resets the repeat deadline; otherwise it retains a complete previous event.",
+        "Pointer handlers read h/v and modifiers. OpenMiniMapWin tests h/v against miniMapRect without a code test and can call CenterEdit from those coordinates. Therefore absence of a named timestamp/pad consumer is not a proof that every implicit field is globally irrelevant."
+      ],
+      "checks": [
+        "translation",
+        "inherited_word"
+      ],
+      "sources": [
+        {
+          "path": "src/window/events.c",
+          "lines": [
+            46,
+            99
+          ],
+          "sha256": "4ba8cb2b649caa2a2a733b12a4b257d9e5a1387f42fbbc8d18d3f8df816a1232"
+        },
+        {
+          "path": "src/ui/minimap.c",
+          "lines": [
+            350,
+            373
+          ],
+          "sha256": "faedb3787e746771e1ecb1d36e072a5ec7fd5c2b84d30c2abeb14bfae5ba3136"
+        },
+        {
+          "path": "src/ui/game_events.c",
+          "lines": [
+            251,
+            306
+          ],
+          "sha256": "2c35228770382ad86a56748796ca221e1e5722008bb55e772914ccbd64e065e2"
+        },
+        {
+          "path": "src/window/menu_tracking.c",
+          "lines": [
+            399,
+            401
+          ],
+          "sha256": "cba87761f9197ed00d925c9b2d825ef9b07d613b3e63b5d8e8f0de0c6c86af15"
+        }
+      ],
+      "missing_evidence": "A complete original instruction-level field-use/alias audit and a valid-play original trace from each implicit-field producer through its modal observer. Current bounded contracts test transport and routing, not every UI handler."
+    },
+    {
+      "id": "E01",
+      "category": "unresolved",
+      "facts": [
+        "Four-word calls read the following caller word into Event.v. The contrast runs the original wrapper/enqueue with two ambient words and a five-word zero control.",
+        "The retained exact caller-frame receipt binds the S10 popup word to saved incoming SI = menu title index * 4 and the S19 key command word to incoming SI (main redraw phase or last Ctrl-scroll dy). This is caller context, not a fresh zero.",
+        "An FD/FE record can survive translation and be copied intact to a modal coordinate consumer. The minimap observer has no local code filter. These are necessary path facts, not an ordinary-input causal witness."
+      ],
+      "checks": [
+        "inherited_word",
+        "translation"
+      ],
+      "sources": [
+        {
+          "path": "src/platform/input_timer.asm",
+          "lines": [
+            850,
+            862
+          ],
+          "sha256": "c30bb9ad359d13a68786bf71c02c0c8495e03b16cf9069a23ff756b44c101486"
+        },
+        {
+          "path": "evidence/canonical/event-omitted-word/review.md",
+          "lines": [
+            33,
+            65
+          ],
+          "sha256": "9430bc1f64cb58066b014f880a8b0c7a16b643f7db0e0574ee637e1ec8f4ae9e"
+        },
+        {
+          "path": "src/ui/minimap.c",
+          "lines": [
+            350,
+            373
+          ],
+          "sha256": "faedb3787e746771e1ecb1d36e072a5ec7fd5c2b84d30c2abeb14bfae5ba3136"
+        }
+      ],
+      "missing_evidence": "A live original input history that places a four-word-posted event in the modal minimap queue while its inherited coordinates pass the actual minimap rectangle. The unused ui_pump_events_periodically entry also has no bound caller SI. Synthetic ambient words do not establish reachability."
+    },
+    {
+      "id": "E02-E03",
+      "category": "unresolved",
+      "facts": [
+        "FA make records take CX/DX from scan processing. For a non-E0 non-shift key CL becomes 2 while CH survives; after E0 CX survives. IRQ09 supplies DGROUP in DX; INT15 clears DL after setting DX to DGROUP.",
+        "The keypad command path posts F081..F087 retaining incoming DX as v. Its h is the BIOS modifier value loaded into CX. Window command dispatch uses null event pointers or a front-window id rather than these coordinates in its immediate routing.",
+        "The source establishes the register route but transport tests do not establish which interrupted register contexts occur at an observing modal consumer in ordinary play."
+      ],
+      "checks": [
+        "translation"
+      ],
+      "sources": [
+        {
+          "path": "src/platform/input_timer.asm",
+          "lines": [
+            1278,
+            1376
+          ],
+          "sha256": "6dcfcccce3f9821f9bbcd9f207a293269f05346e45df24f18df264937bbdbbef"
+        },
+        {
+          "path": "src/platform/input_timer.asm",
+          "lines": [
+            1382,
+            1476
+          ],
+          "sha256": "95f4ca0994240b06dde01148d705add68c3ea4d43c0d646c8cbf16afec2ee1c4"
+        },
+        {
+          "path": "src/platform/input_timer.asm",
+          "lines": [
+            1544,
+            1556
+          ],
+          "sha256": "16ddd6c316f2584bb8f57fc1c1c0fe8328134d104785c2b1ace47cfbedb1b4e1"
+        },
+        {
+          "path": "src/window/events.c",
+          "lines": [
+            179,
+            205
+          ],
+          "sha256": "f31905e6c3bbc3e139239f3439a019260abc3ff49e8ba5cad68ea2f4c9935311"
+        }
+      ],
+      "missing_evidence": "Original IRQ09/INT15 entry-to-modal-observer traces with register provenance and valid UI history. Earlier native-input-irq live observations used the reconstructed DOS build; they are not original runtime observer evidence."
+    },
+    {
+      "id": "E04",
+      "category": "unresolved",
+      "facts": [
+        "Enqueue writes +2..+14 and leaves +0 from the same ring slot. Dequeue copies +0 without clearing. The directed original run initializes each slot distinctly and checks preservation across repeated wraps, drops and empty pops.",
+        "This establishes prior-slot transport, not a consumer of pad00. No named C field read was found; whole-record copies alone are not logical observers."
+      ],
+      "checks": [
+        "ring",
+        "translation"
+      ],
+      "sources": [
+        {
+          "path": "src/platform/input_timer.asm",
+          "lines": [
+            872,
+            969
+          ],
+          "sha256": "2f18962d3175eae44256754761a5ebd323d9affe48927ea74c66ef58849f3d58"
+        },
+        {
+          "path": "include/event.h",
+          "lines": [
+            12,
+            23
+          ],
+          "sha256": "2ce871bc62705bcf4d4b083c44267ebfffd72b36ed725103cc98b9d76169f999"
+        }
+      ],
+      "missing_evidence": "A complete original instruction-level consumer/alias audit, or an original observer trace showing a branch/state change depending on +0. No claim that arbitrary checkpoint readers may discard this raw byte."
+    }
+  ]
+}

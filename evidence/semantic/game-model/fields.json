@@ -15467,5 +15467,364 @@
     "Direct access census includes zero-offset symbol aliases; does not resolve arbitrary pointers. SaveRec provides generic reads/writes.",
     "Existing physical storage owners and original capacities are unchanged.",
     "Malformed saved values, uninitialized return slots and arbitrary event codes remain outside nominal UI domain; no clamp is inferred."
-  ]
+  ],
+  "experiment_closure": [
+    {
+      "id": "selection-writes",
+      "category": "essential_behavior",
+      "facts": [
+        "Nominal selections are the existing experiment-tool domain (0..6 editing, 7 return to ant). SetExpTool stores its argument verbatim; -1 is cancellation and callers skip that store.",
+        "Both EditToolsMenu and MapToolsMenu: Quick acceptance re-stores CurExpTool, writes type 3, clears player Life, sets MeMode 2, calls InitSpider, refreshes the title and requests accept sound. Cancellation has no mode/tool transition; Full only runs its own proximity menu.",
+        "From Experimental, choice 7 writes Quick type 1, calls InitYelloAnt, optionally calls SetMyLife again if MapPlane is surface, refreshes title and requests the return song. Every noncancel selection, including 7, is stored in CurExpTool; icons reflect it. Neither menu regenerates maps.",
+        "InitSpider resets animation/hunting/corpse/command state (burp 10, idle, target -2/-1, user coords 64/64), enables spider at 1024/512 for nonzero type. InitYelloAnt clears body base, carried egg to FD, alarm/layer when active, sets health100, color0/mode0, reinstalls worker at black nest rebirth coordinates in Quick, then ResetYellowVars. Life/health setters and ResetYellowVars are named output boundaries of the directed menu tests.",
+        "CurExpTool is saved as raw two-byte SaveRec139; loading is not a domain check. The initialized/new-world value is 0. No validated-save assertion is inferred."
+      ],
+      "checks": [
+        "transitions",
+        "menu_domains"
+      ],
+      "sources": [
+        {
+          "path": "src/ui/editor_menus.c",
+          "lines": [
+            75,
+            125
+          ],
+          "sha256": "c6a2a46795d1e03e374177ee0ec3db927e381e0f13ad77f47eee50b259fcc3a1"
+        },
+        {
+          "path": "src/ui/minimap.c",
+          "lines": [
+            119,
+            182
+          ],
+          "sha256": "279c18bf55bd295f647467a9974a84495028eb12f61fec0183460a00c320d08c"
+        },
+        {
+          "path": "src/ui/editor_menus.c",
+          "lines": [
+            286,
+            292
+          ],
+          "sha256": "2f0e01cf134148e78b4a0ff14911570eea8ebfe9b108b76ca59e8d1664a77bca"
+        },
+        {
+          "path": "src/simulation/spider.c",
+          "lines": [
+            33,
+            60
+          ],
+          "sha256": "86c2e4103f7bf949a1a0062250784993fc513e6b68583463bf87f54f1f7cd7a0"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "lines": [
+            538,
+            597
+          ],
+          "sha256": "b0550066250198d959c2c24230ab85eec5b3e93597f758d34617fa1ff69dc8a9"
+        }
+      ]
+    },
+    {
+      "id": "held-tool-phase",
+      "category": "presentation",
+      "facts": [
+        "MapPlane 0 returns without tool or redraw. Otherwise initial valid tile invokes DoTool then ReDrawMapEdit(0). Each held myButton()==1 iteration gets mouse, increments the DOS word main_cycle_phase without a modulo64 operation, converts Map/Edit pixels, applies at a changed valid tile, and redraws with local count modulo64.",
+        "For tool >=5 (nominal scent5/kill6; also stored return7) a valid tile is applied again each held iteration even when stationary, then experiment_repeat_phase XOR1. A moving scent/kill drag can therefore call DoTool twice in one iteration. DoTool has cases0..6; tool7 has no tile action despite that repeat phase.",
+        "The outer main loop later masks (main_cycle_phase+1)&63. Held interaction thus changes future Ultra redraw admission and the logical presentation effects admitted by ReDrawMapEdit. The shift argument is unused."
+      ],
+      "checks": [
+        "held_cases"
+      ],
+      "sources": [
+        {
+          "path": "src/ui/experiment_tools.c",
+          "lines": [
+            47,
+            154
+          ],
+          "sha256": "752c488a21612f3cbcaf877b10e4f8397f9cf59ba58fc136fd7cc10b2515313a"
+        },
+        {
+          "path": "src/startup/main.c",
+          "lines": [
+            125,
+            171
+          ],
+          "sha256": "028a5b763506e8c2e46f5f3350a73658f6813039f7ad59f61a3b4f30de4e101e"
+        }
+      ]
+    },
+    {
+      "id": "invalid-selection-reach",
+      "category": "unresolved",
+      "facts": [
+        "All eight shipped parent tool objects are indices2..9 with sticky proximity flags. Ordinary direct clicks map to0..7. The helper also accepts a current tool, byte-derived proximity, release, Enter, Escape, desktop and proxy paths; there is no universal range check before table access or return.",
+        "Original directed tests cover every byte passed by win_GetProxEvent to the FB09 path: (byte&255)-2 returns -2..253 when accepted on a subsequent Enter. These are synthetic service responses, not evidence that an ordinary history supplies each value.",
+        "The front-window activation resets lastProxObj. The single pending translated event and lookahead can change proximity before the menu reads it. Therefore resource object ranges alone do not prove that every accepted value remains0..7.",
+        "A conservative input-derived range is -2..253 (plus cancellation -1, which callers ignore), assuming a valid starting value and no malformed save/external write. It includes all index assignments from byte conversion and object/proxy records produced by shipped windows. This weaker bound suffices for the gate claim."
+      ],
+      "checks": [
+        "menu_domains"
+      ],
+      "sources": [
+        {
+          "path": "src/ui/experiment_menu.c",
+          "lines": [
+            48,
+            168
+          ],
+          "sha256": "ddf384a91d0e5e249c75e2f020bb3bee767798a0ba79f9b61238b4d9bb2d83fe"
+        },
+        {
+          "path": "src/window/events.c",
+          "lines": [
+            132,
+            148
+          ],
+          "sha256": "447ae6f83ffd520d991c6bb8670df23af1e05d9b1faa8a66e142fc40e59fd6e0"
+        },
+        {
+          "path": "src/window/events.c",
+          "lines": [
+            231,
+            241
+          ],
+          "sha256": "143ff8f0f8d094a9c80dea4e763ec612f41323375d9e584817fb1f28b420b96b"
+        },
+        {
+          "path": "src/window/object_geometry.c",
+          "lines": [
+            450,
+            476
+          ],
+          "sha256": "03e7f07bea42b48f5048a122d34db98573b782e7ae65cadcd71d9b6dbd43ca33"
+        }
+      ],
+      "missing_evidence": "An original valid-input history, or a complete induction over window activation, sticky proximity, queued FB09 records and modal lookahead, to decide whether stored -2 or8..253 is reachable. The verifier deliberately reports ordinary invalid-tool reachability unresolved."
+    },
+    {
+      "id": "ant-action-gate",
+      "category": "irrelevant",
+      "facts": [
+        "The residual-global census finds no direct writer, no SaveRec and eight initialized zero bytes at fd_3D57_0798. ExpSubStates[cur] at base3D57:07B6 is an arithmetic indexed candidate, not an established feasible producer.",
+        "Reaching any of the eight gate bytes requires cur=-30..-23. Initial openSub=-1 cannot pass the signed high-byte comparison with any zero-extended event low byte: original0146..0151 sign-extends -1 but zero-extends the other operand. Opening a submenu first requires cur0..6. Thereafter cur can only be unchanged or assigned an object/byte-derived value no smaller than-2. Thus a saved initial cur=-30 cannot both survive and open a submenu for the store.",
+        "Even the conservative input-derived range-2..253 cannot supply a gate index. Original whole-function controls with initial-30/-23 and lowFF events leave every gate byte zero, contradicting the earlier interpretation that the arithmetic alias alone was a conditional producer. Mid-invocation memory corruption remains outside this claim.",
+        "Gate word==1 would make AddSomeAnts fill to1000 rather than+32; nonzero would bypass DoLifeExchange caste restrictions and be an alternative to the independent founding-queen condition in TryMyDropOrLift. These consumer branches remain known, but no ordinary menu choice enables them."
+      ],
+      "checks": [
+        "gate_alias",
+        "menu_domains"
+      ],
+      "sources": [
+        {
+          "path": "src/ui/experiment_menu.c",
+          "lines": [
+            58,
+            140
+          ],
+          "sha256": "8a63cbc7e5323700d09097157793068228cac02fe08724d6f12b18cb2802a1a4"
+        },
+        {
+          "path": "src/simulation/tables.c",
+          "lines": [
+            217,
+            220
+          ],
+          "sha256": "2e9a84ef309795b162068bb53045585267ed31e5e06ec8e4968bcc0b3cdc80f8"
+        }
+      ]
+    }
+  ],
+  "render_review": {
+    "DoCalcTile": {
+      "proof_level": "bounded differential; source/instruction path review",
+      "category": "presentation",
+      "conditional_branch_count": 23,
+      "paths": [
+        {
+          "original": "1018..1044",
+          "source": "879..892",
+          "meaning": "Add signed viewport origin; if y>63 add64 to x once and mask y to63. Plane selects x mask127 or63. Negative y is not clamped.",
+          "previous_coverage": "origin0, interior nonnegative coordinates",
+          "added": "closure/address: all four planes, origin0/63/127, row63/64/127/128, negative x/y, horizontal masks"
+        },
+        {
+          "original": "1044..108E;112A..115D",
+          "source": "893..928",
+          "meaning": "Clear output selectors, planes0/1 use surface; scent selector0..4 reads the chosen half-resolution map, default skips scent, >16 quantizes into a byte, zero falls back to terrain; Life0 returns.",
+          "previous_coverage": "all scent selectors, fallback5/FFFF; v15/16/17 in mode0 only; selected Life classes",
+          "added": "closure/scent-byte enumerates all256 pheromone bytes for all5 selectors on surface; existing plane0/1 cases exercise shared entry"
+        },
+        {
+          "original": "1160..11AE;120E..1235;126D..1294",
+          "source": "929..941;955..962;977..984",
+          "meaning": "Life FF chooses player head; MeType<8 adds egg frame else direction. FE chooses tail and always direction. Other nonzero bytes add100/200 by plane.",
+          "previous_coverage": "MeType3 only, MeBase2,MeEgg4,MeDir5; eight Life classes",
+          "added": "closure/life-byte all256 Life bytes on every plane; closure/player both FE/FF, types0/7/8/16/64, base128,dir7,egg6"
+        },
+        {
+          "original": "11B1..1222;1237..1298",
+          "source": "944..992",
+          "meaning": "Nests subtract70 from terrain in a byte; zero Life exits; FE/FF use nest player offsets300/308, ordinary Life adds200. Other planes leave cleared selectors.",
+          "previous_coverage": "black/red nest using terrain42; no invalid plane",
+          "added": "closure/nest-terrain 00/6F/70/71/FF; closure/invalid-plane signed extremes/-1/4; both nest branches"
+        }
+      ],
+      "uncovered_classes": [
+        {
+          "category": "historical_artifact",
+          "condition": "The remaining byte mismatch is code generation/frame/register allocation, not an observed behavior mismatch in the 2647 completed paired cases. Every one of23 original conditional jumps has both successors observed; this is branch coverage, not exhaustive state/path equivalence."
+        },
+        {
+          "category": "irrelevant",
+          "condition": "All combinations of raw16-bit origins, arithmetic overflow and invalid loaded indices are not exhaustively enumerated. The directed row/wrap/negative classes run original addressing; no valid-play assertion is inferred for arbitrary addresses."
+        }
+      ],
+      "checks": [
+        "python evidence/semantic/game-model/render_review.py",
+        "test_render_semantic_review"
+      ],
+      "sources": [
+        {
+          "path": "src/ui/edit_view.c",
+          "lines": [
+            873,
+            993
+          ],
+          "sha256": "c2ffa316c39cd0e8c8c6d21af13161ffae49b2945331ccc4bb24a7ddb4a41dfe"
+        },
+        {
+          "path": "tools/behavior_suites/render_small.py",
+          "lines": [
+            154,
+            255
+          ],
+          "sha256": "5852046c111858b514a1367e6ee872097c0caec0a22a7acca452b84857e9e6be"
+        },
+        {
+          "path": "tools/behavior_suites/render_closure.py",
+          "lines": [
+            1,
+            77
+          ],
+          "sha256": "ef87aca104ccd37279f607e77a2b55683be3b7f5f1cb64d65043abaac5963912"
+        }
+      ]
+    },
+    "DrawBalloons": {
+      "proof_level": "bounded differential; source/instruction path review",
+      "category": "presentation",
+      "conditional_branch_count": 15,
+      "paths": [
+        {
+          "original": "4C34..4CA7",
+          "source": "2161..2201",
+          "meaning": "Font2; renderer1 gives bpp2,row128,div2; renderer2 falls through with bpp6,row72,div2; renderer3 gives bpp2,row32,div8. Clip sentinel500 controls setup; initialize left500.",
+          "previous_coverage": "renderer1/2/3 and spider/nonspider",
+          "added": "empty unsupported renderer0/4 without using uninitialized div"
+        },
+        {
+          "original": "4CA9..4D47;502C..5057",
+          "source": "2202..2214;2262..2265",
+          "meaning": "Scan queue, break after one shown or first null, skip invisible, acquire selected bitmap; on normal completion restore font0 and clear count.",
+          "previous_coverage": "one visible, off-right/bottom or negative, first visible at each index with no later record",
+          "added": "count0/negative, null0..5, all invisible/offplane, first-of-six, shifted viewport each boundary; separate stale-queue frontier preserves exceptional index2 behavior"
+        },
+        {
+          "original": "4D50..4ED4",
+          "source": "2214..2243",
+          "meaning": "Store acquired handle indexed by queue slot in frame; compute anchor, signed remainders/tile extents and low-word byte count. Allocation size sign-extends n+4; clear n bytes. Prepare selected Life resources.",
+          "previous_coverage": "normal small geometry and original Ralloc; existing allocator-entry width controls 7FFC/8004",
+          "added": "negative background rows, aligned horizontal phase, tall bitmap, EMS mapping boundary. Width controls are entry-only; full huge allocations are not claimed."
+        },
+        {
+          "original": "4ED5..4F7D",
+          "source": "2244..2255",
+          "meaning": "Loop background tiles; DoCalcTile selects Life/ground composition, transfer pixels, invalidate cached Life only for flat index0..1199; restore EMS mapping.",
+          "previous_coverage": "normal background tiles, mocked pixel bytes and original tile selectors",
+          "added": "explicit Life-allzero/allone, cache negative rows, index1199 and1200+, all three renderer formats"
+        },
+        {
+          "original": "4F81..502A",
+          "source": "2256..2261",
+          "meaning": "Optional two spider intersections bracket masked balloon overlay, then unlock/free the bitmap. Pixel operations are explicit service boundaries; actual Ralloc lifecycle runs.",
+          "previous_coverage": "both spider branches and ordered buffer observations",
+          "added": "no_rng observers bind unchanged S/R and zero primitive entries in every additional complete-call case; logical-ops30 cases also observe zero draws"
+        }
+      ],
+      "uncovered_classes": [
+        {
+          "category": "historical_artifact",
+          "condition": "The source/frame mismatch remains historical debt. Every one of15 original conditional jumps has both outcomes in the completed corpus. Graphics framebuffer/glyph generation and physical backend behavior are outside these named service-boundary comparisons; their canonical bodies are independently byte-exact."
+        },
+        {
+          "category": "original_bug",
+          "condition": "Constructed stale queue: first visible index2, later visible nonnull rows, returned handle lowwordFFFC. Original hs[2] frame store reaches shown at BP-30; signed shown becomes negative and a second bitmap acquisition is attempted. Current canonical source reproduces this frontier. The probe stops before reacquiring the freed resource; no timeout is counted as equivalence."
+        },
+        {
+          "category": "unresolved",
+          "condition": "Ordinary reach of the stale-queue frame-alias condition.",
+          "missing_evidence": "A complete caller/callback queue-lifetime and viewport-stability induction or an original valid-input witness. AddMsgBalloon admits visible anchors, and current direct posters are DrawCurBalloons and DrawSpider immediately before DrawBalloons; this strongly narrows the domain but is not yet a full reentry/interleaving audit."
+        },
+        {
+          "category": "irrelevant",
+          "condition": "Unsupported renderer0/4 with a visible queue would use an uninitialized div; supported configured renderer kinds are1..3. Corrupt queue counts/pointers, zero tile dimensions and invalid picture handles are outside valid caller preconditions. Empty unsupported modes are tested safely."
+        },
+        {
+          "category": "unresolved",
+          "condition": "Complete exceptional resource/allocation failure behavior and all large geometries.",
+          "missing_evidence": "Original successful/fatal resource acquisition and complete allocation runs beyond the retained safe Ralloc arena. Existing signed-size entry controls prove argument words only; they do not prove complete allocation or rendering success."
+        }
+      ],
+      "checks": [
+        "python evidence/semantic/game-model/render_review.py",
+        "test_render_semantic_review",
+        "test_logical_operations"
+      ],
+      "sources": [
+        {
+          "path": "src/ui/edit_view.c",
+          "lines": [
+            2154,
+            2266
+          ],
+          "sha256": "0f577f5ae67243b0fb873fb86bc1745b2b56416c27c2cbbe23d7dff5ea389b04"
+        },
+        {
+          "path": "src/ui/edit_view.c",
+          "lines": [
+            1838,
+            1849
+          ],
+          "sha256": "107f44e31dc67b33b3deaa3060ec43ca1abd81e04109446bf512bcf8a85c1c3f"
+        },
+        {
+          "path": "src/ui/edit_view.c",
+          "lines": [
+            1961,
+            1996
+          ],
+          "sha256": "38c52c47b3292be3cdba8d1bd209a2ba5f5ea4da6bc5daa9d1d11448f89a9fcf"
+        },
+        {
+          "path": "src/ui/edit_view.c",
+          "lines": [
+            1075,
+            1080
+          ],
+          "sha256": "0f89bb2fa6bf5a274a84baac009c10002929f8dd2e180d4236069bd4b5e92a29"
+        },
+        {
+          "path": "src/graphics/balloons.c",
+          "lines": [
+            49,
+            142
+          ],
+          "sha256": "b99f4a8f0c7ea4dc246214d98a531f42c78c3f2d17cf52de00b7f61c91756dcf"
+        }
+      ]
+    }
+  }
 }

@@ -596,8 +596,11 @@ decoded) and bounds every indexed access near these objects. None has a gameplay
 ordinary valid state. `ShowPercentCaste`, `casteButtonState`, `modeButtonState` and part of
 `HistGraphColors` are read only by the save routine. Their values persist but nothing uses
 them. `EditMsgDelay`, `g_1CE8`, `g_5FF8` and `g_7572` are written only. The ant-action gate
-`fd_3D57_0798` has no ordinary producer. The only path to a nonzero gate is an unchecked
-experiment-menu index, which needs a malformed save or corrupted state. With the gate
+`fd_3D57_0798` has no ordinary producer. An arithmetic alias from an unchecked experiment-menu index was initially
+reported as a conditional producer. The later gated `game-model/experiment.py`
+whole-function controls and coupled-state audit supersede that reading: initial
+`openSub=-1` fails the signed comparison, and opening a submenu first bounds later
+`cur` assignments away from the gate. There is no established feasible menu producer. With the gate
 nonzero, `AddSomeAnts` fills to 1,000, and `DoLifeExchange` skips its caste checks.
 `g_5752` and `g_575A` are slots 40 and 44 of the window z-order array. Window walks reach
 them only when the end marker is missing, which the reviewed writers never allow.
@@ -652,3 +655,35 @@ and `build/current/handoff/scenarios-v2/` the generated captures. Limits: sound 
 Quick Game, the modal waits beyond startup and the Edit double-click lookahead have rules
 bound to their DOS sites but no directed run. The separate hypothesis that the live caste
 counts equal the census fails in 6,205 of 7,400 colony samples and stays a hypothesis.
+
+### Player commands; event queue, Experimental tools, yard tables, two drawing functions (2026-12-12)
+
+`evidence/semantic/commands/catalogue.json` lists what a player can do as 132 semantic
+operations (not keys or pixels): parameters, availability, effects, handlers, feedback,
+random draws at routine level, and admission. Each of the 107 parameters carries the
+source condition that bounds it and what the handler does outside it; where the source has
+no guard (tile coordinates, scroll deltas) the catalogue says so. `verify.py` checks the
+catalogue against 373 input-related constants, the 96 input-reachable player-control
+functions and the 31 shipped menu items, with negative controls. It is a topic of the
+semantic export, and `oracle/schema/commands-v3-draft.json` is a draft command vocabulary
+derived from it. Open: per-command write and RNG sets are routine envelopes, not
+path-sensitive; nine operations have an attributed original replay.
+
+Four named uncertainties now have registries with checks against the original code.
+The event queue (`evidence/semantic/events/queue.json`): a 16-byte record, six usable slots
+of seven, a new event dropped silently when the queue is full, FIFO without merging, slot
+reuse, and the order in which `DoEvent` dispatches. Adjacency findings E01-E04 stay
+unresolved: no original input history shows a consumer reading the inherited fields.
+Experimental tools (`game-model/experiment.py`): menu transitions, stored selections and
+the held-tool repeat; the earlier reading that an unchecked menu index can set the
+ant-action gate `fd_3D57_0798` is withdrawn, since the signed comparison and the submenu
+order exclude it, so the gate has no established producer. Whether ordinary input can store
+a tool value outside 0..7 stays open. Yard animation tables
+(`yard-model/boundaries.py`): the index ranges the loops produce fit the working
+capacities, which closes adjacency finding G10 as an irrelevant condition. `DoCalcTile`
+and `DrawBalloons` (`game-model/render_review.py`): 2,700 paired cases against the
+original with both outcomes of all 38 conditional jumps; `DrawBalloons` makes no random
+draw (the speech draws are in `DrawCurBalloons`, `PreDrawBalloons` and `DrawSpider`). A
+stale balloon-queue condition that makes both the original and the canonical code acquire
+a resource a second time is recorded as an original bug; whether ordinary play reaches it
+is unresolved.

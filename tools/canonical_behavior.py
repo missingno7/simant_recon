@@ -27,7 +27,7 @@ import canonical
 from workspace import prepare_output
 from behavior_ledger import CaseLedger
 from behavior_suites import (adlib, dialog, lists, memory, randdirs, render_small,
-    small_contracts, spider_nest, text_card, tutorial_menu,
+    small_contracts, spider_nest, text_card, tutorial_menu, render_closure,
     window_recalc_integration as live_windows, windows)
 
 MEMORY_TARGETS = memory.TARGETS
@@ -86,9 +86,9 @@ def balloon_queue_cases():
 def domains(count, seed, full):
     """Target -> iterable factory, retaining the reviewed original helper tier."""
     return {
-        'DoCalcTile': lambda: render_small.map_cell_cases('DoCalcTile', count, seed),
+        'DoCalcTile': lambda: (render_closure.no_rng(c) for c in itertools.chain(render_small.map_cell_cases('DoCalcTile', count, seed), render_closure.calc_cases())),
         'edit_redraw_changed_tile': lambda: render_small.map_cell_cases('edit_redraw_changed_tile', count, seed),
-        'DrawBalloons': lambda: itertools.chain(render_small.balloon_cases(count, seed), balloon_queue_cases()),
+        'DrawBalloons': lambda: itertools.chain(render_small.balloon_cases(count, seed), balloon_queue_cases(), render_closure.balloon_cases()),
         'SpiderScan': lambda: spider_nest.make_cases('SpiderScan', random_count=count,
             random_seed=seed, original_helpers=('SRand1', 'SRand4', 'fracSIN', 'fracCOS', 'FindAntIndex', 'DeadAntHere')),
         'LessonDone': lambda: tutorial_menu.tutorial_cases(count, seed),
@@ -294,6 +294,7 @@ def run_target(target, make_cases, out, do_negative):
     started = time.monotonic()
     out.mkdir(parents=True, exist_ok=True)
     pair = b.PreparedPair(target, out=out)
+    coverage = render_closure.BranchCoverage(pair) if target in ('DoCalcTile','DrawBalloons') else None
     ledger = CaseLedger(out / 'cases.jsonl.gz', pair, EFFECTS)
     row = {'identity': pair.identity, 'cases': 0, 'errors': 0, 'mismatches': 0,
            'actual_helpers': {}, 'modeled_boundaries': {}, 'failures': []}
@@ -303,6 +304,8 @@ def run_target(target, make_cases, out, do_negative):
         try:
             active_pair = prepare_case(target, pair, case)
             result = active_pair.compare(case)
+            if target in ('DoCalcTile','DrawBalloons'):
+                render_closure.check_no_rng(result)
         except Exception as exc:
             row['errors'] += 1
             row['failures'].append({'case': case.label, 'error': repr(exc)})
@@ -319,6 +322,10 @@ def run_target(target, make_cases, out, do_negative):
             break
     row['ledger'] = ledger.finalize()
     row['actual_helpers'], row['modeled_boundaries'] = dict(actual), dict(modeled)
+    if coverage:
+        row['original_conditional_branches'] = coverage.report()
+    if target == 'DrawBalloons' and not row['failures']:
+        row['stale_queue_boundary'] = render_closure.stale_queue_boundary(pair)
     if do_negative and not row['failures']:
         try:
             row['negative'] = negative(target, pair, make_cases(), out)
@@ -420,7 +427,7 @@ def main():
               'live_tools': {str(Path(module.__file__).resolve().relative_to(ROOT)): b.digest(Path(module.__file__).read_bytes())
                   for module in (b, sys.modules[__name__], adlib, dialog, lists, memory, randdirs,
                                  render_small, small_contracts, spider_nest, text_card, tutorial_menu,
-                                 live_windows, windows)},
+                                 live_windows, windows, render_closure)},
               'scope': 'Finite current caller contracts; same-module non-target entries and actual helpers execute original DOS code. Named modeled boundaries, graphics intent and reviewed CRT cursor projection are explicit. Backend/storage integration remains separate.',
               'targets': {}}
     if requested.intersection(MEMORY_TARGETS):

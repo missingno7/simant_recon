@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -1266,6 +1267,14 @@ def contracts_topic():
     return {"schema": "simant-semantic-export-contracts-v1", "artifacts": artifacts}
 
 
+def commands_topic(program):
+    path = ROOT / "evidence/semantic/commands/verify.py"
+    spec = importlib.util.spec_from_file_location("semantic_commands", path)
+    verifier = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(verifier)
+    return verifier.export_topic(program)
+
+
 def input_paths():
     import coverage as behavioural_coverage
     paths = {
@@ -1283,6 +1292,10 @@ def input_paths():
         "evidence/semantic/yard-model/state-machines.json",
         "evidence/semantic/game-model/fields.json",
         "evidence/semantic/game-model/state-machines.json",
+        "evidence/semantic/commands/catalogue.json",
+        "evidence/semantic/commands/verify.py",
+        "evidence/semantic/yard-model/verify.py",
+        "evidence/canonical/audio-track-owner/shipped_domain.py",
         "evidence/semantic/execution-model/schedule.json",
         "evidence/semantic/execution-model/rng.json",
         "evidence/semantic/execution-model/presentation-effects.json",
@@ -1292,6 +1305,7 @@ def input_paths():
         "evidence/semantic/verification/conditional-v1.json",
         "evidence/semantic/verification/results-v1.json",
         "docs/formats.md", "tools/semantic.py", "tools/declarations.py", "tools/formats.py",
+        "tools/csrc.py", "tools/resource_domains.py",
         "tools/export.py", "dos/acceptance.py", "oracle/invariants.py",
         "tests/test_semantic_verification.py", "evidence/semantic/export-schema.json",
     }
@@ -1305,6 +1319,9 @@ def input_paths():
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "evidence/semantic/verification").glob("statistics*.json") if p.is_file())
     if (ROOT / "assets/SIMANT.EXE").exists():
         paths.add("assets/SIMANT.EXE")
+    for stem in ("SHARED", "HCEGANT"):
+        for suffix in ("DAT", "NDX"):
+            paths.add(f"assets/{stem}.{suffix}")
     return sorted(paths)
 
 
@@ -1336,6 +1353,7 @@ def write_export(program, output=OUT):
         "save-records": save_records_topic(program),
         "resources": resources_topic(),
         "contracts": contracts_topic(),
+        "commands": commands_topic(program),
     }
     topics["types"] = types_topic(declarations, topics["functions"], topics["globals"])
     import coverage as behavioural_coverage
@@ -1378,6 +1396,11 @@ def write_export(program, output=OUT):
             note("contracts", row["path"], "artifact", "Referenced contract file is absent.")
     for gap in topics["coverage"]["gaps"]:
         note("coverage", gap["id"], gap["reason"], gap["detail"])
+    for row in topics["commands"]["commands"]:
+        for question in row["unknowns"]:
+            note("commands", row["id"], "contract", question)
+    for row in topics["commands"]["unknowns"]:
+        note("commands", "catalogue", "coverage_scope", row["question"])
 
     hashes, missing_inputs = {}, []
     for relative in input_paths():
@@ -1401,6 +1424,7 @@ def write_export(program, output=OUT):
         "resources": len(topics["resources"]["resource_kinds"]),
         "contracts": len(topics["contracts"]["artifacts"]),
         "coverage": len(topics["coverage"]["rows"]),
+        "commands": len(topics["commands"]["commands"]),
     }
     for name, document in topics.items():
         atomic_write_text(output / files[name], json.dumps(document, indent=2) + "\n")

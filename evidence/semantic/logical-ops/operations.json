@@ -221,13 +221,13 @@
       "entries": [
         "DrawBalloons"
       ],
-      "inputs": "Queue, point-to-tile scale and logical viewport.",
+      "inputs": "Queue, point-to-tile scale, logical viewport, supported renderer kind, bitmap dimensions and clip sentinel; valid resources/allocator services.",
       "admission": "Called after ant/spider queue producers during edit regeneration.",
       "pixel_projection": "Make one balloon and background buffer, blend the spider image if necessary, composite at the chosen anchor.",
-      "logical_updates": "Scan in queue order. Stop at null message or after one visible candidate. Skip a non-null off-view candidate. Present the selected row if any, then reset count to zero.",
+      "logical_updates": "For a producer-valid queue under unchanged viewport, select the first visible nonnull candidate, composite it, restore font0 and clear count. Skip hidden records and stop on null. General stale queues have the frame-alias limitation recorded in game-model fields.json render_review/DrawBalloons.",
       "animation_transitions": "Queue consumption lasts one redraw.",
       "rng": [],
-      "gameplay_effects": "No gameplay write.",
+      "gameplay_effects": "No direct S/R draw or gameplay write in this stage. Speech RNG belongs to ant-speech (DrawCurBalloons through PreDrawBalloons), spider speech and palps. Both states remain unchanged in the directed compositor cases.",
       "dos_sources": {
         "admission": [
           {
@@ -407,7 +407,19 @@
         "effect_record": "balloon-composite",
         "status": "branch-compared"
       },
-      "verification_scope": "Queue clear and chosen text with hidden first, null break and two visible candidates."
+      "verification_scope": "Queue clear and chosen text with hidden first, null break and two visible candidates.",
+      "path_coverage": {
+        "classification": "presentation",
+        "checks": [
+          "python evidence/semantic/logical-ops/verify.py --case balloon-composite",
+          "python evidence/semantic/game-model/render_review.py"
+        ],
+        "logical_cases": 30,
+        "complete_call_classes": "Empty/null at every slot; all offplane; first of six; first visible at each slot with no later row; renderer1/2/3; both clip branches. Detailed bitmap/background/cache/allocation and original conditional-branch classes extend the existing canonical differential harness.",
+        "remaining": "Synthetic stale queues can overwrite shown through the indexed hs store; the bounded original/current-source frontier matches but ordinary reach remains unresolved. Exceptional allocation/resource failures remain separate.",
+        "registry": "evidence/semantic/game-model/fields.json",
+        "record": "render_review/DrawBalloons"
+      }
     },
     {
       "id": "yard-rain",
