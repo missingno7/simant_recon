@@ -14,12 +14,20 @@ the source, never the reverse.
 
 ## Active mission: semantic closure (since 2026-12-04)
 
-This repository is the foundation for a later, separate modern reimplementation
-(`simant_definitive`, not created yet): a proper native game written as if Maxis had
+This repository is the foundation for a separate modern reimplementation
+(`simant_definitive`, started 2026-12-11): a proper native game written as if Maxis had
 handed us their source. Our job is to make that work straightforward and accurate, so
 that its implementer can work from our source, contracts and tests without opening a
 disassembler. The campaign, its baseline and its work queue are in
-[docs/semantic-closure.md](docs/semantic-closure.md).
+[docs/semantic-closure.md](docs/semantic-closure.md); the status and work queue across
+both repositories are in `simant_definitive/STATUS.md`.
+
+The two repositories are run as one system. A question the reimplementation cannot
+settle from our source, registries and tests becomes a targeted investigation here,
+established on the original executable and published as a source improvement, a registry
+record, an executable test or a verified fixture. Knowledge is kept here once; the
+reimplementation pins a revision and reads generated artifacts (the semantic export and
+the handoff package under `build/current/handoff/`), it does not copy them by hand.
 
 * **Primary work** is understanding and cleaning up the reconstructed game: names for
   every opaque symbol whose purpose can be proven, the data model and its fields, bits
@@ -165,9 +173,9 @@ not a full executable match, and item 6 stays open.
 
 ## Workers
 
-Codex workers: GPT 6.2 Sol (`gpt-6.2-sol`) or GPT 6.1 Sol (`gpt-6.1-sol`), `high`
-(`xhigh` for hard root causes), take investigations, hard matching, cross-function
-synthesis and integration. GPT-6 Luna (`gpt-6-luna`, `xhigh`) takes mechanical or
+Codex workers: GPT-6.3 Astra (`gpt-6.3-astra`) first where the account offers it, else
+GPT 6.1 Sol (`gpt-6.1-sol`), `high` (`xhigh` for hard root causes), take investigations,
+hard matching, cross-function synthesis and integration. GPT-6 Luna (`gpt-6-luna`, `xhigh`) takes mechanical or
 tightly bounded tasks with an exact recipe and one check. Workers are organised by
 subsystem family, not by arbitrary batches. The supervising session takes the hardest
 blockers itself and is the only publisher on `main`. Each worker owns its hypotheses and
