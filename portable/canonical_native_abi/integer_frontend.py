@@ -831,6 +831,37 @@ class Generator(c_generator.CGenerator):
         return '(__extension__ ({ __auto_type '+helper+' = &('+l+'); *'+helper+' = '+value+'; }))'
 
 
+def coverage_unchanged_lines(canonical, lowered):
+    before = [line.strip() for line in canonical.splitlines()]
+    after = [line.strip() for line in lowered.splitlines()]
+    a, b = Counter(before), Counter(after)
+    eligible = {line: i for i, line in enumerate(before, 1)
+                if a[line] == b[line] == 1 and any(c.isalnum() for c in line)
+                and not line.startswith(('#', '/*', '*', '//'))}
+    return {i: eligible[line] for i, line in enumerate(after, 1) if line in eligible}
+
+
+def instrument_coverage_lines(generator, source, filename, canonical_source):
+    import types
+    path = ROOT / canonical_source
+    mapping = coverage_unchanged_lines(path.read_text(encoding='latin1'), source)
+    ordinary = generator._generate_stmt
+    generated = str(filename).replace('\\', '/')
+    canonical = path.as_posix()
+
+    def statement(self, node, add_indent=False):
+        text = ordinary(node, add_indent)
+        coord = getattr(node, 'coord', None)
+        line = mapping.get(coord.line) if coord and coord.file == str(filename) else None
+        # Reset after the first output line: generated expression expansion must
+        # never inherit adjacent canonical line numbers.
+        first, sep, rest = text.partition('\n')
+        marker = f'#line {line} "{canonical}"\n' if line else f'#line 1 "{generated}.unmapped"\n'
+        return marker + first + sep + f'#line 1 "{generated}.unmapped"\n' + rest
+
+    generator._generate_stmt = types.MethodType(statement, generator)
+
+
 def preprocess(source, filename, cc, include_dirs):
     fake=Path(__file__).with_name('integer_fake_libc')
     command=[cc,'-E','-std=c11','-nostdinc','-D__attribute__(x)=','-D__extension__=',
@@ -843,7 +874,7 @@ def preprocess(source, filename, cc, include_dirs):
     return run.stdout,command
 
 
-def convert(source, filename, cc, include_dirs, lower=True, canonical_source=None, sequence_effects=True):
+def convert(source, filename, cc, include_dirs, lower=True, canonical_source=None, sequence_effects=True, coverage=False):
     input_digest=hashlib.sha256(source.encode('latin1')).hexdigest()
     from . import m1b73_event_source
     source,event_caller_receipt=m1b73_event_source.adapt_caller_context(source,canonical_source)
@@ -863,6 +894,8 @@ def convert(source, filename, cc, include_dirs, lower=True, canonical_source=Non
     original_assertions={source.count('\n',0,m.start())+1:m[0]
                          for m in re.finditer(r'_Static_assert\s*\([^;]*;',source)}
     generator=Generator(analysis,original_assertions)
+    if coverage:
+        instrument_coverage_lines(generator, source, filename, canonical_source)
     for ext in tree.ext:
         if analysis.active(ext):
             output+='#line '+str(ext.coord.line)+' "'+str(filename).replace('\\','/')+'"\n'

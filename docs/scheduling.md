@@ -203,3 +203,60 @@ For `load-deadline`, add `--saved-game` pointing to a local copy of `A.ANT`
 from the original Sound Mode 0 `new-game-save` ideal-v1 capture. The retained
 fixture is under `build/reference/sound-off-identity/new-game-save/original/capture/`,
 with SHA-256 `58656a5476d61b7cf92b268d79209e713c982d1c74824e3f14e7f3d14aa3409d`.
+
+## Game-level reference (logical-v2)
+
+[Rules and DOS sites](../evidence/semantic/scheduling/profile-v2.json) ·
+[Quick Game inputs](../oracle/scenarios/logical-v2) ·
+[Observer](../oracle/logical_observer.inc)
+
+Use Sound Mode 0. Start private tick T at zero and BIOS at `0xc0058`.
+Each tick increments both counters, with 32-bit private wrap and BIOS day
+modulus `0x1800b0`, and subtracts five countdown units down to zero.
+Mac time is signed low32(3T). Work and ordinary reads are free. The observer
+freezes hardware time at main and rejects a timer interrupt or clock drift.
+
+1. Supply the three startup seed samples in order and retain the RNG warm-up.
+   The logo, intro and customer panel time out after 72, 720 and 270 ticks
+   respectively. Select Quick at T = 1,062 and run world generation and setup.
+   These inputs start on black nest with a 22 by 21 viewport at (23, 0) and
+   Edit, Map, Behavior and Caste open in that order. Install the scenario's
+   S and R once, on entry to the first step.
+2. Before each pass, apply commands in order at the named completed step
+   count. `idle_passes` selects a later pass at that same count. Dispatch
+   synchronously, including view changes and redraw effects. A front Edit
+   walk spends six ticks checking for a double click. Dig arrives as an
+   already classified double selection. Neither consumes another pass.
+3. Follow [Outer pass](#outer-pass) above. Take the snapshot just after
+   simulation, before redraw. Use logical z-order, modes, plane, camera and
+   live positions for view tests. Preserve draw-time RNG and state changes
+   even with no renderer. A paused walker can still take a full step.
+4. Spend one T entering each recurring pump. Repeat against the original
+   signed deadline. The final pump is always free. In uninterrupted play
+   this gives 7, 3 and 1 ticks at Slow, Normal and Fast. Ultra spends one
+   on phase 0 modulo 4 and zero otherwise. Idle passes still advance phase.
+   Synchronous waits can consume an outstanding deadline. Use the registry's
+   wait rules, including the zero quotient of `myDelay(1)`. An unhandled
+   stall stops the capture with its PC and last poll.
+
+Run on the private desktop with the same prerequisites as above and fresh
+output directories. Each case must match its original repeat and canonical
+run before export to `build/current/handoff/scenarios-v2/`. Read the scenario
+as input. The schedule, visibility trace and snapshots are comparison outputs.
+For a single capture use `python -m oracle.logical_v2 SCENARIO --observer
+RECEIPT --out FRESH_WORKER_DIRECTORY`, adding `--build-report` for canonical DOS.
+
+The eight reference cases agreed on 3,700 complete snapshots per run.
+The ordinary-play checks and invariants passed. The separate live caste
+census hypothesis differed in 6,205 of 7,400 colony samples. The suite
+exercised startup, recurring pumps and Edit lookahead. As a separate
+diagnostic, raising the Ultra limit to 3,072 on both executables yielded
+48 fight-wait ticks, four further picture timeouts and 1,800 end-dialog
+ticks. Both stopped at the unscripted second chooser at T = 4,758, before
+step 3,072 returned. Other modal waits still need directed runs.
+
+```powershell
+python dos/build.py --link --jobs 8
+python -m oracle.ideal --logical-v2 --out build/workers/logical/observer
+python -m oracle.logical_suite --observer build/workers/logical/observer/observer-build.json --work build/workers/logical/runs
+```

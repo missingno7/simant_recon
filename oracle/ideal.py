@@ -1,5 +1,7 @@
 """Compose semantic V2 event admission with the existing ideal-v1 observer."""
 import argparse
+import contextlib
+import io
 import json
 from pathlib import Path
 
@@ -134,11 +136,41 @@ def bind(memory, base, addresses, build_report):
     return "\n".join(spec) + "\n", "\n".join(clock) + "\n"
 
 
+def logical_extension(out):
+    """Keep ideal-v1's frozen PIC and main attach, replace foreground scheduling."""
+    inputs = extension(out)
+    logical = Path(__file__).with_name("logical_observer.inc")
+    (out / logical.name).write_bytes(logical.read_bytes())
+    inputs[str(logical)] = ideal_build.sha(logical)
+    dosbox = out / "dosbox.cpp"
+    text = replace_once(dosbox.read_text(encoding="utf-8"), '#include "semantic_observer.inc"',
+                        '#define SIMANT_LOGICAL_V2\n#include "semantic_observer.inc"')
+    text = replace_once(text, '#include "checkpoint_ideal.inc"',
+                        '#include "checkpoint_ideal.inc"\n#include "logical_observer.inc"')
+    text = replace_once(text, '    if (IdealBefore(SegPhys(cs)+reg_eip)) return;',
+                        '    if (IdealActive) { LogicalInstruction(SegPhys(cs)+reg_eip); return; }\n'
+                        '    if (IdealBefore(SegPhys(cs)+reg_eip)) return;')
+    dosbox.write_text(text, encoding="utf-8")
+    return inputs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--logical-v2", action="store_true", help="Build the sound-off game schedule observer")
     args = parser.parse_args()
-    ideal_build.build(observation_path(args.out), extension=extension)
+    out = observation_path(args.out)
+    if args.logical_v2:
+        with contextlib.redirect_stdout(io.StringIO()):
+            ideal_build.build(out, extension=logical_extension)
+        path = out / "observer-build.json"
+        receipt = json.loads(path.read_text())
+        receipt.update(contract="logical-v2", clock_revision="logical-v2",
+                       scope="Frozen PIC, game wait ticks, seed inputs and boundary command admission")
+        path.write_text(json.dumps(receipt, indent=2) + "\n")
+        print("logical-v2", path)
+    else:
+        ideal_build.build(out, extension=extension)
 
 
 if __name__ == "__main__":

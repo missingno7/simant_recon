@@ -97,6 +97,9 @@ static void SemanticBoundary(const std::string &kind, int value) {
     }
 }
 
+#ifdef SIMANT_LOGICAL_V2
+static void LogicalConfigure(std::istream &);
+#endif
 static bool SemanticStart(bool ideal = false) {
     const char *path = getenv("SIMANT_CAPTURE_OBSERVER");
     if (!path) return false;
@@ -121,6 +124,10 @@ static bool SemanticStart(bool ideal = false) {
             config >> std::hex >> span.address >> span.length;
             if (!span.length || span.address >= 0xa0000 || span.length > 0xa0000 - span.address) abort();
             semantic_spans.push_back(span);
+#ifdef SIMANT_LOGICAL_V2
+        } else if (tag == "LOGICAL") {
+            LogicalConfigure(config);
+#endif
         } else if (tag == "COMMAND") {
             SemanticCommand command;
             config >> std::dec >> command.id >> command.kind >> command.value >> command.occurrence;

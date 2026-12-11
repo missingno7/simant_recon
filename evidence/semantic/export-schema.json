@@ -9,7 +9,7 @@
     "index": {"$ref": "#/$defs/index"},
     "topics": {
       "type": "object",
-      "required": ["functions", "globals", "types", "constants", "state-machines", "rng-consumers", "presentation-effects", "save-records", "resources", "contracts"],
+      "required": ["functions", "globals", "types", "constants", "state-machines", "rng-consumers", "presentation-effects", "save-records", "resources", "contracts", "coverage"],
       "properties": {
         "functions": {"$ref": "#/$defs/functions"},
         "globals": {"$ref": "#/$defs/globals"},
@@ -20,7 +20,8 @@
         "presentation-effects": {"$ref": "#/$defs/presentationEffects"},
         "save-records": {"$ref": "#/$defs/saveRecords"},
         "resources": {"$ref": "#/$defs/resources"},
-        "contracts": {"$ref": "#/$defs/contracts"}
+        "contracts": {"$ref": "#/$defs/contracts"},
+        "coverage": {"$ref": "#/$defs/coverage"}
       },
       "additionalProperties": false
     }
@@ -199,6 +200,271 @@
       "type": "object", "required": ["schema", "artifacts"],
       "properties": {"schema": {"const": "simant-semantic-export-contracts-v1"}, "artifacts": {"type": "array", "items": {"type": "object", "required": ["kind", "path", "status"]}}},
       "additionalProperties": false
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "generator",
+        "scope",
+        "status_order",
+        "rows",
+        "summary",
+        "gaps",
+        "original_basic_blocks",
+        "measurement_input_hashes"
+      ],
+      "properties": {
+        "schema": {
+          "const": "simant-semantic-export-coverage-v1"
+        },
+        "generator": {
+          "const": "tools/coverage.py"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "status_order": {
+          "const": [
+            "exact_scenario",
+            "exact_function",
+            "conditional",
+            "statistical",
+            "executed_unverified",
+            "not_executed"
+          ]
+        },
+        "measurement_input_hashes": {
+          "$ref": "#/$defs/sha256Map"
+        },
+        "original_basic_blocks": {
+          "type": "object",
+          "required": [
+            "status",
+            "path"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "available",
+                "not_available"
+              ]
+            },
+            "path": {
+              "type": "string"
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "rows_total",
+            "by_status",
+            "areas",
+            "area_counts_overlap",
+            "ranking"
+          ]
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "reason",
+              "detail"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverageRow"
+          }
+        }
+      }
+    },
+    "coverageRow": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "registry_record",
+        "source_citations",
+        "functions",
+        "gameplay_areas",
+        "evidence",
+        "status",
+        "line_coverage"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "transition",
+            "random_draw",
+            "schedule",
+            "logical_operation",
+            "save_record",
+            "function"
+          ]
+        },
+        "registry_record": {
+          "type": "object",
+          "required": [
+            "path",
+            "pointer"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "pointer": {
+              "type": "string",
+              "pattern": "^/"
+            }
+          },
+          "additionalProperties": false
+        },
+        "source_citations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "line",
+              "last",
+              "function",
+              "basis",
+              "direct"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "last": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "function": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "basis": {
+                "enum": [
+                  "registry_line",
+                  "registry_function"
+                ]
+              },
+              "source_status": {"type": "string"},
+              "anchor": {"type": "string"},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "direct": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "gameplay_areas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "level",
+              "case_id",
+              "scope"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "level": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 6
+              },
+              "case_id": {
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "cited_lines",
+                  "function",
+                  "enclosing_function"
+                ]
+              }
+            }
+          }
+        },
+        "status": {
+          "enum": [
+            "exact_scenario",
+            "exact_function",
+            "conditional",
+            "statistical",
+            "executed_unverified",
+            "not_executed"
+          ]
+        },
+        "line_coverage": {
+          "type": "object",
+          "required": [
+            "cited_lines",
+            "measured_lines",
+            "executed_lines",
+            "unexecuted_lines",
+            "unmeasured_lines"
+          ],
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
     }
   }
 }

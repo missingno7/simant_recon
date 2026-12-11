@@ -1,0 +1,40 @@
+{
+  "profile": "logical-v2",
+  "steps": 50,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "pause",
+      "after_step": 0
+    },
+    {
+      "command": "walk",
+      "x": 31,
+      "y": 6,
+      "after_step": 0
+    },
+    {
+      "command": "pause",
+      "after_step": 3,
+      "idle_passes": 2
+    },
+    {
+      "command": "dig",
+      "x": 31,
+      "y": 8,
+      "after_step": 14
+    }
+  ]
+}

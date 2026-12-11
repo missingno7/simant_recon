@@ -1,0 +1,135 @@
+{
+  "id": "logical-v2",
+  "scope": "Sound mode 0, fresh Quick Game, no physical input. Identical semantic snapshots are the comparison target. The observer stops before the last DoAntSim RETF.",
+  "inherits": [
+    "../execution-model/schedule.json#/timers",
+    "clocks.json#/groups",
+    "../../../src/startup/main.c::main"
+  ],
+  "time": {
+    "origin": "Freeze ideal device time at main. Start T at zero. Work, clock reads, drawing and final pumps cost zero. At each tick increment T (32 bits), advance BIOS by one modulo 0x1800b0 from noon (0xc0058), latch midnight on rollover, and subtract five from the input countdown, saturating at zero. Mac time is signed low32(3*T).",
+    "evidence": [
+      "src/platform/input_timer.asm::TickCount,timer_input_interrupt",
+      "src/ui/view_dialog_helpers.c::MacTickCount",
+      "src/window/alerts.c::WaitedEnough",
+      "clocks.json#/groups/BIOS_tick_dword"
+    ],
+    "pass": "At main's loop head admit commands in order. Increment the pass count and sample the deadline after servicing sound. If running or MeMoveMe && CurGameTool < 10, add the current speed offset and execute one step. With no step leave the deadline unchanged. At speed 3 admit redraw only at (phase & 3)==0. Otherwise admit it every pass. After admitted draws perform at least one recurring pump, charging one T on entry. Repeat while signed MacTickCount < deadline. Always perform the free final pump, then increment phase modulo 64.",
+    "offsets": [
+      21,
+      7,
+      0,
+      -1
+    ],
+    "pass_evidence": [
+      "src/startup/main.c::main",
+      "../execution-model/schedule.json#/timers",
+      "src/ui/view_dialog_helpers.c::ui_pump_events_edge_scroll",
+      "src/program.json::aliases/_game_speed_delay_table (GameSpeed+2, read as four signed words in both binding dumps)"
+    ],
+    "deadlines": "Preserve DOS signed comparisons, overflow, and re-stamps. Simulation, periodic input, Yard WaitedEnough, speech, ribbon, cat, bark, and tutorial deadline checks sample without ticking.",
+    "deadline_evidence": [
+      "clocks.json#/groups",
+      "src/startup/main.c::main",
+      "src/ui/view_dialog_helpers.c::ui_pump_events_periodically"
+    ]
+  },
+  "seeds": {
+    "startup_ticks": "Three scenario-supplied TickCount results in order, SeedSRand, SeedSRand inside SeedRRand, then SeedRRand. Override the helper return only. Keep the actual S warm-up draw, CRT srand and warm-up, RandYard and RandWorld.",
+    "first_step": "Set S (nonzero u16) and R (u32) once at entry to the first DoAntSim, after all startup generation, commands and view work.",
+    "evidence": [
+      "src/simulation/random.c::SeedSRand,SeedRRand",
+      "src/simulation/world_generation.c::RandYard,RandWorld",
+      "oracle/semantic_observer.inc::SemanticObserve"
+    ]
+  },
+  "waits": {
+    "rule": "Charge one T at each listed poll or busy iteration, including a terminal deadline poll. Rows give the DOS caller, byte offset from function entry, callee and observer action. Match relocated callees to distinguish overlays. The recurring pump is the only outer charge.",
+    "sites": [
+      ["main", "2e3", "ui_pump_events_edge_scroll", "tick"],
+      ["IBMInitStuff", "3bd", "WaitedEnough", "tick"],
+      ["ShowIntro", "249", "DialogAbortOrCont", "tick"],
+      ["PictureDialog", "18f", "DialogAbortOrCont", "tick"],
+      ["EndGameDialog", "168", "DialogAbortOrCont", "tick"],
+      ["SpiderDialog", "ec", "DialogAbortOrCont", "tick"],
+      ["YellowDialog", "12b", "DialogAbortOrCont", "tick"],
+      ["YellowHelp", "63", "DialogAbortOrCont", "tick"],
+      ["DrawSimPayoff", "1a5", "DialogAbortOrCont", "tick"],
+      ["AboutDialog", "66", "WaitedEnough", "tick"],
+      ["AboutDialog", "106", "WaitedEnough", "tick"],
+      ["ui_show_alert", "180", "WaitedEnough", "tick"],
+      ["myDelay", "26", "WaitedEnough", "delay"],
+      ["AnimYellowFight", "fa", "myDelay", "tick"],
+      ["AnimYellowInsane", "bd", "myDelay", "tick"],
+      ["YellowBirth", "131", "myDelay", "tick"],
+      ["YellowBirth", "27b", "myDelay", "tick"],
+      ["LionDialog", "9b", "MacTickCount", "tick"],
+      ["processEdit", "7e", "win_GetEvent", "tick"],
+      ["ButtonHeld", "7", "TickCount", "tick"],
+      ["ui_edit_text_field", "111", "TickCount", "tick"],
+      ["timer_wait_double_ticks", "21", "TickCount", "tick"]
+    ],
+    "countdown": "timer_wait_countdown charges only nonzero iterations at its countdown comparison. timer_start_countdown stores and timer_countdown_done samples. ButtonHeld charges during its two-change countdown, text entry on each blink iteration and timer_wait_double_ticks per observed change. The unused ui_poll_dismiss_timer is a read, with no active caller in src/. Release-only loops have no time rule and require input.",
+    "nested": "myDelay charges only if floor(argument / 3) is positive. Its secondary DialogAbortOrCont and the credits' secondary check are free. The enclosing fight, insanity and birth loops charge at myDelay(1). SpiderDialog charges at its own dialog poll only. Positive waits can also end on the game's usual abort or event conditions.",
+    "sound": "mySoundIsDone always returns one. mySongIsDone completes with the driver off. No separate audio ticks. The initial YellowBirth song loop would charge at myDelay(1), the trailing song and effect loops via myDelay(5). LionDialog's pure sound wait takes no iterations. Keep the original EndGameDialog song-completion S draw.",
+    "startup": "Let the logo (72), intro (40*18), registration PictureDialog (15*18) time out. Supply Quick at the first DoScenario request after its flush, without a polling delay.",
+    "unhandled": "No fallback ticks. Stop with PC and last poll on stalled progress, excessive waits, missing commands or another scenario chooser. Input-only loops needing new gestures are unsupported. Limits are 16,384 polls without a tick or pass, 16,384 ticks per pass, 50,000,000 instructions without a tick or pass, and 4,096 idle passes at one step. See oracle/logical_observer.inc::advance,boundary,hit,LogicalInstruction.",
+    "evidence": [
+      "src/startup/dos_config.c::IBMInitStuff",
+      "src/ui/intro_credits.c::ShowIntro,AboutDialog,DrawSimPayoff",
+      "src/ui/scenario_dialogs.c::PictureDialog,EndGameDialog,SpiderDialog,DoScenario",
+      "src/ui/yellow_commands.c::processEdit,YellowBirth,YellowDialog,YellowHelp,LionDialog",
+      "src/simulation/yellow_ant.c::AnimYellowFight,AnimYellowInsane",
+      "src/simulation/life_tiles.c::ExchangeLives,EatMyFood",
+      "src/sound/game_interface.c::mySongIsDone,mySoundIsDone",
+      "src/ui/view_dialog_helpers.c::myDelay,DialogAbortOrCont,DialogWaitInit",
+      "src/window/alerts.c::ui_show_alert",
+      "src/window/text_bitmap_helpers.c::timer_wait_countdown",
+      "src/window/menu_helpers.c::ButtonHeld",
+      "src/window/text_entry.c::ui_edit_text_field",
+      "src/graphics/text_layout.c::timer_wait_double_ticks"
+    ]
+  },
+  "admission": {
+    "rule": "after_step n chooses the next pass head after n completed simulation steps. idle_passes k selects the kth further pass head still at n (default 0). Commands at the same boundary finish in file order before sampling. Pause toggles. The terminal observation omits the rest of that pass.",
+    "path": "Write a translated Event and the win_Events pending byte, then run a synchronous guest call to ui_pump_events_edge_scroll returning to main's loop head. DoEvent consumes one translated event. The separate ui_pending_menu_item slot serves file and quit commands only.",
+    "sites": [
+      ["main", "1a7", "win_NoWindowsShouldBeLocked", "pass"],
+      ["main", "2f9", "ui_pump_events_edge_scroll", "final"],
+      ["DoScenario", "1f", "win_GetEvent", "quick"]
+    ],
+    "evidence": [
+      "src/startup/main.c::main",
+      "include/event.h",
+      "src/window/events.c::win_Events,win_GetEvent",
+      "src/ui/game_events.c::DoEvent",
+      "src/ui/game_menu.c::ProcMenu",
+      "include/events_ids.h",
+      "include/windows_ids.h"
+    ],
+    "commands": {
+      "quick": "DoScenario consumes OBJ_SCENARIO_QUICK_GAME. NewGame(1) initializes Quick and default windows (src/startup/game_session.c). Startup only.",
+      "speed": "ProcMenu MENU_CMD_SLOW through MENU_CMD_ULTRA stores GameSpeed and calls SetMenuEntries.",
+      "pause": "ProcMenu MENU_CMD_PAUSE toggles and calls SetPause, including resume cleanup.",
+      "plane": "ProcMenu MENU_CMD_SURFACE, BLACK_NEST or RED_NEST calls SetMapPlane (src/ui/view_commands.c). Yard uses open yard.",
+      "map_mode": "ProcMapEvent OBJ_MAP_*_SCENT calls SetMapModeAnt. Select the same scent twice to restore surface. Base modes follow plane (src/ui/map_window.c, src/ui/view_commands.c).",
+      "open": "ProcMenu MENU_CMD_YARD through MENU_CMD_GRAPHIC selects Yard mode and swaps Map. MENU_CMD_MAP raises or opens Map except when Yard is open, where OBJ_YARD_PATCH invokes YardToMap. MENU_CMD_HISTORY opens History. See src/ui/yard_window.c, src/ui/view_dialog_helpers.c and src/ui/history_window.c. With neither window open and MapMode zero, send Surface then Map at the same boundary. win_DrawMapWindow otherwise redirects to Yard (src/ui/map_window.c).",
+      "close": "Guest fastcall win_Close(window ID) with AX, as at DoScenario+0x41. Only open Map, Yard or History. See src/window/lifecycle.c::win_Close.",
+      "walk": "ProcEditEvent case 4 calls processEdit with one translated single selection at a visible tile on the viewed plane. The front Edit six-tick double-click lookahead is synchronous. Require MeCmd=0 and movement on return.",
+      "dig": "Same entry, translated double selection on a visible nest tile. Require MeCmd=2 and movement on return. The game decides dig vs lift or target. See src/ui/edit_view.c::ProcEditEvent and src/ui/yellow_commands.c::processEdit,SetGoalsY.",
+      "silly": "ProcMenu MENU_CMD_SILLY toggles the speech option. Check option state in the next snapshot (src/ui/game_menu.c)."
+    }
+  },
+  "views": {
+    "rule": "Start with Quick's own defaults. No independent host view changes. Invoke game transitions in command order. Preserve z-order, camera, selected plane, Map and Yard modes. Compute spider and balloon visibility from the live game world and logical viewport on each draw. Command effects, camera tracking and in-game transitions retain their own redraws and RNG draws.",
+    "evidence": [
+      "src/startup/game_session.c::SetDefaultWindows,NewGame",
+      "src/startup/main.c::main",
+      "src/ui/edit_view.c::PreDrawSpider,BalloonIsVisible,DrawCurBalloons",
+      "src/ui/view_commands.c::SetMapPlane,SetYardMode,SetMapModeAnt",
+      "../execution-model/rng.json"
+    ],
+    "geometry": "Use the logical viewport (MapPnt, columns and rows). On surface, PreDrawSpider accepts a live sprite anchor on inclusive pixel edges. BalloonIsVisible requires matching plane, half-open tile bounds and at least three tile rows above the anchor. Keep the viewport, z-order and mode inputs in the schedule. The visibility decisions themselves depend on the simulated positions.",
+    "projection": "Keep snapshot-v1 unchanged. Per-pass schedule.json supplies the logical windows and camera. V and B in logical.log witness DrawSpider entry and BalloonIsVisible results. They are never replay inputs."
+  }
+}

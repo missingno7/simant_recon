@@ -71,6 +71,8 @@ class SemanticExport(unittest.TestCase):
                 actual_rows = len(document["records"])
             elif topic == "resources":
                 actual_rows = len(document["resource_kinds"])
+            elif topic == "coverage":
+                actual_rows = len(document["rows"])
             else:
                 actual_rows = len(document["artifacts"])
             self.assertEqual(item["row_count"], actual_rows, item["name"])
@@ -156,6 +158,26 @@ class SemanticExport(unittest.TestCase):
         for artifact in self.topics["contracts"]["artifacts"]:
             if artifact["status"] == "present":
                 self.assertTrue((ROOT / artifact["path"]).is_file(), artifact["path"])
+
+    def test_coverage_is_derived_from_current_registry_records(self):
+        import coverage as behavioural
+        document = self.topics['coverage']
+        rows = document['rows']
+        self.assertEqual(len(rows), len({row['id'] for row in rows}))
+        self.assertEqual(len(rows), document['summary']['rows_total'])
+        self.assertEqual(sum(document['summary']['by_status'].values()), len(rows))
+        self.assertCountEqual([row['function_id'] for row in rows if row['kind'] == 'function'],
+                              [row['id'] for row in self.topics['functions']['functions']
+                               if row['category'] in behavioural.SIMULATION_CATEGORIES])
+        self.assertEqual(sum(row['kind'] == 'save_record' for row in rows),
+                         len(self.topics['save-records']['records']))
+        rng = export.read_json(ROOT / behavioural.RNG)
+        self.assertCountEqual([row['original_site'] for row in rows if row['kind'] == 'random_draw'],
+                              [site for edge in rng['original_edges'] for site in edge['sites']])
+        for row in rows:
+            if row['status'] == 'exact_scenario':
+                self.assertTrue(any(e['kind'] == 'gcov' and e['level'] == 3
+                                    and e['scope'] in {'cited_lines', 'function'} for e in row['evidence']), row['id'])
 
     def test_function_sources_signatures_and_name_kinds_use_their_registries(self):
         functions = self.topics["functions"]["functions"]

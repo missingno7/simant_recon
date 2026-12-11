@@ -145,12 +145,17 @@ def decode_frames(image, base, plan, out, guest, steps, full_every):
 def record(out, *, semantic, observer, build_report=None, saved_game=None, cycles=None,
            host_seconds=None, max_steps=10000, full_every=256, seeds=None, sound_off=False,
            restore_checkpoint=None, omit_checkpoint_fields=(), checkpoint_machine_step=None,
-           clock_case=None):
+           clock_case=None, logical=False):
     capture.hidden_desktop.install()
     out = capture.run.observation_path(out)
     observer_receipt = json.loads(observer.read_text())
     ideal = (observer_receipt.get("schema") == "simant-ideal-observer-build-v1"
              and observer_receipt.get("semantic_events") == 2)
+    if logical != (observer_receipt.get("contract") == "logical-v2"):
+        raise ValueError("Use the matching observer build for the requested logical-v2 mode")
+    if logical and (not ideal or seeds is not None or saved_game or restore_checkpoint or
+                    checkpoint_machine_step or clock_case or not sound_off):
+        raise ValueError("logical-v2 requires a fresh sound-off session and scenario seeds")
     if not ideal and observer_receipt.get("schema") != "simant-semantic-observer-build-v2":
         raise ValueError("An event replay requires a semantic V2 observer build receipt")
     if checkpoint_machine_step is not None and (not ideal or build_report is not None
@@ -189,6 +194,12 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
     elif omit_checkpoint_fields:
         raise ValueError("Checkpoint omissions require an experimental restore")
     document = json.loads(semantic.read_text())
+    if logical:
+        from . import logical_v2
+        scenario = document
+        seeds, document = logical_v2.prepare(scenario)
+        max_steps = scenario["steps"] + 1
+        full_every = min(full_every, scenario["steps"])
     transitions, conditions = events.schedule(document)
     if not 2 <= max_steps <= 1000000 or not 1 <= full_every <= max_steps:
         raise ValueError("Require 2..1000000 max steps and a positive full frame interval within that bound")
@@ -224,13 +235,19 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
         specification = config_text(image, base, plan, full_every, max_steps, transitions,
                                     conditions, build_report)
         if ideal:
-            from .ideal import bind
-            prefix, clock = bind(memory, base, image.binding.addresses, build_report)
+            if logical:
+                prefix = "semantic-clock.log\n"
+                clock = f'1000000\nA {base + image.binding.addresses["main"]:X} attach\n'
+            else:
+                from .ideal import bind
+                prefix, clock = bind(memory, base, image.binding.addresses, build_report)
             specification = prefix + specification
             clock_path = out / "replay.clock"
             clock_path.write_text(clock, encoding="ascii")
         if seeds is not None:
             specification += f"SEED {base + image.step_entry:X} {seeds[0]:X} {seeds[1]:X}\n"
+        if logical:
+            specification += logical_v2.bind(scenario, memory, base, image, build_report)
         if clock_case is not None:
             software_address, width = image.binding.runtime["software_tick"]
             if width != 4:
@@ -256,7 +273,7 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
         args += ["--capture-observer", str(observer), "--observer-config", str(config)]
         if ideal:
             args += ["--ideal-clock", str(clock_path)]
-        guest_elapsed, log = capture.run_guest(guest, args)
+        guest_elapsed, log = capture.run_guest(guest, args, logical=logical)
     finally:
         capture.run.KEYBOARD_ENVIRONMENT = keyboard
     started = time.monotonic()
@@ -323,5 +340,7 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
             receipt["checkpoint_intervention"]["scope"] = (
                 "Guest spans, ideal phase/admission state and existing PIC/PIT/input components "
                 "(plus VGA in component v2); same executable/load base/foreground boundary; no CPU restoration")
+    if logical:
+        receipt.update(logical_v2.verify(scenario, out))
     capture.write_json(out / "receipt.json", receipt)
     return receipt

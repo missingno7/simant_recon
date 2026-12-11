@@ -3,6 +3,11 @@
  * No donor decisions or expected game outputs execute here.
  */
 static std::string CheckpointExternal() {
+#ifdef SIMANT_LOGICAL_V2
+    // Full projections are controls only. V1 continuation lacks the scenario
+    // cursor, wait sites and pass state of the game clock.
+    return "logical-v2-no-restore";
+#else
     std::ostringstream out;
     out << std::setprecision(17) << "ideal-phase-1 "
         << ideal_ns << ' ' << ideal_target_ns << ' ' << ideal_quantum_ns << ' '
@@ -27,6 +32,7 @@ static std::string CheckpointExternal() {
     for (int window : semantic_previous_windows) out << window << ' ';
     out << "pause " << semantic_previous_pause << " load " << semantic_load_return;
     return out.str();
+#endif
 }
 
 extern std::string CheckpointDevicePic(const std::string *);

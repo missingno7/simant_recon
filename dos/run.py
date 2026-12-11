@@ -329,7 +329,7 @@ def main(argv=None):
         if args.capture_observer:
             observer_path = diagnostic.experimental_path(args.capture_observer)
             observer = json.loads(observer_path.read_text())
-            if args.ideal_clock and observer.get('contract')!='ideal-v1':
+            if args.ideal_clock and observer.get('contract') not in ('ideal-v1', 'logical-v2'):
                 raise ValueError('--ideal-clock cannot be mixed with a legacy observer')
             if observer.get('schema') not in ('simant-read-only-observer-build-v1',
                     'simant-boundary-observer-build-v6', 'simant-boundary-observer-build-v7', 'simant-boundary-observer-build-v8', 'simant-boundary-observer-build-v9', 'simant-boundary-observer-build-v10', 'simant-ideal-observer-build-v1',
@@ -345,7 +345,9 @@ def main(argv=None):
                 if observer['schema'].startswith('simant-boundary-observer-build-v') else 'emulated-time-v4')
             if observer['schema']=='simant-ideal-observer-build-v1':
                 if not args.ideal_clock:raise ValueError('ideal-v1 requires --ideal-clock')
-                report['input_contract']='ideal-v1'
+                if observer.get('contract') == 'logical-v2' and not args.sound_off:
+                    raise ValueError('logical-v2 requires --sound-off')
+                report['input_contract']=observer.get('contract', 'ideal-v1')
                 ideal_path=observation_path(args.ideal_clock)
                 report['ideal_clock']=build.read_pin(ideal_path)[1]
             if observer['schema'] == 'simant-semantic-observer-build-v2':

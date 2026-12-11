@@ -621,3 +621,34 @@ declaration layouts and every pinned compiler; `InvertPatch`'s construct stands 
 conditional adjustment of `h` that the Windows build has as a real test; the dialog prompt's
 two bytes are the frame order of `text` and one never-used slot. The declaration parser now
 reads MSC `_based(...)` pointers.
+
+### Coverage matrix; game-level reference profile (2026-12-12)
+
+First results of the joint campaign with `simant_definitive` (two Codex workers, reviewed
+and integrated by the supervising session).
+
+`tools/coverage.py` derives a coverage matrix from the registries and joins it with executed
+evidence: 2,080 rows (673 transitions, 537 simulation functions, 430 original RNG call
+instructions, 307 save records, 106 schedule rules, 27 logical operations). 581 rows are
+covered by an exact scenario, 18 by an exact function comparison, 3 are executed without
+verification and 1,478 are not executed by any test. The matrix is a topic of the semantic
+export (`coverage.json`); `summary.json` ranks the largest uncovered rows per gameplay area.
+`python portable/build.py --coverage` builds the port with GCC line coverage, and
+`tools/coverage_runs.py` measures the ten reference scenarios (each still equal to its
+original snapshot digest). Line coverage does not prove both outcomes of a guard; the
+matrix says so per row.
+
+`logical-v2` ([docs/scheduling.md](scheduling.md), `evidence/semantic/scheduling/profile-v2.json`)
+is a clock and command profile at the level of the game instead of the DOS program's
+hardware reads: one logical tick, work and reads cost nothing, the tick advances once per
+recurring event pump, waits have listed rules, seeds are explicit, and commands are admitted
+at pass boundaries through the game's own handlers. Imposed on the original it gives 7, 3
+and 1 ticks per pass at Slow, Normal and Fast and one tick per four passes at Ultra. Eight
+Quick Game scenarios (speeds, speed and pause changes, Yard open, walking and digging, view
+changes) give 3,700 snapshots that are identical on the original, a repeat run and the
+canonical DOS build; the v1 profile's 3,200 snapshots keep their digest. An implementation
+that draws nothing can follow this profile; `oracle/scenarios/logical-v2/` holds the inputs
+and `build/current/handoff/scenarios-v2/` the generated captures. Limits: sound off, fresh
+Quick Game, the modal waits beyond startup and the Edit double-click lookahead have rules
+bound to their DOS sites but no directed run. The separate hypothesis that the live caste
+counts equal the census fails in 6,205 of 7,400 colony samples and stays a hypothesis.

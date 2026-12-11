@@ -1,0 +1,123 @@
+{
+  "profile": "logical-v2",
+  "steps": 50,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "open",
+      "window": "history",
+      "after_step": 0
+    },
+    {
+      "command": "close",
+      "window": "history",
+      "after_step": 1
+    },
+    {
+      "command": "plane",
+      "plane": "surface",
+      "after_step": 2
+    },
+    {
+      "command": "map_mode",
+      "mode": "black_nest_scent",
+      "after_step": 3
+    },
+    {
+      "command": "map_mode",
+      "mode": "red_trail_scent",
+      "after_step": 4
+    },
+    {
+      "command": "open",
+      "window": "yard",
+      "after_step": 5
+    },
+    {
+      "command": "open",
+      "window": "map",
+      "after_step": 6
+    },
+    {
+      "command": "close",
+      "window": "map",
+      "after_step": 7
+    },
+    {
+      "command": "open",
+      "window": "yard",
+      "after_step": 8
+    },
+    {
+      "command": "close",
+      "window": "yard",
+      "after_step": 9
+    },
+    {
+      "command": "open",
+      "window": "map",
+      "after_step": 10
+    },
+    {
+      "command": "plane",
+      "plane": "black_nest",
+      "after_step": 11
+    },
+    {
+      "command": "silly",
+      "after_step": 12
+    },
+    {
+      "command": "plane",
+      "plane": "surface",
+      "after_step": 18
+    },
+    {
+      "command": "plane",
+      "plane": "black_nest",
+      "after_step": 25
+    },
+    {
+      "command": "map_mode",
+      "mode": "black_trail_scent",
+      "after_step": 26
+    },
+    {
+      "command": "map_mode",
+      "mode": "red_nest_scent",
+      "after_step": 27
+    },
+    {
+      "command": "map_mode",
+      "mode": "alarm_scent",
+      "after_step": 28
+    },
+    {
+      "command": "map_mode",
+      "mode": "alarm_scent",
+      "after_step": 29
+    },
+    {
+      "command": "plane",
+      "plane": "red_nest",
+      "after_step": 30
+    },
+    {
+      "command": "plane",
+      "plane": "black_nest",
+      "after_step": 40
+    }
+  ]
+}

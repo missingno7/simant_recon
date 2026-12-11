@@ -40,11 +40,15 @@ def runner_args(out, script, cycles, host_seconds, build_report=None,
     return args
 
 
-def run_guest(out, args):
+def run_guest(out, args, *, logical=False):
     started = time.monotonic()
     status = run.main(args)
     elapsed = time.monotonic() - started
     report = json.loads((out / "execution-report.json").read_text())
+    if logical and (out / "logical.log").exists():
+        last = (out / "logical.log").read_text().splitlines()[-1:]
+        if last and last[0].startswith("STOP "):
+            raise ValueError(f"logical-v2 {last[0]} (see {out / 'logical.log'})")
     if (status or report["status"] != "EMULATOR_EXITED" or report["host_exit_code"] != 0
             or not report["guest_started"] or report["runtime_faults"]["count"]):
         raise ValueError(f"DOS observation failed; see {out / 'execution-report.json'}")

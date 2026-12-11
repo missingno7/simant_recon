@@ -1,0 +1,374 @@
+"""Bind logical-v2 game boundaries separately in the original and canonical DOS images."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import struct
+
+from portable.tests.acceptance.capture_dos_steps import countdown_points, seed_returns
+from tools import exe
+
+from . import capture, compare, decode, events, invariants, semantic, snapshot
+
+ROOT = capture.ROOT
+PROFILE = ROOT / "evidence/semantic/scheduling/profile-v2.json"
+SPEEDS = ("slow", "normal", "fast", "ultra")
+PLANES = ("yard", "surface", "black_nest", "red_nest")
+YARD = ("yard", "house", "strategic", "graphic")
+SCENTS = ("black_nest_scent", "black_trail_scent", "red_nest_scent", "red_trail_scent", "alarm_scent")
+VIEW = ("main_cycle_phase", "GameSpeed", "GamePaused", "MeMoveMe", "CurGameTool",
+        "CurGameType", "MapPlane", "MapMode", "YardMode", "MapPnt", "MapY",
+        "edit_view_columns_tiles", "edit_view_rows_tiles", "MeCmd", "MeGoalX", "MeGoalY",
+        "MeGoalPlane", "MeLocX", "MeLocY", "MePlane", "SillySoundsOptionStorage")
+
+
+def ids():
+    """Only numeric constants and the window-ID | object-index form in the DOS headers."""
+    result = {}
+    for header in ("events_ids", "windows_ids"):
+        for line in (ROOT / f"include/{header}.h").read_text().splitlines():
+            match = re.fullmatch(r"#define (\w+) (?:\((WIN_\w+) \| )?(0x[\da-fA-F]+)\)?", line)
+            if match:
+                key, window, value = match.groups()
+                result[key] = int(value, 16) | (result[window] if window else 0)
+    return result
+
+
+def code(cmd, constants):
+    kind = cmd["command"]
+
+    def menu(item, allowed):
+        if item not in allowed:
+            raise ValueError(f"Unknown {kind} selection {item}")
+        return constants["EVENT_MENU_COMMAND_BASE"] | constants["MENU_CMD_" + item.upper()]
+
+    if kind in ("pause", "silly"):
+        return menu(kind, ("pause", "silly"))
+    if kind == "speed":
+        return menu(cmd["speed"], SPEEDS)
+    if kind == "plane":
+        return menu(cmd["plane"], PLANES)
+    if kind == "map_mode" and cmd["mode"] in SCENTS:
+        return constants["OBJ_MAP_" + cmd["mode"].upper()]
+    if kind == "open":
+        if cmd["window"] == "yard":
+            return menu(cmd.get("mode", "yard"), YARD)
+        return menu(cmd["window"], ("map", "history"))
+    if kind == "close" and cmd["window"] in ("map", "history", "yard"):
+        return events.WINDOWS[cmd["window"]]
+    if kind in ("walk", "dig") and all(type(cmd[k]) is int and 0 <= cmd[k] < size
+                                         for k, size in (("x", 128), ("y", 64))):
+        return 4  # ProcEditEvent's Edit viewport selection
+    raise ValueError(f"Unsupported logical-v2 command {cmd}")
+
+
+def prepare(scenario):
+    def uint(v, bound=2**32):
+        return type(v) is int and 0 <= v < bound
+
+    n = scenario["steps"]
+    seeds = scenario["seeds"]
+    commands = scenario["commands"]
+    if (set(scenario) != {"profile", "steps", "seeds", "commands"} or set(seeds) != {"S", "R", "startup_ticks"} or
+            scenario["profile"] != "logical-v2" or not uint(n, 1000000) or not n or
+            not uint(seeds["S"], 65536) or not seeds["S"] or not uint(seeds["R"]) or
+            len(seeds["startup_ticks"]) != 3 or not all(uint(t) for t in seeds["startup_ticks"]) or
+            not commands or commands[0] != {"command": "new_game", "game": "quick"}):
+        raise ValueError("Require logical-v2 Quick, positive step count and explicit S, R and three seed samples")
+    previous = (0, 0)
+    constants = ids()
+    for cmd in commands[1:]:
+        fields = {"speed": {"speed"}, "plane": {"plane"}, "map_mode": {"mode"}, "walk": {"x", "y"},
+                  "dig": {"x", "y"}, "open": {"window"}, "close": {"window"}, "pause": set(), "silly": set()}
+        kind = cmd.get("command")
+        allowed = {"command", "after_step", "idle_passes"} | fields.get(kind, set())
+        if kind == "open" and cmd.get("window") == "yard":
+            allowed.add("mode")
+        if kind not in fields or set(cmd) - allowed or not fields[kind] <= cmd.keys() or "after_step" not in cmd:
+            raise ValueError(f"Unknown or incomplete logical command {cmd}")
+        when = cmd["after_step"], cmd.get("idle_passes", 0)
+        if not uint(when[0], n) or not uint(when[1], 4097) or when < previous:
+            raise ValueError(f"Invalid or out-of-order boundary {when}")
+        previous = when
+        code(cmd, constants)
+    # The only V3 template is a terminal exit. No PIC events or gestures.
+    return (seeds["S"], seeds["R"]), {"schema": events.V2, "commands": [
+        {"command": "end_replay", "when": {"event": "step", "step": n}}]}
+
+
+def far_symbols(build_report):
+    if build_report is None:
+        symbols = json.loads((ROOT / "layout/symbols.json").read_text())["code"]
+        return {k: (v["seg"], v["off"]) for k, v in symbols.items()}
+    path = ROOT / json.loads(build_report.read_text())["link"]["candidate_executable"]["path"]
+    result = {}
+    for seg, off, key in re.findall(
+            r"^\s*([0-9A-F]{4}):([0-9A-F]{4})\s+(?:Res|Ovl)\s+[_@](\w+)\b",
+            path.with_name("SOURCE.MAP").read_text(encoding="latin1"), re.M):
+        result.setdefault(key, (int(seg, 16), int(off, 16)))
+    return result
+
+
+def bind(scenario, memory, base, image, build_report):
+    profile = json.loads(PROFILE.read_text())
+    addresses = image.binding.addresses
+    offsets = struct.unpack_from("<4h", memory, base + addresses["game_speed_delay_table"])
+    if list(offsets) != profile["time"]["offsets"]:
+        raise ValueError(f"Unexpected DOS speed offsets {offsets}")
+    symbols = far_symbols(build_report)
+    constants = ids()
+    raw = exe.load()
+    claims = {c["name"]: c for module in json.loads((ROOT / "layout/manifest.json").read_text())[
+        "modules"].values() for c in module.get("claims", ())}
+
+    def linear(name):
+        seg, off = symbols[name]
+        return base + seg * 16 + off
+
+    def far(name):
+        seg, off = symbols[name]
+        return (seg + base // 16) << 16 | off
+
+    # win_Events reads the translated slot's private pending byte in DGROUP.
+    # Require the same displacement at win_GetEvent's test and clear.
+    flag = decode.single((ins for ins in decode.instructions(memory, linear("win_Events"))
+                          if ins.bytes[0] == 0xa0), "pending event")
+    offset = flag.bytes[1:]
+    get = decode.instructions(memory, linear("win_GetEvent"))
+    for op in (b"\x80\x3e", b"\xc6\x06"):
+        decode.single((ins for ins in get if ins.bytes == op + offset + b"\0"), "win_GetEvent flag")
+    seeds = seed_returns(memory, base, addresses)
+    countdown, _, storage = countdown_points(memory, base, addresses, seeds)
+    if storage != ("D", base + addresses["timer_wait_countdown_units"]):
+        raise ValueError("Countdown storage differs")
+    extra = {"T": base + image.binding.runtime["software_tick"][0],
+             "pending": base + image.dgroup + int.from_bytes(offset, "little"),
+             "pump": far("ui_pump_events_edge_scroll"), "close": far("win_Close"),
+             "quick": constants["OBJ_SCENARIO_QUICK_GAME"], "patch": constants["OBJ_YARD_PATCH"],
+             "surface": constants["EVENT_MENU_COMMAND_BASE"] | constants["MENU_CMD_SURFACE"],
+             "SillySoundsOptionStorage": base + addresses["OptionStates"] + 2*snapshot.OPTION_NAMES.index("silly_sounds"),
+             "MapY": base + addresses["MapPnt"] + 2, "editTop": base + addresses["editTileRect"] + 2}
+    for key in (*VIEW, "timer_wait_countdown_units", "input_event_ring_state", "window_current_event",
+                "editTileRect", "tileWidth", "tileHeight", "MeMode"):
+        if key not in extra:
+            extra[key] = base + addresses[key]
+    rows = ["LOGICAL " + " ".join(map(str, scenario["seeds"]["startup_ticks"]))]
+    rows += [f"{'VIEW' if k in VIEW else 'VAR'} {k} {extra[k]:X}"
+             for k in (*VIEW, *sorted(extra.keys() - set(VIEW)))]
+
+    def site(pc, action, label, target=0):
+        rows.append(f"SITE {pc:X} {target:X} {action} {label}")
+
+    # Keep offsets in the registry. Check them against the exact original
+    # caller and callee, then bind the corresponding call in the selected image.
+    for caller, delta, callee, action in profile["waits"]["sites"] + profile["admission"]["sites"]:
+        fn, target = claims[caller], claims[callee]
+        pc = linear(caller) + int(delta, 16)
+        original = fn["seg"] * 16 + fn["off"] + int(delta, 16)
+        data = raw.read(fn["unit"], original, 5)
+        if caller == "ui_show_alert":  # push cs / call near
+            if (data[0] != 0xe8 or original + 3 + struct.unpack("<h", data[1:3])[0] !=
+                    target["seg"] * 16 + target["off"] or memory[pc-1:pc+1] != b"\x0e\xe8" or
+                    pc + 3 + struct.unpack("<h", memory[pc+1:pc+3])[0] != linear(callee)):
+                raise ValueError("Timed alert call differs")
+            dest = 0
+        else:
+            if data != b"\x9a" + struct.pack("<HH", target["off"], target["seg"]):
+                raise ValueError(f"Original binding differs at {caller}+{delta}")
+            if fn["unit"] == "root" and memory[pc:pc+5] != b"\x9a" + struct.pack("<I", far(callee)):
+                raise ValueError(f"Resident call differs at {caller}+{delta}")
+            dest = linear(callee)
+        site(pc, action, caller + "+" + delta, dest)
+    site(countdown[1], "countdown", "timer_wait_countdown")
+    site(seeds["SeedSRand"], "seedS", "SeedSRand")
+    site(seeds["SeedRRand"], "seedR", "SeedRRand")
+    site(linear("timer_input_interrupt"), "irq", "INT08")
+    site(base + image.step_return, "step", "DoAntSim")
+    site(linear("DrawSpider"), "spider", "DrawSpider")
+    site(decode.instructions(memory, linear("BalloonIsVisible"))[-1].address,
+         "balloon", "BalloonIsVisible")
+    for name in ("TickCount", "win_GetEvent", "win_Events", "kbd_poll_bios_key"):
+        site(linear(name), "poll", name)
+    for cmd in scenario["commands"][1:]:
+        kind = "map" if cmd["command"] == "open" and cmd["window"] == "map" else cmd["command"]
+        rows.append(f'AT {cmd["after_step"]} {cmd.get("idle_passes", 0)} {kind} '
+                    f'{code(cmd, constants)} {cmd.get("x", 0)} {cmd.get("y", 0)}')
+    return "\n".join(rows + ["END", ""])
+
+
+def command_result(cmd, before, state):
+    kind = cmd["command"]
+    if kind == "pause":
+        return state["GamePaused"] == (before["GamePaused"] ^ 1)
+    if kind == "speed":
+        return state["GameSpeed"] == SPEEDS.index(cmd["speed"])
+    if kind == "plane":
+        return state["MapPlane"] == state["MapMode"] == PLANES.index(cmd["plane"])
+    if kind == "map_mode":
+        selected = 4 + SCENTS.index(cmd["mode"])
+        return state["MapMode"] == (1 if before["MapMode"] == selected else selected)
+    if kind in ("open", "close"):
+        window = cmd["window"]
+        if kind == "close":
+            return window in before["windows"] and window not in state["windows"]
+        return window in state["windows"] and (window != "yard" or
+            state["MapPlane"] == state["MapMode"] == 0 and state["YardMode"] == YARD.index(cmd.get("mode", "yard")))
+    if kind in ("walk", "dig"):
+        x = cmd["x"]
+        if before["MapPlane"] >= 2 and cmd["y"] < 2:
+            x = min(62, max(1, x))
+        return (state["MeCmd"], state["MeMoveMe"], state["MeGoalPlane"], state["MeGoalX"],
+                state["MeGoalY"]) == (2 if kind == "dig" else 0, 1, before["MapPlane"], x, cmd["y"])
+    return kind == "silly" and state["SillySoundsOptionStorage"] == (before["SillySoundsOptionStorage"] ^ 1)
+
+
+def signed32(v):
+    return (v + 2**31) % 2**32 - 2**31
+
+
+def schedule(scenario, trace):
+    """Check all step, phase, command, pump and clock decisions against the game rule."""
+    profile = json.loads(PROFILE.read_text())
+    offsets = profile["time"]["offsets"]
+    waits = {f"{name}+{delta}" for name, delta, _, _ in profile["waits"]["sites"]}
+    waits.add("timer_wait_countdown")
+    commands = scenario["commands"][1:]
+    ticks, pumps, visibility = Counter(), Counter(), Counter()
+    passes, applied, samples = [], [], []
+    now = completed = 0
+    initial = current = active = quick = None
+
+    def require(ok):
+        if not ok:
+            raise ValueError(f"Unexpected logical transition at T={now}, step {completed}: {line}")
+
+    def state(values):
+        step, number, t, *data = values
+        require(step == completed and t == now and number > 0 and len(data) >= len(VIEW))
+        windows = [events.WINDOW_NAMES.get(k, k) for k in data[len(VIEW):]]
+        return dict(zip(VIEW, data), windows=windows)
+
+    for line in trace.read_text().splitlines():
+        tag, *fields = line.split()
+        if tag == "T":
+            step, number, t = map(int, fields[:3])
+            label = fields[3]
+            require(label in waits and step == completed and t == now + 1)
+            if label == "main+2e3":
+                require(number == len(passes) and not active and passes and "final" not in passes[-1])
+                passes[-1]["pumps"].append(t)
+            ticks[label] += 1
+            now = t
+            continue
+        values = list(map(int, fields))
+        if tag == "Z":
+            require(values[:2] == [len(samples), 0])
+            samples.append(values[2])
+        elif tag == "Q":
+            require(quick is None and values == [now] and
+                    ticks == {"IBMInitStuff+3bd": 72, "ShowIntro+249": 720, "PictureDialog+18f": 270})
+            quick = now
+        elif tag == "H":
+            require(quick is not None and not passes and initial is None)
+            initial = current = state(values)
+            require(initial["CurGameType"] == 1)
+        elif tag == "A":
+            i, step, idle, number, t = values
+            require(i == len(applied) and not active and step == completed and number == len(passes)+1 and t == now)
+            cmd = commands[i]
+            require(step == cmd["after_step"] and idle == cmd.get("idle_passes", 0))
+            require(idle == (passes[-1]["idle"]+1 if passes and passes[-1]["completed"] == step else 0))
+            active = {"command_index": i+1, "pass": number, "start": t}
+        elif tag == "D":
+            after = state(values)
+            require(active and values[1] == active["pass"] and command_result(commands[len(applied)], current, after))
+            applied.append(dict(active, end=now, result=after))
+            active, current = None, after
+        elif tag == "P":
+            require(not active and values[1] == len(passes)+1 and (not passes or "final" in passes[-1]))
+            current = state(values)
+            require(current["main_cycle_phase"] == len(passes) % 64)
+            run = not current["GamePaused"] or bool(current["MeMoveMe"] and current["CurGameTool"] < 10)
+            idle = passes[-1]["idle"]+1 if passes and passes[-1]["completed"] == completed else 0
+            passes.append(dict(number=len(passes)+1, completed=completed, idle=idle,
+                               start=now, state=current, run=run, pumps=[]))
+        elif tag == "E":
+            row = passes[-1]
+            require(values[1] == len(passes) and row["run"] and "step" not in row and "final" not in row)
+            current = state(values)
+            completed += 1
+            row.update(step=completed, snapshot=now)
+        elif tag == "F":
+            row = passes[-1]
+            require(values == [completed, len(passes), now] and "final" not in row and
+                    ("step" in row) == row["run"])
+            speed = row["state"]["GameSpeed"]
+            deadline = signed32(3 * row["start"] + (offsets[speed] if row["run"] else 0))
+            charged = row["pumps"]
+            if current["GameSpeed"] == 3 and current["main_cycle_phase"] & 3:
+                require(not charged)
+            else:
+                require(charged and all(signed32(3*t) < deadline for t in charged[:-1])
+                        and signed32(3*now) >= deadline)
+            row["final"] = now
+            pumps[f"{SPEEDS[speed]}/{'step' if row['run'] else 'idle'}/{len(charged)}"] += 1
+        elif tag in ("V", "B"):
+            require(values[0] == completed)
+            visibility["spider_draws" if tag == "V" else
+                       "balloon_visible" if values[2] else "balloon_hidden"] += 1
+        else:
+            require(False)
+    require(initial and not active and len(applied) == len(commands) and
+            samples == scenario["seeds"]["startup_ticks"] and completed == scenario["steps"] and
+            len(passes) and passes[-1].get("step") == completed and "final" not in passes[-1])
+    return dict(quick_at=quick, initial=initial, startup_ticks=samples, commands=applied, passes=passes,
+                ticks=dict(ticks), pump_counts=dict(pumps), visibility=dict(visibility))
+
+
+def verify(scenario, out):
+    trace = out / "guest/logical.log"
+    log = schedule(scenario, trace)
+    steps = [p for p in log["passes"] if p["run"]]
+
+    def checked():
+        for snapshot in compare.sequence(out / "snapshots.jsonl"):
+            row = steps[snapshot["tick"] - 1]
+            t = row["snapshot"]
+            clock = snapshot["clocks"]
+            if (clock["software_tick"] != t or clock["bios_tick"] != (0xc0058 + t) % 0x1800b0 or
+                    clock["outer_iteration"] != row["number"] or
+                    clock["outer_phase"] != row["state"]["main_cycle_phase"]):
+                raise ValueError(f"Snapshot clocks differ at step {row['step']}")
+            yield snapshot
+
+    result = invariants.report(checked(), inputs=("independent_scheduling", "controlled_external_inputs"))
+    capture.write_json(out / "invariants.json", result)
+    capture.write_json(out / "schedule.json", log)
+    failed = {k: v["violations"] for k, v in result["checks"].items() if v["violations"]}
+    hard = [k for k in failed if result["checks"][k]["scope"] != "hypothesis"]
+    if hard or result["observations"] != scenario["steps"]:
+        raise ValueError(f"Failed snapshot checks {hard}, see {out / 'invariants.json'}")
+    return dict(clock_contract="logical-v2", scenario=scenario, profile_sha256=capture.sha(PROFILE),
+                logical_trace_sha256=capture.sha(trace), schedule_sha256=capture.sha(out / "schedule.json"),
+                invariants_sha256=capture.sha(out / "invariants.json"), hypothesis_violations=failed,
+                passes=len(log["passes"]), first_tick=steps[0]["snapshot"], last_tick=steps[-1]["snapshot"],
+                ticks=log["ticks"], pump_counts=log["pump_counts"], visibility=log["visibility"])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scenario", type=Path)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--observer", type=Path, required=True)
+    parser.add_argument("--build-report", type=Path)
+    parser.add_argument("--host-seconds", type=int, default=300)
+    args = parser.parse_args()
+    receipt = semantic.record(args.out, semantic=args.scenario, observer=args.observer,
+                              build_report=args.build_report, host_seconds=args.host_seconds,
+                              logical=True, sound_off=True)
+    print(receipt["target"], receipt["steps"], receipt["snapshots_sha256"])
+
+
+if __name__ == "__main__":
+    main()

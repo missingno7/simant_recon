@@ -1267,6 +1267,7 @@ def contracts_topic():
 
 
 def input_paths():
+    import coverage as behavioural_coverage
     paths = {
         "src/program.json", "layout/manifest.json", "layout/symbols.json", "layout/oracle.lock.json",
         "evidence/semantic/classification-overrides.json",
@@ -1294,6 +1295,9 @@ def input_paths():
         "tools/export.py", "dos/acceptance.py", "oracle/invariants.py",
         "tests/test_semantic_verification.py", "evidence/semantic/export-schema.json",
     }
+    paths.update(behavioural_coverage.input_paths())
+    paths.update(p for p in ("tools/coverage_runs.py", "build/current/semantic/coverage/measurements.json",
+                             behavioural_coverage.VECTOR_PATH) if (ROOT / p).is_file())
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "src").rglob("*")
                  if p.is_file() and p.suffix.lower() in {".c", ".h", ".asm"})
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "include").rglob("*_ids.h") if p.is_file())
@@ -1334,6 +1338,9 @@ def write_export(program, output=OUT):
         "contracts": contracts_topic(),
     }
     topics["types"] = types_topic(declarations, topics["functions"], topics["globals"])
+    import coverage as behavioural_coverage
+    topics["coverage"] = behavioural_coverage.build(topics["functions"]["functions"],
+                                                   topics["save-records"]["records"])
     files = {name: f"{name}.json" for name in topics}
     missing = []
 
@@ -1369,6 +1376,8 @@ def write_export(program, output=OUT):
     for row in topics["contracts"]["artifacts"]:
         if row["status"] != "present":
             note("contracts", row["path"], "artifact", "Referenced contract file is absent.")
+    for gap in topics["coverage"]["gaps"]:
+        note("coverage", gap["id"], gap["reason"], gap["detail"])
 
     hashes, missing_inputs = {}, []
     for relative in input_paths():
@@ -1391,6 +1400,7 @@ def write_export(program, output=OUT):
         "save-records": len(topics["save-records"]["records"]),
         "resources": len(topics["resources"]["resource_kinds"]),
         "contracts": len(topics["contracts"]["artifacts"]),
+        "coverage": len(topics["coverage"]["rows"]),
     }
     for name, document in topics.items():
         atomic_write_text(output / files[name], json.dumps(document, indent=2) + "\n")

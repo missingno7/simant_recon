@@ -138,6 +138,7 @@ def main():
     parser.add_argument('--sdk',type=Path,default=PROJECT/'build/deps/sdl3-sdk/SDL3-3.4.16/x86_64-w64-mingw32')
     parser.add_argument('--cc',default='C:/msys64/mingw64/bin/gcc.exe')
     parser.add_argument('--jobs',type=int,default=6)
+    parser.add_argument('--coverage',action='store_true',help='Opt-in GCC/gcov instrumentation and conservative canonical line markers')
     args=parser.parse_args();ROOT=PROJECT;OUT=args.out.absolute();SDK=args.sdk.resolve();CC=args.cc
     prepare_output(OUT, PROJECT/'build/current/portable')
     copyroot=PROJECT
@@ -390,7 +391,7 @@ def main():
             expression_input.write_bytes(dest.read_bytes())
             row['integer_expression_input']=str(expression_input)
             text,row['integer_expressions']=integer_frontend.convert(dest.read_text(encoding='latin1'),dest.as_posix(),CC,
-                [OUT/'include',PROJECT/'include',PROJECT,OUT,PROJECT/'portable/whole_program'],canonical_source=row['source'])
+                [OUT/'include',PROJECT/'include',PROJECT,OUT,PROJECT/'portable/whole_program'],canonical_source=row['source'],coverage=args.coverage)
             dest.write_text(text,encoding='latin1')
         except Exception as exc:
             errors.append({'source':row['source'],'stage':'integer frontend','error':str(exc)})
@@ -410,6 +411,7 @@ def main():
                  '-I',str(OUT/'include'),'-I',str(copyroot),'-I',str(OUT),'-I',str(copyroot/'portable/whole_program'),
                  '-I',str(SDK/'include'),'-c',str(source),'-o',str(obj)]
         if optimize_platform(row['source']):command.insert(1,'-O2')
+        if args.coverage:command.insert(1,'--coverage')
         if source.suffix == '.cpp':
             command=[x for x in command if not x.startswith('-Werror=implicit-')]
         if row['source']=='portable/whole_program/platform/sdl3/diagnostics.c':
@@ -471,6 +473,7 @@ def main():
             # keeps LTO's cross-TU type audit; --wrap only applies outside LTO.
             application_command=[CC,'-O2','-fno-lto','-std=c11','-g','-fsigned-char','-fno-strict-aliasing','-I',str(OUT/'include'),'-I',str(copyroot),'-I',str(OUT),
                 '-I',str(copyroot/'portable/whole_program'),'-I',str(SDK/'include'),str(application),str(native_resource),'-Wl,@application-objects.rsp','-Wl,--wrap=exit',*WINDOW_HOSTING_WRAPS,'-Wl,--export-all-symbols','-static','-lstdc++','-lcomctl32','-lgdi32','-lshell32','-lole32',str(SDK/'lib/libSDL3.dll.a'),'-o',str(OUT/'simant-canonical.exe')]
+            if args.coverage:application_command.insert(1,'--coverage')
             app_run=subprocess.run(application_command,cwd=OUT,capture_output=True,text=True)
             (OUT/'application-link.txt').write_text(app_run.stdout+app_run.stderr)
             app_link={'passed':app_run.returncode==0,'command':application_command,'exit_code':app_run.returncode,
@@ -493,6 +496,7 @@ def main():
     executable=OUT/'simant-canonical.exe'
     if executable.is_file() and not passed:retire(executable)
     report={'schema':'canonical-native-complete-attempt-v1','passed':passed,'input_pins':input_pins,
+        'coverage':{'enabled':args.coverage,'mapping':'unique unchanged statement lines; unmapped generated lines excluded'},
         'build_identity':build_identity,
         'sdk':{'path':str(SDK),'import_library_sha256':sha(SDK/'lib/libSDL3.dll.a'),'runtime_sha256':sha(SDK/'bin/SDL3.dll')},
         'input_stability':{'before_link':stable_before_link,'at_end':stable_at_end},
