@@ -10,6 +10,26 @@ Counts on this page are a dated baseline. The live numbers are generated on the
 [status page](status.md) and in [progress](progress.md); nothing here is maintained by hand
 beyond the baseline and the work queue.
 
+## Simulation edge cases
+
+Read `contracts.edge_cases` in the [semantic export](../tools/export.py). Each row
+comes from its subject registry and gives the verdict, source anchors and portable
+rule. Reachable rows include the original-image command and the boundary conditions
+of the witness. Isolated updates and supplied clock samples establish what happens
+at those inputs, without measuring their frequency in a complete playthrough.
+Exclusions concern game-produced states, including built-in commands and game-written
+saves. A direct function-vector call or an edited save can violate those bounds.
+
+For migration, spider terrain and mode counts, `byte_windows` projects the exported
+global declarations onto the full index domain. Look up a relative byte offset
+`k` in the inclusive ranges and use `byte_index + k - first` in the named global.
+Overlapping views are retained. A null name marks a gap in the declarations.
+
+In particular, keep the patch seed word even when zero. A zero yard seed can stall
+generation before the first playable frame. The fixed-index probability in the RNG
+record assumes a uniform generator state. Actual clock and selection distributions
+remain unknown.
+
 ## Current state (2026-12-05)
 
 Live numbers are on the [status page](status.md); this table compares them with the baseline

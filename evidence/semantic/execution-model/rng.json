@@ -9694,5 +9694,243 @@
       "original_instructions": 7,
       "explanation": "Two cause arms enter a shared song selection block."
     }
+  ],
+  "edge_cases": [
+    {
+      "id": "S.zero",
+      "verdict": "reachable",
+      "rule": "The private unsigned word starts at zero. Each primitive shifts left and XORs 0x1bf5 iff the old high bit was set. The new low bit recovers that high bit, so the step permutes all words. Zero is fixed and only reseeding can enter it from nonzero.",
+      "citations": [
+        {
+          "file": "src/resources/game_strings.c",
+          "line": 56,
+          "anchor": "if (ui_startup_query_empty_hook() == 0) {"
+        },
+        {
+          "file": "src/resources/game_strings.c",
+          "line": 58,
+          "anchor": "SeedSRand();"
+        },
+        {
+          "file": "src/resources/game_strings.c",
+          "line": 59,
+          "anchor": "SeedRRand();"
+        },
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 488,
+          "anchor": "tick_count\tdd\t0\t\t; returned by TickCount"
+        },
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 1110,
+          "anchor": "mov ax, word ptr cs:tick_count"
+        },
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 1156,
+          "anchor": "inc word ptr cs:tick_count"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "line": 26,
+          "anchor": "static unsigned int simulation_lfsr_state;"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "line": 76,
+          "anchor": "simulation_lfsr_state = value;"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "line": 101,
+          "anchor": "simulation_lfsr_state = (unsigned int)TickCount() ^ 0x3751;"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "line": 112,
+          "anchor": "SeedSRand();"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "line": 113,
+          "anchor": "count = SRand128();"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "line": 114,
+          "anchor": "srand((unsigned int)TickCount());"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "line": 116,
+          "anchor": "rand();"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "line": 125,
+          "anchor": "value = rand();"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "line": 128,
+          "anchor": "return value % limit;"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "line": 145,
+          "anchor": "mov simulation_lfsr_state, ax"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "line": 162,
+          "anchor": "_asm { label: mov simulation_lfsr_state, ax }      \\"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 333,
+          "anchor": "RandYard();"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 226,
+          "anchor": "SetSRandSeed(seed);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 392,
+          "anchor": "*CurYardPnt = 11;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 394,
+          "anchor": "*(CurYardPnt + 1) = 8;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 421,
+          "anchor": "YMapSeeds[0][i] = (RRand(0x7fff) - 0xc000) & 0x7fff;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 424,
+          "anchor": "RandWorld(YMapSeeds[*(CurYardPnt + 1)][*CurYardPnt], MeNestStarted = 0, 1, *YMapPnt, *(YMapPnt + 1));"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 426,
+          "anchor": "RandWorld(YMapSeeds[*(CurYardPnt + 1)][*CurYardPnt], MeNestStarted = 1, 1, *YMapPnt, *(YMapPnt + 1));"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 448,
+          "anchor": "RandYard();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 140,
+          "anchor": "DoPreLoadInits();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 142,
+          "anchor": "if ((r = read(fd, p->data, n = p->count * p->size)) != n) {"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 579,
+          "anchor": "RandYard();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 954,
+          "anchor": "{ 2, 192, (void far *)&YMapSeeds },"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 498,
+          "anchor": "RandWorld(YMapSeeds[y][x], YMapPopB[x][y], YMapPopR[x][y], x, y);"
+        },
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 57,
+          "anchor": "if (n > 0x25)"
+        },
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 460,
+          "anchor": "InitPillar();"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 93,
+          "anchor": "x = SRand1(128);"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 94,
+          "anchor": "y = SRand1(64);"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 100,
+          "anchor": "MapA[x][y] = SowTab[SowDir[i]];"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 368,
+          "anchor": "InitSow();"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 780,
+          "anchor": "0x72, 0x73, 0x71, 0x70, 0x72, 0x73, 0x71, 0x70"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 710,
+          "anchor": "return GetOutB(x);"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 1072,
+          "anchor": "if (MapB[x][0] == 0x18) {"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 1088,
+          "anchor": "if (SRand2() != 0) {"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 1095,
+          "anchor": "TryMoveDirB(x, 1, SRand8());"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 663,
+          "anchor": "return GetOutR(x);"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 955,
+          "anchor": "if (MapR[x][0] == 0x18) {"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 978,
+          "anchor": "TryMoveDirR(x, 1, SRand8());"
+        }
+      ],
+      "writers": [
+        "initStuff on successful startup calls SeedSRand then SeedRRand. SeedSRand takes no argument. Each call (including the one inside SeedRRand) sets S to low16(software TickCount) XOR 0x3751, zero iff that sample is 14161 modulo 65536. The first is overwritten without a draw. The second advances once for S(128), the CRT discard count. The next clock sample seeds R alone. Timer starts at zero and increments while enabled. No timing distribution or guarantee of reaching a particular tick at startup.",
+        "Only RandWorld calls SetSRandSeed. It passes the selected unsigned word, with no correction or advance. NewGame (all modes), GenerateTutorial and DoPreLoadInits call RandYard. For k=0..191 advance R once, u=(R>>16)&32767, seed[k]=((u%32767)+16384)&32767. Range 0..32767 except 16383. Only u=16384 yields zero. The CRT step is (214013*R+2531011) mod 2^32. u=0 and 32767 both yield 16384. Select k=12*8+11=107 after all 192 draws.",
+        "LoadGame calls DoPreLoadInits before reading any records. The save supplies all 192 little-endian words without range validation, never the live S or R. Reading it does not reseed S. Successful Full XferPatch regenerates from the retained word k=12*y+x, after DrawMap, with no fresh seed draw. Same patch or rejected transfer skips RandWorld. A zero elsewhere in the table need not affect the current world."
+      ],
+      "probability": "For a fixed fresh index and uniform full-period R state, exactly 1/32768 (also the fraction across one full cycle of single draws). Actual R is seeded from a 16-bit clock, warmed and advanced by play. If both SeedRRand clock low words are equal and no R intervenes before the first yard, enumerating all 65536 ticks gives just 35873 for word 107 (1/65536 under that specific uniform-clock model). Neither uniformity nor independence follows. There is no unconditional per-game or per-switch rate. Given a table and selection the event is deterministic. For uniform choice over eligible targets it is the fraction with word zero.",
+      "consequence": "On a yard (16*x+y > 37), InitPillar calls InitSow. With S=0 every attempt draws S(128), S(64) at (0,0). If ground <16 it draws S(8) and stamps SowTab[0]=114 once. Either way it cannot fill both slots. A house with TERRAINset=1 skips this loop. With both samples 167, discard 108, no intervening R, word 24 is zero. The YellowDeath.SpecialXfer case for (0,2) completes with S still zero after 434 draws. In GetOutB/R with top tile !=24, S(2)=0 selects a possible east dig at row 1, S(8)=0 then TryMoveDir north from row 1 re-enters the same column until stack exhaustion. A neighboring dig cannot open this column. This is a conditional consequence, not evidence that a hung yard finishes generation.",
+      "witness": "SeedRRand samples 35873 twice, discards 21, no intervening R. RandYard and DoPreLoadInits both generate word 107 zero. With samples 185, discard 80, word 154 is zero. Select (10,12) with a black colony in Full. The test supplies clocks, skips control UI and transfer presentation and observes five original retry pairs on each path. It separately bounds both exit recursions at x=63.",
+      "check": "python evidence/semantic/execution-model/verify.py --oracle"
+    }
   ]
 }

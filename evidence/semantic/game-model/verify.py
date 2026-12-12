@@ -118,12 +118,121 @@ def negative_controls(fields):
     except ValueError:return
     raise ValueError('changed comparison accepted')
 
+def check_experimental_death():
+    """Use one machine across menu, command, raider and movement overlays."""
+    import itertools
+    import runpy
+    import unicorn
+    events = runpy.run_path(str(HERE.parent / 'events/verify.py'))
+    b, machine = events['b'], events['machine']
+    a, w = b.symbol_address, b.words
+    s = a('simulation_lfsr_state')
+    r = b.match.DGROUP_SEG * 16 + 0x7bbe
+    ticks = itertools.count(0, 10)
+    ui = ('WinPrintf SetSimCursor SetDefaultWindPrompt GotoMyAnt DoEditAndMapUpdateDraw '
+          'UpdateEverything myBeginSong myBeginSound PictStrnDialog ZapEuMapAt '
+          'DoEditUpdateDraw InvalEuMap SetEditWinTitle win_DoProxMenu win_IsWinOpen '
+          'clip_Push clip_SetWin clip_Pop win_DrawBitMapAtObjNum myButton ReDrawMapEdit Feedback InvalQueenStorageDisp')
+    callbacks = {name: b.Callback(0, lambda *_: 0) for name in ui.split()}
+    callbacks.update({
+        'MacTickCount': b.Callback(0, lambda *_: (next(ticks), 0)),
+        'win_GetObjRect': b.Callback(0, lambda *_: 0, pop=4),
+        'DoExpMenu': b.Callback(0, lambda *_: 7),
+        'SetMyLife': b.Callback(6), 'YellowDeath': b.Callback(1),
+        'GetWinner': b.Callback(2), 'SRand2': b.Callback(0), 'SRand8': b.Callback(0),
+        'SRand1': b.Callback(1), 'RRand': b.Callback(1),
+    })
+    callbacks.update({f'SRand{1<<i}': b.Callback(0) for i in range(1, 9)})
+    callbacks['DoAntMoveY'] = b.Callback(0)
+    startup = machine('SeedRRand')
+    startup.run(b.Case('seed', callbacks={'TickCount': b.Callback(0, lambda *_: (101, 0))}))
+    vm = machine('RandYard')
+    vm.run(b.Case('experimental', writes=[(a('CurGameType'), w(3)), (a('TERRAINset'), w(0)),
+                  (r, startup.read(r, 4))], callbacks={k: b.Callback(0, lambda *_: 0)
+                                                       for k in ('initControls', 'InvalEuMap')}))
+    vm.write(a('editTileRect'), w(0, 0, 320, 240))
+    vm.write(a('ExpSubStates')+3, bytes([1]))  # red worker
+    vm.write(a('ExpSubStates')+6, bytes([1]))  # single tile
+    vm.write(a('OptionStates'), w(0, 0, 0, 0))
+    # At BP-4 observe the return IP pushed by the compiler's far stack check.
+    # Record every later write to those bytes up to the consumer.
+    slot = []
+    changes = []
+    death = b.symbol('YellowDeath')['seg']
+    def on_write(cpu, access, addr, size, value, data):
+        if vm.reg('ip') == 0x0d27 and vm.reg('cs') == death:
+            slot[:] = [vm.reg('ss')*16 + vm.reg('bp') - 4]
+        if slot and addr < slot[0]+2 and addr+size > slot[0]:
+            changes.append((vm.reg('ip'), value))
+    vm.cpu.hook_add(unicorn.UC_HOOK_MEM_WRITE, on_write,
+                    begin=b.match.DGROUP_SEG*16+0x9500, end=b.match.DGROUP_SEG*16+0xa400)
+    def advance(name, args=()):
+        fn = b.functions.get(name)
+        vector = b.match.vector_for(fn['unit'], fn['seg'], fn['off'])
+        entry = {'seg': b.exe.MANAGER_SEG, 'off': vector.offset} if vector else fn
+        vm.run(b.Case(name, args=list(args), callbacks=callbacks, observe_at_calls=False),
+               preserve=True, original_entry=entry)
+        return [(t['name'], t['args']) for t in vm.raw_trace]
+    def fields(*names):
+        return tuple(vm.word(a(n)) for n in names)
+
+    def edit(plane, x, y, tool=None):
+        # Supply the selected view and click, including the Edit double-click bit.
+        ox = min(max(x-10, 0), (128 if plane == 1 else 64)-20)
+        oy = min(max(y-8, 0), 49)
+        vm.write(a('MapPlane'), w(plane))
+        vm.write(a('MapPnt'), w(ox, oy))
+        vm.write(0x81000, w(0, 0, 0, 0x2000, 16*(x-ox), 16*(y-oy), 1, 0))
+        if tool is not None:
+            vm.write(a('CurExpTool'), w(tool))
+        return advance('processEdit', [0, 0x8100])
+
+    assert fields('RebornX', 'RebornY', 'ListIndexA', 'ListIndexB') == (32, 12, 2, 2)
+    for side, plane in [('A', 1), ('B', 2)]:
+        for index in range(2):
+            x, y = [vm.read(a(side+'list'+axis) + index, 1)[0] for axis in 'XY']
+            edit(plane, x, y, 6)
+        assert vm.read(a(side+'listT'), 2) == bytes(2)
+    placement = edit(2, 33, 12, 3)
+    assert ('SRand1', [8]) in placement and vm.word(s) == 45129
+    advance('EditToolsMenu')
+    assert fields('CurGameType', 'MeMode', 'MeType') == (1, 0, 16)
+    edit(2, 33, 12)
+    advance('EditToolsMenu')
+    assert fields('CurGameType', 'MeMode', 'MeCmd', 'MeMoveMe') == (3, 2, 3, 1)
+    trace = advance('DoAntSim')
+    assert ('GetWinner', [16, 145]) in trace and ('YellowDeath', [0]) in trace
+    draws = [(n, v) for n, v in trace if n.startswith(('SRand', 'RRand'))]
+    before_move = [('RRand', [32]), ('SRand8', []), ('SRand1', [8]), ('SRand1', [8]),
+                   ('SRand1', [150]), ('SRand1', [30])] + [('SRand4', [])]*6 + [
+                   ('SRand1', [4]), ('SRand1', [128]), ('SRand32', []),
+                   ('SRand256', []), ('SRand256', []), ('SRand1', [3]), ('SRand1', [8]),
+                   ('SRand256', []), ('SRand256', []), ('SRand64', [])]
+    assert draws[:len(before_move)] == before_move
+    combat = trace[trace.index(('DoAntMoveY', [])):]
+    combat_draws = [(n, v) for n, v in combat if n.startswith(('SRand', 'RRand'))]
+    assert draws == before_move + combat_draws
+    assert combat_draws == (
+        [('RRand', [10])] + [('SRand2', []), ('SRand8', [])]*6 + [('SRand1', [5])])
+    assert changes == [(0xd27, 0xd2c)], changes
+    assert ('SetMyLife', [2, 32, 12, 40, 2, 42]) in trace
+    assert fields('CurGameType', 'MeMode', 'MeType', 'MeHealth') == (3, 0, 40, 100)
+    assert vm.read(a('LifeB') + 32*64+12, 1) == bytes([42])
+    assert vm.word(s) == 20694 and vm.read(r, 4) == w(0x93cf, 0xc763)
+    print('PASS: pending attack across Experimental switch, stack check supplies type 40')
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--original',action='store_true');ap.add_argument('--negative-controls',action='store_true');a=ap.parse_args()
     fields=json.loads((HERE/'fields.json').read_text());machines=json.loads((HERE/'state-machines.json').read_text())
     n,c,f=check_registry(fields,machines)
     print('PASS:',n,'domains;',c,'existing/new literal IDs;',f,'complete source functions;',len(machines['machines']),'transition contracts')
-    if a.original:print('PASS:',check_original(fields),'hash-locked original extents and26 prompt resource indices')
+    if a.original:
+        print('PASS:',check_original(fields),'hash-locked original extents and26 prompt resource indices')
+        check_experimental_death()
+        import declaration_cases
+        declaration_cases.exercise(declaration_cases.lists)
+        print('PASS: D02611 fresh and running load at capacity')
     if a.negative_controls:negative_controls(fields);print('PASS: rejected changed mode boundaries and comparison operator')
     return 0
 if __name__=='__main__':

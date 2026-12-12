@@ -425,9 +425,54 @@
       "additionalProperties": false
     },
     "contracts": {
-      "type": "object", "required": ["schema", "artifacts"],
-      "properties": {"schema": {"const": "simant-semantic-export-contracts-v1"}, "artifacts": {"type": "array", "items": {"type": "object", "required": ["kind", "path", "status"]}}},
+      "type": "object", "required": ["schema", "artifacts", "edge_cases"],
+      "properties": {
+        "schema": {"const": "simant-semantic-export-contracts-v1"},
+        "artifacts": {"type": "array", "items": {"type": "object", "required": ["kind", "path", "status"]}},
+        "edge_cases": {"type": "array", "items": {"$ref": "#/$defs/edge_case"}}
+      },
       "additionalProperties": false
+    },
+    "edge_case": {
+      "type": "object", "required": ["registry", "id", "verdict", "rule", "citations"],
+      "properties": {
+        "registry": {"type": "string", "pattern": "^evidence/semantic/"},
+        "id": {"type": "string", "minLength": 1},
+        "verdict": {"enum": ["excluded", "reachable", "unresolved"]},
+        "rule": {"type": "string", "minLength": 1},
+        "citations": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "required": ["file", "line", "anchor"],
+          "properties": {
+            "file": {"type": "string"}, "line": {"type": "integer", "minimum": 1},
+            "anchor": {"type": "string", "minLength": 1}
+          }
+        }},
+        "byte_windows": {"type": "array", "items": {
+          "type": "object", "required": ["base", "first", "last", "ranges"],
+          "description": "Inclusive byte offsets relative to base. Each declared view starts at byte_index for first. Null denotes a gap. Overlapping declarations remain separate.",
+          "properties": {
+            "base": {"type": "string"}, "first": {"type": "integer"}, "last": {"type": "integer"},
+            "ranges": {"type": "array", "minItems": 1, "items": {
+              "type": "object", "required": ["first", "last", "global_id", "byte_index"],
+              "properties": {
+                "first": {"type": "integer"}, "last": {"type": "integer"},
+                "global_id": {"type": ["string", "null"]},
+                "byte_index": {"type": ["integer", "null"], "minimum": 0}
+              }
+            }}
+          }
+        }},
+        "witness": {"type": "string", "minLength": 1},
+        "check": {"type": "string", "minLength": 1},
+        "missing": {"type": "string", "minLength": 1},
+        "experiment": {"type": "string", "minLength": 1},
+        "writers": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      },
+      "allOf": [
+        {"if": {"properties": {"verdict": {"const": "reachable"}}}, "then": {"required": ["witness", "check"]}},
+        {"if": {"properties": {"verdict": {"const": "excluded"}}}, "then": {"required": ["writers"]}},
+        {"if": {"properties": {"verdict": {"const": "unresolved"}}}, "then": {"required": ["missing", "experiment"]}}
+      ]
     },
     "coverage": {
       "type": "object",

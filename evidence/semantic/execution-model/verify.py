@@ -118,6 +118,125 @@ def citations(value):
             yield from citations(child)
 
 
+def zero_state_cases():
+    """Run original CRT, patch loop, reseed and retry paths. Stop before stack exhaustion."""
+    import runpy
+    events = runpy.run_path(str(HERE.parent / "events/verify.py"))
+    b, machine = events["b"], events["machine"]
+    addr, words = b.symbol_address, b.words
+    s = addr("simulation_lfsr_state")
+    r = b.match.DGROUP_SEG * 16 + 0x7BBE  # pinned rand.c member
+    assert {((x << 1) & 65535) ^ (0x1BF5 if x & 32768 else 0)
+            for x in range(65536)} == set(range(65536))
+
+    def observe(vm, name, fn):
+        pc = addr(name)
+        vm.cpu.hook_add(b.uc.UC_HOOK_CODE, lambda *_: fn(), begin=pc, end=pc)
+
+    def args(vm, count):
+        base = vm.reg("ss") * 16 + vm.reg("sp") + 4
+        return [vm.word(base + 2*i) for i in range(count)]
+
+    def bounded(vm, case):
+        try:
+            vm.run(case)
+        except b.ExecutionError as error:
+            assert "edge sample complete" in str(error), error
+        else:
+            raise AssertionError("retry path returned")
+
+    def clock(tick):
+        vm = machine("SeedRRand")
+        assert vm.word(s) == 0
+        vm.run(b.Case("startup", callbacks={"TickCount": b.Callback(0, lambda *_: (tick, 0))}))
+        seed = tick ^ 0x3751
+        warm = ((seed << 1) & 65535) ^ (0x1BF5 if seed & 32768 else 0)
+        assert vm.word(s) == warm
+        state = tick
+        for _ in range(warm & 127):
+            state = (214013 * state + 2531011) & 0xFFFFFFFF
+        assert vm.read(r, 4) == state.to_bytes(4, "little")
+        return vm.read(r, 4)
+
+    # Conditional census, not a distribution for actual startup times.
+    # Precompute the affine CRT advances for 108 + (0..127) calls.
+    advances = [(1, 0)]
+    for _ in range(108 + 127):
+        mul, add = advances[-1]
+        advances.append((214013*mul & 0xffffffff, (214013*add + 2531011) & 0xffffffff))
+    zero_ticks = []
+    for tick in range(65536):
+        seed = tick ^ 0x3751
+        count = ((seed << 1) ^ (0x1bf5 if seed & 32768 else 0)) & 127
+        mul, add = advances[108 + count]
+        if ((mul*tick + add) >> 16) & 32767 == 16384:
+            zero_ticks.append(tick)
+    assert zero_ticks == [35873]
+
+    clock(0x3751)
+    clock(0x3750)
+    for entry, tick, index in (("RandYard", 35873, 107), ("DoPreLoadInits", 35873, 107),
+                               ("RandYard", 167, 24), ("RandYard", 185, 154)):
+        initial = clock(tick)
+        state = int.from_bytes(initial, "little")
+        expected = []
+        for _ in range(192):
+            state = (214013 * state + 2531011) & 0xFFFFFFFF
+            expected.append((((state >> 16) & 32767) % 32767 - 0xC000) & 32767)
+        assert expected[index] == 0
+        vm = machine(entry)
+        cb = {"initControls": b.Callback(0, lambda *_: 0)}
+        writes = [(r, initial), (addr("CurGameType"), words(2)), (addr("TERRAINset"), words(0))]
+        if index != 107:
+            cb["RandWorld"] = b.Callback(5, lambda *_: 0)
+            vm.run(b.Case("generate", writes=writes, callbacks=cb))
+            assert vm.raw_trace[-1]["args"] == [expected[107], 0, 1, 11, 8]
+            seeds = vm.read(addr("YMapSeeds"), 384)
+            assert seeds == words(*expected)
+            if index == 24:
+                # The zero house transfer is continued by logical-ops/special_xfer.
+                continue
+            vm = machine("XferPatch")
+            writes += [(addr("YMapSeeds"), seeds), (addr("CurYardPnt"), words(11, 8)),
+                       (addr("YMapPnt"), words(10, 12)), (addr("ColonyTotalBlack"), words(2)),
+                       (addr("YMapPopB") + 10*16 + 12, b"\x01")]
+            cb = {n: b.Callback(0, lambda *_: 0)
+                  for n in ("myBeginSong", "DrawMap", "InvalQueenStorageDisp")}
+        draws, seeds_set, sow = [], [], []
+        observe(vm, "SetSRandSeed", lambda: seeds_set.append(args(vm, 1)[0]))
+        observe(vm, "InitSow", lambda: sow.append(vm.word(s)))
+
+        def draw():
+            if sow:
+                draws.append((args(vm, 1)[0], vm.word(s)))
+                if len(draws) == 10:
+                    raise ValueError("edge sample complete")
+
+        observe(vm, "SRand1", draw)
+        bounded(vm, b.Case(entry, writes=writes, callbacks=cb, max_instructions=2000000,
+                           max_blocks=500000))
+        assert vm.read(addr("YMapSeeds"), 384) == words(*expected)
+        assert seeds_set == sow == [0] and draws == [(128, 0), (64, 0)] * 5
+        assert vm.read(addr("MapA"), 1) == b"\x38"
+
+    for side in "BR":
+        name = "GetOut" + side
+        vm = machine(name)
+        trace = []
+
+        def visit():
+            trace.append((name, args(vm, 1)[0]))
+            if len(trace) == 16:
+                raise ValueError("edge sample complete")
+
+        observe(vm, name, visit)
+        for mask in (2, 8):
+            observe(vm, "SRand" + str(mask), lambda mask=mask: trace.append((mask, vm.word(s))))
+        bounded(vm, b.Case(name, args=[63], writes=[(s, words(0))]))
+        assert trace == [(name, 63), (2, 0), (8, 0)] * 5 + [(name, 63)]
+    print("PASS: S permutation, clock seeds, yard/load/transfer zero and bounded sow/exit retries")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--oracle", action="store_true")
@@ -156,6 +275,7 @@ def main():
         errors.append(f"Review RNG reference {file}:{line} {spelling}")
 
     if args.oracle:
+        zero_state_cases()
         recorded = {(row["caller"], row["callee"]): row["sites"] for row in rng["original_edges"]}
         original = oracle_calls()
         for key in sorted(recorded.keys() | original.keys()):

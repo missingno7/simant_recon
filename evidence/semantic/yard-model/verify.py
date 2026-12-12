@@ -214,6 +214,10 @@ def main():
             sd=SYMS['data'][symbol];require(address==f"{sd['seg']:04X}:{sd['off']:04X}",'layout anchor drift: '+symbol)
     print('PASS:',check_registry(fields,machines),'field/value records;',count,'source citations;307 SaveRec records.')
     if a.original:
+        import boundaries
+        boundaries.edge_cases()
+        nodes = boundaries.scripts()["reachable_nodes"]
+        print("PASS: original indoor closure", nodes)
         n,z=check_original(fields['original_instruction_anchors'],fields['fields']);print('PASS:',n,'pinned original instruction anchors and',z,'zero-load views.')
     if a.drafts:
         n,c=check_drafts();print('PASS:',n,'whole drafts preserve tokens after expanding',c,'literal macros.')

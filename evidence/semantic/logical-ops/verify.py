@@ -642,6 +642,186 @@ def cross_version(operations, mac, win16):
               f"plus {checked} logical-operation instruction anchors and their data bindings.")
 
 
+def special_xfer():
+    """Translate logical selections into returned events, through YellowDeath and RandWorld."""
+    b = tools()
+    import resource_domains
+    sine = next(r["payload"] for r in resource_domains.decoder().parse_records("SHARED")[1]
+                if r["kind"] == 9 and r["id"] == 1000)
+    for width, seed in ((320, 1234), (640, 1234), (640, 0)):
+        vm = original("YellowDeath")
+        rng = RngObserver(vm)
+        selections = iter([None, (-2, 0), (1, 1), (0, 2)])
+
+        def event(m, args):
+            point = next(selections)
+            if point is None:
+                return 0
+            x, y = point
+            h, v = 100 + 28*x - y*10, 40 + 10*y
+            if width == 320:
+                h, v = h//2 - 2, v//2 + 8
+            # The consumer only tests h,v. Even a high-bit event can select.
+            m.write(args[0] + 16*args[1], b.words(0, 0, 0, 0, h, v, 0xFA06, 0))
+            return 1
+
+        callbacks = {name: b.Callback(0, lambda *_: 0) for name in (
+            "SetSimCursor SetDefaultWindPrompt GotoMyAnt DoEditAndMapUpdateDraw UpdateEverything "
+            "UnRecruit WinPrintf win_LockWin win_MakeObjInvisible win_UnlockWin win_YardClosed "
+            "clip_Push clip_SetWin win_MakeObjSelected clip_Pop SetMapTitle win_MakeGroupUnselected "
+            "clip_Off UpdateEdit DrawMap InvalQueenStorageDisp InvalEuMap EraseYardCursor "
+            "yard_update_message DrawSimColonies win_ObjFormatPrint DrawYardCursor win_DrawBitMap"
+        ).split()}
+        callbacks.update(win_GetEvent=b.Callback(2, event, pop=4),
+                         win_IsWinInFront=b.Callback(0, lambda *_: 1),
+                         win_IsWinOpen=b.Callback(0, lambda *_: 1),
+                         myBeginSong=b.Callback(2, lambda *_: 0),
+                         myBeginSound=b.Callback(3, lambda *_: 0),
+                         PictStrnDialog=b.Callback(3, lambda *_: 0),
+                         EditMessage=b.Callback(5, lambda *_: 0),
+                         DrawYard=b.Callback(0), RandWorld=b.Callback(5))
+        fields = dict(CurGameType=2, MeMode=0, MeType=16, MePlane=2, ColonyTotalBlack=2,
+                      QueenStorageB=1, QueenStorageR=2, SwarmCntB=3, SwarmCntR=4,
+                      TERRAINset=1, gfx_screen_width_pixels=width, MapPlane=2, MapMode=2,
+                      simulation_lfsr_state=1)
+        writes = [(address("gfx_display_mode"), bytes([1]))] + [(address(n), b.words(v)) for n, v in fields.items()]
+        writes += [(address("CurYardPnt"), b.words(1, 1)), (address("YMapPopB")+17, b"\x01"),
+                   (address("YMapPopB")+2, b"\x01"), (address("YMapSeeds")+48, b.words(seed)),
+                   (address("map_viewport_rect"), b.words(0, 0, 320, 200)),
+                   (address("yard_screen_origin"), b.words(100, 40)),
+                   (address("WindPromptStrs"), b.words(0, WORK_SEG)),
+                   (address("sine_quadrant_resource"), b.words(512, WORK_SEG)),
+                   (16*WORK_SEG + 512, b.words(*[int.from_bytes(sine[i:i+2], "big")
+                                                 for i in range(0, 128, 2)]))]
+        vm.run(b.Case("special transfer", args=[3], writes=writes, callbacks=callbacks,
+                      max_instructions=3000000, max_blocks=500000))
+        def calls(name):
+            return [r["args"] for r in vm.raw_trace if r["name"] == name]
+        assert len(calls("DrawYard")) == 3 and vm.word(address("ColonyUpdateFlag")) == 0
+        assert calls("PictStrnDialog")[-2:] == [[0, 0x274A, 1], [0, 0x2717, 0]]
+        assert [args[2] for args in calls("EditMessage")] == [65534, 120, 120, 65534]
+        assert all(row[0] != "RRand" for row in rng.trace)
+        if seed:
+            assert len(rng.trace) == 437
+            assert rng.trace[0] == ("SRand1", 6, 1234, 2, 2468)
+            assert rng.trace[-1] == ("SRand1", 9, 48992, 7, 25909)
+        else:
+            assert len(rng.trace) == 434 and all(row[2:] == (0, 0, 0) for row in rng.trace)
+            assert vm.word(address("simulation_lfsr_state")) == 0
+        assert len(calls("win_GetEvent")) == 4 and len(calls("myBeginSound")) == 3
+        assert calls("myBeginSong") == [[0x2AFB, 126], [0x2AFA, 126]]
+        assert calls("RandWorld") == [[seed, 1, 0, 0, 2]]
+        assert vm.read(address("YMapPopB")+17, 1) == bytes(1)
+        for name in ("YMapPnt", "CurYardPnt"):
+            assert vm.read(address(name), 4) == b.words(0, 2)
+        for name in ("QueenStorageB", "QueenStorageR", "SwarmCntB", "SwarmCntR",
+                     "MapPlane", "MapMode", "OldMapPlane", "HealthR"):
+            assert vm.word(address(name)) == 0, name
+        assert vm.word(address("JustXfered")) == 0 and vm.word(address("MeNestStarted")) == 1
+        assert vm.word(address("YardMode")) == 2
+
+
+def eating_dialog():
+    """Execute the two waits, translation, close and an exposed Edit content hook."""
+    b = tools()
+    dg = b.match.DGROUP_SEG * 16
+    import resource_domains
+    payload = next(row["payload"] for row in resource_domains.decoder().parse_records("HCEGANT")[1]
+                   if row["kind"] == 0 and row["id"] == 26)
+    objects = resource_domains.window_domain(payload)["objects"]
+    flags = int.from_bytes(payload[28:30], "little")
+    assert flags == 0x843
+    assert [(o["type"], o["flags"]) for o in objects] == [(15, 3), (6, 65), (1, 1)]
+    for route in ("timeout", "pending", "close", "key", "outside", "inside"):
+        vm = original("YellowDialog")
+        rng = RngObserver(vm)
+        early = route in ("close", "outside")
+        queue = {"close": [0xf083], "pending": [0xfa06],
+                 "outside": [0xff00], "inside": [0x1a00]}.get(route, [])
+        ticks = iter(range(100, 500))
+        shown = 16*WORK_SEG
+        calls = []
+
+        def note(name, handler):
+            def handler_with_trace(m, args):
+                calls.append((name, args, len(rng.trace)))
+                return handler(m, args)
+            return handler_with_trace
+
+        def pop(m, args):
+            m.write(args[0]+16*args[1], b.words(0, 0, 0, 0, 8 if route == "inside" else 0, 8, queue.pop(0), 0))
+
+        def rect(m, args):
+            m.write(args[0]+16*args[1], b.words(2, 4, 100, 100))
+
+        def remove(m, args):
+            m.write(address("clip_window_z_order"), b.words(0, 0x8000))
+
+        def key(m, args):
+            return int(route == "key" and sum(n == "myBeginSound" for n, _, _ in calls) == 2)
+
+        callbacks = {name: b.Callback(0, lambda *_: 0) for name in (
+            "win_LockWin win_UnlockWin win_SetObjBitmap win_Open snd_service_pending WinPrintf "
+            "win_deactivate_pointer_regions win_activate_pointer_regions clip_set_desktop_region "
+            "win_redraw_desktop_menu clip_SetWin clip_Off win_LockWinHigh sprintf win_EditChanged "
+            "win_SetColorFromObjNum win_DrawBitMapAtObjNum clip_Push edit_set_viewport_clip "
+            "clip_Pop edit_prepare_life_tiles edit_restore_tile_ems_map font_SetFont"
+        ).split()}
+        callbacks.update(
+            TickCount=b.Callback(0, lambda *_: (next(ticks), 0)),
+            win_GetObjRect=b.Callback(2, rect, pop=4),
+            input_event_count=b.Callback(0, lambda *_: len(queue)),
+            input_pop_event=b.Callback(2, note("pop", pop)),
+            kbd_poll_bios_key=b.Callback(0, key),
+            kbd_read_key_code=b.Callback(0, note("read", lambda *_: 27)),
+            StillDown=b.Callback(0, lambda *_: 0),
+            win_IsWinOpen=b.Callback(0, lambda m, _: m.word(shown+28) & 512),
+            win_WinAddr=b.Callback(0, lambda *_: (0, WORK_SEG)),
+            win_ObjAddr=b.Callback(0, lambda *_: (objects[0]["offset"], WORK_SEG)),
+            win_dispatch_desktop_click=b.Callback(0), win_dispatch_object_event=b.Callback(0),
+            win_locked_resource_ptr=b.Callback(0, lambda *_: (0, WORK_SEG)),
+            clip_KillWin=b.Callback(1, note("remove", remove)),
+            clip_restrict_rect=b.Callback(2, lambda *_: 0, pop=4),
+            clip_SubExclude=b.Callback(2, lambda *_: 0, pop=4),
+            win_DrawBitMap=b.Callback(0, note("overlay", lambda *_: 0), register_args=("ax", "dx", "bx")),
+            myBeginSound=b.Callback(3, note("myBeginSound", lambda *_: 0)),
+            win_Events=b.Callback(0), win_Close=b.Callback(0), DialogWaitInit=b.Callback(1),
+            DialogAbortOrCont=b.Callback(0), win_FlushEvents=b.Callback(0), myDelay=b.Callback(2),
+            win_DrawEditWindow=b.Callback(1))
+        neutral = b.symbol(STUB)
+        hook = b.symbol("win_DrawEditWindow")
+        writes = [(dg+off, b.words(neutral["off"], neutral["seg"]))
+                  for off in (0x62E4, 0x62E8, 0x62F4, 0x62E0)]
+        writes += [(address("win_drawHooks"), b.words(hook["off"], hook["seg"])),
+                   (address("clip_window_z_order"), b.words(0x1a00, 0, 0x8000)),
+                   (address("clip_active_list_offset"), b.words(512, WORK_SEG)),
+                   (shown, payload), (shown+514, b.words(0x8000)), (shown+28, b.words(flags | 512)),
+                   (dg+0x8BA8, b.words(100, 0, 5400)),
+                   (address("OptionStates")+6, b.words(1)),
+                   (address("gfx_screen_width_pixels"), b.words(320)),
+                   (address("SillySoundsOptionStorage"), b.words(1)),
+                   (address("ELayerMode"), b.words(-1)), (address("simulation_lfsr_state"), b.words(1)),
+                   (address("EggBalloonCnt"), b.words(1)), (address("GamePaused"), b.words(0))]
+        writes += [(address("Last"+ch+"Pnt"), b.words(-1, -1)) for ch in ("Fight","Rest","Queen")]
+        vm.run(b.Case(route, args=[0x2396, -1], writes=writes, callbacks=callbacks))
+        order = [r["name"] for r in vm.raw_trace]
+        assert [r["args"] for r in vm.raw_trace if r["name"] == "myDelay"] == [[45, 0]]*2
+        assert [args[0] for n, args, _ in calls if n == "myBeginSound"] == [42, 45]
+        assert [args for n, args, _ in calls if n == "overlay"] == ([] if early else [[42, 39, 9111]])
+        assert [count for n, _, count in calls if n == "myBeginSound"] == [0, 2 if early else 0]
+        assert order.count("win_DrawEditWindow") == 1
+        assert order.count("win_Close") == (2 if early else 1)
+        assert order.count("win_FlushEvents") == (2 if route == "close" else 1)
+        assert ("DialogWaitInit" in order) == (route == "key")
+        assert ("win_dispatch_desktop_click" in order) == (route == "outside")
+        assert ("win_dispatch_object_event" in order) == (route == "inside")
+        if route in ("pending", "inside", "outside"):
+            assert order.count("win_Events") == 3 and "DialogAbortOrCont" not in order
+        if route == "key":
+            assert order.count("kbd_read_key_code") == 2
+        assert rng.trace == [("SRand32", 32, 1, 2, 2), ("SRand4", 4, 2, 0, 4)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", default="", help="Select by substring of effect or case name")
@@ -657,6 +837,12 @@ def main():
     if args.static:
         return 0
     selected = [case for case in inventory if args.case in f"{case.effect}/{case.label}"]
+    if not args.case or args.case == "modal-edges":
+        special_xfer()
+        eating_dialog()
+        print("PASS: YellowDeath through transfer at two resolutions and six eating-dialog routes")
+        if args.case:
+            return 0
     if not selected:
         parser.error("No directed fixtures match --case")
     checked = draws = 0

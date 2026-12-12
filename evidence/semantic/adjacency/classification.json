@@ -2419,5 +2419,325 @@
       "effect": "Signed position offsets from the contiguous table block shift the drawn human, balloon and dog positions by observed values.",
       "reimplementation_need": "Preserve the 116-byte order and signed flat-block reads for supported animation frames; this affects presentation, not simulation state."
     }
+  ],
+  "edge_cases": [
+    {
+      "id": "DoAntSimA.high-mode",
+      "verdict": "reachable",
+      "rule": "The surface player can type QEEN. MakeRedQueen stamps LifeR at (MeLocX+2,MeLocY) and (MeLocX+1,MeLocY) if the red list has space. For either stamp k=64*x+y-6098 in 0..1000 writes AlistM[k] (head 226, tail 234). SaveRec preserves the first 1000 modes unchecked. For a surviving live entry increment the selected word modulo 65536. Neither mode has a switch arm. Leave the slot unchanged.",
+      "citations": [
+        {
+          "file": "src/ui/game_events.c",
+          "line": 197,
+          "anchor": "CheatKeys(key);"
+        },
+        {
+          "file": "src/ui/cheats.c",
+          "line": 118,
+          "anchor": "MakeRedQueen(MeLocX + 2, MeLocY, 2);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 674,
+          "anchor": "AddAntToRList(x, y, dir + 0xE0, 9, 0);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 675,
+          "anchor": "AddAntToRList(x + Dx8[d], y + Dy8[d], dir + 0xE8, 9, 0);"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 316,
+          "anchor": "LifeR[x][y] = type;"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 48,
+          "anchor": "unsigned char far LifeR[64][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 49,
+          "anchor": "unsigned char far AlistX[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 50,
+          "anchor": "unsigned char far AlistY[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 51,
+          "anchor": "unsigned char far AlistM[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 319,
+          "anchor": "if (SRand256() == 0) {"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 326,
+          "anchor": "if (SRand32() > t) {"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 338,
+          "anchor": "mode = AlistM[Tindex];"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 340,
+          "anchor": "TemRModePop[mode]++;"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 342,
+          "anchor": "TemBModePop[mode]++;"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 343,
+          "anchor": "switch (mode) {"
+        },
+        {
+          "file": "src/simulation/state/mode_counts.c",
+          "line": 19,
+          "anchor": "int far TemBModePop[20];"
+        },
+        {
+          "file": "src/simulation/state/mode_counts.c",
+          "line": 22,
+          "anchor": "int far TemRModePop[20];"
+        },
+        {
+          "file": "src/simulation/state/yard_creature_lists.c",
+          "line": 47,
+          "anchor": "int far SowY[3];"
+        },
+        {
+          "file": "src/ui/state/scroll_bounds.c",
+          "line": 27,
+          "anchor": "int far hScrollMax;"
+        },
+        {
+          "file": "src/simulation/state/spider_motion.c",
+          "line": 10,
+          "anchor": "int far SpidX;"
+        },
+        {
+          "file": "src/simulation/state/swarm_buffers.c",
+          "line": 15,
+          "anchor": "unsigned char far SwarmXB[50];"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 142,
+          "anchor": "if ((r = read(fd, p->data, n = p->count * p->size)) != n) {"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 932,
+          "anchor": "{ 1, 1000, (void far *)&AlistM },"
+        }
+      ],
+      "check": "python evidence/semantic/world-model/verify.py --original",
+      "witness": "With a single live surface worker in slot zero, stand on (93,18) and type QEEN. LifeR[95][18] stamps 226. Instead stand on (94,18) for the tail at the same tile, mode 234. Mode 226 increments SowY[2] for black, hScrollMax for red. Mode 234 increments the little-endian pair SwarmXB[0]+256*SwarmXB[1] for red. Black increments the first unowned word after scalar SpidX, two words before Tindex (tools/farbss.py --list). Retain as separate zero-initialized residue. No named object is established there. Each test observes 0 to 1. No draws on the supplied empty terrain. DoAntSimA draws masked S(256) once (1 to 2), no R. On zero a live entry first takes S(32) and can expire before counting.",
+      "byte_windows": [
+        {
+          "base": "TemBModePop",
+          "first": 40,
+          "last": 511
+        },
+        {
+          "base": "TemRModePop",
+          "first": 40,
+          "last": 511
+        }
+      ],
+      "lookup": "Use bytes 2*mode and 2*mode+1 in the colony byte window. Increment their little-endian word. A gap in declared storage has no inferred owner.",
+      "scope": "These are concrete producers. They do not prove that other corrupted modes are impossible. In particular a head also writes the slot 64 beyond its tail when both are in range."
+    },
+    {
+      "id": "FillMapLegs.negative-row",
+      "verdict": "excluded",
+      "rule": "FillMap writes the narrowed tile to MapA[64*x+y] in increasing x then y. At y=-1 this is [x-1][63] for positive x or the high byte of YMapSeeds word 191 for x=0. No draw in FillMap. Direct FillMapLegs(0,3,0,2,2) with S=1 takes twelve S(20), no conditional S(5), then the two lower leg blocks start at -1 and set word 191 from 0x1234 to 0xc034.",
+      "citations": [
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 107,
+          "anchor": "FillMapLegs(0x18, 0x36, 0x0f, 0x2d, 2);"
+        },
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 116,
+          "anchor": "FillMapLegs(0x2d, 0x5f, 8, 0x2e, 2);"
+        },
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 120,
+          "anchor": "FillMapLegs(0x32, 0x64, 0x0a, 0x2d, 2);"
+        },
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 420,
+          "anchor": "MapA[x][y] = tile;"
+        },
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 430,
+          "anchor": "FillMap(x1, x2, y1, y2, tile);"
+        },
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 433,
+          "anchor": "if (SRand1(20) == 0)"
+        },
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 437,
+          "anchor": "FillMap(x1, x1 + 3, y2 - 3, y2, 0xc0);"
+        },
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 438,
+          "anchor": "FillMap(x2 - 3, x2, y2 - 3, y2, 0xc0);"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 20,
+          "anchor": "unsigned char far YMapSeeds[384] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 23,
+          "anchor": "unsigned char far MapA[128][64] = { 0 };"
+        }
+      ],
+      "check": "python evidence/semantic/world-model/verify.py --original",
+      "writers": [
+        "Only MakeHousePatch calls FillMapLegs, with constant inclusive y ranges 15..45, 8..46 and 10..45. The base and top legs begin at y1, bottom legs at y2-3 >=42. Neither argument comes from a save. Direct calls with a shortened rectangle are outside play."
+      ]
+    },
+    {
+      "id": "SmoothEdges.negative-row",
+      "verdict": "reachable",
+      "rule": "The queen commands can reach this access independently of DigTileThem. For x=1..62 read/write MapB or MapR [x-1][63]. Ignore inputs <32 or 48..78. Otherwise write 31 + 47*(old>=79) + 1 + 2*solid(east) + 4*solid(south) + 8*solid(west). Solid means 32..47 or >=79. East is [x][63], south [x][0], west [x-2][63]. A negative flat index continues from the end of MapA before MapB or MapB before MapR. At x=0 force west solid, at x=63 force east solid. North is always solid, so smoothing takes no draw.",
+      "citations": [
+        {
+          "file": "src/ui/game_events.c",
+          "line": 197,
+          "anchor": "CheatKeys(key);"
+        },
+        {
+          "file": "src/ui/cheats.c",
+          "line": 115,
+          "anchor": "MakeBlkQueen(MeLocX + 2, MeLocY, 2);"
+        },
+        {
+          "file": "src/ui/cheats.c",
+          "line": 118,
+          "anchor": "MakeRedQueen(MeLocX + 2, MeLocY, 2);"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 197,
+          "anchor": "0x95, 0x90, 0x94, 0x9A, 0x97, 0x90, 0x93, 0x9A, 0xB7, 0xB0, 0xB3, 0xBA, 0x8E, 0x9A, 0x9A, 0x91,"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 198,
+          "anchor": "0xAE, 0xBA, 0xBA, 0xB1, 0x9A, 0x98, 0x98, 0x8C, 0xBA, 0xB8, 0xB8, 0xAC, 0x97, 0x9A, 0x9E, 0x93,"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 629,
+          "anchor": "DigTileB(x, y);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 671,
+          "anchor": "DigTileR(x, y);"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 287,
+          "anchor": "SmoothEdgesB(x, y - 1);"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 309,
+          "anchor": "SmoothEdgesR(x, y - 1);"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 394,
+          "anchor": "if (x < 0 || x > 63 || y > 63)"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 401,
+          "anchor": "v = MapB[x][y];"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 409,
+          "anchor": "bits = WORLD_SOLID_N;"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 422,
+          "anchor": "else if (RIsItDirt(MapB[x - 1][y]))"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 425,
+          "anchor": "MapB[x][y] = bits + v + WORLD_SMOOTH_DIRT_BASE;"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 439,
+          "anchor": "if (v > 0x2f && v < 0x4f)"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 452,
+          "anchor": "if (x < 0 || x > 63 || y > 63)"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 459,
+          "anchor": "v = MapR[x][y];"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 467,
+          "anchor": "bits = WORLD_SOLID_N;"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 482,
+          "anchor": "if (bits)"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 23,
+          "anchor": "unsigned char far MapA[128][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 26,
+          "anchor": "unsigned char far MapB[64][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 29,
+          "anchor": "unsigned char far MapR[64][64] = { 0 };"
+        }
+      ],
+      "check": "python evidence/semantic/world-model/verify.py --original",
+      "witness": "At surface player tile (19,0), type qeen or QEEN. MakeBlkQueen/MakeRedQueen dig at x=21,20,19 on row zero. With the normal top grass and solid dirt below, the first negative row changes [20][63] from 46 to 42 with no draws. The separate direct DigTileThem(21,0) control has the same result with S(31), masked S(8) in successful hole creation. No R. This proves command reachability, not an ordinary ant dig."
+    }
   ]
 }

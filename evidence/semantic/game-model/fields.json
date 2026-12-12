@@ -15764,9 +15764,8 @@
           "condition": "Constructed stale queue: first visible index2, later visible nonnull rows, returned handle lowwordFFFC. Original hs[2] frame store reaches shown at BP-30; signed shown becomes negative and a second bitmap acquisition is attempted. Current canonical source reproduces this frontier. The probe stops before reacquiring the freed resource; no timeout is counted as equivalence."
         },
         {
-          "category": "unresolved",
-          "condition": "Ordinary reach of the stale-queue frame-alias condition.",
-          "missing_evidence": "A complete caller/callback queue-lifetime and viewport-stability induction or an original valid-input witness. AddMsgBalloon admits visible anchors, and current direct posters are DrawCurBalloons and DrawSpider immediately before DrawBalloons; this strongly narrows the domain but is not yet a full reentry/interleaving audit."
+          "category": "historical_artifact",
+          "condition": "The hidden prefix requires a constructed queue. See DrawBalloons.hidden-prefix in logical-ops/operations.json for the viewport and queue lifetime proof and tests/test_semantic_export.py for the callback and writer check."
         },
         {
           "category": "irrelevant",

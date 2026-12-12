@@ -171,7 +171,79 @@ def house_dispatch():
     return {str(i):cases.get(i,cases[None]) for i in range(38)}
 
 
+def check_edge_cases():
+    """Replay the direct calls and the independent queen command route."""
+    import runpy
+    events = runpy.run_path(str(HERE.parent / 'events/verify.py'))
+    b, machine = events['b'], events['machine']
+    addr, w = b.symbol_address, b.words
+    s = addr('simulation_lfsr_state')
+    for side, keys in [('B', 'qeen'), ('R', 'QEEN')]:
+        terrain = addr('Map' + side)
+        smooth = 'SmoothEdges' + side
+        writes = [(terrain, (bytes([28]) + bytes([46])*63)*64), (s, w(1)),
+                  (addr('MeLocX'), w(19)), (addr('MeLocY'), w(0))]
+        for name in ('DigTileThem' + side, 'CheatKeys'):
+            vm = machine(name)
+            callbacks = {smooth: b.Callback(2), 'WinPrintf': b.Callback(0, lambda *_: 0),
+                         'SRand8': b.Callback(0), 'SRand1': b.Callback(1)}
+            if name == 'CheatKeys':
+                for i, key in enumerate(keys):
+                    vm.run(b.Case(keys, args=[ord(key)], writes=[] if i else writes,
+                                  callbacks=callbacks), preserve=i > 0)
+                assert vm.word(s) == 1
+            else:
+                vm.run(b.Case(name, args=[21, 0], writes=writes, callbacks=callbacks))
+                assert vm.word(s) == 4
+                assert [r['args'] for r in vm.raw_trace if r['name'].startswith('SRand')] == [[31], []]
+            assert any(r['name'] == smooth and r['args'] == [21, 65535] for r in vm.raw_trace)
+            assert vm.read(terrain + 20*64 + 63, 1) == bytes([42])
+    vm = machine('FillMapLegs')
+    assert addr('YMapSeeds') + 384 == addr('MapA')
+    vm.run(b.Case('short table', args=[0, 3, 0, 2, 2],
+                  writes=[(s, w(1)), (addr('YMapSeeds') + 382, w(0x1234))]))
+    assert vm.word(addr('YMapSeeds') + 382) == 0xC034
+    assert vm.word(s) == 4096
+    print('PASS: original nest negative rows and short furniture control')
+
+    # The uppercase command stamps the red Life grid at surface coordinates.
+    # Select slot zero with either head or tail, then dispatch the actual list.
+    for player_x, mode in [(93, 226), (94, 234)]:
+        for side, life in [('B', 16), ('R', 144)]:
+            target = addr('Tem' + side + 'ModePop') + mode*2
+            if mode == 226:
+                assert target == (addr('SowY')+4 if side == 'B' else addr('hScrollMax'))
+            elif side == 'R':
+                assert target == addr('SwarmXB')
+            else:
+                assert target == addr('SpidX')+2 and target+4 == addr('Tindex')
+            assert addr('LifeR')+95*64+18 == addr('AlistM')
+            writes = [(addr('MeLocX'), w(player_x)), (addr('MeLocY'), w(18)),
+                      (addr('MePlane'), w(1)), (addr('ListIndexA'), w(1)),
+                      (addr('AlistT'), bytes([life])), (addr('AlistM'), bytes([2])),
+                      (addr('AlistX'), bytes([5])), (addr('AlistY'), bytes([5])),
+                      (addr('LifeA') + 5*64+5, bytes([life])), (s, w(1))]
+            vm = machine('CheatKeys')
+            for i, key in enumerate('QEEN'):
+                vm.run(b.Case('queen', args=[ord(key)], writes=[] if i else writes,
+                              callbacks={'WinPrintf': b.Callback(0, lambda *_: 0)}),
+                       preserve=i > 0)
+            assert vm.read(addr('AlistM'), 1) == bytes([mode])
+            assert vm.word(s) == 1 and vm.word(target) == 0
+            fn = b.functions.get('DoAntSimA')
+            v = b.match.vector_for(fn['unit'], fn['seg'], fn['off'])
+            entry = {'seg': b.exe.MANAGER_SEG, 'off': v.offset} if v else fn
+            vm.run(b.Case('surface', callbacks={'SRand256': b.Callback(0)}),
+                   preserve=True, original_entry=entry)
+            assert vm.raw_trace == [{'name': 'SRand256', 'args': []}]
+            assert vm.word(target) == 1 and vm.word(s) == 2
+            assert vm.read(addr('AlistM'), 1) == bytes([mode])
+    print('PASS: QEEN writes both high surface modes, both colony counters')
+
+
 def main():
+    if "--original" in sys.argv:
+        check_edge_cases()
     fields = json.loads((HERE / 'fields.json').read_text())
     machines = json.loads((HERE / 'state-machines.json').read_text())
     assert len({r['id'] for r in fields['records']}) == len(fields['records'])

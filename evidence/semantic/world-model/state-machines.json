@@ -110,7 +110,7 @@
         }
       ],
       "limits": [
-        "S09 saves1000 surface/500 nest list entries, while canonical storage has one extra slot. At full capacity the inclusive rebuild reads an unsaved slot. Its zero/staleness invariant belongs to the ant-list protocol and is not proved here."
+        "S09 saves1000 surface/500 nest list entries, while canonical storage has one extra slot. At full capacity the inclusive rebuild reads an unsaved slot. For the surface slot see LoadGame.surface-slot-1000 in game-model/state-machines.json. Nest tails are a separate question."
       ]
     },
     {
@@ -266,7 +266,7 @@
       ],
       "limits": [
         "RIsItDirt accepts 0x20..0x2f and >=0x4f, broader than IsItDirt 0x20..0x2e.",
-        "Negative y can access preceding bytes. The reachable caller-domain proof is not supplied; this is a layout/pointer obligation, not silently clamped."
+        "For y=-1 see SmoothEdges.negative-row in adjacency/classification.json and DigTileThem.row-zero below. The queen commands can reach preceding columns."
       ]
     },
     {
@@ -1190,6 +1190,99 @@
       ],
       "limits": [
         "Broader creature/yard generation and ant caste transitions belong to the other families."
+      ]
+    }
+  ],
+  "edge_cases": [
+    {
+      "id": "DigTileThem.row-zero",
+      "verdict": "excluded",
+      "rule": "No direct game call can pass row 0 to DigTileThemB/R. The original nevertheless accepts a direct vector x=21,y=0 on an undug nest and invokes SmoothEdges at -1. See SmoothEdges.negative-row.",
+      "citations": [
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 950,
+          "anchor": "if (ny < 1) {"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 958,
+          "anchor": "if (DigTileThemB(nx, ny)) {"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 1090,
+          "anchor": "DigTileThemB(x - 1, 1);"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 1093,
+          "anchor": "DigTileThemB(x + 1, 1);"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 859,
+          "anchor": "if (ny < 1) {"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 866,
+          "anchor": "if (DigTileThemR(nx, ny)) {"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 973,
+          "anchor": "DigTileThemR(x - 1, 1);"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 976,
+          "anchor": "DigTileThemR(x + 1, 1);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 484,
+          "anchor": "newY = 1;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 487,
+          "anchor": "newY = 0x3e;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 490,
+          "anchor": "if (DigTileThemB(newX, newY) == 1) {"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 523,
+          "anchor": "newY = 1;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 526,
+          "anchor": "newY = 0x3e;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 529,
+          "anchor": "if (DigTileThemR(newX, newY) == 1) {"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 340,
+          "anchor": "SmoothEdgesB(x, y - 1);"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 378,
+          "anchor": "SmoothEdgesR(x, y - 1);"
+        }
+      ],
+      "check": "python evidence/semantic/world-model/verify.py --original",
+      "writers": [
+        "DigOutBNest and DigOutRNest clamp the random walk to rows 1..62. Both GetOut routines pass literal 1. DoDigInB/R reject ny>63 and divert ny<1 to GetOut before trying the dig. These are computed arguments, never loaded, so restored coordinates cannot bypass the tests."
       ]
     }
   ]

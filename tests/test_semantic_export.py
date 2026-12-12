@@ -91,8 +91,137 @@ class SemanticExport(unittest.TestCase):
             elif topic == "audio":
                 actual_rows = len(document["requests"])
             else:
-                actual_rows = len(document["artifacts"])
+                actual_rows = len(document["artifacts"]) + len(document["edge_cases"])
             self.assertEqual(item["row_count"], actual_rows, item["name"])
+
+    def test_edge_cases_are_cited_registry_projections(self):
+        edges = self.topics["contracts"]["edge_cases"]
+        self.assertEqual(len(edges), len({row["id"] for row in edges}))
+        registry_rows = deepcopy(edges)
+        for row in registry_rows:
+            for window in row.get("byte_windows", []):
+                window.pop("ranges")
+        self.assertEqual(registry_rows, [
+            {"registry": path, **row} for path in export.EDGE_REGISTRIES
+            for row in export.read_json(ROOT / path).get("edge_cases", [])
+        ])
+        self.assertEqual(next(row["verdict"] for row in edges if row["id"] == "S.zero"), "reachable")
+        for edge in edges:
+            for ref in edge["citations"]:
+                lines = (ROOT / ref["file"]).read_text(encoding="latin1").splitlines()
+                self.assertIn(ref["anchor"], lines[ref["line"] - 1], ref)
+
+    def test_edge_producer_citations_cover_the_graph(self):
+        # A new caller, assignment or load binding can invalidate the range
+        # argument even if all its old citations still resolve.
+        functions = {f["name"]: f for f in self.topics["functions"]["functions"]}
+        data = {g["name"]: g for g in self.topics["globals"]["globals"]}
+        saves = {s["index"]: s for s in self.topics["save-records"]["records"]}
+        cases = {e["id"]: e for e in self.topics["contracts"]["edge_cases"]}
+
+        def producers(case, field=None, calls=()):
+            refs = cases[case]["citations"]
+            cited = {(r["file"], r["line"]) for r in refs}
+            edges = [e for name in calls for e in functions[name]["callers"]]
+            if field:
+                self.assertTrue(data[field]["writers"])
+                edges.extend(data[field]["writers"])
+            for edge in edges:
+                source = functions[edge["name"]]["source"]["path"]
+                evidence = edge["evidence"]
+                if "save_record" in evidence:
+                    self.assertEqual(edge["name"], "LoadGame")
+                    for index in evidence["save_record"]:
+                        self.assertEqual(saves[index]["symbol"], field)
+                        self.assertTrue(any(r["file"] == source and "&" + field in r["anchor"]
+                                            for r in refs), (case, field))
+                else:
+                    self.assertTrue(evidence.get("source"), (case, edge))
+                    for line in evidence["source"]:
+                        self.assertIn((source, line), cited, (case, edge))
+
+        producers("S.zero", "YMapSeeds", ("RandYard", "RandWorld", "SeedRRand", "SeedSRand", "SetSRandSeed"))
+        producers("IsItYellow.invalid-plane", "MePlane", ("IsItYellow",))
+        producers("EatMyFood.invalid-kind", "MeFoodInType", ("EatMyFood",))
+        producers("PillDir.invalid", "PillDir")
+        producers("SimKidInside.invalid-node", "NodeNum")
+        producers("DigTileThem.row-zero", calls=("DigTileThemB", "DigTileThemR"))
+        producers("FillMapLegs.negative-row", calls=("FillMapLegs",))
+        self.assertFalse(functions["StartMigrate"]["callers"])
+        self.assertFalse(any(edge["name"] == "StartMigrate" for fn in functions.values()
+                             for edge in fn["address_references"]))
+
+    def test_balloon_queue_stays_in_one_viewport(self):
+        # The two producers are synchronous. Follow calls and registered
+        # callbacks until the compositor can first encounter a hidden prefix.
+        functions = {f["name"]: f for f in self.topics["functions"]["functions"]}
+        data = {g["name"]: g for g in self.topics["globals"]["globals"]}
+        for name, parents in {
+            "AddMsgBalloon": {"DrawSpider", "DrawCurBalloons"},
+            "DrawCurBalloons": {"PreDrawBalloons"},
+            "PreDrawBalloons": {"edit_render_viewport"},
+            "DrawSpider": {"edit_render_viewport"},
+            "DrawBalloons": {"edit_render_viewport"},
+        }.items():
+            self.assertEqual({e["name"] for e in functions[name]["callers"]}, parents)
+        queue = ["PreDrawBalloons", "DrawSpider", "font_SetFont", "edit_set_viewport_clip",
+                 "BalloonIsVisible", "kbd_int09_hook", "timer_input_interrupt", "mouse_event_callback",
+                 "snd_timer_mix_two_channels", "snd_timer_mix_four_channels", "snd_slow_timer_interrupt"]
+        reached = set()
+        while queue:
+            name = queue.pop()
+            # Stack checks on success return directly. Fatal exits cannot
+            # resume the scan with a different viewport.
+            if name in reached or name in {"__aFchkstk", "Punt"}:
+                continue
+            reached.add(name)
+            fn = functions[name]
+            queue.extend(e["name"] for e in fn["callees"] + fn["address_references"])
+        self.assertNotIn("edit_render_viewport", reached)
+        for key in ("MapPlane", "MapPnt", "tileWidth", "tileHeight",
+                    "edit_view_columns_tiles", "edit_view_rows_tiles",
+                    "message_balloon_count", "CurBalloonPnts", "CurBalloonPlane"):
+            writers = {e["name"] for e in data[key]["writers"]}
+            self.assertTrue(writers, key)
+            self.assertFalse((writers & reached) - {"AddMsgBalloon"}, key)
+        self.assertEqual({e["name"] for e in data["message_balloon_count"]["writers"]},
+                         {"AddMsgBalloon", "DrawBalloons"})
+
+    def test_original_world_index_witnesses(self):
+        verifier = ROOT / "evidence/semantic/world-model/verify.py"
+        run = subprocess.run([sys.executable, str(verifier), "--original"], cwd=ROOT,
+                             text=True, capture_output=True, timeout=600)
+        self.assertEqual(run.returncode, 0, run.stdout[-3000:] + run.stderr[-3000:])
+
+    def test_edge_byte_windows(self):
+        windows = {w["base"]: w for row in self.topics["contracts"]["edge_cases"]
+                   for w in row.get("byte_windows", [])}
+        data = {g["id"]: g for g in self.topics["globals"]["globals"]}
+        def lookup(base, key):
+            return [(r["global_id"], r["byte_index"] + key - r["first"] if r["global_id"] else None)
+                    for r in windows[base]["ranges"] if r["first"] <= key <= r["last"]]
+        for base, window in windows.items():
+            origin = data[base]["address"]
+            keys = set()
+            for r in window["ranges"]:
+                keys.update(range(r["first"], r["last"]+1))
+                if r["global_id"] is None:
+                    continue
+                target = data[r["global_id"]]
+                address = target["address"]
+                for key in (r["first"], r["last"]):
+                    index = r["byte_index"] + key - r["first"]
+                    self.assertTrue(0 <= index < target["size_bytes"]["bytes"])
+                    self.assertEqual(origin["segment"]*16 + (origin["offset"]+key) % 65536,
+                                     address["segment"]*16 + address["offset"] + index)
+            self.assertEqual(keys, set(range(window["first"], window["last"]+1)))
+        self.assertEqual(lookup("UnCarryCaste", 4), [("UnCarryCaste", 4)])
+        self.assertEqual(lookup("UnCarryCaste", -149), [("PherMapRN", 768)])
+        self.assertEqual(lookup("MapA", 65535), [("YMapSeeds", 383)])
+        self.assertEqual(lookup("MapA", 8192), [("MapB", 0)])
+        self.assertEqual(lookup("TemBModePop", 452), [("SowY", 4)])
+        self.assertEqual(lookup("TemBModePop", 468), [(None, None)])
+        self.assertEqual(lookup("TemRModePop", 452), [("hScrollMax", 0)])
 
     def test_content_is_the_pinned_catalogue(self):
         relative = "evidence/semantic/content/catalogue.json"

@@ -3359,5 +3359,540 @@
         ]
       }
     }
+  ],
+  "edge_cases": [
+    {
+      "id": "DoAntLions.border",
+      "verdict": "reachable",
+      "rule": "IsClear3x3 excludes borders. AddRandAntLion sums S(65)+S(64), S(33)+S(32), giving x=0..127,y=0..63. Attempts 101..200 accept a clear centre alone. AddAntLion saves these bytes, KillAntLion shifts them, LoadGame restores them unchecked. For each probe let k=64*nx+ny. Read ExitMapR at flat 4096+k if k<0, LifeB at k-8192 if k>=8192, otherwise LifeA at k. Split flat indices by divmod(index,64). Range -65..8256.",
+      "citations": [
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 165,
+          "anchor": "x = SRand1(0x40) + SRand1(0x41);"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 166,
+          "anchor": "y = SRand1(0x20) + SRand1(0x21);"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 167,
+          "anchor": "if (IsClear3x3(1, x, y) == 1 || (IsClearTile(1, x, y) == 1 && tries >= 100)) {"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 191,
+          "anchor": "LionListX[LionIndex] = x;"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 192,
+          "anchor": "LionListY[LionIndex] = y;"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 219,
+          "anchor": "if (LionIndex == 0 && InitialLions > 0 && SRand1(0x400) == 0) {"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 249,
+          "anchor": "tile = LifeA[nx][ny = Dy9[dir] + y];"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 252,
+          "anchor": "dir = SRand1(8) + 1;"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 257,
+          "anchor": "YellowDeath(2);"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 259,
+          "anchor": "if (SRand8() == 0)"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 278,
+          "anchor": "for (dir = 0; dir < 8; dir++)"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 279,
+          "anchor": "if (LifeA[LionListX[i] + Dx8[dir]][LionListY[i] + Dy8[dir]] != 0)"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 344,
+          "anchor": "LionListX[i] = LionListX[i + 1];"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 345,
+          "anchor": "LionListY[i] = LionListY[i + 1];"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 292,
+          "anchor": "int far IsClear3x3(int type, int y, int x)"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 308,
+          "anchor": "int far IsClearTile(int plane, int x, int y)"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 35,
+          "anchor": "unsigned char far ExitMapR[64][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 42,
+          "anchor": "unsigned char far LifeA[8192] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 45,
+          "anchor": "unsigned char far LifeB[64][64] = { 0 };"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 201,
+          "anchor": "} else if (ExpSubStates[EXP_TOOL_WALL] == EXP_WALL_CONNECTED) {"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 371,
+          "anchor": "amt = SRand1(8) + 16;"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 490,
+          "anchor": "n = ExpSubStates[EXP_TOOL_KILL] == EXP_KILL_SCATTER ? 8 : 1;"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 497,
+          "anchor": "kx = SRand1(9) + x - 4;"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 499,
+          "anchor": "myBeginSound(SND_EXPERIMENT_KILL, SRand1(1000) + 0x278f, 0x7e);"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 515,
+          "anchor": "if (v >= 0x38 && v <= 0x3e)"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 142,
+          "anchor": "if ((r = read(fd, p->data, n = p->count * p->size)) != n) {"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 995,
+          "anchor": "{ 1, 10, (void far *)&LionListX },"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 996,
+          "anchor": "{ 1, 10, (void far *)&LionListY },"
+        }
+      ],
+      "check": "python evidence/semantic/yard-model/verify.py --original",
+      "witness": "Experimental RandYard after SeedRRand clock samples 101. Paused on surface, kill the pit at (58,35), put connected walls on centres of attempts 1..159 for gate state 31744, scatter-kill 159 times at (2,2), try to place 18 ants at the first blocked centre. The tool calls leave S=15872. Run three DoAntSim steps with presentation services isolated. First gate S(1024)=0, 160 quartets leave S=55519 and a waiting pit at (86,63). Third wait enters with S=55371. Empty centre, S(8)=3, read LifeA[88][0]=0 for (87,64), another S(8), finish S=19763. A separate active-phase control counts the same byte.",
+      "effects": "Wait tests centre first. Each empty probe takes S(8)+1 even after the second miss. A non-player hit takes masked S(8) for sound, searches the original coordinates and credits the byte color even on lookup failure. Player markers move the player and invoke YellowDeath(2). Active counts all eight nonzero bytes. At seven it kills the pit, else phase advances with S(4)+3 only on an odd remaining hold after decrement. Obstruction release is a separate branch."
+    },
+    {
+      "id": "FootFall.high-row",
+      "verdict": "reachable",
+      "rule": "Evaluate each admitted byte at k=64*i+j. For 64<=j<=127 and i<127 read LifeA[i+1][j-64], for i=127 read LifeB[0][j-64]. Keep the original i,j in FindInAList and DeadAntHere. Zero skips, 254/255 call YellowDeath(5), any other nonzero tests the original coordinates and kills only a matching live slot. The final spider rectangle test is independent. No direct RNG. A death invokes its own draws including S(5) for cause 5.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 32,
+          "anchor": "static unsigned char kidX2[20] = { 154, 150, 147, 143, 140, 136, 133, 129, 126, 122, 119, 115, 111, 108, 104, 101, 97, 94, 91, 0 };  /* 24A0 */"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 81,
+          "anchor": "static unsigned char nodeNext2[22] = { 2, 30, 5, 8, 6, 31, 32, 3, 20, 10, 12, 8, 15, 12, 13, 9, 0, 0, 0, 0, 38, 14 };  /* 263E */"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 435,
+          "anchor": "FootX = ((FootX << 2) + 6) & 0x7f;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 440,
+          "anchor": "if (FootTog != 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 450,
+          "anchor": "FootFall(FootX, FootY);"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 735,
+          "anchor": "FootHere = 1;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 751,
+          "anchor": "FootFall(FootX, FootY);"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 753,
+          "anchor": "for (x = 0; x < (BpopT + RpopT) << 3; x++) {"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 766,
+          "anchor": "if (CurGameType == GAME_TYPE_FULL && MePlane == 1 && SRand4() == 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1064,
+          "anchor": "if (BoyDir & 1) {"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1073,
+          "anchor": "if (i >= 0 && i <= 127 && j >= 0 && j <= 127) {"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1074,
+          "anchor": "if ((a = LifeA[i][j]) != 0) {"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1076,
+          "anchor": "a = FindInAList(i, j);"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1082,
+          "anchor": "YellowDeath(5);"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 42,
+          "anchor": "unsigned char far LifeA[8192] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 45,
+          "anchor": "unsigned char far LifeB[64][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 136,
+          "anchor": "int far FindInAList(int x, int y)"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 143,
+          "anchor": "if (AlistX[i] == x && AlistY[i] == y && AlistT[i] != 0)"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 580,
+          "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
+        }
+      ],
+      "check": "python evidence/semantic/yard-model/verify.py --original",
+      "witness": "Full XferPatch to (0,3), seed 4. With both clock samples 21646 and no intervening R, RandYard generates this word. Supply B=1,R=0 on the target, node 0 count 0, FootTog=0. With presentation services isolated, DoAntSim step 8 reads LifeA[65][0]=0 and ends at S=48231. At its boundary S(3)=2 selects node 2. Sample 4 gives BoyX=140, BoyY=76, frame 6 and FootFall(64,54), j through 69. In a nonzero control the original reads the supplied LifeA[65][0]=19 at (64,64), finds no such slot and takes no draw. Test isolates eight indoor updates, no other simulation, populations zero, player underground. A separate last-column probe checks LifeB. After FootFall the indoor caller takes masked S(128), S(64) per trial, eight trials per population unit, with corpse effects on hits. In Full on the surface a final masked S(4) can trigger YellowDeath(9). The outdoor caller can instead follow with MowerFall. With nonnegative remainders the highest row is 75 (even heading), or 71 (odd)."
+    },
+    {
+      "id": "MoveSpider.invalid-house",
+      "verdict": "reachable",
+      "rule": "After invalidation SpidOn becomes 0. Controlled mode first clears MeMode and calls YellowDeath(4), so use the resulting globals. For nonzero TERRAINset compute k=64*(SpidX>>4)+(SpidY>>4) with arithmetic shifts. The final byte >144 only clears SpidOn again. No draw or further effect on the already disabled uncontrolled path. A checked port can omit that redundant read there.",
+      "citations": [
+        {
+          "file": "src/simulation/map_patches.c",
+          "line": 111,
+          "anchor": "FillMap(0, 0x7f, 0, 0x3f, 3);"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 50,
+          "anchor": "SpidX = 0x400;"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 51,
+          "anchor": "SpidY = 0x200;"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 146,
+          "anchor": "SpidX += 5 * SpX[SpidDir];"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 230,
+          "anchor": "SpidX += SpX[SpidDir];"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 231,
+          "anchor": "SpidY += SpY[SpidDir];"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 234,
+          "anchor": "if (!SRand1(20))"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 244,
+          "anchor": "if (!SRand1(50)) {"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 405,
+          "anchor": "if (!IsValidA(SpidX >> 4, SpidY >> 4)) {"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 412,
+          "anchor": "if (TERRAINset && MapA[SpidX >> 4][SpidY >> 4] > 0x90)"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 336,
+          "anchor": "signed char far SpX[8] = {"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 339,
+          "anchor": "signed char far SpY[8] = {"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 20,
+          "anchor": "unsigned char far YMapSeeds[384] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 23,
+          "anchor": "unsigned char far MapA[128][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 26,
+          "anchor": "unsigned char far MapB[64][64] = { 0 };"
+        }
+      ],
+      "check": "python evidence/semantic/yard-model/verify.py --original",
+      "witness": "Full XferPatch to (0,2), B=1,R=0, seed zero from RandYard with both clock samples 167 and no intervening R. With presentation services isolated, DoAntSim alternates idle and northward wander. On step 258 S(20), S(8), S(50) all return zero. At (1024,-4) the disabled spider reads MapA[63][63]=1. Nonzero control on house floor (patch 9, all tiles 3), empty scan lanes. Run InitSpider in Full, then isolate 130 MoveSpider updates starting at S=5625. Final north step from (1024,0) reaches (1024,-4). S(20)=12 and S(50)=44 take S from 7686 to 30744. Tile (64,-1) reads MapA[63][63]=3 after disable. No R. This trajectory freezes unrelated consumers.",
+      "reads": [
+        "From valid pixels a single step changes either coordinate by at most 20. The resulting k is in -130..8321. For negative k read byte YMapSeeds[384+k] (word 192+floor(k/2), high if odd), for 0..8191 read flat MapA[k], otherwise flat MapB[k-8192]. Convert flat map indices by divmod(index,64).",
+        "For arbitrary final words, including globals reloaded after YellowDeath, use k modulo 65536 in the MapA byte window. The window accounts for wrap within the segment. Extreme positions are direct operand controls only."
+      ],
+      "byte_windows": [
+        {
+          "base": "MapA",
+          "first": 0,
+          "last": 65535
+        }
+      ]
+    },
+    {
+      "id": "PillDir.invalid",
+      "verdict": "excluded",
+      "rule": "The cardinal switch sees 0..3. MakeAPill replaces the old direction before switching.",
+      "citations": [
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 364,
+          "anchor": "PillDir = 0;"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 524,
+          "anchor": "switch (PillDir = SRand1(4)) {"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 142,
+          "anchor": "if ((r = read(fd, p->data, n = p->count * p->size)) != n) {"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1153,
+          "anchor": "{ 2, 1, (void far *)&PillDir },"
+        }
+      ],
+      "check": "python evidence/semantic/yard-model/verify.py --original",
+      "writers": [
+        "InitPillar writes zero. MakeAPill stores S(4), in 0..3 including zero for the absorbing state. No other assignment or increment in the direct-use census. The raw saved word is restored unchecked, so malformed saves can violate the range."
+      ]
+    },
+    {
+      "id": "SimKidInside.invalid-node",
+      "verdict": "excluded",
+      "rule": "Closure from reset and outdoor return is 0..15,20,21,30..34,38. DoSimYard dispatches 38 outside. Indoor exits 30..34 have positive divisors. No zero-divisor or missing frame case.",
+      "citations": [
+        {
+          "file": "src/simulation/tables.c",
+          "line": 774,
+          "anchor": "int far NodeNum =  0 ;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 79,
+          "anchor": "static unsigned char nodeNext0[22] = { 10, 30, 6, 1, 3, 31, 32, 5, 14, 2, 33, 1, 34, 33, 34, 20, 0, 0, 0, 0, 38, 14 };  /* 2612 */"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 80,
+          "anchor": "static unsigned char nodeNext1[22] = { 8, 30, 6, 10, 3, 31, 32, 3, 14, 1, 33, 2, 34, 11, 34, 20, 0, 0, 0, 0, 38, 14 };  /* 2628 */"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 81,
+          "anchor": "static unsigned char nodeNext2[22] = { 2, 30, 5, 8, 6, 31, 32, 3, 20, 10, 12, 8, 15, 12, 13, 9, 0, 0, 0, 0, 38, 14 };  /* 263E */"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 85,
+          "anchor": "static unsigned char outChance[10] = { 40, 40, 35, 8, 8, 6, 0, 0, 10, 0 };  /* 267A */"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 86,
+          "anchor": "static unsigned char outNext[10] = { 0, 4, 7, 12, 15, 14, 0, 0, 38, 0 };  /* 2684 */"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 200,
+          "anchor": "NodeNum = 0;           /* NodeNum */"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 234,
+          "anchor": "if (NodeNum < 0x26)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 425,
+          "anchor": "NodeNum = 21;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 582,
+          "anchor": "NodeNum = frame;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 700,
+          "anchor": "if (SRand1(outChance[i]) == 0) {"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 701,
+          "anchor": "NodeNum = outNext[i];"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1288,
+          "anchor": "NodeNum = 0;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 142,
+          "anchor": "if ((r = read(fd, p->data, n = p->count * p->size)) != n) {"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1151,
+          "anchor": "{ 2, 1, (void far *)&NodeNum },"
+        }
+      ],
+      "check": "python evidence/semantic/yard-model/verify.py --original",
+      "writers": [
+        "Image, InitSimYard and SimColonies eviction write 0. SimKidOutside writes 21. SimKidInside chooses one of three nodeNext bytes on length overflow or outNext after the chance draw. boundaries.scripts closes all three successor tables and terminal returns against the original data. Load restores NodeNum and NodeCnt without validation. Game-written saves preserve the closure."
+      ]
+    },
+    {
+      "id": "StartMigrate.invalid",
+      "verdict": "excluded",
+      "rule": "No DOS game caller. For direct calls let a=s16(x+y-238), b=s16(y-66). IDIV truncates toward zero. Invalid iff a outside [-27,335] or b outside [-9,159]. For ordinary screen coordinates this means x+y outside 211..573 or y outside 57..225. Keep row r=trunc(b/10), set MigrateX=-1 and perform the byte test. The result cannot change either output. No draws.",
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1372,
+          "anchor": "void far StartMigrate(int x, int y)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1374,
+          "anchor": "MigrateY = (y - 0x42) / 10;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1375,
+          "anchor": "MigrateX = (x + y - 0xee) / 28;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1376,
+          "anchor": "if (MigrateX < 0 || MigrateY < 0 || MigrateX > 11 || MigrateY > 15)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1378,
+          "anchor": "if (YMapPopB[MigrateX][MigrateY] == 0)"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 60,
+          "anchor": "unsigned char far IsCarryCaste[32] = {"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 64,
+          "anchor": "signed char far UnCarryCaste[16] = {"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 65,
+          "anchor": "0x00, 0x02, 0x02, 0x02, 0x04, 0x02, 0x06, 0x06, 0x08, 0x06, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 67,
+          "anchor": "unsigned char far YMapPopB[12][16] = { 0 };"
+        }
+      ],
+      "check": "python evidence/semantic/yard-model/verify.py --original",
+      "writers": [
+        "Both coordinates are value arguments, overwritten into MigrateX/Y on every call. No reference to StartMigrate elsewhere in canonical code or original direct call graph. Neither output is loaded. A direct function-vector input is outside the game command set."
+      ],
+      "byte_windows": [
+        {
+          "base": "UnCarryCaste",
+          "first": -3276,
+          "last": 3276
+        }
+      ],
+      "reads": [
+        "For screen y=0..479, rows -6..-1 read IsCarryCaste[32+r] (zero). Rows 0..15 read UnCarryCaste[r] = [0,2,2,2,4,2,6,6,8,6,10,11,12,13,14,15]. Rows 16..41 read YMapPopB[(r-16)//16][(r-16)%16].",
+        "For arbitrary signed-word calls r is -3276..3276. Look up byte r in the exported UnCarryCaste window. It accounts for offset wrap and leaves undeclared bytes unnamed. Such inputs have no game producer. The compare has no side effects, so a portable call may return the same invalid pair without dereferencing any of these bytes."
+      ]
+    }
   ]
 }

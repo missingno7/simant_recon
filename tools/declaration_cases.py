@@ -242,15 +242,18 @@ def lists(run):
         if name[-1] in "TMS":
             require(cleared.read(addr(name), len(old)) == bytes(len(old) - 1) + old[-1:], name)
 
-    # Project only the surface SaveRec transfers. Same file bytes in both
-    # runs. The contrast incorrectly clears T[1000] along with the prefix.
+    # Project the same SaveRec prefixes onto two different process histories.
+    fresh, _ = run("DoPreLoadInits", {"CurGameType": 3},
+                   callbacks=stubs("initControls InvalEuMap"))
+    for name in fields:
+        require(seed.read(addr(name) + 1000, 1) == bytes(1), "initial image " + name)
+        require(fresh.read(addr(name) + 1000, 1) == bytes(1), "fresh preload " + name)
     reset, _ = run("DoPreLoadInits", {"CurGameType": 3, **arrays},
                    callbacks=stubs("initControls InvalEuMap"))
     restore = {n: prefix[n] + reset.read(addr(n) + 1000, 1) for n in fields}
     require(all(restore[n] == arrays[n] for n in fields), "preload retained extra surface slot")
-    for stale, expected in [(True, 0x13), (False, 0)]:
-        if not stale:
-            restore["AlistT"] = prefix["AlistT"] + bytes(1)
+    for process, expected in [(reset, 0x13), (fresh, 0)]:
+        restore = {n: prefix[n] + process.read(addr(n) + 1000, 1) for n in fields}
         back, _ = run("DoLoadInitializations", {
             "MeMode": 2, "ListIndexA": 1000, "ListIndexB": 0, "ListIndexR": 0, **restore},
             callbacks=stubs("OverlayTileSet FullCount SetDefaultWindows CenterEdit SetDefaultWindPrompt"))

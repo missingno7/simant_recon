@@ -1076,5 +1076,629 @@
       ],
       "notes": "Do not label DialogAbortOrCont a three-valued accept/cancel result. It returns raw key codes as well as timeout1."
     }
+  ],
+  "edge_cases": [
+    {
+      "id": "EatMyFood.invalid-kind",
+      "verdict": "excluded",
+      "rule": "The only supplied actions are 0, 1 and 3. Kind 2 has a branch but no game caller. An unsupported direct argument skips the switch and still takes the kind != 2 health path.",
+      "citations": [
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1173,
+          "anchor": "void far EatMyFood(int kind)"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1181,
+          "anchor": "YellowDialog(PIC_YELLOW_DIALOG_EATING, -1);"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1197,
+          "anchor": "if (kind != 2) {"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1228,
+          "anchor": "MeFoodInType = 3;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1274,
+          "anchor": "MeFoodInType = 0;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1511,
+          "anchor": "if (MeFoodInType >= 0) {"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1512,
+          "anchor": "EatMyFood(MeFoodInType);"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1513,
+          "anchor": "MeFoodInType = -1;"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 755,
+          "anchor": "int far MeFoodInType = -1;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 263,
+          "anchor": "EatMyFood(1);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 917,
+          "anchor": "EatMyFood(1);"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 142,
+          "anchor": "if ((r = read(fd, p->data, n = p->count * p->size)) != n) {"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1121,
+          "anchor": "{ 2, 1, (void far *)&MeFoodInType },"
+        }
+      ],
+      "check": "python evidence/semantic/game-model/verify.py --original",
+      "writers": [
+        "DoAntMoveY and DoTroph pass literal 1. The delayed caller admits MeFoodInType >= 0. Its initial value and post-consumption reset are -1. Taking a food tile stores 0 and eating an egg stores 3. Load copies the signed word without validation."
+      ]
+    },
+    {
+      "id": "IsItYellow.invalid-plane",
+      "verdict": "excluded",
+      "rule": "The switch uses the supplied plane after IsSamePlane compares MePlane with the argument (0 maps to 1). The spider branch returns before this switch. No game caller supplies an unsupported matching plane.",
+      "citations": [
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 457,
+          "anchor": "int far GetLife(int plane, int x, int y)"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 461,
+          "anchor": "result = -1;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 472,
+          "anchor": "result = LifeR[x][y];"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 557,
+          "anchor": "void far SetMyLife(int plane, int x, int y, int type, int dir, int life)"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 568,
+          "anchor": "MePlane = plane;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 579,
+          "anchor": "SetMyLife(plane == 0 ? 1 : plane, x, y, type, dir, 0xff);"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 678,
+          "anchor": "life = GetLife(plane, x, y);"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 680,
+          "anchor": "if (plane != 1)"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 712,
+          "anchor": "ResetYellowVars(plane, SuserX, SuserY);"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 716,
+          "anchor": "if (IsItYellow(plane, x, y) || IsYellowAnt(life))"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 809,
+          "anchor": "SetMyLife(plane, x, y, life & 0x78, life & 7, 0xff);"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1426,
+          "anchor": "int far IsItYellow(int plane, int x, int y)"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1430,
+          "anchor": "if (!IsSamePlane(plane))"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1439,
+          "anchor": "switch (plane) {"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1466,
+          "anchor": "if (MePlane == (plane == 0 ? 1 : plane))"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 79,
+          "anchor": "if (!IsItYellow(1, AlistX[i], AlistY[i])) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 115,
+          "anchor": "if (IsItYellow(MePlane, x, y) == 1) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 322,
+          "anchor": "MePlane = plane;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 632,
+          "anchor": "MePlane = 2;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 644,
+          "anchor": "found = 2;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 645,
+          "anchor": "MePlane = found;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 659,
+          "anchor": "MePlane = 1;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 673,
+          "anchor": "MePlane = 3;"
+        },
+        {
+          "file": "src/simulation/state/ant_locations.c",
+          "line": 21,
+          "anchor": "int far MePlane;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 557,
+          "anchor": "SetMyLife(2, RebornX, RebornY, 0x10, 2, 0xff);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 576,
+          "anchor": "SetMyLife(1, x, y, 0x40, 2, 0xff);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 580,
+          "anchor": "MePlane = 1;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 230,
+          "anchor": "MePlane = 3;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 232,
+          "anchor": "MePlane = 2;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 363,
+          "anchor": "svPlane = plane;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 407,
+          "anchor": "MePlane = svPlane;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 438,
+          "anchor": "svPlane = plane;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 464,
+          "anchor": "MePlane = svPlane;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 560,
+          "anchor": "MePlane = 3;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 562,
+          "anchor": "MePlane = 2;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 636,
+          "anchor": "SetMyLife(MePlane = 1, MeLocX, MeLocY, MeType, MeDir, 0xff);"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 142,
+          "anchor": "if ((r = read(fd, p->data, n = p->count * p->size)) != n) {"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1134,
+          "anchor": "{ 2, 1, (void far *)&MePlane },"
+        }
+      ],
+      "check": "python evidence/semantic/game-model/verify.py --original",
+      "writers": [
+        "The view scan passes 1. DoLifeExchange reaches this test only after a positive GetLife from 0..3. processEdit passes MePlane.",
+        "MePlane starts at zero. InitYelloAnt selects 1 or 2. Nest entry and nest crossing assign 2/3, exit 1. The two animations restore their incoming plane. YellowDeath writes 2 for a black egg or adult, 1 for surface, 3 for red nest. ResetYellowVars and SetMyLife propagate these planes, explicit surface/nest choices or a successful exchange. The empty-tile spider exchange requires 1. MoveMyLife maps 0 to 1. IsValidLocation alone would not ensure this. Load restores MePlane without validation."
+      ]
+    },
+    {
+      "id": "LoadGame.surface-slot-1000",
+      "verdict": "reachable",
+      "rule": "Keep 1001 bytes per AlistX,Y,M,T,S. Element 1000 is process state. All five start zero. DoPreLoadInits runs RandYard but ClrArrays stops at 999 and BuildAntListA caps at 997. SaveRec 5..9 replace only 0..999. Preserve the current five tail bytes across load, including across new yards. The life rebuild writes LifeA[X[i]][Y[i]]=T[i] for i=ListIndexA down to 0. Only at capacity is the unsaved slot visited. A smaller index wins at duplicate coordinates. The player marker follows. No draw for the copy.",
+      "citations": [
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 49,
+          "anchor": "unsigned char far AlistX[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 50,
+          "anchor": "unsigned char far AlistY[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 51,
+          "anchor": "unsigned char far AlistM[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 52,
+          "anchor": "unsigned char far AlistT[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 53,
+          "anchor": "unsigned char far AlistS[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 238,
+          "anchor": "AlistX[ListIndexA] = nx;"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 241,
+          "anchor": "AlistM[ListIndexA] = mode;"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 257,
+          "anchor": "if (ListIndexA >= ANT_SURFACE_LIMIT) {"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 363,
+          "anchor": "if (ListIndexA < ANT_SURFACE_REBUILD_LIMIT)"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 339,
+          "anchor": "BuildAntListA();"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 897,
+          "anchor": "for (y = 0; y < 1000; y++) {"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 140,
+          "anchor": "DoPreLoadInits();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 142,
+          "anchor": "if ((r = read(fd, p->data, n = p->count * p->size)) != n) {"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 579,
+          "anchor": "RandYard();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 608,
+          "anchor": "for (i = ListIndexA; i >= 0; i--)"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 609,
+          "anchor": "LifeA[AlistX[i]][AlistY[i]] = AlistT[i];"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 930,
+          "anchor": "{ 1, 1000, (void far *)&AlistX },"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 934,
+          "anchor": "{ 1, 1000, (void far *)&AlistS },"
+        }
+      ],
+      "check": "python evidence/semantic/game-model/verify.py --original",
+      "witness": "D02611, tools/declaration_cases.py lists. Experimental, clock 101, 32 AddSomeAnts(0) batches, ExpAddAnt at black (32,1), one step. ExitHole leaves (X,Y,M,T,S)=(25,31,2,19,120). Same saved prefixes loaded at capacity give LifeA[25][31]=19 here, zero in a fresh process. Fresh slot instead writes zero at (0,0) before the saved entries."
+    },
+    {
+      "id": "YellowDeath.experimental-empty",
+      "verdict": "reachable",
+      "rule": "With no black egg in B or black adult in B,A,R (including each extra slot), Experimental falls through. The original far call to __aFchkstk at YellowDeath+6 puts return IP 0x0d2c at BP-4. Only successful adult searches replace that local. The low byte at 0x14a2 masked by 0xf8 gives type 40 independent of earlier stack contents. Set MeMode=0. SetMyLife(MePlane,RebornX,RebornY,40,MeDir,40+MeDir), ResetYellowVars there, health 100, follow/redraw and show the existing-ant prompt. Keep game type 3. Placement may dig.",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 138,
+          "anchor": "if (GamePaused == 0 || (MeMoveMe != 0 && CurGameTool < 10)) {"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 168,
+          "anchor": "ui_pump_events_edge_scroll();"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 171,
+          "anchor": "ui_pump_events_edge_scroll();"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 371,
+          "anchor": "amt = SRand1(8) + 16;"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 372,
+          "anchor": "if (ExpSubStates[EXP_TOOL_ANT] == EXP_ANT_RED)"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 388,
+          "anchor": "AddAntToBList(x, y, amt, 7, 0);"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 523,
+          "anchor": "BlistT[Tindex] = 0;"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 89,
+          "anchor": "SetExpTool(CurExpTool);"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 90,
+          "anchor": "CurGameType = GAME_TYPE_EXPERIMENT;"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 91,
+          "anchor": "ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 92,
+          "anchor": "MeMode = 2;"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 93,
+          "anchor": "InitSpider();"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 105,
+          "anchor": "CurGameType = GAME_TYPE_QUICK;"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 106,
+          "anchor": "InitYelloAnt();"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 125,
+          "anchor": "} else if (MeMode == 0 && (life = GetLife(MapPlane, x, y)) >= 0"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 129,
+          "anchor": "MeCmd = ((MeColor ^ life) & 0x80) ? 3 : 4;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 138,
+          "anchor": "MeMoveMe = 1;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 331,
+          "anchor": "MeMoveMe = 0;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 533,
+          "anchor": "int life;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 551,
+          "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 628,
+          "anchor": "t = BlistT[i];"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 642,
+          "anchor": "LifeB[RebornX = BlistX[i]][RebornY = BlistY[i]] ="
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 656,
+          "anchor": "LifeA[RebornX = AlistX[i]][RebornY = AlistY[i]] ="
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 670,
+          "anchor": "LifeR[RebornX = RlistX[i]][RebornY = RlistY[i]] ="
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 680,
+          "anchor": "if (CurGameType <= GAME_TYPE_QUICK) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 684,
+          "anchor": "} else if (CurGameType == GAME_TYPE_FULL) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 696,
+          "anchor": "if (found == 1) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 701,
+          "anchor": "MeMode = 0;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 702,
+          "anchor": "SetMyLife(MePlane, RebornX, RebornY, life & 0xf8, MeDir,"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 703,
+          "anchor": "(life & 0xf8) + MeDir);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 208,
+          "anchor": "DoAntSimB();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 210,
+          "anchor": "DoAntSimY();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 212,
+          "anchor": "DoAntMoveY();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1196,
+          "anchor": "if (RRand(10) < threshold) {"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 199,
+          "anchor": "RaidInB(x, y, attr);"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 235,
+          "anchor": "dir = (SRand1(3) + dirHint - 2) & 7;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 120,
+          "anchor": "if (MeMoveMe == 0)"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 131,
+          "anchor": "dx = ABS(MeLocX - tx);"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 252,
+          "anchor": "MeStartedFight = 1;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 293,
+          "anchor": "if (MeMode != 0)"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 368,
+          "anchor": "if (kind == 0)"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 386,
+          "anchor": "if (kind == 0 && SRand2())"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 401,
+          "anchor": "MoveMyLife(plane, x, y, type, SRand8());"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 510,
+          "anchor": "type = GetWinner(MeType, pl[index]);"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "line": 527,
+          "anchor": "YellowDeath(0);"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 370,
+          "anchor": "LifeB[x][y] = value;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 567,
+          "anchor": "MeType = type;"
+        }
+      ],
+      "check": "python evidence/semantic/game-model/verify.py --original",
+      "witness": "Experimental RandYard from SeedRRand clock samples 101. Paused with pictures off, use single kill on both surface entries and both black queen slots, place a red worker at (33,12), return to Quick at (32,12), double-click that worker and reopen Experimental before the next simulation. The menu clears the marker but preserves command 3 and MeMoveMe. The raider stays adjacent. DoAntSimY skips but DoAntMoveY fights. The fixture runs the original processEdit commands, menu switches and complete DoAntSim with selected camera and UI services supplied. A stack write hook checks the sole supplier. Final direction 2, LifeB[32][12]=42.",
+      "draws": "Placement S(8) leaves S=45129. Before movement R(32), S limits 8,8,8,150,30, six masked 4, then 4,128,32,256,256,3,8,256,256,64 (exact primitives checked). R(10)=5 loses, six animation pairs masked S(2), S(8), then death S(5), final S=20694, R=0xc76393cf."
+    }
   ]
 }

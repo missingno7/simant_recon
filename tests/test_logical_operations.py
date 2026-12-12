@@ -39,6 +39,10 @@ class LogicalOperationRegistry(unittest.TestCase):
 
 @unittest.skipUnless(ORACLE.is_file(), "requires the original DOS executable")
 class LogicalOperationOracle(unittest.TestCase):
+    def test_modal_edges(self):
+        verify.special_xfer()
+        verify.eating_dialog()
+
     def test_all_directed_operations_on_original(self):
         for case in INVENTORY:
             with self.subTest(operation=case.effect, case=case.label):

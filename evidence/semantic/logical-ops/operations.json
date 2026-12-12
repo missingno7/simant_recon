@@ -416,7 +416,7 @@
         ],
         "logical_cases": 30,
         "complete_call_classes": "Empty/null at every slot; all offplane; first of six; first visible at each slot with no later row; renderer1/2/3; both clip branches. Detailed bitmap/background/cache/allocation and original conditional-branch classes extend the existing canonical differential harness.",
-        "remaining": "Synthetic stale queues can overwrite shown through the indexed hs store; the bounded original/current-source frontier matches but ordinary reach remains unresolved. Exceptional allocation/resource failures remain separate.",
+        "remaining": "Synthetic stale queues can overwrite shown through the indexed hs store. The bounded original/current-source frontier matches. DrawBalloons.hidden-prefix excludes that prefix from ordinary play. Exceptional allocation/resource failures remain separate.",
         "registry": "evidence/semantic/game-model/fields.json",
         "record": "render_review/DrawBalloons"
       }
@@ -3145,6 +3145,699 @@
         "status": "branch-compared"
       },
       "verification_scope": "NewGame(0) and MenuQuit call ordering under success/negative results. Actual generation/new/load/quit effects belong to linked session and format contracts."
+    }
+  ],
+  "edge_cases": [
+    {
+      "id": "DrawBalloons.hidden-prefix",
+      "verdict": "excluded",
+      "rule": "Within the synchronous viewport pass all queued entries remain visible. A constructed hidden prefix can make the original index its one-element temporary by a nonzero queue index. No normal simulation consequence follows. Speech selection and its draws precede this compositor.",
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 34,
+          "anchor": "int tileWidth = 16;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 39,
+          "anchor": "int tileHeight = 16;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 302,
+          "anchor": "tileWidth = tileHeight = 12;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1075,
+          "anchor": "PreDrawSpider();"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1076,
+          "anchor": "PreDrawBalloons();"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1078,
+          "anchor": "DrawSpider();"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1079,
+          "anchor": "DrawBalloons();"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1389,
+          "anchor": "AddMsgBalloon((Dx8[SpidDir] << 3) + SpidX, (Dy8[SpidDir] << 3) + SpidY, 1, BALLOON_SPIDER_PIXELS,"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1841,
+          "anchor": "int far BalloonIsVisible(int plane, int x, int y)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1979,
+          "anchor": "if (message_balloon_count >= 6)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1981,
+          "anchor": "if (!BalloonIsVisible(plane, tx, ty))"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1983,
+          "anchor": "CurBalloonPnts[message_balloon_count].x = style == BALLOON_SPIDER_PIXELS ? x : tileWidth * x + 8;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1984,
+          "anchor": "CurBalloonPnts[message_balloon_count].y = style == BALLOON_SPIDER_PIXELS ? y : tileHeight * y + 8;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1988,
+          "anchor": "message_balloon_count++;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2206,
+          "anchor": "for (i = 0, shown = 0; i < message_balloon_count; i++) {"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2210,
+          "anchor": "if (!BalloonIsVisible(CurBalloonPlane[i], pos.x / tileWidth, pos.y / tileHeight))"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2214,
+          "anchor": "hs[i] = h = MakeBalloon(CurBalloonMsgs[i], 0);"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2265,
+          "anchor": "message_balloon_count = 0;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2280,
+          "anchor": "win_GetObjRect(0x15, &edit_object15_rect);"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2284,
+          "anchor": "clip_intersect_rect_list(rects);"
+        },
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 1020,
+          "anchor": "_mouse_event_callback\tproc\tfar"
+        },
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 1148,
+          "anchor": "_timer_input_interrupt\tproc\tfar"
+        },
+        {
+          "file": "src/platform/input_timer.asm",
+          "line": 1335,
+          "anchor": "_kbd_int09_hook\tproc\tfar"
+        },
+        {
+          "file": "src/sound/sample_timer.asm",
+          "line": 314,
+          "anchor": "_snd_timer_mix_two_channels:"
+        },
+        {
+          "file": "src/sound/sample_timer.asm",
+          "line": 558,
+          "anchor": "_snd_timer_mix_four_channels:"
+        },
+        {
+          "file": "src/sound/sample_timer.asm",
+          "line": 704,
+          "anchor": "_snd_slow_timer_interrupt:"
+        },
+        {
+          "file": "src/graphics/font_output.c",
+          "line": 119,
+          "anchor": "curFontPtr = font_loaded_font_pointers[font - 2];"
+        },
+        {
+          "file": "src/window/alerts.c",
+          "line": 51,
+          "anchor": "app_cleanup_and_exit(text, 1);"
+        },
+        {
+          "file": "src/ui/state/balloon_events.c",
+          "line": 184,
+          "anchor": "int far message_balloon_count;"
+        }
+      ],
+      "check": "python evidence/semantic/logical-ops/verify.py --case modal-edges",
+      "writers": [
+        "Zero-initialized unsaved count. Only AddMsgBalloon appends, capped at six, checking the same plane and viewport predicate first. DrawCurBalloons offers ant tiles and DrawSpider offers pixels. Spider stores unchanged pixels, so division repeats exactly. Nonnegative visible ant tiles store tile*dimension+8, dividing back to tile for both 12 and 16. Map positions fit DOS words. Neither camera, tile size nor plane changes between these synchronous calls and DrawBalloons, which always clears the count. No save restores a queue. Direct compositor fixtures deliberately bypass enqueue.",
+        "After the first enqueue the only work before selection is more DrawCurBalloons, optional DrawSpider, font_SetFont(2) and optional viewport clip setup. Font 2 selects a loaded pointer. Clip setup intersects rects. Geometry refresh in win_DrawEditWindow brackets the entire pass. tests/test_semantic_export.py checks the sole call chain, transitive calls and registered callbacks, including keyboard, mouse, input and sound timer roots. No viewport writer, queue reset or recursive render intervenes. A successful stack check returns directly and fatal exits do not resume scanning."
+      ]
+    },
+    {
+      "id": "YellowDeath.SpecialXfer",
+      "verdict": "reachable",
+      "rule": "Full Game, no replacement in the inclusive scans and ColonyTotalBlack>=2. Show the selection dialog then enter SpecialXfer. There is no cancel result. A logical caller supplies an ordered stream of idle polls, rejected coordinates or a selected black patch. Waiting for input suspends the operation. Do not advance the simulation or automatically choose a different patch.",
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 684,
+          "anchor": "} else if (CurGameType == GAME_TYPE_FULL) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 690,
+          "anchor": "PictStrnDialog(PIC_NONE, STR_SELECT_ANOTHER_COLONY, 1);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 691,
+          "anchor": "SpecialXfer();"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 737,
+          "anchor": "YMapPopB[CurYardPnt[0]][CurYardPnt[1]] = 0;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 744,
+          "anchor": "SetYardMode(YARD_VIEW_STRATEGIC);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 746,
+          "anchor": "SetMapPlane(MAP_PLANE_YARD);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 750,
+          "anchor": "if (!win_GetEvent(&ev))"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 761,
+          "anchor": "x = (x + 2) * 2;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 765,
+          "anchor": "x = (x - yard_screen_origin[0] + y * 10) / 28;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 767,
+          "anchor": "if (YMapPopB[x][y]) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 771,
+          "anchor": "XferPatch();"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 782,
+          "anchor": "EditMessage(0L, -2L, 1);"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 231,
+          "anchor": "int _fastcall win_GetEvent(struct Event far *ev)"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 236,
+          "anchor": "*ev = window_current_event;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 142,
+          "anchor": "SetYardMode(YardMode);"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 229,
+          "anchor": "DrawYard();"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 271,
+          "anchor": "YMapPnt = CurYardPnt;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 273,
+          "anchor": "SetMapModeAnt(MapPlane);"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 361,
+          "anchor": "SetMapModeAnt(MapPlane);"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 480,
+          "anchor": "} else if (ColonyTotalBlack <= 1 && BpopT <= 1) {"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 483,
+          "anchor": "} else if (YMapPopB[x][y] < 1 && (MeType != 0x40 || MeNestStarted != 0)) {"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 489,
+          "anchor": "CurYardPnt.y = y;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 491,
+          "anchor": "JustXfered = 1;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 498,
+          "anchor": "RandWorld(YMapSeeds[y][x], YMapPopB[x][y], YMapPopR[x][y], x, y);"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 500,
+          "anchor": "HealthR = 0;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 501,
+          "anchor": "if ((x << 4) + y > 0x24)"
+        },
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 443,
+          "anchor": "void far MapToYard(void)"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 650,
+          "anchor": "ColonyUpdateFlag = 0;"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 226,
+          "anchor": "SetSRandSeed(seed);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 339,
+          "anchor": "BuildAntListA();"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 351,
+          "anchor": "if (blackSize > 0) PlaceBlackQueen();"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 357,
+          "anchor": "if (CurGameType != GAME_TYPE_EXPERIMENT) AddFood(-1, 0);"
+        },
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 173,
+          "anchor": "JustXfered = 0;"
+        }
+      ],
+      "check": "python evidence/semantic/logical-ops/verify.py --case modal-edges",
+      "steps": [
+        "Zero YMapPopB at CurYardPnt. Ensure Yard is front (if closed MapToYard, else raise). SetYardMode(2) draws strategic Yard. Set ColonyUpdateFlag=1 then SetMapPlane(0) resets YMapPnt to CurYardPnt and leaves OldMapPlane, MapPlane and MapMode zero. The nested and outer SetMapModeAnt each redraw strategic Yard, clearing ColonyUpdateFlag. UpdateEdit and post the indefinite select prompt.",
+        "win_GetEvent translates before delivery and again for lookahead. On every returned event ensure Yard is front again. Ignore event code. Subtract viewport left/top from h/v. At width 320 use (2*(h+2),2*(v-8)). Project y=trunc((v-originY)/10), x=trunc((h-originX+10*y)/28) in DOS signed words. An Escape-like event is not a cancellation. A consumed window action may leave no returned event.",
+        "Outside 12 by 16 or zero black population (including the cleared origin) plays rejection and posts the corresponding 120-tick prompt. Retry. Otherwise play song 0x2afb, store YMapPnt and call XferPatch. It plays 0x2afa, installs CurYardPnt, draws Map, sets JustXfered, zeros both queen stores and swarm counts, invalidates the display, sets MeNestStarted=1 and runs RandWorld(seed[12*y+x],black,red,x,y). Census clears JustXfered. Set HealthR=0 for no reds. Transfer feedback uses yard for 16*x+y>36, unlike MakeMap (>37). Clear the prompt after return."
+      ],
+      "draws": "No direct S/R for selection, retries or strategic content. Honor synchronous redraws in order, including any graphical Yard before the strategic switch, Edit, event side effects and picture closes (see YellowDialog.eating). RandWorld replaces S and owns generation draws, never use a new R seed. A zero yard seed can block here.",
+      "witness": "Original YellowDeath(3) with Full, no replacements, old (1,1), two colonies. At widths 320 and 640 inject no event, out of bounds, lost patch and high-bit event at (0,2). House seed 1234, B=1,R=0. With Yard already front and presentation boundaries isolated, three strategic redraws then 437 S, first S(6)=2, last S(9)=7, final S=25909, no R. With word zero (SeedRRand samples 167) the same house transfer returns after 434 S draws, all zero, no R. Test uses the shipped sine resource."
+    },
+    {
+      "id": "YellowDialog.eating",
+      "verdict": "reachable",
+      "rule": "With OptionStates[3] set, EatMyFood(1) opens animation picture 0x2396. No direct RNG, normal game-command dispatch or simulation step during waits. S advances depend on synchronous window operations. The two delays are not two unconditional 15-tick sleeps.",
+      "citations": [
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1181,
+          "anchor": "YellowDialog(PIC_YELLOW_DIALOG_EATING, -1);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 861,
+          "anchor": "if (OptionStates[OPTION_EVENTS] == 0)"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 877,
+          "anchor": "myDelay(45L);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 883,
+          "anchor": "win_DrawBitMap(YellowEatPnt.x + x0, y0 + YellowEatPnt.y, PIC_YELLOW_DIALOG_EATING_OVERLAY);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 885,
+          "anchor": "myDelay(45L);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 888,
+          "anchor": "if (!win_Events() && kbd_poll_bios_key()) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 890,
+          "anchor": "while (!DialogAbortOrCont() && !win_Events())"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 895,
+          "anchor": "win_Close(WIN_ANIMATION_DIALOG);"
+        },
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 204,
+          "anchor": "while (!WaitedEnough(&t, ticks / 3) && !win_Events() && !DialogAbortOrCont())"
+        },
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 268,
+          "anchor": "while (StillDown())"
+        },
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 271,
+          "anchor": "g_8BAC = secs * 18;"
+        },
+        {
+          "file": "src/ui/view_dialog_helpers.c",
+          "line": 544,
+          "anchor": "if (DialogWait()) {"
+        },
+        {
+          "file": "src/window/alerts.c",
+          "line": 405,
+          "anchor": "if (TickCount() < *timer || *timer + delay <= TickCount())"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 169,
+          "anchor": "snd_service_pending();"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 170,
+          "anchor": "if (g_8CEC != 0 || !input_event_count())"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 181,
+          "anchor": "win_track_move(0L);"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 188,
+          "anchor": "win_Close(clip_window_z_order[0]);"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 191,
+          "anchor": "case EVENT_WINDOW_RESIZE:"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 194,
+          "anchor": "case EVENT_WINDOW_ZOOM:"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 206,
+          "anchor": "default:"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 216,
+          "anchor": "g_8CEC = 1;"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 224,
+          "anchor": "win_translate_pending_event();"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 250,
+          "anchor": "while (input_event_count())"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 278,
+          "anchor": "noClose = (*(unsigned far *)&((struct Win far *)win_WinAddr(top))->flags & 0x40) >> 6;"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 279,
+          "anchor": "if (!PointInRect(&ev->h, &r) && (((struct Win far *)win_WinAddr(top))->flags & 1))"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 280,
+          "anchor": "win_Close(top);"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 282,
+          "anchor": "if (noClose == 0) {"
+        },
+        {
+          "file": "src/window/lifecycle.c",
+          "line": 284,
+          "anchor": "*(int far *)(win_locked_resource_ptr(win) + 0x1c) |= WIN_FLAG_OPEN; /* Known Win.flags; earlier shared tag changes exact code or original declaration context is unresolved. */"
+        },
+        {
+          "file": "src/window/lifecycle.c",
+          "line": 288,
+          "anchor": "win_activate_pointer_regions(win);"
+        },
+        {
+          "file": "src/window/lifecycle.c",
+          "line": 295,
+          "anchor": "win_FlushEvents();"
+        },
+        {
+          "file": "src/window/lifecycle.c",
+          "line": 327,
+          "anchor": "win_redraw_exposed_windows(&r);"
+        },
+        {
+          "file": "src/window/lifecycle.c",
+          "line": 378,
+          "anchor": "win_Close(clip_window_z_order[0]);"
+        },
+        {
+          "file": "src/window/lifecycle.c",
+          "line": 396,
+          "anchor": "win_redraw_rect(&r);"
+        },
+        {
+          "file": "src/window/object_geometry.c",
+          "line": 416,
+          "anchor": "if (((struct Win far *)w)->flags & 4) {"
+        },
+        {
+          "file": "src/window/object_geometry.c",
+          "line": 421,
+          "anchor": "if (((struct Win far *)w)->flags & 8) {"
+        },
+        {
+          "file": "src/window/object_geometry.c",
+          "line": 425,
+          "anchor": "if (((struct Win far *)w)->flags & 0x100) {"
+        },
+        {
+          "file": "src/window/object_geometry.c",
+          "line": 437,
+          "anchor": "gr_BitMapSize(&size, 0x69);"
+        },
+        {
+          "file": "src/window/object_geometry.c",
+          "line": 466,
+          "anchor": "if (*(unsigned char far *)&((struct Obj far *)obj)->flags & 2)"
+        },
+        {
+          "file": "src/window/object_geometry.c",
+          "line": 471,
+          "anchor": "win_set_frame_hit_rects(1, (char far *)w);"
+        },
+        {
+          "file": "src/window/move_resize.c",
+          "line": 70,
+          "anchor": "if (!(w->flags & WIN_FLAG_ZOOM_CONTROL)) {"
+        },
+        {
+          "file": "src/window/move_resize.c",
+          "line": 117,
+          "anchor": "win_DrawWindow(clip_window_z_order[i]);"
+        },
+        {
+          "file": "src/window/move_resize.c",
+          "line": 121,
+          "anchor": "win_DrawWindow(clip_window_z_order[0]);"
+        },
+        {
+          "file": "src/window/move_resize.c",
+          "line": 263,
+          "anchor": "win_redraw_exposed_windows(&orig);"
+        },
+        {
+          "file": "src/window/move_resize.c",
+          "line": 340,
+          "anchor": "win_redraw_exposed_windows(&orig);"
+        },
+        {
+          "file": "src/window/drawing.c",
+          "line": 439,
+          "anchor": "if (clip_active_list_offset != 0 && clip_active_list_offset[1] == (int)0x8000)"
+        },
+        {
+          "file": "src/window/drawing.c",
+          "line": 458,
+          "anchor": "(*win_drawHooks[win >> 8])(2);"
+        },
+        {
+          "file": "src/window/drawing.c",
+          "line": 513,
+          "anchor": "while (--i >= 1) {"
+        },
+        {
+          "file": "src/window/drawing.c",
+          "line": 520,
+          "anchor": "win_DrawWindow(clip_window_z_order[i]);"
+        },
+        {
+          "file": "src/window/drawing.c",
+          "line": 524,
+          "anchor": "win_DrawWindow(clip_window_z_order[0]);"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 787,
+          "anchor": "edit_render_viewport();"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1075,
+          "anchor": "PreDrawSpider();"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1076,
+          "anchor": "PreDrawBalloons();"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1078,
+          "anchor": "DrawSpider();"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1379,
+          "anchor": "SpidBalloonTicks = TickCount() + SRand64() + 180;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1392,
+          "anchor": "SpidBalloonTicks = TickCount() + SRand32() + 30;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 1493,
+          "anchor": "r = SRand1(4);"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2041,
+          "anchor": "BFightBalloonTicks = TickCount() + SRand32() + 60;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2050,
+          "anchor": "RFightBalloonTicks = TickCount() + SRand32() + 60;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2076,
+          "anchor": "EggBalloonTicks = TickCount() + SRand32() + 170;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2096,
+          "anchor": "QueenBalloonTicks = TickCount() + SRand32() + 180;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 2116,
+          "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 213,
+          "anchor": "Draw_SimYard(YardMode, 1);"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 639,
+          "anchor": "DrawRain();"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 646,
+          "anchor": "DrawSwarm();"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 699,
+          "anchor": "x = SRand1(400) + 50;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 745,
+          "anchor": "SwarmYB[i] = SRand16() - 10;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 774,
+          "anchor": "SwarmYR[i] += SRand1(3) - 1;"
+        }
+      ],
+      "check": "python evidence/semantic/logical-ops/verify.py --case modal-edges",
+      "steps": [
+        "Lock, bind bitmap, open (flush queue), get rectangle, play effect 42, myDelay(45). At width 320 persist YellowEatPnt=(40,35). If still open draw overlay 0x2397 at the stored offset. Play effect 45 and myDelay(45) even if closed.",
+        "Each delay starts with TickCount. Loop in short-circuit order. Test WaitedEnough(start,15) (wrap or elapsed resets timer), win_Events(), DialogAbortOrCont(). Stop at first true. The latter tests the inherited dialog timer first, otherwise consumes a BIOS key if available. A zero key result continues.",
+        "win_Events services pending sound and translates at most one raw event unless a translated one is pending. Desktop click, proximity, move, focus, front-object dispatch and high-bit codes can leave a pending event. Nonfront ordinary objects are dropped. Lower, close and zoom act and flush, resize acts and returns. These consumed events need not terminate the delay. Translation can synchronously redraw. No win_GetEvent dequeue here. Pending input can short-circuit both waits.",
+        "For shipped HCEGANT window 26 (kind 0, flags 0x843), only object 0 is selectable. It is type 15, with no title tracking or feedback. An inside object click sets pending without redrawing. An outside desktop click closes the dialog (bit 1), exposes windows immediately, suppresses the raise scan (bit 0x40) and sets pending without the explicit close-event flush. No frame close, lower, zoom or resize hits are registered here. Handle those raw codes only if actually supplied. Lower redraws the reordered stack or dismisses, completed move/resize and enabled zoom repaint back to front.",
+        "After delay two poll win_Events first. Only if false and BIOS key pending call DialogWaitInit(3), flushing while StillDown, then start a 54-tick dialog timer. Poll DialogAbortOrCont before win_Events until either succeeds. Finally flush, unlock and close. Closing an already closed window has no exposure replay."
+      ],
+      "draws": "For each exposure draw remaining windows back to front, front last. win_DrawWindow skips flag 0x20, still runs content hook 2 with an empty clip. Execute admitted hooks immediately, not once per simulation tick. No direct R in Edit/Yard redraws.",
+      "edit": "In Edit, PreDrawSpider admits a live surface spider inside inclusive pixel bounds (three-quarter scaling in mode 2). Then run ant speech (Silly, no scent, running and eligible expired channels in black fight, red fight, egg, queen, rest order, masked pairs 32/2,32/2,32/4,32/4,64/2). Visible spider then draws S(4) for palps if not dying and (SMode>1 or MeSMode>=6). With Silly, expired running speech takes masked 64/2, independently changed mode or mode>4 takes masked 32 even paused. Composite takes none.",
+      "yard": "In graphical Yard modes 0/1 active rain takes 14 pairs S(400),S(150), then if MapMode=0 black then red swarm for min(count,stock,16) slots each. Too-far black resets with two masked 16 draws, red resets without draws, each slot then takes two S(3). Strategic/colony content clears ColonyUpdateFlag without draws.",
+      "witness": "DOS YellowDialog(0x2396,-1) at width 320, advancing software clock, mocked open and input services. Timeout, pending high-bit event, injected frame close, BIOS key, inside object and outside desktop paths all execute real translation, close, exposure and Edit content with empty clip and one due egg. Only masked S(32)=2 then S(4)=0, S=1 to 4, no R. On either early close the pair precedes effect 45 and overlay is skipped, otherwise it follows the final flush. The test decodes the shipped object types and flags and uses a supplied screen rectangle."
     }
   ]
 }

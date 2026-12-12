@@ -120,7 +120,7 @@
       "logical_type": "u8",
       "verdict": "behaviour",
       "value_class": "Experimental world, 32 AddSomeAnts(0) batches and a worker placed at (32,1). Its exit writes slot 1000 (25,31,0x13) at capacity. Identical saved prefixes rebuild LifeA[25][31] as 19 with that stale slot and 0 if cleared.",
-      "conversion": "Allocate 1001 u8 slots. ExitHole stores u8(type) at +ListIndexA before the 1000 cap. ClrArrays zeros only [0,1000). Save and load transfer those same 1000 bytes. DoLoadInitializations copies T[i] into LifeA[64*X[i]+Y[i]] from i=ListIndexA down through 0, including the unsaved slot. Preserve X,Y,T at +1000 across the prefix transfer.",
+      "conversion": "Allocate 1001 u8 slots. ExitHole stores u8(type) at +ListIndexA before the 1000 cap. ClrArrays zeros only [0,1000). Save and load transfer those same 1000 bytes. DoLoadInitializations copies T[i] into LifeA[64*X[i]+Y[i]] from i=ListIndexA down through 0, including the unsaved slot. All five bytes X,Y,M,T,S at +1000 start zero in the image. Preserve all five across preload and the prefix transfer. Only X,Y,T participate in the inclusive rebuild. Earlier live entries in list order overwrite a duplicate tile because the copy runs backwards.",
       "case": "lists",
       "citations": {
         "ClrArrays": [

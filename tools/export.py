@@ -1249,7 +1249,49 @@ def audio_topic():
     return topic
 
 
-def contracts_topic():
+EDGE_REGISTRIES = (
+    "evidence/semantic/execution-model/rng.json",
+    "evidence/semantic/adjacency/classification.json",
+    "evidence/semantic/yard-model/state-machines.json",
+    "evidence/semantic/world-model/state-machines.json",
+    "evidence/semantic/game-model/state-machines.json",
+    "evidence/semantic/logical-ops/operations.json",
+)
+
+
+def edge_byte_ranges(window, globals_by_id):
+    """Intersect a signed byte window with declared extents, retaining overlaps and gaps."""
+    origin = globals_by_id[window["base"]]["address"]
+    frame = origin["segment"] * 16
+    low, high = window["first"], window["last"]
+    spans = []
+    for item in globals_by_id.values():
+        address = item["address"]
+        length = item["size_bytes"]["bytes"]
+        if not length or not address or address["segment"] is None:
+            continue
+        start = address["segment"]*16 + address["offset"] - frame
+        # The effective offset wraps within the original base segment.
+        for wrap in (-65536, 0, 65536):
+            delta = wrap - origin["offset"]
+            first = max(low, max(start, 0) + delta)
+            last = min(high, min(start + length, 65536) - 1 + delta)
+            if first <= last:
+                spans.append(dict(first=first, last=last, global_id=item["id"],
+                                  byte_index=first - delta - start))
+    result = []
+    cursor = low
+    for span in sorted(spans, key=lambda x: (x["first"], x["global_id"])):
+        if cursor < span["first"]:
+            result.append(dict(first=cursor, last=span["first"]-1, global_id=None, byte_index=None))
+        result.append(span)
+        cursor = max(cursor, span["last"]+1)
+    if cursor <= high:
+        result.append(dict(first=cursor, last=high, global_id=None, byte_index=None))
+    return result
+
+
+def contracts_topic(data):
     artifacts = []
 
     def add(kind, path, details=None):
@@ -1282,7 +1324,14 @@ def contracts_topic():
     add("cross_version_comparison", "evidence/semantic/windows/differences.json")
     add("adjacency_classification", "evidence/semantic/adjacency/classification.json")
     add("declaration_behaviour", "evidence/semantic/declarations/behaviour.json")
-    return {"schema": "simant-semantic-export-contracts-v1", "artifacts": artifacts}
+    edges = [{"registry": path, **row} for path in EDGE_REGISTRIES
+             for row in read_json(ROOT / path).get("edge_cases", [])]
+    globals_by_id = {row["id"]: row for row in data["globals"]}
+    for edge in edges:
+        for window in edge.get("byte_windows", []):
+            window["ranges"] = edge_byte_ranges(window, globals_by_id)
+    return {"schema": "simant-semantic-export-contracts-v1", "artifacts": artifacts,
+            "edge_cases": edges}
 
 
 def commands_topic(program):
@@ -1333,6 +1382,7 @@ def input_paths():
         "tools/export.py", "dos/acceptance.py", "oracle/invariants.py",
         "tests/test_semantic_verification.py", "evidence/semantic/export-schema.json",
     }
+    paths.update(EDGE_REGISTRIES)
     paths.update(behavioural_coverage.input_paths())
     paths.update(p for p in ("tools/coverage_runs.py", "build/current/semantic/coverage/measurements.json",
                              behavioural_coverage.VECTOR_PATH) if (ROOT / p).is_file())
@@ -1389,7 +1439,7 @@ def write_export(program, output=OUT):
         "save-records": save_records_topic(program),
         "resources": resources_topic(),
         "content": read_json(ROOT / "evidence/semantic/content/catalogue.json"),
-        "contracts": contracts_topic(),
+        "contracts": contracts_topic(data),
         "commands": commands_topic(program),
     }
     topics["types"] = types_topic(declarations, topics["functions"], topics["globals"])
@@ -1461,7 +1511,7 @@ def write_export(program, output=OUT):
         "resources": len(topics["resources"]["resource_kinds"]),
         "content": len(topics["content"]["items"]),
         "audio": len(topics["audio"]["requests"]),
-        "contracts": len(topics["contracts"]["artifacts"]),
+        "contracts": len(topics["contracts"]["artifacts"]) + len(topics["contracts"]["edge_cases"]),
         "coverage": len(topics["coverage"]["rows"]),
         "commands": len(topics["commands"]["commands"]),
     }
