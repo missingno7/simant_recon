@@ -18,11 +18,13 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT))  # oracle package before tools/oracle.py
 
+from oracle import checkpoint, portable_state
 import audio
 import declaration_behaviour
+import exe
 import formats
 import modules
 import semantic
@@ -267,7 +269,7 @@ def function_topic(program, declarations, symbol_registry, manifest):
         elif kind in {"callback", "code_address"} and source in by_id and target in by_id:
             code_addresses[source].append(reference(target, by_id[target]["name"], kind, edge["evidence"]))
         elif kind in {"read", "write"} and source in by_id:
-            item = {"global_id": target, "name": target, "kind": kind, "evidence": edge["evidence"]}
+            item = {"global_id": target, "name": target.split("::")[-1], "kind": kind, "evidence": edge["evidence"]}
             (reads if kind == "read" else writes)[source].append(item)
 
     result = []
@@ -560,20 +562,17 @@ def attach_storage_views(rows, inventory, symbol_registry, storage=None, declara
             lambda d: d["name"])
         for alias in aliases:
             target = alias.get("target", "").lstrip("_")
-            if target in by_name or target in backing or len(definitions.get(target, [])) != 1:
+            if target in symbols_ or target in backing or len(definitions.get(target, [])) != 1:
                 continue
-            anchors = [(a, symbols_.get(a["alias"].lstrip("_"))) for a in aliases
-                       if a.get("kind") == "data" and a.get("target", "").lstrip("_") == target
-                       and isinstance(a.get("offset"), int) and a["offset"] >= 0]
-            bases = {r["seg"] * 16 + r["off"] - a["offset"] for a, r in anchors if r}
-            if len(bases) != 1:
+            base = semantic.backing_address(target, aliases, symbols_)
+            if base is None:
                 continue
             definition = definitions[target][0]
             sizes = {c["DOS_extent_bytes"] for c in contracts.get(target, [])
                      if isinstance(c.get("DOS_extent_bytes"), int)}
             size = next(iter(sizes)) if len(sizes) == 1 else scalar_size(definition["type"])
             backing[target] = ({"id": None, "size_bytes": {"bytes": size},
-                "owner": {"canonical_source": definition["path"], "line": definition["line"]}}, bases.pop())
+                "owner": {"canonical_source": definition["path"], "line": definition["line"]}}, base[0]*16 + base[1])
     for alias in aliases:
         if alias.get("kind") != "data" or not alias.get("view"):
             continue
@@ -678,6 +677,23 @@ def runtime_data_bindings(manifest, symbol_registry):
     return result
 
 
+def file_initializer(row):
+    """Unrelocated DOS image view, with loader segment words identified."""
+    start = semantic.linear(row)
+    size = row["view"]["bytes"]
+    if row["view"]["segment"] in {"_BSS", "communal"}:
+        # __astart 29F4:009F..00A9 clears [8B9E,94F0) in DGROUP.
+        if row["seg"] != semantic.match.DGROUP_SEG or not 0x8B9E <= row["off"] <= 0x94F0 - size:
+            raise ValueError("outside CRT zero fill: " + row["id"])
+        return dict(hex=bytes(size).hex(), source="__astart zero fill", relocation_offsets=[])
+    image = exe.load()
+    raw = image.read("S27", start, size)
+    if len(raw) != size:
+        raise ValueError("outside S27 data: " + row["id"])
+    return dict(hex=raw.hex(), source="SIMANT.EXE S27 before relocation",
+                relocation_offsets=sorted(a-start for a in image.reloc_sites("S27") if start <= a < start+size))
+
+
 def global_topic(program, declarations, symbol_registry, storage):
     data_rows = program["data"]
     primary = {row["id"]: row for row in data_rows}
@@ -701,7 +717,9 @@ def global_topic(program, declarations, symbol_registry, storage):
     result = []
     for row in data_rows:
         name = row["id"]
-        candidates = [d for d in decls_by_name.get(name, []) if d.get("scope") == "file"]
+        private = row["registry"] == "file_definition"
+        candidates = [d for d in decls_by_name.get(row["name"], []) if d.get("scope") == "file"
+                      and (not private or d["symbol"] == name)]
         definitions = [d for d in candidates if d.get("role") == "definition"]
         definition = definitions[0] if len(definitions) == 1 else None
         asm_candidates = asm_by_name.get(name, [])
@@ -786,6 +804,13 @@ def global_topic(program, declarations, symbol_registry, storage):
             size_info = {"status": "missing", "bytes": None,
                          "reason": "No exact object extent follows from the available declaration or storage contract."}
 
+        if private:
+            extent = row["view"]["bytes"]
+            if not definition or byte_count not in (None, extent):
+                raise ValueError("inconsistent file definition " + name)
+            size_info = {"status": "canonical_file_definition", "bytes": extent,
+                         "basis": row["grounding"], "placement": row["view"],
+                         "module": row.get("module")}
         owner_evidence = owners.get(name, [])
         extents = [item["DOS_extent_bytes"] for item in owner_evidence
                    if isinstance(item.get("DOS_extent_bytes"), int)]
@@ -887,14 +912,17 @@ def global_topic(program, declarations, symbol_registry, storage):
                     "record_id": name, "runtime_member": runtime_bindings[name]}]}
         if symbol.get("name_kind") in NAME_KINDS:
             name_kind, name_kind_status = symbol["name_kind"], "recorded"
-        elif re.fullmatch(r"(?:g_[0-9A-Fa-f]{4}|fd_[0-9A-Fa-f]{4}_[0-9A-Fa-f]{4})", name):
+        elif re.fullmatch(r"(?:[gsb]_[0-9A-Fa-f]{4}|fd_[0-9A-Fa-f]{4}_[0-9A-Fa-f]{4})", row["name"]):
             name_kind, name_kind_status = "opaque", "derived_from_address_spelling"
+        elif private:
+            name_kind, name_kind_status = "descriptive", "canonical_source_spelling"
         else:
             name_kind, name_kind_status = "unrecorded", "missing"
         save_records = row.get("save_records", [])
         result.append({
             "id": name,
-            "name": name,
+            "name": row["name"],
+            **({"initial_bytes": file_initializer(row)} if private else {}),
             "name_kind": name_kind,
             "name_kind_status": name_kind_status,
             "category": row["category"],
@@ -1251,6 +1279,7 @@ def audio_topic():
 
 EDGE_REGISTRIES = (
     "evidence/semantic/execution-model/rng.json",
+    "evidence/semantic/presentation/effects.json",
     "evidence/semantic/adjacency/classification.json",
     "evidence/semantic/yard-model/state-machines.json",
     "evidence/semantic/world-model/state-machines.json",
@@ -1351,7 +1380,8 @@ def input_paths():
         "evidence/semantic/declarations/inventory.json",
         "evidence/semantic/declarations/conflicts.json",
         "evidence/semantic/declarations/behaviour.json",
-        "tools/declaration_behaviour.py", "tools/declaration_cases.py",
+        "tools/declaration_behaviour.py", "tools/declaration_cases.py", "tools/declaration_extents.py",
+        "evidence/semantic/state/portable-state.json", "oracle/portable_state.py", "oracle/checkpoint.py",
         declaration_behaviour.WINDOW_REVIEW,
         "evidence/semantic/declarations/abi-probe.json",
         "evidence/semantic/declarations/extents.json",
@@ -1383,6 +1413,9 @@ def input_paths():
         "tests/test_semantic_verification.py", "evidence/semantic/export-schema.json",
     }
     paths.update(EDGE_REGISTRIES)
+    paths.update(("evidence/semantic/presentation/yard_stamp.py",
+                  "evidence/semantic/game-model/selectors.py",
+                  "evidence/semantic/world-model/queen_edge.py"))
     paths.update(behavioural_coverage.input_paths())
     paths.update(behavioural_coverage.logical_inputs())
     paths.update(p for p in ("tools/coverage_runs.py", "build/current/semantic/coverage/measurements.json",
@@ -1421,6 +1454,25 @@ def declaration_topics(program, declarations, symbol_registry):
     return functions, data
 
 
+def portable_classes(program, data):
+    """Keep the live checkpoint census separate from additional export views."""
+    registry = read_json(portable_state.REGISTRY)
+    if any(r["registry"] == "file_definition" for r in program["data"]):
+        for kind, names in registry["file_definition_override"].items():
+            registry["override"].setdefault(kind, []).extend(names)
+    sizes = {row["id"]: row["size_bytes"]["bytes"] for row in data["globals"]}
+    inventory = []
+    for row in program["data"]:
+        group = checkpoint.group(row)
+        if row["registry"] == "file_definition" and group == "unresolved":
+            # The portable registry keeps opaque storage and pointers on the machine side.
+            group = "historical_machine"
+        inventory.append(dict(id=row["id"], category=row["category"], length=sizes[row["id"]], group=group))
+    classes = portable_state.classify(inventory, [], registry)
+    for row in data["globals"]:
+        row["portable_state_class"] = classes[row["id"]]
+
+
 def write_export(program, output=OUT):
     output.mkdir(parents=True, exist_ok=True)
     declarations = read_json(ROOT / "evidence/semantic/declarations/inventory.json")
@@ -1428,6 +1480,7 @@ def write_export(program, output=OUT):
     rng = read_json(ROOT / "evidence/semantic/execution-model/rng.json")
     symbol_registry = symbols.load()
     functions, data = declaration_topics(program, declarations, symbol_registry)
+    portable_classes(program, data)
     topics = {
         "functions": functions,
         "globals": data,
@@ -1549,7 +1602,7 @@ def main():
         destination = args.output.resolve()
         if not destination.is_relative_to((ROOT / "build").resolve()):
             parser.error("--output must be below build/")
-        program, _ = semantic.build(verify_fixups=not args.no_verify_fixups, jobs=args.jobs)
+        program, _ = semantic.build(verify_fixups=not args.no_verify_fixups, jobs=args.jobs, file_objects=True)
         index = write_export(program, destination)
     except (OSError, ValueError, semantic.csrc.ParseError) as error:
         print(f"semantic export: {error}", file=sys.stderr)

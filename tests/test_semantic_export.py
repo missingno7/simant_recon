@@ -48,7 +48,7 @@ class SemanticExport(unittest.TestCase):
         program = semantic.read_json(ROOT / "src/program.json")
         manifest = modules.load_manifest()
         syms = symbols.load()
-        rows, _, _, data, aliases, _ = semantic.registry(program, manifest, syms)
+        rows, _, _, data, aliases, _ = semantic.registry(program, manifest, syms, file_objects=True)
         cls.expected_functions = set(rows)
         cls.expected_globals = set(data)
         cls.expected_aliases = set(aliases)
@@ -111,6 +111,52 @@ class SemanticExport(unittest.TestCase):
                 lines = (ROOT / ref["file"]).read_text(encoding="latin1").splitlines()
                 self.assertIn(ref["anchor"], lines[ref["line"] - 1], ref)
 
+    def test_queen_spills_and_selector_verdicts(self):
+        cases = {e["id"]: e for e in self.topics["contracts"]["edge_cases"]}
+        self.assertEqual(cases["main.yard-stamp"]["verdict"], "reachable")
+        self.assertEqual(cases["GetSM.invalid-scent"]["verdict"], "excluded")
+        self.assertEqual(cases["MagnifyMenu.yard-plane"]["verdict"], "reachable")
+        queen = cases["CheatKeys.queen-right-edge"]
+        self.assertEqual(queen["verdict"], "reachable")
+        windows = {w["base"]: w["ranges"] for w in queen["byte_windows"]}
+        for targets in queen["targets"].values():
+            for base, successor in targets.items():
+                span = windows[base][0]
+                self.assertEqual((span["first"], span["global_id"], span["byte_index"]),
+                                 (4096, successor, 0))
+                self.assertGreaterEqual(span["last"], 4223)
+
+    def test_file_definitions_are_complete_and_match_image(self):
+        import runpy
+        machine = runpy.run_path(str(ROOT / "evidence/semantic/events/verify.py"))["machine"]("main")
+        census = export.read_json(ROOT / "evidence/semantic/declarations/inventory.json")
+        rows = {r["id"]: r for r in self.topics["globals"]["globals"]}
+        existing = symbols.load()["data"]
+        definitions = {d["symbol"]: d for d in census["declarations"] if d["kind"] == "object"
+                       and d["role"] == "definition" and d["scope"] == "file" and d["name"] not in existing}
+        self.assertEqual(set(definitions), {key for key, r in rows.items() if "initial_bytes" in r})
+        for key, decl in definitions.items():
+            row = rows[key]
+            self.assertEqual(row["name"], decl["name"])
+            self.assertEqual(row["type"]["c_type"], decl["type"])
+            self.assertEqual(row["owner"]["canonical_source"], decl["path"])
+            size = row["size_bytes"]["bytes"]
+            address = row["address"]
+            start = address["segment"] * 16 + address["offset"]
+            self.assertEqual(row["initial_bytes"]["hex"], machine.read(start, size).hex(), key)
+            for off in row["initial_bytes"]["relocation_offsets"]:
+                self.assertLess(off + 1, size)
+        history = rows["src/ui/history_window.c::shownGraphs"]
+        self.assertEqual(history["address"], dict(segment=0x55B3, offset=0x2EF0))
+        self.assertEqual(history["portable_state_class"], "presentation")
+        self.assertIn("ToggleHistButton", {w["name"] for w in history["writers"]})
+        for name in ("combatLevel", "combatOdds"):
+            combat = rows["src/simulation/surface_ants.c::" + name]
+            self.assertEqual(combat["portable_state_class"], "gameplay")
+            self.assertTrue(combat["readers"])
+        self.assertEqual(rows["g_1B62"]["initial_bytes"]["hex"], "0100")
+        self.assertEqual(rows["g_2E26"]["portable_state_class"], "presentation")
+
     def test_edge_producer_citations_cover_the_graph(self):
         # A new caller, assignment or load binding can invalidate the range
         # argument even if all its old citations still resolve.
@@ -144,6 +190,9 @@ class SemanticExport(unittest.TestCase):
         producers("IsItYellow.invalid-plane", "MePlane", ("IsItYellow",))
         producers("EatMyFood.invalid-kind", "MeFoodInType", ("EatMyFood",))
         producers("PillDir.invalid", "PillDir")
+        producers("GetSM.invalid-scent", "ExpSubStates")
+        self.assertFalse(data["ExpSubStates"]["save_records"])
+        producers("MagnifyMenu.yard-plane", calls=("MagnifyMenu",))
         producers("SimKidInside.invalid-node", "NodeNum")
         producers("DigTileThem.row-zero", calls=("DigTileThemB", "DigTileThemR"))
         producers("FillMapLegs.negative-row", calls=("FillMapLegs",))

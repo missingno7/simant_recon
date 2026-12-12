@@ -320,8 +320,18 @@
     },
     "global": {
       "type": "object",
-      "required": ["id", "name", "name_kind", "name_kind_status", "category", "category_status", "disposition", "type", "logical_type", "size_bytes", "owner", "meaning", "save_records", "save_status", "readers", "writers"],
+      "required": ["id", "name", "name_kind", "name_kind_status", "category", "category_status", "disposition", "type", "logical_type", "size_bytes", "owner", "meaning", "save_records", "save_status", "readers", "writers", "portable_state_class"],
       "properties": {
+        "portable_state_class": {"enum": ["gameplay", "presentation", "pending", "input", "rng", "schedule", "machine"]},
+        "initial_bytes": {
+          "type": "object", "required": ["hex", "source", "relocation_offsets"],
+          "description": "File definition before game initialization. At each byte offset in relocation_offsets add the DOS load paragraph to the little-endian segment word.",
+          "properties": {
+            "hex": {"type": "string", "pattern": "^([0-9a-f]{2})+$"},
+            "source": {"enum": ["SIMANT.EXE S27 before relocation", "__astart zero fill"]},
+            "relocation_offsets": {"type": "array", "items": {"type": "integer", "minimum": 0}}
+          }
+        },
         "id": {"type": "string"}, "name": {"type": "string"},
         "name_kind": {"enum": ["descriptive", "recovered", "opaque", "runtime", "unrecorded"]},
         "name_kind_status": {"type": "string"}, "category": {"type": "string"},

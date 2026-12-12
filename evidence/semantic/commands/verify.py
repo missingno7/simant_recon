@@ -457,8 +457,9 @@ def source_write_citations(edge, function, program):
     """
     path = ROOT / function['source']
     lines = path.read_text().splitlines()
-    names = {edge['target']} | {a for a, target in program['data_aliases'].items()
-                               if target == edge['target']}
+    target = edge['target']
+    names = {target.removeprefix(function['source'] + '::')}
+    names.update(a for a, primary in program['data_aliases'].items() if primary == target)
     pattern = re.compile(r'\b(?:' + '|'.join(map(re.escape, names)) + r')\b')
     citations = []
     for line in edge['evidence'].get('source', []):
@@ -595,6 +596,12 @@ def negative_controls(catalogue, program, helper):
     schema = vocabulary_schema(catalogue)
     schema['properties']['commands']['items']['oneOf'].pop()
     rejected(lambda: check_registry(catalogue, program, helper, schema), 'missing vocabulary command')
+    functions, _, _, writes = graph_index(program)
+    history = functions['ToggleHistButton']
+    edge = next(e for e in writes[history['id']] if e['target'].endswith('::shownGraphs'))
+    source_write_citations(edge, history, program)
+    rejected(lambda: source_write_citations(dict(edge, target='other.c::shownGraphs'), history, program),
+             'static write in a different translation unit')
 
 
 def main():
@@ -602,7 +609,7 @@ def main():
     parser.add_argument('--negative-controls', action='store_true')
     args = parser.parse_args()
     import semantic
-    program, _ = semantic.build(verify_fixups=False)
+    program, _ = semantic.build(verify_fixups=False, file_objects=True)
     catalogue = read('evidence/semantic/commands/catalogue.json')
     helper = source_model()
     stats = check_registry(catalogue, program, helper)

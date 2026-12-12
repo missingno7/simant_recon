@@ -37,8 +37,9 @@ including sentinel and mixed-use fields.
    Yard and Edit in that order. The unblocked background Map can alternate
    updates at non-Ultra speeds. The Yard calls `WaitedEnough(stamp,72)` in
    software ticks, even in modes 0–2 where it draws regardless. In mode 3 it
-   refreshes the message between full redraws. The initial DOS yard stamp is
-   an uninitialized local. Edit prepares spider and current balloons before
+   refreshes the message between full redraws. The first stamp comes from the CRT handle query on
+   the reference host. See the `main.yard-stamp` contract for the launch
+   conditions and saved flag difference. Edit prepares spider and current balloons before
    visible spider/palp/speech work and final balloon drawing.
 3. If redraw was admitted, pump events and edge scrolling at least once, then
    repeat while the current Mac tick sample is below the deadline. The running

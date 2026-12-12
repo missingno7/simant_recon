@@ -20,7 +20,7 @@ at those inputs, without measuring their frequency in a complete playthrough.
 Exclusions concern game-produced states, including built-in commands and game-written
 saves. A direct function-vector call or an edited save can violate those bounds.
 
-For migration, spider terrain and mode counts, `byte_windows` projects the exported
+For migration, spider terrain, queen cheats and mode counts, `byte_windows` projects the exported
 global declarations onto the full index domain. Look up a relative byte offset
 `k` in the inclusive ranges and use `byte_index + k - first` in the named global.
 Overlapping views are retained. A null name marks a gap in the declarations.
@@ -217,7 +217,8 @@ source change that moves a cited line must refresh the registry. Findings beyond
 known draw-time RNG consumers: the cat's yard simulation is gated on the yard view
 (confirmed by a bounded DOS probe), the outer loop does no catch-up of missed steps, and
 `GetRRandSeed` reads physical 0x46C0, not the BIOS tick at 0x046C (the source comment and
-its provenance need correcting). Open: the first yard-redraw stamp's initial contents. How a
+its provenance need correcting). The `main.yard-stamp` edge record gives the startup
+stack supplier for the reference environment and the effect on saved ColonyUpdateFlag. How a
 future implementation treats redraw-dependent effects is not decided here (see "Scope of
 presentation findings").
 
@@ -396,6 +397,13 @@ requires an executed instruction in a cited consumer of that declaration. The ca
 isolate substeps with callbacks. For example, a menu toggle changes both the spider's
 draw count and the egg balloon gate. A negative swarm displacement survives saving as
 an unsigned byte and must be sign-extended when drawing.
+
+The export joins file definitions missing from the symbol table to the declaration
+census and placed module contributions. Regenerate offsets and sizes with
+`python tools/declaration_extents.py --write`. A private ID is `source::name`, with
+the C spelling in `name`. The additional views carry `initial_bytes` before loader
+relocation or after CRT zero fill. All globals have a `portable_state_class`. The
+live checkpoint census and its historical omission experiments retain their scope.
 
 `globals.json` keeps the declared `type` and adds `logical_type` for 108 reviewed objects
 (null elsewhere). This is an element or packed storage unit. Consult the review before

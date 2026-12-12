@@ -1087,7 +1087,7 @@
       ],
       "execution_model": "ribbons-and-colony-redraw",
       "dos": "Edit and map ribbons expire along their display paths. EditMessage computes TickCount()+(duration*3)/2. Strategic draw zeros saved ColonyUpdateFlag. No DOS behavioral reader of that flag was found.",
-      "dependencies": "Map/edit/yard redraw and ribbon clocks. Colony flag is cleared in Draw_SimYard with mode>1.",
+      "dependencies": "Map/edit/yard redraw and ribbon clocks. Colony flag is cleared in Draw_SimYard with mode>1. See main.yard-stamp for the mode 3 choice between full and ribbon-only refresh.",
       "functions": [
         "Draw_SimYard"
       ],
@@ -5087,6 +5087,75 @@
         "patch-seeds"
       ],
       "graph_scope": "All graph-resolved RNG and SaveRec endpoints behind these two explicit session commands inherit this record, with each called routine and its target preserved in the generated coverage report."
+    }
+  ],
+  "edge_cases": [
+    {
+      "id": "main.yard-stamp",
+      "verdict": "reachable",
+      "rule": "Keep one signed 32-bit software-tick stamp per process, across new games, loads and window changes. For the reference DOSBox-X launch use 0x7FE20000 (first ordinary tick is earlier, so due). At every admitted open Yard pass, even in modes 0..2, test now < stamp or, on a second sample, stamp + 72 <= now with DOS wrap. If due, store a fresh sample. Draw fully when due or mode <= 2. Otherwise in mode 3 only refresh a pending ribbon. Never collapse these paths.",
+      "startup": "__astart at 29F4:00B5 calls __setenvp (including malloc), then __setargv reserves the argument block. __cinit scans for _C_FILE_INFO= and queries handles 4..0 with INT 21h AX=4400h at 29F4:01BD. DOSBox-X 2026.08.31 src/dos/dos.cpp:1053-1065 saves nine words below the six-byte interrupt frame. With SP=argv-4 before INT, saved BX,CX land at argv-26,argv-24. The final BX=0 and CX=0x7FE2 overwrite allocator residue. Ten bytes of arguments, far return and saved BP put main BP at argv-16. Its fh ends at BP-11. No earlier main store initializes BP-10..BP-7.",
+      "variability": "For a nonempty ordinary environment without _C_FILE_INFO= the final failed prefix comparison consumes the first character of the last entry (or a longer matching prefix). CX is 0x7FFF minus the remaining bytes scanned through its NUL. The reference final entry BLASTER=A220 I7 D1 H5 P330 T6 leaves 0x7FE2. X=1 leaves 0x7FFC. This is host and environment dependent. Use the actual slot for other launch profiles. Do not prescribe a universal DOS constant.",
+      "effects": "Both branches leave S and R unchanged in mode 3. Full draw clears saved ColonyUpdateFlag even if the message is clean. SimColonies can set it between draws. No gameplay reader is known. Only full draw resets newMapForce, caches YardMode and always checks ribbon expiry. A clean message-only pass does nothing. Dirty refresh checks expiry and clears the request. Cursor state can differ.",
+      "witness": "Mode 3, open Yard, ColonyUpdateFlag=1, map_yard_redraw_pending=0, mapMessage nonzero, deadline 99 and tick 100. Only UpdateYard clears the flag and message. Compare the union of all non-stack writes with window, formatting, pixel and clock services supplied. CRT execution models DOS services, no EMS and successful startup callees in main. Existing pre-Yard dump names-2/original/binding/dump-binding.bin gives argv=A4D2, BP=A4C2, stamp at A4B8. Optional --memory checks this frame.",
+      "check": "python evidence/semantic/presentation/yard_stamp.py",
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "line": 93,
+          "anchor": "long stamp;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 157,
+          "anchor": "if (WaitedEnough(&stamp, 0x48) || YardMode <= 2)"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 160,
+          "anchor": "yard_refresh_message_area();"
+        },
+        {
+          "file": "src/window/alerts.c",
+          "line": 405,
+          "anchor": "if (TickCount() < *timer || *timer + delay <= TickCount())"
+        },
+        {
+          "file": "src/window/alerts.c",
+          "line": 410,
+          "anchor": "*timer = TickCount();"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 650,
+          "anchor": "ColonyUpdateFlag = 0;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 285,
+          "anchor": "map_yard_redraw_pending = 0;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 278,
+          "anchor": "if (win_IsWinOpen(WIN_YARD) && map_yard_redraw_pending) {"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "line": 261,
+          "anchor": "newMapForce = 0;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1187,
+          "anchor": "ColonyUpdateFlag = 1;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1062,
+          "anchor": "{ 2, 1, (void far *)&ColonyUpdateFlag },"
+        }
+      ]
     }
   ]
 }

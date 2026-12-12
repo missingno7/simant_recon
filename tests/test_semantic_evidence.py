@@ -22,6 +22,15 @@ class SemanticEvidence(unittest.TestCase):
         if not ORACLE.exists():
             self.skipTest('command reachability requires the pinned DOS oracle')
         result = run(ROOT / 'evidence/semantic/commands/verify.py', '--negative-controls')
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
+    @unittest.skipUnless(ORACLE.exists(), 'requires the original executable')
+    def test_command_and_yard_boundaries(self):
+        for probe in ('presentation/yard_stamp.py', 'world-model/queen_edge.py', 'game-model/selectors.py'):
+            with self.subTest(probe=probe):
+                result = run(ROOT / 'evidence/semantic' / probe)
+                self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
     @unittest.skipUnless(ORACLE.exists(), 'requires shipped databases and DOS executable')
     def test_content_catalogue(self):
         result = run(ROOT / 'evidence/semantic/content/verify.py', '--negative-controls', '--original')

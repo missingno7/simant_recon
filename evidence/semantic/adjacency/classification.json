@@ -2738,6 +2738,188 @@
       ],
       "check": "python evidence/semantic/world-model/verify.py --original",
       "witness": "At surface player tile (19,0), type qeen or QEEN. MakeBlkQueen/MakeRedQueen dig at x=21,20,19 on row zero. With the normal top grass and solid dirt below, the first negative row changes [20][63] from 46 to 42 with no draws. The separate direct DigTileThem(21,0) control has the same result with S(31), masked S(8) in successful hole creation. No R. This proves command reachability, not an ordinary ant dig."
+    },
+    {
+      "id": "CheatKeys.queen-right-edge",
+      "verdict": "reachable",
+      "rule": "Use shared bytes in DOS order. For player (p,y), dig (p+2,y), (p+1,y), (p,y), then append head and tail at the first two coordinates. For each column c use byte offset 64*c+y, including c=64 and 65. At p=62 only the head spills to offset y in the next table. At p=63 the head spills to 64+y and the tail to y. The third dig stays in bounds for both. All rows 0..63 follow this rule. Do not clip coordinates, wrap to column zero of the same table or drop an inactive list byte.",
+      "targets": {
+        "qeen": {
+          "MapB": "MapR",
+          "ExitMapB": "ExitMapR",
+          "LifeB": "LifeR"
+        },
+        "QEEN": {
+          "MapR": "ExitMapB",
+          "ExitMapR": "LifeA",
+          "LifeR": "AlistX"
+        }
+      },
+      "terrain": "Read the aliased Map byte first. Only 32..46 writes S(8) and updates the digging side totals, count and centroid with the original coordinates. For black dirt at y>=54 also roll S(64). Zero writes 20, runs DigTileR at the same coordinates (including its ExitMapB terrain and LifeA exit aliases), then stores 20 through MapR. Smooth N,E,S,W before fixing each exit. Smoothing rejects x>63 but the west neighbour of 64 is valid. In-range digs still smooth, including the row-zero negative-row case.",
+      "exits": "Every dig stores ExitMap. At y=0,1 reread the post-dig Map byte and store 255 for 24, else 254. At y=2..63 take max valid neighbour minus one floored at zero. Column 64 reads only column 63 at y-1,y and y+1 if in range. Column 65 has no valid neighbours and writes zero. This uses the current table before the next dig.",
+      "lists": "Each accepted append writes X,Y,M=9,T,S=0, then Life=T and increments ListIndex. T is 98 then 106 for black, 226 then 234 for red. At count 499 only the head fits, at 500 neither fits. Always increment the side queen count. MapR, both exit maps and the affected AlistX bytes are saved. LifeR and LifeA are live occupancy. Windows also cover wider surface positions through p=127.",
+      "reachability": "The ordinary key pump tests CheatKeys before shortcuts, without plane, mode, pause, view or game-type gates. A worker exchange can occupy either column on surface (1) or either nest (2,3). Experimental placement admits nest columns 62 and 63 below the entrance row. Returning to Quick permits body transfer. Row zero can come from surface coordinates. A controlled spider supplies surface coordinates. The verifier also exchanges into a nearby spider on the surface and switches each worker case to Experimental through Edit object 7 before dispatching QEEN. Quick to Experimental removes the marker but retains the coordinates in mode 2. Fresh Experimental starts at (64,32). Yard view 0 is not a separate player grid.",
+      "witness": "In paused play exchange into a listed black worker at (63,12) on any local plane, then type QEEN. With room for two, AlistX[76]=226 and AlistX[12]=234. The verifier runs the exchange and keyboard dispatch, then independently traces every spill read and store at both columns for all rows, with hole, dirt and non-dirt bytes. Black at (62,54), S=16 and both spilled terrain bytes 32 also exercises the red connection.",
+      "check": "python evidence/semantic/world-model/queen_edge.py",
+      "byte_windows": [
+        {
+          "base": "MapB",
+          "first": 4096,
+          "last": 8319
+        },
+        {
+          "base": "MapR",
+          "first": 4096,
+          "last": 8319
+        },
+        {
+          "base": "ExitMapB",
+          "first": 4096,
+          "last": 8319
+        },
+        {
+          "base": "ExitMapR",
+          "first": 4096,
+          "last": 8319
+        },
+        {
+          "base": "LifeB",
+          "first": 4096,
+          "last": 8319
+        },
+        {
+          "base": "LifeR",
+          "first": 4096,
+          "last": 8319
+        }
+      ],
+      "citations": [
+        {
+          "file": "src/ui/game_events.c",
+          "line": 197,
+          "anchor": "CheatKeys(key);"
+        },
+        {
+          "file": "src/ui/cheats.c",
+          "line": 115,
+          "anchor": "MakeBlkQueen(MeLocX + 2, MeLocY, 2);"
+        },
+        {
+          "file": "src/ui/cheats.c",
+          "line": 118,
+          "anchor": "MakeRedQueen(MeLocX + 2, MeLocY, 2);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 631,
+          "anchor": "DigTileB(x + 2 * Dx8[d], y + 2 * Dy8[d]);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 673,
+          "anchor": "DigTileR(x + 2 * Dx8[d], y + 2 * Dy8[d]);"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 583,
+          "anchor": "MeLocX = 0x40;"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 272,
+          "anchor": "if (IsItDirt(MapB[x][y])) {"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 299,
+          "anchor": "if (IsItDirt(MapR[x][y])) {"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 281,
+          "anchor": "if (y > 0x35 && SRand1(64) == 0) {"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 518,
+          "anchor": "ExitMapB[x][y] = best - 1;"
+        },
+        {
+          "file": "src/simulation/digging.c",
+          "line": 550,
+          "anchor": "ExitMapR[x][y] = best - 1;"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 298,
+          "anchor": "LifeB[x][y] = type;"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 316,
+          "anchor": "LifeR[x][y] = type;"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 29,
+          "anchor": "unsigned char far MapR[64][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 32,
+          "anchor": "unsigned char far ExitMapB[64][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 35,
+          "anchor": "unsigned char far ExitMapR[64][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 42,
+          "anchor": "unsigned char far LifeA[8192] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 48,
+          "anchor": "unsigned char far LifeR[64][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 49,
+          "anchor": "unsigned char far AlistX[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 809,
+          "anchor": "SetMyLife(plane, x, y, life & 0x78, life & 7, 0xff);"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1544,
+          "anchor": "if (x >= 0 && x <= 63 && y >= 0 && y <= 63)"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 92,
+          "anchor": "MeMode = 2;"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 390,
+          "anchor": "AddAntToBList(x, y, amt, 2, 0);"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 398,
+          "anchor": "AddAntToRList(x, y, amt, 2, 0);"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 712,
+          "anchor": "ResetYellowVars(plane, SuserX, SuserY);"
+        }
+      ]
     }
   ]
 }

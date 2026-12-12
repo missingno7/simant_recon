@@ -83,6 +83,10 @@ class Layout:
             loc = row["address"]
             if not loc:
                 continue
+            # File-scope definitions joined into the export are not registered symbols.
+            # Their names are not unique across files, so vectors do not bind them.
+            if name not in symbols and row["size_bytes"].get("status") == "canonical_file_definition":
+                continue
             symbol = symbols[name]
             if (symbol["seg"], symbol["off"]) != (loc["segment"], loc["offset"]):
                 raise ValueError(f"{name}: symbol disagrees with semantic export")

@@ -16968,7 +16968,7 @@
           "bounds": {
             "kind": "caller_bounded",
             "received": "Nominal local-map callers supply surface=1 or nests=2/3; the surface branch is included.",
-            "outside": "Plane 0 is separately routed/normalized as documented; other raw plane integers are not validated uniformly and are not nominal UI choices. Do not infer rejection by every helper.",
+            "outside": "Experimental processExp excludes Yard. An ordinary held Edit click with Yard selected can send plane 0. See MagnifyMenu.yard-plane.",
             "schema_coverage": "exact",
             "citations": [
               {
@@ -16991,7 +16991,7 @@
             "red_nest": "MAP_PLANE_RED_NEST"
           },
           "restriction": {
-            "rule": "Local tile planes only. DOS plane 0 is the Yard view, not yard-patch coordinates: movement goals/exchange normalize it to surface; yard patch commands have a separate coordinate domain.",
+            "rule": "Experimental inspection takes local planes only. The ordinary Edit path can also pass plane 0 to MagnifyMenu using surface coordinates.",
             "citations": [
               {
                 "path": "src/ui/experiment_tools.c",
@@ -17234,7 +17234,7 @@
         }
       ],
       "effects": {
-        "rule": "Shows caste/egg, activity and load strings in WIN_MAGNIFY until held-button state ends. Empty tile returns -1.",
+        "rule": "Shows caste/egg, activity and load strings in WIN_MAGNIFY until held-button state ends. Empty tile returns -1. Ordinary Edit with plane 0 has no defined activity label. See MagnifyMenu.yard-plane.",
         "citations": [
           {
             "path": "src/ui/editor_menus.c",
@@ -21952,7 +21952,7 @@
         }
       ],
       "effects": {
-        "rule": "MakeBlkQueen at MeLocX+2, MeLocY, direction 2. The ordinary key dispatcher continues after cheat recognition.",
+        "rule": "MakeBlkQueen at MeLocX+2, MeLocY, direction 2. See CheatKeys.queen-right-edge for aliased reads and writes from column 62 onward. The ordinary key dispatcher continues after cheat recognition.",
         "citations": [
           {
             "path": "src/ui/cheats.c",
@@ -22055,7 +22055,7 @@
         }
       ],
       "effects": {
-        "rule": "MakeRedQueen at MeLocX+2, MeLocY, direction 2. The ordinary key dispatcher continues after cheat recognition.",
+        "rule": "MakeRedQueen at MeLocX+2, MeLocY, direction 2. See CheatKeys.queen-right-edge for aliased reads and writes from column 62 onward. The ordinary key dispatcher continues after cheat recognition.",
         "citations": [
           {
             "path": "src/ui/cheats.c",

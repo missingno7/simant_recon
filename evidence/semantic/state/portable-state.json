@@ -3,6 +3,7 @@
   "scope": "Foreground DoAntSim return to main under ideal-v1. Classes describe continuation contracts. A source access is evidence of use, not proof of liveness on every path. Machine storage may contain logical objects decoded separately below.",
   "classes": ["gameplay", "presentation", "pending", "input", "rng", "schedule", "machine"],
   "derive": {
+    "file_definition_override": "For additional export views only, apply these exceptions to the same category and group rules. Unresolved views default to machine. The checkpoint intervention census retains its historical domain.",
     "globals": "oracle.checkpoint.inventory uses export.global_topic and program data categories. Inherit group unless overridden. Readers are program read/address edges and their source, DOS operand or bound fixup citations. Keep write-only and no-reader status explicit.",
     "save": "Use save_record_table in table order, including crossing views. Saved bytes take precedence over their global aliases, then use unsaved_fragments. Live Life and runtime aliases share their primary class.",
     "omissions": "Join both verification/checkpoint-v1.json and verification/checkpoint-2.json by id. Identical intervention does not establish irrelevance.",
@@ -19,6 +20,18 @@
     "pure_presentation": "machine",
     "historical_ui_window": "machine",
     "audio_logic": "machine"
+  },
+  "file_definition_override": {
+    "presentation": [
+      "src/ui/history_window.c::shownGraphs", "src/ui/history_window.c::freeColors",
+      "src/ui/history_window.c::histColor", "src/ui/history_window.c::histShown",
+      "src/ui/history_window.c::graphColors", "g_1B62", "g_1B64", "g_2E04", "g_2E24", "g_2E26",
+      "src/ui/map_window.c::g_2994", "src/ui/yard_window.c::g_2A54",
+      "src/ui/view_commands.c::g_1960", "src/ui/view_commands.c::g_1984"
+    ],
+    "input": ["g_2CBE", "g_2D3A", "src/ui/experiment_menu.c::subMenus"],
+    "schedule": ["src/ui/view_dialog_helpers.c::g_8BA4"],
+    "machine": ["src/startup/game_session.c::g_2BD4"]
   },
   "override": {
     "presentation": [

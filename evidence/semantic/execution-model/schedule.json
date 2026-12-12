@@ -2251,7 +2251,7 @@
   "uncertainties": [
     {
       "id": "yard-stamp",
-      "summary": "main has no explicit initial stamp assignment. Original main disassembly is the authority for the first WaitedEnough argument. Do not prescribe an initial zero value for mode 3 redraw of a live process before the first stamp update.",
+      "summary": "See main.yard-stamp in presentation/effects.json for the reference launch and saved flag difference. The first stamp depends on the environment and DOS interrupt handler. Its value for other DOS hosts is unknown.",
       "disassembly": "python tools/context.py main",
       "citations": [
         {

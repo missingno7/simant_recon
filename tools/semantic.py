@@ -181,7 +181,48 @@ class Graph:
         ]
 
 
-def registry(program, manifest, syms):
+def backing_address(target, aliases, symbols):
+    bases = {(r["seg"], r["off"] - a["offset"]) for a in aliases
+             if a.get("kind") == "data" and a.get("target", "").lstrip("_") == target
+             and isinstance(a.get("offset"), int) and a["offset"] >= 0
+             and (r := symbols.get(a["alias"].lstrip("_")))}
+    return bases.pop() if len(bases) == 1 else None
+
+
+def file_definitions(program, manifest, syms):
+    """Join the declaration census to placed PUBDEF and private CodeView offsets."""
+    root = ROOT / "evidence/semantic/declarations"
+    definitions = {d["symbol"]: d for d in read_json(root / "inventory.json")["declarations"]
+                   if d["kind"] == "object" and d["role"] == "definition"
+                   and d["scope"] == "file" and d["name"] not in syms["data"]}
+    for key, group in read_json(root / "extents.json")["file_objects"].items():
+        module = manifest["modules"][key]
+        if (group["source_sha256"] != module["source_sha256"] or
+                hashlib.sha256((ROOT / module["source"]).read_bytes()).hexdigest() != group["source_sha256"]):
+            raise ValueError("stale file objects for " + key)
+        for ident, view in group["objects"].items():
+            decl = definitions.pop(ident)
+            place = module["placements"][view["segment"]]
+            if (decl["path"] != module["source"] or
+                    not 0 <= view["offset"] < view["offset"] + view["bytes"] <= place["size"]):
+                raise ValueError("invalid file object " + ident)
+            yield dict(id=ident, name=decl["name"], seg=place["seg"], off=place["off"] + view["offset"],
+                       registry="file_definition", module=key, view=view,
+                       grounding="Canonical file definition within a manifest placement")
+    # Source-owned communal backing a bank of registered interior slots.
+    for ident, decl in definitions.items():
+        base = backing_address(ident, program["aliases"], syms["data"])
+        sizes = {c["length"] for m in program["modules"] if m["source"] == decl["path"]
+                 for c in m.get("storage_contract", {}).get("communals", [])
+                 if c["name"] == "_" + ident}
+        if not base or len(sizes) != 1:
+            raise ValueError("unplaced file object " + ident)
+        yield dict(id=ident, name=decl["name"], seg=base[0], off=base[1],
+                   registry="file_definition", view=dict(segment="communal", bytes=sizes.pop()),
+                   grounding="Canonical communal and agreeing slot addresses in src/program.json")
+
+
+def registry(program, manifest, syms, *, file_objects=False):
     claims = {address(claim): (key, claim) for key, module in manifest["modules"].items()
               for claim in module["claims"] if not modules.is_data_claim(claim)}
     reviewed = {row["function"] for row in program["semantics"]}
@@ -247,6 +288,17 @@ def registry(program, manifest, syms):
             data[name] = dict(id=name, name=name, seg=row["seg"], off=row["off"],
                               registry="runtime", member=row["member"])
             at[(row["seg"], row["off"])].append(name)
+    if file_objects:
+        for row in file_definitions(program, manifest, syms):
+            name = row["id"]
+            if name in data or name in aliases:
+                raise ValueError("duplicate file object " + name)
+            data[name] = row
+            # Keep the existing operand binding for registered interior
+            # slots. Their source backing is joined by attach_storage_views.
+            address_key = row["seg"], row["off"]
+            if address_key not in at:
+                at[address_key].append(name)
     for name, target in aliases.items():
         seen = {name}
         while target in aliases and target not in seen:
@@ -379,7 +431,9 @@ def scan_source(graph, program, rows, by_name, data_names):
             continue
         src = csrc.Source(raw)
         src.typedefs.update(typedefs)
-        pointers = global_pointers(src, data_names)
+        local_names = {**data_names, **{name.split("::", 1)[1]: name for name in data_names
+                                      if name.startswith(module["source"] + "::")}}
+        pointers = global_pointers(src, local_names)
         try:
             parsed = {fn.name: fn for fn in src.functions()}
         except csrc.ParseError:
@@ -395,7 +449,7 @@ def scan_source(graph, program, rows, by_name, data_names):
             row["source_line"] = raw.count("\n", 0, fn.body.s) + 1
             row["source_empty"] = not fn.body.items
             bodies[ident] = fn
-            source_body(graph, ident, src, fn, by_name, data_names, pointers)
+            source_body(graph, ident, src, fn, by_name, local_names, pointers)
         parsed_units.append((module["source"], src, bodies))
     return parsed_units
 
@@ -500,7 +554,8 @@ def scan_callbacks(graph, parsed_units, program, rows, by_name, data_names, data
     # rather than duplicating a second list of backend functions here.
     start = data["gfx_set_attributes_hook"]
     slots = {r["off"] - start["off"]: name for name, r in data.items()
-             if r["seg"] == start["seg"] and 0 <= r["off"] - start["off"] < 100}
+             if r.get("registry") != "file_definition" and r["seg"] == start["seg"]
+             and 0 <= r["off"] - start["off"] < 100}
     asm_units = []
     copier_path = "src/platform/video/bios_bitmap.asm"
     copier = (ROOT / copier_path).read_text(encoding="latin1")
@@ -1077,14 +1132,14 @@ def category_boundaries(rows, data, edges):
     ]
 
 
-def build(verify_fixups=False, overrides_path=OVERRIDES, jobs=4):
+def build(verify_fixups=False, overrides_path=OVERRIDES, jobs=4, *, file_objects=False):
     program = read_json(ROOT / "src/program.json")
     manifest = modules.load_manifest()
     syms = symbols.load()
     overrides = read_json(overrides_path)
     if overrides.get("schema") != "simant-semantic-overrides-v1":
         raise ValueError("unrecognized classification overrides")
-    rows, entries, code_names, data, aliases, at = registry(program, manifest, syms)
+    rows, entries, code_names, data, aliases, at = registry(program, manifest, syms, file_objects=file_objects)
     data_names = {**{name: name for name in data}, **aliases}
     graph = Graph()
     module_rows = {row["key"]: row for row in program["modules"]}

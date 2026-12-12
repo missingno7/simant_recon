@@ -183,6 +183,69 @@ def runtime_views():
     return records
 
 
+def file_objects(module, rows):
+    """Bind definitions absent from the external symbol registry within a placed TU.
+
+    PUBDEF covers external linkage. MSC 6 CodeView kind 05 gives the private
+    symbol's contribution-relative offset through its own OMF relocation.
+    Never take offsets from the separate sizeof probe (it adds DATA).
+    """
+    path = module['source']
+    raw = (ROOT / path).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != module['source_sha256']:
+        raise ValueError('stale module: ' + path)
+    flags = module['flags']
+    debug = flags if '/Zi' in flags else flags + ['/Zi']
+
+    def compile_unit(options, suffix=''):
+        result = compiler.compile_c(raw.decode('latin1') + suffix, module['profile'], options)
+        if not result.ok:
+            raise ValueError(path + ': ' + result.log)
+        return OmfReader(communals=True).read(result.obj)
+
+    obj = compile_unit(debug)
+    original = obj if flags == debug else compile_unit(flags)
+    locations = {p['name'].removeprefix('_'): (p['segment'], p['offset']) for p in original.publics}
+    records = obj.segments['$$SYMBOLS']
+    refs = {f['offset']: f for f in obj.linker_fixups if f['segment'] == '$$SYMBOLS'
+            and f['target_kind'] == 'segment'}
+    pos = 0
+    while pos < len(records) and records[pos]:
+        end = pos + 1 + records[pos]
+        if records[pos+1] == 5 and pos+2 in refs:
+            ref = refs[pos+2]
+            name = bytes(records[pos+9:pos+9+records[pos+8]]).decode('latin1')
+            off = struct.unpack_from('<H', records, pos+2)[0] + ref['displacement']
+            if (any(row['name'] == name for row in rows) and
+                    locations.setdefault(name, (ref['target'], off)) != (ref['target'], off)):
+                raise ValueError(path + ': ambiguous data location ' + name)
+        pos = end
+
+    sizes = {r['name']: export.scalar_size(r['type']) for r in rows}
+    missing = [n for n, size in sizes.items() if not size]
+    if missing:
+        probe = compile_unit(flags, '\n' + '\n'.join(
+            f'unsigned near __extent_probe_{i} = sizeof({name});' for i, name in enumerate(missing)))
+        publics = {p['name']: p for p in probe.publics}
+        for i, name in enumerate(missing):
+            p = publics[f'___extent_probe_{i}']
+            sizes[name], = struct.unpack_from('<H', probe.segments[p['segment']], p['offset'])
+    result = {}
+    for row in rows:
+        name = row['name']
+        segment, offset = locations[name]
+        size = sizes[name]
+        placement = module['placements'][segment]
+        for unit in (original, obj):
+            definition = next(s for s in unit.segment_defs if s['name'] == segment)
+            if (definition['length'] != placement['size'] or
+                    unit.segments.get(segment) != original.segments.get(segment) or
+                    not 0 <= offset < offset + size <= placement['size']):
+                raise ValueError(path + ': inconsistent placement ' + name)
+        result[row['symbol']] = dict(segment=segment, offset=offset, bytes=size)
+    return dict(source_sha256=module['source_sha256'], objects=result)
+
+
 def build(jobs=4):
     inventory = export.read_json(ROOT / 'evidence/semantic/declarations/inventory.json')
     program = export.read_json(ROOT / 'src/program.json')
@@ -230,10 +293,22 @@ def build(jobs=4):
         records = [row for group in pool.map(measure, sorted(groups.items())) for row in group]
     records += assembly_views(program)
     records += runtime_views()
+    placed = export.read_json(ROOT / 'layout/manifest.json')['modules']
+    private = {}
+    for row in inventory['declarations']:
+        if (row['kind'] == 'object' and row['role'] == 'definition' and row['scope'] == 'file'
+                and row['name'] not in symbols):
+            key = modules[row['path']]['key']
+            if key in placed:
+                private.setdefault(key, []).append(row)
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        bindings = dict(zip(sorted(private), pool.map(
+            lambda key: file_objects(placed[key], private[key]), sorted(private))))
     return {'schema': 'simant-canonical-definition-extents-v1',
             'generator': 'tools/declaration_extents.py',
             'scope': 'Pinned MSC sizeof over unique current canonical C definitions, reviewed symbolic assembly emission/access views, and accepted pinned runtime-data views. Each non-C record states its extent verdict. No unknown historical allocation boundary, extern-only array size, next-symbol gap or candidate-derived expected bytes is inferred.',
-            'records': sorted(records, key=lambda row: row['name'])}
+            'records': sorted(records, key=lambda row: row['name']),
+            'file_objects': bindings}
 
 
 def main():
@@ -245,7 +320,8 @@ def main():
         OUTPUT.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8', newline='\n')
     elif OUTPUT.is_file() and result != export.read_json(OUTPUT):
         raise SystemExit('definition extents differ; regenerate with --write')
-    print(f'Measured {len(result["records"])} canonical definition extents')
+    count = sum(len(group['objects']) for group in result['file_objects'].values())
+    print(f'Measured {len(result["records"])} canonical definition extents and placed {count} additional file objects')
 
 
 if __name__ == '__main__':

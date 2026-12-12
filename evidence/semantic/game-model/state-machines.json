@@ -1699,6 +1699,101 @@
       "check": "python evidence/semantic/game-model/verify.py --original",
       "witness": "Experimental RandYard from SeedRRand clock samples 101. Paused with pictures off, use single kill on both surface entries and both black queen slots, place a red worker at (33,12), return to Quick at (32,12), double-click that worker and reopen Experimental before the next simulation. The menu clears the marker but preserves command 3 and MeMoveMe. The raider stays adjacent. DoAntSimY skips but DoAntMoveY fights. The fixture runs the original processEdit commands, menu switches and complete DoAntSim with selected camera and UI services supplied. A stack write hook checks the sole supplier. Final direction 2, LifeB[32][12]=42.",
       "draws": "Placement S(8) leaves S=45129. Before movement R(32), S limits 8,8,8,150,30, six masked 4, then 4,128,32,256,256,3,8,256,256,64 (exact primitives checked). R(10)=5 loses, six animation pairs masked S(2), S(8), then death S(5), final S=20694, R=0xc76393cf."
+    },
+    {
+      "id": "GetSM.invalid-scent",
+      "verdict": "excluded",
+      "rule": "For valid commands use slot 5 values 0..4 in BN, BT, RN, RT, A order. Outside x=0..63,y=0..31 return -1 first. Reject a malformed selector at command admission. A raw invalid in-grid call reads BP-2, the caller CS pushed by the far stack check at S22:3BBD:10EB (0x3BBD in the image-relative VM). This is not a sixth scent.",
+      "writers": [
+        "ExpSubStates[5] starts at 0 and is absent from SaveRec. DoExpMenu is the only direct writer. Opening the scent submenu restores the existing choice. HCEGANT window 13 has sticky proximity choices 2..6 only, so selecting one stores 0..4. Leaving a sticky item does not clear it. The original proximity dispatch retains all five selections when the pointer leaves. Removing the sticky bit in the supplied object flags yields -1, passing the low-byte >=2 guard and storing 253."
+      ],
+      "check": "python evidence/semantic/game-model/selectors.py",
+      "citations": [
+        {
+          "file": "src/simulation/tables.c",
+          "line": 241,
+          "anchor": "signed char far ExpSubStates[8] = {"
+        },
+        {
+          "file": "src/ui/experiment_menu.c",
+          "line": 104,
+          "anchor": "ExpSubStates[cur] = n - 2;"
+        },
+        {
+          "file": "src/ui/experiment_menu.c",
+          "line": 137,
+          "anchor": "_win_SetProxItem(ExpSubStates[cur] + openSub + 2);"
+        },
+        {
+          "file": "src/window/events.c",
+          "line": 145,
+          "anchor": "else if (lastProxObj != -1 && !(*(int far *)(win_ObjAddr(lastProxObj) + 0x24) & OBJ_FLAG_STICKY_SELECTION) && obj != lastProxObj) /* Known Obj.flags; earlier shared tag changes exact code or original declaration context is unresolved. */"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 783,
+          "anchor": "int far GetSM(int x, int y)"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 803,
+          "anchor": "v = PherMapA[x][y];"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 787,
+          "anchor": "if (!IsValidSLoc(x, y))"
+        }
+      ]
+    },
+    {
+      "id": "MagnifyMenu.yard-plane",
+      "verdict": "reachable",
+      "rule": "The Experimental processExp path excludes plane 0. Ordinary normal-tool Edit inspection can pass MapPlane=0 after a Yard menu command. Read LifeA and return -1 if zero. For occupied tiles skip all list lookups. S05:35F5:03B1 reads BP-2 left by the far stack check at 0262, i.e. the actual loaded CS of MagnifyMenu. At 0445..0458 index ModeStr with (4*CS) modulo 65536 added to its near offset in the same segment. The resulting far string pointer depends on load and heap contents. No valid activity label is established. For a portable logical inspection retain Life, caste/load, modal timing and return, leave activity unavailable and never dereference a host pointer from that index.",
+      "witness": "Full Game, normal tool, Graphic menu FD24 then a held single Edit object 4 click on a non-player surface worker at (2,3). ProcMenu selects plane 0. ProcEditEvent reaches MagnifyMenu and passes the string from ModeStr offset D7D4 (image-relative CS=35F5) to object 1D03. Window, resource and button services supplied. Empty, Experimental and local-plane controls and two stack fills distinguish the branch.",
+      "check": "python evidence/semantic/game-model/selectors.py",
+      "citations": [
+        {
+          "file": "src/ui/game_menu.c",
+          "line": 156,
+          "anchor": "SetMapPlane(MAP_PLANE_YARD);"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 563,
+          "anchor": "processEdit(event);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 123,
+          "anchor": "if (myButton() == 1 && MagnifyMenu(x, y, MapPlane) >= 0)"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 59,
+          "anchor": "if (MapPlane) {"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 113,
+          "anchor": "MagnifyMenu(x, y, MapPlane);"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 178,
+          "anchor": "t = LifeA[x][y];"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 220,
+          "anchor": "win_PrintfAtObj(OBJ_MAGNIFY_ACTIVITY, ModeStr[k]);"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 202,
+          "anchor": "if ((i = FindInAList(x, y)) >= 0)"
+        }
+      ]
     }
   ]
 }
