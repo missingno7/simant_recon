@@ -90,6 +90,103 @@ def grid(side):
         assert vm.read(life+76, 1) == bytes([head if capacity == 499 else 0])
 
 
+def follow_pair(side):
+    """Trace both directions of the partner check and the load-time deposits."""
+    vm = machine('CheatKeys')
+    sim = b.symbol('DoAntSim'+side)
+    if sim['unit'] != 'root':
+        vector = b.match.vector_for(sim['unit'], sim['seg'], sim['off'])
+        sim = dict(seg=b.exe.MANAGER_SEG, off=vector.offset)
+    loader = machine('DoLoadInitializations')
+    life = addr('LifeR' if side == 'B' else 'AlistX')
+    head = 98 if side == 'B' else 226
+    visits = []
+
+    def watch(cpu, kind, a, size, value, user):
+        if user.active:
+            assert size == 1
+            visits.append((a, None if kind == b.uc.UC_MEM_READ else value))
+
+    for guest in (vm, loader):
+        guest.cpu.hook_add(b.uc.UC_HOOK_MEM_READ | b.uc.UC_HOOK_MEM_WRITE, watch,
+                           user_data=guest, begin=life-64, end=life+4223)
+    for x, y in product((62, 63, 64), (0, 12, 63)):
+        h = life + (x-62)*64 + y
+        t = h-64
+        keys(vm, side, stores(MeLocX=x, MeLocY=y, MeMode=2, Cycle=1,
+                              simulation_lfsr_state=12345))
+        assert vm.read(h, 1) == bytes([head]) and vm.read(t, 1) == bytes([head+8])
+        # A stale head byte forces LostHead to consult the list. The tail
+        # still survives and the head repairs its own byte later in this pass.
+        for stale in (False, True):
+            if stale:
+                vm.write(h, b'\0')
+            visits.clear()
+            vm.run(b.Case('pair', callbacks={'FindIn'+side+'List': b.Callback(3)}),
+                   preserve=True, original_entry=sim)
+            assert visits == [(t, head+8), (h, None), (t, None), (h, head)], visits
+            assert [r['args'] for r in vm.raw_trace] == ([[x+2, y, head]] if stale else [])
+        # DoLoadInitializations clears all grids before the three descending
+        # walks. AlistX is outside the cleared region. Suppress UI and census.
+        visits.clear()
+        cb = {n: b.Callback(0, lambda *_: 0) for n in
+              ('OverlayTileSet', 'FullCount', 'SetDefaultWindows', 'CenterEdit', 'SetDefaultWindPrompt')}
+        fields = ['ListIndex'+side, *(side+'list'+f for f in 'XYT')]
+        writes = stores(MeMode=2) + [(addr(n), vm.read(addr(n), 2)) for n in fields]
+        loader.run(b.Case('load', writes=writes, callbacks=cb))
+        # The inclusive red walk writes even its unused zero slot at (0,0).
+        deposits = [(t, head+8), (h, head)]
+        if side == 'B':
+            deposits.append((life, 0))
+        assert visits[-len(deposits):] == deposits, visits
+        for a in (h, t):
+            assert loader.read(a, 1) == bytes([dict(deposits)[a]])
+
+    # One free slot. An absent tail kills the head unless its byte already
+    # matches, even when the matching byte belongs to an inactive AlistX slot.
+    for match in (False, True):
+        keys(vm, side, stores(MeLocX=63, MeLocY=12, simulation_lfsr_state=1) +
+             [(addr('ListIndex'+side), w(499)), (life+12, bytes([head+8 if match else 0]))])
+        visits.clear()
+        vm.run(b.Case('head only'), preserve=True, original_entry=sim)
+        assert visits == [(life+12, None), (life+76, head if match else 0)], visits
+        assert vm.read(addr(side+'listT')+499, 1) == bytes([head if match else 0])
+        assert vm.word(addr('BlkQueens' if side == 'B' else 'RedQueens')) == int(match)
+
+    # S=8 makes the third draw hit the head's S(64) gate. Only a head at
+    # 64 can reach column 63. West steps onto its own tail, then clears it.
+    for x in (62, 63, 64, 127):
+        writes = stores(MeLocX=x, MeLocY=12, Cycle=1, simulation_lfsr_state=8)
+        writes += [(addr(n+side), w(v)) for n, v in
+                   [('TileMassX', 63), ('TileMassY', 12), ('Health', 100)]]
+        keys(vm, side, writes)
+        visits.clear()
+        vm.run(b.Case('move', callbacks={'QueenMove'+side: b.Callback(3)}),
+               preserve=True, original_entry=sim)
+        assert vm.raw_trace == [dict(name='QueenMove'+side, args=[x+2, 12, head])]
+        h = life + (x-62)*64 + 12
+        t = h-64
+        if x == 62:
+            assert [(a, v) for a, v in visits if v is not None] == [
+                (t, head+8), (t, head+4), (h, 0), (t, 0), (h, head+12)]
+            assert vm.read(addr(side+'listX'), 2) == bytes([63, 64])
+            assert vm.read(addr(side+'listT'), 2) == bytes([head+4, head+12])
+        else:
+            assert visits == [(t, head+8), (h, None), (t, None), (h, head)]
+            assert vm.read(addr(side+'listX'), 2) == bytes([x+2, x+1])
+
+    # Same gate at zero health. The head clears its byte before the
+    # notice, without checking the tail that already ran this pass.
+    keys(vm, side, stores(MeLocX=64, MeLocY=12, Cycle=1, simulation_lfsr_state=8) +
+         [(addr('Health'+side), w(0))])
+    visits.clear()
+    vm.run(b.Case('starve', callbacks={'PictStrnDialog': b.Callback(3, lambda *_: 0)}),
+           preserve=True, original_entry=sim)
+    assert visits == [(life+76, head+8), (life+140, None), (life+140, 0)]
+    assert vm.read(addr(side+'listT'), 2) == bytes([0, head+8])
+    assert [r['name'] for r in vm.raw_trace] == ['PictStrnDialog']
+
+
 def crossing():
     # Seed 16 makes the first two draws 32 and 64 (S(64)==0).
     for y in (53, 54, 63):
@@ -147,7 +244,9 @@ def placement():
 if __name__ == '__main__':
     for color in 'BR':
         grid(color)
+        follow_pair(color)
     crossing()
     placement()
-    print('PASS 768 edge traces, list-capacity controls, black connections, 14 player-state paths')
+    print('PASS 768 edge traces, queen simulation and reload, list-capacity controls, '
+          'black connections, 14 player-state paths')
 

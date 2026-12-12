@@ -1,0 +1,31 @@
+{
+  "profile": "logical-v2",
+  "description": "Switch Quick Edit to the surface while yellow stays in the black nest. Walk to (66,32) after checking red occupancy at (2,32).",
+  "steps": 3,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "plane",
+      "plane": "surface",
+      "after_step": 0
+    },
+    {
+      "command": "walk",
+      "x": 66,
+      "y": 32,
+      "after_step": 0
+    }
+  ]
+}

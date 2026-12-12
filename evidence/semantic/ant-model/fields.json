@@ -174,7 +174,7 @@
     {
       "meaning": "surface list horizontal tile coordinate, indexed by list slot; not an ant identity.",
       "units": "tiles",
-      "valid_range": "0..127 surface; 0..63 nest",
+      "valid_range": "Normally 0..127. CheatKeys.queen-right-edge can overwrite even inactive slots through LifeR, including 226 and 234 for a red queen.",
       "sentinels": {},
       "initialization_and_lifetime": "Initialized to zero in maps_lists.c. AddAntToAList writes all five fields then increments count. Compaction copies live records and leaves tail residue; SaveRec saves 1000 of 1001 storage slots. ClrArrays clears T/M/S through saved extent, not X/Y or extra slot. Load restores saved bytes and reconstructs Life maps; no stable identity survives compaction.",
       "citations": [
@@ -3081,7 +3081,7 @@
     {
       "meaning": "black nest list horizontal tile coordinate, indexed by list slot; not an ant identity.",
       "units": "tiles",
-      "valid_range": "0..127 surface; 0..63 nest",
+      "valid_range": "Normally 0..63. CheatKeys.queen-right-edge also stores columns through 129 for a queen head or 128 for a tail. Apply the DOS byte windows on simulation and load.",
       "sentinels": {},
       "initialization_and_lifetime": "Initialized to zero in maps_lists.c. AddAntToBList writes all five fields then increments count. Compaction copies live records and leaves tail residue; SaveRec saves 500 of 501 storage slots. ClrArrays clears T/M/S through saved extent, not X/Y or extra slot. Load restores saved bytes and reconstructs Life maps; no stable identity survives compaction.",
       "citations": [
@@ -5086,7 +5086,7 @@
     {
       "meaning": "red nest list horizontal tile coordinate, indexed by list slot; not an ant identity.",
       "units": "tiles",
-      "valid_range": "0..127 surface; 0..63 nest",
+      "valid_range": "Normally 0..63. CheatKeys.queen-right-edge also stores columns through 129 for a queen head or 128 for a tail. Apply the DOS byte windows on simulation and load.",
       "sentinels": {},
       "initialization_and_lifetime": "Initialized to zero in maps_lists.c. AddAntToRList writes all five fields then increments count. Compaction copies live records and leaves tail residue; SaveRec saves 500 of 501 storage slots. ClrArrays clears T/M/S through saved extent, not X/Y or extra slot. Load restores saved bytes and reconstructs Life maps; no stable identity survives compaction.",
       "citations": [

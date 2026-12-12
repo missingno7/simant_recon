@@ -340,6 +340,41 @@ ordinal continues across reload even when saved game time goes backwards.
 For example, after loading a carried egg in `brood-carry`, observation 367
 has game time 354 and the player is carrying the egg again.
 
+### Directed edge conditions
+
+The [adjacency registry](../evidence/semantic/adjacency/classification.json)
+gives the byte mappings and the original-machine checks for these cases.
+
+* `cheat-black-queen-edge` and `cheat-red-queen-edge` start in Experimental.
+  At step 1 each new pair occupies list columns 66 and 65. Save after 2,
+  reload after 4 and observe game time 3 at step 5. The black spills appear
+  in red occupancy. The red spills affect inactive surface X slots 160 and
+  96 in the guest save, outside the live snapshot projection.
+* `cheat-queen-crossing` creates heads at 64 and 65 while yellow crosses
+  the surface. Both pairs survive reload. At step 188 the black head turns
+  west onto the old tail at (63,32). Clearing the old tail leaves that
+  cell empty until step 189. The list still has the head, so the partner
+  check succeeds and the head writes its byte back.
+* `walk-across-planes` selects Surface at startup. `walk-from-red-nest`
+  selects it after step 111 of an attack. Both leave yellow inside a nest
+  and set the surface goal (66,32) six ticks later.
+* `load-yard-over-map` saves Yard with the red queen missing from the list
+  but still counted. Map is in front at load entry (T=1873). The first
+  census picture closes over Map and the content hook redirects to Yard.
+  Both `SetYardMode` and `MapToYard` swap and draw Yard before
+  `SetDefaultWindows` restores Map. The load returns paused at T=2413
+  with Edit, Map, Behavior and Caste in front-to-back order. After unpause
+  the winning chooser runs at T=4213. Snapshot 2 sees the next Quick game.
+
+The ordinary first-hit log records `MapToYard` at step 1. Several draw
+hooks already ran at startup. To check their order again during the load,
+run `python evidence/semantic/scheduling/load_yard.py --observer RECEIPT
+--out FRESH_WORKER_DIRECTORY`. This original-only diagnostic queues
+successive visits at the same guest entries and checks the standard
+snapshot, schedule, trace and invariant digests.
+
+### Suite verification
+
 The suite discovers every JSON recipe. It compares the complete original,
 repeat and canonical streams, then checks the tracked digests. Use
 `--write-expected` when adding cases. It writes only after the whole suite

@@ -182,9 +182,7 @@ class LogicalTest(unittest.TestCase):
                     logical.schedule(scenario, trace)
 
 
-@unittest.skipUnless((HANDOFF / "rain-drowning/logical-hits.log").is_file() and
-                     (HANDOFF / "results.json").is_file(), "requires local directed DOS handoff")
-class EncounterTest(unittest.TestCase):
+class CaptureChecks:
     """Check that the intended situations occurred, independently of digest equality."""
 
     def samples(self, name, *ticks):
@@ -193,6 +191,83 @@ class EncounterTest(unittest.TestCase):
         with source.open() as stream:
             return [json.loads(line) for i, line in enumerate(stream, 1) if i in ticks]
 
+    def hits(self, case, step, *functions):
+        source = HANDOFF / case / "logical-hits.log"
+        self.assertEqual(logical.capture.sha(source), json.loads(EXPECTED.read_text())[case]["original_hits_sha256"])
+        lines = set(source.read_text().splitlines())
+        for name in functions:
+            self.assertIn(f"{step} fn:{name}", lines)
+
+
+@unittest.skipUnless((HANDOFF / "load-yard-over-map/schedule.json").is_file(), "requires edge captures")
+class EdgeTest(CaptureChecks, unittest.TestCase):
+    def commands(self, case):
+        path = HANDOFF / case / "schedule.json"
+        self.assertEqual(logical.capture.sha(path), json.loads(EXPECTED.read_text())[case]["schedule_sha256"])
+        return json.loads(path.read_text())["commands"]
+
+    def test_outlying_queens_survive_reload(self):
+        for color, make in (("black", "MakeBlkQueen"), ("red", "MakeRedQueen")):
+            case = f"cheat-{color}-queen-edge"
+            self.hits(case, 0, "CheatKeys", make)
+            self.hits(case, 4, "LoadGame", "DoLoadInitializations")
+            frames = self.samples(case, *range(1, 21))
+            self.assertEqual([s["clocks"]["game_time"] for s in frames[3:5]], [4, 3])
+            for s in frames:
+                pair = s["ants"][color + "_nest"][2:4]
+                self.assertEqual([(a["x"], a["y"], a["caste"], a["mode"], a["direction"]) for a in pair],
+                                 [(66, 32, 12, 9, "E"), (65, 32, 13, 9, "E")])
+                if color == "black":
+                    red = s["world"]["life"]["red_nest"]
+                    self.assertEqual((red[2][32], red[1][32]), (98, 106))
+
+    @unittest.skipUnless((HANDOFF / "cheat-queen-crossing/schedule.json").is_file(), "requires queen crossing")
+    def test_westward_queen_reversal(self):
+        case = "cheat-queen-crossing"
+        self.hits(case, 52, "CheatKeys")
+        self.hits(case, 56, "DoLoadInitializations")
+        left, right, pair, loaded, before, turn, restored = self.samples(case, 52, 53, 54, 57, 187, 188, 189)
+        self.assertEqual([(s["player"]["plane"], s["player"]["x"]) for s in (left, right)], [(1, 62), (1, 63)])
+        for s in (pair, loaded, before, turn, restored):
+            red = s["ants"]["red_nest"][5:7]
+            self.assertEqual([(a["x"], a["y"]) for a in red], [(65, 32), (64, 32)])
+        for s, expected in ((before, [(64, "E"), (63, "E")]), (turn, [(63, "W"), (64, "W")])):
+            black = s["ants"]["black_nest"][5:7]
+            self.assertEqual([(a["x"], a["direction"]) for a in black], expected)
+        life = [s["world"]["life"] for s in (before, turn, restored)]
+        self.assertEqual([(g["black_nest"][63][32], g["red_nest"][0][32]) for g in life],
+                         [(106, 98), (0, 110), (102, 110)])
+
+    def test_surface_click_from_either_nest(self):
+        for case, nest in (("walk-across-planes", 2), ("walk-from-red-nest", 3)):
+            plane, walk = self.commands(case)[-2:]
+            for cmd in (plane, walk):
+                state = cmd["result"]
+                self.assertEqual((state["MapPlane"], state["MePlane"]), (1, nest))
+            self.assertEqual(walk["end"] - walk["start"], 6)
+            self.assertEqual([walk["result"][k] for k in ("MeCmd", "MeMoveMe", "MeGoalPlane", "MeGoalX", "MeGoalY")],
+                             [0, 1, 1, 66, 32])
+        self.hits("walk-across-planes", 0, "processEdit", "IsItYellow", "SetGoalsY")
+
+    def test_yard_load_over_open_map(self):
+        case = "load-yard-over-map"
+        saved, reset = self.samples(case, 1, 2)
+        self.assertEqual((saved["game"]["map_mode"], reset["game"]["type"]), (0, 1))
+        self.assertEqual(saved["colonies"]["red"]["population_by_caste"][5], 1)
+        self.assertFalse(any(a and a["caste"] == 12 for a in saved["ants"]["red_nest"]))
+        save, opened, load, pause, choice = self.commands(case)[-5:]
+        self.assertEqual(save["result"]["windows"], ["yard", "edit", "behavior", "caste"])
+        self.assertEqual(opened["result"]["windows"], ["map", "edit", "behavior", "caste"])
+        self.assertEqual(load["result"]["windows"], ["edit", "map", "behavior", "caste"])
+        self.assertEqual((load["result"]["GamePaused"], pause["result"]["GamePaused"]), (1, 0))
+        self.assertEqual((load["start"], load["end"]), (1873, 2413))
+        self.assertEqual(choice["outcome"], dict(black_won=True, chooser_tick=4213))
+        self.hits(case, 1, "LoadGame", "DoLoadInitializations", "FullCount", "MapToYard")
+
+
+@unittest.skipUnless((HANDOFF / "rain-drowning/logical-hits.log").is_file() and
+                     (HANDOFF / "results.json").is_file(), "requires local directed DOS handoff")
+class EncounterTest(CaptureChecks, unittest.TestCase):
     def test_water_at_death_and_rebirth(self):
         for case, tick, submerged in (("rain-drowning", 240, True), ("rain-starvation", 286, False)):
             before, after = self.samples(case, tick, tick + 1)
@@ -223,14 +298,6 @@ class EncounterTest(unittest.TestCase):
             self.assertEqual(logical.capture.sha(path), json.loads(EXPECTED.read_text())[case]["schedule_sha256"])
             armed = json.loads(path.read_text())["commands"][-1]
             self.assertIs(armed["outcome"]["black_won"], won)
-
-
-    def hits(self, case, step, *functions):
-        source = HANDOFF / case / "logical-hits.log"
-        self.assertEqual(logical.capture.sha(source), json.loads(EXPECTED.read_text())[case]["original_hits_sha256"])
-        lines = set(source.read_text().splitlines())
-        for name in functions:
-            self.assertIn(f"{step} fn:{name}", lines)
 
     @unittest.skipUnless((HANDOFF / "full-victory/schedule.json").is_file(), "requires Full victory")
     def test_full_victory_before_the_world_resets(self):

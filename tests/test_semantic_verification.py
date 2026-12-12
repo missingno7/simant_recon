@@ -112,6 +112,21 @@ class StatisticsTests(unittest.TestCase):
 
 
 class InvariantTests(unittest.TestCase):
+    def test_only_queen_spills_extend_nest_columns(self):
+        for color in ("black", "red"):
+            nest = color + "_nest"
+            head = dict(colony=color, mode=9, caste=12, direction="E", x=66, y=32)
+            for x in (64, 65, 66, 129):
+                self.assertTrue(invariants.live_position(nest, dict(head, x=x)))
+            for change in (dict(x=130), dict(x=64.0), dict(y=64), dict(y=-1),
+                           dict(mode=1), dict(caste=2), dict(direction="W"),
+                           dict(caste=13, x=129), dict(x=65, caste=13, direction="W")):
+                self.assertFalse(invariants.live_position(nest, {**head, **change}), change)
+            self.assertTrue(invariants.live_position(nest, dict(head, caste=13, x=64, direction="W")))
+            self.assertFalse(invariants.live_position("surface", dict(head, x=128)))
+            self.assertFalse(invariants.live_position(
+                "black_nest" if color == "red" else "red_nest", head))
+
     def test_egg_sentinel_and_stale_census(self):
         snapshot = row()
         self.assertEqual(invariants.census(snapshot)["black"], [0, 1, 0, 0, 0, 0])

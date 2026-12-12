@@ -608,7 +608,7 @@
         }
       ],
       "effects": {
-        "rule": "Reads 307 SaveRec ranges after RandYard reset; failures can leave partial state and GAME_TYPE_INVALID. Success forces pause, rebuilds Life grids, census and windows. Live RNG states are not restored.",
+        "rule": "Reads 307 SaveRec ranges after RandYard reset; failures can leave partial state and GAME_TYPE_INVALID. Success forces pause, rebuilds Life grids, census and windows. Live RNG states are not restored. In load-yard-over-map, a census picture closes with saved MapMode=0 and Map open. win_DrawMapWindow calls MapToYard before SetDefaultWindows restores Map. The load returns paused with Edit in front.",
         "citations": [
           {
             "path": "src/ui/save_load.c",
@@ -9576,12 +9576,18 @@
         }
       ],
       "effects": {
-        "rule": "Sets MeGoalPlane/X/Y, MeCrazyCnt=-2, MeCmd=0, MeMoveMe=1. Movement, hazards, food, automatic nest transitions, health and scents occur in following steps.",
+        "rule": "First processEdit tests the clicked coordinates on MePlane. For a surface click at x>=64 from a nest see processEdit.cross-plane-walk. A 254 or 255 alias centers on release and returns without setting a goal. Otherwise, after menu handling, the walk sets MeGoalPlane/X/Y, MeCrazyCnt=-2, MeCmd=0, MeMoveMe=1. Movement, hazards, food, automatic nest transitions, health and scents occur in following steps.",
         "citations": [
           {
             "path": "src/ui/yellow_commands.c",
             "line": 81,
             "anchor": "void far processEdit(struct Event far *ePtr)",
+            "function": "processEdit"
+          },
+          {
+            "path": "src/ui/yellow_commands.c",
+            "line": 115,
+            "anchor": "if (IsItYellow(MePlane, x, y) == 1) {",
             "function": "processEdit"
           },
           {
@@ -21952,7 +21958,7 @@
         }
       ],
       "effects": {
-        "rule": "MakeBlkQueen at MeLocX+2, MeLocY, direction 2. See CheatKeys.queen-right-edge for aliased reads and writes from column 62 onward. The ordinary key dispatcher continues after cheat recognition.",
+        "rule": "MakeBlkQueen at MeLocX+2, MeLocY, direction 2. At MeLocX>=62 a successful append stores the outlying column. Simulation and load still access the aliased Life bytes (LifeR for columns 64..66). See CheatKeys.queen-right-edge. The ordinary key dispatcher continues after cheat recognition.",
         "citations": [
           {
             "path": "src/ui/cheats.c",
@@ -22055,7 +22061,7 @@
         }
       ],
       "effects": {
-        "rule": "MakeRedQueen at MeLocX+2, MeLocY, direction 2. See CheatKeys.queen-right-edge for aliased reads and writes from column 62 onward. The ordinary key dispatcher continues after cheat recognition.",
+        "rule": "MakeRedQueen at MeLocX+2, MeLocY, direction 2. At MeLocX>=62 a successful append stores the outlying column. Simulation and load still access the aliased Life bytes (AlistX for columns 64..66). See CheatKeys.queen-right-edge. The ordinary key dispatcher continues after cheat recognition.",
         "citations": [
           {
             "path": "src/ui/cheats.c",

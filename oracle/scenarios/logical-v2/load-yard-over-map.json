@@ -1,0 +1,56 @@
+{
+  "profile": "logical-v2",
+  "description": "Kill the Quick red colony, save Yard after one step, open Map and reload. Follow the census picture dismissal through restored windows, unpause and choose Quick after victory.",
+  "steps": 2,
+  "seeds": {
+    "S": 5,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "cheat",
+      "name": "kill_red_colony",
+      "after_step": 0
+    },
+    {
+      "command": "open",
+      "window": "yard",
+      "after_step": 0
+    },
+    {
+      "command": "save",
+      "path": "A.ANT",
+      "after_step": 1
+    },
+    {
+      "command": "open",
+      "window": "map",
+      "after_step": 1
+    },
+    {
+      "command": "load",
+      "path": "A.ANT",
+      "discard": true,
+      "after_step": 1
+    },
+    {
+      "command": "pause",
+      "after_step": 1
+    },
+    {
+      "command": "new_game",
+      "game": "quick",
+      "on_game_over": true,
+      "after_step": 1
+    }
+  ]
+}

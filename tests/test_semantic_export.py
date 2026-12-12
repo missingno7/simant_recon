@@ -125,6 +125,18 @@ class SemanticExport(unittest.TestCase):
                 self.assertEqual((span["first"], span["global_id"], span["byte_index"]),
                                  (4096, successor, 0))
                 self.assertGreaterEqual(span["last"], 4223)
+        walk = cases["processEdit.cross-plane-walk"]
+        self.assertEqual(walk["verdict"], "reachable")
+        for window in walk["byte_windows"]:
+            base = window["base"]
+            spans = window["ranges"]
+            self.assertEqual((window["first"], window["last"]), (4096, 8191))
+            for offset in range(4096, 8192):
+                block, slot = divmod(offset - 4096, 1001)
+                expected = ("LifeR", offset - 4096) if base == "LifeB" else ("Alist" + "XYMTS"[block], slot)
+                for ranges in (spans, windows[base]):
+                    self.assertEqual([(r["global_id"], r["byte_index"] + offset - r["first"])
+                                      for r in ranges if r["first"] <= offset <= r["last"]], [expected])
 
     def test_file_definitions_are_complete_and_match_image(self):
         import runpy

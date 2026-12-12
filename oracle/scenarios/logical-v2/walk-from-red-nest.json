@@ -1,0 +1,47 @@
+{
+  "profile": "logical-v2",
+  "description": "Follow an attack to the red nest entrance. Switch Edit to the surface and walk to (66,32) while yellow is still inside the red nest.",
+  "steps": 114,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "plane",
+      "after_step": 1,
+      "plane": "red_nest"
+    },
+    {
+      "command": "attack",
+      "after_step": 2,
+      "x": 41,
+      "y": 11
+    },
+    {
+      "command": "plane",
+      "plane": "surface",
+      "after_step": 111
+    },
+    {
+      "command": "walk",
+      "x": 66,
+      "y": 32,
+      "after_step": 111
+    }
+  ]
+}

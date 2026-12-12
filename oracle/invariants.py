@@ -41,6 +41,25 @@ def integer(value, low, high):
     return type(value) is int and low <= value <= high
 
 
+def live_position(plane, ant):
+    """Check list coordinates, including CheatKeys.queen-right-edge."""
+    x = ant["x"]
+    if not integer(ant["y"], 0, 63):
+        return False
+    if plane == "surface":
+        return integer(x, 0, 127)
+    if integer(x, 0, 63):
+        return True
+    # The cheat accepts even surface coordinates. A head starts at p+2
+    # and a tail at p+1. A westward return from 64 leaves the tail at 64.
+    if ant["mode"] != 9 or plane != ant["colony"] + "_nest":
+        return False
+    if ant["direction"] == "E" and ant["caste"] in (12, 13):
+        return integer(x, 64, 129 if ant["caste"] == 12 else 128)
+    return (ant["caste"] == 13 and integer(x, 64, 64)
+            and ant["direction"] in ("SW", "W", "NW"))
+
+
 def census(snapshot):
     counts = {colony: Counter() for colony in ("black", "red")}
     for row in snapshot["ants"].values():
@@ -66,7 +85,7 @@ def check(snapshot):
                 continue
             path = f"ants.{plane}[{i}]"
             coordinate = [ant["x"], ant["y"]]
-            yield "live_position", path, integer(ant["x"], 0, width - 1) and integer(ant["y"], 0, 63), coordinate
+            yield "live_position", path, live_position(plane, ant), coordinate
             live = (ant["colony"] != "black" or ant["caste"] != 0 or bool(ant["egg_age"])
                     or bool(ant["fight_frame"]))
             yield "tombstone_projection", path, live and ant["plane"] == plane, ant

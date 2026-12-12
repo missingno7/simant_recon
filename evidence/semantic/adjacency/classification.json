@@ -2742,7 +2742,7 @@
     {
       "id": "CheatKeys.queen-right-edge",
       "verdict": "reachable",
-      "rule": "Use shared bytes in DOS order. For player (p,y), dig (p+2,y), (p+1,y), (p,y), then append head and tail at the first two coordinates. For each column c use byte offset 64*c+y, including c=64 and 65. At p=62 only the head spills to offset y in the next table. At p=63 the head spills to 64+y and the tail to y. The third dig stays in bounds for both. All rows 0..63 follow this rule. Do not clip coordinates, wrap to column zero of the same table or drop an inactive list byte.",
+      "rule": "Use shared bytes in DOS order. For player (p,y) at p=62 or 63, dig (p+2,y), (p+1,y), (p,y), then attempt to append head and tail at the first two coordinates. For each column c use byte offset 64*c+y, including c=64 and 65. At p=62 only the head spills to offset y in the next table. At p=63 the head spills to 64+y and the tail to y. The third dig stays in bounds for both. All rows 0..63 follow this rule. Do not clip coordinates, wrap to column zero of the same table or drop an inactive list byte. The cheat also accepts surface p through 127. Use the byte_windows for each access, including later simulation and load. In particular p=64 gives head 66 and tail 65.",
       "targets": {
         "qeen": {
           "MapB": "MapR",
@@ -2756,10 +2756,14 @@
         }
       },
       "terrain": "Read the aliased Map byte first. Only 32..46 writes S(8) and updates the digging side totals, count and centroid with the original coordinates. For black dirt at y>=54 also roll S(64). Zero writes 20, runs DigTileR at the same coordinates (including its ExitMapB terrain and LifeA exit aliases), then stores 20 through MapR. Smooth N,E,S,W before fixing each exit. Smoothing rejects x>63 but the west neighbour of 64 is valid. In-range digs still smooth, including the row-zero negative-row case.",
-      "exits": "Every dig stores ExitMap. At y=0,1 reread the post-dig Map byte and store 255 for 24, else 254. At y=2..63 take max valid neighbour minus one floored at zero. Column 64 reads only column 63 at y-1,y and y+1 if in range. Column 65 has no valid neighbours and writes zero. This uses the current table before the next dig.",
+      "exits": "Every dig stores ExitMap. At y=0,1 reread the post-dig Map byte and store 255 for 24, else 254. At y=2..63 take max valid neighbour minus one floored at zero. Column 64 reads only column 63 at y-1,y and y+1 if in range. Columns 65 and above have no valid neighbours and writes zero. This uses the current table before the next dig.",
       "lists": "Each accepted append writes X,Y,M=9,T,S=0, then Life=T and increments ListIndex. T is 98 then 106 for black, 226 then 234 for red. At count 499 only the head fits, at 500 neither fits. Always increment the side queen count. MapR, both exit maps and the affected AlistX bytes are saved. LifeR and LifeA are live occupancy. Windows also cover wider surface positions through p=127.",
+      "targets_scope": "The targets above are the first successors. For larger offsets use the exported ranges. For any nest Life access with c=64..66 let k=64*(c-64)+y. LifeB reads or writes LifeR[c-64][y], LifeR reads or writes AlistX[k]. For wider positions the same rule as processEdit.cross-plane-walk continues through c=127. At c=128,129 LifeB reaches AlistX[k-4096] and LifeR reaches AlistS[k-4004]. These are live bytes even if an affected surface slot is inactive. An active slot can have its coordinate or other field corrupted.",
+      "simulation": "The list stores the actual column. live_position is a snapshot check, with no corresponding DOS bounds gate. DoAntSimB then DoAntSimR visit nonzero T in descending slot order. For an intact east-facing mode-9 pair the tail writes its own T, then if queens>0 reads the head byte one east. Unless starvation or a successful move intervenes the head reads the tail byte one west and writes its own T. LostHead and LostTail accept either a matching byte or an exact X,Y,T list match. Failure decrements queens and zeros that segment in both list and occupancy. Thus a lone head at initial count 499 can survive a missing list tail if the byte already matches. Egg placement behind the tail requires InNestBounds.",
+      "movement": "Each resident segment consumes S(256). If the head draws zero on S(64), zero health clears the head T and its Life byte before the starvation notice. Otherwise try to move. From x>=65 no single step can enter the nest. GetBestDir returns -2 for a distinct goal and QueenMove draws S(8). From 64 a westward move can return to 63. On success QueenMove clears the old tail cell and moves a matching list tail to the old head cell. A straight west reversal clears the newly written head byte at 63, leaving the head in the list and the west-facing tail at 64.",
+      "load": "Clear all three life grids first. Replay A, B, R in that order, each from ListIndex down through zero inclusive, writing even zero T. Thus red deposits can overwrite black spills (including the unused red slot at 0,0), and red spills write AlistX after the surface rebuild. Restore the player only in mode 0, then run FullCount and SetDefaultWindows.",
       "reachability": "The ordinary key pump tests CheatKeys before shortcuts, without plane, mode, pause, view or game-type gates. A worker exchange can occupy either column on surface (1) or either nest (2,3). Experimental placement admits nest columns 62 and 63 below the entrance row. Returning to Quick permits body transfer. Row zero can come from surface coordinates. A controlled spider supplies surface coordinates. The verifier also exchanges into a nearby spider on the surface and switches each worker case to Experimental through Edit object 7 before dispatching QEEN. Quick to Experimental removes the marker but retains the coordinates in mode 2. Fresh Experimental starts at (64,32). Yard view 0 is not a separate player grid.",
-      "witness": "In paused play exchange into a listed black worker at (63,12) on any local plane, then type QEEN. With room for two, AlistX[76]=226 and AlistX[12]=234. The verifier runs the exchange and keyboard dispatch, then independently traces every spill read and store at both columns for all rows, with hole, dirt and non-dirt bytes. Black at (62,54), S=16 and both spilled terrain bytes 32 also exercises the red connection.",
+      "witness": "In paused play exchange into a listed black worker at (63,12) on any local plane, then type QEEN. With room for two, AlistX[76]=226 and AlistX[12]=234. The verifier runs the exchange and keyboard dispatch, then independently traces every spill read and store at both columns for all rows, with hole, dirt and non-dirt bytes. Black at (62,54), S=16 and both spilled terrain bytes 32 also exercises the red connection. In cheat-black-queen-edge and cheat-red-queen-edge Experimental starts at (64,32). Both pairs survive 20 steps with save after 2 and load after 4. Black writes LifeR[2][32]=98 and LifeR[1][32]=106. Red writes AlistX[160]=226 and AlistX[96]=234 in A.ANT. Continued play is established for these runs, with no general guarantee for overwritten active records. In cheat-queen-crossing, Quick surface x=62 then 63 produces black and red heads at 64 and 65. After reload the black head turns west at step 188. LifeB[63][32] goes 106, 0, 102 over steps 187..189 while LifeR[0][32] goes 98, 110, 110.",
       "check": "python evidence/semantic/world-model/queen_edge.py",
       "byte_windows": [
         {
@@ -2918,6 +2922,333 @@
           "file": "src/simulation/life_tiles.c",
           "line": 712,
           "anchor": "ResetYellowVars(plane, SuserX, SuserY);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 208,
+          "anchor": "DoAntSimB();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 209,
+          "anchor": "DoAntSimR();"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 47,
+          "anchor": "while (Tindex > 0) {"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 138,
+          "anchor": "SimQueenB(x, y, caste, attr);"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 488,
+          "anchor": "LifeB[x][y] = BlistT[Tindex];"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 496,
+          "anchor": "if (LostTailB(x, y, t) != 0) {"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 501,
+          "anchor": "LifeB[x][y] = t;"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 506,
+          "anchor": "LifeB[x][y] = t;"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 507,
+          "anchor": "if (BlkQueens > 0 && LostHeadB(x, y, t) != 0) {"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 515,
+          "anchor": "if (InNestBounds(nx, ny)) {"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 589,
+          "anchor": "dir = GetBestDir(2, x, y, TileMassXB, TileMassYB);"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 601,
+          "anchor": "LifeB[newCol][newRow] = 0;"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 607,
+          "anchor": "LifeB[x][y] = BlistT[index];"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 655,
+          "anchor": "cell = LifeB[newX][newY];"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 678,
+          "anchor": "cell = LifeB[newX][newY];"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 703,
+          "anchor": "if (dx > 0x3f)"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 719,
+          "anchor": "LifeB[dx][dy] = BlistT[Tindex] & ANT_TYPE_WITHOUT_DIRECTION_MASK | (unsigned char)dir;"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 720,
+          "anchor": "LifeB[x][y] = 0;"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 122,
+          "anchor": "while (Tindex > 0) {"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 183,
+          "anchor": "SimQueenR(x, y, caste, attr);"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 500,
+          "anchor": "LifeR[x][y] = RlistT[Tindex] = 0;"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 508,
+          "anchor": "if (LostTailR(x, y, type)) {"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 513,
+          "anchor": "LifeR[x][y] = type;"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 518,
+          "anchor": "LifeR[x][y] = type;"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 519,
+          "anchor": "if (RedQueens > 0 && LostHeadR(x, y, type)) {"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 560,
+          "anchor": "LifeR[newCol][newRow] = 0;"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 566,
+          "anchor": "LifeR[x][y] = dir - 0x18;"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 613,
+          "anchor": "cell = LifeR[newX][newY];"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 636,
+          "anchor": "cell = LifeR[newX][newY];"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 656,
+          "anchor": "if (dx > 0x3f)"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 609,
+          "anchor": "LifeA[AlistX[i]][AlistY[i]] = AlistT[i];"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 611,
+          "anchor": "LifeB[BlistX[i]][BlistY[i]] = BlistT[i];"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 613,
+          "anchor": "LifeR[RlistX[i]][RlistY[i]] = RlistT[i];"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 615,
+          "anchor": "SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 255);"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 616,
+          "anchor": "FullCount();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 617,
+          "anchor": "SetDefaultWindows();"
+        }
+      ]
+    },
+    {
+      "id": "processEdit.cross-plane-walk",
+      "verdict": "reachable",
+      "rule": "Normal unshifted ant click, MapPlane=1, MePlane=2 or 3, 64<=x<=127 and 0<=y<=63. IsItYellow receives MePlane, so IsSamePlane succeeds. Let k=64*(x-64)+y. Black nest reads LifeR[x-64][y]. Red nest reads byte k%1001 of (AlistX, AlistY, AlistM, AlistT, AlistS)[k//1001], including inactive slots. The last range ends at AlistS[91]. Use the current byte without changing it.",
+      "outcomes": "Only 254 and 255 pass IsYellowAnt. On release both call CenterAnt and return without setting a goal because GetLife checks the nest bounds and returns -1 even for the 254 alias. A held button opens AntMenu instead. Other bytes take the normal surface walk path (MeCmd=0, SetGoalsY(1,x,y), MeMoveMe=1), unless a held-button MagnifyMenu returns nonnegative.",
+      "witness": "Quick starts with MePlane=2. The Surface command restores the surface camera without moving yellow. In walk-across-planes the next click at (66,32) reads LifeR[2][32]. In walk-from-red-nest an attack first reaches (32,1) on plane 3 at step 111. The same plane command and click read AlistX[160]. Both set the surface goal after six ticks. Marker controls use supplied bytes, without claiming normal production of every marker.",
+      "check": "python evidence/semantic/world-model/walk_edge.py",
+      "byte_windows": [
+        {
+          "base": "LifeB",
+          "first": 4096,
+          "last": 8191
+        },
+        {
+          "base": "LifeR",
+          "first": 4096,
+          "last": 8191
+        }
+      ],
+      "citations": [
+        {
+          "file": "src/ui/game_menu.c",
+          "line": 161,
+          "anchor": "SetMapPlane(MAP_PLANE_SURFACE);"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 338,
+          "anchor": "MapPlane = plane;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 349,
+          "anchor": "pt = AMapPnt;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 377,
+          "anchor": "SetMapPlane(MePlane);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 105,
+          "anchor": "x = (ePtr->h - editTileRect.left) / tileWidth + MapPnt.x;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 115,
+          "anchor": "if (IsItYellow(MePlane, x, y) == 1) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 117,
+          "anchor": "AntMenu(ePtr);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 120,
+          "anchor": "if (GetLife(MePlane, x, y) != 0xfe) CenterAnt();"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 123,
+          "anchor": "if (myButton() == 1 && MagnifyMenu(x, y, MapPlane) >= 0)"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 163,
+          "anchor": "SetGoalsY(MapPlane, x, y);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 164,
+          "anchor": "MeMoveMe = 1;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 149,
+          "anchor": "if (value != 0xff && value != 0xfe) return 0;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 462,
+          "anchor": "if (IsValidLocation(plane, x, y) == 1) {"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1430,
+          "anchor": "if (!IsSamePlane(plane))"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1445,
+          "anchor": "life = LifeB[x][y];"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1448,
+          "anchor": "life = LifeR[x][y];"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1466,
+          "anchor": "if (MePlane == (plane == 0 ? 1 : plane))"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1544,
+          "anchor": "if (x >= 0 && x <= 63 && y >= 0 && y <= 63)"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 45,
+          "anchor": "unsigned char far LifeB[64][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 48,
+          "anchor": "unsigned char far LifeR[64][64] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 49,
+          "anchor": "unsigned char far AlistX[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 50,
+          "anchor": "unsigned char far AlistY[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 51,
+          "anchor": "unsigned char far AlistM[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 52,
+          "anchor": "unsigned char far AlistT[1001] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 53,
+          "anchor": "unsigned char far AlistS[1001] = { 0 };"
         }
       ]
     }
