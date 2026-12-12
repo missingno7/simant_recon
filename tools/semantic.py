@@ -736,6 +736,13 @@ def scan_memory(graph, key, row, binary, instructions, tables, dg, dg_reloc, at)
                     graph.add(key, names[0], kind, "dos_operand", pc - base)
 
 
+def fixup_code_id(code_names, target):
+    # Fixups carry OBJ spellings. _font_FontHeight calls the C wrapper
+    # font_FontHeight, while __font_FontHeight calls the helper taking a font.
+    # Retain exact public lookup for runtime symbols without a C spelling.
+    return code_names.get(match.c_name(target)) or code_names.get(target)
+
+
 def verified_fixups(graph, instructions, rows, data_names, code_names, at, program, manifest, jobs):
     """Reuse the same manifest placements and exact binder as validation."""
     def rebuild(item):
@@ -776,7 +783,7 @@ def verified_fixups(graph, instructions, rows, data_names, code_names, at, progr
                 target = fixup["target"]
                 site = insn.address - rows[key]["seg"] * 16
                 if fixup["kind"] == "code":
-                    id_ = code_names.get(target) or code_names.get(match.c_name(target))
+                    id_ = fixup_code_id(code_names, target)
                     if id_ is not None:
                         kind = {0xE8: "call", 0x9A: "call", 0xE9: "tail_call",
                                 0xEB: "tail_call", 0xEA: "tail_call"}.get(insn.bytes[0], "code_address")

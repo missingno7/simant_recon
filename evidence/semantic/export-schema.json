@@ -320,13 +320,17 @@
     },
     "global": {
       "type": "object",
-      "required": ["id", "name", "name_kind", "name_kind_status", "category", "category_status", "disposition", "type", "size_bytes", "owner", "meaning", "save_records", "save_status", "readers", "writers"],
+      "required": ["id", "name", "name_kind", "name_kind_status", "category", "category_status", "disposition", "type", "logical_type", "size_bytes", "owner", "meaning", "save_records", "save_status", "readers", "writers"],
       "properties": {
         "id": {"type": "string"}, "name": {"type": "string"},
         "name_kind": {"enum": ["descriptive", "recovered", "opaque", "runtime", "unrecorded"]},
         "name_kind_status": {"type": "string"}, "category": {"type": "string"},
         "category_status": {"type": "string"}, "disposition": {"type": "string"},
         "type": {"type": "object", "required": ["status", "c_type"]},
+        "logical_type": {
+          "description": "Reviewed DOS element or packed backing unit. Null outside the declaration review. See declarations/behaviour.json for field offsets, conversions and limits.",
+          "enum": ["i8", "u8", "i16", "u16", "i32", "u32", null]
+        },
         "size_bytes": {"type": "object", "required": ["status", "bytes"], "properties": {"bytes": {"type": ["integer", "null"], "minimum": 0}}},
         "owner": {"type": "object", "required": ["status", "canonical_source"]},
         "meaning": {"type": "object", "required": ["status", "evidence"]},

@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import audio
+import declaration_behaviour
 import formats
 import modules
 import semantic
@@ -1280,6 +1281,7 @@ def contracts_topic():
     add("invariants_test", "tests/test_semantic_verification.py")
     add("cross_version_comparison", "evidence/semantic/windows/differences.json")
     add("adjacency_classification", "evidence/semantic/adjacency/classification.json")
+    add("declaration_behaviour", "evidence/semantic/declarations/behaviour.json")
     return {"schema": "simant-semantic-export-contracts-v1", "artifacts": artifacts}
 
 
@@ -1298,6 +1300,10 @@ def input_paths():
         "evidence/semantic/classification-overrides.json",
         "evidence/semantic/content/catalogue.json",
         "evidence/semantic/declarations/inventory.json",
+        "evidence/semantic/declarations/conflicts.json",
+        "evidence/semantic/declarations/behaviour.json",
+        "tools/declaration_behaviour.py", "tools/declaration_cases.py",
+        declaration_behaviour.WINDOW_REVIEW,
         "evidence/semantic/declarations/abi-probe.json",
         "evidence/semantic/declarations/extents.json",
         "evidence/canonical/storage.json",
@@ -1352,17 +1358,28 @@ def source_revision():
         return None
 
 
+def declaration_topics(program, declarations, symbol_registry):
+    """Build the two inputs to the view review, including the verified logical types."""
+    storage = read_json(ROOT / "evidence/canonical/storage.json")
+    manifest = read_json(ROOT / "layout/manifest.json")
+    functions = function_topic(program, declarations, symbol_registry, manifest)
+    data = global_topic(program, declarations, symbol_registry, storage)
+    logical = declaration_behaviour.check(declarations, functions["functions"], data["globals"])
+    for row in data["globals"]:
+        row["logical_type"] = logical.get(row["id"])
+    return functions, data
+
+
 def write_export(program, output=OUT):
     output.mkdir(parents=True, exist_ok=True)
     declarations = read_json(ROOT / "evidence/semantic/declarations/inventory.json")
-    storage = read_json(ROOT / "evidence/canonical/storage.json")
     execution_effects = read_json(ROOT / "evidence/semantic/execution-model/presentation-effects.json")
     rng = read_json(ROOT / "evidence/semantic/execution-model/rng.json")
     symbol_registry = symbols.load()
-    manifest = read_json(ROOT / "layout/manifest.json")
+    functions, data = declaration_topics(program, declarations, symbol_registry)
     topics = {
-        "functions": function_topic(program, declarations, symbol_registry, manifest),
-        "globals": global_topic(program, declarations, symbol_registry, storage),
+        "functions": functions,
+        "globals": data,
         "types": None,
         "constants": constant_topic(),
         "state-machines": state_machines_topic(),

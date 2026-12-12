@@ -4,11 +4,13 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from copy import deepcopy
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 sys.path.insert(0, str(TOOLS))
 
+import declaration_behaviour as views
 import modules
 import semantic
 import symbols
@@ -172,6 +174,54 @@ class SemanticExport(unittest.TestCase):
         self.assertEqual(set(global_ids), self.expected_globals)
         self.assertEqual(len(alias_names), len(set(alias_names)))
         self.assertEqual(set(alias_names), self.expected_aliases)
+
+    def test_fixup_decoration_keeps_font_wrappers_separate_from_private_helpers(self):
+        names = {r["name"]: r["id"] for r in self.topics["functions"]["functions"]}
+        for suffix in ("CharWidth", "FontHeight", "StringWidth"):
+            wrapper = "font_" + suffix
+            self.assertEqual(semantic.fixup_code_id(names, "_" + wrapper), names[wrapper])
+            self.assertEqual(semantic.fixup_code_id(names, "__" + wrapper), names["_" + wrapper])
+        self.assertEqual(semantic.fixup_code_id(names, "_read"), names["_read"])
+
+    def test_reviewed_element_types_preserve_declared_views(self):
+        declarations = semantic.read_json(views.HERE / "inventory.json")["declarations"]
+        records = semantic.read_json(views.HERE / "behaviour.json")["records"]
+        globals_ = {r["id"]: r for r in self.topics["globals"]["globals"]}
+        expected = {d["symbol"]: records[d["id"]]["logical_type"] for d in declarations
+                    if d["kind"] == "object" and d["id"] in records}
+        self.assertEqual({name: row["logical_type"] for name, row in globals_.items()
+                          if row["logical_type"] is not None}, expected)
+        for name, logical in {"Cycle": "i16", "GameTime": "u32", "SwarmXB": "i8",
+                              "YMapPopR": "u8", "OptionStates": "i16",
+                              "RedInitOn": "i16", "modeLevels": "u16"}.items():
+            self.assertEqual(globals_[name]["logical_type"], logical, name)
+        self.assertEqual(globals_["SwarmXB"]["type"]["c_type"]["of"]["name"], "unsigned char")
+        self.assertEqual(globals_["YMapPopR"]["type"]["c_type"]["dimension"], "32")
+        self.assertEqual(globals_["RedInitOn"]["type"]["status"], "conflicting_declarations")
+
+    def test_declaration_review_rejects_missing_views_and_stale_citations(self):
+        expected = views.scope(semantic.read_json(views.HERE / "inventory.json"),
+                               semantic.read_json(views.HERE / "conflicts.json"),
+                               self.topics["functions"]["functions"], self.topics["globals"]["globals"])
+        records = semantic.read_json(views.HERE / "behaviour.json")["records"]
+        key = next(k for k, (name, _, _) in expected.items() if name == "SwarmXB")
+        views.verify(records, expected)
+        with self.assertRaisesRegex(ValueError, "behaviour coverage"):
+            views.verify({k: r for k, r in records.items() if k != key}, expected)
+        with self.assertRaisesRegex(ValueError, "did not execute"):
+            views.verify_hits({key: records[key]}, {records[key]["case"]: {("DoAntSim", "0026")}})
+        for field, site, replacement in [("citations", "DrawSwarm", [0]),
+                                         ("citations", "@save", [-1]),
+                                         ("dos", "DrawSwarm", ["FFFF"])]:
+            with self.subTest(field=field, site=site):
+                broken = deepcopy(records[key])
+                broken[field][site] = replacement
+                with self.assertRaisesRegex(ValueError, "citation"):
+                    views.verify({**records, key: broken}, expected)
+
+    @unittest.skipUnless((ROOT / "build/deps/unicorn/unicorn").is_dir(), "requires pinned Unicorn")
+    def test_original_declaration_witnesses(self):
+        self.assertGreater(views.verify_originals(), 0)
 
     def test_all_exported_references_resolve(self):
         functions = self.topics["functions"]["functions"]

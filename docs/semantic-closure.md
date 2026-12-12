@@ -355,6 +355,39 @@ incompatible views (221 array/pointer/record representation, 137 call/return con
 16 record layouts, 15 scalar width or sign, 1 segment distance) and 242 deliberate SaveRec
 address-only declarations; none was forced together by inventing a capacity or owner.
 
+#### Behaviour of the incompatible views
+
+[The review](../evidence/semantic/declarations/behaviour.json) uses the physical declaration
+IDs from the census. It retains every class c view of a symbol if any user or the callee
+has a disposition other than `replace_modern` or `omit`. This includes address uses and
+SaveRec transfers. Counts are declarations, so one symbol can contribute several rows.
+
+| Verdict | Object views | Call views | Total |
+|---|---:|---:|---:|
+| `no_behaviour` | 208 | 118 | 326 |
+| `behaviour` | 19 | 2 | 21 |
+| `unresolved` | 2 | 0 | 2 |
+| Reviewed | 229 | 120 | 349 |
+| Skipped | 24 | 17 | 41 |
+
+`python tools/declarations.py --verify-behaviour` rebuilds the scope, checks the source,
+save and instruction citations and runs 13 original-image cases. Each behaviour verdict
+requires an executed instruction in a cited consumer of that declaration. The cases
+isolate substeps with callbacks. For example, a menu toggle changes both the spider's
+draw count and the egg balloon gate. A negative swarm displacement survives saving as
+an unsigned byte and must be sign-extended when drawing.
+
+`globals.json` keeps the declared `type` and adds `logical_type` for 108 reviewed objects
+(null elsewhere). This is an element or packed storage unit. Consult the review before
+choosing bounds or converting fields. `YMapPopR` uses 192 bytes across two objects and
+`OptionStates` addresses six shared words. At surface capacity, `ExitHole` can write
+unsaved slot 1000. The inclusive rebuild reads it on load. The list case generates
+this state with game commands and demonstrates different `LifeA` values from identical
+saved list prefixes. The two open views concern `GameTime`.
+The original score dialog stores different results under signed and unsigned time
+interpretations at bit 31. The case constructs that boundary. Whether a game can
+complete that many steps remains open.
+
 ### Presentation effects and file formats (2026-12-04)
 
 [presentation-effects.md](presentation-effects.md) records 27 simulation effects of

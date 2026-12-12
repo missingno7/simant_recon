@@ -405,10 +405,15 @@ def main():
     ap.add_argument('--replay', type=Path, help='Recreate reviewed conflicts.json drafts below this build/ directory; never publish.')
     ap.add_argument('--conflicts', type=Path, default=OUT.with_name('conflicts.json'))
     ap.add_argument('--classify', action='store_true', help='Classify the generated inventory; never copy historical labels.')
+    ap.add_argument('--verify-behaviour', action='store_true',
+                    help='Verify retained declaration views against a fresh semantic export and run DOS cases.')
     ap.add_argument('--target-inventory', type=Path, help='Reparsed proposed source inventory (requires --proof).')
     ap.add_argument('--proof', type=Path, help='Pinned fresh whole-program and live-contribution proof for proposed types.')
     ap.add_argument('--regressions', type=Path, help='Fresh source-pinned isolated declaration regression controls.')
     a = ap.parse_args()
+    if a.verify_behaviour:
+        import declaration_behaviour
+        return declaration_behaviour.main()
     if a.replay:
         replay(a.conflicts, a.replay)
         return 0

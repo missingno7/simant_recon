@@ -1,0 +1,6114 @@
+{
+  "schema": "simant-declaration-behaviour-v1",
+  "inventory_sha256": "1ede9c7df64d7132daf90f0953f9216ae7ed47296e8216f2a5733fb030d6bb2b",
+  "scope": "One record per class c physical declaration in conflicts.json, keyed by inventory.json id. Keep all views of a symbol with any consumer or callee outside replace_modern and omit. Include address uses and save aliases.",
+  "conventions": {
+    "citations": "Function to source lines in the declaration translation unit(s). @initializer denotes a static address constant. @save lists semantic export save record indices, including records that span this base address. Follow conflicts.json reference for the baseline view.",
+    "dos": "Function to hex instruction offsets in its original code segment, as in tools/context.py. Opcode 98 is CBW in this 16-bit code.",
+    "case": "Original-image witness in tools/declaration_cases.py. A case may exercise several declarations of the same symbol.",
+    "logical_type": "Element type of the reviewed range, independent of physical extent. Heterogeneous records use byte storage. Calls use result(parameters). Far pointers and handles use u32 with low offset and high segment.",
+    "integers": "Little endian. Convert i8 to i16 by sign extension, u8 to i16 by zero extension. Plain char is signed. Narrowing retains low bits. Same-width signedness changes preserve bits. Wrap at the stated width.",
+    "no_behaviour": "No divergent game interpretation for these uses. Includes unchanged bits, common projections, address-only references, ignored results and residue with no shipped observer.",
+    "behaviour": "A single declaration used literally can change an observed value, access or dispatch on game data. Apply the specified conversion or projection.",
+    "unresolved": "The observed operations are known but the stated evidence is missing."
+  },
+  "audits": {
+    "evidence/canonical/native-window-boundary/review.md": "946b99440b2f2c266cc6eec2314521a9a11a009febe17149fa43cfb82fe11694"
+  },
+  "counts": {
+    "no_behaviour": 326,
+    "unresolved": 2,
+    "behaviour": 21,
+    "skipped": 41
+  },
+  "records": {
+    "D02536": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Initialize (64,32) and copy player location for surface.",
+      "citations": {
+        "RandWorld": [
+          372,
+          374
+        ],
+        "RandYard": [
+          429,
+          430
+        ],
+        "@save": [
+          48
+        ]
+      }
+    },
+    "D02008": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "A far address points to four-byte far string references. Load the complete u32 at +4*index for the message or prompt. Both pointer spellings give this stride and neither performs numeric character conversion.",
+      "citations": {
+        "StartAttack": [
+          266
+        ]
+      }
+    },
+    "D02443": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "A far address points to four-byte far string references. Load the complete u32 at +4*index for the message or prompt. Both pointer spellings give this stride and neither performs numeric character conversion.",
+      "citations": {
+        "Feedback": [
+          52,
+          54,
+          56,
+          59,
+          61
+        ]
+      }
+    },
+    "D02612": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "ClrArrays stores u8(0) at offsets 0..999, the same prefix SaveRec transfers. Same byte stride and unsigned 0..255 interpretation. ExitHole writes the extra surface slot before testing capacity. The inclusive load rebuild reads X,Y,T only. Do not extend this clear to the unsaved extra slot.",
+      "case": "lists",
+      "citations": {
+        "ClrArrays": [
+          899
+        ],
+        "@save": [
+          7
+        ]
+      },
+      "dos": {
+        "ExitHole": [
+          "04D7",
+          "0536"
+        ],
+        "ClrArrays": [
+          "1333",
+          "1342",
+          "1346"
+        ]
+      }
+    },
+    "D02613": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "ClrArrays stores u8(0) at offsets 0..999, the same prefix SaveRec transfers. Same byte stride and unsigned 0..255 interpretation. ExitHole writes the extra surface slot before testing capacity. The inclusive load rebuild reads X,Y,T only. Do not extend this clear to the unsaved extra slot.",
+      "case": "lists",
+      "citations": {
+        "ClrArrays": [
+          900
+        ],
+        "@save": [
+          9
+        ]
+      },
+      "dos": {
+        "ExitHole": [
+          "04EE",
+          "0509",
+          "052F",
+          "0536"
+        ],
+        "ClrArrays": [
+          "133C",
+          "1342",
+          "1346"
+        ]
+      }
+    },
+    "D02611": {
+      "logical_type": "u8",
+      "verdict": "behaviour",
+      "value_class": "Experimental world, 32 AddSomeAnts(0) batches and a worker placed at (32,1). Its exit writes slot 1000 (25,31,0x13) at capacity. Identical saved prefixes rebuild LifeA[25][31] as 19 with that stale slot and 0 if cleared.",
+      "conversion": "Allocate 1001 u8 slots. ExitHole stores u8(type) at +ListIndexA before the 1000 cap. ClrArrays zeros only [0,1000). Save and load transfer those same 1000 bytes. DoLoadInitializations copies T[i] into LifeA[64*X[i]+Y[i]] from i=ListIndexA down through 0, including the unsaved slot. Preserve X,Y,T at +1000 across the prefix transfer.",
+      "case": "lists",
+      "citations": {
+        "ClrArrays": [
+          898
+        ],
+        "@save": [
+          8
+        ]
+      },
+      "dos": {
+        "SeedRRand": [
+          "00F8",
+          "00FE"
+        ],
+        "DoAntSim": [
+          "00F7"
+        ],
+        "LoadGame": [
+          "00D7",
+          "0104",
+          "016A"
+        ],
+        "DoPreLoadInits": [
+          "0DB5"
+        ],
+        "MapToYellowAnt": [
+          "1331"
+        ],
+        "AddSomeAnts": [
+          "0022",
+          "005B"
+        ],
+        "ExpAddAnt": [
+          "07E4"
+        ],
+        "GetOutB": [
+          "1D14"
+        ],
+        "ExitHole": [
+          "04B2",
+          "04BD",
+          "04C9",
+          "0536",
+          "0544"
+        ],
+        "ClrArrays": [
+          "132A",
+          "1342",
+          "1346"
+        ],
+        "DoLoadInitializations": [
+          "0E6C",
+          "0E71",
+          "0E77",
+          "0E9C",
+          "0EA1",
+          "0EA2",
+          "0EA4"
+        ]
+      }
+    },
+    "D05571": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "SpiderDialog wraps frame at 4 and adds i16 at +2*frame to the picture ID. The four words are 0,1,2,1. No byte-indexed reader.",
+      "citations": {
+        "SpiderDialog": [
+          637
+        ]
+      }
+    },
+    "D06207": {
+      "logical_type": "void(i16,i16,i16,i16,i16)",
+      "verdict": "no_behaviour",
+      "reason": "YellowDeath pushes six words. The five consumed words are plane,x,y,dir,type. The trailing cause is ignored and the caller cleans all twelve bytes. Preserve RNG, movement and redraw in the body.",
+      "citations": {
+        "YellowDeath": [
+          547
+        ]
+      },
+      "dos": {
+        "YellowDeath": [
+          "0E2B",
+          "0E30"
+        ],
+        "AnimYellowInsane": [
+          "0D69",
+          "0D6C",
+          "0D6F",
+          "0D72"
+        ]
+      }
+    },
+    "D02537": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Initialize (32,1) and copy black nest location.",
+      "citations": {
+        "RandWorld": [
+          375,
+          377
+        ],
+        "RandYard": [
+          432,
+          433
+        ],
+        "@save": [
+          49
+        ]
+      }
+    },
+    "D02615": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "ClrArrays stores u8(0) at offsets 0..499, the same prefix SaveRec transfers. Same byte stride and unsigned 0..255 interpretation. Do not extend this clear to the unsaved extra slot.",
+      "case": "lists",
+      "citations": {
+        "ClrArrays": [
+          904
+        ],
+        "@save": [
+          12
+        ]
+      },
+      "dos": {
+        "ClrArrays": [
+          "1359",
+          "1383"
+        ]
+      }
+    },
+    "D02616": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "ClrArrays stores u8(0) at offsets 0..499, the same prefix SaveRec transfers. Same byte stride and unsigned 0..255 interpretation. Do not extend this clear to the unsaved extra slot.",
+      "case": "lists",
+      "citations": {
+        "ClrArrays": [
+          905
+        ],
+        "@save": [
+          14
+        ]
+      },
+      "dos": {
+        "ClrArrays": [
+          "1362",
+          "1383"
+        ]
+      }
+    },
+    "D02614": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "ClrArrays stores u8(0) at offsets 0..499, the same prefix SaveRec transfers. Same byte stride and unsigned 0..255 interpretation. DoLoadInitializations reads T starting at ListIndex inclusive. Preserve this unsaved extra slot even though its reachability with stale data is unproven.",
+      "case": "lists",
+      "citations": {
+        "ClrArrays": [
+          903
+        ],
+        "@save": [
+          13
+        ]
+      },
+      "dos": {
+        "ClrArrays": [
+          "1350",
+          "1383"
+        ],
+        "DoLoadInitializations": [
+          "0EB5",
+          "0EDA",
+          "0EE0"
+        ]
+      }
+    },
+    "D03904": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "DrawControlLevels sign-extends only element zero to i32 for the total. CountAnts writes the same word at +0 from TemCensus[0]. Do not sum the other five saved elements or substitute BpopT.",
+      "citations": {
+        "DrawControlLevels": [
+          489
+        ],
+        "@save": [
+          78
+        ]
+      }
+    },
+    "D01992": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "SetCasteProd reads i16 at 2*chosen, giving 2,6,4,8 for 0..3. The initializer provides eight bytes, no competing byte-indexed lookup.",
+      "citations": {
+        "SetCasteProd": [
+          193
+        ]
+      },
+      "dos": {
+        "SetCasteProd": [
+          "02E3"
+        ]
+      }
+    },
+    "D04208": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Both record tags have i16 x at +0 and y at +2. Compare these coordinates to a new event and copy all four bytes from the pending point before drawing.",
+      "citations": {
+        "EggBalloons": [
+          1869
+        ],
+        "DrawCurBalloons": [
+          2067,
+          2085
+        ]
+      }
+    },
+    "D04214": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Both record tags have i16 x at +0 and y at +2. Compare these coordinates to a new event and copy all four bytes from the pending point before drawing.",
+      "citations": {
+        "FightBalloons": [
+          1895
+        ],
+        "DrawCurBalloons": [
+          2032,
+          2060,
+          2062
+        ]
+      }
+    },
+    "D04220": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Both record tags have i16 x at +0 and y at +2. Compare these coordinates to a new event and copy all four bytes from the pending point before drawing.",
+      "citations": {
+        "QueenBalloons": [
+          1921
+        ],
+        "DrawCurBalloons": [
+          2088,
+          2105
+        ]
+      }
+    },
+    "D04226": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Both record tags have i16 x at +0 and y at +2. Compare these coordinates to a new event and copy all four bytes from the pending point before drawing.",
+      "citations": {
+        "RestBalloons": [
+          1947
+        ],
+        "DrawCurBalloons": [
+          2108,
+          2125
+        ]
+      }
+    },
+    "D01170": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Test home (11,8).",
+      "citations": {
+        "CountAnts": [
+          167
+        ],
+        "@save": [
+          50
+        ]
+      }
+    },
+    "D02557": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Set (11,8), read seed at 12*y+x.",
+      "citations": {
+        "RandYard": [
+          392,
+          394,
+          424,
+          426
+        ],
+        "@save": [
+          50
+        ]
+      }
+    },
+    "D02799": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Compare with human/colony positions, pack 16*x+y for population, and transform to bird pixels.",
+      "citations": {
+        "SimKidOutside": [
+          431
+        ],
+        "SimKidInside": [
+          726,
+          727
+        ],
+        "SimBird": [
+          838,
+          840,
+          841
+        ],
+        "SimColonies": [
+          1199,
+          1203,
+          1206,
+          1263,
+          1272
+        ],
+        "@save": [
+          50
+        ]
+      }
+    },
+    "D05983": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Invert the selected patch and form swarm centre (28*x-10*y+178,10*y+46).",
+      "citations": {
+        "DrawYardCursor": [
+          156
+        ],
+        "EraseYardCursor": [
+          168
+        ],
+        "DrawSwarm": [
+          738,
+          739
+        ],
+        "@save": [
+          50
+        ]
+      }
+    },
+    "D06242": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Clear the black population at 16*x+y.",
+      "citations": {
+        "SpecialXfer": [
+          737
+        ],
+        "@save": [
+          50
+        ]
+      }
+    },
+    "D03053": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "DoAntSim increments an i16 and resets values above 4096 to zero. DoAntSimY reads u8(Cycle), testing masks 63 and 15. At 256 the byte is zero but both masked predicates agree with the word for every bit pattern. Preserve the word for wrap and saving.",
+      "case": "cycle",
+      "citations": {
+        "DoAntSimY": [
+          298,
+          307
+        ],
+        "@save": [
+          142
+        ]
+      },
+      "dos": {
+        "DoAntSim": [
+          "0026",
+          "0029",
+          "002E"
+        ],
+        "DoAntSimY": [
+          "0843",
+          "08B5"
+        ]
+      }
+    },
+    "D00728": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "Seven extra i16 words are ignored. The read-only entry calls Punt with its own message.",
+      "citations": {
+        "db_ReplaceObject": [
+          215
+        ],
+        "db_SaveObject": [
+          225
+        ]
+      }
+    },
+    "D00727": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "Three extra i16 words are ignored. The read-only entry calls Punt with its own message.",
+      "citations": {
+        "db_ReplaceObject": [
+          213
+        ]
+      }
+    },
+    "D03707": {
+      "logical_type": "i16()",
+      "verdict": "no_behaviour",
+      "reason": "NewGame passes an extra i16 flag. The callee reads no argument and returns the event object (high byte 2) or cancel in AX. NewGame consumes i16(AX).",
+      "citations": {
+        "NewGame": [
+          301
+        ]
+      },
+      "dos": {
+        "NewGame": [
+          "03E1",
+          "03E2",
+          "03E7",
+          "03E8"
+        ]
+      }
+    },
+    "D02925": {
+      "logical_type": "i8",
+      "verdict": "no_behaviour",
+      "reason": "DoAntLions starts at index 0 and draws S(8)+1 after an empty tile. Both extents supply indices 0..8. Sign-extend -1,0,1 to i16 before adding the coordinate. The extra zero at +9 is untouched here.",
+      "citations": {
+        "DoAntLions": [
+          248
+        ]
+      },
+      "dos": {
+        "DoAntLions": [
+          "04C1",
+          "04C6"
+        ]
+      }
+    },
+    "D02924": {
+      "logical_type": "i8",
+      "verdict": "no_behaviour",
+      "reason": "DoAntLions starts at index 0 and draws S(8)+1 after an empty tile. Both extents supply indices 0..8. Sign-extend -1,0,1 to i16 before adding the coordinate. The extra zero at +9 is untouched here.",
+      "citations": {
+        "DoAntLions": [
+          249
+        ]
+      },
+      "dos": {
+        "DoAntLions": [
+          "04B1",
+          "04B6"
+        ]
+      }
+    },
+    "D05972": {
+      "logical_type": "void(u32,i32,i16)",
+      "verdict": "no_behaviour",
+      "reason": "ProcYardEvent passes a four-byte string reference, i32 duration 180 and i16 mode 1. The void pointee spelling has identical offset and segment bits.",
+      "citations": {
+        "ProcYardEvent": [
+          114,
+          121,
+          124
+        ]
+      }
+    },
+    "D01266": {
+      "logical_type": "i32",
+      "verdict": "no_behaviour",
+      "reason": "Only whole four-byte zero stores. Both signed and unsigned long produce identical bits and no read uses the sign.",
+      "citations": {
+        "EatMyFood": [
+          1182,
+          1193
+        ]
+      }
+    },
+    "D05096": {
+      "logical_type": "i32",
+      "verdict": "no_behaviour",
+      "reason": "Only whole four-byte zero stores. Both signed and unsigned long produce identical bits and no read uses the sign.",
+      "citations": {
+        "DoPreLoadInits": [
+          578
+        ]
+      }
+    },
+    "D02529": {
+      "logical_type": "i32",
+      "verdict": "no_behaviour",
+      "reason": "Only whole four-byte zero stores. Both signed and unsigned long produce identical bits and no read uses the sign.",
+      "citations": {
+        "RandWorld": [
+          362
+        ]
+      }
+    },
+    "D02160": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "DoAntSim passes an extra zero word. The dialog derives the outcome from globals and CalcScore, never this word.",
+      "citations": {
+        "DoAntSim": [
+          215
+        ]
+      }
+    },
+    "D04361": {
+      "logical_type": "i8",
+      "verdict": "no_behaviour",
+      "reason": "MSC plain char is signed here. Store i8(n-2) at +cur, sign-extend to i16 for selection and addition. The 0xff sentinel remains -1 exactly as in the signed array. The submenu read has a 0..6 guard. The independent store has no such guard and requires n = u8(win_GetProxEvent()) >= 2. Initial openSub=-1 cannot match a zero-extended event byte.",
+      "citations": {
+        "DoExpMenu": [
+          104,
+          136,
+          137
+        ]
+      },
+      "dos": {
+        "DoExpMenu": [
+          "0146",
+          "0149",
+          "014A",
+          "014D",
+          "014F",
+          "0151",
+          "0158",
+          "015C",
+          "015F",
+          "0161",
+          "016B",
+          "01E1",
+          "01E3",
+          "01E7",
+          "026C",
+          "0274",
+          "0276",
+          "027B"
+        ]
+      }
+    },
+    "D00755": {
+      "logical_type": "u32(i16,i16,i16)",
+      "verdict": "no_behaviour",
+      "reason": "DBRecall passes three words and retains the entire far result. Both use stride 8. FindIndex compares i16 id (+4) and i16(u8(kind)) (+6). Only DBRecall decodes +0 as i32 file offset (adds 14) and +7 as u8 flags. The pointer-shaped first field is never dereferenced by the search.",
+      "citations": {
+        "DBRecall": [
+          102
+        ]
+      },
+      "dos": {
+        "FindIndex": [
+          "019A",
+          "019E",
+          "0215",
+          "0219"
+        ],
+        "DBRecall": [
+          "0070",
+          "0073",
+          "00EE",
+          "00F8"
+        ]
+      }
+    },
+    "D02483": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "InitSimVars stores normal (1). Only the first i16 of the 14 bytes is speed. The six other words remain separate and only speed is saved.",
+      "citations": {
+        "InitSimVars": [
+          204
+        ],
+        "@save": [
+          166
+        ]
+      }
+    },
+    "D03756": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "main sets 1, indexes signed delay words at +2+2*speed and tests speed == 3. Delays for 0..3 are 21,7,0,-1. Only the first i16 of the 14 bytes is speed. The six other words remain separate and only speed is saved.",
+      "citations": {
+        "main": [
+          130,
+          139,
+          142,
+          144
+        ],
+        "@save": [
+          166
+        ]
+      }
+    },
+    "D04550": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Menu commands write 0..3 and check equality for each speed. Only the first i16 of the 14 bytes is speed. The six other words remain separate and only speed is saved.",
+      "citations": {
+        "SetMenuEntries": [
+          30
+        ],
+        "ProcMenu": [
+          191
+        ],
+        "@save": [
+          166
+        ]
+      }
+    },
+    "D05493": {
+      "logical_type": "u32",
+      "verdict": "unresolved",
+      "finding": "DoAntSim increments u32 modulo 2^32. CalcScore uses i32(GameTime) for comparisons with 4100 or 8100, signed division by 100, a minimum quotient of 1 and the final i32 sum. Bit 31 set takes the early-time path even at 0x80000000.",
+      "missing": "ScoreDialog stores the changed result in OverallScore (SaveRec 38), even in Experimental mode. Type 3 bypasses the game-over stores in CountAnts, SimColonies and YellowDeath. This removes a stopping condition but does not prove 2^31 steps complete from RandYard. The probe constructs the boundary.",
+      "case": "score_boundary",
+      "citations": {
+        "CalcScore": [
+          154,
+          155,
+          161,
+          162,
+          169
+        ],
+        "@save": [
+          37
+        ]
+      },
+      "dos": {
+        "ScoreDialog": [
+          "05D9",
+          "05E2",
+          "05E6"
+        ],
+        "CalcScore": [
+          "0392",
+          "0396",
+          "03A1",
+          "03A3",
+          "03A8",
+          "03AA",
+          "03AD",
+          "03BE",
+          "0416",
+          "0418",
+          "041A",
+          "041C",
+          "041F",
+          "042D"
+        ]
+      }
+    },
+    "D02086": {
+      "logical_type": "u32",
+      "verdict": "unresolved",
+      "finding": "DoAntSim increments u32 modulo 2^32. CalcScore uses i32(GameTime) for comparisons with 4100 or 8100, signed division by 100, a minimum quotient of 1 and the final i32 sum. Bit 31 set takes the early-time path even at 0x80000000.",
+      "missing": "ScoreDialog stores the changed result in OverallScore (SaveRec 38), even in Experimental mode. Type 3 bypasses the game-over stores in CountAnts, SimColonies and YellowDeath. This removes a stopping condition but does not prove 2^31 steps complete from RandYard. The probe constructs the boundary.",
+      "case": "score_boundary",
+      "citations": {
+        "DoAntSim": [
+          183
+        ],
+        "@save": [
+          37
+        ]
+      },
+      "dos": {
+        "main": [
+          "0211",
+          "0310"
+        ],
+        "DoAntSim": [
+          "003C",
+          "0042",
+          "0118"
+        ],
+        "RandYard": [
+          "064E",
+          "0676",
+          "067A"
+        ],
+        "CountAnts": [
+          "01C5",
+          "01CB",
+          "01E4",
+          "02B9",
+          "02BF",
+          "02DB"
+        ],
+        "SimColonies": [
+          "2174",
+          "217A",
+          "217C",
+          "22AB",
+          "22F2"
+        ],
+        "YellowDeath": [
+          "13D0",
+          "13D6",
+          "13DD",
+          "13F6",
+          "13FC",
+          "1417"
+        ]
+      }
+    },
+    "D02571": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "RandYard clears all four bytes. Zero agrees in both signed and unsigned views.",
+      "citations": {
+        "RandYard": [
+          411
+        ],
+        "@save": [
+          37
+        ]
+      },
+      "dos": {
+        "RandYard": [
+          "0676",
+          "067A"
+        ]
+      }
+    },
+    "D04351": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "Both point tags designate two i16 words. The four-byte output pointer receives x at +0 and y at +2.",
+      "citations": {
+        "DoExpMenu": [
+          69
+        ]
+      }
+    },
+    "D06483": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "Both point tags designate two i16 words. The four-byte output pointer receives x at +0 and y at +2.",
+      "citations": {
+        "win_focus_nearest_object": [
+          321
+        ]
+      }
+    },
+    "D06791": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "Both point tags designate two i16 words. The four-byte output pointer receives x at +0 and y at +2.",
+      "citations": {
+        "menu_track_popup": [
+          214,
+          295
+        ]
+      }
+    },
+    "D02274": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Initializer converts only the base address into a HistGraphs far pointer. No byte load. History update and plotting use i16 at +2*i in the 64-slot ring, with all 128 bytes saved. The history writer narrows the long total to its low word.",
+      "citations": {
+        "@initializer": [
+          299
+        ],
+        "@save": [
+          81
+        ]
+      }
+    },
+    "D02269": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Initializer converts only the base address into a HistGraphs far pointer. No byte load. History update and plotting use i16 at +2*i in the 64-slot ring, with all 128 bytes saved.",
+      "citations": {
+        "@initializer": [
+          299
+        ],
+        "@save": [
+          82
+        ]
+      }
+    },
+    "D02271": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Initializer converts only the base address into a HistGraphs far pointer. No byte load. History update and plotting use i16 at +2*i in the 64-slot ring, with all 128 bytes saved.",
+      "citations": {
+        "@initializer": [
+          299
+        ],
+        "@save": [
+          83
+        ]
+      }
+    },
+    "D02267": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Initializer converts only the base address into a HistGraphs far pointer. No byte load. History update and plotting use i16 at +2*i in the 64-slot ring, with all 128 bytes saved.",
+      "citations": {
+        "@initializer": [
+          299
+        ],
+        "@save": [
+          84
+        ]
+      }
+    },
+    "D02276": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Initializer converts only the base address into a HistGraphs far pointer. No byte load. History update and plotting use i16 at +2*i in the 64-slot ring, with all 128 bytes saved. The history writer narrows the long total to its low word.",
+      "citations": {
+        "@initializer": [
+          299
+        ],
+        "@save": [
+          85
+        ]
+      }
+    },
+    "D02273": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Initializer converts only the base address into a HistGraphs far pointer. No byte load. History update and plotting use i16 at +2*i in the 64-slot ring, with all 128 bytes saved.",
+      "citations": {
+        "@initializer": [
+          299
+        ],
+        "@save": [
+          86
+        ]
+      }
+    },
+    "D02275": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Initializer converts only the base address into a HistGraphs far pointer. No byte load. History update and plotting use i16 at +2*i in the 64-slot ring, with all 128 bytes saved. The history writer narrows the long total to its low word.",
+      "citations": {
+        "@initializer": [
+          299
+        ],
+        "@save": [
+          87
+        ]
+      }
+    },
+    "D02270": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Initializer converts only the base address into a HistGraphs far pointer. No byte load. History update and plotting use i16 at +2*i in the 64-slot ring, with all 128 bytes saved.",
+      "citations": {
+        "@initializer": [
+          299
+        ],
+        "@save": [
+          88
+        ]
+      }
+    },
+    "D02272": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Initializer converts only the base address into a HistGraphs far pointer. No byte load. History update and plotting use i16 at +2*i in the 64-slot ring, with all 128 bytes saved.",
+      "citations": {
+        "@initializer": [
+          299
+        ],
+        "@save": [
+          89
+        ]
+      }
+    },
+    "D02268": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Initializer converts only the base address into a HistGraphs far pointer. No byte load. History update and plotting use i16 at +2*i in the 64-slot ring, with all 128 bytes saved.",
+      "citations": {
+        "@initializer": [
+          299
+        ],
+        "@save": [
+          90
+        ]
+      }
+    },
+    "D01991": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "SetCasteProd sums four i16 words at 2*i, then multiplies each by 100 in i32 and divides by the positive sum. Exactly eight bytes are saved. No arithmetic on the trailing six.",
+      "citations": {
+        "SetCasteProd": [
+          167,
+          177
+        ],
+        "@save": [
+          91
+        ]
+      },
+      "dos": {
+        "SetCasteProd": [
+          "021F",
+          "0296",
+          "02A0"
+        ]
+      }
+    },
+    "D03877": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Pass the start of the eight-byte prefix. cvtLevels2IdealCaste writes four i16 targets using u32 weight products plus 16383 divided by 65535 (scales 100,100,50,50). No access to the other six bytes.",
+      "case": "levels",
+      "citations": {
+        "ProcCasteEvent": [
+          215
+        ],
+        "initControls": [
+          618
+        ],
+        "@save": [
+          91
+        ]
+      }
+    },
+    "D02147": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "DoAttackAnt indexes a little-endian i16 at 2*((attribute&120)>>3). Only indices 1,3,5,7,9 hold 1. The rest hold 0. No consumer tests individual initializer bytes as castes.",
+      "citations": {
+        "DoAttackAnt": [
+          1310
+        ]
+      },
+      "dos": {
+        "DoAttackAnt": [
+          "2255",
+          "225E"
+        ]
+      }
+    },
+    "D01017": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Queen placement and egg production write i16 x,y at +0,+2. RandWorld initializes both to -1. GotoMapPoint receives those same signed words including the sentinel. Byte backing and SaveRec transfer all four bytes.",
+      "citations": {
+        "SimQueenB": [
+          516,
+          517
+        ],
+        "@save": [
+          51
+        ]
+      }
+    },
+    "D02522": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Queen placement and egg production write i16 x,y at +0,+2. RandWorld initializes both to -1. GotoMapPoint receives those same signed words including the sentinel. Byte backing and SaveRec transfer all four bytes.",
+      "citations": {
+        "RandWorld": [
+          345,
+          346
+        ],
+        "PlaceBlackQueen": [
+          614,
+          615
+        ],
+        "@save": [
+          51
+        ]
+      }
+    },
+    "D05793": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Queen placement and egg production write i16 x,y at +0,+2. RandWorld initializes both to -1. GotoMapPoint receives those same signed words including the sentinel. Byte backing and SaveRec transfer all four bytes.",
+      "citations": {
+        "GotoBQueen": [
+          420
+        ],
+        "@save": [
+          51
+        ]
+      }
+    },
+    "D02096": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The records agree on i16 x,y at +0,+2. DoAntSim resets both to -1 when silly sounds equals 1. Balloon candidates write both coordinates and adoption requires both signed words nonnegative.",
+      "citations": {
+        "DoAntSim": [
+          193
+        ]
+      }
+    },
+    "D04210": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The records agree on i16 x,y at +0,+2. DoAntSim resets both to -1 when silly sounds equals 1. Balloon candidates write both coordinates and adoption requires both signed words nonnegative.",
+      "citations": {
+        "EggBalloons": [
+          1873,
+          1874
+        ],
+        "DrawCurBalloons": [
+          2065,
+          2066,
+          2067
+        ]
+      }
+    },
+    "D02093": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The records agree on i16 x,y at +0,+2. DoAntSim resets both to -1 when silly sounds equals 1. Balloon candidates write both coordinates and adoption requires both signed words nonnegative.",
+      "citations": {
+        "DoAntSim": [
+          189,
+          190,
+          191,
+          192,
+          193
+        ]
+      }
+    },
+    "D04216": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The records agree on i16 x,y at +0,+2. DoAntSim resets both to -1 when silly sounds equals 1. Balloon candidates write both coordinates and adoption requires both signed words nonnegative.",
+      "citations": {
+        "FightBalloons": [
+          1899,
+          1900
+        ],
+        "DrawCurBalloons": [
+          2031,
+          2032
+        ]
+      }
+    },
+    "D02609": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "AddFood stores the chosen centre as i16 x,y at +0,+2. GetNewRedTask copies both to its destination even if no food was placed. All four saved bytes agree.",
+      "citations": {
+        "AddFood": [
+          726,
+          727
+        ],
+        "@save": [
+          52
+        ]
+      }
+    },
+    "D01571": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "AddFood stores the chosen centre as i16 x,y at +0,+2. GetNewRedTask copies both to its destination even if no food was placed. All four saved bytes agree.",
+      "citations": {
+        "GetNewRedTask": [
+          145,
+          146
+        ],
+        "@save": [
+          52
+        ]
+      }
+    },
+    "D01075": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Two i16 words at +0,+2, shared by digging and navigation. Nest exit stores the surface y then 0. GetMyDis narrows the sum of i32 distances to i16 and even uses LastNewExitB for surface to red. No bytewise coordinate consumer.",
+      "citations": {
+        "CreateNewHole": [
+          97,
+          98
+        ],
+        "MakeNewHoleB": [
+          154,
+          155,
+          168,
+          169
+        ],
+        "@save": [
+          53
+        ]
+      }
+    },
+    "D03098": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Two i16 words at +0,+2, shared by digging and navigation. Nest exit stores the surface y then 0. GetMyDis narrows the sum of i32 distances to i16 and even uses LastNewExitB for surface to red. No bytewise coordinate consumer.",
+      "citations": {
+        "GetMyDis": [
+          651,
+          653,
+          657,
+          663,
+          668
+        ],
+        "GetMyDir": [
+          896
+        ],
+        "@save": [
+          53
+        ]
+      }
+    },
+    "D01078": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Two i16 words at +0,+2, shared by digging and navigation. Nest exit stores the surface y then 0. GetMyDis narrows the sum of i32 distances to i16 and even uses LastNewExitB for surface to red. No bytewise coordinate consumer.",
+      "citations": {
+        "CreateNewHole": [
+          104,
+          105
+        ],
+        "MakeNewHoleR": [
+          221,
+          222,
+          235,
+          236
+        ],
+        "@save": [
+          54
+        ]
+      }
+    },
+    "D03100": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Two i16 words at +0,+2, shared by digging and navigation. Nest exit stores the surface y then 0. GetMyDis narrows the sum of i32 distances to i16 and even uses LastNewExitB for surface to red. No bytewise coordinate consumer.",
+      "citations": {
+        "GetMyDis": [
+          659,
+          665,
+          666
+        ],
+        "GetMyDir": [
+          898
+        ],
+        "@save": [
+          54
+        ]
+      }
+    },
+    "D01074": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Two i16 words at +0,+2, shared by digging and navigation. Surface hole coordinates in x,y order. GetMyDis narrows the sum of i32 distances to i16 and even uses LastNewExitB for surface to red. No bytewise coordinate consumer.",
+      "citations": {
+        "CreateNewHole": [
+          95,
+          96
+        ],
+        "MakeNewHoleB": [
+          152,
+          153,
+          166,
+          167
+        ],
+        "@save": [
+          55
+        ]
+      }
+    },
+    "D02041": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Two i16 words at +0,+2, shared by digging and navigation. Surface hole coordinates in x,y order. GetMyDis narrows the sum of i32 distances to i16 and even uses LastNewExitB for surface to red. No bytewise coordinate consumer.",
+      "citations": {
+        "GetNestDir": [
+          626
+        ],
+        "@save": [
+          55
+        ]
+      }
+    },
+    "D03101": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Two i16 words at +0,+2, shared by digging and navigation. Surface hole coordinates in x,y order. GetMyDis narrows the sum of i32 distances to i16 and even uses LastNewExitB for surface to red. No bytewise coordinate consumer.",
+      "citations": {
+        "GetMyDis": [
+          650,
+          658,
+          664,
+          667
+        ],
+        "GetMyDir": [
+          890
+        ],
+        "@save": [
+          55
+        ]
+      }
+    },
+    "D01272": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Two i16 words at +0,+2, shared by digging and navigation. Surface hole coordinates in x,y order. GetMyDis narrows the sum of i32 distances to i16 and even uses LastNewExitB for surface to red. No bytewise coordinate consumer.",
+      "citations": {
+        "PickupMyFood": [
+          1256
+        ],
+        "@save": [
+          55
+        ]
+      }
+    },
+    "D01077": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Two i16 words at +0,+2, shared by digging and navigation. Surface hole coordinates in x,y order. GetMyDis narrows the sum of i32 distances to i16 and even uses LastNewExitB for surface to red. No bytewise coordinate consumer.",
+      "citations": {
+        "CreateNewHole": [
+          102,
+          103
+        ],
+        "MakeNewHoleR": [
+          219,
+          220,
+          233,
+          234
+        ],
+        "@save": [
+          56
+        ]
+      }
+    },
+    "D02039": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Two i16 words at +0,+2, shared by digging and navigation. Surface hole coordinates in x,y order. GetMyDis narrows the sum of i32 distances to i16 and even uses LastNewExitB for surface to red. No bytewise coordinate consumer.",
+      "citations": {
+        "GetNestDir": [
+          623
+        ],
+        "@save": [
+          56
+        ]
+      }
+    },
+    "D03099": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Two i16 words at +0,+2, shared by digging and navigation. Surface hole coordinates in x,y order. GetMyDis narrows the sum of i32 distances to i16 and even uses LastNewExitB for surface to red. No bytewise coordinate consumer.",
+      "citations": {
+        "GetMyDis": [
+          652,
+          660,
+          664,
+          667
+        ],
+        "GetMyDir": [
+          892
+        ],
+        "@save": [
+          56
+        ]
+      }
+    },
+    "D02095": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The records agree on i16 x,y at +0,+2. DoAntSim resets both to -1 when silly sounds equals 1. Balloon candidates write both coordinates and adoption requires both signed words nonnegative.",
+      "citations": {
+        "DoAntSim": [
+          192
+        ]
+      }
+    },
+    "D04222": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The records agree on i16 x,y at +0,+2. DoAntSim resets both to -1 when silly sounds equals 1. Balloon candidates write both coordinates and adoption requires both signed words nonnegative.",
+      "citations": {
+        "QueenBalloons": [
+          1925,
+          1926
+        ],
+        "DrawCurBalloons": [
+          2087,
+          2088
+        ]
+      }
+    },
+    "D01628": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Queen placement and egg production write i16 x,y at +0,+2. RandWorld initializes both to -1. GotoMapPoint receives those same signed words including the sentinel. Byte backing and SaveRec transfer all four bytes.",
+      "citations": {
+        "SimQueenR": [
+          527,
+          528
+        ],
+        "@save": [
+          57
+        ]
+      }
+    },
+    "D02523": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Queen placement and egg production write i16 x,y at +0,+2. RandWorld initializes both to -1. GotoMapPoint receives those same signed words including the sentinel. Byte backing and SaveRec transfer all four bytes.",
+      "citations": {
+        "RandWorld": [
+          347,
+          348
+        ],
+        "PlaceRedQueen": [
+          658,
+          659
+        ],
+        "@save": [
+          57
+        ]
+      }
+    },
+    "D05795": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Queen placement and egg production write i16 x,y at +0,+2. RandWorld initializes both to -1. GotoMapPoint receives those same signed words including the sentinel. Byte backing and SaveRec transfer all four bytes.",
+      "citations": {
+        "GotoRQueen": [
+          430
+        ],
+        "@save": [
+          57
+        ]
+      }
+    },
+    "D02094": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The records agree on i16 x,y at +0,+2. DoAntSim resets both to -1 when silly sounds equals 1. Balloon candidates write both coordinates and adoption requires both signed words nonnegative.",
+      "citations": {
+        "DoAntSim": [
+          191
+        ]
+      }
+    },
+    "D04228": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The records agree on i16 x,y at +0,+2. DoAntSim resets both to -1 when silly sounds equals 1. Balloon candidates write both coordinates and adoption requires both signed words nonnegative.",
+      "citations": {
+        "RestBalloons": [
+          1951,
+          1952
+        ],
+        "DrawCurBalloons": [
+          2107,
+          2108
+        ]
+      }
+    },
+    "D00908": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. Remove clears the old tile. Add stores the type. Build reads the packed attribute.",
+      "citations": {
+        "RemoveFromAList": [
+          122
+        ],
+        "AddAntToAList": [
+          280
+        ],
+        "BuildAntListA": [
+          356
+        ]
+      }
+    },
+    "D01226": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. SetLife writes a byte. GetLife returns -1 for empty or invalid, preserving 254/255. IsItYellow checks the marker.",
+      "citations": {
+        "SetLife": [
+          367
+        ],
+        "GetLife": [
+          466
+        ],
+        "IsItYellow": [
+          1442
+        ]
+      },
+      "dos": {
+        "GetLife": [
+          "080A",
+          "0839",
+          "083E"
+        ]
+      }
+    },
+    "D01755": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. MoveSpider and SpiderScan clear occupancy. Scans test nonzero and SFoundAnt reads the packed attribute.",
+      "citations": {
+        "MoveSpider": [
+          333
+        ],
+        "ScanForAnts": [
+          435
+        ],
+        "SFoundAnt": [
+          490
+        ],
+        "SpiderScan": [
+          532,
+          536
+        ]
+      }
+    },
+    "D02118": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. Egg, queen and movement paths clear or stamp attributes. LostHeadA subtracts in i16. Combat and recruitment test occupancy and update packed bytes.",
+      "citations": {
+        "SimEggA": [
+          411,
+          414
+        ],
+        "SimQueenA": [
+          429,
+          432
+        ],
+        "LostHeadA": [
+          447
+        ],
+        "DoRepoFly": [
+          525
+        ],
+        "DoRandAntA": [
+          592,
+          600,
+          603,
+          605,
+          606,
+          628,
+          632,
+          637
+        ],
+        "DoRandAntAA": [
+          673,
+          676,
+          678,
+          679,
+          690,
+          695
+        ],
+        "DoDigOutAntA": [
+          737,
+          742,
+          745,
+          746,
+          747,
+          752
+        ],
+        "DoToNestAnt": [
+          796,
+          804,
+          807,
+          809,
+          810,
+          829,
+          833,
+          838
+        ],
+        "DoToAlarm": [
+          868,
+          877,
+          880,
+          882,
+          883,
+          894,
+          899
+        ],
+        "DoReturnFoodAnt": [
+          935,
+          938,
+          939
+        ],
+        "DoForageAnt": [
+          1004,
+          1012,
+          1019,
+          1021,
+          1022,
+          1042,
+          1046,
+          1051
+        ],
+        "DoRecruitAnt": [
+          1089,
+          1092,
+          1094,
+          1095,
+          1107,
+          1111,
+          1116
+        ],
+        "GoInNest": [
+          1145
+        ],
+        "StartFightA": [
+          1159,
+          1164
+        ],
+        "DoFightA": [
+          1227,
+          1229,
+          1230
+        ],
+        "DeadAntHere": [
+          1277
+        ],
+        "DoAttackAnt": [
+          1318,
+          1321,
+          1323,
+          1324,
+          1335,
+          1340
+        ]
+      }
+    },
+    "D02496": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. Clear all 128 columns. RandWorld stamps both colours, including negative expressions narrowed modulo 256 for red. AddFood and both ant placers test zero.",
+      "citations": {
+        "RandWorld": [
+          242,
+          243,
+          281,
+          286,
+          287,
+          288,
+          289,
+          303,
+          308,
+          309,
+          310,
+          311
+        ],
+        "AddFood": [
+          734
+        ],
+        "AddBlackAnts": [
+          773,
+          788
+        ],
+        "AddRedAnts": [
+          812,
+          827
+        ],
+        "ClrArrays": [
+          874
+        ]
+      }
+    },
+    "D02818": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. Kid, foot and mower paths test occupied bytes and clear casualties.",
+      "citations": {
+        "SimKidInside": [
+          756,
+          760
+        ],
+        "FootFall": [
+          1074
+        ],
+        "MowerFall": [
+          1113
+        ]
+      }
+    },
+    "D02909": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. DoSow and DoAntLions test occupancy. PillGetLife returns the raw unsigned cell.",
+      "citations": {
+        "DoSow": [
+          126
+        ],
+        "DoAntLions": [
+          249,
+          279
+        ],
+        "PillGetLife": [
+          566
+        ]
+      }
+    },
+    "D04062": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. DoCalcTile reads the cell for display.",
+      "citations": {
+        "DoCalcTile": [
+          923
+        ]
+      }
+    },
+    "D04301": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. MagnifyMenu reads the packed occupant.",
+      "citations": {
+        "MagnifyMenu": [
+          178
+        ]
+      }
+    },
+    "D04407": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. DropWall tests empty. ExpKillAnts clears occupied cells.",
+      "citations": {
+        "DropWall": [
+          202,
+          207
+        ],
+        "ExpKillAnts": [
+          504,
+          509
+        ]
+      }
+    },
+    "D04884": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. map_generate_surface_colours takes the base address and steps +64 then -8191 after 128 columns. Unsigned c>>3 selects colour.",
+      "citations": {
+        "map_generate_surface_colours": [
+          350
+        ]
+      }
+    },
+    "D05101": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. Clear all 8192 bytes and stamp AlistT at AlistX/Y, including slot ListIndexA. Life itself is rebuilt, not serialized.",
+      "citations": {
+        "DoLoadInitializations": [
+          601,
+          609
+        ]
+      }
+    },
+    "D06160": {
+      "logical_type": "u8",
+      "verdict": "behaviour",
+      "value_class": "Columns 64..127 are playable. A red attribute 0x90 at (81,13) yields 144 and selects slot 0. (17,13) is empty. The local 64-column bound excludes the target.",
+      "conversion": "Keep 128 columns. processSpider reads i16(u8(LifeA[64*x+y])) for FindAntIndex and StargLife. YellowDeath clears the reborn tile with u8(0) at that same stride. Never fold x to six bits.",
+      "case": "surface",
+      "citations": {
+        "processSpider": [
+          277
+        ],
+        "YellowDeath": [
+          656
+        ]
+      },
+      "dos": {
+        "processSpider": [
+          "0724",
+          "0729",
+          "073A"
+        ]
+      }
+    },
+    "D01565": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Same 8192 bytes at 64*x+y. Widen u8 to i16 and truncate stores to u8. DoRedInitiator reads occupancy, clears old locations and stamps the packed caste and direction.",
+      "citations": {
+        "DoRedInitiator": [
+          102,
+          106,
+          107,
+          108,
+          115
+        ]
+      }
+    },
+    "D06261": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "LionDialog uses frames 1..3 on wider screens. Add signed x,y words at 4*frame and 4*frame+2 to the origin in i16. All pairs fit the 16-byte backing.",
+      "citations": {
+        "LionDialog": [
+          832
+        ]
+      }
+    },
+    "D04505": {
+      "logical_type": "i16()",
+      "verdict": "no_behaviour",
+      "reason": "DoEvent passes a null far pointer, NewGame passes two zero words. Neither is read. LoadGame obtains its own filename and returns its signed byte status (0/1) widened to i16 in AX. Both callers test AX for zero. Failure can follow partial writes.",
+      "citations": {
+        "DoEvent": [
+          89
+        ]
+      },
+      "dos": {
+        "LoadGame": [
+          "017E",
+          "0181",
+          "0187"
+        ],
+        "NewGame": [
+          "03F8",
+          "03F9",
+          "03FA",
+          "0401"
+        ],
+        "DoEvent": [
+          "0047",
+          "0048",
+          "0049",
+          "0050"
+        ]
+      }
+    },
+    "D03708": {
+      "logical_type": "i16()",
+      "verdict": "no_behaviour",
+      "reason": "DoEvent passes a null far pointer, NewGame passes two zero words. Neither is read. LoadGame obtains its own filename and returns its signed byte status (0/1) widened to i16 in AX. Both callers test AX for zero. Failure can follow partial writes.",
+      "citations": {
+        "NewGame": [
+          305
+        ]
+      },
+      "dos": {
+        "LoadGame": [
+          "017E",
+          "0181",
+          "0187"
+        ],
+        "NewGame": [
+          "03F8",
+          "03F9",
+          "03FA",
+          "0401"
+        ],
+        "DoEvent": [
+          "0047",
+          "0048",
+          "0049",
+          "0050"
+        ]
+      }
+    },
+    "D06029": {
+      "logical_type": "u32(u32,i16)",
+      "verdict": "no_behaviour",
+      "reason": "DrawSimKid passes a far string and tail word zero. Its long assignment preserves the complete handle in DX:AX. Store as u32 without sign extension or offset-only narrowing.",
+      "citations": {
+        "DrawSimKid": [
+          371
+        ]
+      },
+      "dos": {
+        "MakeBalloon": [
+          "0457",
+          "045A"
+        ],
+        "DrawSimKid": [
+          "0620",
+          "0628",
+          "062B"
+        ]
+      }
+    },
+    "D03770": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "Empty entry. Neither the 0 nor 1 force word is read. Preserve the ColonyUpdateFlag=1 argument side effect in PlaceQueenInYard.",
+      "citations": {
+        "main": [
+          151
+        ]
+      }
+    },
+    "D04399": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "Empty entry. Neither the 0 nor 1 force word is read. Preserve the ColonyUpdateFlag=1 argument side effect in PlaceQueenInYard.",
+      "citations": {
+        "ReDrawMapEdit": [
+          156,
+          161
+        ]
+      }
+    },
+    "D05830": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "Empty entry. Neither the 0 nor 1 force word is read. Preserve the ColonyUpdateFlag=1 argument side effect in PlaceQueenInYard.",
+      "citations": {
+        "PlaceQueenInYard": [
+          622
+        ]
+      }
+    },
+    "D02573": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "RandYard writes the starting plane. All use i16 at +0, also the saved word. No four-byte test or access to +2 through this view.",
+      "citations": {
+        "RandYard": [
+          417
+        ],
+        "@save": [
+          184
+        ]
+      }
+    },
+    "D02814": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Yard events require mode 0 and YardMode < 2, including the conditional S draw. All use i16 at +0, also the saved word. No four-byte test or access to +2 through this view.",
+      "citations": {
+        "SimKidInside": [
+          715
+        ],
+        "SimBird": [
+          830
+        ],
+        "SimCat": [
+          892,
+          906
+        ],
+        "MakeBark": [
+          1033
+        ],
+        "@save": [
+          184
+        ]
+      }
+    },
+    "D04880": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Compare and cache the mode, test the yard/red-nest cases and switch renderers. All use i16 at +0, also the saved word. No four-byte test or access to +2 through this view.",
+      "citations": {
+        "map_generate_surface_colours": [
+          340,
+          342
+        ],
+        "map_expand_scent_colours": [
+          396
+        ],
+        "map_generate_nest_colours": [
+          435,
+          437,
+          445
+        ],
+        "map_render_immediate": [
+          534,
+          542,
+          544
+        ],
+        "win_DrawMapWindow": [
+          656
+        ],
+        "@save": [
+          184
+        ]
+      }
+    },
+    "D05026": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Switch the minimap renderer on this word. All use i16 at +0, also the saved word. No four-byte test or access to +2 through this view.",
+      "citations": {
+        "Mini_DrawMapI": [
+          284
+        ],
+        "@save": [
+          184
+        ]
+      }
+    },
+    "D05735": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "SetMapModeAnt compares the current mode including the scent range and assigns the selected mode. All use i16 at +0, also the saved word. No four-byte test or access to +2 through this view.",
+      "citations": {
+        "SetMapModeAnt": [
+          137,
+          141,
+          154
+        ],
+        "@save": [
+          184
+        ]
+      }
+    },
+    "D05863": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Index the far title table with this word. All use i16 at +0, also the saved word. No four-byte test or access to +2 through this view.",
+      "citations": {
+        "SetMapTitle": [
+          110
+        ],
+        "@save": [
+          184
+        ]
+      }
+    },
+    "D06069": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Only yard mode 0 runs the swarm walk and advances S. All use i16 at +0, also the saved word. No four-byte test or access to +2 through this view.",
+      "citations": {
+        "DrawSwarm": [
+          737
+        ],
+        "@save": [
+          184
+        ]
+      }
+    },
+    "D05776": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "SetMapPlane indexes four little-endian words at +2*plane for 0..3 and passes the i16 edit mode. The table initializer encodes one value per word.",
+      "citations": {
+        "SetMapPlane": [
+          343
+        ]
+      }
+    },
+    "D02535": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Initialize (64,32).",
+      "citations": {
+        "RandWorld": [
+          371,
+          373
+        ],
+        "@save": [
+          58
+        ]
+      }
+    },
+    "D04304": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Compute menu placement and compare with the viewport.",
+      "citations": {
+        "MagnifyMenu": [
+          185,
+          186
+        ],
+        "AntMenu": [
+          253,
+          256
+        ],
+        "@save": [
+          58
+        ]
+      }
+    },
+    "D04383": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Add the origin after signed pixel-to-tile division.",
+      "citations": {
+        "processExp": [
+          75,
+          76
+        ],
+        "@save": [
+          58
+        ]
+      }
+    },
+    "D04870": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Multiply by map scale for the cursor.",
+      "citations": {
+        "DrawMapCursor": [
+          268,
+          270
+        ],
+        "@save": [
+          58
+        ]
+      }
+    },
+    "D04998": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Subtract origin for event conversion and multiply by minimap scale for the cursor.",
+      "citations": {
+        "MapAreaEvent": [
+          196,
+          197
+        ],
+        "DrawMiniMapCursor": [
+          384,
+          385
+        ],
+        "@save": [
+          58
+        ]
+      }
+    },
+    "D06103": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Add tile origin to click coordinates and scale it for laser pixels.",
+      "citations": {
+        "processEdit": [
+          105,
+          106
+        ],
+        "DoLaserFire": [
+          220,
+          222
+        ],
+        "@save": [
+          58
+        ]
+      }
+    },
+    "D04508": {
+      "logical_type": "i16()",
+      "verdict": "no_behaviour",
+      "reason": "DoEvent ignores AX. Cancellation returns zero, acceptance exits. There is no consumed integer result here.",
+      "citations": {
+        "DoEvent": [
+          90,
+          99
+        ]
+      }
+    },
+    "D01996": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "SetModeProd indexes only the first three i16 words (2,4,1) by 2*best. Bytes 6..47 are outside this lookup. No 48-way byte consumer.",
+      "case": "levels",
+      "citations": {
+        "SetModeProd": [
+          223
+        ]
+      },
+      "dos": {
+        "SetModeProd": [
+          "039E",
+          "03A0"
+        ]
+      }
+    },
+    "D05081": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "LoadGame tests only the music word at +0 for zero before StopSong. This is OptionStates[1], independent of the effects word at +2. No byte or combined 32-bit test.",
+      "case": "options",
+      "citations": {
+        "LoadGame": [
+          157
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "LoadGame": [
+          "0171",
+          "0177",
+          "0179"
+        ]
+      }
+    },
+    "D02109": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "FeedAnts compares FoodA with the leading i16, then stores S(50)+1 (1..50, initially 40). Bytes 2..3 are RedInitOn and must survive the store. No competing byte arithmetic.",
+      "citations": {
+        "FeedAnts": [
+          301,
+          304
+        ],
+        "@save": [
+          224
+        ]
+      }
+    },
+    "D04341": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "Callers supply no word for the unused formal. Only window-open checks decide whether to raise Map or Yard or open Map.",
+      "citations": {
+        "DoTab": [
+          335
+        ]
+      }
+    },
+    "D04572": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "Callers supply no word for the unused formal. Only window-open checks decide whether to raise Map or Yard or open Map.",
+      "citations": {
+        "ProcMenu": [
+          131
+        ]
+      }
+    },
+    "D05042": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "Callers supply no word for the unused formal. Only window-open checks decide whether to raise Map or Yard or open Map.",
+      "citations": {
+        "OpenMiniMapWin": [
+          346
+        ]
+      }
+    },
+    "D00981": {
+      "logical_type": "i16",
+      "verdict": "behaviour",
+      "value_class": "Menu-accessible 0/1 words can differ independently. Initial 0,1,1,1,1,0 and SaveRec 100 span 12 bytes. A two-byte-only binding loses slots 1..5 in adjacent objects.",
+      "conversion": "Bind six shared little-endian i16 words at +2*i (autotrack, music, effects, events, messages, silly). DoRestB and DoNestFightB require slot 5 == 1. SimEggB and SimQueenB test nonzero.",
+      "case": "options",
+      "citations": {
+        "DoRestB": [
+          279
+        ],
+        "DoNestFightB": [
+          360
+        ],
+        "SimEggB": [
+          451
+        ],
+        "SimQueenB": [
+          502
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "SimEggB": [
+          "0A5E"
+        ]
+      }
+    },
+    "D01738": {
+      "logical_type": "i16",
+      "verdict": "behaviour",
+      "value_class": "Menu-accessible 0/1 words can differ independently. Initial 0,1,1,1,1,0 and SaveRec 100 span 12 bytes. A two-byte-only binding loses slots 1..5 in adjacent objects.",
+      "conversion": "Bind six shared little-endian i16 words at +2*i (autotrack, music, effects, events, messages, silly). MoveSpider uses slot 0 for tracking and slot 5 to gate a sound coin draw.",
+      "case": "options",
+      "citations": {
+        "MoveSpider": [
+          156,
+          264,
+          309,
+          320,
+          360
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "MoveSpider": [
+          "0309",
+          "0C78"
+        ]
+      }
+    },
+    "D03033": {
+      "logical_type": "i16",
+      "verdict": "behaviour",
+      "value_class": "Menu-accessible 0/1 words can differ independently. Initial 0,1,1,1,1,0 and SaveRec 100 span 12 bytes. A two-byte-only binding loses slots 1..5 in adjacent objects.",
+      "conversion": "Bind six shared little-endian i16 words at +2*i (autotrack, music, effects, events, messages, silly). DoAntMoveY tests slot 0. AnimYellowFight uses slot 1 for 64 versus 32 iterations and to gate the song query.",
+      "case": "options",
+      "citations": {
+        "DoAntMoveY": [
+          207,
+          220,
+          241
+        ],
+        "AnimYellowFight": [
+          371,
+          392
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "DoAntMoveY": [
+          "04C5"
+        ],
+        "AnimYellowFight": [
+          "0A26",
+          "0B25"
+        ]
+      }
+    },
+    "D03246": {
+      "logical_type": "i16",
+      "verdict": "behaviour",
+      "value_class": "Menu-accessible 0/1 words can differ independently. Initial 0,1,1,1,1,0 and SaveRec 100 span 12 bytes. A two-byte-only binding loses slots 1..5 in adjacent objects.",
+      "conversion": "Bind six shared little-endian i16 words at +2*i (autotrack, music, effects, events, messages, silly). Use slot 1 for song start/status and effect one, slot 2 for myBeginSound.",
+      "case": "options",
+      "citations": {
+        "myBeginSong": [
+          76
+        ],
+        "myBeginSound": [
+          96
+        ],
+        "mySongIsDone": [
+          123
+        ],
+        "snd_start_effect_one_if_music": [
+          147
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6"
+        ],
+        "myBeginSound": [
+          "00FD"
+        ]
+      }
+    },
+    "D04554": {
+      "logical_type": "i16",
+      "verdict": "behaviour",
+      "value_class": "Menu-accessible 0/1 words can differ independently. Initial 0,1,1,1,1,0 and SaveRec 100 span 12 bytes. A two-byte-only binding loses slots 1..5 in adjacent objects.",
+      "conversion": "Bind six shared little-endian i16 words at +2*i (autotrack, music, effects, events, messages, silly). SetMenuEntries checks all six. ProcMenu writes i16(!old) to slot (event.code & 255)-49.",
+      "case": "options",
+      "citations": {
+        "SetMenuEntries": [
+          33
+        ],
+        "ProcMenu": [
+          172
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "ProcMenu": [
+          "0242",
+          "024A",
+          "031A",
+          "031C",
+          "0322",
+          "0324",
+          "0326"
+        ]
+      }
+    },
+    "D05070": {
+      "logical_type": "i16",
+      "verdict": "behaviour",
+      "value_class": "Menu-accessible 0/1 words can differ independently. Initial 0,1,1,1,1,0 and SaveRec 100 span 12 bytes. A two-byte-only binding loses slots 1..5 in adjacent objects.",
+      "conversion": "Bind six shared little-endian i16 words at +2*i (autotrack, music, effects, events, messages, silly). EditMessage checks slot 4 before replacing an unforced message. Feedback reads the same i16 as AdviceFeedbackEnabled after its tutorial poll.",
+      "case": "options",
+      "citations": {
+        "EditMessage": [
+          55
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "Feedback": [
+          "0029"
+        ],
+        "EditMessage": [
+          "00B2"
+        ]
+      }
+    },
+    "D05547": {
+      "logical_type": "i16",
+      "verdict": "behaviour",
+      "value_class": "Menu-accessible 0/1 words can differ independently. Initial 0,1,1,1,1,0 and SaveRec 100 span 12 bytes. A two-byte-only binding loses slots 1..5 in adjacent objects.",
+      "conversion": "Bind six shared little-endian i16 words at +2*i (autotrack, music, effects, events, messages, silly). PictStrnDialog reads slot 3 unless forced. EndGameDialog gates songs on slot 1.",
+      "case": "options",
+      "citations": {
+        "PictStrnDialog": [
+          452
+        ],
+        "EndGameDialog": [
+          551
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "PictStrnDialog": [
+          "0B90"
+        ]
+      }
+    },
+    "D06177": {
+      "logical_type": "i16",
+      "verdict": "behaviour",
+      "value_class": "Menu-accessible 0/1 words can differ independently. Initial 0,1,1,1,1,0 and SaveRec 100 span 12 bytes. A two-byte-only binding loses slots 1..5 in adjacent objects.",
+      "conversion": "Bind six shared little-endian i16 words at +2*i (autotrack, music, effects, events, messages, silly). YellowBirth and YellowDeath temporarily clear and restore slot 2. Death, LionDialog and YellowDialog read slot 3.",
+      "case": "options",
+      "citations": {
+        "YellowBirth": [
+          399,
+          401,
+          425
+        ],
+        "YellowDeath": [
+          538,
+          539,
+          542,
+          553,
+          556,
+          562,
+          569,
+          575,
+          581,
+          587,
+          593,
+          599,
+          605,
+          612
+        ],
+        "LionDialog": [
+          807
+        ],
+        "YellowDialog": [
+          861
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "LionDialog": [
+          "1738",
+          "173E"
+        ],
+        "YellowBirth": [
+          "0911",
+          "0931",
+          "0A67"
+        ],
+        "YellowDeath": [
+          "0D6F",
+          "0D74",
+          "0DE0",
+          "0E95"
+        ]
+      }
+    },
+    "D01150": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Rain clears this cell. Use half tile coordinates.",
+      "citations": {
+        "PlaceDrop": [
+          257
+        ],
+        "@save": [
+          20
+        ]
+      }
+    },
+    "D01497": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. SmoothAlarm averages the four-neighbour snapshot then self, retaining >8. AlarmHere caps the sum at 200. AlarmHere2 raises to the requested level without that cap.",
+      "citations": {
+        "SmoothAlarm": [
+          137,
+          151,
+          153
+        ],
+        "AlarmHere": [
+          166,
+          169
+        ],
+        "AlarmHere2": [
+          180,
+          183
+        ],
+        "@save": [
+          20
+        ]
+      }
+    },
+    "D02042": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Compare neighbouring intensities as i16, wrapping cell coordinates with masks 63 and 31.",
+      "citations": {
+        "GetAlarmDir": [
+          652
+        ],
+        "@save": [
+          20
+        ]
+      }
+    },
+    "D02133": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Test the half-resolution cell for zero or nonzero.",
+      "citations": {
+        "DoToAlarm": [
+          867
+        ],
+        "DoForageAnt": [
+          980
+        ],
+        "DoRecruitAnt": [
+          1079
+        ],
+        "@save": [
+          20
+        ]
+      }
+    },
+    "D02469": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. GiveLesson clears all 2048 cells.",
+      "citations": {
+        "GiveLesson": [
+          280
+        ],
+        "@save": [
+          20
+        ]
+      }
+    },
+    "D02499": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. RandWorld and ClrArrays zero every cell.",
+      "citations": {
+        "RandWorld": [
+          264
+        ],
+        "ClrArrays": [
+          890
+        ],
+        "@save": [
+          20
+        ]
+      }
+    },
+    "D04056": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. DoCalcTile reads the selected scent at half tile coordinates.",
+      "citations": {
+        "DoCalcTile": [
+          899
+        ],
+        "@save": [
+          20
+        ]
+      }
+    },
+    "D04497": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. GetSM returns the selected byte or -1 outside. SetSM caps only above 255, so negative inputs wrap.",
+      "citations": {
+        "GetSM": [
+          803
+        ],
+        "SetSM": [
+          832
+        ],
+        "@save": [
+          20
+        ]
+      }
+    },
+    "D01152": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Rain reduces entrance scent by 20 down to zero. Use half tile coordinates.",
+      "citations": {
+        "PlaceDrop": [
+          258,
+          259,
+          261
+        ],
+        "@save": [
+          21
+        ]
+      }
+    },
+    "D01492": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Hole refresh writes 255 or 0. Decay subtracts one from nonzero cells. Jam raises to the requested minimum.",
+      "citations": {
+        "FillHolesBN": [
+          33,
+          35
+        ],
+        "ColonySmellBN": [
+          65,
+          66
+        ],
+        "JamScentBN": [
+          192,
+          194
+        ],
+        "@save": [
+          21
+        ]
+      }
+    },
+    "D02036": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Compare neighbouring intensities as i16, wrapping cell coordinates with masks 63 and 31.",
+      "citations": {
+        "GetNestDir": [
+          598,
+          610
+        ],
+        "@save": [
+          21
+        ]
+      }
+    },
+    "D02122": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Test the half-resolution cell for zero or nonzero.",
+      "citations": {
+        "DoRepoExit": [
+          500
+        ],
+        "DoDefendNest": [
+          552
+        ],
+        "@save": [
+          21
+        ]
+      }
+    },
+    "D02501": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. RandWorld and ClrArrays zero every cell.",
+      "citations": {
+        "RandWorld": [
+          265
+        ],
+        "ClrArrays": [
+          891
+        ],
+        "@save": [
+          21
+        ]
+      }
+    },
+    "D04057": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. DoCalcTile reads the selected scent at half tile coordinates.",
+      "citations": {
+        "DoCalcTile": [
+          902
+        ],
+        "@save": [
+          21
+        ]
+      }
+    },
+    "D04493": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. GetSM returns the selected byte or -1 outside. SetSM caps only above 255, so negative inputs wrap.",
+      "citations": {
+        "GetSM": [
+          791
+        ],
+        "SetSM": [
+          820
+        ],
+        "@save": [
+          21
+        ]
+      }
+    },
+    "D01153": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Rain clears this cell. Use half tile coordinates.",
+      "citations": {
+        "PlaceDrop": [
+          262
+        ],
+        "@save": [
+          22
+        ]
+      }
+    },
+    "D01495": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Decay clears below 8, else subtracts floor(v/2). Jam raises to a minimum. DecTSmell decrements nonzero cells. GetSmellT returns the selected byte.",
+      "citations": {
+        "ColonySmellBT": [
+          95,
+          97,
+          99
+        ],
+        "JamScentBT": [
+          214,
+          216
+        ],
+        "DecTSmell": [
+          243,
+          244
+        ],
+        "GetSmellT": [
+          267
+        ],
+        "@save": [
+          22
+        ]
+      }
+    },
+    "D02031": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Compare neighbouring intensities as i16, wrapping cell coordinates with masks 63 and 31.",
+      "citations": {
+        "GetForageDir": [
+          548,
+          560
+        ],
+        "@save": [
+          22
+        ]
+      }
+    },
+    "D02502": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. RandWorld and ClrArrays zero every cell.",
+      "citations": {
+        "RandWorld": [
+          266
+        ],
+        "ClrArrays": [
+          892
+        ],
+        "@save": [
+          22
+        ]
+      }
+    },
+    "D04058": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. DoCalcTile reads the selected scent at half tile coordinates.",
+      "citations": {
+        "DoCalcTile": [
+          905
+        ],
+        "@save": [
+          22
+        ]
+      }
+    },
+    "D04494": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. GetSM returns the selected byte or -1 outside. SetSM caps only above 255, so negative inputs wrap.",
+      "citations": {
+        "GetSM": [
+          794
+        ],
+        "SetSM": [
+          823
+        ],
+        "@save": [
+          22
+        ]
+      }
+    },
+    "D01154": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Rain reduces entrance scent by 20 down to zero. Use half tile coordinates.",
+      "citations": {
+        "PlaceDrop": [
+          263,
+          264,
+          266
+        ],
+        "@save": [
+          23
+        ]
+      }
+    },
+    "D01494": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Hole refresh writes 255 or 0. Decay subtracts one from nonzero cells. Jam raises to the requested minimum.",
+      "citations": {
+        "FillHolesRN": [
+          50,
+          52
+        ],
+        "ColonySmellRN": [
+          79,
+          80
+        ],
+        "JamScentRN": [
+          203,
+          205
+        ],
+        "@save": [
+          23
+        ]
+      }
+    },
+    "D02035": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Compare neighbouring intensities as i16, wrapping cell coordinates with masks 63 and 31.",
+      "citations": {
+        "GetNestDir": [
+          596,
+          608
+        ],
+        "@save": [
+          23
+        ]
+      }
+    },
+    "D02121": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Test the half-resolution cell for zero or nonzero.",
+      "citations": {
+        "DoRepoExit": [
+          498
+        ],
+        "DoDefendNest": [
+          550
+        ],
+        "@save": [
+          23
+        ]
+      }
+    },
+    "D02503": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. RandWorld and ClrArrays zero every cell.",
+      "citations": {
+        "RandWorld": [
+          267
+        ],
+        "ClrArrays": [
+          893
+        ],
+        "@save": [
+          23
+        ]
+      }
+    },
+    "D04059": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. DoCalcTile reads the selected scent at half tile coordinates.",
+      "citations": {
+        "DoCalcTile": [
+          908
+        ],
+        "@save": [
+          23
+        ]
+      }
+    },
+    "D04495": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. GetSM returns the selected byte or -1 outside. SetSM caps only above 255, so negative inputs wrap.",
+      "citations": {
+        "GetSM": [
+          797
+        ],
+        "SetSM": [
+          826
+        ],
+        "@save": [
+          23
+        ]
+      }
+    },
+    "D01155": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Rain clears this cell. Use half tile coordinates.",
+      "citations": {
+        "PlaceDrop": [
+          267
+        ],
+        "@save": [
+          24
+        ]
+      }
+    },
+    "D01496": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Decay clears below 8, else subtracts floor(v/2). Jam raises to a minimum. DecTSmell decrements nonzero cells. GetSmellT returns the selected byte.",
+      "citations": {
+        "ColonySmellRT": [
+          114,
+          118,
+          120
+        ],
+        "JamScentRT": [
+          225,
+          227
+        ],
+        "DecTSmell": [
+          240,
+          241
+        ],
+        "GetSmellT": [
+          266
+        ],
+        "@save": [
+          24
+        ]
+      }
+    },
+    "D02030": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. Compare neighbouring intensities as i16, wrapping cell coordinates with masks 63 and 31.",
+      "citations": {
+        "GetForageDir": [
+          546,
+          558
+        ],
+        "@save": [
+          24
+        ]
+      }
+    },
+    "D02504": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. RandWorld and ClrArrays zero every cell.",
+      "citations": {
+        "RandWorld": [
+          268
+        ],
+        "ClrArrays": [
+          894
+        ],
+        "@save": [
+          24
+        ]
+      }
+    },
+    "D04060": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. DoCalcTile reads the selected scent at half tile coordinates.",
+      "citations": {
+        "DoCalcTile": [
+          911
+        ],
+        "@save": [
+          24
+        ]
+      }
+    },
+    "D04496": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Flat and grid views both address byte 32*x+y. Values 0..255 promote to i16. Stores narrow to u8. GetSM returns the selected byte or -1 outside. SetSM caps only above 255, so negative inputs wrap.",
+      "citations": {
+        "GetSM": [
+          800
+        ],
+        "SetSM": [
+          829
+        ],
+        "@save": [
+          24
+        ]
+      }
+    },
+    "D04353": {
+      "logical_type": "i16(u32,u32)",
+      "verdict": "no_behaviour",
+      "reason": "Both far pointers are intact. Read i16 x,y at +0,+2 (including Event.h,v at +8,+10), then signed left,top,right,bottom words. Right and bottom are exclusive. Callers test AX 0/1.",
+      "citations": {
+        "DoExpMenu": [
+          72
+        ]
+      }
+    },
+    "D06800": {
+      "logical_type": "i16(u32,u32)",
+      "verdict": "no_behaviour",
+      "reason": "Both far pointers are intact. Read i16 x,y at +0,+2 (including Event.h,v at +8,+10), then signed left,top,right,bottom words. Right and bottom are exclusive. Callers test AX 0/1.",
+      "citations": {
+        "menu_track_popup": [
+          299
+        ]
+      }
+    },
+    "D06479": {
+      "logical_type": "i16(u32,u32)",
+      "verdict": "no_behaviour",
+      "reason": "Both far pointers are intact. Read i16 x,y at +0,+2 (including Event.h,v at +8,+10), then signed left,top,right,bottom words. Right and bottom are exclusive. Callers test AX 0/1.",
+      "citations": {
+        "win_dispatch_desktop_click": [
+          279,
+          285
+        ],
+        "win_focus_nearest_object": [
+          325
+        ]
+      }
+    },
+    "D04518": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "DoEvent passes a far address only on a 0x1300 window code (low byte 0..255). Event.code u16 at +12 therefore equals CtlMsg.code i16. Both read and update i16 h,v at +8,+10. No read of the trailing segment through CtlMsg.",
+      "citations": {
+        "DoEvent": [
+          122
+        ]
+      },
+      "dos": {
+        "DoEvent": [
+          "0128"
+        ],
+        "ProcCasteEvent": [
+          "0162"
+        ]
+      }
+    },
+    "D04517": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "DoEvent passes a far address only on a 0x1200 window code (low byte 0..255). Event.code u16 at +12 therefore equals CtlMsg.code i16. Both read and update i16 h,v at +8,+10. No read of the trailing segment through CtlMsg.",
+      "citations": {
+        "DoEvent": [
+          119
+        ]
+      },
+      "dos": {
+        "DoEvent": [
+          "011C"
+        ],
+        "ProcModeEvent": [
+          "03A8"
+        ]
+      }
+    },
+    "D00345": {
+      "logical_type": "void(u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "These sites supply only a far format address. Each literal has no conversion specifier, so formatting consumes no additional argument.",
+      "citations": {
+        "mem_alloc_pointer": [
+          20
+        ]
+      }
+    },
+    "D00547": {
+      "logical_type": "void(u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "These sites supply only a far format address. Each literal has no conversion specifier, so formatting consumes no additional argument.",
+      "citations": {
+        "gfx_select_driver_resources": [
+          225
+        ]
+      }
+    },
+    "D03491": {
+      "logical_type": "void(u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "These sites supply only a far format address. Each literal has no conversion specifier, so formatting consumes no additional argument.",
+      "citations": {
+        "snd_queue_sample_release": [
+          101
+        ]
+      }
+    },
+    "D04908": {
+      "logical_type": "void(u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "These sites supply only a far format address. Each literal has no conversion specifier, so formatting consumes no additional argument.",
+      "citations": {
+        "map_render_immediate": [
+          546
+        ]
+      }
+    },
+    "D02538": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Initialize (32,1) and copy red nest location.",
+      "citations": {
+        "RandWorld": [
+          376,
+          378
+        ],
+        "RandYard": [
+          435,
+          436
+        ],
+        "@save": [
+          59
+        ]
+      }
+    },
+    "D01542": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "MakeRedInitiator stores the entire word at NextFeed+2, first 0 then 1 on selection. Save and load transfer exactly these two bytes. No numeric byte consumer.",
+      "citations": {
+        "MakeRedInitiator": [
+          27,
+          38
+        ],
+        "@save": [
+          303
+        ]
+      }
+    },
+    "D02618": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "ClrArrays stores u8(0) at offsets 0..499, the same prefix SaveRec transfers. Same byte stride and unsigned 0..255 interpretation. Do not extend this clear to the unsaved extra slot.",
+      "case": "lists",
+      "citations": {
+        "ClrArrays": [
+          907
+        ],
+        "@save": [
+          17
+        ]
+      },
+      "dos": {
+        "ClrArrays": [
+          "1374",
+          "1383"
+        ]
+      }
+    },
+    "D02619": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "ClrArrays stores u8(0) at offsets 0..499, the same prefix SaveRec transfers. Same byte stride and unsigned 0..255 interpretation. Do not extend this clear to the unsaved extra slot.",
+      "case": "lists",
+      "citations": {
+        "ClrArrays": [
+          908
+        ],
+        "@save": [
+          19
+        ]
+      },
+      "dos": {
+        "ClrArrays": [
+          "137D",
+          "1383"
+        ]
+      }
+    },
+    "D02617": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "ClrArrays stores u8(0) at offsets 0..499, the same prefix SaveRec transfers. Same byte stride and unsigned 0..255 interpretation. DoLoadInitializations reads T starting at ListIndex inclusive. Preserve this unsaved extra slot even though its reachability with stale data is unproven.",
+      "case": "lists",
+      "citations": {
+        "ClrArrays": [
+          906
+        ],
+        "@save": [
+          18
+        ]
+      },
+      "dos": {
+        "ClrArrays": [
+          "136B",
+          "1383"
+        ],
+        "DoLoadInitializations": [
+          "0EF3",
+          "0F18",
+          "0F1E"
+        ]
+      }
+    },
+    "D06067": {
+      "logical_type": "i16(u16)",
+      "verdict": "no_behaviour",
+      "reason": "DrawRain passes 400 and 150. DrawSwarm passes 3. Each positive i16 is unchanged as u16. The LFSR advances once and DIV uses the unsigned word. The AX remainder 0..range-1 fits i16 for all three bounds.",
+      "case": "swarm",
+      "citations": {
+        "DrawRain": [
+          699,
+          700
+        ],
+        "DrawSwarm": [
+          747,
+          749,
+          772,
+          774
+        ]
+      },
+      "dos": {
+        "SRand1": [
+          "0158",
+          "015B"
+        ]
+      }
+    },
+    "D03700": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "SetDefaultWindows and NewGame supply an extra null far pointer. The title is built from CurGameType and strings, with no argument read.",
+      "citations": {
+        "SetDefaultWindows": [
+          281
+        ],
+        "NewGame": [
+          330
+        ]
+      }
+    },
+    "D00789": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "Empty entry. The 0 and 6 selector words are ignored.",
+      "citations": {
+        "initStuff": [
+          61
+        ]
+      }
+    },
+    "D03819": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "Empty entry. The 0 and 6 selector words are ignored.",
+      "citations": {
+        "CheatKeys": [
+          101,
+          103
+        ]
+      }
+    },
+    "D06201": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "Empty entry. The 0 and 6 selector words are ignored.",
+      "citations": {
+        "YellowBirth": [
+          478
+        ],
+        "YellowDeath": [
+          535,
+          548,
+          621
+        ],
+        "YellowCommand": [
+          1079
+        ]
+      }
+    },
+    "D01606": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "First i16 only, alias of OptionStates[5]. A nonzero word enables this path. Menu toggle writes 0/1 and both tests agree there. Preserve the actual predicate on other loaded words. No access to +2.",
+      "case": "options",
+      "citations": {
+        "DoRestR": [
+          345
+        ],
+        "DoNestFightR": [
+          403
+        ],
+        "SimEggR": [
+          480
+        ],
+        "SimQueenR": [
+          514
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "SimEggR": [
+          "0ACD"
+        ]
+      }
+    },
+    "D02087": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "First i16 only, alias of OptionStates[5]. Surface events require exactly 1. Menu toggle writes 0/1 and both tests agree there. Preserve the actual predicate on other loaded words. No access to +2.",
+      "case": "options",
+      "citations": {
+        "DoAntSim": [
+          184
+        ],
+        "DoRestAnt": [
+          468
+        ],
+        "DoFightA": [
+          1234
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "DoAntSim": [
+          "004C"
+        ]
+      }
+    },
+    "D04134": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "First i16 only, alias of OptionStates[5]. A nonzero word enables this path. Menu toggle writes 0/1 and both tests agree there. Preserve the actual predicate on other loaded words. No access to +2.",
+      "case": "options",
+      "citations": {
+        "DrawSpider": [
+          1377
+        ],
+        "DrawCurBalloons": [
+          2029
+        ],
+        "@save": [
+          100
+        ]
+      },
+      "dos": {
+        "DrawCurBalloons": [
+          "455E"
+        ]
+      }
+    },
+    "D06073": {
+      "logical_type": "i8",
+      "verdict": "behaviour",
+      "value_class": "A draw of zero from a zero displacement stores 0xff. Signed -1 remains nearby and subtracts one pixel. Unsigned 255 would trigger a reset next frame.",
+      "conversion": "DrawSwarm reads i16(i8(raw)) at +i, i<min(count,stock,16). If either coordinate lies outside -15..15, take two S(16)-10 draws. Store i8(old+S(3)-1), sign-extend for centre addition. Save/load all 50 bytes unchanged as u8.",
+      "case": "swarm",
+      "citations": {
+        "DrawSwarm": [
+          743,
+          744,
+          747,
+          748
+        ],
+        "@save": [
+          61
+        ]
+      },
+      "dos": {
+        "DrawSwarm": [
+          "0F7E",
+          "0F81",
+          "0FB6",
+          "0FC3",
+          "0FC6",
+          "0FCD"
+        ]
+      }
+    },
+    "D06079": {
+      "logical_type": "i8",
+      "verdict": "behaviour",
+      "value_class": "A draw of zero from a zero displacement stores 0xff. Signed -1 remains nearby and subtracts one pixel. Unsigned 255 would trigger a reset next frame.",
+      "conversion": "DrawSwarm reads i16(i8(raw)) at +i, i<min(count,stock,16). If either coordinate lies outside -15..15, reset both to 0. Store i8(old+S(3)-1), sign-extend for centre addition. Save/load all 50 bytes unchanged as u8.",
+      "case": "swarm",
+      "citations": {
+        "DrawSwarm": [
+          770,
+          771,
+          772,
+          773
+        ],
+        "@save": [
+          62
+        ]
+      },
+      "dos": {
+        "DrawSwarm": [
+          "1112",
+          "1115",
+          "113E",
+          "114B",
+          "114E",
+          "1155"
+        ]
+      }
+    },
+    "D06074": {
+      "logical_type": "i8",
+      "verdict": "behaviour",
+      "value_class": "A draw of zero from a zero displacement stores 0xff. Signed -1 remains nearby and subtracts one pixel. Unsigned 255 would trigger a reset next frame.",
+      "conversion": "DrawSwarm reads i16(i8(raw)) at +i, i<min(count,stock,16). If either coordinate lies outside -15..15, take two S(16)-10 draws. Store i8(old+S(3)-1), sign-extend for centre addition. Save/load all 50 bytes unchanged as u8.",
+      "case": "swarm",
+      "citations": {
+        "DrawSwarm": [
+          743,
+          745,
+          749,
+          750
+        ],
+        "@save": [
+          63
+        ]
+      },
+      "dos": {
+        "DrawSwarm": [
+          "0F69",
+          "0F6C",
+          "0FDF",
+          "0FE2",
+          "0FE5",
+          "0FE9"
+        ]
+      }
+    },
+    "D06080": {
+      "logical_type": "i8",
+      "verdict": "behaviour",
+      "value_class": "A draw of zero from a zero displacement stores 0xff. Signed -1 remains nearby and subtracts one pixel. Unsigned 255 would trigger a reset next frame.",
+      "conversion": "DrawSwarm reads i16(i8(raw)) at +i, i<min(count,stock,16). If either coordinate lies outside -15..15, reset both to 0. Store i8(old+S(3)-1), sign-extend for centre addition. Save/load all 50 bytes unchanged as u8.",
+      "case": "swarm",
+      "citations": {
+        "DrawSwarm": [
+          770,
+          771,
+          774,
+          775
+        ],
+        "@save": [
+          64
+        ]
+      },
+      "dos": {
+        "DrawSwarm": [
+          "1100",
+          "1167",
+          "116A",
+          "116D",
+          "1171"
+        ]
+      }
+    },
+    "D01516": {
+      "logical_type": "u32()",
+      "verdict": "no_behaviour",
+      "reason": "The timer supplies the same 32 bits in DX:AX. SeedSRand XORs u16(AX) with 0x3751. SeedRRand passes u16(AX) to srand. Neither consumes DX. Constructed times 101 and 65637 seed identically despite the distinct full-width deadlines. Both prototypes preserve the low word. TryAntTheme compares i32(bits) with i32(LastThemeTime + 7200).",
+      "case": "ticks",
+      "citations": {
+        "SeedSRand": [
+          101
+        ],
+        "SeedRRand": [
+          114
+        ]
+      },
+      "dos": {
+        "TickCount": [
+          "0504",
+          "0508",
+          "050D"
+        ],
+        "TryAntTheme": [
+          "0EDC",
+          "0EDE",
+          "0EE0",
+          "0EE2",
+          "0EEF",
+          "0EF3"
+        ],
+        "SeedSRand": [
+          "00D5",
+          "00DA",
+          "00DD"
+        ],
+        "SeedRRand": [
+          "00F8",
+          "00FD",
+          "00FE"
+        ],
+        "initStuff": [
+          "008D",
+          "0092"
+        ],
+        "timer_input_interrupt": [
+          "0537",
+          "053C",
+          "053E"
+        ]
+      }
+    },
+    "D04746": {
+      "logical_type": "u32()",
+      "verdict": "no_behaviour",
+      "reason": "The timer supplies the same 32 bits in DX:AX. AboutDialog stores i32(bits) as the WaitedEnough origin without comparing it unsigned. TryAntTheme compares i32(bits) with i32(LastThemeTime + 7200).",
+      "case": "ticks",
+      "citations": {
+        "AboutDialog": [
+          172,
+          191
+        ]
+      },
+      "dos": {
+        "TickCount": [
+          "0504",
+          "0508",
+          "050D"
+        ],
+        "TryAntTheme": [
+          "0EDC",
+          "0EDE",
+          "0EE0",
+          "0EE2",
+          "0EEF",
+          "0EF3"
+        ]
+      }
+    },
+    "D05888": {
+      "logical_type": "u32()",
+      "verdict": "no_behaviour",
+      "reason": "The timer supplies the same 32 bits in DX:AX. myDelay and both dialog helpers save i32(bits). MacTickCount returns i32(u32(bits)*3) modulo 2^32. No unsigned ordering test. TryAntTheme compares i32(bits) with i32(LastThemeTime + 7200).",
+      "case": "ticks",
+      "citations": {
+        "myDelay": [
+          203
+        ],
+        "MacTickCount": [
+          227
+        ],
+        "DialogWaitInit": [
+          270
+        ],
+        "DialogClearWait": [
+          279
+        ]
+      },
+      "dos": {
+        "TickCount": [
+          "0504",
+          "0508",
+          "050D"
+        ],
+        "TryAntTheme": [
+          "0EDC",
+          "0EDE",
+          "0EE0",
+          "0EE2",
+          "0EEF",
+          "0EF3"
+        ],
+        "MacTickCount": [
+          "02C5",
+          "02CE",
+          "02D0",
+          "02D2",
+          "02D4"
+        ],
+        "WaitedEnough": [
+          "06E8",
+          "06EC",
+          "06EE",
+          "06F0"
+        ]
+      }
+    },
+    "D06702": {
+      "logical_type": "u32()",
+      "verdict": "no_behaviour",
+      "reason": "The timer supplies the same 32 bits in DX:AX. ButtonHeldInit and ButtonHeld store i32(bits). Equality is bitwise even at the sign boundary. TryAntTheme compares i32(bits) with i32(LastThemeTime + 7200).",
+      "case": "ticks",
+      "citations": {
+        "ButtonHeldInit": [
+          422
+        ],
+        "ButtonHeld": [
+          433,
+          435
+        ]
+      },
+      "dos": {
+        "TickCount": [
+          "0504",
+          "0508",
+          "050D"
+        ],
+        "TryAntTheme": [
+          "0EDC",
+          "0EDE",
+          "0EE0",
+          "0EE2",
+          "0EEF",
+          "0EF3"
+        ],
+        "ButtonHeld": [
+          "059F",
+          "05A4",
+          "05A8",
+          "05AA",
+          "05AE"
+        ]
+      }
+    },
+    "D07142": {
+      "logical_type": "u32()",
+      "verdict": "no_behaviour",
+      "reason": "The timer supplies the same 32 bits in DX:AX. ui_start_dismiss_timer saves i32(bits) intact. No unsigned comparison. TryAntTheme compares i32(bits) with i32(LastThemeTime + 7200).",
+      "case": "ticks",
+      "citations": {
+        "ui_start_dismiss_timer": [
+          306
+        ]
+      },
+      "dos": {
+        "TickCount": [
+          "0504",
+          "0508",
+          "050D"
+        ],
+        "TryAntTheme": [
+          "0EDC",
+          "0EDE",
+          "0EE0",
+          "0EE2",
+          "0EEF",
+          "0EF3"
+        ]
+      }
+    },
+    "D02132": {
+      "logical_type": "i8",
+      "verdict": "no_behaviour",
+      "reason": "Row stride 8 equals flat offset 8*current+desired. Heading pairs 0..7 select the first 64 signed bytes, each 0..7 in the initializer. Sign-extend to i16 even on a second lookup. Do not treat bytes 64..71 as a defined heading row.",
+      "citations": {
+        "DoDigOutAntA": [
+          722
+        ],
+        "RandTurn": [
+          1284
+        ]
+      },
+      "dos": {
+        "RandTurn": [
+          "21E8"
+        ]
+      }
+    },
+    "D01734": {
+      "logical_type": "i8",
+      "verdict": "no_behaviour",
+      "reason": "Row stride 8 equals flat offset 8*current+desired. Heading pairs 0..7 select the first 64 signed bytes, each 0..7 in the initializer. Sign-extend to i16 even on a second lookup. Do not treat bytes 64..71 as a defined heading row.",
+      "citations": {
+        "MoveSpider": [
+          144,
+          220,
+          235,
+          292,
+          374
+        ]
+      },
+      "dos": {
+        "MoveSpider": [
+          "0260",
+          "0265"
+        ]
+      }
+    },
+    "D02034": {
+      "logical_type": "i8",
+      "verdict": "no_behaviour",
+      "reason": "Row stride 8 equals flat offset 8*current+desired. Heading pairs 0..7 select the first 64 signed bytes, each 0..7 in the initializer. Sign-extend to i16 even on a second lookup. Do not treat bytes 64..71 as a defined heading row.",
+      "citations": {
+        "GetForageDir": [
+          568,
+          570
+        ],
+        "GetNestDir": [
+          617,
+          620,
+          624,
+          627,
+          628,
+          630
+        ],
+        "GetAlarmDir": [
+          658,
+          659
+        ],
+        "GetRandDir": [
+          670
+        ],
+        "GetDefendDir": [
+          699
+        ],
+        "GetRedDefendDir": [
+          725
+        ]
+      },
+      "dos": {
+        "GetNestDir": [
+          "0D21",
+          "0D26"
+        ]
+      }
+    },
+    "D04354": {
+      "logical_type": "void(u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "Empty RETF. Format address and promoted arguments are not read. Callers discard AX, which has no defined integer result.",
+      "citations": {
+        "DoExpMenu": [
+          73,
+          96,
+          105,
+          114,
+          118
+        ]
+      },
+      "dos": {
+        "WinPrintf": [
+          "000A"
+        ]
+      }
+    },
+    "D06091": {
+      "logical_type": "void(u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "Empty RETF. Format address and promoted arguments are not read. Callers discard AX, which has no defined integer result.",
+      "citations": {
+        "YardArea": [
+          984
+        ]
+      },
+      "dos": {
+        "WinPrintf": [
+          "000A"
+        ]
+      }
+    },
+    "D01267": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "A far address points to four-byte far string references. Load the complete u32 at +4*index for the message or prompt. Both pointer spellings give this stride and neither performs numeric character conversion.",
+      "citations": {
+        "EatMyFood": [
+          1183,
+          1186,
+          1194
+        ]
+      }
+    },
+    "D03040": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "A far address points to four-byte far string references. Load the complete u32 at +4*index for the message or prompt. Both pointer spellings give this stride and neither performs numeric character conversion.",
+      "citations": {
+        "DoAntMoveY": [
+          237
+        ]
+      }
+    },
+    "D04414": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "A far address points to four-byte far string references. Load the complete u32 at +4*index for the message or prompt. Both pointer spellings give this stride and neither performs numeric character conversion.",
+      "citations": {
+        "ExpDig": [
+          262,
+          286
+        ]
+      }
+    },
+    "D05819": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "A far address points to four-byte far string references. Load the complete u32 at +4*index for the message or prompt. Both pointer spellings give this stride and neither performs numeric character conversion.",
+      "citations": {
+        "PlaceQueenInYard": [
+          546,
+          548,
+          574,
+          624,
+          629
+        ]
+      }
+    },
+    "D06249": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "A far address points to four-byte far string references. Load the complete u32 at +4*index for the message or prompt. Both pointer spellings give this stride and neither performs numeric character conversion.",
+      "citations": {
+        "SpecialXfer": [
+          747,
+          775,
+          779
+        ],
+        "YellowDialog": [
+          872
+        ]
+      }
+    },
+    "D02558": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Initialize (11,8) and pass both to RandWorld.",
+      "citations": {
+        "RandYard": [
+          393,
+          395,
+          424,
+          426
+        ],
+        "@save": [
+          60
+        ]
+      }
+    },
+    "D06090": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Store selected yard coordinates.",
+      "citations": {
+        "YardArea": [
+          987,
+          988
+        ],
+        "@save": [
+          60
+        ]
+      }
+    },
+    "D06253": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Array and point select the same i16 x,y at +0,+2. All coordinate arithmetic here is i16. Store the transfer destination.",
+      "citations": {
+        "SpecialXfer": [
+          769,
+          770
+        ],
+        "@save": [
+          60
+        ]
+      }
+    },
+    "D02584": {
+      "logical_type": "u8",
+      "verdict": "behaviour",
+      "value_class": "Tutorial patch (11,11) stores 160 at +187 despite the 32-byte prefix. The prefix alone is all zero. GetNearbyPatches counts this self twice (-6 versus 0). SaveRec 28 spans 192 bytes.",
+      "conversion": "Use u8 at 16*x+y. Offsets 32..191 map to red_yard_population_tail[offset-32]. Widen to i16 before arithmetic, narrow writes to u8. ClrArrays writes zero to all 192 bytes. GenerateTutorial stores u8(i16(red)<<5).",
+      "case": "yard",
+      "citations": {
+        "GenerateTutorial": [
+          456
+        ],
+        "ClrArrays": [
+          913
+        ],
+        "@save": [
+          28
+        ]
+      },
+      "dos": {
+        "GenerateTutorial": [
+          "0815",
+          "0833",
+          "0839"
+        ]
+      }
+    },
+    "D02802": {
+      "logical_type": "u8",
+      "verdict": "behaviour",
+      "value_class": "Tutorial patch (11,11) stores 160 at +187 despite the 32-byte prefix. The prefix alone is all zero. GetNearbyPatches counts this self twice (-6 versus 0). SaveRec 28 spans 192 bytes.",
+      "conversion": "Use u8 at 16*x+y. Offsets 32..191 map to red_yard_population_tail[offset-32]. Widen to i16 before arithmetic, narrow writes to u8. SimKidOutside subtracts v>>2. SimColonies adjusts i16 populations by patch scores and caps growth at 250. GetNearbyPatches subtracts 3 per nonzero hit. Reproduce increments modulo 256. At home in Full with one red colony, CountAnts responds to red queen loss by writing u8(20) via tail[S(6)][0], i.e. YMapPopR[2+S(6)][0] using the same single draw.",
+      "case": "yard",
+      "citations": {
+        "SimKidOutside": [
+          460,
+          463
+        ],
+        "SimColonies": [
+          1203,
+          1209,
+          1242,
+          1245,
+          1249,
+          1251
+        ],
+        "GetNearbyPatches": [
+          1325
+        ],
+        "Reproduce": [
+          1357,
+          1359
+        ],
+        "@save": [
+          28
+        ]
+      },
+      "dos": {
+        "CountAnts": [
+          "02EB",
+          "02F7",
+          "0303",
+          "030B",
+          "0317",
+          "0321",
+          "0327"
+        ],
+        "GetNearbyPatches": [
+          "2366",
+          "236E"
+        ]
+      }
+    },
+    "D03809": {
+      "logical_type": "u8",
+      "verdict": "behaviour",
+      "value_class": "Tutorial patch (11,11) stores 160 at +187 despite the 32-byte prefix. The prefix alone is all zero. GetNearbyPatches counts this self twice (-6 versus 0). SaveRec 28 spans 192 bytes.",
+      "conversion": "Use u8 at 16*x+y. Offsets 32..191 map to red_yard_population_tail[offset-32]. Widen to i16 before arithmetic, narrow writes to u8. CheatKeys case 19 increments the red byte modulo 256 on a nonzero S coin in the 12 by 16 walk.",
+      "case": "yard",
+      "citations": {
+        "CheatKeys": [
+          176
+        ],
+        "@save": [
+          28
+        ]
+      },
+      "dos": {
+        "CheatKeys": [
+          "040F"
+        ]
+      }
+    },
+    "D06086": {
+      "logical_type": "u8",
+      "verdict": "behaviour",
+      "value_class": "Tutorial patch (11,11) stores 160 at +187 despite the 32-byte prefix. The prefix alone is all zero. GetNearbyPatches counts this self twice (-6 versus 0). SaveRec 28 spans 192 bytes.",
+      "conversion": "Use u8 at 16*x+y. Offsets 32..191 map to red_yard_population_tail[offset-32]. Widen to i16 before arithmetic, narrow writes to u8. DrawSimColonies tests occupancy. DrawColonyBars uses (i16(v)+3)>>2, giving height 40 for 160.",
+      "case": "yard",
+      "citations": {
+        "DrawSimColonies": [
+          884
+        ],
+        "DrawColonyBars": [
+          944
+        ],
+        "@save": [
+          28
+        ]
+      },
+      "dos": {
+        "DrawColonyBars": [
+          "1600",
+          "1605",
+          "160A",
+          "160C"
+        ]
+      }
+    },
+    "D05815": {
+      "logical_type": "u8",
+      "verdict": "behaviour",
+      "value_class": "Tutorial patch (11,11) stores 160 at +187 despite the 32-byte prefix. The prefix alone is all zero. GetNearbyPatches counts this self twice (-6 versus 0). SaveRec 28 spans 192 bytes.",
+      "conversion": "Use u8 at 16*x+y. Offsets 32..191 map to red_yard_population_tail[offset-32]. Widen to i16 before arithmetic, narrow writes to u8. XferPatch passes i16(v) to RandWorld as red size, then tests the byte again for zero.",
+      "case": "yard",
+      "citations": {
+        "XferPatch": [
+          498,
+          499
+        ],
+        "@save": [
+          28
+        ]
+      },
+      "dos": {
+        "XferPatch": [
+          "08DB",
+          "08E0",
+          "0903",
+          "0912"
+        ]
+      }
+    },
+    "D02575": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Each seed is a little-endian i16 at 2*(12*y+x). RandYard writes all 192 words flat even though spelled [0][i], masking to 0..32767. Its (11,8) lookup selects word 107. XferPatch uses the same stride and passes u16(seed) to RandWorld. Byte storage and serialization preserve both bytes.",
+      "case": "seeds",
+      "citations": {
+        "RandYard": [
+          421,
+          424,
+          426
+        ],
+        "@save": [
+          29
+        ]
+      },
+      "dos": {
+        "RandYard": [
+          "06C5",
+          "06C8",
+          "06D1",
+          "06D3",
+          "06D9"
+        ]
+      }
+    },
+    "D05814": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Each seed is a little-endian i16 at 2*(12*y+x). RandYard writes all 192 words flat even though spelled [0][i], masking to 0..32767. Its (11,8) lookup selects word 107. XferPatch uses the same stride and passes u16(seed) to RandWorld. Byte storage and serialization preserve both bytes.",
+      "case": "seeds",
+      "citations": {
+        "XferPatch": [
+          498
+        ],
+        "@save": [
+          29
+        ]
+      }
+    },
+    "D06266": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Only i16 x,y at +0,+2 participate in the overlay. Initial (72,62) can be replaced by (40,35). Add to the origin in i16 and preserve bytes 4..17.",
+      "citations": {
+        "YellowDialog": [
+          879,
+          880,
+          883
+        ]
+      }
+    },
+    "D00026": {
+      "logical_type": "u32(u32,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Two far addresses and one count word. Use u16(count) bytes even for bit 15 set. The signed extern is a comparison anchor, not the runtime definition. No widened count or consumed DX:AX result. Copy one animation buffer size.",
+      "citations": {
+        "hanim_RenderAnimSet": [
+          536,
+          544,
+          579
+        ]
+      }
+    },
+    "D00087": {
+      "logical_type": "u32(u32,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Two far addresses and one count word. Use u16(count) bytes even for bit 15 set. The signed extern is a comparison anchor, not the runtime definition. No widened count or consumed DX:AX result. Copy rb bytes per row fragment.",
+      "citations": {
+        "ConvertMonoMaskToColor": [
+          200,
+          204,
+          206,
+          208,
+          210
+        ]
+      }
+    },
+    "D00130": {
+      "logical_type": "u32(u32,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Two far addresses and one count word. Use u16(count) bytes even for bit 15 set. The signed extern is a comparison anchor, not the runtime definition. No widened count or consumed DX:AX result. Clip copies use byte counts, including whole eight-byte rectangles.",
+      "citations": {
+        "win_raise_and_reclip": [
+          150
+        ],
+        "clip_SetWin": [
+          202
+        ],
+        "clip_set_desktop_region": [
+          248
+        ],
+        "win_rebuild_visible_clips": [
+          336,
+          346,
+          353,
+          363
+        ],
+        "clip_SubInclude": [
+          406
+        ],
+        "clip_intersect_rect_list": [
+          448
+        ],
+        "clip_SubExclude": [
+          490
+        ],
+        "clip_append_rect_remainders": [
+          539
+        ],
+        "clip_Push": [
+          575
+        ],
+        "clip_Pop": [
+          616
+        ]
+      }
+    },
+    "D00177": {
+      "logical_type": "u32(u32,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Two far addresses and one count word. Use u16(count) bytes even for bit 15 set. The signed extern is a comparison anchor, not the runtime definition. No widened count or consumed DX:AX result. Copy bpr bytes or the computed bitmap size.",
+      "citations": {
+        "font_make_display_bitmap": [
+          66,
+          68,
+          70,
+          72,
+          82
+        ]
+      }
+    },
+    "D00485": {
+      "logical_type": "u32(u32,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Two far addresses and one count word. Use u16(count) bytes even for bit 15 set. The signed extern is a comparison anchor, not the runtime definition. No widened count or consumed DX:AX result. BlockMove forwards its word n in destination/source order.",
+      "citations": {
+        "BlockMove": [
+          17
+        ]
+      }
+    },
+    "D03503": {
+      "logical_type": "u32(u32,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Two far addresses and one count word. Use u16(count) bytes even for bit 15 set. The signed extern is a comparison anchor, not the runtime definition. No widened count or consumed DX:AX result. Copy n bytes of song data.",
+      "citations": {
+        "snd_load_song_resources": [
+          156
+        ]
+      }
+    },
+    "D03866": {
+      "logical_type": "u32(u32,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Two far addresses and one count word. Use u16(count) bytes even for bit 15 set. The signed extern is a comparison anchor, not the runtime definition. No widened count or consumed DX:AX result. Preset transfers are six bytes.",
+      "citations": {
+        "ProcCasteEvent": [
+          183,
+          185,
+          214
+        ],
+        "ProcModeEvent": [
+          255,
+          257,
+          286
+        ]
+      }
+    },
+    "D03977": {
+      "logical_type": "u32(u32,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Two far addresses and one count word. Use u16(count) bytes even for bit 15 set. The signed extern is a comparison anchor, not the runtime definition. No widened count or consumed DX:AX result. Tile transfers use computed byte counts or fixed tile slices.",
+      "citations": {
+        "LoadTiles": [
+          282,
+          289
+        ],
+        "edit_copy_ground_tile": [
+          527,
+          530
+        ]
+      }
+    },
+    "D04691": {
+      "logical_type": "u32(u32,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Two far addresses and one count word. Use u16(count) bytes even for bit 15 set. The signed extern is a comparison anchor, not the runtime definition. No widened count or consumed DX:AX result. Card records use sizes 4,12,10,10,2.",
+      "citations": {
+        "DisplayCard": [
+          445,
+          449,
+          455,
+          468,
+          474
+        ]
+      }
+    },
+    "D04771": {
+      "logical_type": "u32(u32,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Two far addresses and one count word. Use u16(count) bytes even for bit 15 set. The signed extern is a comparison anchor, not the runtime definition. No widened count or consumed DX:AX result. Copy two 30-byte fields.",
+      "citations": {
+        "ShowIntro": [
+          271,
+          272
+        ]
+      }
+    },
+    "D06577": {
+      "logical_type": "u32(u32,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Two far addresses and one count word. Use u16(count) bytes even for bit 15 set. The signed extern is a comparison anchor, not the runtime definition. No widened count or consumed DX:AX result. Copy len bytes of list text.",
+      "citations": {
+        "list_replace_text": [
+          183
+        ]
+      }
+    },
+    "D03921": {
+      "logical_type": "u16",
+      "verdict": "no_behaviour",
+      "reason": "initControls copies three i16 loads at +0,+2,+4 directly to u16 fields and preset zero. Even 0x9999 transfers unchanged. The resulting u16 triple is 0,39321,26214. No widening before the copy.",
+      "case": "levels",
+      "citations": {
+        "initControls": [
+          613,
+          614
+        ]
+      },
+      "dos": {
+        "initControls": [
+          "0F95",
+          "0F9E",
+          "0FA7"
+        ]
+      }
+    },
+    "D03867": {
+      "logical_type": "u16",
+      "verdict": "no_behaviour",
+      "reason": "Three u16 fields per preset at +6*i and offsets 0,2,4. initControls writes slot 0. Selection and drag copy six bytes verbatim. Save all four triples even though the UI selects 0..2.",
+      "case": "levels",
+      "citations": {
+        "ProcCasteEvent": [
+          183,
+          185,
+          214
+        ],
+        "initControls": [
+          614
+        ],
+        "@save": [
+          75
+        ]
+      }
+    },
+    "D00718": {
+      "logical_type": "i16(i16,i16,u32,u32)",
+      "verdict": "no_behaviour",
+      "reason": "CacheHandle and the opaque table reference carry the same u32. Only the cache decodes the indirection. Test AX for insertion success.",
+      "citations": {
+        "db_LoadObject": [
+          113
+        ]
+      }
+    },
+    "D00716": {
+      "logical_type": "u32(i16)",
+      "verdict": "no_behaviour",
+      "reason": "CacheHandle and the opaque table reference carry the same u32. Only the cache decodes the indirection. Zero selects 503 slots. Store the complete DX:AX handle.",
+      "citations": {
+        "db_SetDataBase": [
+          61
+        ]
+      }
+    },
+    "D00723": {
+      "logical_type": "i16(i16,i16,u32)",
+      "verdict": "no_behaviour",
+      "reason": "CacheHandle and the opaque table reference carry the same u32. Only the cache decodes the indirection. Both purge paths discard AX 0/1. Keep removal side effects.",
+      "citations": {
+        "db_PurgeObject": [
+          136
+        ],
+        "db_PurgeHandle": [
+          152
+        ]
+      }
+    },
+    "D00722": {
+      "logical_type": "i16(u32,u32,u32,u32)",
+      "verdict": "no_behaviour",
+      "reason": "CacheHandle and the opaque table reference carry the same u32. Only the cache decodes the indirection. Test AX and receive i16 object/type through two far addresses.",
+      "citations": {
+        "db_PurgeHandle": [
+          151
+        ]
+      }
+    },
+    "D00717": {
+      "logical_type": "u32(i16,i16,u32)",
+      "verdict": "no_behaviour",
+      "reason": "CacheHandle and the opaque table reference carry the same u32. Only the cache decodes the indirection. Store both words of the returned object handle.",
+      "citations": {
+        "db_LoadObject": [
+          108
+        ],
+        "db_PurgeObject": [
+          134
+        ],
+        "db_ReleaseObject": [
+          176
+        ]
+      }
+    },
+    "D00725": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "CacheHandle and the opaque table reference carry the same u32. Only the cache decodes the indirection. The table and its live handles are released.",
+      "citations": {
+        "db_CloseDataBase": [
+          203
+        ]
+      }
+    },
+    "D00724": {
+      "logical_type": "i16(i16,i16,u32)",
+      "verdict": "no_behaviour",
+      "reason": "CacheHandle and the opaque table reference carry the same u32. Only the cache decodes the indirection. Discard AX 0/1 while retaining the table mutation.",
+      "citations": {
+        "db_UnhookObject": [
+          191
+        ]
+      }
+    },
+    "D05935": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "res_install_cache_hook pushes one lookup address. The setter also stores the outer return IP and CS from BP+10,+12 in g_3B82. The only use of this second slot is that store. ch_LookUpId invokes g_3B7E instead. No release callback should be inferred.",
+      "case": "residue",
+      "citations": {
+        "res_install_cache_hook": [
+          496
+        ]
+      },
+      "dos": {
+        "res_install_cache_hook": [
+          "0592",
+          "0593",
+          "0594",
+          "0599",
+          "059A"
+        ],
+        "ch_SetCacheHooks": [
+          "06E9",
+          "06EC",
+          "06EF",
+          "06F2"
+        ]
+      }
+    },
+    "D03793": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Only the leading i16 indexes the prefix. CheatKeys increments from 0..3 and resets on mismatch or a fourth key. The 184 following bytes are outside this counter.",
+      "case": "yard",
+      "citations": {
+        "CheatKeys": [
+          62,
+          63,
+          66,
+          69,
+          73,
+          77,
+          79
+        ]
+      }
+    },
+    "D06382": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "The supplied byte pointer is an object address. Callee uses the four i16 rectangle words at +0,+2,+4,+6. No character indexing at the call.",
+      "citations": {
+        "win_DrawObjectI": [
+          267
+        ]
+      }
+    },
+    "D04362": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Use only the first i16 of 32 for front-window identity. Equality, change detection and the 0x8000 sentinel use unchanged bits. Do not replace the remaining order with this scalar.",
+      "citations": {
+        "DoExpMenu": [
+          110
+        ]
+      }
+    },
+    "D07010": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Use only the first i16 of 32 for front-window identity. Equality, change detection and the 0x8000 sentinel use unchanged bits. Do not replace the remaining order with this scalar.",
+      "citations": {
+        "win_any_window_open": [
+          220
+        ]
+      }
+    },
+    "D07161": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Use only the first i16 of 32 for front-window identity. Equality, change detection and the 0x8000 sentinel use unchanged bits. Do not replace the remaining order with this scalar.",
+      "citations": {
+        "ui_edit_text_field": [
+          82,
+          87,
+          113
+        ]
+      }
+    },
+    "D00694": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "FindIndex stores the far address of the eight-byte entry. Search reads i16 id at +4 and u8 kind at +6 promoted to i16. It never dereferences the first four entry bytes as a pointer. DBRecall uses those as i32 offset.",
+      "citations": {
+        "FindIndex": [
+          108,
+          112,
+          114,
+          121,
+          122,
+          123
+        ]
+      }
+    },
+    "D03667": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "A four-byte text address is passed but never loaded or dereferenced by the empty entry.",
+      "citations": {
+        "app_cleanup_and_exit": [
+          118
+        ]
+      }
+    },
+    "D04695": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "A four-byte text address is passed but never loaded or dereferenced by the empty entry.",
+      "citations": {
+        "DisplayCard": [
+          515
+        ]
+      }
+    },
+    "D04306": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The pair accesses just i16 left,top at +0,+2. Signed pixel subtraction and division or scaling use the same origin as the full Rect. Keep right,bottom at +4,+6 intact.",
+      "citations": {
+        "MagnifyMenu": [
+          185,
+          186
+        ]
+      }
+    },
+    "D04381": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The pair accesses just i16 left,top at +0,+2. Signed pixel subtraction and division or scaling use the same origin as the full Rect. Keep right,bottom at +4,+6 intact.",
+      "citations": {
+        "processExp": [
+          75,
+          76
+        ]
+      }
+    },
+    "D05000": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The pair accesses just i16 left,top at +0,+2. Signed pixel subtraction and division or scaling use the same origin as the full Rect. Keep right,bottom at +4,+6 intact.",
+      "citations": {
+        "MapAreaEvent": [
+          196,
+          197
+        ]
+      }
+    },
+    "D00352": {
+      "logical_type": "i8",
+      "verdict": "no_behaviour",
+      "reason": "Plain char and signed char both use i8. Signed comparisons with 64 agree even for 0x80..0xff. The formatting argument promotes to i16.",
+      "citations": {
+        "mem_init_ems_heap": [
+          166
+        ]
+      }
+    },
+    "D00626": {
+      "logical_type": "i8",
+      "verdict": "no_behaviour",
+      "reason": "Plain char and signed char both use i8. Signed comparisons with 64 agree even for 0x80..0xff. The formatting argument promotes to i16.",
+      "citations": {
+        "db_init_ems_cache": [
+          67
+        ]
+      }
+    },
+    "D01252": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Only the first i16 of eight storage bytes participates. Life exchange and pickup use truth, AddSomeAnts compares with 1. These predicates could differ for 2, but all read identical full words. The initial gate is 0. An alias at ExpSubStates[-30] would require an out-of-range tool and a matching open submenu. No such legal producer is established.",
+      "citations": {
+        "DoLifeExchange": [
+          755,
+          791
+        ],
+        "TryMyDropOrLift": [
+          1496
+        ]
+      },
+      "dos": {
+        "DoExpMenu": [
+          "016B"
+        ],
+        "AddSomeAnts": [
+          "002C"
+        ],
+        "DoLifeExchange": [
+          "1085",
+          "1294"
+        ],
+        "TryMyDropOrLift": [
+          "2733",
+          "273B"
+        ]
+      }
+    },
+    "D05715": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "Only the first i16 of eight storage bytes participates. Life exchange and pickup use truth, AddSomeAnts compares with 1. These predicates could differ for 2, but all read identical full words. The initial gate is 0. An alias at ExpSubStates[-30] would require an out-of-range tool and a matching open submenu. No such legal producer is established.",
+      "citations": {
+        "AddSomeAnts": [
+          34
+        ]
+      },
+      "dos": {
+        "DoExpMenu": [
+          "016B"
+        ],
+        "AddSomeAnts": [
+          "002C"
+        ],
+        "DoLifeExchange": [
+          "1085",
+          "1294"
+        ],
+        "TryMyDropOrLift": [
+          "2733",
+          "273B"
+        ]
+      }
+    },
+    "D00202": {
+      "logical_type": "u32(u32)",
+      "verdict": "no_behaviour",
+      "reason": "font_InitFonts supplies far string addresses and stores all of DX:AX into pointer slots. The void return pointee is never used for arithmetic.",
+      "citations": {
+        "font_InitFonts": [
+          221,
+          222,
+          223,
+          224
+        ]
+      }
+    },
+    "D06806": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "The buffer is passed as one complete far pointer, independent of pointee spelling.",
+      "citations": {
+        "menu_track_popup": [
+          397
+        ]
+      }
+    },
+    "D02098": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "DoAntSim writes 1. MenuQuit and LoadGame test nonzero. NewGame and save/load paths clear it. All use only the i16 at +0. The remaining 74 bytes never participate in that test.",
+      "citations": {
+        "DoAntSim": [
+          216
+        ]
+      }
+    },
+    "D03677": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "DoAntSim writes 1. MenuQuit and LoadGame test nonzero. NewGame and save/load paths clear it. All use only the i16 at +0. The remaining 74 bytes never participate in that test.",
+      "citations": {
+        "MenuQuit": [
+          148
+        ],
+        "NewGame": [
+          299,
+          352
+        ]
+      }
+    },
+    "D05079": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "DoAntSim writes 1. MenuQuit and LoadGame test nonzero. NewGame and save/load paths clear it. All use only the i16 at +0. The remaining 74 bytes never participate in that test.",
+      "citations": {
+        "LoadGame": [
+          123,
+          132
+        ],
+        "SaveGame": [
+          221
+        ]
+      }
+    },
+    "D03633": {
+      "logical_type": "i16(u32,i16)",
+      "verdict": "no_behaviour",
+      "reason": "Same far output pointer and object word. Width and height are i16 at +0,+2 for both tags. Failure writes 1,1. These callers use dimensions and discard AX success 0/1.",
+      "citations": {
+        "IBMInitStuff": [
+          173
+        ]
+      }
+    },
+    "D03912": {
+      "logical_type": "i16(u32,i16)",
+      "verdict": "no_behaviour",
+      "reason": "Same far output pointer and object word. Width and height are i16 at +0,+2 for both tags. Failure writes 1,1. These callers use dimensions and discard AX success 0/1.",
+      "citations": {
+        "initControls": [
+          602
+        ]
+      }
+    },
+    "D06006": {
+      "logical_type": "i16(u32,i16)",
+      "verdict": "no_behaviour",
+      "reason": "Same far output pointer and object word. Width and height are i16 at +0,+2 for both tags. Failure writes 1,1. These callers use dimensions and discard AX success 0/1.",
+      "citations": {
+        "win_DrawYardWindow": [
+          250
+        ],
+        "DrawSimKid": [
+          373
+        ]
+      }
+    },
+    "D06389": {
+      "logical_type": "i16(u32,i16)",
+      "verdict": "no_behaviour",
+      "reason": "Same far output pointer and object word. Width and height are i16 at +0,+2 for both tags. Failure writes 1,1. These callers use dimensions and discard AX success 0/1.",
+      "citations": {
+        "win_draw_frame_controls": [
+          397,
+          401,
+          406,
+          410,
+          418
+        ]
+      }
+    },
+    "D00004": {
+      "logical_type": "i16()",
+      "verdict": "no_behaviour",
+      "reason": "These calls consume input for its side effect and discard AX. Other callers need all 16 bits: a zero first read triggers a second with AH set to 8.",
+      "citations": {
+        "hanim_PrintSet": [
+          104
+        ]
+      },
+      "dos": {
+        "kbd_read_key_code": [
+          "0090",
+          "0095",
+          "0099",
+          "009E",
+          "00A0"
+        ]
+      }
+    },
+    "D05581": {
+      "logical_type": "i16()",
+      "verdict": "no_behaviour",
+      "reason": "These calls consume input for its side effect and discard AX. Other callers need all 16 bits: a zero first read triggers a second with AH set to 8.",
+      "citations": {
+        "CustomerIDDialog": [
+          682
+        ]
+      },
+      "dos": {
+        "kbd_read_key_code": [
+          "0090",
+          "0095",
+          "0099",
+          "009E",
+          "00A0"
+        ]
+      }
+    },
+    "D07024": {
+      "logical_type": "i16()",
+      "verdict": "no_behaviour",
+      "reason": "These calls consume input for its side effect and discard AX. Other callers need all 16 bits: a zero first read triggers a second with AH set to 8.",
+      "citations": {
+        "_win_CalcObjElement": [
+          248
+        ]
+      },
+      "dos": {
+        "kbd_read_key_code": [
+          "0090",
+          "0095",
+          "0099",
+          "009E",
+          "00A0"
+        ]
+      }
+    },
+    "D06787": {
+      "logical_type": "u32(u16)",
+      "verdict": "no_behaviour",
+      "reason": "menu_track_popup requests 4000 bytes. The entire returned DX:AX pointer reaches the buffer. A char pointee changes no address bits.",
+      "citations": {
+        "menu_track_popup": [
+          210
+        ]
+      }
+    },
+    "D05076": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "EditMessage compares and assigns both words of a far text reference. Map and Yard test the full 32 bits for zero, clear both on expiry and pass the same pair for rendering. No signed arithmetic on this long.",
+      "citations": {
+        "EditMessage": [
+          71,
+          72
+        ]
+      }
+    },
+    "D05022": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "Mini_DrawMapI and the main map renderer keep the same four-byte movable handle. Pass it intact to lock/unlock/free. Only the lock result is indexed as pixels. The extra star does not change the stored bits.",
+      "citations": {
+        "Mini_DrawMapI": [
+          275,
+          305,
+          314,
+          317
+        ]
+      }
+    },
+    "D05021": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "Mini_DrawMapI and the main map renderer keep the same four-byte movable handle. Pass it intact to lock/unlock/free. Only the lock result is indexed as pixels. The extra star does not change the stored bits.",
+      "citations": {
+        "Mini_DrawMapI": [
+          274,
+          306,
+          313,
+          316
+        ]
+      }
+    },
+    "D04378": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The pair accesses just i16 left,top at +0,+2. Signed pixel subtraction and division or scaling use the same origin as the full Rect. Keep right,bottom at +4,+6 intact.",
+      "citations": {
+        "processExp": [
+          70,
+          71
+        ]
+      }
+    },
+    "D05825": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The pair accesses just i16 left,top at +0,+2. Signed pixel subtraction and division or scaling use the same origin as the full Rect. Keep right,bottom at +4,+6 intact.",
+      "citations": {
+        "PlaceQueenInYard": [
+          586,
+          587
+        ]
+      }
+    },
+    "D06027": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "The long argument carries offset then segment of the complete handle. Forward both words unchanged to RallocFree.",
+      "citations": {
+        "DrawSimKid": [
+          366
+        ],
+        "Draw_SimYard": [
+          625
+        ],
+        "DrawAnimYardMessage": [
+          673
+        ]
+      }
+    },
+    "D06400": {
+      "logical_type": "u32(u32)",
+      "verdict": "no_behaviour",
+      "reason": "Same four-byte handle. win_DrawObjectI relies on the lock-depth update and discards the returned DX:AX encoded handle.",
+      "citations": {
+        "win_DrawObjectI": [
+          322
+        ]
+      }
+    },
+    "D03666": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "An extra i16 zero is ignored by the empty entry.",
+      "citations": {
+        "app_cleanup_and_exit": [
+          114
+        ]
+      }
+    },
+    "D00762": {
+      "logical_type": "u32(i32,i16,u32)",
+      "verdict": "no_behaviour",
+      "reason": "The thunk jumps to Ralloc. DBRecall passes u32 sizes 2, u16(length), u16(unpacked) or u32(length)+2, all at most 65537. Conversion to i32 preserves the value. Handle spelling changes neither word of DX:AX.",
+      "citations": {
+        "DBRecall": [
+          113,
+          116,
+          126,
+          127,
+          143
+        ]
+      }
+    },
+    "D03920": {
+      "logical_type": "u16",
+      "verdict": "no_behaviour",
+      "reason": "initControls copies three i16 loads at +0,+2,+4 directly to u16 fields and preset zero. Even 0x9999 transfers unchanged. The resulting u16 triple is 39321,13107,13107. No widening before the copy.",
+      "case": "levels",
+      "citations": {
+        "initControls": [
+          611,
+          612
+        ]
+      },
+      "dos": {
+        "initControls": [
+          "0F7A",
+          "0F83",
+          "0F8C"
+        ]
+      }
+    },
+    "D01003": {
+      "logical_type": "u16",
+      "verdict": "no_behaviour",
+      "reason": "Three u16 words at +0,+2,+4 match frac, mid, weight. SimEggB applies a logical right shift of weight by 7 before i16 comparison with SGRand(255). Range 0..511.",
+      "case": "levels",
+      "citations": {
+        "SimEggB": [
+          438
+        ],
+        "@save": [
+          76
+        ]
+      },
+      "dos": {
+        "SimEggB": [
+          "09F1",
+          "09F7",
+          "09FC",
+          "09FE"
+        ]
+      }
+    },
+    "D01995": {
+      "logical_type": "u16",
+      "verdict": "no_behaviour",
+      "reason": "Three u16 words at +0,+2,+4 match frac, mid, weight. SetModeProd computes u32(weight)*u32(i32(total))/65535 then narrows to i16 for deficit comparison. High bits such as 0x9999 are significant.",
+      "case": "levels",
+      "citations": {
+        "SetModeProd": [
+          212
+        ],
+        "@save": [
+          76
+        ]
+      },
+      "dos": {
+        "SetModeProd": [
+          "0335",
+          "0337",
+          "033C",
+          "034A"
+        ]
+      }
+    },
+    "D02468": {
+      "logical_type": "u16",
+      "verdict": "no_behaviour",
+      "reason": "Three u16 words at +0,+2,+4 match frac, mid, weight. GiveLesson stores i16(u16(mid+frac)). LessonDone compares u16(LessonTemp) with the same u16 sum. At defaults both sides have bits 0xcccc.",
+      "case": "levels",
+      "citations": {
+        "GiveLesson": [
+          250
+        ],
+        "LessonDone": [
+          420
+        ],
+        "@save": [
+          76
+        ]
+      }
+    },
+    "D03881": {
+      "logical_type": "u16",
+      "verdict": "no_behaviour",
+      "reason": "Three u16 fields per preset at +6*i and offsets 0,2,4. initControls writes slot 0. Selection and drag copy six bytes verbatim. Save all four triples even though the UI selects 0..2.",
+      "case": "levels",
+      "citations": {
+        "ProcModeEvent": [
+          255,
+          257,
+          286
+        ],
+        "initControls": [
+          612
+        ],
+        "@save": [
+          77
+        ]
+      }
+    },
+    "D03638": {
+      "logical_type": "i16(i16)",
+      "verdict": "no_behaviour",
+      "reason": "IBMInitStuff passes object 4, ignores AX 0/1 and retains the cursor side effects.",
+      "citations": {
+        "IBMInitStuff": [
+          178
+        ]
+      }
+    },
+    "D01134": {
+      "logical_type": "void(i16)",
+      "verdict": "no_behaviour",
+      "reason": "The first word selects the song after the initialization/music gates. The extra word (126) is never read. Keep any RNG in song selection.",
+      "case": "options",
+      "citations": {
+        "CountAnts": [
+          145,
+          160
+        ],
+        "TryAntTheme": [
+          708
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6",
+          "00D3",
+          "00DF"
+        ]
+      }
+    },
+    "D02007": {
+      "logical_type": "void(i16)",
+      "verdict": "no_behaviour",
+      "reason": "The first word selects the song after the initialization/music gates. The extra word (63) is never read. Keep any RNG in song selection.",
+      "case": "options",
+      "citations": {
+        "StartAttack": [
+          265
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6",
+          "00D3",
+          "00DF"
+        ]
+      }
+    },
+    "D02883": {
+      "logical_type": "void(i16)",
+      "verdict": "no_behaviour",
+      "reason": "The first word selects the song after the initialization/music gates. The extra word (126) is never read. Keep any RNG in song selection.",
+      "case": "options",
+      "citations": {
+        "SimColonies": [
+          1279,
+          1291,
+          1297
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6",
+          "00D3",
+          "00DF"
+        ]
+      }
+    },
+    "D04295": {
+      "logical_type": "void(i16)",
+      "verdict": "no_behaviour",
+      "reason": "The first word selects the song after the initialization/music gates. The extra word (126) is never read. Keep any RNG in song selection.",
+      "case": "options",
+      "citations": {
+        "EditToolsMenu": [
+          110
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6",
+          "00D3",
+          "00DF"
+        ]
+      }
+    },
+    "D04568": {
+      "logical_type": "void(i16)",
+      "verdict": "no_behaviour",
+      "reason": "The first word selects the song after the initialization/music gates. The extra word (126) is never read. Keep any RNG in song selection.",
+      "case": "options",
+      "citations": {
+        "ProcMenu": [
+          118
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6",
+          "00D3",
+          "00DF"
+        ]
+      }
+    },
+    "D04740": {
+      "logical_type": "void(i16)",
+      "verdict": "no_behaviour",
+      "reason": "The first word selects the song after the initialization/music gates. The extra word (126) is never read. Keep any RNG in song selection.",
+      "case": "options",
+      "citations": {
+        "DrawSimPayoff": [
+          100
+        ],
+        "ShowIntro": [
+          262
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6",
+          "00D3",
+          "00DF"
+        ]
+      }
+    },
+    "D04986": {
+      "logical_type": "void(i16)",
+      "verdict": "no_behaviour",
+      "reason": "The first word selects the song after the initialization/music gates. The extra word (126) is never read. Keep any RNG in song selection.",
+      "case": "options",
+      "citations": {
+        "MapToolsMenu": [
+          158
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6",
+          "00D3",
+          "00DF"
+        ]
+      }
+    },
+    "D05561": {
+      "logical_type": "void(i16)",
+      "verdict": "no_behaviour",
+      "reason": "The first word selects the song after the initialization/music gates. The extra word (126) is never read. Keep any RNG in song selection.",
+      "case": "options",
+      "citations": {
+        "EndGameDialog": [
+          553,
+          555,
+          557,
+          589
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6",
+          "00D3",
+          "00DF"
+        ]
+      }
+    },
+    "D05806": {
+      "logical_type": "void(i16)",
+      "verdict": "no_behaviour",
+      "reason": "The first word selects the song after the initialization/music gates. The extra word (126) is never read. Keep any RNG in song selection.",
+      "case": "options",
+      "citations": {
+        "XferPatch": [
+          487
+        ],
+        "PlaceQueenInYard": [
+          618
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6",
+          "00D3",
+          "00DF"
+        ]
+      }
+    },
+    "D01336": {
+      "logical_type": "void(i16)",
+      "verdict": "no_behaviour",
+      "reason": "i16(u16(song)) preserves all 16 bits. The first word selects the song after the initialization/music gates. The extra word (126) is never read. Keep any RNG in song selection.",
+      "case": "options",
+      "citations": {
+        "ExchangeLives": [
+          649
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6",
+          "00D3",
+          "00DF"
+        ]
+      }
+    },
+    "D06184": {
+      "logical_type": "void(i16)",
+      "verdict": "no_behaviour",
+      "reason": "i16(u16(song)) preserves all 16 bits. The first word selects the song after the initialization/music gates. The extra word (126) is never read. Keep any RNG in song selection.",
+      "case": "options",
+      "citations": {
+        "YellowBirth": [
+          414,
+          475,
+          477
+        ],
+        "YellowDeath": [
+          551,
+          558,
+          564,
+          580,
+          586,
+          592,
+          598,
+          604
+        ],
+        "SpecialXfer": [
+          768
+        ],
+        "YellowCommand": [
+          1048,
+          1052,
+          1056,
+          1060,
+          1064
+        ]
+      },
+      "dos": {
+        "myBeginSong": [
+          "00C6",
+          "00D3",
+          "00DF"
+        ]
+      }
+    },
+    "D05009": {
+      "logical_type": "i16()",
+      "verdict": "behaviour",
+      "value_class": "Button mask 0..3. With mask 2 or 3 the minimap tracks a press while the exact-one tool predicate fails. A void implementation loses the live register.",
+      "conversion": "After servicing pending audio, StillDown masks u8(mouse_button_state) with 3, ORs 1 for scan 0x52 or 0x39 and 2 for 0x53. Return i16(AX). MapAreaEvent and OpenMiniMapWin use !=0. processExp and processEdit compare ==1 even with local void declarations.",
+      "case": "button",
+      "citations": {
+        "MapAreaEvent": [
+          224
+        ],
+        "OpenMiniMapWin": [
+          340,
+          341,
+          372
+        ]
+      },
+      "dos": {
+        "StillDown": [
+          "0543",
+          "0546",
+          "0549",
+          "0567",
+          "0578",
+          "057B"
+        ],
+        "MapAreaEvent": [
+          "040B",
+          "0410",
+          "0412"
+        ],
+        "processEdit": [
+          "0169",
+          "016E",
+          "016F",
+          "01AD",
+          "01B2",
+          "01B3"
+        ],
+        "myButton": [
+          "02B3",
+          "02B8",
+          "02BD"
+        ],
+        "OpenMiniMapWin": [
+          "0793",
+          "0798"
+        ],
+        "processExp": [
+          "006B",
+          "0070",
+          "0071"
+        ]
+      }
+    },
+    "D00664": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "All four slots have stride 124. The name starts at +0, free marker name[0]==0. The 14-byte header at +104 has i32 magic, i16 count and two i32 lengths. File and dirty are i16 at +120,+122. The skipped index area is 24 bytes.",
+      "citations": {
+        "OpenDB": [
+          61,
+          62,
+          63,
+          64,
+          66,
+          67,
+          68,
+          69,
+          70,
+          72,
+          73,
+          74
+        ],
+        "CloseDB": [
+          90,
+          91,
+          93,
+          97
+        ],
+        "GetFreeHandle": [
+          125,
+          128
+        ]
+      }
+    },
+    "D00692": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "All four slots have stride 124. At +80 store a u32 index address. At +84 read the 20-byte header with i16 count, converting count<<3 to the table size. Index file is i16 at +118. No decoding of the 14 bytes at +104.",
+      "citations": {
+        "OpenIndex": [
+          65,
+          68,
+          69,
+          70
+        ],
+        "CloseIndex": [
+          89,
+          90
+        ],
+        "FindIndex": [
+          103,
+          108,
+          121
+        ]
+      }
+    },
+    "D00750": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "All four slots have stride 124. DBRecall reads just the i16 descriptor at +120. The pointer and 20-byte header together occupy the same 24-byte skipped area.",
+      "citations": {
+        "DBRecall": [
+          105
+        ]
+      }
+    },
+    "D00636": {
+      "logical_type": "i16(i16,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Read into the same far byte buffer regardless of void/char pointee. A 16384-byte request tests AX against -1. The fallback forwards u16(count) and returns i16(AX).",
+      "citations": {
+        "db_get_ems_page": [
+          145
+        ],
+        "db_read_cached_range": [
+          219
+        ]
+      }
+    },
+    "D00669": {
+      "logical_type": "i16(i16,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Read into the same far byte buffer regardless of void/char pointee. Read 14 header bytes and discard AX.",
+      "citations": {
+        "OpenDB": [
+          72
+        ]
+      }
+    },
+    "D00697": {
+      "logical_type": "i16(i16,u32,u16)",
+      "verdict": "no_behaviour",
+      "reason": "Read into the same far byte buffer regardless of void/char pointee. Read 20 header bytes then u16(count<<3) entry bytes. Both results discarded.",
+      "citations": {
+        "OpenIndex": [
+          68,
+          73
+        ]
+      }
+    },
+    "D02608": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "The loader stores a far address. fracSIN reads the i16 sample at byte 2*index for 0..63, synthesizes 32767 at 64, then negates in i16 for angles with bit 7 set. The loader never interprets individual sample bytes.",
+      "citations": {
+        "fracSIN": [
+          694
+        ]
+      }
+    },
+    "D02932": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "DoAntLions supplies four i16 words, i32 6000 and a final i16 10. The empty entry reads none of the seven stack words.",
+      "citations": {
+        "DoAntLions": [
+          239,
+          260
+        ]
+      }
+    },
+    "D03815": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "An extra 0 or 1 selector word is ignored by the empty entry.",
+      "citations": {
+        "CheatKeys": [
+          102
+        ]
+      }
+    },
+    "D05837": {
+      "logical_type": "void()",
+      "verdict": "no_behaviour",
+      "reason": "An extra 0 or 1 selector word is ignored by the empty entry.",
+      "citations": {
+        "MysteryButton": [
+          686,
+          712
+        ]
+      }
+    },
+    "D03152": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "56 packed records, stride 6. The union preserves the same i16 kind at +0 and u32 far address at +2. Copy each kind and the four bytes of the long without arithmetic.",
+      "citations": {
+        "snd_copy_instrument_table": [
+          137,
+          138
+        ]
+      }
+    },
+    "D03435": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "56 packed records, stride 6. The union preserves the same i16 kind at +0 and u32 far address at +2. Voice choice and dispatch use the kind. MIDI reads signed mapping words at pointee offsets 0,2,4, including the -1 sentinel.",
+      "citations": {
+        "snd_start_instrument_note": [
+          156
+        ],
+        "snd_stop_instrument_note": [
+          179
+        ],
+        "snd_midi_note_on": [
+          247,
+          251
+        ],
+        "snd_midi_percussion_on": [
+          263
+        ],
+        "snd_midi_note_off": [
+          278
+        ],
+        "snd_midi_percussion_off": [
+          289
+        ],
+        "snd_midi_select_program": [
+          307
+        ]
+      }
+    },
+    "D03459": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "56 packed records, stride 6. The union preserves the same i16 kind at +0 and u32 far address at +2. OPL resolves the payload as a patch pointer.",
+      "citations": {
+        "snd_opl_set_note_level": [
+          100
+        ],
+        "snd_opl_select_instrument": [
+          131
+        ]
+      }
+    },
+    "D03504": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "56 packed records, stride 6. The union preserves the same i16 kind at +0 and u32 far address at +2. Kind 1 resolves the payload as a sample pointer. Loading and release act on the pointee.",
+      "citations": {
+        "snd_load_song_resources": [
+          161,
+          162,
+          166
+        ],
+        "snd_release_song_resources": [
+          185
+        ],
+        "snd_stop_and_release_samples": [
+          205,
+          206
+        ]
+      }
+    },
+    "D03531": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "56 packed records, stride 6. The union preserves the same i16 kind at +0 and u32 far address at +2. Sample start resolves the payload as a sample pointer.",
+      "citations": {
+        "snd_start_sample_note": [
+          123
+        ]
+      }
+    },
+    "D03194": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Device initialization passes the base to snd_copy_instrument_table. It copies 56 records, stride 6, i16 kind at +0 and four payload bytes at +2. The long transports the far pointer unchanged, with no arithmetic.",
+      "citations": {
+        "snd_init_lpt_sample_channels": [
+          414
+        ]
+      }
+    },
+    "D03199": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Device initialization passes the base to snd_copy_instrument_table. It copies 56 records, stride 6, i16 kind at +0 and four payload bytes at +2. The long transports the far pointer unchanged, with no arithmetic.",
+      "citations": {
+        "snd_init_midi_channels": [
+          434
+        ]
+      }
+    },
+    "D03198": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Device initialization passes the base to snd_copy_instrument_table. It copies 56 records, stride 6, i16 kind at +0 and four payload bytes at +2. The long transports the far pointer unchanged, with no arithmetic.",
+      "citations": {
+        "snd_init_midi_channels": [
+          437
+        ]
+      }
+    },
+    "D03178": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Device initialization passes the base to snd_copy_instrument_table. It copies 56 records, stride 6, i16 kind at +0 and four payload bytes at +2. The long transports the far pointer unchanged, with no arithmetic.",
+      "citations": {
+        "snd_init_adlib_channels": [
+          294
+        ],
+        "snd_init_blaster_channels": [
+          333
+        ],
+        "snd_init_regchip_channels": [
+          368
+        ]
+      }
+    },
+    "D03191": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Device initialization passes the base to snd_copy_instrument_table. It copies 56 records, stride 6, i16 kind at +0 and four payload bytes at +2. The long transports the far pointer unchanged, with no arithmetic.",
+      "citations": {
+        "snd_init_regchip_channels": [
+          376
+        ]
+      }
+    },
+    "D03162": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Device initialization passes the base to snd_copy_instrument_table. It copies 56 records, stride 6, i16 kind at +0 and four payload bytes at +2. The long transports the far pointer unchanged, with no arithmetic.",
+      "citations": {
+        "snd_init_speaker_channels": [
+          184
+        ]
+      }
+    },
+    "D03170": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Device initialization passes the base to snd_copy_instrument_table. It copies 56 records, stride 6, i16 kind at +0 and four payload bytes at +2. The long transports the far pointer unchanged, with no arithmetic.",
+      "citations": {
+        "snd_init_tandy_channels": [
+          234
+        ]
+      }
+    },
+    "D03169": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "Device initialization passes the base to snd_copy_instrument_table. It copies 56 records, stride 6, i16 kind at +0 and four payload bytes at +2. The long transports the far pointer unchanged, with no arithmetic.",
+      "citations": {
+        "snd_init_tandy_channels": [
+          237
+        ]
+      }
+    },
+    "D04089": {
+      "logical_type": "u8",
+      "verdict": "no_behaviour",
+      "reason": "The Point view writes i16 width and height at +0,+2 (7 times the tile dimensions). The buffer starts at +4 and pointer-based rendering uses the trailing 6272 bytes of SpiderImage. The header agrees bit for bit. Do not allocate only a Point.",
+      "citations": {
+        "edit_render_viewport": [
+          1091
+        ],
+        "PreDrawSpider": [
+          1244,
+          1245
+        ],
+        "DrawSpider": [
+          1319,
+          1320,
+          1333,
+          1334,
+          1348,
+          1352,
+          1363,
+          1368,
+          1372
+        ],
+        "DrawBalloons": [
+          2256,
+          2259
+        ]
+      }
+    },
+    "D00544": {
+      "logical_type": "i16(u32,u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "The format is read-only in use. Both pointers are far. Two string references. Output bytes go to the first pointer. AX is discarded.",
+      "citations": {
+        "gfx_select_driver_resources": [
+          172
+        ]
+      }
+    },
+    "D00667": {
+      "logical_type": "i16(u32,u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "The format is read-only in use. Both pointers are far. One root string reference. Output bytes go to the first pointer. AX is discarded.",
+      "citations": {
+        "OpenDB": [
+          62
+        ]
+      }
+    },
+    "D00695": {
+      "logical_type": "i16(u32,u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "The format is read-only in use. Both pointers are far. One root string reference. Output bytes go to the first pointer. AX is discarded.",
+      "citations": {
+        "OpenIndex": [
+          64
+        ]
+      }
+    },
+    "D00710": {
+      "logical_type": "i16(u32,u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "The format is read-only in use. Both pointers are far. One name reference. Output bytes go to the first pointer. AX is discarded.",
+      "citations": {
+        "db_Exists": [
+          44
+        ]
+      }
+    },
+    "D00751": {
+      "logical_type": "i16(u32,u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "The format is read-only in use. Both pointers are far. String reference plus i16 id, or two i16 decimal values. Output bytes go to the first pointer. AX is discarded.",
+      "citations": {
+        "DBRecall": [
+          109,
+          111
+        ]
+      }
+    },
+    "D04638": {
+      "logical_type": "i16(u32,u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "The format is read-only in use. Both pointers are far. One signed history word for decimal conversion. Output bytes go to the first pointer. AX is discarded.",
+      "citations": {
+        "drawHistGraph": [
+          298
+        ]
+      }
+    },
+    "D06295": {
+      "logical_type": "i16(u32,u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "The format is read-only in use. Both pointers are far. One message or prompt string reference. Output bytes go to the first pointer. AX is discarded.",
+      "citations": {
+        "Punt": [
+          47
+        ],
+        "ui_confirm_action": [
+          253
+        ]
+      }
+    },
+    "D06393": {
+      "logical_type": "i16(u32,u32,...)",
+      "verdict": "no_behaviour",
+      "reason": "The format is read-only in use. Both pointers are far. Hex arguments are word bit patterns. Output bytes go to the first pointer. AX is discarded.",
+      "citations": {
+        "win_DrawWindow": [
+          434,
+          436,
+          441,
+          444,
+          447,
+          451,
+          453,
+          456,
+          460
+        ],
+        "win_redraw_exposed_windows": [
+          515,
+          517,
+          519
+        ]
+      }
+    },
+    "D04765": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "InitApplicationWindows assigns a single four-byte handle. ShowIntro tests, locks, unlocks, frees and zeros element 0 at the same offset. No index beyond 0 or extra pointer load. No array extent inferred.",
+      "citations": {
+        "ShowIntro": [
+          264,
+          268,
+          280,
+          281,
+          282
+        ]
+      }
+    },
+    "D05993": {
+      "logical_type": "void(u32,u32,i16)",
+      "verdict": "no_behaviour",
+      "reason": "Map message long forwards the complete four-byte text address. The rectangle address and i16 y follow at the same offsets. No integer arithmetic on the text address.",
+      "citations": {
+        "yard_update_message": [
+          195
+        ]
+      }
+    },
+    "D06893": {
+      "logical_type": "void(i16,...)",
+      "verdict": "no_behaviour",
+      "reason": "win_DoProxMenu forwards two words after item, potentially frame residue themselves. On opening, copy four words following the ID to window+16..23. Unprovided words are stack residue. The shipped layout audit finds no observer of those missing slots. Preserve supplied positions. Raw bytes need not equal zero.",
+      "case": "residue",
+      "citations": {
+        "win_DoProxMenu": [
+          714
+        ]
+      },
+      "dos": {
+        "win_Open": [
+          "04ED",
+          "04F6",
+          "04FD",
+          "0504"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D03681": {
+      "logical_type": "void(i16,...)",
+      "verdict": "no_behaviour",
+      "reason": "Only the window word is supplied. On opening, copy four words following the ID to window+16..23. Unprovided words are stack residue. The shipped layout audit finds no observer of those missing slots. Preserve supplied positions. Raw bytes need not equal zero.",
+      "case": "residue",
+      "citations": {
+        "ui_prompt_save_discard_cancel": [
+          219
+        ],
+        "NewGame": [
+          340
+        ]
+      },
+      "dos": {
+        "win_Open": [
+          "04ED",
+          "04F6",
+          "04FD",
+          "0504"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D03858": {
+      "logical_type": "void(i16,...)",
+      "verdict": "no_behaviour",
+      "reason": "Only the window word is supplied. On opening, copy four words following the ID to window+16..23. Unprovided words are stack residue. The shipped layout audit finds no observer of those missing slots. Preserve supplied positions. Raw bytes need not equal zero.",
+      "case": "residue",
+      "citations": {
+        "OpenCasteWindow": [
+          127
+        ],
+        "OpenModeWindow": [
+          136
+        ]
+      },
+      "dos": {
+        "win_Open": [
+          "04ED",
+          "04F6",
+          "04FD",
+          "0504"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D04698": {
+      "logical_type": "void(i16,...)",
+      "verdict": "no_behaviour",
+      "reason": "Only the window word is supplied. On opening, copy four words following the ID to window+16..23. Unprovided words are stack residue. The shipped layout audit finds no observer of those missing slots. Preserve supplied positions. Raw bytes need not equal zero.",
+      "case": "residue",
+      "citations": {
+        "OpenInfoWindow": [
+          565
+        ]
+      },
+      "dos": {
+        "win_Open": [
+          "04ED",
+          "04F6",
+          "04FD",
+          "0504"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D04734": {
+      "logical_type": "void(i16,...)",
+      "verdict": "no_behaviour",
+      "reason": "Only the window word is supplied. On opening, copy four words following the ID to window+16..23. Unprovided words are stack residue. The shipped layout audit finds no observer of those missing slots. Preserve supplied positions. Raw bytes need not equal zero.",
+      "case": "residue",
+      "citations": {
+        "DrawSimPayoff": [
+          88
+        ],
+        "AboutDialog": [
+          167
+        ],
+        "ShowIntro": [
+          261
+        ]
+      },
+      "dos": {
+        "win_Open": [
+          "04ED",
+          "04F6",
+          "04FD",
+          "0504"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D05151": {
+      "logical_type": "void(i16,...)",
+      "verdict": "no_behaviour",
+      "reason": "Only the window word is supplied. On opening, copy four words following the ID to window+16..23. Unprovided words are stack residue. The shipped layout audit finds no observer of those missing slots. Preserve supplied positions. Raw bytes need not equal zero.",
+      "case": "residue",
+      "citations": {
+        "FileSelect": [
+          340
+        ]
+      },
+      "dos": {
+        "win_Open": [
+          "04ED",
+          "04F6",
+          "04FD",
+          "0504"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D05927": {
+      "logical_type": "void(i16,...)",
+      "verdict": "no_behaviour",
+      "reason": "Only the window word is supplied. On opening, copy four words following the ID to window+16..23. Unprovided words are stack residue. The shipped layout audit finds no observer of those missing slots. Preserve supplied positions. Raw bytes need not equal zero.",
+      "case": "residue",
+      "citations": {
+        "YardToMap": [
+          434
+        ],
+        "MapToYard": [
+          450
+        ]
+      },
+      "dos": {
+        "win_Open": [
+          "04ED",
+          "04F6",
+          "04FD",
+          "0504"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D06258": {
+      "logical_type": "void(i16,...)",
+      "verdict": "no_behaviour",
+      "reason": "Only the window word is supplied. On opening, copy four words following the ID to window+16..23. Unprovided words are stack residue. The shipped layout audit finds no observer of those missing slots. Preserve supplied positions. Raw bytes need not equal zero.",
+      "case": "residue",
+      "citations": {
+        "LionDialog": [
+          811
+        ],
+        "YellowDialog": [
+          865
+        ],
+        "YellowHelp": [
+          1127
+        ]
+      },
+      "dos": {
+        "win_Open": [
+          "04ED",
+          "04F6",
+          "04FD",
+          "0504"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D04345": {
+      "logical_type": "void(i16,...)",
+      "verdict": "no_behaviour",
+      "reason": "DoExpMenu supplies two i16 coordinates. On opening, copy four words following the ID to window+16..23. Unprovided words are stack residue. The shipped layout audit finds no observer of those missing slots. Preserve supplied positions. Raw bytes need not equal zero.",
+      "case": "residue",
+      "citations": {
+        "DoExpMenu": [
+          61,
+          133,
+          135
+        ]
+      },
+      "dos": {
+        "win_Open": [
+          "04ED",
+          "04F6",
+          "04FD",
+          "0504"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D04586": {
+      "logical_type": "void(i16,...)",
+      "verdict": "no_behaviour",
+      "reason": "Only the window word is supplied. On opening, copy four words following the ID to window+16..23. Unprovided words are stack residue. The shipped layout audit finds no observer of those missing slots. Preserve supplied positions. Raw bytes need not equal zero.",
+      "case": "residue",
+      "citations": {
+        "OpenHistoryWindow": [
+          23
+        ]
+      },
+      "dos": {
+        "win_Open": [
+          "04ED",
+          "04F6",
+          "04FD",
+          "0504"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D05759": {
+      "logical_type": "void(i16,i16)",
+      "verdict": "no_behaviour",
+      "reason": "Only from/to are pushed. Skip BP+10, then copy four caller words from BP+12..18 to window+16..23. This changes raw bytes. The shipped Map/Yard destinations do not observe these parameters. Do not infer zero arguments.",
+      "case": "residue",
+      "citations": {
+        "SetYardMode": [
+          220
+        ]
+      },
+      "dos": {
+        "win_Swap": [
+          "042D",
+          "0434",
+          "043B",
+          "0442"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D05926": {
+      "logical_type": "void(i16,i16)",
+      "verdict": "no_behaviour",
+      "reason": "Only from/to are pushed. Skip BP+10, then copy four caller words from BP+12..18 to window+16..23. This changes raw bytes. The shipped Map/Yard destinations do not observe these parameters. Do not infer zero arguments.",
+      "case": "residue",
+      "citations": {
+        "YardToMap": [
+          432
+        ],
+        "MapToYard": [
+          448
+        ]
+      },
+      "dos": {
+        "win_Swap": [
+          "042D",
+          "0434",
+          "043B",
+          "0442"
+        ]
+      },
+      "audit": "evidence/canonical/native-window-boundary/review.md"
+    },
+    "D03573": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "The setter stores one far function address. Lifecycle calls supply a window word but app_before_window_close reads no argument. Preserve its notifications.",
+      "case": "layout_hook",
+      "citations": {
+        "InitApplicationWindows": [
+          69
+        ]
+      }
+    },
+    "D03571": {
+      "logical_type": "void(u32)",
+      "verdict": "behaviour",
+      "value_class": "Moving Map (0x100) copies Map to Yard. Moving Yard (0x1900) reverses the copy. A different id does neither.",
+      "conversion": "Install the complete far callback. At dispatch, pass the i16 front window id despite the void parameter list on the stored hook. app_window_layout_changed uses this word to select the copy direction.",
+      "case": "layout_hook",
+      "citations": {
+        "InitApplicationWindows": [
+          68
+        ]
+      },
+      "dos": {
+        "InitApplicationWindows": [
+          "0098"
+        ],
+        "win_set_layout_change_hook": [
+          "08DE",
+          "08E1",
+          "08E4",
+          "08E7",
+          "08EC"
+        ],
+        "win_track_move": [
+          "0634",
+          "063B"
+        ],
+        "app_window_layout_changed": [
+          "01CD",
+          "01D0",
+          "01D5",
+          "01ED"
+        ]
+      }
+    },
+    "D03569": {
+      "logical_type": "void(u32)",
+      "verdict": "no_behaviour",
+      "reason": "The setter stores one far function address. Lifecycle calls supply a window word but app_window_state_changed reads no argument. Preserve its notifications.",
+      "case": "layout_hook",
+      "citations": {
+        "InitApplicationWindows": [
+          67
+        ]
+      }
+    },
+    "D05932": {
+      "logical_type": "u32",
+      "verdict": "no_behaviour",
+      "reason": "DrawSimKid stores the complete DX:AX handle. res_lookup_dynamic_balloon returns the same four bytes. Cleanup tests for zero, passes both words to mem_Free and clears both. No signed long arithmetic.",
+      "citations": {
+        "res_lookup_dynamic_balloon": [
+          481
+        ]
+      }
+    },
+    "D06252": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The pair at offsets 0,2 provides i16 x,y for inverse projection. Subtract y origin before /10 and compensate x by 10*row before /28. Keep the remaining three pairs for DrawSimColonies.",
+      "citations": {
+        "SpecialXfer": [
+          764,
+          765
+        ]
+      }
+    },
+    "D05826": {
+      "logical_type": "i16",
+      "verdict": "no_behaviour",
+      "reason": "The pair at offsets 0,2 provides i16 x,y for inverse projection. Subtract y origin before /10 and compensate x by 10*row before /28. Keep the remaining three pairs for DrawSimColonies.",
+      "citations": {
+        "PlaceQueenInYard": [
+          592,
+          593
+        ]
+      }
+    }
+  }
+}
