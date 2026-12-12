@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SimAnt portable foreground checkpoint v2 draft",
+  "description": "Incomplete logical state at the return from DoAntSim, before the next observer step admission. Reopen resident resources and rebuild stack, callbacks, clip lists, animation, text, cursor and rendering caches. Reconstruct sound resources, local clock services and command delivery. General clock, device and modal continuation unproved. See evidence/semantic/state/portable-state.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "resumable", "boundary", "step", "gameplay", "presentation", "pending", "input", "rng", "schedule"],
+  "properties": {
+    "schema": {"const": "simant-checkpoint-v2-draft"},
+    "status": {"const": "draft"},
+    "resumable": {"const": false},
+    "boundary": {"const": "DoAntSim:before-retf"},
+    "step": {"type": "integer", "minimum": 1},
+    "gameplay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values"],
+      "properties": {"values": {
+        "$ref": "#/$defs/values",
+        "required": ["GameTime", "CurGameType", "MapA", "MapB", "MapR", "LifeA", "LifeB", "LifeR"]
+      }}
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values", "windows", "menu", "animations", "samples", "loaded_samples", "edit", "map"],
+      "properties": {
+        "values": {"$ref": "#/$defs/values", "required": ["MapMode", "MapPlane", "YardMode", "win_offsets"]},
+        "windows": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["front_to_back", "resident"],
+          "properties": {
+            "front_to_back": {"type": "array", "items": {"type": "integer", "minimum": 0}, "uniqueItems": true},
+            "resident": {"type": "array", "items": {"$ref": "#/$defs/window"}}
+          }
+        },
+        "menu": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
+        "animations": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "yard": {"type": "array", "items": {"$ref": "#/$defs/sprite"}},
+            "caste": {"type": "array", "items": {"$ref": "#/$defs/sprite"}},
+            "mode": {"type": "array", "items": {"$ref": "#/$defs/sprite"}}
+          }
+        },
+        "loaded_samples": {
+          "description": "Unique selected sample resources retained outside or during playback. Mode 1 permits release, mode 2 pins the sample for the song.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/sample"}
+        },
+        "samples": {
+          "type": "array",
+          "items": {"anyOf": [{"$ref": "#/$defs/channel"}, {"type": "null"}]},
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "edit": {"$ref": "#/$defs/message"},
+        "map": {"$ref": "#/$defs/message"}
+      }
+    },
+    "pending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values", "balloons", "sample_releases"],
+      "properties": {
+        "values": {"$ref": "#/$defs/values", "required": ["ui_pending_menu_item", "ColonyUpdateFlag", "map_yard_redraw_pending"]},
+        "balloons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["point", "plane", "style", "text"],
+            "properties": {
+              "point": {"$ref": "#/$defs/point"},
+              "plane": {"type": "integer"},
+              "style": {"type": "integer"},
+              "text": {"$ref": "#/$defs/message"}
+            }
+          },
+          "maxItems": 6
+        },
+        "sample_releases": {"type": "array", "items": {"$ref": "#/$defs/sample"}}
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values", "commands", "events", "keyboard", "key_state", "current", "previous", "regions", "last_click"],
+      "properties": {
+        "values": {"$ref": "#/$defs/values", "required": ["kbd_scan_code_state", "kbd_pending_key", "mouse_button_state"]},
+        "commands": {"$ref": "#/$defs/commands"},
+        "key_state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "shift", "previous_shift"],
+          "properties": {
+            "enabled": {"enum": [0, 1]},
+            "shift": {"type": "integer", "minimum": 0, "maximum": 255},
+            "previous_shift": {"type": "integer", "minimum": 0, "maximum": 255}
+          }
+        },
+        "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+        "keyboard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["modifiers", "keys"],
+          "properties": {
+            "modifiers": {"type": "integer", "minimum": 0},
+            "keys": {"type": "array", "items": {"type": "integer", "minimum": 0}}
+          }
+        },
+        "current": {"$ref": "#/$defs/event"},
+        "previous": {"$ref": "#/$defs/event"},
+        "regions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["object_hit", "proximity", "cursor"],
+          "properties": {
+            "object_hit": {"type": "array", "items": {"$ref": "#/$defs/region"}},
+            "proximity": {"type": "array", "items": {"$ref": "#/$defs/region"}},
+            "cursor": {"type": "array", "items": {"$ref": "#/$defs/region"}}
+          }
+        },
+        "last_click": {"type": "integer", "minimum": 0}
+      }
+    },
+    "rng": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["simulation_lfsr", "runtime_lcg"],
+      "properties": {
+        "simulation_lfsr": {"type": "integer", "minimum": 0, "maximum": 65535},
+        "runtime_lcg": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values", "ideal", "input_clock", "audio"],
+      "properties": {
+        "values": {
+          "$ref": "#/$defs/values",
+          "required": ["GamePaused", "GameSpeed", "bios_tick", "main:deadline", "main:yard_redraw_stamp", "runtime:outer_iteration", "runtime:outer_phase", "runtime:software_tick", "scheduling:sound_irq_chain_phase"]
+        },
+        "ideal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["elapsed_ns", "quantum_ns", "video_written", "video_write_ns"],
+          "properties": {
+            "elapsed_ns": {"type": "integer", "minimum": 0},
+            "quantum_ns": {"type": "integer", "minimum": 0},
+            "video_written": {"enum": [0, 1]},
+            "video_write_ns": {"type": "integer", "minimum": 0}
+          }
+        },
+        "input_clock": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repeat_phase", "counting"],
+          "properties": {
+            "repeat_phase": {"$ref": "#/$defs/word"},
+            "counting": {"enum": [0, 1]}
+          }
+        },
+        "audio": {
+          "description": "Active service and selected sample mixer. Periods count cycles of the 14318180/12 Hz reference. Chain reloads count services before the input tick. The mixer advances MIDI every service_reload interrupts, the sequencer every interrupt. The fractional time to the next service remains a transfer precondition.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["active", "mixer", "service_remaining", "service_reload", "mixer_chain_reload", "sequencer_chain_reload", "mixer_period", "sequencer_period"],
+          "properties": {
+            "active": {"enum": ["input", "mix2", "mix4", "sequencer"]},
+            "mixer": {"enum": [null, "mix2", "mix4"]},
+            "service_remaining": {"$ref": "#/$defs/word"},
+            "service_reload": {"$ref": "#/$defs/word"},
+            "mixer_chain_reload": {"$ref": "#/$defs/word"},
+            "sequencer_chain_reload": {"$ref": "#/$defs/word"},
+            "mixer_period": {"$ref": "#/$defs/word"},
+            "sequencer_period": {"$ref": "#/$defs/word"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "word": {"type": "integer", "minimum": 0, "maximum": 65535},
+    "message": {
+      "description": "Absent or a zero-based entry of a shared kind-4 list from PrepareStrings. Reuse entry identity for dirty comparisons.",
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "index"],
+          "properties": {
+            "source": {"enum": ["WindPromptStrs", "AdviceStrs", "SpiderMsgs", "BFightMsgs", "RFightMsgs", "EggMsgs", "QueenMsgs", "RestMsgs"]},
+            "index": {"type": "integer", "minimum": 0}
+          }
+        }
+      ]
+    },
+    "point": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+    "rect": {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4},
+    "values": {
+      "type": "object",
+      "description": "Disjoint named bit patterns. Even-length lowercase hex, least significant byte first per integer, arrays in source order. Names and extents derive from portable-state.json, checkpoint.inventory and SaveRec, with the inclusive ant tail named .extra. All names required by the projection are checked by the adapter. DdPtr is a corpse ring index. MIDI offsets count bytes from song start. Raw storage and encoded references are excluded.",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^(?!.*(?:[Hh]andle|[Aa]ddress|[Ss]egment|[Pp]ointer$|[Aa]llocator|[Hh]eap|[Pp]ointer_cache|^machine:))[A-Za-z0-9_:.()+ ]+$"
+      },
+      "additionalProperties": {"type": "string", "pattern": "^(?:[0-9a-f]{2})+$"}
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shift", "tick_low", "modifiers", "x", "y", "code"],
+      "properties": {
+        "shift": {"type": "integer"},
+        "tick_low": {"type": "integer"},
+        "modifiers": {"type": "integer"},
+        "x": {"type": "integer"},
+        "y": {"type": "integer"},
+        "code": {"type": "integer"}
+      }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rect", "code", "mask"],
+      "properties": {
+        "rect": {"$ref": "#/$defs/rect"},
+        "code": {"type": "integer", "minimum": 0},
+        "mask": {"type": "integer", "minimum": 0}
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "rect", "layout", "operand", "mode", "group", "flags", "colors"],
+      "properties": {
+        "type": {"type": "integer", "minimum": 0},
+        "rect": {"$ref": "#/$defs/rect"},
+        "layout": {"$ref": "#/$defs/rect"},
+        "operand": {"$ref": "#/$defs/rect"},
+        "mode": {"$ref": "#/$defs/rect"},
+        "group": {"type": "integer", "minimum": 0},
+        "flags": {"type": "integer", "minimum": 0},
+        "colors": {"$ref": "#/$defs/point"},
+        "parameter": {"type": "integer", "minimum": 0},
+        "alternate": {"type": "integer", "minimum": 0},
+        "label": {"type": "string"},
+        "format": {"type": "string"},
+        "text": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+        "list": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["visible", "top", "rows"],
+          "properties": {
+            "visible": {"type": "integer", "minimum": 0},
+            "top": {"type": "integer"},
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["flags", "text"],
+                "properties": {"flags": {"type": "integer", "minimum": 0}, "text": {"type": "string"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "rect", "arguments", "minimum", "flags", "grid", "zoom", "controls"],
+      "properties": {
+        "number": {"type": "integer", "minimum": 0},
+        "rect": {"$ref": "#/$defs/rect"},
+        "arguments": {
+          "type": "object",
+          "propertyNames": {"pattern": "^[0-3]$"},
+          "additionalProperties": {"type": "integer"}
+        },
+        "minimum": {"$ref": "#/$defs/point"},
+        "flags": {"type": "integer", "minimum": 0},
+        "grid": {"$ref": "#/$defs/point"},
+        "zoom": {"$ref": "#/$defs/rect"},
+        "controls": {"type": "array", "items": {"$ref": "#/$defs/control"}}
+      },
+      "description": "Resident WIN resource by number. Rebuild object tables from resources, then apply state in control order. Arguments include only mode-5 dependencies. Recompute list byte positions from rows. DOS strings map each byte one-to-one to U+0000..00FF."
+    },
+    "sprite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roles", "visible", "remove", "x", "y", "width", "height", "priority", "picture"],
+      "properties": {
+        "roles": {"type": "array", "items": {"type": "string"}},
+        "visible": {"enum": [0, 1]},
+        "remove": {"enum": [0, 1]},
+        "x": {"type": "integer"},
+        "y": {"type": "integer"},
+        "width": {"type": "integer"},
+        "height": {"type": "integer"},
+        "priority": {"type": "integer"},
+        "picture": {"type": "integer"}
+      },
+      "description": "Array order preserves priority ties. Recreate local identities, bind roles (including zero-based rain and swarm indices), and process marked removals. Do not replay drawing-side RNG to build buffers."
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resource", "loaded"],
+      "properties": {"resource": {"type": "integer", "minimum": 0}, "loaded": {"type": "integer", "minimum": 0}}
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "playing", "position", "end", "start", "step", "volume", "fraction", "flags"],
+      "properties": {
+        "owner": {"$ref": "#/$defs/sample"},
+        "playing": {"anyOf": [{"$ref": "#/$defs/sample"}, {"type": "null"}]},
+        "position": {"type": "integer"},
+        "end": {"type": "integer"},
+        "start": {"type": "integer"},
+        "step": {"type": "integer"},
+        "volume": {"type": "integer"},
+        "fraction": {"type": "integer"},
+        "flags": {"type": "integer"}
+      }
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stream_sha256", "repeat", "due", "delivery", "admitted", "occurrences", "previous_windows", "previous_pause"],
+      "properties": {
+        "stream_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "repeat": {
+          "anyOf": [{"type": "object", "additionalProperties": false, "required": ["key", "due", "name"], "properties": {"key": {"type": "integer"}, "due": {"type": "integer", "minimum": 0}, "name": {"type": "string"}}}, {"type": "null"}]
+        },
+        "due": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tick", "transition"],
+            "properties": {"tick": {"type": "integer", "minimum": 0}, "transition": {"type": "integer", "minimum": 0}}
+          }
+        },
+        "delivery": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+        "admitted": {"type": "array", "items": {"enum": [0, 1]}},
+        "occurrences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["event", "value", "count"],
+            "properties": {
+              "event": {"type": "string"},
+              "value": {"type": "integer"},
+              "count": {"type": "integer", "minimum": 0}
+            }
+          }
+        },
+        "previous_windows": {"type": "array", "items": {"type": "integer"}},
+        "previous_pause": {"type": "integer"}
+      },
+      "description": "Requires the identical external simant-commands-v2 recipe. Preserve transition order within due BIOS ticks, already admitted conditions, delivery order, repeat and event history. Previous windows use DOS event numbers (window number times 256)."
+    }
+  }
+}

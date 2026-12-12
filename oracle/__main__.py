@@ -46,6 +46,7 @@ def main():
     sub.add_argument("--omit-checkpoint-field", action="append", default=[],
                      help="Leave this non-SaveRec field's physical bytes in the recipient, including aliases")
     sub = subs.add_parser("checkpoint", help="Export an explicitly incomplete live checkpoint candidate")
+    sub.add_argument("--portable", action="store_true", help="Project the logical checkpoint v2 draft")
     sub.add_argument("input", type=Path, help="Semantic V2 ideal capture directory")
     sub.add_argument("--step", type=int, required=True)
     sub.add_argument("--out", type=Path, required=True)
@@ -60,15 +61,19 @@ def main():
     args = parser.parse_args()
     try:
         if args.action == "checkpoint":
-            from . import checkpoint
-            data = checkpoint.export(args.input, args.step)
+            if args.portable:
+                from .portable_state import export
+            else:
+                from .checkpoint import export
+            data = export(args.input, args.step)
             out = run.observation_path(args.out)
             out.parent.mkdir(parents=True, exist_ok=True)
             with out.open("x", encoding="utf-8") as file:
                 json.dump(data, file, indent=2)
                 file.write("\n")
-            print(json.dumps({"out": str(out), "status": data["completeness"]["status"],
-                              "fields": len(data["fields"])}))
+            summary = ({"status": data["status"], "resumable": data["resumable"]} if args.portable else
+                       {"status": data["completeness"]["status"], "fields": len(data["fields"])})
+            print(json.dumps({"out": str(out), **summary}))
             return 0
         if args.action == "compare":
             result = compare.compare(compare.sequence(args.reference), compare.sequence(args.candidate),

@@ -1,0 +1,282 @@
+"""Verify the state contracts and print derived coverage.
+
+Optional --capture DIR --step N also checks the actual v1 export against
+the census and validates the portable document. --report build/... writes
+the generated class, reader and omission joins without any captured bytes.
+"""
+import argparse
+import ast
+from collections import Counter
+from functools import cache
+import json
+from pathlib import Path
+import re
+import sys
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from oracle import capture, checkpoint, decode, portable_state as portable, snapshot
+
+EVIDENCE = ROOT / "evidence/semantic"
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def require(test, message):
+    if not test:
+        raise ValueError(message)
+
+
+@cache
+def lines(source):
+    require(source.startswith(("src/", "oracle/")) and ".." not in Path(source).parts, source)
+    return (ROOT / source).read_text(encoding="latin1").splitlines()
+
+
+def contracts(registry):
+    expected = {"gameplay", "presentation", "pending", "input", "rng", "schedule", "machine"}
+    require(len(registry["classes"]) == 7 and set(registry["classes"]) == expected, "Class vocabulary")
+    seen = {}
+    for item in registry["objects"]:
+        key = item["id"]
+        require(key not in seen and item["class"] in expected and item["fields"] and item["contract"]
+                and item["reads"], "Invalid object contract " + key)
+        seen[key] = item["class"]
+        for source, line, anchor in item["reads"]:
+            text = lines(source)
+            require(anchor.strip() and 1 <= line <= len(text) and anchor in text[line-1],
+                    f"Stale {key} citation {source}:{line} {anchor}")
+    for kind, views in registry["private"].items():
+        for name, reference in views.items():
+            require(seen.get(reference) == kind, "Invalid private citation " + name)
+    ops = {row["id"] for row in read(EVIDENCE / "logical-ops/operations.json")["operations"]}
+    for name, references in registry["operations"].items():
+        require(name in seen and references and set(references) <= ops, "Invalid operation link " + name)
+    Draft202012Validator.check_schema(read(portable.SCHEMA))
+    return len(seen)
+
+
+def extent_ids(rows):
+    """Derive the full-frame view universe without requiring a capture in git."""
+    binding = decode.bind_image().binding
+    saved = tuple(checkpoint.saved_spans(binding, 0))
+    ids = {"save:" + name for name, _, _ in saved}
+    ids.update("live:" + f.symbol for f in decode.LIFE)
+    ids.update("runtime:" + name for name in binding.runtime)
+    for row in rows:
+        size = row["length"]
+        require(size and size > 0, "Unbound " + row["id"])
+        ids.add(row["id"])
+        view = dict(id=row["id"], bytes=size, address=row["image_relative"], hex="", group=row["group"],
+                    save_coverage=checkpoint.save_coverage(row["image_relative"], size, saved))
+        ids.update(x["id"] for x in checkpoint.unsaved_fragments([view]))
+    # v1 has no public descriptor table for frame-local and private records.
+    # Derive its literal field names directly, excluding module keys and PCs.
+    tree = ast.parse((ROOT / "oracle/checkpoint.py").read_text())
+    for func in tree.body:
+        if isinstance(func, ast.FunctionDef) and func.name in {"export", "heap_fields"}:
+            for node in ast.walk(func):
+                if (isinstance(node, ast.Constant) and isinstance(node.value, str)
+                        and re.fullmatch(r"[a-z]+:[a-z_]+", node.value)):
+                    ids.add(node.value)
+    return ids
+
+
+def inherited_readers(graph, rows):
+    """Resolve existing citations without inferring a read from a write or address."""
+    import export  # checkpoint.inventory has already loaded tools/export.py
+    topic = export.function_topic(graph, read(EVIDENCE / "declarations/inventory.json"),
+                                  read(ROOT / "layout/symbols.json"), read(ROOT / "layout/manifest.json"))
+    locations = {row["id"]: row["source"] for row in topic["functions"]}
+    funcs = {f["id"]: f for f in graph["functions"]}
+    records = list(snapshot.records())
+    result = {}
+    for row in rows:
+        name = row["id"]
+        reads = []
+        for edge in row["users"]:
+            if edge["kind"] not in ("read", "address"):
+                continue
+            fn = funcs[edge["source"]]
+            location = locations[fn["id"]]
+            source = location["path"]
+            runtime = location["status"] == "runtime_library_member"
+            text = [] if runtime else lines(source)
+            evidence = edge["evidence"]
+            require(edge["target"] == name and evidence and
+                    (fn.get("member") if runtime else 0 < location["line"] <= len(text)),
+                    "Invalid graph citation " + name)
+            for key, places in evidence.items():
+                for index in places:
+                    if key == "source":
+                        valid = 1 <= index <= len(text) and name.lower() in text[index-1].lower()
+                    elif key == "save_record":
+                        valid = 0 <= index < len(records) and name in records[index]
+                    else:
+                        valid = (key in {"bound_fixup", "dos_operand"} and
+                                 fn["off"] <= index < fn["off"] + fn["size"])
+                    require(valid, f"Bad {key} citation {name} {fn['id']} {index}")
+            reads.append(dict(kind=edge["kind"], function=fn["name"], path=source,
+                              line=location["line"], evidence=evidence))
+        if any(e["kind"] == "read" for e in reads):
+            status = "read"
+        elif reads:
+            status = "address_without_direct_read"
+        elif row["users"]:
+            status = "write_only"
+        else:
+            status = "no_graph_edge"
+        result[name] = dict(status=status, citations=reads)
+    return result
+
+
+def omissions(ids):
+    names = read(ROOT / "layout/symbols.json")["data"]
+    history = {event["was"]: key for key, entry in names.items() for event in entry.get("history", [])}
+    first = read(EVIDENCE / "verification/checkpoint-v1.json")
+    second = read(EVIDENCE / "verification/checkpoint-2.json")
+    require(len(first["omissions"]) == first["bank"]["non_saved_omission_views"], "Omission count")
+    result = {}
+    for fixture, ledger in {"first": first["omissions"], **second["omissions"]}.items():
+        for item in ledger:
+            key = item["id"]
+            if key not in ids:
+                key = history.get(key, key)
+            require(key in ids and fixture not in result.setdefault(key, {}), "Unknown or duplicate omission " + key)
+            detail = dict(status=item["status"])
+            if item["status"] == "EXECUTED":
+                # Semantic and field equality are different outcomes. Keep
+                # the first difference location without copying game data.
+                for kind in ("semantic", "fields"):
+                    detail[kind] = {k: v for k, v in item[kind].items()
+                                    if k in {"status", "tick", "step", "field", "ids"}}
+            result[key][fixture] = detail
+    return result
+
+
+def transfers():
+    """Check receipt consistency and scenario identities. Replay requires transfer.py."""
+    from evidence.semantic.state.transfer import CASES
+    receipt = read(EVIDENCE / "state/transfers.json")
+    original = read(ROOT / "layout/oracle.lock.json")["inputs"]["SIMANT.EXE"]
+    require(receipt["oracle_sha256"] == original["sha256"] and receipt["clock"] == "ideal-v1"
+            and receipt["boundary"] == read(portable.SCHEMA)["properties"]["boundary"]["const"]
+            and receipt["resumable"] is False, "Transfer scope differs")
+    cases = receipt["cases"]
+    require(set(cases) == {row[0] for row in CASES}, "Transfer cases differ")
+    following = frames = 0
+    for case, step, recipe, _, _ in CASES:
+        row = cases[case]
+        scenario = ROOT / "oracle/scenarios" / (recipe + ".json")
+        require(row["command_sha256"] == capture.sha(scenario) and row["step"] == step
+                and row["witness"], "Stale transfer " + case)
+        require(0 < row["spans"] <= row["writes"] and row["changed_bytes"] > 0
+                and step < row["control"]["first_difference"] <= row["end"],
+                "Missing contrasting control " + case)
+        a, b = row["sha256"]
+        require(a == b and re.fullmatch("[0-9a-f]{64}", a) and row["end"] - step == row["equal_following"]
+                and row["equal_frames_including_boundary"] == 1 + row["equal_following"] // (16 if case == "quick" else 1),
+                "Invalid comparison " + case)
+        following += row["equal_following"]
+        frames += row["equal_frames_including_boundary"]
+    return dict(cases=len(cases), following=following, frames=frames)
+
+
+def validate_views(doc, classes, registry):
+    """Check the scalar write boundary independently of the schema's shape."""
+    declared = read(EVIDENCE / "declarations/inventory.json")["declarations"]
+    pointers = set()
+    for row in declared:
+        if row["kind"] == "object" and row["scope"] == "file":
+            typ = row["type"]
+            while typ["kind"] == "array":
+                typ = typ["of"]
+            if typ["kind"] == "pointer":
+                pointers.add(row["name"])
+    require(not {p for p in pointers if p in classes and classes[p] != "machine"},
+            "Pointer-bearing global projected as a scalar")
+    require(set(registry["unsaved_storage"]) <= {k.split(":")[1] for k in classes if k.startswith("unsaved:")},
+            "Stale unsaved extent")
+    lengths = {f["id"]: f["bytes"] for f in doc["fields"]}
+    for name, length in registry["scalar_prefix_bytes"].items():
+        require(0 < length < lengths.get(name, 0), "Stale scalar extent " + name)
+    touched = set()
+    saved = set()
+    names = set()
+    for kind, name, raw, field in portable.scalar_views(doc, classes, registry):
+        start = field["address"]
+        span = range(start, start+len(raw))
+        require(kind != "machine" and raw and not touched.intersection(span), "Overlap at " + name)
+        require(name not in names, "Duplicate scalar " + name)
+        names.add(name)
+        touched.update(span)
+        if field["id"].startswith("save:"):
+            saved.add(name)
+    require(saved == snapshot.records().keys(), "Missing saved range")
+    # Compare physical spans too. A scalar with a different name can overlap
+    # a platform pointer. Private container views intentionally contain their
+    # decoded fields and are not themselves global aliases.
+    for field in doc["fields"]:
+        key = field["id"]
+        if ":" not in key and classes[key] == "machine":
+            start = field["address"]
+            require(touched.isdisjoint(range(start, start + field["bytes"])), "Machine alias " + key)
+    return len(names)
+
+
+def verify(registry, capture_dir=None, step=None):
+    count = contracts(registry)
+    graph, rows = checkpoint.inventory()
+    ids = extent_ids(rows)
+    require(len(rows) == len({row["id"] for row in rows}) == len(graph["data"]), "Global coverage")
+    classes = portable.classify(rows, [{"id": name} for name in ids], registry)
+    require(classes.keys() == ids, "Stale private record")
+    readers = inherited_readers(graph, rows)
+    results = omissions(ids)
+    if capture_dir:
+        doc = checkpoint.export(capture_dir, step)
+        require(len(doc["fields"]) == len(ids) and {f["id"] for f in doc["fields"]} == ids,
+                "Captured v1 extent set differs from census")
+        portable.project(doc, (capture_dir / f"guest/semantic-full.{step}.bin").read_bytes())
+    else:
+        # Exercise the same physical alias selection on zero-valued static views.
+        binding = decode.bind_image().binding
+        spans = tuple(checkpoint.saved_spans(binding, 0))
+        data = bytes(capture.DUMP_SIZE)
+        fields = [checkpoint.field(data, "save:" + n, a, size, "", "", spans) for n, a, size in spans]
+        fields.extend(checkpoint.field(data, r["id"], r["image_relative"], r["length"], "", "", spans)
+                      for r in rows)
+        fields.extend(list(checkpoint.unsaved_fragments(fields)))
+        doc = dict(fields=fields)
+    scalar_count = validate_views(doc, classes, registry)
+    summary = dict(globals=len(rows), saved=len(snapshot.records()), extents=len(ids), objects=count,
+                   classes=Counter(classes.values()), omissions=sum(map(len, results.values())),
+                   transfers=transfers(),
+                   global_readers=Counter(row["status"] for row in readers.values()))
+    summary["captured_scalar_views" if capture_dir else "static_scalar_views"] = scalar_count
+    return dict(summary=summary, classes=classes, global_citations=readers, omissions=results)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--capture", type=Path)
+    parser.add_argument("--step", type=int)
+    parser.add_argument("--report", type=Path)
+    args = parser.parse_args()
+    if (args.capture is None) != (args.step is None):
+        parser.error("--capture and --step must be used together")
+    result = verify(read(portable.REGISTRY), args.capture, args.step)
+    if args.report:
+        out = capture.run.observation_path(args.report)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("x") as f:
+            json.dump(result, f, indent=2, sort_keys=True)
+    print(json.dumps(result["summary"], sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

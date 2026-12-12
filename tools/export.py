@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
+import audio
 import formats
 import modules
 import semantic
@@ -1232,6 +1233,21 @@ def resources_topic():
     return {"schema": "simant-semantic-export-resources-v1", "resource_kinds": kinds}
 
 
+def audio_topic():
+    topic = {**read_json(audio.MODEL), "compiled": audio.compiled(), "songs": audio.songs()}
+    # Invert the registry once so a mixer can start with either resource kind.
+    for song, rows in ((True, topic["songs"]), (False, topic["compiled"]["effects"])):
+        prefix = "SONG_" if song else "SND_"
+        symbols = {v: k for k, v in audio.ids().items() if k.startswith(prefix)}
+        for row in rows:
+            row["symbol"] = symbols.get(row["id"])
+            row["request_sites"] = [
+                i for i, site in enumerate(topic["requests"])
+                if (site["api"] == "myBeginSong") == song and row["id"] in site.get("ids", ())
+            ]
+    return topic
+
+
 def contracts_topic():
     artifacts = []
 
@@ -1280,6 +1296,7 @@ def input_paths():
     paths = {
         "src/program.json", "layout/manifest.json", "layout/symbols.json", "layout/oracle.lock.json",
         "evidence/semantic/classification-overrides.json",
+        "evidence/semantic/content/catalogue.json",
         "evidence/semantic/declarations/inventory.json",
         "evidence/semantic/declarations/abi-probe.json",
         "evidence/semantic/declarations/extents.json",
@@ -1300,6 +1317,7 @@ def input_paths():
         "evidence/semantic/execution-model/rng.json",
         "evidence/semantic/execution-model/presentation-effects.json",
         "evidence/semantic/presentation/effects.json",
+        "evidence/semantic/audio/model.json", "tools/audio.py", "assets/SOUND.NDX", "assets/SOUND.DAT",
         "evidence/semantic/windows/differences.json",
         "evidence/semantic/adjacency/classification.json",
         "evidence/semantic/verification/conditional-v1.json",
@@ -1350,8 +1368,10 @@ def write_export(program, output=OUT):
         "state-machines": state_machines_topic(),
         "rng-consumers": rng_topic(rng, program, symbol_registry),
         "presentation-effects": presentation_topic(execution_effects),
+        "audio": audio_topic(),
         "save-records": save_records_topic(program),
         "resources": resources_topic(),
+        "content": read_json(ROOT / "evidence/semantic/content/catalogue.json"),
         "contracts": contracts_topic(),
         "commands": commands_topic(program),
     }
@@ -1422,6 +1442,8 @@ def write_export(program, output=OUT):
                                  + len(topics["presentation-effects"]["cross_version_registry"]["effects"])),
         "save-records": len(topics["save-records"]["records"]),
         "resources": len(topics["resources"]["resource_kinds"]),
+        "content": len(topics["content"]["items"]),
+        "audio": len(topics["audio"]["requests"]),
         "contracts": len(topics["contracts"]["artifacts"]),
         "coverage": len(topics["coverage"]["rows"]),
         "commands": len(topics["commands"]["commands"]),

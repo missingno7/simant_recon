@@ -1,0 +1,5676 @@
+{
+  "schema": "simant-semantic-export-audio-v1",
+  "vocabulary": "Descriptive terms and identifiers here are ours. IDs use DOS integer values. Requests are evaluated on reaching the cited statement. Conditions describe enclosing decisions, including switch selection at entry. Trigger text supplies early exits and sequencing. Empty conditions mean no further local gate. Apply interface gates after caller argument evaluation. Phase describes local context. See host and caller rules for enclosing gates.",
+  "references": [
+    "docs/execution-model.md",
+    "docs/presentation-effects.md",
+    "docs/formats.md",
+    "evidence/semantic/execution-model/schedule.json",
+    "evidence/semantic/execution-model/rng.json",
+    "evidence/semantic/execution-model/presentation-effects.json",
+    "evidence/semantic/logical-ops/operations.json",
+    "docs/scheduling.md",
+    "evidence/semantic/scheduling/clocks.json",
+    "evidence/semantic/scheduling/cases-results.json",
+    "include/audio_ids.h"
+  ],
+  "resources": {
+    "database": "SOUND",
+    "effect": "Zero-based snd_effect_note_table index. Use its instrument as the selected bank index. DAC descriptor.object selects kind 5. FM, PSG and MIDI use compiled payloads. There is no INST lookup.",
+    "song": "Kind 18 by request ID. Use big-endian word 0 as kind 20 ID and signed word 3 as note transpose. All songs use the same compiled g_0068 priority and instrument maps. See content and channels rules.",
+    "export": "audio.compiled supplies effect rows, channel maps, banks and samples with source lines. audio.songs joins kind 18 to 20 using tools/formats.py. Unrequested rows remain addressable data. No payloads included. Each effect and song links back to zero-based requests indices in request_sites. Symbol is the exact ID define from include/audio_ids.h or null for unnamed literals and derived variants. An empty index means no direct logical request. An instrument with the same index can still be used by song channels.",
+    "song_defaults": {
+      "midi": "same ID",
+      "transpose": 0
+    },
+    "song_overrides": [
+      {
+        "id": 11014,
+        "midi": 11013,
+        "transpose": 6
+      },
+      {
+        "id": 11015,
+        "midi": 11013,
+        "transpose": 12
+      },
+      {
+        "id": 11017,
+        "midi": 11016,
+        "transpose": 12
+      }
+    ],
+    "sample_lookup": "Use compiled.banks[bank][instrument].pcm for DAC rows. In the LPT bank every assigned instrument selects its own kind 5 ID. Other banks can substitute or synthesize. Entry 55 is zero in each bank. This does not silence effect 55, which uses instrument 10.",
+    "citations": [
+      "content",
+      "channels",
+      "driver",
+      "sample-duration"
+    ]
+  },
+  "requests": [
+    {
+      "path": "src/simulation/black_nest.c",
+      "function": "DoDigInB",
+      "line": 961,
+      "anchor": "myBeginSound(0x11, 0, 0)",
+      "api": "myBeginSound",
+      "args": [
+        "0x11",
+        "0",
+        "0"
+      ],
+      "phase": "simulation",
+      "trigger": "Black digger takes dirt and turns to dig out. Interior destination below tile 0x30.",
+      "conditions": [
+        "worker or soldier",
+        "y != 63, destination x 0..63, y 1..63, tile < 0x30",
+        "IsItDirt(tile)",
+        "DigTileThemB(nx, ny)"
+      ],
+      "ids": [
+        17
+      ]
+    },
+    {
+      "path": "src/simulation/food_water_counts.c",
+      "function": "CountAnts",
+      "line": 145,
+      "anchor": "myBeginSong(SONG_BLACK_QUEEN_DIED, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_BLACK_QUEEN_DIED",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Black queen count drops to zero outside patch transfer.",
+      "conditions": [
+        "CastePopB[5] && TemCensus[12] == 0 && JustXfered == 0"
+      ],
+      "ids": [
+        11020
+      ]
+    },
+    {
+      "path": "src/simulation/food_water_counts.c",
+      "function": "CountAnts",
+      "line": 160,
+      "anchor": "myBeginSong(SONG_RED_QUEEN_DIED, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_RED_QUEEN_DIED",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Red queen count drops to zero outside patch transfer.",
+      "conditions": [
+        "CastePopR[5] && TemCensus[28] == 0 && JustXfered == 0"
+      ],
+      "ids": [
+        11021
+      ]
+    },
+    {
+      "path": "src/simulation/food_water_counts.c",
+      "function": "DoWater",
+      "line": 205,
+      "anchor": "myBeginSound(SND_RAIN, 0, 0x40)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_RAIN",
+        "0",
+        "0x40"
+      ],
+      "phase": "simulation",
+      "trigger": "Rain step on outdoor terrain, before water rise.",
+      "conditions": [
+        "RainOn && !TERRAINset",
+        "SRand1(50) == 0"
+      ],
+      "ids": [
+        41
+      ]
+    },
+    {
+      "path": "src/simulation/food_water_counts.c",
+      "function": "TryAntTheme",
+      "line": 708,
+      "anchor": "myBeginSong(LastThemeSong + SONG_ANT_THEME_BASE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "LastThemeSong + SONG_ANT_THEME_BASE",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Nest crossing reaches theme deadline. Advance rotation first.",
+      "conditions": [
+        "TickCount() >= LastThemeTime + 0x1c20"
+      ],
+      "ids": [
+        10003,
+        10004,
+        10005
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "SetLife",
+      "line": 373,
+      "anchor": "myBeginSound(SND_DIG, 0, 0x3f)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_DIG",
+        "0",
+        "0x3f"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Positive Life assignment excavates black nest.",
+      "conditions": [
+        "IsValidLocation(plane, x, y) == 1",
+        "plane case 2",
+        "value > 0 && IsItDigable(plane, x, y) == 1"
+      ],
+      "ids": [
+        19
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "SetLife",
+      "line": 380,
+      "anchor": "myBeginSound(SND_DIG, 0, 0x3f)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_DIG",
+        "0",
+        "0x3f"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Positive Life assignment excavates red nest.",
+      "conditions": [
+        "IsValidLocation(plane, x, y) == 1",
+        "plane case 3",
+        "value > 0 && IsItDigable(plane, x, y) == 1"
+      ],
+      "ids": [
+        19
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "ExchangeLives",
+      "line": 645,
+      "anchor": "myBeginSound(SND_COMMAND_ACK, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_COMMAND_ACK",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Successful transfer into queen.",
+      "conditions": [
+        "outside Experiment, GAME_TOOL_LIFE_TRANSFER",
+        "DoLifeExchange(a, b, c) == 1",
+        "MeType == 0x60"
+      ],
+      "ids": [
+        15
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "ExchangeLives",
+      "line": 647,
+      "anchor": "mySoundIsDone()",
+      "api": "mySoundIsDone",
+      "args": [],
+      "phase": "input",
+      "trigger": "After queen redraw, poll once.",
+      "conditions": [
+        "outside Experiment, GAME_TOOL_LIFE_TRANSFER",
+        "DoLifeExchange(a, b, c) == 1",
+        "MeType == 0x60"
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "ExchangeLives",
+      "line": 649,
+      "anchor": "myBeginSong(SONG_BODY_EXCHANGE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_BODY_EXCHANGE",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Start queen music immediately after poll.",
+      "conditions": [
+        "outside Experiment, GAME_TOOL_LIFE_TRANSFER",
+        "DoLifeExchange(a, b, c) == 1",
+        "MeType == 0x60"
+      ],
+      "ids": [
+        11006
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "ExchangeLives",
+      "line": 651,
+      "anchor": "myBeginSound(SND_COMMAND_ACK, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_COMMAND_ACK",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Other successful body transfer.",
+      "conditions": [
+        "outside Experiment, GAME_TOOL_LIFE_TRANSFER",
+        "DoLifeExchange(a, b, c) == 1",
+        "!(MeType == 0x60)"
+      ],
+      "ids": [
+        15
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "ExchangeLives",
+      "line": 653,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Body transfer failed.",
+      "conditions": [
+        "outside Experiment, GAME_TOOL_LIFE_TRANSFER",
+        "!(DoLifeExchange(a, b, c) == 1)"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "DropMyFood",
+      "line": 887,
+      "anchor": "myBeginSound(SND_FOOD_ACTION, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_FOOD_ACTION",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Food drop succeeded.",
+      "conditions": [
+        "MeType in {0x18,0x38} at entry",
+        "partial food stack, clear tile or tile 0x38",
+        "done"
+      ],
+      "ids": [
+        29
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "DropMyRock",
+      "line": 976,
+      "anchor": "myBeginSound(SND_ROCK_ACTION, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ROCK_ACTION",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Rock drop succeeded.",
+      "conditions": [
+        "MeType in {0x28,0x48} at entry",
+        "clear tile or non-food non-pebble hole or tile 0x38",
+        "done"
+      ],
+      "ids": [
+        30
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "DropMyEgg",
+      "line": 1032,
+      "anchor": "myBeginSound(SND_EGG_ACTION, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_EGG_ACTION",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Egg drop succeeded.",
+      "conditions": [
+        "MeType == 8 at entry",
+        "clear or 0x38 tile and AddAntToList succeeds",
+        "done"
+      ],
+      "ids": [
+        28
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "PickupMyRock",
+      "line": 1091,
+      "anchor": "myBeginSound(SND_ROCK_ACTION, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ROCK_ACTION",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Rock pickup succeeded.",
+      "conditions": [
+        "MeType in {0x10,0x30} at entry",
+        "surface pebble or nest tile 0x30 or 0x31",
+        "done"
+      ],
+      "ids": [
+        30
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "EatMyFood",
+      "line": 1177,
+      "anchor": "myBeginSound(SND_EAT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_EAT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Ordinary eating before prompt reset.",
+      "conditions": [
+        "kind case 0"
+      ],
+      "ids": [
+        44
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "EatMyFood",
+      "line": 1189,
+      "anchor": "myBeginSound(SND_EAT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_EAT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Cannibal eating.",
+      "conditions": [
+        "kind case 3"
+      ],
+      "ids": [
+        44
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "EatMyFood",
+      "line": 1190,
+      "anchor": "mySoundIsDone()",
+      "api": "mySoundIsDone",
+      "args": [],
+      "phase": "simulation/input",
+      "trigger": "Poll before second cannibal effect.",
+      "conditions": [
+        "kind case 3"
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "EatMyFood",
+      "line": 1192,
+      "anchor": "myBeginSound(SND_FOOD_OR_WALL_ACTION, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_FOOD_OR_WALL_ACTION",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Follow up immediately before health message.",
+      "conditions": [
+        "kind case 3"
+      ],
+      "ids": [
+        10
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "PickupMyEgg",
+      "line": 1224,
+      "anchor": "myBeginSound(SND_EGG_ACTION, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_EGG_ACTION",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Found egg and healthy enough to carry.",
+      "conditions": [
+        "MeType == 0x10 || MeHealth < 10",
+        "egg >= 0",
+        "MeHealth >= 10"
+      ],
+      "ids": [
+        28
+      ]
+    },
+    {
+      "path": "src/simulation/life_tiles.c",
+      "function": "PickupMyFood",
+      "line": 1276,
+      "anchor": "myBeginSound(SND_FOOD_ACTION, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_FOOD_ACTION",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Food present and player carries it (no hunger request and type 0x10 or 0x30).",
+      "conditions": [
+        "IsItFoodAt(plane,x,y)",
+        "!MeWantFood && (MeType == 0x10 || MeType == 0x30)",
+        "!(eat)"
+      ],
+      "ids": [
+        29
+      ]
+    },
+    {
+      "path": "src/simulation/red_nest.c",
+      "function": "DoDigInR",
+      "line": 869,
+      "anchor": "myBeginSound(SND_NEST_ENTRANCE, 0, 0)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_NEST_ENTRANCE",
+        "0",
+        "0"
+      ],
+      "phase": "simulation",
+      "trigger": "Red digger takes dirt and turns to dig out. Interior destination below tile 0x30.",
+      "conditions": [
+        "worker or soldier",
+        "y != 63, destination x 0..63, y 1..63, tile < 0x30",
+        "IsItDirt(MapR[nx][ny])",
+        "DigTileThemR(nx, ny)"
+      ],
+      "ids": [
+        18
+      ]
+    },
+    {
+      "path": "src/simulation/spider.c",
+      "function": "MoveSpider",
+      "line": 294,
+      "anchor": "myBeginSound(SND_SPIDER_MOVE, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_SPIDER_MOVE",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Pursue player after turning, before step. Distance has not triggered feeding.",
+      "conditions": [
+        "SpidOn != 0",
+        "SMode case SPIDER_STATE_PURSUE",
+        "Starg < 0",
+        "(Starg < 0 ? MePlane <= 1 : prey identity still matches)",
+        "d >= 2 && (d <= 64 || MeMode == 1)"
+      ],
+      "ids": [
+        47
+      ]
+    },
+    {
+      "path": "src/simulation/spider.c",
+      "function": "MoveSpider",
+      "line": 296,
+      "anchor": "myBeginSound(SND_SPIDER_MOVE, 0, -5)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_SPIDER_MOVE",
+        "0",
+        "-5"
+      ],
+      "phase": "simulation",
+      "trigger": "Pursue listed prey after turning, before step. Distance has not triggered feeding.",
+      "conditions": [
+        "SpidOn != 0",
+        "SMode case SPIDER_STATE_PURSUE",
+        "!(Starg < 0)",
+        "(Starg < 0 ? MePlane <= 1 : prey identity still matches)",
+        "d >= 2 && (d <= 64 || MeMode == 1)"
+      ],
+      "ids": [
+        47
+      ]
+    },
+    {
+      "path": "src/simulation/spider.c",
+      "function": "MoveSpider",
+      "line": 355,
+      "anchor": "myBeginSound(SND_EAT, (SRand256() << 3) + 0x2777, -5)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_EAT",
+        "(SRand256() << 3) + 0x2777",
+        "-5"
+      ],
+      "phase": "simulation",
+      "trigger": "Feeding including jump from pursuit. Decrement first, then test multiples of ten.",
+      "conditions": [
+        "SpidOn != 0",
+        "SPIDER_STATE_FEED or goto eat from pursuit, no prey mismatch",
+        "EatCnt > 0",
+        "EatCnt % 10 == 0 && SRand2()"
+      ],
+      "ids": [
+        44
+      ]
+    },
+    {
+      "path": "src/simulation/spider.c",
+      "function": "MoveSpider",
+      "line": 361,
+      "anchor": "myBeginSound(SND_FOOD_OR_WALL_ACTION, 0, 10)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_FOOD_OR_WALL_ACTION",
+        "0",
+        "10"
+      ],
+      "phase": "simulation",
+      "trigger": "Completed meal with expired counter. Reset to ten before Silly coin.",
+      "conditions": [
+        "SpidOn != 0",
+        "EatCnt <= 0",
+        "SPIDER_STATE_FEED or goto eat from pursuit, no prey mismatch",
+        "--SpidBurpCnt == 0",
+        "OptionStates[OPTION_SILLY_SOUNDS] && !SRand2()"
+      ],
+      "ids": [
+        10
+      ]
+    },
+    {
+      "path": "src/simulation/strategy.c",
+      "function": "StartAttack",
+      "line": 265,
+      "anchor": "myBeginSong(SONG_START_ATTACK, 0x3f)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_START_ATTACK",
+        "0x3f"
+      ],
+      "phase": "simulation",
+      "trigger": "Red attack declared after choosing aggression duration.",
+      "conditions": [],
+      "ids": [
+        11018
+      ]
+    },
+    {
+      "path": "src/simulation/world_generation.c",
+      "function": "AddFood",
+      "line": 717,
+      "anchor": "myBeginSound(SND_ADD_FOOD, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ADD_FOOD",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Food addition requested with sound, before placement. See food-sources.",
+      "conditions": [
+        "sound == 1"
+      ],
+      "ids": [
+        32
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "SimKidInside",
+      "line": 720,
+      "anchor": "myBeginSound(0x18, 0, 0)",
+      "api": "myBeginSound",
+      "args": [
+        "0x18",
+        "0",
+        "0"
+      ],
+      "phase": "simulation",
+      "trigger": "Human door transition on matching node, count and frame.",
+      "conditions": [
+        "ForSaleState != 1",
+        "DoSimYard dispatch NodeNum < 38",
+        "MapMode == 0 && YardMode < 2",
+        "(NodeCnt == 3 && NodeNum == 20 && BoyFrame == 900) || (NodeCnt == 1 && NodeNum == 21 && BoyFrame == 903) || (NodeCnt == 6 && NodeNum == 20 && BoyFrame == 6) || (NodeCnt == 3 && NodeNum == 21 && BoyFrame == 1)"
+      ],
+      "ids": [
+        24
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "SimKidInside",
+      "line": 752,
+      "anchor": "myBeginSound(9, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "9",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "After FootFall on current patch except flattened indices 0,1,16,32. Before random kills.",
+      "conditions": [
+        "ForSaleState != 1",
+        "DoSimYard dispatch NodeNum < 38",
+        "BoyPx, BoyPy equal current yard patch",
+        "patch index not in {0,1,16,32}"
+      ],
+      "ids": [
+        9
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "SimBird",
+      "line": 832,
+      "anchor": "myBeginSound(7, 0, 6)",
+      "api": "myBeginSound",
+      "args": [
+        "7",
+        "0",
+        "6"
+      ],
+      "phase": "simulation",
+      "trigger": "Inbound bird reaches goal within vertical tolerance after reducing stocks.",
+      "conditions": [
+        "BirdOn != 0",
+        "MapMode == 0 && YardMode < 2",
+        "SRand2() == 0",
+        "BirdOn == 1 && BirdX >= BirdGoalX && abs(BirdY - BirdGoalY) <= 4 after movement within bounds"
+      ],
+      "ids": [
+        7
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "SimCat",
+      "line": 893,
+      "anchor": "myBeginSound(0xd, 0, 5)",
+      "api": "myBeginSound",
+      "args": [
+        "0xd",
+        "0",
+        "5"
+      ],
+      "phase": "simulation",
+      "trigger": "Walking cat meows and skips remaining sit and chase decisions.",
+      "conditions": [
+        "CatOn != 0",
+        "CatOn == 1",
+        "MapMode == 0 && YardMode < 2 && SRand64() == 0"
+      ],
+      "ids": [
+        13
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "SimCat",
+      "line": 907,
+      "anchor": "myBeginSound(0xe, 0, 5)",
+      "api": "myBeginSound",
+      "args": [
+        "0xe",
+        "0",
+        "5"
+      ],
+      "phase": "simulation",
+      "trigger": "Walking cat enters chase after failed or skipped meow and sit.",
+      "conditions": [
+        "no earlier meow or sit return",
+        "CatOn != 0",
+        "CatOn == 1",
+        "CatCycle > 50",
+        "GetDis(CatX, CatY, DogX, DogY) <= 0x960",
+        "MapMode == 0 && YardMode < 2"
+      ],
+      "ids": [
+        14
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "SimDog",
+      "line": 990,
+      "anchor": "MakeBark(SRand4(), 5)",
+      "api": "MakeBark",
+      "args": [
+        "SRand4()",
+        "5"
+      ],
+      "phase": "simulation",
+      "trigger": "Idle dog selects bark kind before view or cooldown checks.",
+      "conditions": [
+        "DoSimYard dispatch ForSaleState == 0",
+        "DogFrame >= 100 && DogFrame <= 103 && SRand1(6) == 0"
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "FollowBoyDir",
+      "line": 1009,
+      "anchor": "MakeBark(1, 0x7f)",
+      "api": "MakeBark",
+      "args": [
+        "1",
+        "0x7f"
+      ],
+      "phase": "simulation",
+      "trigger": "Dog overlaps mowing boy.",
+      "conditions": [
+        "DoSimYard dispatch ForSaleState == 0",
+        "--DogTurnCnt < 0 && CatOn == 0 && NodeNum >= 38",
+        "adx < 1 && ady < 1 && BoyIsMowing != 0"
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "MakeBark",
+      "line": 1037,
+      "anchor": "myBeginSound(0x17, 0, level)",
+      "api": "myBeginSound",
+      "args": [
+        "0x17",
+        "0",
+        "level"
+      ],
+      "phase": "simulation",
+      "trigger": "Yap on either kind 0 or 2.",
+      "conditions": [
+        "MapMode == 0 && YardMode < 2 && MacTickCount() > DogBarkDelay",
+        "kind case 0 or 2"
+      ],
+      "ids": [
+        23
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "MakeBark",
+      "line": 1040,
+      "anchor": "myBeginSound(0x15, 0, level)",
+      "api": "myBeginSound",
+      "args": [
+        "0x15",
+        "0",
+        "level"
+      ],
+      "phase": "simulation",
+      "trigger": "First whimper.",
+      "conditions": [
+        "MapMode == 0 && YardMode < 2 && MacTickCount() > DogBarkDelay",
+        "kind case 1"
+      ],
+      "ids": [
+        21
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "MakeBark",
+      "line": 1043,
+      "anchor": "myBeginSound(0x16, 0, level)",
+      "api": "myBeginSound",
+      "args": [
+        "0x16",
+        "0",
+        "level"
+      ],
+      "phase": "simulation",
+      "trigger": "Second whimper.",
+      "conditions": [
+        "MapMode == 0 && YardMode < 2 && MacTickCount() > DogBarkDelay",
+        "kind case 3"
+      ],
+      "ids": [
+        22
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "FootFall",
+      "line": 1063,
+      "anchor": "myBeginSound(0x23, 0, 0x14)",
+      "api": "myBeginSound",
+      "args": [
+        "0x23",
+        "0",
+        "0x14"
+      ],
+      "phase": "simulation",
+      "trigger": "Entering footprint damage routine, before scanning tiles.",
+      "conditions": [
+        "current patch and admitted step, see footsteps"
+      ],
+      "ids": [
+        35
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "SimColonies",
+      "line": 1279,
+      "anchor": "myBeginSong(SONG_REDS_ELIMINATED, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_REDS_ELIMINATED",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Full game loses last red colony.",
+      "conditions": [
+        "!(YardCycle & YARD_COLONY_PERIOD_MASK)",
+        "CurGameType == GAME_TYPE_FULL",
+        "ColonyTotalRed == 0 && LastColonyPopR != 0"
+      ],
+      "ids": [
+        20002
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "SimColonies",
+      "line": 1291,
+      "anchor": "myBeginSong(SONG_HUMANS_LEAVE_AND_PAYOFF_BASE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_HUMANS_LEAVE_AND_PAYOFF_BASE",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Full game evicts humans after crossing house threshold.",
+      "conditions": [
+        "!(YardCycle & YARD_COLONY_PERIOD_MASK)",
+        "CurGameType == GAME_TYPE_FULL",
+        "ForSaleState == 0 && HouseColonies > YARD_HOUSE_EVICTION_THRESHOLD"
+      ],
+      "ids": [
+        20003
+      ]
+    },
+    {
+      "path": "src/simulation/yard.c",
+      "function": "SimColonies",
+      "line": 1297,
+      "anchor": "myBeginSong(SONG_FULL_GAME_WIN, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_FULL_GAME_WIN",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Full game win before payoff. Can follow both earlier requests this step.",
+      "conditions": [
+        "!(YardCycle & YARD_COLONY_PERIOD_MASK)",
+        "CurGameType == GAME_TYPE_FULL",
+        "ForSaleState != 0 && ColonyTotalRed == 0"
+      ],
+      "ids": [
+        20005
+      ]
+    },
+    {
+      "path": "src/simulation/yard_creatures.c",
+      "function": "DoAntLions",
+      "line": 235,
+      "anchor": "myBeginSound(SND_ROCK_ACTION, 0, 10)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ROCK_ACTION",
+        "0",
+        "10"
+      ],
+      "phase": "simulation",
+      "trigger": "Waiting lion throws obstacle onto first clear destination.",
+      "conditions": [
+        "i < LionIndex",
+        "LionListM[i] case LION_STATE_WAIT",
+        "IsThisPebble(1, tile) == 1 || IsThisFood(1, tile) == 1",
+        "SRand1(0x200) == 0",
+        "k < 8",
+        "IsClearTile(1, nx, ny = y + Dy8[d] * 2) == 1"
+      ],
+      "ids": [
+        30
+      ]
+    },
+    {
+      "path": "src/simulation/yard_creatures.c",
+      "function": "DoAntLions",
+      "line": 239,
+      "anchor": "snd_antlion_effect_noop(0x26, 0, 0, 0, 6000L, 10)",
+      "api": "snd_antlion_effect_noop",
+      "args": [
+        "0x26",
+        "0",
+        "0",
+        "0",
+        "6000L",
+        "10"
+      ],
+      "phase": "simulation",
+      "trigger": "Obstacle attempt even if all destinations blocked. Empty hook.",
+      "conditions": [
+        "i < LionIndex",
+        "LionListM[i] case LION_STATE_WAIT",
+        "IsThisPebble(1, tile) == 1 || IsThisFood(1, tile) == 1",
+        "SRand1(0x200) == 0"
+      ]
+    },
+    {
+      "path": "src/simulation/yard_creatures.c",
+      "function": "DoAntLions",
+      "line": 260,
+      "anchor": "snd_antlion_effect_noop(0x26, 0, 0, 0, 6000L, 10)",
+      "api": "snd_antlion_effect_noop",
+      "args": [
+        "0x26",
+        "0",
+        "0",
+        "0",
+        "6000L",
+        "10"
+      ],
+      "phase": "simulation",
+      "trigger": "Waiting lion encounters occupied non-player tile without obstacle. Empty hook after coin.",
+      "conditions": [
+        "no food or pebble obstacle, nonzero Life byte",
+        "i < LionIndex",
+        "LionListM[i] case LION_STATE_WAIT",
+        "count < 2",
+        "!(IsYellowAnt(tile) == 1)",
+        "SRand8() == 0"
+      ]
+    },
+    {
+      "path": "src/simulation/yellow_ant.c",
+      "function": "DoAntMoveY",
+      "line": 234,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Non-queen on goal tile 0x14 in nest away from exit row changes nest plane.",
+      "conditions": [
+        "MeMoveMe != 0",
+        "post-move nest row != 0",
+        "goal tile 0x14 at player coordinates",
+        "MeType != 0x60"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/simulation/yellow_ant.c",
+      "function": "DoAntMoveY",
+      "line": 249,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Movement failure from missing or changed target, failed interaction or direction result -2.",
+      "conditions": [
+        "MeMoveMe != 0",
+        "result == -2"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/simulation/yellow_ant.c",
+      "function": "AnimYellowFight",
+      "line": 385,
+      "anchor": "snd_yellow_ant_hook_noop()",
+      "api": "snd_yellow_ant_hook_noop",
+      "args": [],
+      "phase": "drawing",
+      "trigger": "Per timed fight iteration before completion test. Empty hook.",
+      "conditions": [
+        "i < count",
+        "MacTickCount() > t"
+      ]
+    },
+    {
+      "path": "src/simulation/yellow_ant.c",
+      "function": "AnimYellowFight",
+      "line": 387,
+      "anchor": "myBeginSound(SND_FIGHT, 0x32c8, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_FIGHT",
+        "0x32c8",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Combat animation coin hits.",
+      "conditions": [
+        "i < count",
+        "kind == 0 && SRand2()",
+        "MacTickCount() > t"
+      ],
+      "ids": [
+        37
+      ]
+    },
+    {
+      "path": "src/simulation/yellow_ant.c",
+      "function": "AnimYellowFight",
+      "line": 389,
+      "anchor": "myBeginSound(SND_BIRTH_OR_FIGHT, 0x55f0, 0x7f)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_BIRTH_OR_FIGHT",
+        "0x55f0",
+        "0x7f"
+      ],
+      "phase": "drawing",
+      "trigger": "Electrocution before terrain flicker coin.",
+      "conditions": [
+        "i < count",
+        "kind == 10",
+        "MacTickCount() > t"
+      ],
+      "ids": [
+        49
+      ]
+    },
+    {
+      "path": "src/simulation/yellow_ant.c",
+      "function": "AnimYellowFight",
+      "line": 392,
+      "anchor": "mySongIsDone()",
+      "api": "mySongIsDone",
+      "args": [],
+      "phase": "drawing",
+      "trigger": "Only nonzero kind below 10 with music option on. Test before motion.",
+      "conditions": [
+        "i < count",
+        "kind != 0 && kind < 10 && OptionStates[1] != 0"
+      ]
+    },
+    {
+      "path": "src/simulation/yellow_ant.c",
+      "function": "AnimYellowInsane",
+      "line": 449,
+      "anchor": "snd_yellow_ant_hook_noop()",
+      "api": "snd_yellow_ant_hook_noop",
+      "args": [],
+      "phase": "drawing",
+      "trigger": "Per timed insanity frame. Empty hook.",
+      "conditions": [
+        "i < count",
+        "MacTickCount() > t"
+      ]
+    },
+    {
+      "path": "src/simulation/yellow_ant.c",
+      "function": "EnterNest",
+      "line": 555,
+      "anchor": "TryAntTheme()",
+      "api": "TryAntTheme",
+      "args": [],
+      "phase": "simulation",
+      "trigger": "Player enters nest, before moving.",
+      "conditions": [
+        "surface hole movement or new entrance, see theme"
+      ]
+    },
+    {
+      "path": "src/simulation/yellow_ant.c",
+      "function": "ExitNest",
+      "line": 592,
+      "anchor": "TryAntTheme()",
+      "api": "TryAntTheme",
+      "args": [],
+      "phase": "simulation",
+      "trigger": "Player exits nest, before moving.",
+      "conditions": [
+        "player reaches nest row zero"
+      ]
+    },
+    {
+      "path": "src/sound/game_interface.c",
+      "function": "myBeginSoundReverse",
+      "line": 105,
+      "anchor": "myBeginSound(a, b, c)",
+      "api": "myBeginSound",
+      "args": [
+        "a",
+        "b",
+        "c"
+      ],
+      "phase": "interface",
+      "trigger": "Forward the reverse request unchanged.",
+      "conditions": []
+    },
+    {
+      "path": "src/sound/midi_player.c",
+      "function": "snd_service_and_test_stopped",
+      "line": 62,
+      "anchor": "snd_service_pending()",
+      "api": "snd_service_pending",
+      "args": [],
+      "trigger": "Poll services pending stops before reading state.",
+      "phase": "interface",
+      "conditions": []
+    },
+    {
+      "path": "src/sound/midi_player.c",
+      "function": "snd_load_and_start_song",
+      "line": 97,
+      "anchor": "StopSong()",
+      "api": "StopSong",
+      "args": [],
+      "trigger": "Replace prior song before loading.",
+      "phase": "interface",
+      "conditions": []
+    },
+    {
+      "path": "src/sound/resource_loading.c",
+      "function": "snd_load_song_resources",
+      "line": 132,
+      "anchor": "StopSong()",
+      "api": "StopSong",
+      "args": [],
+      "trigger": "Recheck stop before resource lookup.",
+      "phase": "interface",
+      "conditions": [
+        "snd_service_and_test_stopped() == 0"
+      ]
+    },
+    {
+      "path": "src/sound/resource_loading.c",
+      "function": "snd_stop_and_release_samples",
+      "line": 202,
+      "anchor": "StopSong()",
+      "api": "StopSong",
+      "args": [],
+      "trigger": "Shutdown before releasing all samples.",
+      "phase": "interface",
+      "conditions": []
+    },
+    {
+      "path": "src/sound/resource_loading.c",
+      "function": "snd_service_pending",
+      "line": 221,
+      "anchor": "StopSong()",
+      "api": "StopSong",
+      "args": [],
+      "trigger": "Reap natural song end.",
+      "phase": "interface",
+      "conditions": [
+        "snd_driver_capabilities[0] != 0",
+        "midi_playback_state == 2"
+      ]
+    },
+    {
+      "path": "src/startup/game_session.c",
+      "function": "app_cleanup_and_exit",
+      "line": 126,
+      "anchor": "snd_shutdown_device_channels()",
+      "api": "snd_shutdown_device_channels",
+      "args": [],
+      "phase": "lifecycle",
+      "trigger": "Cleanup phase 2 including fallthrough from phases 0 and 1, before input shutdown.",
+      "conditions": [
+        "g_2BD4++ case 0, 1 or 2",
+        "snd_requested_driver_mode"
+      ]
+    },
+    {
+      "path": "src/startup/main.c",
+      "function": "main",
+      "line": 119,
+      "anchor": "snd_init_driver_once()",
+      "api": "snd_init_driver_once",
+      "args": [],
+      "phase": "lifecycle",
+      "trigger": "After registering SOUND database, before intro.",
+      "conditions": []
+    },
+    {
+      "path": "src/startup/main.c",
+      "function": "main",
+      "line": 134,
+      "anchor": "snd_service_pending()",
+      "api": "snd_service_pending",
+      "args": [],
+      "phase": "lifecycle",
+      "trigger": "Every outer loop before simulation gate, even paused.",
+      "conditions": []
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 84,
+      "anchor": "myBeginSound(SND_FOOD_OR_WALL_ACTION, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_FOOD_OR_WALL_ACTION",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat adds ten red queens.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 0"
+      ],
+      "ids": [
+        10
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 88,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat restores health.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 1"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 92,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat sets health to one.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 2"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 102,
+      "anchor": "snd_cheat_request_noop(0)",
+      "api": "snd_cheat_request_noop",
+      "args": [
+        "0"
+      ],
+      "phase": "input",
+      "trigger": "Riddle cheat between dialogs. Empty hook.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 4"
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 144,
+      "anchor": "myBeginSound(SND_RAIN, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_RAIN",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat adds ten black queens.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 15"
+      ],
+      "ids": [
+        41
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 149,
+      "anchor": "myBeginSound(SND_ACCEPT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat enables invincibility.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 16",
+        "Invincible"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 151,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat disables invincibility.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 16",
+        "!(Invincible)"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 156,
+      "anchor": "myBeginSound(SND_ACCEPT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat reverses spider.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 17",
+        "RevSpider"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 158,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat restores forward spider.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 17",
+        "!(RevSpider)"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 161,
+      "anchor": "myBeginSound(SND_ACCEPT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat adds four black population units per patch.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 18"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 169,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat populates yard by random color.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 19"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 188,
+      "anchor": "myBeginSound(SND_ACCEPT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat disables hunger.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 21",
+        "NeverHungry"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 190,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat restores hunger.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 21",
+        "!(NeverHungry)"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 196,
+      "anchor": "myBeginSound(SND_ACCEPT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat enables permanent health.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 22",
+        "AlwaysHealthy"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/cheats.c",
+      "function": "CheatKeys",
+      "line": 198,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Cheat disables permanent health.",
+      "conditions": [
+        "four-key match at index i",
+        "i case 22",
+        "!(AlwaysHealthy)"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/editor_menus.c",
+      "function": "EditToolsMenu",
+      "line": 95,
+      "anchor": "myBeginSound(SND_ACCEPT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Accepted Quick tools menu enters Experiment.",
+      "conditions": [
+        "CurGameType case GAME_TYPE_QUICK"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/editor_menus.c",
+      "function": "EditToolsMenu",
+      "line": 110,
+      "anchor": "myBeginSong(SONG_RETURN_TO_ANT, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_RETURN_TO_ANT",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Experiment returns to Quick after player setup.",
+      "conditions": [
+        "CurGameType case GAME_TYPE_EXPERIMENT",
+        "item == EXP_TOOL_RETURN_TO_ANT"
+      ],
+      "ids": [
+        11003
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "DropWall",
+      "line": 205,
+      "anchor": "myBeginSound(SND_WALL_REMOVE, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_WALL_REMOVE",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Connected wall stroke after ConnectAll even if blocked. Alt removal is silent.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_WALL",
+        "MapPlane == MAP_PLANE_SURFACE",
+        "IsValidA(x, y)",
+        "!(*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 8)",
+        "ExpSubStates[EXP_TOOL_WALL] == EXP_WALL_CONNECTED"
+      ],
+      "ids": [
+        40
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "DropWall",
+      "line": 209,
+      "anchor": "myBeginSound(SND_FOOD_OR_WALL_ACTION, SRand1(10000) + 2000, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_FOOD_OR_WALL_ACTION",
+        "SRand1(10000) + 2000",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Other wall stroke even if blocked. Alt removal is silent.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_WALL",
+        "MapPlane == MAP_PLANE_SURFACE",
+        "IsValidA(x, y)",
+        "!(*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 8)",
+        "!(ExpSubStates[EXP_TOOL_WALL] == EXP_WALL_CONNECTED)"
+      ],
+      "ids": [
+        10
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpDig",
+      "line": 259,
+      "anchor": "myBeginSound(SND_DIG, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_DIG",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Open surface hole succeeded. Alt inverts tool.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_DIG",
+        "fill == EXP_DIG_OPEN",
+        "MapPlane case MAP_PLANE_SURFACE",
+        "DigMyNewHole(x, y)"
+      ],
+      "ids": [
+        19
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpDig",
+      "line": 261,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Surface hole rejected. Alt inverts tool.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_DIG",
+        "fill == EXP_DIG_OPEN",
+        "MapPlane case MAP_PLANE_SURFACE",
+        "!(DigMyNewHole(x, y))"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpDig",
+      "line": 271,
+      "anchor": "myBeginSound(SND_DIG, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_DIG",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Excavate diggable black nest at nonzero depth. Alt inverts tool.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_DIG",
+        "IsItDigable(MapPlane,x,y) && y != 0",
+        "fill == EXP_DIG_OPEN",
+        "MapPlane case MAP_PLANE_BLACK_NEST"
+      ],
+      "ids": [
+        19
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpDig",
+      "line": 279,
+      "anchor": "myBeginSound(SND_DIG, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_DIG",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Excavate diggable red nest at nonzero depth. Alt inverts tool.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_DIG",
+        "IsItDigable(MapPlane,x,y) && y != 0",
+        "fill == EXP_DIG_OPEN",
+        "MapPlane case MAP_PLANE_RED_NEST"
+      ],
+      "ids": [
+        19
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpDig",
+      "line": 285,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Surface fill rejected. Alt inverts tool.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_DIG",
+        "!(fill == EXP_DIG_OPEN)",
+        "MapPlane case 1"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpDig",
+      "line": 294,
+      "anchor": "myBeginSound(SND_NEST_ENTRANCE, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_NEST_ENTRANCE",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Fill non-diggable black nest cell below row zero. Alt inverts tool.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_DIG",
+        "!IsItDigable(MapPlane,x,y) && y != 0",
+        "!(fill == EXP_DIG_OPEN)",
+        "MapPlane case 2"
+      ],
+      "ids": [
+        18
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpDig",
+      "line": 302,
+      "anchor": "myBeginSound(SND_NEST_ENTRANCE, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_NEST_ENTRANCE",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Fill non-diggable red nest cell below row zero. Alt inverts tool.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_DIG",
+        "!IsItDigable(MapPlane,x,y) && y != 0",
+        "!(fill == EXP_DIG_OPEN)",
+        "MapPlane case 3"
+      ],
+      "ids": [
+        18
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpAddAnt",
+      "line": 404,
+      "anchor": "myBeginSound(SND_EGG_ACTION, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_EGG_ACTION",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Add ant after list call on clear surface or nonzero nest row.",
+      "conditions": [
+        "clear surface tile or nonzero nest row",
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_ANT"
+      ],
+      "ids": [
+        28
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpAddFood",
+      "line": 421,
+      "anchor": "myBeginSound(SND_FOOD_ACTION, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_FOOD_ACTION",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Single food change accepted.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_FOOD",
+        "ExpSubStates[EXP_TOOL_FOOD] == EXP_FOOD_SINGLE",
+        "IncFoodHere(x, y)"
+      ],
+      "ids": [
+        29
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpAddFood",
+      "line": 423,
+      "anchor": "myBeginSound(SND_ADD_FOOD, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ADD_FOOD",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Before twenty scatter attempts.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_FOOD",
+        "!(ExpSubStates[EXP_TOOL_FOOD] == EXP_FOOD_SINGLE)"
+      ],
+      "ids": [
+        32
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpIncSmell",
+      "line": 461,
+      "anchor": "myBeginSound(SND_SCENT_TOOL, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_SCENT_TOOL",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "After changing and smoothing scent, including Alt decrease.",
+      "conditions": [
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_SCENT",
+        "MapPlane == MAP_PLANE_SURFACE"
+      ],
+      "ids": [
+        27
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpKillAnts",
+      "line": 495,
+      "anchor": "myBeginSound(SND_EXPERIMENT_KILL, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_EXPERIMENT_KILL",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Single-target kill tool requests eight times before validity checks.",
+      "conditions": [
+        "n = 8 for EXP_KILL_SCATTER, otherwise 1",
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_KILL",
+        "i < 8",
+        "n == 1"
+      ],
+      "ids": [
+        9
+      ]
+    },
+    {
+      "path": "src/ui/experiment_tools.c",
+      "function": "ExpKillAnts",
+      "line": 499,
+      "anchor": "myBeginSound(SND_EXPERIMENT_KILL, SRand1(1000) + 0x278f, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_EXPERIMENT_KILL",
+        "SRand1(1000) + 0x278f",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Scatter kill tool requests eight times after each coordinate pair before validity checks.",
+      "conditions": [
+        "n = 8 for EXP_KILL_SCATTER, otherwise 1",
+        "Experiment valid location, see pointer",
+        "CurExpTool == EXP_TOOL_KILL",
+        "i < 8",
+        "!(n == 1)"
+      ],
+      "ids": [
+        9
+      ]
+    },
+    {
+      "path": "src/ui/game_menu.c",
+      "function": "ProcMenu",
+      "line": 118,
+      "anchor": "myBeginSong(SONG_INTRO, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_INTRO",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "New game menu selection before NewGame.",
+      "conditions": [
+        "item case MENU_CMD_NEW"
+      ],
+      "ids": [
+        10001
+      ]
+    },
+    {
+      "path": "src/ui/game_menu.c",
+      "function": "ProcMenu",
+      "line": 170,
+      "anchor": "StopSong()",
+      "api": "StopSong",
+      "args": [],
+      "phase": "input",
+      "trigger": "Music toggle both directions, before flipping option.",
+      "conditions": [
+        "item case MENU_CMD_MUSIC"
+      ]
+    },
+    {
+      "path": "src/ui/intro_credits.c",
+      "function": "DrawSimPayoff",
+      "line": 99,
+      "anchor": "mySongIsDone()",
+      "api": "mySongIsDone",
+      "args": [],
+      "phase": "drawing",
+      "trigger": "Payoff before deadline, including polls after both requests.",
+      "conditions": [
+        "!DialogAbortOrCont()",
+        "MacTickCount() < deadline"
+      ]
+    },
+    {
+      "path": "src/ui/intro_credits.c",
+      "function": "DrawSimPayoff",
+      "line": 100,
+      "anchor": "myBeginSong(song, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "song",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Payoff advances local song even if gate refuses.",
+      "conditions": [
+        "!DialogAbortOrCont()",
+        "mySongIsDone() && song < SONG_FULL_GAME_WIN",
+        "MacTickCount() < deadline"
+      ],
+      "ids": [
+        20003,
+        20004
+      ]
+    },
+    {
+      "path": "src/ui/intro_credits.c",
+      "function": "ShowIntro",
+      "line": 262,
+      "anchor": "myBeginSong(SONG_INTRO, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_INTRO",
+        "0x7e"
+      ],
+      "phase": "lifecycle",
+      "trigger": "Startup panel opened, before dismissal wait.",
+      "conditions": [
+        "startup after sound setup attempt and before NewGame"
+      ],
+      "ids": [
+        10001
+      ]
+    },
+    {
+      "path": "src/ui/map_window.c",
+      "function": "MapToYellowAnt",
+      "line": 765,
+      "anchor": "myBeginSound(SND_ADD_FOOD, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ADD_FOOD",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Ctrl+Alt without Shift subtracts food.",
+      "conditions": [
+        "*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 4",
+        "!(*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 3)",
+        "*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 8"
+      ],
+      "ids": [
+        32
+      ]
+    },
+    {
+      "path": "src/ui/minimap.c",
+      "function": "MapToolsMenu",
+      "line": 141,
+      "anchor": "myBeginSound(SND_ACCEPT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Accepted Quick tools menu enters Experiment.",
+      "conditions": [
+        "CurGameType case GAME_TYPE_QUICK"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/minimap.c",
+      "function": "MapToolsMenu",
+      "line": 158,
+      "anchor": "myBeginSong(SONG_RETURN_TO_ANT, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_RETURN_TO_ANT",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Experiment returns to Quick after player setup.",
+      "conditions": [
+        "CurGameType case GAME_TYPE_EXPERIMENT",
+        "item == EXP_TOOL_RETURN_TO_ANT"
+      ],
+      "ids": [
+        11003
+      ]
+    },
+    {
+      "path": "src/ui/save_load.c",
+      "function": "LoadGame",
+      "line": 158,
+      "anchor": "StopSong()",
+      "api": "StopSong",
+      "args": [],
+      "phase": "input",
+      "trigger": "Successful load after pause and initialization, loaded music word zero.",
+      "conditions": [
+        "FileSelect(name, \"Load Game\", \"LOAD\", FILE_SELECT_LOAD) != 0",
+        "ok",
+        "MusicAndEffectsOptions == 0"
+      ]
+    },
+    {
+      "path": "src/ui/scenario_dialogs.c",
+      "function": "EndGameDialog",
+      "line": 553,
+      "anchor": "myBeginSong(SONG_END_GAME_LOSS, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_END_GAME_LOSS",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Black defeat.",
+      "conditions": [
+        "OptionStates[OPTION_MUSIC]",
+        "BlackWon == 0"
+      ],
+      "ids": [
+        10010
+      ]
+    },
+    {
+      "path": "src/ui/scenario_dialogs.c",
+      "function": "EndGameDialog",
+      "line": 555,
+      "anchor": "myBeginSong(SONG_END_GAME_WIN, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_END_GAME_WIN",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Full game victory.",
+      "conditions": [
+        "OptionStates[OPTION_MUSIC]",
+        "!(BlackWon == 0)",
+        "CurGameType == GAME_TYPE_FULL"
+      ],
+      "ids": [
+        10008
+      ]
+    },
+    {
+      "path": "src/ui/scenario_dialogs.c",
+      "function": "EndGameDialog",
+      "line": 557,
+      "anchor": "myBeginSong(SONG_END_GAME_WIN, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_END_GAME_WIN",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Other victory.",
+      "conditions": [
+        "OptionStates[OPTION_MUSIC]",
+        "!(BlackWon == 0)",
+        "!(CurGameType == GAME_TYPE_FULL)"
+      ],
+      "ids": [
+        10008
+      ]
+    },
+    {
+      "path": "src/ui/scenario_dialogs.c",
+      "function": "EndGameDialog",
+      "line": 587,
+      "anchor": "mySongIsDone()",
+      "api": "mySongIsDone",
+      "args": [],
+      "phase": "drawing",
+      "trigger": "Each entered result iteration even if just closed.",
+      "conditions": [
+        "win_IsWinOpen(WIN_END_GAME)"
+      ]
+    },
+    {
+      "path": "src/ui/scenario_dialogs.c",
+      "function": "EndGameDialog",
+      "line": 589,
+      "anchor": "myBeginSong(SRand2() + SONG_ANT_THEME_BASE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SRand2() + SONG_ANT_THEME_BASE",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Once on first completed poll, even if music disabled.",
+      "conditions": [
+        "win_IsWinOpen(WIN_END_GAME)",
+        "mySongIsDone() && !played"
+      ],
+      "ids": [
+        10003,
+        10004
+      ]
+    },
+    {
+      "path": "src/ui/scenario_dialogs.c",
+      "function": "SpiderDialog",
+      "line": 619,
+      "anchor": "myBeginSound(SND_SPIDER_DIALOG_EFFECT, frame, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_SPIDER_DIALOG_EFFECT",
+        "frame",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Spider death panel opens, death cause 1 with events enabled.",
+      "conditions": [],
+      "ids": [
+        45
+      ]
+    },
+    {
+      "path": "src/ui/scenario_dialogs.c",
+      "function": "SpiderDialog",
+      "line": 635,
+      "anchor": "myBeginSound(SND_SPIDER_DIALOG_EFFECT, frame, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_SPIDER_DIALOG_EFFECT",
+        "frame",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Spider frame wraps to zero without dismissal.",
+      "conditions": [
+        "!DialogAbortOrCont()",
+        "!win_Events()",
+        "MacTickCount() >= t",
+        "frame > 3"
+      ],
+      "ids": [
+        45
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "GotoMyAnt",
+      "line": 392,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Focus player denied in Experiment.",
+      "conditions": [
+        "CurGameType == GAME_TYPE_EXPERIMENT"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "GotoSpider",
+      "line": 408,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Focus absent spider.",
+      "conditions": [
+        "SpidOn == 0"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "XferPatch",
+      "line": 478,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Different patch outside Full game.",
+      "conditions": [
+        "selected patch differs from current",
+        "CurGameType != GAME_TYPE_FULL"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "XferPatch",
+      "line": 481,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Different patch transfer denied for low population.",
+      "conditions": [
+        "selected patch differs from current",
+        "!(CurGameType != GAME_TYPE_FULL)",
+        "ColonyTotalBlack <= 1 && BpopT <= 1"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "XferPatch",
+      "line": 484,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Different patch lacks colony and founding exception.",
+      "conditions": [
+        "selected patch differs from current",
+        "!(CurGameType != GAME_TYPE_FULL)",
+        "!(ColonyTotalBlack <= 1 && BpopT <= 1)",
+        "YMapPopB[x][y] < 1 && (MeType != 0x40 || MeNestStarted != 0)"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "XferPatch",
+      "line": 487,
+      "anchor": "myBeginSong(SONG_PATCH_TRANSFER, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_PATCH_TRANSFER",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Different patch accepted before world rebuild.",
+      "conditions": [
+        "selected patch differs from current",
+        "!(CurGameType != GAME_TYPE_FULL)",
+        "!(ColonyTotalBlack <= 1 && BpopT <= 1)",
+        "!(YMapPopB[x][y] < 1 && (MeType != 0x40 || MeNestStarted != 0))"
+      ],
+      "ids": [
+        11002
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "PlaceQueenInYard",
+      "line": 544,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "No stored black queen to place.",
+      "conditions": [
+        "QueenStorageB < 1"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "PlaceQueenInYard",
+      "line": 618,
+      "anchor": "myBeginSong(SONG_RETURN_TO_ANT, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_RETURN_TO_ANT",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Stored queen released inside bounds.",
+      "conditions": [
+        "OBJ_YARD_VIEWPORT event with Yard in front, see patches",
+        "QueenStorageB >= 1",
+        "r.left <= x && r.right >= x && y >= r.top && y <= r.bottom"
+      ],
+      "ids": [
+        11003
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "PlaceQueenInYard",
+      "line": 630,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Placement out of bounds.",
+      "conditions": [
+        "OBJ_YARD_VIEWPORT event with Yard in front, see patches",
+        "QueenStorageB >= 1",
+        "!(r.left <= x && r.right >= x && y >= r.top && y <= r.bottom)"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "MysteryButton",
+      "line": 682,
+      "anchor": "myBeginSoundReverse(0x20, 0, 0x7e)",
+      "api": "myBeginSoundReverse",
+      "args": [
+        "0x20",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Mystery food subtraction.",
+      "conditions": [
+        "RRand(15) case 6"
+      ],
+      "ids": [
+        32
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "MysteryButton",
+      "line": 686,
+      "anchor": "snd_cheat_request_noop(0)",
+      "api": "snd_cheat_request_noop",
+      "args": [
+        "0"
+      ],
+      "phase": "input",
+      "trigger": "Mystery silent hook.",
+      "conditions": [
+        "RRand(15) case 7"
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "MysteryButton",
+      "line": 703,
+      "anchor": "myBeginSound(SND_ACCEPT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Mystery enables invincibility.",
+      "conditions": [
+        "RRand(15) case 11",
+        "Invincible = !Invincible"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "MysteryButton",
+      "line": 705,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Mystery disables invincibility.",
+      "conditions": [
+        "RRand(15) case 11",
+        "!(Invincible = !Invincible)"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "MysteryButton",
+      "line": 712,
+      "anchor": "snd_cheat_request_noop(1)",
+      "api": "snd_cheat_request_noop",
+      "args": [
+        "1"
+      ],
+      "phase": "input",
+      "trigger": "Mystery riddle between dialogs. Empty hook.",
+      "conditions": [
+        "RRand(15) case 13"
+      ]
+    },
+    {
+      "path": "src/ui/view_commands.c",
+      "function": "MysteryButton",
+      "line": 717,
+      "anchor": "myBeginSound(SND_ACCEPT, 0x2b77, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0x2b77",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Mystery activates spider laser mode.",
+      "conditions": [
+        "RRand(15) case 14"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/view_dialog_helpers.c",
+      "function": "myButton",
+      "line": 217,
+      "anchor": "snd_service_pending()",
+      "api": "snd_service_pending",
+      "args": [],
+      "phase": "input",
+      "trigger": "Button polling before StillDown.",
+      "conditions": []
+    },
+    {
+      "path": "src/ui/yard_window.c",
+      "function": "ProcYardEvent",
+      "line": 113,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Mating outside Full game.",
+      "conditions": [
+        "ev->code case OBJ_YARD_MATING",
+        "CurGameType != GAME_TYPE_FULL"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/yard_window.c",
+      "function": "ProcYardEvent",
+      "line": 120,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "No reproductive after subtracting eligible player.",
+      "conditions": [
+        "ev->code case OBJ_YARD_MATING",
+        "!(CurGameType != GAME_TYPE_FULL)",
+        "n <= 0"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/yard_window.c",
+      "function": "DrawMower",
+      "line": 525,
+      "anchor": "myBeginSound(SND_MOWER, 0, 0x40)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_MOWER",
+        "0",
+        "0x40"
+      ],
+      "phase": "drawing",
+      "trigger": "Graphical yard or house redraw, before sprite selection even if removed.",
+      "conditions": [
+        "Yard content redraw, flags & 2",
+        "Draw_SimYard mode <= 1",
+        "BoyHere == 3 || BoyHere == 4",
+        "GamePaused == GAME_RUNNING"
+      ],
+      "ids": [
+        36
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "DoLaserFire",
+      "line": 207,
+      "anchor": "myBeginSound(SND_LASER, 0x8265, 0x3f)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_LASER",
+        "0x8265",
+        "0x3f"
+      ],
+      "phase": "drawing",
+      "trigger": "Spider laser drawing starts before plane or window tests.",
+      "conditions": [
+        "SpiderScan hit with SPIDER_COMMAND_LASER, see laser"
+      ],
+      "ids": [
+        55
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "processSpider",
+      "line": 285,
+      "anchor": "myBeginSound(SND_COMMAND_ACK, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_COMMAND_ACK",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Target tool finds a live indexed ant.",
+      "conditions": [
+        "outside Experiment, MapPlane <= MAP_PLANE_SURFACE && MeMode == 1",
+        "life != 0",
+        "idx >= 0",
+        "CurGameTool == GAME_TOOL_SPIDER_TARGET"
+      ],
+      "ids": [
+        15
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "processSpider",
+      "line": 293,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Target tool finds no indexed ant.",
+      "conditions": [
+        "outside Experiment, MapPlane <= MAP_PLANE_SURFACE && MeMode == 1",
+        "CurGameTool == GAME_TOOL_SPIDER_TARGET"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowBirth",
+      "line": 414,
+      "anchor": "myBeginSong(SONG_YELLOW_BIRTH_INITIAL, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_YELLOW_BIRTH_INITIAL",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Queen replacement after first redraw while effects muted.",
+      "conditions": [
+        "mode != 0"
+      ],
+      "ids": [
+        20000
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowBirth",
+      "line": 416,
+      "anchor": "mySongIsDone()",
+      "api": "mySongIsDone",
+      "args": [],
+      "phase": "drawing",
+      "trigger": "First replacement wait, interruptible.",
+      "conditions": [
+        "mode != 0"
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowBirth",
+      "line": 426,
+      "anchor": "myBeginSound(SND_EGG_ACTION, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_EGG_ACTION",
+        "0",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "After flushing and restoring effects, before delay 45.",
+      "conditions": [],
+      "ids": [
+        28
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowBirth",
+      "line": 446,
+      "anchor": "mySongIsDone()",
+      "api": "mySongIsDone",
+      "args": [],
+      "phase": "drawing",
+      "trigger": "Second replacement wait after six frames, no outer timeout.",
+      "conditions": [
+        "mode != 0"
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowBirth",
+      "line": 448,
+      "anchor": "myBeginSound(SND_BIRTH_OR_FIGHT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_BIRTH_OR_FIGHT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Hatch before committing final player or queen.",
+      "conditions": [],
+      "ids": [
+        49
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowBirth",
+      "line": 472,
+      "anchor": "mySoundIsDone()",
+      "api": "mySoundIsDone",
+      "args": [],
+      "phase": "drawing",
+      "trigger": "After final redraw.",
+      "conditions": []
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowBirth",
+      "line": 475,
+      "anchor": "myBeginSong(SONG_YELLOW_BIRTH_REPLACEMENT, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_YELLOW_BIRTH_REPLACEMENT",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Replacement before optional dialog.",
+      "conditions": [
+        "mode != 0"
+      ],
+      "ids": [
+        20001
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowBirth",
+      "line": 477,
+      "anchor": "myBeginSong(SONG_YELLOW_BIRTH, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_YELLOW_BIRTH",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Ordinary hatch before optional dialog.",
+      "conditions": [
+        "!(mode != 0)"
+      ],
+      "ids": [
+        11005
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDeath",
+      "line": 551,
+      "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SRand1(5) + SONG_DEATH_VARIATION_BASE",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Combat death.",
+      "conditions": [
+        "cause case 0"
+      ],
+      "ids": [
+        20007,
+        20008,
+        20009,
+        20010,
+        20011
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDeath",
+      "line": 558,
+      "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SRand1(5) + SONG_DEATH_VARIATION_BASE",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Spider death after optional panel.",
+      "conditions": [
+        "cause case 1"
+      ],
+      "ids": [
+        20007,
+        20008,
+        20009,
+        20010,
+        20011
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDeath",
+      "line": 564,
+      "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SRand1(5) + SONG_DEATH_VARIATION_BASE",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Antlion death after optional panel.",
+      "conditions": [
+        "cause case 2"
+      ],
+      "ids": [
+        20007,
+        20008,
+        20009,
+        20010,
+        20011
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDeath",
+      "line": 568,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Ant death message.",
+      "conditions": [
+        "cause case 3"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDeath",
+      "line": 574,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Madness death.",
+      "conditions": [
+        "cause case 4"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDeath",
+      "line": 580,
+      "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SRand1(5) + SONG_DEATH_VARIATION_BASE",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Foot death.",
+      "conditions": [
+        "cause case 5"
+      ],
+      "ids": [
+        20007,
+        20008,
+        20009,
+        20010,
+        20011
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDeath",
+      "line": 586,
+      "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SRand1(5) + SONG_DEATH_VARIATION_BASE",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Mower death.",
+      "conditions": [
+        "cause case 6"
+      ],
+      "ids": [
+        20007,
+        20008,
+        20009,
+        20010,
+        20011
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDeath",
+      "line": 592,
+      "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SRand1(5) + SONG_DEATH_VARIATION_BASE",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Drowning after insanity animation.",
+      "conditions": [
+        "cause case 7"
+      ],
+      "ids": [
+        20007,
+        20008,
+        20009,
+        20010,
+        20011
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDeath",
+      "line": 598,
+      "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SRand1(5) + SONG_DEATH_VARIATION_BASE",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Starvation after insanity animation.",
+      "conditions": [
+        "cause case 8"
+      ],
+      "ids": [
+        20007,
+        20008,
+        20009,
+        20010,
+        20011
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDeath",
+      "line": 604,
+      "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SRand1(5) + SONG_DEATH_VARIATION_BASE",
+        "0x7e"
+      ],
+      "phase": "simulation",
+      "trigger": "Insecticide after insanity animation.",
+      "conditions": [
+        "cause case 9"
+      ],
+      "ids": [
+        20007,
+        20008,
+        20009,
+        20010,
+        20011
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "SpecialXfer",
+      "line": 768,
+      "anchor": "myBeginSong(SONG_RETURN_TO_ANT, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_RETURN_TO_ANT",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Forced transfer selects populated black patch.",
+      "conditions": [
+        "Full game death without replacement, ColonyTotalBlack >= 2",
+        "win_GetEvent succeeds",
+        "!done",
+        "x >= 0 && y >= 0 && x <= 11 && y <= 15",
+        "YMapPopB[x][y]"
+      ],
+      "ids": [
+        11003
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "SpecialXfer",
+      "line": 774,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Forced transfer selects empty patch.",
+      "conditions": [
+        "Full game death without replacement, ColonyTotalBlack >= 2",
+        "win_GetEvent succeeds",
+        "!done",
+        "x >= 0 && y >= 0 && x <= 11 && y <= 15",
+        "!(YMapPopB[x][y])"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "SpecialXfer",
+      "line": 778,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Forced transfer outside yard.",
+      "conditions": [
+        "Full game death without replacement, ColonyTotalBlack >= 2",
+        "win_GetEvent succeeds",
+        "!done",
+        "!(x >= 0 && y >= 0 && x <= 11 && y <= 15)"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "LionDialog",
+      "line": 815,
+      "anchor": "myBeginSound(SND_ANT_LION_DIALOG, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ANT_LION_DIALOG",
+        "0",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Antlion death panel opens with events enabled.",
+      "conditions": [
+        "OptionStates[OPTION_EVENTS] != 0"
+      ],
+      "ids": [
+        38
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "LionDialog",
+      "line": 816,
+      "anchor": "mySoundIsDone()",
+      "api": "mySoundIsDone",
+      "args": [],
+      "phase": "drawing",
+      "trigger": "Events enabled, poll before panel timers.",
+      "conditions": [
+        "OptionStates[OPTION_EVENTS] != 0"
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "LionDialog",
+      "line": 834,
+      "anchor": "myBeginSound(SND_FIGHT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_FIGHT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Events enabled, odd panel frame before 300 Mac ticks and still open.",
+      "conditions": [
+        "OptionStates[OPTION_EVENTS] != 0",
+        "!win_Events()",
+        "MacTickCount() >= t2",
+        "frame & 1"
+      ],
+      "ids": [
+        37
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDialog",
+      "line": 876,
+      "anchor": "myBeginSound(SND_YELLOW_DIALOG_FIRST_EFFECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_YELLOW_DIALOG_FIRST_EFFECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Events enabled, eating panel opens.",
+      "conditions": [
+        "EatMyFood kind 1",
+        "OptionStates[OPTION_EVENTS] != 0",
+        "bitmap case PIC_YELLOW_DIALOG_EATING"
+      ],
+      "ids": [
+        42
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowDialog",
+      "line": 884,
+      "anchor": "myBeginSound(SND_SPIDER_DIALOG_EFFECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_SPIDER_DIALOG_EFFECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "drawing",
+      "trigger": "Events enabled, after delay 45 even if overlay skipped.",
+      "conditions": [
+        "EatMyFood kind 1",
+        "OptionStates[OPTION_EVENTS] != 0",
+        "bitmap case PIC_YELLOW_DIALOG_EATING"
+      ],
+      "ids": [
+        45
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "SetAlarmDropState",
+      "line": 938,
+      "anchor": "myBeginSound(SND_COMMAND_ACK, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_COMMAND_ACK",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Enable surface alarm.",
+      "conditions": [
+        "YellowCommand toggle, MeMode <= 1",
+        "state",
+        "MePlane == 1 && MeMode == 0",
+        "quiet == 0"
+      ],
+      "ids": [
+        15
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "SetAlarmDropState",
+      "line": 940,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Cannot enable alarm here.",
+      "conditions": [
+        "YellowCommand toggle, MeMode <= 1",
+        "state",
+        "!(MePlane == 1 && MeMode == 0)",
+        "quiet == 0"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "SetAlarmDropState",
+      "line": 946,
+      "anchor": "myBeginSound(SND_COMMAND_ACK, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_COMMAND_ACK",
+        "0",
+        "0x7e"
+      ],
+      "phase": "simulation/input",
+      "trigger": "Disable alarm.",
+      "conditions": [
+        "YellowCommand toggle, MeMode <= 1",
+        "!(state)",
+        "quiet == 0"
+      ],
+      "ids": [
+        15
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommandKey",
+      "line": 1018,
+      "anchor": "myBeginSound(SND_COMMAND_ACK, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_COMMAND_ACK",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Home key before player focus.",
+      "conditions": [
+        "key case KEY_EXT_HOME"
+      ],
+      "ids": [
+        15
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommand",
+      "line": 1048,
+      "anchor": "myBeginSong(SONG_RECRUIT_FIVE, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_RECRUIT_FIVE",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Recruit five before attempt.",
+      "conditions": [
+        "MeMode <= 1",
+        "cmd case YELLOW_CMD_RECRUIT_FIVE"
+      ],
+      "ids": [
+        11013
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommand",
+      "line": 1052,
+      "anchor": "myBeginSong(SONG_RECRUIT_TEN, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_RECRUIT_TEN",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Recruit ten before attempt.",
+      "conditions": [
+        "MeMode <= 1",
+        "cmd case YELLOW_CMD_RECRUIT_TEN"
+      ],
+      "ids": [
+        11014
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommand",
+      "line": 1056,
+      "anchor": "myBeginSong(SONG_RECRUIT_THOUSAND, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_RECRUIT_THOUSAND",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Recruit thousand before attempt.",
+      "conditions": [
+        "MeMode <= 1",
+        "cmd case YELLOW_CMD_RECRUIT_THOUSAND"
+      ],
+      "ids": [
+        11015
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommand",
+      "line": 1060,
+      "anchor": "myBeginSong(SONG_RELEASE_RECRUITS, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_RELEASE_RECRUITS",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Release subset before action.",
+      "conditions": [
+        "MeMode <= 1",
+        "cmd case YELLOW_CMD_RELEASE"
+      ],
+      "ids": [
+        11016
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommand",
+      "line": 1064,
+      "anchor": "myBeginSong(SONG_RELEASE_ALL_RECRUITS, 0x7e)",
+      "api": "myBeginSong",
+      "args": [
+        "SONG_RELEASE_ALL_RECRUITS",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Release all before action.",
+      "conditions": [
+        "MeMode <= 1",
+        "cmd case YELLOW_CMD_RELEASE_ALL"
+      ],
+      "ids": [
+        11017
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommand",
+      "line": 1075,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Queen lift or drop denied.",
+      "conditions": [
+        "MeMode <= 1",
+        "cmd case YELLOW_CMD_QUEEN_DROP_OR_LIFT",
+        "MePlane != 1 || TryMyDropOrLift(MePlane, MeLocX, MeLocY) == -1"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommand",
+      "line": 1083,
+      "anchor": "myBeginSound(SND_REJECT, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_REJECT",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Queen replacement unavailable.",
+      "conditions": [
+        "MeMode <= 1",
+        "cmd case YELLOW_CMD_QUEEN_BECOME_WORKER",
+        "!(MePlane == 2 && MeLocY >= 3)"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommand",
+      "line": 1091,
+      "anchor": "myBeginSound(SND_ACCEPT, 0x56ee, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0x56ee",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Turn hunt off.",
+      "conditions": [
+        "MeMode <= 1",
+        "cmd case YELLOW_CMD_SPIDER_HUNT",
+        "MeSMode == 7"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommand",
+      "line": 1094,
+      "anchor": "myBeginSound(SND_ACCEPT, 0x2b77, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0x2b77",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Turn hunt on.",
+      "conditions": [
+        "MeMode <= 1",
+        "cmd case YELLOW_CMD_SPIDER_HUNT",
+        "!(MeSMode == 7)"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommand",
+      "line": 1100,
+      "anchor": "myBeginSound(SND_ACCEPT, 0x56ee, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_ACCEPT",
+        "0x56ee",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Turn spider laser off.",
+      "conditions": [
+        "MeMode <= 1",
+        "cmd case YELLOW_CMD_SPIDER_LASER",
+        "MeSMode == 8"
+      ],
+      "ids": [
+        2
+      ]
+    },
+    {
+      "path": "src/ui/yellow_commands.c",
+      "function": "YellowCommand",
+      "line": 1103,
+      "anchor": "myBeginSound(SND_RAIN, 0, 0x7e)",
+      "api": "myBeginSound",
+      "args": [
+        "SND_RAIN",
+        "0",
+        "0x7e"
+      ],
+      "phase": "input",
+      "trigger": "Turn spider laser on.",
+      "conditions": [
+        "MeMode <= 1",
+        "cmd case YELLOW_CMD_SPIDER_LASER",
+        "!(MeSMode == 8)"
+      ],
+      "ids": [
+        41
+      ]
+    },
+    {
+      "path": "src/window/events.c",
+      "function": "win_translate_pending_event",
+      "line": 169,
+      "anchor": "snd_service_pending()",
+      "api": "snd_service_pending",
+      "args": [],
+      "phase": "input",
+      "trigger": "Pending event translation.",
+      "conditions": []
+    },
+    {
+      "path": "src/window/text_entry.c",
+      "function": "ui_edit_text_field",
+      "line": 149,
+      "anchor": "snd_start_effect_one_if_music()",
+      "api": "snd_start_effect_one_if_music",
+      "args": [],
+      "phase": "input",
+      "trigger": "Cannot move left.",
+      "conditions": [
+        "editing",
+        "key case KEY_EXT_LEFT or 8",
+        "pos == 0"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/window/text_entry.c",
+      "function": "ui_edit_text_field",
+      "line": 159,
+      "anchor": "snd_start_effect_one_if_music()",
+      "api": "snd_start_effect_one_if_music",
+      "args": [],
+      "phase": "input",
+      "trigger": "Cannot delete.",
+      "conditions": [
+        "editing",
+        "key case KEY_EXT_DELETE or 4 or fallthrough from 8",
+        "len == 0 || len == pos"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/window/text_entry.c",
+      "function": "ui_edit_text_field",
+      "line": 169,
+      "anchor": "snd_start_effect_one_if_music()",
+      "api": "snd_start_effect_one_if_music",
+      "args": [],
+      "phase": "input",
+      "trigger": "Cannot insert.",
+      "conditions": [
+        "editing",
+        "key case KEY_EXT_INSERT or 9",
+        "len >= maxLen - 1 || len == pos"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/window/text_entry.c",
+      "function": "ui_edit_text_field",
+      "line": 194,
+      "anchor": "snd_start_effect_one_if_music()",
+      "api": "snd_start_effect_one_if_music",
+      "args": [],
+      "phase": "input",
+      "trigger": "Cannot move right.",
+      "conditions": [
+        "editing",
+        "key case KEY_EXT_RIGHT or 21",
+        "!(len > pos)"
+      ],
+      "ids": [
+        1
+      ]
+    },
+    {
+      "path": "src/window/text_entry.c",
+      "function": "ui_edit_text_field",
+      "line": 205,
+      "anchor": "snd_start_effect_one_if_music()",
+      "api": "snd_start_effect_one_if_music",
+      "args": [],
+      "phase": "input",
+      "trigger": "Position limit or disallowed input character.",
+      "conditions": [
+        "editing",
+        "key case default",
+        "maxLen == pos || _fstrchr(\":;,.=+-_\\\\/*\", key)"
+      ],
+      "ids": [
+        1
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "driver",
+      "classification": "logical presentation behaviour",
+      "behavior": "Default -1. ReadConfig can set a digit, then /s followed by a digit overrides it. Requested 0 returns before setup, leaving latch clear and timer unchanged. Auto (-1) tries 8 down to 1, skipping 7 by failed probe. Explicit 7 bypasses probe. Other failed probes fall back to 1. Setup latches even with options off. Voice keys in modes omit SND_. A null bank means no copy. Options do not select a driver.",
+      "citations": [
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "snd_init_driver_once",
+          "line": 40,
+          "anchor": "else if (snd_requested_driver_mode == 0)"
+        },
+        {
+          "path": "src/sound/device_probe.c",
+          "function": "snd_probe_preferred_device",
+          "line": 46,
+          "anchor": "for (i = 8; i > 0; i--) {"
+        },
+        {
+          "path": "src/sound/device_probe.c",
+          "function": "snd_probe_lpt_unavailable",
+          "line": 177,
+          "anchor": "return 0;"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_initialize_device_channels",
+          "line": 80,
+          "anchor": "if (mode != 7 && !snd_driver_probe_table[mode]())"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_initialize_device_channels",
+          "line": 88,
+          "anchor": "snd_sample_channel_count = 4;"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_init_speaker_channels",
+          "line": 184,
+          "anchor": "snd_copy_instrument_table(snd_speaker_instruments);"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_init_tandy_channels",
+          "line": 237,
+          "anchor": "snd_copy_instrument_table(snd_tandy_speaker_instruments);"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_init_ps1_channels",
+          "line": 260,
+          "anchor": "snd_driver_capabilities[3] = 3;"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_init_adlib_channels",
+          "line": 290,
+          "anchor": "snd_driver_capabilities[2] = 7;"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_init_regchip_channels",
+          "line": 367,
+          "anchor": "if (snd_probe_opl_timer()) {"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_init_blaster_channels",
+          "line": 323,
+          "anchor": "snd_driver_capabilities[2] = 8;"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_init_lpt_sample_channels",
+          "line": 414,
+          "anchor": "snd_copy_instrument_table(snd_lpt_instruments);"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_init_midi_channels",
+          "line": 444,
+          "anchor": "for (i = 0; i < 10; i++, snd_voice_build_index++) {"
+        },
+        {
+          "path": "src/startup/dos_config.c",
+          "function": "IBMInitStuff",
+          "line": 127,
+          "anchor": "snd_requested_driver_mode = v - '0';"
+        },
+        {
+          "path": "src/startup/dos_config.c",
+          "function": "IBMInitStuff",
+          "line": 78,
+          "anchor": "ReadConfig();"
+        },
+        {
+          "path": "src/startup/dos_config.c",
+          "function": "ReadConfig",
+          "line": 277,
+          "anchor": "snd_requested_driver_mode = lang - '0';"
+        }
+      ],
+      "checks": [
+        "original/gates",
+        "original/banks"
+      ]
+    },
+    {
+      "id": "effects",
+      "classification": "logical presentation behaviour",
+      "behavior": "myBeginSound and Reverse require initialization and option 2 (effects). Reverse forwards unchanged. Only the first argument indexes a configured note. The other words cannot affect level, pitch or priority. Text errors request effect 1 under initialization and option 1 (music), even with effects off. Backspace at zero can fall through to a second warning. The three noop APIs have no effect. snd_log_beep and snd_log_music_init print diagnostics and have no request callers.",
+      "citations": [
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "myBeginSound",
+          "line": 96,
+          "anchor": "if (snd_interface_initialized && OptionStates[OPTION_SOUND_EFFECTS])"
+        },
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "myBeginSoundReverse",
+          "line": 105,
+          "anchor": "myBeginSound(a, b, c);"
+        },
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "snd_start_effect_one_if_music",
+          "line": 147,
+          "anchor": "if (snd_interface_initialized && OptionStates[OPTION_MUSIC])"
+        },
+        {
+          "path": "src/window/text_entry.c",
+          "function": "ui_edit_text_field",
+          "line": 154,
+          "anchor": "if (key != 8)"
+        },
+        {
+          "path": "src/sound/midi_voices.c",
+          "function": "snd_start_configured_effect",
+          "line": 194,
+          "anchor": "snd_start_instrument_note(snd_effect_note_table[n].priority, snd_effect_note_table[n].instrument, snd_effect_note_table[n].note, snd_effect_note_table[n].volume);"
+        },
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "snd_cheat_request_noop",
+          "line": 85,
+          "anchor": "void far snd_cheat_request_noop(void)"
+        },
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "snd_yellow_ant_hook_noop",
+          "line": 131,
+          "anchor": "void far snd_yellow_ant_hook_noop(void)"
+        },
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "snd_antlion_effect_noop",
+          "line": 138,
+          "anchor": "void far snd_antlion_effect_noop(void)"
+        },
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "snd_log_beep",
+          "line": 64,
+          "anchor": "WinPrintf(\"BEEP\");"
+        },
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "snd_log_music_init",
+          "line": 56,
+          "anchor": "WinPrintf(\"MUSIC INIT!\");"
+        }
+      ],
+      "checks": [
+        "original/gates",
+        "original/voices"
+      ]
+    },
+    {
+      "id": "song",
+      "classification": "logical presentation behaviour",
+      "behavior": "myBeginSong requires initialization and option 1. Ignore the extra caller word. Release Life tiles, stop any previous song even for the same ID, then try the new number. One sequencer, no request queue, resume or automatic repeat. Reported load failure returns without restarting. StopSong only acts on nonzero state. It zeroes state, releases the song and stops assigned voices including effects. Starting the first song from state 0 leaves existing effects to compete.",
+      "citations": [
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "myBeginSong",
+          "line": 76,
+          "anchor": "if (snd_interface_initialized && OptionStates[OPTION_MUSIC]) {"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_load_and_start_song",
+          "line": 97,
+          "anchor": "StopSong();"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_load_and_start_song",
+          "line": 99,
+          "anchor": "WinPrintf(\"music failure\\n\");"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "StopSong",
+          "line": 127,
+          "anchor": "if (midi_playback_state) {"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "StopSong",
+          "line": 130,
+          "anchor": "snd_stop_assigned_voices();"
+        }
+      ],
+      "checks": [
+        "original/gates",
+        "original/voices"
+      ]
+    },
+    {
+      "id": "cache",
+      "classification": "historical implementation artifact",
+      "behavior": "An admitted song clears both retained Life image handles, alternate first, before any load result. Later non-EMS preparation can reload kind 9 ID 13 or 14. This changes presentation cache lifetime and work, with no direct simulation draw.",
+      "citations": [
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "myBeginSong",
+          "line": 77,
+          "anchor": "edit_release_life_tiles();"
+        },
+        {
+          "path": "src/ui/edit_view.c",
+          "function": "edit_release_life_tiles",
+          "line": 172,
+          "anchor": "edit_life_alt_tiles_handle = 0;"
+        },
+        {
+          "path": "src/ui/edit_view.c",
+          "function": "edit_release_life_tiles",
+          "line": 176,
+          "anchor": "edit_life_tiles_handle = 0;"
+        },
+        {
+          "path": "src/ui/edit_view.c",
+          "function": "edit_prepare_life_tiles",
+          "line": 362,
+          "anchor": "edit_life_tiles_handle = res_load_firm_object(13, 9);"
+        },
+        {
+          "path": "src/ui/edit_view.c",
+          "function": "edit_prepare_life_tiles",
+          "line": 369,
+          "anchor": "edit_life_alt_tiles_handle = res_load_firm_object(14, 9);"
+        }
+      ],
+      "checks": [
+        "original/gates"
+      ]
+    },
+    {
+      "id": "content",
+      "classification": "logical presentation behaviour",
+      "behavior": "See docs/formats.md Sound. The descriptor maps and effect table are compiled data. Index 55 is a valid effect using instrument 10 at note 100 and priority 4. All other effects use their own index at note 60 and priority 3 except 17..19 at 2. Volume 127 throughout. For example mode 6 effect 30 uses fm05 while mode 7 uses sample 30. A descriptor name identifies its C initializer, never a file to open. All installed sample descriptors are unlooped. Song loading pins every DAC entry in the channel map, including unused channels. Sequencer cannot fetch an unloaded sample on demand.",
+      "citations": [
+        {
+          "path": "src/sound/instruments.c",
+          "function": null,
+          "line": 155,
+          "anchor": "struct EffectNote snd_effect_note_table[56] = {"
+        },
+        {
+          "path": "src/sound/instruments.c",
+          "function": null,
+          "line": 165,
+          "anchor": "{ 60, 3, 54, 127 }, { 100, 4, 10, 127 }"
+        },
+        {
+          "path": "src/sound/instruments.c",
+          "function": null,
+          "line": 194,
+          "anchor": "struct Instr snd_opl_instruments[56] = {"
+        },
+        {
+          "path": "src/sound/instruments.c",
+          "function": null,
+          "line": 215,
+          "anchor": "struct Instr snd_lpt_instruments[56] = {"
+        },
+        {
+          "path": "src/sound/resource_loading.c",
+          "function": "snd_load_sample_resource",
+          "line": 59,
+          "anchor": "h = res_load_firm_object(s->object, 5);"
+        },
+        {
+          "path": "src/sound/resource_loading.c",
+          "function": "snd_load_song_resources",
+          "line": 166,
+          "anchor": "((struct Sample far *)snd_instrument_descriptors[song->instrument[i]].p)->loaded = 2;"
+        },
+        {
+          "path": "src/sound/sample_voices.c",
+          "function": "snd_start_sample_voice",
+          "line": 80,
+          "anchor": "if (midi_service_active && s->loaded == 0)"
+        },
+        {
+          "path": "src/sound/sample_voices.c",
+          "function": "snd_start_sample_voice",
+          "line": 97,
+          "anchor": "if (s->looped == 0)"
+        }
+      ],
+      "checks": [
+        "original/banks",
+        "original/voices",
+        "original/samples"
+      ]
+    },
+    {
+      "id": "channels",
+      "classification": "logical presentation behaviour",
+      "behavior": "Kind 18 maps to kind 20. Channel indices are zero based. Use g_0068 for every song, independent of SMF program changes. Dispatch note on/off for channels 0..13. Add signed transpose to both. Multiply velocity by 127 then shift right 7. Zero means stop. Channel 0 priority zero cannot start a note. Both effects and song starts undergo another 127/128 floor at voice dispatch. For DAC add descriptor tune before octave adjustment relative to descriptor octave. note_channels in export includes note messages before priority rejection.",
+      "citations": [
+        {
+          "path": "src/sound/resource_loading.c",
+          "function": "snd_load_song_resources",
+          "line": 137,
+          "anchor": "number = FlipWord(hdr[0]);"
+        },
+        {
+          "path": "src/sound/resource_loading.c",
+          "function": "snd_load_song_resources",
+          "line": 138,
+          "anchor": "midi_note_transpose = hdr[3];"
+        },
+        {
+          "path": "src/sound/resource_loading.c",
+          "function": "snd_load_song_resources",
+          "line": 143,
+          "anchor": "song->data = res_load_firm_object(number, 0x14);"
+        },
+        {
+          "path": "src/sound/theme_song.c",
+          "function": null,
+          "line": 30,
+          "anchor": "static struct Song g_0068 = {"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_load_and_start_song",
+          "line": 114,
+          "anchor": "midi_channel_priorities[i] = snd_active_song_record->priority[i];"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_song_dispatch_channel_event",
+          "line": 360,
+          "anchor": "if (chan < 14) {"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_song_dispatch_note",
+          "line": 330,
+          "anchor": "velocity = midi_volume_scale * velocity >> 7;"
+        },
+        {
+          "path": "src/sound/midi_voices.c",
+          "function": "snd_start_instrument_note",
+          "line": 159,
+          "anchor": "vel = (unsigned)vel * g_7502 >> 7;"
+        },
+        {
+          "path": "src/sound/sample_voices.c",
+          "function": "snd_start_sample_note",
+          "line": 124,
+          "anchor": "note += s->tune;"
+        },
+        {
+          "path": "src/sound/resource_loading.c",
+          "function": "snd_load_song_resources",
+          "line": 137,
+          "anchor": "number = FlipWord(hdr[0]);"
+        },
+        {
+          "path": "src/sound/resource_loading.c",
+          "function": "snd_load_song_resources",
+          "line": 138,
+          "anchor": "midi_note_transpose = hdr[3];"
+        }
+      ],
+      "checks": [
+        "original/sequencer"
+      ]
+    },
+    {
+      "id": "allocation",
+      "classification": "logical presentation behaviour",
+      "behavior": "Immediate shared pool per descriptor kind. Reject priority below 1 without scanning. Otherwise scan to type zero. Reap finished DAC voices to priority 0. Choose lowest priority, breaking ties by greatest pre-increment unsigned byte age then earliest slot. Increment every scanned age modulo 256 even on rejection. Initial best 15 exceeds shipped priorities, so absent kind or all higher priorities drops this note. Equal priority replaces. Stop victim, change instrument if needed, start and set age 0. Song priorities 5 and 7 outrank effects. No delayed retry or effect-specific stop.",
+      "citations": [
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_reset_channel_tables",
+          "line": 115,
+          "anchor": "snd_voice_slots[i].age = 15;"
+        },
+        {
+          "path": "src/sound/midi_voices.c",
+          "function": "snd_choose_voice_by_priority",
+          "line": 123,
+          "anchor": "if (prio < 1)"
+        },
+        {
+          "path": "src/sound/midi_voices.c",
+          "function": "snd_choose_voice_by_priority",
+          "line": 134,
+          "anchor": "if (c->priority < best || (c->priority == best && c->age > bestAge)) {"
+        },
+        {
+          "path": "src/sound/midi_voices.c",
+          "function": "snd_choose_voice_by_priority",
+          "line": 140,
+          "anchor": "c->age++;"
+        },
+        {
+          "path": "src/sound/midi_voices.c",
+          "function": "snd_choose_voice_by_priority",
+          "line": 142,
+          "anchor": "if (prio >= best)"
+        },
+        {
+          "path": "src/sound/midi_voices.c",
+          "function": "snd_start_instrument_note",
+          "line": 167,
+          "anchor": "snd_voice_slots[v].age = 0;"
+        }
+      ],
+      "checks": [
+        "original/voices"
+      ]
+    },
+    {
+      "id": "release",
+      "classification": "logical presentation behaviour",
+      "behavior": "Note-off matches every slot with that instrument and note, irrespective of origin or channel. Clear note and priority, set age 15, retain instrument. Natural sample exhaustion clears playback pointer. Reaping clears priority and owner, queuing unpinned resources. This free list never queues requests. Non-DAC assignments have no sample completion test.",
+      "citations": [
+        {
+          "path": "src/sound/midi_voices.c",
+          "function": "snd_stop_instrument_note",
+          "line": 178,
+          "anchor": "if (snd_voice_slots[i].note == note && snd_voice_slots[i].instrument == dev) {"
+        },
+        {
+          "path": "src/sound/midi_voices.c",
+          "function": "snd_reap_finished_sample_voices",
+          "line": 99,
+          "anchor": "if (c->type == 1 && snd_sample_voice_status_views[c->num].busy == 0) {"
+        },
+        {
+          "path": "src/sound/resource_loading.c",
+          "function": "snd_queue_sample_release",
+          "line": 103,
+          "anchor": "if (midi_service_active == 0)"
+        },
+        {
+          "path": "src/sound/sample_timer.asm",
+          "function": "snd_timer_mix_two_channels",
+          "line": 398,
+          "anchor": "mov     word ptr [si+2], 0"
+        }
+      ],
+      "checks": [
+        "original/voices"
+      ]
+    },
+    {
+      "id": "completion",
+      "classification": "essential gameplay behaviour",
+      "behavior": "No readback of track position or sample progress by gameplay. mySoundIsDone returns 1 unconditionally, so the four apparent effect waits do not spin or delay. mySongIsDone also returns 1 immediately without service when uninitialized or music off. Otherwise it services, then tests state == 0. Active is 1, all tracks ended is 2. Pending service with driver mode nonzero converts 2 to stopped, reaps sample voices if song data remains and drains releases. It does not advance MIDI time.",
+      "citations": [
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "mySoundIsDone",
+          "line": 113,
+          "anchor": "return 1;"
+        },
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "mySongIsDone",
+          "line": 124,
+          "anchor": "return snd_service_and_test_stopped();"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_service_and_test_stopped",
+          "line": 63,
+          "anchor": "return midi_playback_state == 0;"
+        },
+        {
+          "path": "src/sound/resource_loading.c",
+          "function": "snd_service_pending",
+          "line": 220,
+          "anchor": "if (midi_playback_state == 2)"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_song_schedule_next_track",
+          "line": 319,
+          "anchor": "midi_playback_state = 2;"
+        }
+      ],
+      "checks": [
+        "original/gates",
+        "original/sequencer"
+      ]
+    },
+    {
+      "id": "sequencer-time",
+      "classification": "essential gameplay behaviour",
+      "behavior": "On successful start wait five sequencer decrements. All shipped tracks start at tick zero. Process track zero first, then least absolute next tick with lower track index winning ties. At each event apply tempo changes before computing delay to the next tick. Initial scale uses 500000 microseconds and division 480. Tempo meta events use header division. Integer scale = ((tempo / 1000) * 1194 / division) / 13. Delay = (scale * delta) >> 8 per interval, without fractional carry. Consume zero delays immediately. On final end mark 2 and return 1, subsequent inactive service returns -1. Export completion_countdowns sums through state 2 excluding the final return. No looping on track end.",
+      "citations": [
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_load_and_start_song",
+          "line": 111,
+          "anchor": "midi_service_countdown = 5;"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_song_reset_clock",
+          "line": 263,
+          "anchor": "snd_song_set_tempo(0x1e0, 500000L);"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_song_set_tempo",
+          "line": 285,
+          "anchor": "v = tempo / 1000 * 1194 / division;"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_song_dispatch_meta_event",
+          "line": 392,
+          "anchor": "snd_song_set_tempo(midi_header_division, tempo);"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_song_schedule_next_track",
+          "line": 316,
+          "anchor": "return (int)(midi_tick_delay_scale * delta >> 8);"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_song_process_due_events",
+          "line": 430,
+          "anchor": "} while (r == 0 && midi_playback_state != 2);"
+        }
+      ],
+      "checks": [
+        "original/sequencer"
+      ]
+    },
+    {
+      "id": "clock-feedback",
+      "classification": "essential gameplay behaviour",
+      "behavior": "Use docs/scheduling.md and the linked scheduling and execution-model records for the fast and slow timer, idle switch, input chain and mode 6 replay. Mode 0 skips installation. Each successful sample start, even during music, reinstalls the fast timer and sets the countdown to chaining old INT 8 to 1 without resetting the sequencer staging count. Thus changing sample admission or restarting the same sound can change the next game/input tick.",
+      "citations": [
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_initialize_device_channels",
+          "line": 94,
+          "anchor": "snd_select_two_channel_timer(0xd6, 0x132);"
+        },
+        {
+          "path": "src/sound/sample_voices.c",
+          "function": "snd_start_sample_voice",
+          "line": 103,
+          "anchor": "snd_start_sample_timer();"
+        },
+        {
+          "path": "src/sound/sample_timer.asm",
+          "function": "snd_start_sample_timer",
+          "line": 783,
+          "anchor": "mov     word ptr g_74A3, 1"
+        },
+        {
+          "path": "src/sound/sample_timer.asm",
+          "function": "snd_timer_mix_two_channels",
+          "line": 432,
+          "anchor": "and     ah, 4"
+        },
+        {
+          "path": "src/sound/sample_timer.asm",
+          "function": "snd_install_slow_timer_regs",
+          "line": 844,
+          "anchor": "shr     word ptr g_74A3, cl"
+        },
+        {
+          "path": "src/sound/sample_timer.asm",
+          "function": "snd_select_two_channel_timer",
+          "line": 903,
+          "anchor": "mov     word ptr g_74A7, ax"
+        },
+        {
+          "path": "src/sound/sample_timer.asm",
+          "function": "snd_slow_timer_interrupt",
+          "line": 722,
+          "anchor": "mov     ax, word ptr g_74A7"
+        }
+      ],
+      "checks": [
+        "original/timers"
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "classification": "logical presentation behaviour",
+      "behavior": "No blanket stop on pause, speed, focus, window switch, dialog, save or load entry. Main, event translation and myButton continue pending service where called. The music command calls StopSong before either toggle direction. Effects and Silly use ordinary toggles. Successful load tests only the first 16-bit word of MusicAndEffectsOptions (music) after initialization. Exit with requested mode nonzero stops assigned voices even without a song, releases samples and restores the timer.",
+      "citations": [
+        {
+          "path": "src/ui/game_menu.c",
+          "function": "ProcMenu",
+          "line": 169,
+          "anchor": "case MENU_CMD_MUSIC:"
+        },
+        {
+          "path": "src/ui/game_menu.c",
+          "function": "ProcMenu",
+          "line": 196,
+          "anchor": "goto toggle;"
+        },
+        {
+          "path": "src/ui/game_menu.c",
+          "function": "ProcMenu",
+          "line": 176,
+          "anchor": "GamePaused ^= 1;"
+        },
+        {
+          "path": "src/ui/save_load.c",
+          "function": "LoadGame",
+          "line": 157,
+          "anchor": "if (MusicAndEffectsOptions == 0)"
+        },
+        {
+          "path": "src/simulation/tables.c",
+          "function": null,
+          "line": 230,
+          "anchor": "unsigned char far MusicAndEffectsOptions[4] = {"
+        },
+        {
+          "path": "src/startup/game_session.c",
+          "function": "app_cleanup_and_exit",
+          "line": 126,
+          "anchor": "snd_shutdown_device_channels();"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_shutdown_device_channels",
+          "line": 154,
+          "anchor": "snd_restore_bios_timer(0);"
+        }
+      ],
+      "checks": [
+        "original/controls",
+        "original/voices"
+      ]
+    },
+    {
+      "id": "host",
+      "classification": "essential gameplay behaviour",
+      "behavior": "Apply docs/execution-model.md simulation and drawing admission before these local conditions. No shared speed or pause filter in the audio API. The outer step can run during pause for queued movement with CurGameTool < 10. SimKidInside uses the incoming node, door frame tests use updated state. Bird and cat follow, then dog only before eviction. Logical map/yard selectors can admit calls with the window shut. Mower alone tests running directly on each graphical draw. Use presentation-effects IDs for speech, balloons, and redraw RNG. Main-loop Yard updates require an open window and at Ultra speed phase divisible by four. Other content redraws can also reach DrawMower. FullCount can request queen songs during scent phases 0 and 2, tutorial setup, ant population commands or successful load. Load reconstruction also places the player before FullCount when MeMode is zero.",
+      "citations": [
+        {
+          "path": "src/startup/main.c",
+          "function": "main",
+          "line": 138,
+          "anchor": "if (GamePaused == 0 || (MeMoveMe != 0 && CurGameTool < 10)) {"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoAntSim",
+          "line": 199,
+          "anchor": "DoSimYard();"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "function": "DoSimYard",
+          "line": 234,
+          "anchor": "if (NodeNum < 0x26)"
+        },
+        {
+          "path": "src/ui/yard_window.c",
+          "function": "Draw_SimYard",
+          "line": 593,
+          "anchor": "if (mode <= 1) {"
+        },
+        {
+          "path": "src/ui/yard_window.c",
+          "function": "DrawMower",
+          "line": 524,
+          "anchor": "if (GamePaused == GAME_RUNNING)"
+        },
+        {
+          "path": "src/startup/main.c",
+          "function": "main",
+          "line": 142,
+          "anchor": "if (GameSpeed != 3 || (main_cycle_phase & 3) == 0) {"
+        },
+        {
+          "path": "src/startup/main.c",
+          "function": "main",
+          "line": 156,
+          "anchor": "if (win_IsWinOpen(WIN_YARD)) {"
+        },
+        {
+          "path": "src/ui/yard_window.c",
+          "function": "win_DrawYardWindow",
+          "line": 260,
+          "anchor": "if (flags & 2) {"
+        },
+        {
+          "path": "src/ui/yard_window.c",
+          "function": "yard_draw_content_totals",
+          "line": 213,
+          "anchor": "Draw_SimYard(YardMode, 1);"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoSmells",
+          "line": 228,
+          "anchor": "FullCount();"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "GenerateTutorial",
+          "line": 451,
+          "anchor": "FullCount();"
+        },
+        {
+          "path": "src/ui/view_commands.c",
+          "function": "AddSomeAnts",
+          "line": 45,
+          "anchor": "FullCount();"
+        },
+        {
+          "path": "src/ui/save_load.c",
+          "function": "DoLoadInitializations",
+          "line": 615,
+          "anchor": "SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 255);"
+        },
+        {
+          "path": "src/ui/save_load.c",
+          "function": "DoLoadInitializations",
+          "line": 616,
+          "anchor": "FullCount();"
+        }
+      ],
+      "checks": [
+        "logical-ops/redraw-clock",
+        "logical-ops/human-text-and-audio"
+      ]
+    },
+    {
+      "id": "food-sources",
+      "classification": "logical presentation behaviour",
+      "behavior": "FeedAnts on the 64-cycle phase requests AddFood with sound for FoodA below NextFeed outside game type 3. Ctrl without Shift or Alt on map focus and Mystery case 5 also request it. Initial non-Experiment world placement passes sound zero.",
+      "citations": [
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoAntSim",
+          "line": 195,
+          "anchor": "if ((Cycle & 0x3f) == 0)"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "FeedAnts",
+          "line": 303,
+          "anchor": "AddFood(0x96, 1);"
+        },
+        {
+          "path": "src/ui/map_window.c",
+          "function": "MapToYellowAnt",
+          "line": 768,
+          "anchor": "AddFood(0x96, 1);"
+        },
+        {
+          "path": "src/ui/view_commands.c",
+          "function": "MysteryButton",
+          "line": 679,
+          "anchor": "AddFood(0x96, 1);"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "RandWorld",
+          "line": 357,
+          "anchor": "if (CurGameType != GAME_TYPE_EXPERIMENT) AddFood(-1, 0);"
+        }
+      ]
+    },
+    {
+      "id": "attack",
+      "classification": "logical presentation behaviour",
+      "behavior": "GstrR with no forced-aggression countdown can start attack at HealthR below 10 with half red population greater than positive black population and black queens. After lower health and nest-size returns, start for over 100 reds and more than triple by integer quotient (RpopT / 3 > BpopT > 0) with black queens, or S(32) == 0 then RpopT > 20 and RpopT > BpopT then S(128) == 0. Health must reach 50 and TilesDugR at least twice RpopT for these later paths. S(100)+30 sets aggression duration regardless of music.",
+      "citations": [
+        {
+          "path": "src/simulation/strategy.c",
+          "function": "GstrR",
+          "line": 237,
+          "anchor": "if (HealthR < 10 && (RpopT >> 1) > BpopT && BpopT > 0 && BlkQueens > 0) {"
+        },
+        {
+          "path": "src/simulation/strategy.c",
+          "function": "GstrR",
+          "line": 249,
+          "anchor": "if (RpopT > 100 && BpopT > 0 && BlkQueens > 0 && RpopT / 3 > BpopT) {"
+        },
+        {
+          "path": "src/simulation/strategy.c",
+          "function": "GstrR",
+          "line": 253,
+          "anchor": "if (SRand32() == 0 && RpopT > 20 && RpopT > BpopT && SRand128() == 0) {"
+        },
+        {
+          "path": "src/simulation/strategy.c",
+          "function": "StartAttack",
+          "line": 264,
+          "anchor": "JustToBeMean = SRand1(100) + 30;"
+        }
+      ],
+      "checks": [
+        "original/choices"
+      ]
+    },
+    {
+      "id": "rng",
+      "classification": "essential gameplay behaviour",
+      "behavior": "No direct S or R in the interface or voice allocation. Caller coins and argument draws still run before silent or ignored calls. See execution-model/rng.json by caller and the cited logical-ops families. Preserve S(50) for rain, S(8) before the empty prey hook, feeding S(2) then optional S(256), and the Silly-gated S(2) after the saved burp countdown resets. Wall S(10000) occurs even on blocked tiles. Scatter kill takes S(1000) after two coordinate draws on each of eight passes. Mystery uses one R(15) gameplay selection including silent branches.",
+      "citations": [
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "DoWater",
+          "line": 204,
+          "anchor": "if (SRand1(50) == 0)"
+        },
+        {
+          "path": "src/simulation/yard_creatures.c",
+          "function": "DoAntLions",
+          "line": 239,
+          "anchor": "snd_antlion_effect_noop(0x26, 0, 0, 0, 6000L, 10);"
+        },
+        {
+          "path": "src/simulation/spider.c",
+          "function": "MoveSpider",
+          "line": 355,
+          "anchor": "myBeginSound(SND_EAT, (SRand256() << 3) + 0x2777, -5);"
+        },
+        {
+          "path": "src/simulation/spider.c",
+          "function": "MoveSpider",
+          "line": 358,
+          "anchor": "if (--SpidBurpCnt == 0) {"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "DropWall",
+          "line": 209,
+          "anchor": "myBeginSound(SND_FOOD_OR_WALL_ACTION, SRand1(10000) + 2000, 0x7e);"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "ExpKillAnts",
+          "line": 499,
+          "anchor": "myBeginSound(SND_EXPERIMENT_KILL, SRand1(1000) + 0x278f, 0x7e);"
+        },
+        {
+          "path": "src/ui/view_commands.c",
+          "function": "MysteryButton",
+          "line": 660,
+          "anchor": "switch (RRand(15)) {"
+        }
+      ],
+      "checks": [
+        "logical-ops/in-step-sound-rng",
+        "original/controls"
+      ]
+    },
+    {
+      "id": "yard-rng",
+      "classification": "essential gameplay behaviour",
+      "behavior": "Bird feeding S(2) follows stock reduction. Walking cat S(64) hit returns before sit draw and chase even if muted. Idle frames take S(6) then conditional S(4) before MakeBark. Both callers share the logical-view and strict greater-than MacTickCount gate. On admission, even with no sound, renew DogBarkDelay from a fresh clock read plus S(30)+60. Human speech and transition draws remain in the presentation and execution registries.",
+      "citations": [
+        {
+          "path": "src/simulation/yard.c",
+          "function": "SimBird",
+          "line": 831,
+          "anchor": "if (SRand2() == 0)"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "function": "SimCat",
+          "line": 892,
+          "anchor": "if (MapMode == 0 && YardMode < 2 && SRand64() == 0) {"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "function": "SimDog",
+          "line": 990,
+          "anchor": "MakeBark(SRand4(), 5);"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "function": "FollowBoyDir",
+          "line": 1009,
+          "anchor": "if (adx < 1 && ady < 1 && BoyIsMowing != 0) MakeBark(1, 0x7f);"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "function": "MakeBark",
+          "line": 1046,
+          "anchor": "DogBarkDelay = MacTickCount() + SRand1(30) + 60;"
+        }
+      ],
+      "checks": [
+        "logical-ops/cat-view-branch",
+        "logical-ops/bird-and-dog-audio",
+        "logical-ops/human-text-and-audio"
+      ]
+    },
+    {
+      "id": "theme",
+      "classification": "logical presentation behaviour",
+      "behavior": "Both nest transitions attempt a theme before movement, without checking song completion. At signed TickCount >= LastThemeTime + 7200 take a second reading, store it and pre-increment the index, wrapping above 2 to 0. From reset request 10004, 10005, 10003 cyclically. Store even if music is refused. No RNG. EndGameDialog does not touch this rotation. DoAntMoveY enters from a surface hole when targeting a nest or this same surface location. It exits from nest row zero. TryMyDropOrLift can also enter after a failed pickup and successful new hole on the current surface tile when fd_3D57_0798 is set or type 0x40 has not founded a nest. The direct switch between nests on tile 0x14 requests effect 1 without a theme.",
+      "citations": [
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "EnterNest",
+          "line": 555,
+          "anchor": "TryAntTheme();"
+        },
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "ExitNest",
+          "line": 592,
+          "anchor": "TryAntTheme();"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "TryAntTheme",
+          "line": 705,
+          "anchor": "LastThemeTime = TickCount();"
+        },
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "TryAntTheme",
+          "line": 706,
+          "anchor": "if (++LastThemeSong > THEME_VARIANT_LAST)"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "RandYard",
+          "line": 402,
+          "anchor": "LastThemeSong = THEME_VARIANT_FIRST;"
+        },
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 197,
+          "anchor": "if (IsItHole(MeLocX, MeLocY) == 0)"
+        },
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 199,
+          "anchor": "if (MeGoalPlane > 1 || (MeGoalPlane == MePlane && MeGoalX == MeLocX"
+        },
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 216,
+          "anchor": "ExitNest();"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "TryMyDropOrLift",
+          "line": 1496,
+          "anchor": "if ((fd_3D57_0798 || (MeType == 0x40 && !MeNestStarted)) &&"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "TryMyDropOrLift",
+          "line": 1499,
+          "anchor": "EnterNest();"
+        },
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 224,
+          "anchor": "if (GetMap(MePlane, MeGoalX, MeGoalY) != 0x14)"
+        }
+      ],
+      "checks": [
+        "logical-ops/music-service-and-irq",
+        "original/gates"
+      ]
+    },
+    {
+      "id": "saved",
+      "classification": "serialization requirement",
+      "behavior": "Refer to save-records by field. Persist OptionStates (including music, effects, events and Silly), LastThemeSong, DogBarkDelay and SpidBurpCnt. No song cursor, live voices or LastThemeTime in SaveRec. DoPreLoadInits resets LastThemeTime before reads and RandYard resets the rotation. Successful reads restore the saved index. Snapshot clock and IRQ phase dependencies are separate, see docs/formats.md. Initial option words in order are 0,1,1,1,1,0. Music, effects and event dialogs start enabled, Silly disabled. See presentation-effects for the separate balloon and speech state controlled by Silly.",
+      "citations": [
+        {
+          "path": "src/ui/save_load.c",
+          "function": null,
+          "line": 1025,
+          "anchor": "{ 2, 6, (void far *)&OptionStates },"
+        },
+        {
+          "path": "src/ui/save_load.c",
+          "function": null,
+          "line": 1101,
+          "anchor": "{ 2, 1, (void far *)&LastThemeSong },"
+        },
+        {
+          "path": "src/ui/save_load.c",
+          "function": null,
+          "line": 961,
+          "anchor": "{ 4, 1, (void far *)&DogBarkDelay },"
+        },
+        {
+          "path": "src/ui/save_load.c",
+          "function": null,
+          "line": 1179,
+          "anchor": "{ 2, 1, (void far *)&SpidBurpCnt },"
+        },
+        {
+          "path": "src/ui/save_load.c",
+          "function": "DoPreLoadInits",
+          "line": 576,
+          "anchor": "LastThemeTime = 0L;"
+        },
+        {
+          "path": "src/simulation/world_generation.c",
+          "function": "RandYard",
+          "line": 400,
+          "anchor": "LastThemeTime = 0;"
+        },
+        {
+          "path": "src/simulation/tables.c",
+          "function": null,
+          "line": 234,
+          "anchor": "unsigned char far PictureDialogsEnabled[2] = {"
+        },
+        {
+          "path": "src/simulation/tables.c",
+          "function": null,
+          "line": 240,
+          "anchor": "unsigned char far SillySoundsOptionStorage[4] = { 0 };"
+        }
+      ],
+      "checks": [
+        "original/controls",
+        "original/saves"
+      ]
+    },
+    {
+      "id": "fight",
+      "classification": "essential gameplay behaviour",
+      "behavior": "Apply yellow-fight-animation. Wait past the Mac tick target with myDelay(1), rearm from a fresh read +6. Combat kind 0 uses six S(2) sound coins. Electrocution uses 32 unconditional requests and terrain coins. For death kinds 1 and 2, music enabled plus done exits before SetMap, S(8), movement and redraw. Thus driver 0 with music on can produce zero motion while music off allows 32 foreground or eight background iterations. Active music permits up to 64 foreground, eight background. Kind 2 can leave a changed tile.",
+      "citations": [
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "AnimYellowFight",
+          "line": 371,
+          "anchor": "count = OptionStates[1] ? 0x40 : 0x20;"
+        },
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "AnimYellowFight",
+          "line": 392,
+          "anchor": "if (kind != 0 && kind < 10 && OptionStates[1] != 0 && mySongIsDone())"
+        },
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "AnimYellowFight",
+          "line": 395,
+          "anchor": "SetMap(plane, x, y, n + 0x38);"
+        },
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "AnimYellowFight",
+          "line": 401,
+          "anchor": "MoveMyLife(plane, x, y, type, SRand8());"
+        },
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "YellowFight",
+          "line": 513,
+          "anchor": "AnimYellowFight(MePlane, MeLocX, MeLocY, MeDir, 0x70, 0);"
+        }
+      ],
+      "checks": [
+        "original/waits",
+        "logical-ops/yellow-fight-animation"
+      ]
+    },
+    {
+      "id": "birth",
+      "classification": "essential gameplay behaviour",
+      "behavior": "Temporarily clear effects during initial placement and redraw. Replacement only requests 20000, polling until done, TickCount reaches start+300 or win_Events, with myDelay(1). Flush and restore effects before 28. After delay 45, frames 2..7 redraw with MacTickCount+10/event waits. Flush again. Replacement now waits for completion without outer timeout, calling myDelay(5) even after a first-wait escape. Then effect 49, commit, redraw, instant effect poll, final song and optional dialog. See birth-animation for state writes. YellowDeath uses mode 0 after finding a black nest egg. The queen-to-worker command on plane 2 at y >= 3 uses mode 1. Input cannot terminate the second wait while music remains active.",
+      "citations": [
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowBirth",
+          "line": 401,
+          "anchor": "OptionStates[OPTION_SOUND_EFFECTS] = 0;"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowBirth",
+          "line": 415,
+          "anchor": "t = TickCount() + 300;"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowBirth",
+          "line": 425,
+          "anchor": "OptionStates[OPTION_SOUND_EFFECTS] = save;"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowBirth",
+          "line": 434,
+          "anchor": "t = MacTickCount() + 10;"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowBirth",
+          "line": 447,
+          "anchor": "myDelay(5L);"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 699,
+          "anchor": "YellowBirth(MePlane, RebornX, RebornY, MeType, 0);"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowCommand",
+          "line": 1078,
+          "anchor": "if (MePlane == 2 && MeLocY >= 3) {"
+        }
+      ],
+      "checks": [
+        "original/waits",
+        "logical-ops/birth-animation"
+      ]
+    },
+    {
+      "id": "death",
+      "classification": "essential gameplay behaviour",
+      "behavior": "YellowDeath temporarily mutes effects while dropping carried objects when MeMode == 0 and MeType bit 8 is set. Events gate spider and lion panels independently of the eight cause branches drawing S(5) for 20007..20011. Spider text RNG is in modal-rng. For causes 1 and 2 the optional panel precedes the song and the fight follows it. Causes 7..9 first run insanity animation.",
+      "citations": [
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 539,
+          "anchor": "OptionStates[OPTION_SOUND_EFFECTS] = 0;"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 542,
+          "anchor": "OptionStates[OPTION_SOUND_EFFECTS] = save;"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 547,
+          "anchor": "AnimYellowInsane(MePlane, MeLocX, MeLocY, MeDir, MeType, cause);"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 556,
+          "anchor": "if (OptionStates[OPTION_EVENTS]) SpiderDialog();"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 551,
+          "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
+        }
+      ],
+      "checks": [
+        "logical-ops/modal-rng",
+        "logical-ops/yellow-insane-animation",
+        "original/choices"
+      ]
+    },
+    {
+      "id": "results",
+      "classification": "essential gameplay behaviour",
+      "behavior": "Result panel polls after dismissal checks, even on the closing iteration. First done draws S(2) once for 10003 or 10004 even with music disabled. Full victory or cheat 20 runs payoff. After forcing Yard and delay 150, payoff polls until dismissal or 600 Mac ticks, requesting 20003 then 20004 on done. Frames start at +30 then +8. It still polls after exhausting requests and delays 300 on exit. Neither panel waits for the final song to finish. DoAntSim enters EndGameDialog on IsGameOver after Feedback.",
+      "citations": [
+        {
+          "path": "src/ui/scenario_dialogs.c",
+          "function": "EndGameDialog",
+          "line": 587,
+          "anchor": "if (mySongIsDone() && !played) {"
+        },
+        {
+          "path": "src/ui/scenario_dialogs.c",
+          "function": "EndGameDialog",
+          "line": 589,
+          "anchor": "myBeginSong(SRand2() + SONG_ANT_THEME_BASE, 0x7e);"
+        },
+        {
+          "path": "src/ui/cheats.c",
+          "function": "CheatKeys",
+          "line": 182,
+          "anchor": "DrawSimPayoff();"
+        },
+        {
+          "path": "src/ui/intro_credits.c",
+          "function": "DrawSimPayoff",
+          "line": 94,
+          "anchor": "deadline = MacTickCount() + 0x258L;"
+        },
+        {
+          "path": "src/ui/intro_credits.c",
+          "function": "DrawSimPayoff",
+          "line": 101,
+          "anchor": "song++;"
+        },
+        {
+          "path": "src/ui/intro_credits.c",
+          "function": "DrawSimPayoff",
+          "line": 118,
+          "anchor": "myDelay(0x12cL);"
+        },
+        {
+          "path": "src/simulation/surface_ants.c",
+          "function": "DoAntSim",
+          "line": 214,
+          "anchor": "if (IsGameOver)"
+        },
+        {
+          "path": "src/ui/intro_credits.c",
+          "function": "DrawSimPayoff",
+          "line": 91,
+          "anchor": "song = SONG_HUMANS_LEAVE_AND_PAYOFF_BASE;"
+        }
+      ],
+      "checks": [
+        "logical-ops/modal-rng",
+        "logical-ops/full-game-payoff-view"
+      ]
+    },
+    {
+      "id": "panels",
+      "classification": "logical presentation behaviour",
+      "behavior": "These are blocking UI or animation loops. No regular DoAntSim step in the waits. Interrupt clocks continue. win_Events calls win_translate_pending_event and therefore services pending audio even with no input. DialogAbortOrCont tests a shared timer then a BIOS key. myDelay uses WaitedEnough with ticks/3 and polls win_Events and DialogAbortOrCont. An early delay return need not end the enclosing loop. Spider repeats on frame wrap at eight Mac ticks per frame. Lion advances at +30 Mac ticks up to 300. Eating uses two delays of 45. Intro closes on input or dialog decision. None use song position. DialogWaitInit flushes while StillDown, then takes a TickCount origin and sets 18 ticks per second. Intro uses 40 seconds, result 100, payoff 10 and spider 8. WaitedEnough expires on a backwards read or at the target, refreshing the origin. With a steady clock myDelay(1) thus returns before any event poll. Eating is EatMyFood kind 1. Yellow birth and death panels delay 300. All YellowDialog branches can enter an additional three-second wait when no window event is pending and the keyboard check succeeds.",
+      "citations": [
+        {
+          "path": "src/window/events.c",
+          "function": "win_Events",
+          "line": 224,
+          "anchor": "win_translate_pending_event();"
+        },
+        {
+          "path": "src/ui/view_dialog_helpers.c",
+          "function": "DialogAbortOrCont",
+          "line": 547,
+          "anchor": "} else if (kbd_poll_bios_key()) {"
+        },
+        {
+          "path": "src/ui/view_dialog_helpers.c",
+          "function": "myDelay",
+          "line": 204,
+          "anchor": "while (!WaitedEnough(&t, ticks / 3) && !win_Events() && !DialogAbortOrCont())"
+        },
+        {
+          "path": "src/ui/view_dialog_helpers.c",
+          "function": "MacTickCount",
+          "line": 227,
+          "anchor": "return TickCount() * 3;"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "LionDialog",
+          "line": 820,
+          "anchor": "t2 = MacTickCount() + 30;"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowDialog",
+          "line": 877,
+          "anchor": "myDelay(45L);"
+        },
+        {
+          "path": "src/ui/scenario_dialogs.c",
+          "function": "SpiderDialog",
+          "line": 621,
+          "anchor": "t = MacTickCount() + 8;"
+        },
+        {
+          "path": "src/ui/intro_credits.c",
+          "function": "ShowIntro",
+          "line": 288,
+          "anchor": "if (win_Events() || DialogAbortOrCont())"
+        },
+        {
+          "path": "src/ui/view_dialog_helpers.c",
+          "function": "DialogWaitInit",
+          "line": 271,
+          "anchor": "g_8BAC = secs * 18;"
+        },
+        {
+          "path": "src/ui/intro_credits.c",
+          "function": "ShowIntro",
+          "line": 263,
+          "anchor": "DialogWaitInit(0x28);"
+        },
+        {
+          "path": "src/ui/scenario_dialogs.c",
+          "function": "EndGameDialog",
+          "line": 583,
+          "anchor": "DialogWaitInit(100);"
+        },
+        {
+          "path": "src/ui/intro_credits.c",
+          "function": "DrawSimPayoff",
+          "line": 95,
+          "anchor": "DialogWaitInit(10);"
+        },
+        {
+          "path": "src/ui/scenario_dialogs.c",
+          "function": "SpiderDialog",
+          "line": 622,
+          "anchor": "DialogWaitInit(8);"
+        },
+        {
+          "path": "src/window/alerts.c",
+          "function": "WaitedEnough",
+          "line": 405,
+          "anchor": "if (TickCount() < *timer || *timer + delay <= TickCount())"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "EatMyFood",
+          "line": 1181,
+          "anchor": "YellowDialog(PIC_YELLOW_DIALOG_EATING, -1);"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowDialog",
+          "line": 873,
+          "anchor": "myDelay(300L);"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowDialog",
+          "line": 889,
+          "anchor": "DialogWaitInit(3);"
+        }
+      ],
+      "checks": [
+        "original/panels"
+      ]
+    },
+    {
+      "id": "footsteps",
+      "classification": "logical presentation behaviour",
+      "behavior": "Outdoor updates skip when the previous foot is local and YardCycle is not divisible by four. On a local step both paths request 35 before damage. Indoors exclude four patches and request 9 after FootFall returns, before random kills. Neither footprint request has the door sound view filter.",
+      "citations": [
+        {
+          "path": "src/simulation/yard.c",
+          "function": "DoSimYard",
+          "line": 234,
+          "anchor": "if (NodeNum < 0x26)"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "function": "SimKidOutside",
+          "line": 295,
+          "anchor": "if (FootHere != 0 && (YardCycle & 3) != 0)"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "function": "SimKidOutside",
+          "line": 450,
+          "anchor": "FootFall(FootX, FootY);"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "function": "SimKidInside",
+          "line": 567,
+          "anchor": "if (ForSaleState == 1)"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "function": "SimKidInside",
+          "line": 729,
+          "anchor": "if (i == 0 || i == 1 || i == 16 || i == 32)"
+        },
+        {
+          "path": "src/simulation/yard.c",
+          "function": "SimKidInside",
+          "line": 751,
+          "anchor": "FootFall(FootX, FootY);"
+        }
+      ]
+    },
+    {
+      "id": "pointer",
+      "classification": "logical presentation behaviour",
+      "behavior": "Edit input in Experiment dispatches the selected tool on valid tiles of a nonzero plane. Repeat on changed coordinates while held. Scent and kill also run again every valid held iteration, including one that moved. Dig and wall strokes traverse intermediate tiles. Outside Experiment, life transfer invokes ExchangeLives and explicit spider targeting requires player spider on Yard or surface.",
+      "citations": [
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "processEdit",
+          "line": 107,
+          "anchor": "if (CurGameType == GAME_TYPE_EXPERIMENT) {"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "processExp",
+          "line": 59,
+          "anchor": "if (MapPlane) {"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "processExp",
+          "line": 78,
+          "anchor": "if (nx != x || ny != y) {"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "processExp",
+          "line": 86,
+          "anchor": "if (CurExpTool >= EXP_TOOL_SCENT && IsValidLocation(MapPlane, nx, ny)) {"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "DoTool",
+          "line": 110,
+          "anchor": "switch (CurExpTool) {"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "DropWall",
+          "line": 211,
+          "anchor": "dir = GetDir(x, y, tx, ty);"
+        },
+        {
+          "path": "src/ui/experiment_tools.c",
+          "function": "ExpDig",
+          "line": 306,
+          "anchor": "dir = GetDir(x, y, tx, ty);"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "processEdit",
+          "line": 167,
+          "anchor": "ExchangeLives(MapPlane == MAP_PLANE_YARD ? 1 : MapPlane, x, y);"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "processEdit",
+          "line": 170,
+          "anchor": "if (MapPlane <= MAP_PLANE_SURFACE && MeMode == 1)"
+        }
+      ]
+    },
+    {
+      "id": "patches",
+      "classification": "logical presentation behaviour",
+      "behavior": "Place Queen accepts the current patch and up to three in either axis, clipped to 12 by 16. Shift allows repeats while stock lasts. Losing foreground before the viewport event cancels. Forced transfer on Full game death with no local replacement and at least two black colonies instead clears the lost patch and selects strategic Yard. A valid choice requests Return to Ant immediately followed by Patch Transfer.",
+      "citations": [
+        {
+          "path": "src/ui/yard_window.c",
+          "function": "ProcYardEvent",
+          "line": 137,
+          "anchor": "PlaceQueenInYard();"
+        },
+        {
+          "path": "src/ui/view_commands.c",
+          "function": "PlaceQueenInYard",
+          "line": 553,
+          "anchor": "r.left = CurYardPnt.x - 3;"
+        },
+        {
+          "path": "src/ui/view_commands.c",
+          "function": "PlaceQueenInYard",
+          "line": 584,
+          "anchor": "if (!win_IsWinInFront(WIN_YARD))"
+        },
+        {
+          "path": "src/ui/view_commands.c",
+          "function": "PlaceQueenInYard",
+          "line": 634,
+          "anchor": "} while (*(char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 3);"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 685,
+          "anchor": "if (ColonyTotalBlack < 2) {"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "SpecialXfer",
+          "line": 744,
+          "anchor": "SetYardMode(YARD_VIEW_STRATEGIC);"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "SpecialXfer",
+          "line": 771,
+          "anchor": "XferPatch();"
+        },
+        {
+          "path": "src/ui/view_commands.c",
+          "function": "XferPatch",
+          "line": 487,
+          "anchor": "myBeginSong(SONG_PATCH_TRANSFER, 0x7e);"
+        }
+      ]
+    },
+    {
+      "id": "laser",
+      "classification": "logical presentation behaviour",
+      "behavior": "With the laser command, scan in controlled movement outside pursuit/feeding, or after the active spider threat check below evade. Idle can scan again after failing to acquire prey. Fire on the first indexed surface occupant before the kill coin, regardless of whether drawing is visible.",
+      "citations": [
+        {
+          "path": "src/simulation/spider.c",
+          "function": "MoveSpider",
+          "line": 129,
+          "anchor": "} else if (MeSMode == SPIDER_COMMAND_LASER)"
+        },
+        {
+          "path": "src/simulation/spider.c",
+          "function": "MoveSpider",
+          "line": 204,
+          "anchor": "if (SMode < SPIDER_STATE_EVADE && MeSMode == SPIDER_COMMAND_LASER)"
+        },
+        {
+          "path": "src/simulation/spider.c",
+          "function": "MoveSpider",
+          "line": 207,
+          "anchor": "case SPIDER_STATE_IDLE:"
+        },
+        {
+          "path": "src/simulation/spider.c",
+          "function": "SpiderScan",
+          "line": 534,
+          "anchor": "DoLaserFire(SpidX, SpidY, (x << 4) + 7, (y << 4) + 7);"
+        },
+        {
+          "path": "src/simulation/spider.c",
+          "function": "SpiderScan",
+          "line": 535,
+          "anchor": "if (SRand4()) {"
+        }
+      ]
+    },
+    {
+      "id": "sample-duration",
+      "classification": "essential gameplay behaviour",
+      "behavior": "For DAC notes add descriptor tune, index compiled.sample_pitch.steps by semitone modulo 12 and shift left by octave minus descriptor octave (right for negative shift). Start position and fraction at zero. Each fast interrupt visits channels in order. With resident data add the step to the low fraction, retain its low byte and advance the position by the high byte before fetching. On position strictly greater than expanded kind 5 length minus two, clear the active pointer and skip later channels for this interrupt, continuing clock service. Owner release follows the release rule. This changes voice availability and the time of return to slow ticks.",
+      "citations": [
+        {
+          "path": "src/sound/sample_voices.c",
+          "function": null,
+          "line": 37,
+          "anchor": "unsigned g_74C2[] = { 0x100, 0x10f, 0x11f, 0x130, 0x142, 0x155, 0x169, 0x17f, 0x196, 0x1ae, 0x1c8, 0x1e3 };"
+        },
+        {
+          "path": "src/sound/sample_voices.c",
+          "function": "snd_start_sample_note",
+          "line": 125,
+          "anchor": "step = g_74C2[note % 12];"
+        },
+        {
+          "path": "src/sound/sample_voices.c",
+          "function": "snd_start_sample_voice",
+          "line": 92,
+          "anchor": "c->end = s->len + c->pos - 2;"
+        },
+        {
+          "path": "src/sound/sample_timer.asm",
+          "function": "snd_timer_mix_two_channels",
+          "line": 344,
+          "anchor": "add     ax, word ptr [si+0Ah]"
+        },
+        {
+          "path": "src/sound/sample_timer.asm",
+          "function": "snd_timer_mix_two_channels",
+          "line": 351,
+          "anchor": "ja      L00C5"
+        },
+        {
+          "path": "src/sound/sample_timer.asm",
+          "function": "snd_timer_mix_two_channels",
+          "line": 398,
+          "anchor": "mov     word ptr [si+2], 0"
+        },
+        {
+          "path": "src/sound/sample_timer.asm",
+          "function": "snd_timer_mix_four_channels",
+          "line": 593,
+          "anchor": "jmp     L00C5"
+        }
+      ],
+      "checks": [
+        "original/samples",
+        "original/timers"
+      ]
+    },
+    {
+      "id": "carry",
+      "classification": "logical presentation behaviour",
+      "behavior": "TryMyDropOrLift tries a drop if carrying or a pickup in egg, rock, food order. Drops search up to eight adjacent cells then try the origin without the adjacent Life check. Shift plus Alt can retain the load without suppressing a successful drop request. Failed interactions can instead reach the movement or queen-command rejection. During YellowDeath the drop request still occurs but admission is muted.",
+      "citations": [
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "TryMyDropOrLift",
+          "line": 1494,
+          "anchor": "result = DropMyObject(plane, MeLocX, MeLocY, x, y) ? 1 : -1;"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "PickupMyObject",
+          "line": 1309,
+          "anchor": "result = PickupMyEgg(plane, x, y);"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "DropMyEgg",
+          "line": 1024,
+          "anchor": "done = AddAntToList(plane, nx, ny, MeEggCarried, 8, 0);"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "DropMyFood",
+          "line": 885,
+          "anchor": "if (!((*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 3) && (*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 8)))"
+        },
+        {
+          "path": "src/simulation/life_tiles.c",
+          "function": "DropMyRock",
+          "line": 948,
+          "anchor": "(IsItAHole(plane, nx, ny) || tile == 0x38))"
+        },
+        {
+          "path": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 158,
+          "anchor": "if ((result = TryMyDropOrLift(MePlane, x, y)) != 0) {"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowCommand",
+          "line": 1074,
+          "anchor": "if (MePlane != 1 || TryMyDropOrLift(MePlane, MeLocX, MeLocY) == -1)"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 540,
+          "anchor": "if (!DropMyObject(MePlane, MeLocX, MeLocY, MeLocX, MeLocY))"
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "classification": "logical presentation behaviour",
+      "behavior": "The game key dispatcher offers each BIOS key to CheatKeys before diagnostics and shortcuts. A complete four-key match selects index i. Player key commands follow unmatched shortcuts. The Home acknowledgement precedes GotoMyAnt so Experiment can issue a rejection immediately afterward.",
+      "citations": [
+        {
+          "path": "src/ui/game_events.c",
+          "function": "input_dispatch_game_key",
+          "line": 197,
+          "anchor": "CheatKeys(key);"
+        },
+        {
+          "path": "src/ui/cheats.c",
+          "function": "CheatKeys",
+          "line": 77,
+          "anchor": "if (cheat_key_count < 4)"
+        },
+        {
+          "path": "src/ui/game_events.c",
+          "function": "input_dispatch_game_key",
+          "line": 223,
+          "anchor": "YellowCommandKey(key);"
+        },
+        {
+          "path": "src/ui/yellow_commands.c",
+          "function": "YellowCommandKey",
+          "line": 1017,
+          "anchor": "case KEY_EXT_HOME:"
+        },
+        {
+          "path": "src/ui/view_commands.c",
+          "function": "GotoMyAnt",
+          "line": 391,
+          "anchor": "if (CurGameType == GAME_TYPE_EXPERIMENT)"
+        }
+      ]
+    }
+  ],
+  "open_points": [
+    {
+      "id": "metadata",
+      "classification": "unreachable or irrelevant condition",
+      "behavior": "Original loader reads only byte offsets 0,1,6,7 across all 33 records. No DOS playback role established for words 1,2,4,5,6,7,8 (zero based). Their authoring meanings remain unknown.",
+      "citations": [
+        {
+          "path": "src/sound/resource_loading.c",
+          "function": "snd_load_song_resources",
+          "line": 138,
+          "anchor": "midi_note_transpose = hdr[3];"
+        }
+      ],
+      "checks": [
+        "original/sequencer"
+      ]
+    },
+    {
+      "id": "program-change",
+      "classification": "unreachable or irrelevant condition",
+      "behavior": "The MIDI type mask yields 0..7, so switch case 12 cannot change the compiled mapping.",
+      "citations": [
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_song_dispatch_channel_event",
+          "line": 358,
+          "anchor": "type = (status & 0x70) >> 4;"
+        },
+        {
+          "path": "src/sound/midi_player.c",
+          "function": "snd_song_dispatch_channel_event",
+          "line": 368,
+          "anchor": "case 12:"
+        }
+      ]
+    },
+    {
+      "id": "ps1",
+      "classification": "original bug",
+      "behavior": "Mode 3 initializes slots without installing the compiled DAC/PSG3 table. With the original zeroed table, kind zero cannot win a voice. Music can still advance. No intent inferred.",
+      "citations": [
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_init_ps1_channels",
+          "line": 263,
+          "anchor": "snd_sample_volume_bias = 0;"
+        },
+        {
+          "path": "src/sound/instruments.c",
+          "function": null,
+          "line": 340,
+          "anchor": "struct Instr dac_psg_instrument_descriptors[56] = {"
+        }
+      ],
+      "checks": [
+        "original/banks"
+      ]
+    },
+    {
+      "id": "tandy",
+      "classification": "unreachable or irrelevant condition",
+      "behavior": "The DAC flag is cleared on both paths. Do not select the compiled Tandy DAC bank based on BIOS success.",
+      "citations": [
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_init_tandy_channels",
+          "line": 220,
+          "anchor": "snd_tandy_dac_enabled = 0;"
+        }
+      ],
+      "checks": [
+        "original/banks"
+      ]
+    },
+    {
+      "id": "mode-nine",
+      "classification": "original bug",
+      "behavior": "Configuration accepts digit 9 beyond the nine-entry probe/init tables. No supported playback semantics assigned to this out-of-range dispatch.",
+      "citations": [
+        {
+          "path": "src/startup/dos_config.c",
+          "function": "ReadConfig",
+          "line": 277,
+          "anchor": "snd_requested_driver_mode = lang - '0';"
+        },
+        {
+          "path": "src/sound/device_probe.c",
+          "function": null,
+          "line": 28,
+          "anchor": "int (far *snd_driver_probe_table[])(void) = {"
+        },
+        {
+          "path": "src/sound/device_channels.c",
+          "function": "snd_initialize_device_channels",
+          "line": 80,
+          "anchor": "if (mode != 7 && !snd_driver_probe_table[mode]())"
+        }
+      ]
+    },
+    {
+      "id": "invalid-index",
+      "classification": "unreachable or irrelevant condition",
+      "behavior": "ID ranges assume gameplay-produced saves. The signed rotation test has no lower-bound clamp for malformed negative LastThemeSong.",
+      "citations": [
+        {
+          "path": "src/simulation/food_water_counts.c",
+          "function": "TryAntTheme",
+          "line": 706,
+          "anchor": "if (++LastThemeSong > THEME_VARIANT_LAST)"
+        }
+      ]
+    },
+    {
+      "id": "physical-time",
+      "classification": "unresolved semantic dependency",
+      "behavior": "Exact elapsed time and number of overlapping IRQs during resource loads, device waits and redraws are not inferred from countdowns. Missing evidence is a synchronized IRQ, input and service trace for each target machine and playback workload, including driver stalls. Supply clock observations for exact replay.",
+      "citations": [
+        {
+          "path": "src/sound/sample_timer.asm",
+          "function": "snd_timer_mix_two_channels",
+          "line": 318,
+          "anchor": "inc     byte ptr cs:busy"
+        },
+        {
+          "path": "src/sound/midi_voices.c",
+          "function": "snd_mpu_write_command",
+          "line": 231,
+          "anchor": "while (snd_port_read_byte(PORT_MPU_STATUS_COMMAND) & 0x40)"
+        }
+      ]
+    },
+    {
+      "id": "unrequested",
+      "classification": "unreachable or irrelevant condition",
+      "behavior": "Some configured effects and song records have no direct game request. Derive these from empty request_sites. Their original intended triggers or authoring names are unknown. Do not infer extra triggers from presence in SOUND or a descriptor table.",
+      "citations": [
+        {
+          "path": "src/sound/instruments.c",
+          "function": null,
+          "line": 155,
+          "anchor": "struct EffectNote snd_effect_note_table[56] = {"
+        },
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "myBeginSong",
+          "line": 78,
+          "anchor": "snd_load_and_start_song(song);"
+        },
+        {
+          "path": "src/sound/game_interface.c",
+          "function": "myBeginSound",
+          "line": 97,
+          "anchor": "snd_start_configured_effect(a);"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "original": "python evidence/semantic/audio/verify.py --original --negative-controls",
+    "logical-ops": "python evidence/semantic/logical-ops/verify.py",
+    "scope": "The original probes use Unicorn with controlled clocks, resources, UI and device boundaries. Named logical-ops families check callers at the request boundary including original RNG. Counts measure sequencer decrements to state 2. See scheduling references for clock conversion."
+  },
+  "modes": [
+    {
+      "mode": 0,
+      "when": "explicit",
+      "voices": {},
+      "bank": null
+    },
+    {
+      "mode": 1,
+      "when": "speaker or fallback",
+      "voices": {
+        "DAC": 2
+      },
+      "bank": "snd_speaker_instruments"
+    },
+    {
+      "mode": 2,
+      "when": "Tandy",
+      "voices": {
+        "DAC": 2,
+        "PSG5": 3
+      },
+      "bank": "snd_tandy_speaker_instruments"
+    },
+    {
+      "mode": 3,
+      "when": "PS/1, no bank copy",
+      "voices": {
+        "DAC": 2,
+        "PSG3": 3
+      },
+      "bank": null
+    },
+    {
+      "mode": 4,
+      "when": "AdLib",
+      "voices": {
+        "DAC": 2,
+        "FM": 7
+      },
+      "bank": "snd_opl_instruments"
+    },
+    {
+      "mode": 5,
+      "when": "register chip, OPL absent",
+      "voices": {
+        "DAC": 2,
+        "PSG4": 3
+      },
+      "bank": "snd_regchip_instruments"
+    },
+    {
+      "mode": 5,
+      "when": "register chip, OPL present",
+      "voices": {
+        "DAC": 2,
+        "PSG4": 3,
+        "FM": 8
+      },
+      "bank": "snd_opl_instruments"
+    },
+    {
+      "mode": 6,
+      "when": "Sound Blaster",
+      "voices": {
+        "DAC": 2,
+        "FM": 8
+      },
+      "bank": "snd_opl_instruments"
+    },
+    {
+      "mode": 7,
+      "when": "explicit LPT",
+      "voices": {
+        "DAC": 4
+      },
+      "bank": "snd_lpt_instruments"
+    },
+    {
+      "mode": 8,
+      "when": "MPU without Blaster",
+      "voices": {
+        "DAC": 2,
+        "MIDI": 8,
+        "MIDIDRUM": 10
+      },
+      "bank": "snd_midi_speaker_instruments"
+    },
+    {
+      "mode": 8,
+      "when": "MPU with Blaster",
+      "voices": {
+        "DAC": 2,
+        "FM": 8,
+        "MIDI": 8,
+        "MIDIDRUM": 10
+      },
+      "bank": "snd_midi_blaster_instruments"
+    }
+  ]
+}

@@ -1,0 +1,644 @@
+{
+  "schema": "simant-portable-state-1",
+  "scope": "Foreground DoAntSim return to main under ideal-v1. Classes describe continuation contracts. A source access is evidence of use, not proof of liveness on every path. Machine storage may contain logical objects decoded separately below.",
+  "classes": ["gameplay", "presentation", "pending", "input", "rng", "schedule", "machine"],
+  "derive": {
+    "globals": "oracle.checkpoint.inventory uses export.global_topic and program data categories. Inherit group unless overridden. Readers are program read/address edges and their source, DOS operand or bound fixup citations. Keep write-only and no-reader status explicit.",
+    "save": "Use save_record_table in table order, including crossing views. Saved bytes take precedence over their global aliases, then use unsaved_fragments. Live Life and runtime aliases share their primary class.",
+    "omissions": "Join both verification/checkpoint-v1.json and verification/checkpoint-2.json by id. Identical intervention does not establish irrelevance.",
+    "references": "A pointer slot, encoded ID or ring index belongs to machine. Its referent, role or ordered contents have separate contracts. Opaque storage stays machine pending evidence of a consumer. The decoded_globals in each object inherit its class and appear in structured form only.",
+    "regenerate": "Reopen window resources by number in stack order, restore resident control state, rebuild object links, callbacks, hit regions, clip lists, text and animation buffers. Rebind animation roles by set order. Resolve resources locally and regenerate caches without replaying RNG-consuming drawing. Reconstruct the sequencer and timer service from logical phase. Reuse the identical external command stream."
+  },
+  "inherit": {
+    "simulation": "gameplay",
+    "logical_presentation": "presentation",
+    "historical_machine": "machine",
+    "scheduling": "schedule"
+  },
+  "categories": {
+    "pure_presentation": "machine",
+    "historical_ui_window": "machine",
+    "audio_logic": "machine"
+  },
+  "override": {
+    "presentation": [
+      "AMapPnt", "AdviceFeedbackEnabled", "BFightBalloonIndex", "BMapPnt", "CurEditMode", "EditColumns",
+      "EditRows", "HistGraphColors", "LastThemeSong", "LionTrapPnts", "MapMode", "MapPlane", "MapPnt",
+      "MeBase", "MusicAndEffectsOptions", "OldMapPlane", "OptionStates", "PictureDialogsEnabled",
+      "QueenBalloonIndex", "RFightBalloonIndex", "RMapPnt", "RestBalloonIndex", "YMapPnt", "YardMode",
+      "YellowEatPnt", "casteSet", "casteVerts", "caste_knob_center", "editTileRect",
+      "edit_object15_rect", "egg_message_index", "hScrollMax", "knobSize", "mapCursorRect", "mapMem",
+      "mapXsize", "mapYsize", "map_side_margin_pixels", "map_viewport_rect", "midi_channel_instruments",
+      "midi_channel_priorities", "midi_current_track", "midi_header_division", "midi_last_event_ticks",
+      "midi_loaded_song_number", "midi_note_transpose", "midi_playback_state", "midi_tick_delay_scale",
+      "midi_track_count", "midi_track_event_ticks", "midi_track_offsets", "midi_track_status",
+      "midi_volume_scale", "miniMapCursorRect", "miniMapRect", "minimap_side_margin_pixels",
+      "minimap_x_scale", "minimap_y_scale", "modeSet", "modeVerts", "mode_knob_center", "multiplier",
+      "snd_interface_initialized", "snd_requested_driver_mode", "snd_voice_slots",
+      "spider_message_variant", "spider_redraw_tile_top", "triHeight", "triWidth", "triWidthL",
+      "triWidthR", "vScrollMax", "win_offsets", "yard_screen_origin"
+    ],
+    "schedule": [
+      "BFightBalloonTicks", "BirdDelay", "BoyMsgCnt", "CatDelay", "DogBarkDelay", "EggBalloonTicks",
+      "LastThemeTime", "QueenBalloonTicks", "RFightBalloonTicks", "RestBalloonTicks", "SaveGamePaused",
+      "SpidBalloonTicks", "dialog_wait_delay", "edit_message_deadline", "map_message_deadline",
+      "midi_service_active", "midi_service_countdown"
+    ],
+    "pending": [
+      "ClearRainFlag", "ColonyUpdateFlag", "WantBFightBalloon", "WantEggBalloon", "WantQueenBalloon",
+      "WantRFightBalloon", "WantRestBalloon", "WantSpiderBalloon", "edit_message_dirty",
+      "map_yard_redraw_pending", "newMapForce", "ui_pending_menu_item"
+    ],
+    "input": [
+      "ExpLastPnt", "ExpSubStates", "GlobalKey", "cheat_key_count", "cheat_key_prefix",
+      "kbd_clear_numlock_on_poll", "kbd_pending_key", "kbd_pointer_accel_shift", "kbd_pointer_dx",
+      "kbd_pointer_dx_bias", "kbd_pointer_dy", "kbd_pointer_dy_bias", "kbd_pointer_suppressed",
+      "kbd_scan_code_state", "kbd_second_pending_key", "lastProxObj", "mouse_button_state",
+      "mouse_last_half_mickeys_x", "mouse_last_half_mickeys_y", "mouse_x_pixels", "mouse_y_pixels",
+      "save_last_filename", "text_entry_pending_key"
+    ],
+    "machine": [
+      "fd_3D57_049E", "g_1CE8", "g_5752", "g_575A", "game_speed_delay_table", "sine_quadrant_resource",
+      "ui_periodic_event_pump_active"
+    ],
+    "rng": [
+      "simulation_lfsr_state"
+    ]
+  },
+  "private": {
+    "rng": {
+      "runtime:runtime_lcg": "rng",
+      "runtime:simulation_lfsr": "rng"
+    },
+    "schedule": {
+      "machine:bios_tick": "phase",
+      "main:deadline": "phase",
+      "main:yard_redraw_stamp": "phase",
+      "runtime:outer_iteration": "phase",
+      "runtime:outer_phase": "phase",
+      "runtime:software_tick": "phase",
+      "scheduling:sound_irq_chain_phase": "sound_clock"
+    },
+    "machine": {
+      "logical:yard_animation_ids": "animation_storage",
+      "machine:bios_keyboard": "event_storage",
+      "machine:cache_private_bss": "cache",
+      "machine:cache_private_data": "cache",
+      "machine:instrument_storage": "audio_storage",
+      "machine:ralloc_arena": "capacity",
+      "machine:ralloc_master_table": "capacity",
+      "machine:ralloc_private_bss": "capacity",
+      "machine:ralloc_private_data": "capacity",
+      "machine:sample_timer_data": "audio_storage",
+      "machine:window_lock_state": "window_storage",
+      "machine:window_pointer_cache": "window_storage",
+      "scheduling:midi_private_bss": "audio_storage"
+    },
+    "presentation": {
+      "logical:yard_cursor_state": "animation_roles"
+    }
+  },
+  "scalar_prefix_bytes": {
+    "cheat_key_count": 2,
+    "gGameNeedsSaving": 2,
+    "fd_3D57_0798": 2
+  },
+  "unsaved_storage": ["GameSpeed", "HistGraphColors", "IdealCaste", "MapMode", "SillySoundsOptionStorage"],
+  "operations": {
+    "animation_roles": ["yard-rain", "yard-swarms", "yard-human-message"],
+    "expiry": ["spider-speech", "ant-speech", "ribbons-and-colony-redraw"],
+    "balloons": ["balloon-composite"],
+    "admission": ["input-and-controls"],
+    "sound_clock": ["music-service-and-irq"],
+    "phase": ["redraw-clock", "bird-clock", "cat-clock"]
+  },
+  "objects": [
+    {
+      "id": "persistence",
+      "class": "presentation",
+      "fields": "SaveRec 99, HistGraphColors +20..39 and the unsaved-game latch",
+      "contract": "Preserve the ten serialized words opaquely for the next save. A colour-table interpretation for those words is unproved. The unsaved-game prompt uses only the first word of its larger backing view.",
+      "reads": [
+        ["src/ui/save_load.c", 123, "if (gGameNeedsSaving != 0)"],
+        ["src/ui/save_load.c", 1024, "(HistGraphColors + 20)"],
+        ["src/ui/save_load.c", 212, "write(fd, p->data"]
+      ]
+    },
+    {
+      "id": "stack",
+      "class": "presentation",
+      "decoded_globals": ["clip_window_z_order"],
+      "fields": "clip_window_z_order through first 8000h, front window, win_offsets",
+      "contract": "Opening, focus, clipping and background redraw depend on order. Remember closed layouts. The port rebuilds window instances by number.",
+      "reads": [
+        ["src/window/lifecycle.c", 313, "if (clip_window_z_order[0] == win)"],
+        ["src/window/lifecycle.c", 86, "if (win_offsets["],
+        ["src/startup/main.c", 144, "!win_IsWinInFront(WIN_MAP)"]
+      ]
+    },
+    {
+      "id": "window",
+      "class": "presentation",
+      "fields": "Win.rect, count, referenced mode-5 args, minWidth, minHeight, flags, gridX, gridY, zoomRect",
+      "contract": "Keep resident records even behind the front window. The four variadic words can include unrelated caller state. Retain only referenced arguments. Reject references beyond the four supplied words.",
+      "reads": [
+        ["src/window/lifecycle.c", 202, "rect = *(struct Rect far *)w;"],
+        ["src/window/lifecycle.c", 205, "& WIN_FLAG_OPEN"],
+        ["src/window/object_geometry.c", 56, "n = ((struct Win far *)w)->count"],
+        ["src/window/object_geometry.c", 316, "result = ((int far *)(win_locked_resource_ptr(win) + 0x10))[idx]"],
+        ["src/window/move_resize.c", 158, "w->minWidth"],
+        ["src/window/move_resize.c", 171, "w->gridX"],
+        ["src/window/move_resize.c", 174, "w->gridY"],
+        ["src/window/move_resize.c", 76, "= w->zoomRect"]
+      ]
+    },
+    {
+      "id": "window_storage",
+      "class": "machine",
+      "fields": "win_handles, Win.objs, unknown header spans, unused args, pointer cache, lock depths, draw hooks, record stride",
+      "contract": "Walk the packed records as RepointObjects does. Bind callbacks by window and reconstruct links on relocation. No consumer established for the opaque header words.",
+      "reads": [
+        ["src/window/locking.c", 82, "h = win_handles[n]"],
+        ["src/window/locking.c", 46, "if (g_644C == 0)"],
+        ["src/window/locking.c", 151, "g_644E == 0"],
+        ["src/window/locking.c", 104, "if (g_8CF2[n] != w)"],
+        ["src/window/locking.c", 83, "if (g_8DA6[n] == 0)"],
+        ["src/window/object_geometry.c", 60, "p += *(int far *)(p + 0x22)"],
+        ["src/window/drawing.c", 442, "if (win_drawHooks[win >> 8])"]
+      ]
+    },
+    {
+      "id": "control",
+      "class": "presentation",
+      "fields": "Obj.rect, x/y/width/height, operand[4], mode[4], group, type, flags, palette, selected_palette",
+      "contract": "Bounds and anchors control layout and hit tests. Selection, visibility, dirty and group flags affect dispatch and painting.",
+      "reads": [
+        ["src/window/object_geometry.c", 246, "switch (((int far *)(obj + 0x18))"],
+        ["src/window/object_geometry.c", 268, "win_GetArg(win, ((int far *)(obj + 0x10))"],
+        ["src/window/object_geometry.c", 272, "return v + ((int far *)(obj + 8))"],
+        ["src/window/object_attributes.c", 408, "->group == group"],
+        ["src/window/drawing.c", 269, "switch (obj->type)"],
+        ["src/window/drawing.c", 345, "if (obj->flags & OBJ_FLAG_SELECTED)"],
+        ["src/window/drawing.c", 125, "win_colors[obj[0x27]]"],
+        ["src/window/drawing.c", 127, "win_colors[obj[0x26]]"]
+      ]
+    },
+    {
+      "id": "buttons",
+      "class": "presentation",
+      "fields": "Obj.flags click feedback, visibility, selection, toggle, exclusive group and sticky bits. SaveRec modeButtonState, casteButtonState, ShowPercentMode and ShowPercentCaste.",
+      "contract": "A visible momentary button inverts selection, waits five units and restores it. A sticky exclusive selection can survive the click. The four saved colony-control words have only SaveGame as a recorded reader. Preserve them separately from live Obj selection.",
+      "reads": [
+        ["src/window/events.c", 63, "OBJ_FLAG_CLICK_FEEDBACK"],
+        ["src/window/events.c", 66, "OBJ_FLAG_TOGGLE_SELECT"],
+        ["src/window/events.c", 67, "OBJ_FLAG_STICKY_SELECTION"],
+        ["src/window/events.c", 69, "OBJ_FLAG_VISIBLE"],
+        ["src/window/events.c", 71, "timer_wait_countdown(5)"],
+        ["src/ui/save_load.c", 1212, "&casteButtonState"],
+        ["src/ui/save_load.c", 1213, "&modeButtonState"],
+        ["src/ui/save_load.c", 1230, "&ShowPercentCaste"],
+        ["src/ui/save_load.c", 1231, "&ShowPercentMode"],
+        ["src/ui/save_load.c", 212, "write(fd, p->data"]
+      ]
+    },
+    {
+      "id": "control_payload",
+      "class": "presentation",
+      "fields": "Obj +28 font/line width, bitmap IDs including +2A alternate on 13, linked slider, inline 5/9/12 label, 16/17/18 format and optional allocated text",
+      "contract": "Interpret by type and record length. A null formatted string falls back to the inline template under the format guard. Recreate label bytes and the distinction between absent and empty text.",
+      "reads": [
+        ["src/window/drawing.c", 271, "obj->payload28, rect"],
+        ["src/window/drawing.c", 299, "obj->palette +"],
+        ["src/window/lists_sliders.c", 282, "link = *(int far *)(o + 0x28)"],
+        ["src/window/drawing.c", 285, "text = (char far *)obj + 0x2a"],
+        ["src/window/drawing.c", 312, "text = (char far *)obj + 0x2e"],
+        ["src/window/drawing.c", 320, "p = mem_Lock(h)"]
+      ]
+    },
+    {
+      "id": "list",
+      "class": "presentation",
+      "fields": "4/10 List.visible, count, top, ordered records (selection bit and text)",
+      "contract": "Traversal starts at the top or end of the visible subset. Derive byte positions from packed rows after rebuilding the text.",
+      "reads": [
+        ["src/window/lists_sliders.c", 43, "if (list->visible + n <= line)"],
+        ["src/window/lists_sliders.c", 287, "if (list->count <= list->visible)"],
+        ["src/window/lists_sliders.c", 78, "sel = *list_find_line_record"],
+        ["src/window/lists_sliders.c", 244, "font_print_and_clear_row(r, y, s + 1)"]
+      ]
+    },
+    {
+      "id": "control_storage",
+      "class": "machine",
+      "fields": "Obj.text_handle, list_handle, List.topOff/endOff and text pointer",
+      "contract": "Release on discardable window close. Offsets describe the local encoding, including endOff before first draw.",
+      "reads": [
+        ["src/window/locking.c", 167, "p = &obj->text_handle"],
+        ["src/window/locking.c", 158, "p = &obj->list_handle"],
+        ["src/window/lists_sliders.c", 47, "off = list->topOff"],
+        ["src/window/lists_sliders.c", 44, "off = list->endOff"]
+      ]
+    },
+    {
+      "id": "menu",
+      "class": "presentation",
+      "fields": "title and popup sequence, label bytes, prefix including disabled bit and markers",
+      "contract": "Preserve embedded leading byte. Disabled and separator items are skipped. Title measurements can be recomputed with the same metrics.",
+      "reads": [
+        ["src/window/menu_tracking.c", 111, "menu_resource_tables[0][m][0] & 0x80"],
+        ["src/window/menu_tracking.c", 265, "items[i][1]"],
+        ["src/window/menu_helpers.c", 145, "*p = (*p & 0x80) + 0x10"]
+      ]
+    },
+    {
+      "id": "menu_storage",
+      "class": "machine",
+      "fields": "kind 6 rebased vectors, label pointers, draw geometry",
+      "contract": "Rebase at resource load. Only logical labels and prefixes survive the projection.",
+      "reads": [
+        ["src/window/menu_setup.c", 61, "for (q = *(long far * far *)p"],
+        ["src/window/menu_tracking.c", 124, "menu_resource_tables[m + 1]"]
+      ]
+    },
+    {
+      "id": "modal_input",
+      "class": "input",
+      "fields": "file chooser records, selected name, in-progress text, caret and pending key",
+      "contract": "Modal loops are outside this foreground boundary. The last selected filename and outstanding key persist. Never transfer the entire filename backing view, which also spans platform fields.",
+      "reads": [
+        ["src/ui/save_load.c", 418, "for (p = list, i = 0"],
+        ["src/ui/save_load.c", 509, "list_line_record(OBJ_FILE_SELECT_LIST"],
+        ["src/ui/save_load.c", 181, "_fstrcpy(name, save_last_filename)"],
+        ["src/window/text_entry.c", 132, "key = text_entry_pending_key"]
+      ]
+    },
+    {
+      "id": "ribbon",
+      "class": "presentation",
+      "fields": "editMessage and mapMessage, including presence",
+      "contract": "Keep null distinct from empty. Rebind by kind-4 list and entry, since pointer equality gates dirty writes even when strings have equal text. Reject unrecognized origins.",
+      "reads": [
+        ["src/resources/game_strings.c", 98, "WindPromptStrs = LoadStringAnt"],
+        ["src/resources/game_strings.c", 99, "AdviceStrs = LoadStringAnt"],
+        ["src/resources/game_strings.c", 141, "list[i] = p"],
+        ["src/resources/game_strings.c", 147, "list[i] = 0"],
+        ["src/ui/ribbon_messages.c", 63, "message != editMessage"],
+        ["src/ui/ribbon_messages.c", 71, "message != mapMessage"],
+        ["src/ui/yard_window.c", 678, "font_make_display_bitmap(mapMessage)"]
+      ]
+    },
+    {
+      "id": "expiry",
+      "class": "schedule",
+      "fields": "edit and map deadlines, BoyMsgCnt, spider, queen, egg, rest and fight timers",
+      "contract": "Poll only when admitted by the corresponding view and pause gates. Speech can clear a saved flag or consume S.",
+      "reads": [
+        ["src/ui/edit_view.c", 1066, "TickCount() > edit_message_deadline"],
+        ["src/ui/map_window.c", 583, "TickCount() > map_message_deadline"],
+        ["src/ui/yard_window.c", 359, "MacTickCount() > BoyMsgCnt"],
+        ["src/ui/edit_view.c", 1378, "SpidBalloonTicks < TickCount()"],
+        ["src/ui/edit_view.c", 2095, "QueenBalloonTicks < TickCount()"],
+        ["src/ui/edit_view.c", 2075, "EggBalloonTicks < TickCount()"]
+      ]
+    },
+    {
+      "id": "balloons",
+      "class": "pending",
+      "decoded_globals": ["message_balloon_count", "CurBalloonPnts", "CurBalloonPlane", "CurBalloonFlags"],
+      "fields": "queue order, count, points, plane, style, text",
+      "contract": "Use the active prefix of six entries. At most one visible message is composited, then the queue clears. CurBalloonFlags has a producer but no established later read. Preserve style conservatively.",
+      "reads": [
+        ["src/ui/edit_view.c", 2206, "i < message_balloon_count"],
+        ["src/ui/edit_view.c", 2207, "shown >= 1 || CurBalloonMsgs[i]"],
+        ["src/ui/edit_view.c", 2209, "pos = CurBalloonPnts[i]"],
+        ["src/ui/edit_view.c", 2210, "BalloonIsVisible(CurBalloonPlane[i]"],
+        ["src/ui/edit_view.c", 1986, "CurBalloonFlags[message_balloon_count] = style"]
+      ]
+    },
+    {
+      "id": "balloon_storage",
+      "class": "machine",
+      "fields": "mask and colour images, text and composite scratch, yardBalloon, g_2A3A",
+      "contract": "Rebuild images from speech and ribbon state. The private yard bank contains two four-byte image references at offsets 12 and 16.",
+      "reads": [
+        ["src/graphics/balloons.c", 83, "font_StringWidth(lines[i], curFontPtr)"],
+        ["src/ui/edit_view.c", 2259, "gfx_buffer_intersection_hook)(&balloonRect"],
+        ["src/ui/yard_window.c", 365, "if (yardBalloon)"],
+        ["src/ui/yard_window.c", 672, "if (g_2A3A)"]
+      ]
+    },
+    {
+      "id": "animation",
+      "class": "presentation",
+      "fields": "AnimSet membership and order, AnimObj.show, x, y, w, h, pri and pic",
+      "contract": "Preserve tie order, position and picture. Logical roles refer to members. The bitmap dimensions affect reinsertion.",
+      "reads": [
+        ["src/graphics/anim.c", 244, "if (obj->pri > pri)"],
+        ["src/graphics/anim.c", 416, "x = obj->x"],
+        ["src/graphics/anim.c", 420, "y = obj->y"],
+        ["src/graphics/anim.c", 433, "obj->w & g_67DA"],
+        ["src/graphics/anim.c", 541, "if (obj->show)"],
+        ["src/graphics/anim.c", 547, "res_load_with_alloc_type(obj->pic"]
+      ]
+    },
+    {
+      "id": "animation_removal",
+      "class": "pending",
+      "fields": "AnimObj.remove",
+      "contract": "Marked entries can coexist with their replacements until the next render pass. Retain this flag on each ordered sprite.",
+      "reads": [
+        ["src/graphics/anim.c", 337, "if (obj->remove)"],
+        ["src/graphics/anim.c", 593, "hanim_ActuallyRemoveAnimObjects(h)"]
+      ]
+    },
+    {
+      "id": "animation_roles",
+      "class": "presentation",
+      "fields": "yard human, cat, bird, dog, mower, sale sign, speech, ribbon, rain, black/red swarms, mode/caste knobs, yard cursor and previous mode",
+      "contract": "Bind by membership using DOS IDs only during extraction. Rain consumes 14 pairs of S draws per admitted draw. Swarm placement also mutates saved coordinates. Never invoke these operations merely to restore a cache.",
+      "reads": [
+        ["src/ui/yard_window.c", 355, "if (g_2A2A != -1)"],
+        ["src/ui/yard_window.c", 419, "g_2A30 = hanim_AddAnimObject"],
+        ["src/ui/yard_window.c", 450, "g_2A2E = hanim_AddAnimObject"],
+        ["src/ui/yard_window.c", 485, "g_2A2C = hanim_AddAnimObject"],
+        ["src/ui/yard_window.c", 506, "g_2A34 = hanim_AddAnimObject"],
+        ["src/ui/yard_window.c", 564, "g_2A32 = hanim_AddAnimObject"],
+        ["src/ui/yard_window.c", 371, "MakeBalloon(BoyMsgs[BoyMsgOffset]"],
+        ["src/ui/yard_window.c", 361, "if (g_2A3E != -1)"],
+        ["src/ui/yard_window.c", 668, "if (g_2A40 != -1)"],
+        ["src/ui/yard_window.c", 642, "if (yard_rain_anim_indices[i] != -1)"],
+        ["src/ui/yard_window.c", 757, "if (yard_black_swarm_anim_indices[i] != -1)"],
+        ["src/ui/yard_window.c", 782, "if (yard_red_swarm_anim_indices[i] != -1)"],
+        ["src/ui/yard_window.c", 241, "YardMode != g_2A54"],
+        ["src/ui/yard_window.c", 167, "if (g_2A52)"],
+        ["src/ui/colony_controls.c", 434, "PIC_KEEP_CURRENT, casteAnimHandle"],
+        ["src/ui/colony_controls.c", 394, "PIC_KEEP_CURRENT, modeAnimHandle"]
+      ]
+    },
+    {
+      "id": "animation_storage",
+      "class": "machine",
+      "fields": "AnimSet.objs, max, nextId, AnimObj.id, buf, bufp, size, drawn, wasDrawn, dirty, moved, old and rect",
+      "contract": "Capacity, local identity allocation and save-under composition state. Regenerate the pixels and invalidation history for a complete repaint.",
+      "reads": [
+        ["src/graphics/anim.c", 228, "if (set->max == n)"],
+        ["src/graphics/anim.c", 236, "id = set->nextId"],
+        ["src/graphics/anim.c", 200, "if (obj->id == id)"],
+        ["src/graphics/anim.c", 124, "mem_Size(obj->buf) < obj->size"],
+        ["src/graphics/anim.c", 182, "obj->bufp + obj->size"],
+        ["src/graphics/anim.c", 530, "if (!obj->dirty)"],
+        ["src/graphics/anim.c", 532, "obj->moved && _fmemcmp"],
+        ["src/graphics/anim.c", 574, "&& obj->wasDrawn)"]
+      ]
+    },
+    {
+      "id": "clip",
+      "class": "machine",
+      "fields": "selected, outside, temporary and per-window rectangle lists, sentinel, workspace, push node, depth and links",
+      "contract": "Compute visible rectangles from ordered bounds. Nested push/pop saves the active region, so the draft rejects a nonempty stack. Clipping is needed for drawing but its physical lists are reproducible.",
+      "reads": [
+        ["src/graphics/clip_regions.c", 317, "win = clip_window_z_order[0]"],
+        ["src/graphics/clip_regions.c", 335, "clip_split_rect_list(&r, list"],
+        ["src/graphics/clip_regions.c", 195, "clip_selected_window_handle = clip_window_list_handles"],
+        ["src/graphics/clip_regions.c", 604, "if (!clip_saved_state_depth)"],
+        ["src/graphics/clip_regions.c", 609, "clip_saved_state_stack = node[0]"],
+        ["src/graphics/clip_regions.c", 566, "for (; p->top != (int)0x8000"]
+      ]
+    },
+    {
+      "id": "graphics",
+      "class": "machine",
+      "fields": "terrain and life tile uploads, edit tile comparison arrays, minimap generated buffers and scanline, fonts, packed image scratch, cursor save-under",
+      "contract": "Rebuild by resource identity and invalidation. Tile equality suppresses redraw, so a fresh renderer must preserve the logical admissions independently of its pixels.",
+      "reads": [
+        ["src/ui/edit_view.c", 1011, "edit_cached_life_tiles[0][i] != edit_current_life_tile"],
+        ["src/ui/edit_view.c", 428, "*edit_terrain_tiles_handle +"],
+        ["src/ui/map_window.c", 347, "mem_Lock(map_generated_buffer_handle)"],
+        ["src/graphics/screen_rects.c", 359, "buf = (int far *)mem_Lock(h)"],
+        ["src/graphics/balloons.c", 83, "font_StringWidth(lines[i], curFontPtr)"]
+      ]
+    },
+    {
+      "id": "events",
+      "class": "input",
+      "fields": "ordered unread Event records, shift flags, low tick word, modifiers, h, v and code, current and previous clicks, g_6364 and proximity",
+      "contract": "Linearize from the read index. Click classification compares previous code, modifier mask and private TickCount stamp. The producer captures tick_low even though its separate gameplay use is unproved.",
+      "reads": [
+        ["src/platform/input_timer.asm", 881, "mov bx, word ptr _input_event_read_index"],
+        ["src/platform/input_timer.asm", 947, "mov bx, word ptr es:[6Ch]"],
+        ["src/ui/game_events.c", 257, "ev->bios_shift_flags & 4"],
+        ["src/window/events.c", 77, "TickCount() - 10 < g_6364"],
+        ["src/window/events.c", 78, "window_previous_event.modifiers ^ window_current_event.modifiers"],
+        ["src/window/menu_tracking.c", 400, "ev.h, ev.v, 0"]
+      ]
+    },
+    {
+      "id": "keyboard",
+      "class": "input",
+      "fields": "BIOS modifiers, pending key words, keyboard hook enabled, shift_state and last_shift",
+      "contract": "Keep pending extended keys and scan state. The shift latch includes the keyboard mouse button. Delivery compares the previous shift value.",
+      "reads": [
+        ["src/platform/bios_helpers.asm", 97, "mov ax, word ptr _kbd_pending_key"],
+        ["src/platform/bios_helpers.asm", 121, "int 16h"],
+        ["src/platform/input_timer.asm", 1285, "test byte ptr cs:kbd_hook_on"],
+        ["src/platform/input_timer.asm", 949, "test byte ptr cs:shift_state, 80h"],
+        ["src/platform/input_timer.asm", 1419, "cmp cl, byte ptr cs:last_shift"]
+      ]
+    },
+    {
+      "id": "event_storage",
+      "class": "machine",
+      "fields": "ring indices, modulus, near buffer, unwritten pad00, payload ES, interrupt and BIOS storage",
+      "contract": "Keep FIFO order and BIOS pending key words. ES is forwarded by menu tracking. No independent meaning established for arbitrary segment payloads. Such event kinds remain open.",
+      "reads": [
+        ["src/platform/input_timer.asm", 884, "cmp word ptr _input_event_ring_modulus, bx"],
+        ["src/platform/input_timer.asm", 892, "mov si, word ptr _input_event_buffer_offset"],
+        ["src/window/menu_tracking.c", 400, "input_enqueue_event_args(ev.code, ev.payload_segment"],
+        ["src/platform/bios_helpers.asm", 97, "mov ax, word ptr _kbd_pending_key"],
+        ["src/platform/bios_helpers.asm", 121, "int 16h"]
+      ]
+    },
+    {
+      "id": "regions",
+      "class": "input",
+      "fields": "ordered hit, proximity and cursor rectangles, mask and code",
+      "contract": "Scan in queue order. Object and proximity hits enqueue events. Cursor entries select the default cursor. Reject a populated leading Queue0 or a different callback. Regenerate the template words following the code. No independent gameplay use of the forwarded high word is established.",
+      "reads": [
+        ["src/window/menu_helpers.c", 81, "input_enqueue_event_args"],
+        ["src/window/menu_helpers.c", 82, "mouse_default_cursor_thunk"],
+        ["src/window/menu_helpers.c", 84, "input_enqueue_event_args"],
+        ["src/platform/input_timer.asm", 2146, "offset DGROUP:_input_hotbox_dispatch_table"],
+        ["src/platform/input_timer.asm", 2177, "mov bl, byte ptr [di]"],
+        ["src/platform/input_timer.asm", 2182, "test word ptr [di+10h], ax"],
+        ["src/platform/input_timer.asm", 2186, "cmp cx, word ptr [di+4]"],
+        ["src/platform/input_timer.asm", 2202, "push word ptr [di+0Ch]"],
+        ["src/platform/input_timer.asm", 2205, "call dword ptr es:[di+8]"]
+      ]
+    },
+    {
+      "id": "admission",
+      "class": "input",
+      "fields": "recipe digest, due tick and transition, delivery order, repeat, admitted conditions, occurrences, previous windows and pause",
+      "contract": "External commands remain necessary. The current step event follows the checkpoint. A release may already be pending while the guest ring is empty.",
+      "reads": [
+        ["oracle/semantic_observer.inc", 68, "semantic_due.begin()->first <= SemanticBiosTick()"],
+        ["oracle/semantic_observer.inc", 216, "SemanticBoundary(\"step\", semantic_step)"],
+        ["oracle/checkpoint_ideal.inc", 85, "command.admitted=admitted!=0"],
+        ["oracle/checkpoint_ideal.inc", 70, "compact_repeat_pending=repeat!=0"],
+        ["oracle/checkpoint_ideal.inc", 94, "semantic_previous_windows.push_back"]
+      ]
+    },
+    {
+      "id": "rng",
+      "class": "rng",
+      "fields": "simulation_lfsr and runtime_lcg",
+      "contract": "Preserve both unsigned generator states including interleaved presentation draws.",
+      "reads": [
+        ["src/simulation/random.c", 140, "mov ax, simulation_lfsr_state"],
+        ["src/simulation/random.c", 125, "value = rand()"],
+        ["oracle/decode.py", 153, "direct_mov(crt, \"ax\""]
+      ]
+    },
+    {
+      "id": "phase",
+      "class": "schedule",
+      "fields": "main deadline, yard stamp, iteration, phase, speed, BIOS clock, software clock and enable, keyboard repeat phase, ideal elapsed time and video latch",
+      "contract": "Continue after the call, including the paused walking exception, gated redraws and final event pump. Epoch alone does not determine device phase.",
+      "reads": [
+        ["src/startup/main.c", 138, "if (GamePaused == 0 ||"],
+        ["src/platform/input_timer.asm", 1110, "mov ax, word ptr cs:tick_count"],
+        ["src/platform/input_timer.asm", 1154, "test byte ptr cs:tick_count_on, 1"],
+        ["src/platform/input_timer.asm", 1216, "mov ax, word ptr cs:tick_phase"],
+        ["src/startup/main.c", 142, "if (GameSpeed != 3 ||"],
+        ["src/startup/main.c", 157, "WaitedEnough(&stamp"],
+        ["src/startup/main.c", 169, "while (MacTickCount() < i)"],
+        ["src/platform/input_timer.asm", 947, "mov bx, word ptr es:[6Ch]"],
+        ["oracle/checkpoint_ideal.inc", 105, "ideal_ns=ns;ideal_target_ns=target"]
+      ]
+    },
+    {
+      "id": "sound_clock",
+      "class": "schedule",
+      "fields": "active service, selected mixer, service periods, mixer subdivision and reload, sequencer countdown and input chain phase with both reloads",
+      "contract": "Preserve the completion schedule even with no sound output. The mixer uses the first period and chain reload. The slower sequencer uses the second of each. Original timer delivery phase is a precondition of the transfer.",
+      "reads": [
+        ["src/sound/sample_timer.asm", 402, "ax, word ptr g_6B40"],
+        ["src/sound/sample_timer.asm", 404, "word ptr _midi_service_countdown"],
+        ["src/sound/sample_timer.asm", 428, "dec     word ptr g_6B3E"],
+        ["src/sound/sample_timer.asm", 435, "word ptr g_74A3"],
+        ["src/sound/sample_timer.asm", 449, "ax, word ptr g_74A5"],
+        ["src/sound/sample_timer.asm", 722, "ax, word ptr g_74A7"],
+        ["src/sound/sample_timer.asm", 772, "ax, word ptr g_74A9"],
+        ["src/sound/sample_timer.asm", 781, "dx, word ptr g_74BC"],
+        ["src/sound/sample_timer.asm", 830, "ax, word ptr g_74AB"],
+        ["src/sound/sample_timer.asm", 840, "dx, offset _snd_slow_timer_interrupt"]
+      ]
+    },
+    {
+      "id": "song",
+      "class": "presentation",
+      "fields": "song number, playback state, track count, selected track, relative byte positions, status, event ticks, division, pitch, priority and instrument mapping",
+      "contract": "Resolve the immutable song from its number. Rebuild parser references from the current track. Ended tracks and the next finite event determine completion.",
+      "reads": [
+        ["src/sound/midi_player.c", 129, "snd_release_song_resources(snd_active_song_record, midi_loaded_song_number)"],
+        ["src/sound/midi_player.c", 414, "if (midi_playback_state != 1)"],
+        ["src/sound/midi_player.c", 203, "pos = *midi_active_offset_pointer"],
+        ["src/sound/midi_player.c", 306, "midi_track_event_ticks[best] >"],
+        ["src/sound/midi_player.c", 334, "snd_start_instrument_note(midi_channel_priorities[chan]"]
+      ]
+    },
+    {
+      "id": "voices",
+      "class": "presentation",
+      "fields": "Chan type, number, priority, instrument, note, age, sample resource, loaded mode, position, loop bounds, step, volume index, fraction, flags, playing and owner",
+      "contract": "Preserve voice arbitration and completion. Sample descriptors supply static tuning and loop metadata. A stopped voice can still have an owner.",
+      "reads": [
+        ["src/sound/midi_voices.c", 134, "c->priority == best && c->age > bestAge"],
+        ["src/sound/resource_loading.c", 57, "if (s->loaded != 0)"],
+        ["src/sound/resource_loading.c", 161, "if (snd_instrument_descriptors[song->instrument[i]].kind == 1)"],
+        ["src/sound/resource_loading.c", 186, "if (s->loaded == 2)"],
+        ["src/sound/midi_voices.c", 211, "snd_voice_slots[i].instrument >= 0"],
+        ["src/sound/sample_voices.c", 119, "snd_sample_channel_records[ch].owner"],
+        ["src/sound/sample_voices.c", 97, "if (s->looped == 0)"],
+        ["src/sound/resource_loading.c", 59, "res_load_firm_object(s->object, 5)"],
+        ["src/sound/sample_timer.asm", 350, "cmp     ax, word ptr [si+6]"],
+        ["src/sound/sample_timer.asm", 344, "add     ax, word ptr [si+0Ah]"],
+        ["src/sound/sample_timer.asm", 343, "mov     al, byte ptr [si+0Eh]"],
+        ["src/sound/sample_timer.asm", 392, "test    byte ptr [si+0Fh], 80h"]
+      ]
+    },
+    {
+      "id": "releases",
+      "class": "pending",
+      "fields": "g_181C and active snd_sample_release_list entries",
+      "contract": "Drain in queue order. Releasable loaded mode 1 differs from song-pinned mode 2.",
+      "reads": [
+        ["src/sound/resource_loading.c", 80, "i < g_181C"],
+        ["src/sound/resource_loading.c", 81, "s = snd_sample_release_list[i]"],
+        ["src/sound/resource_loading.c", 82, "if (s->loaded == 1 && s->data != 0)"]
+      ]
+    },
+    {
+      "id": "audio_storage",
+      "class": "machine",
+      "fields": "descriptor pointers, based segment, active parser pointers, decoded song and waveform storage, volume table, mixer stack, output routine, device ports",
+      "contract": "Rebind to local resources and channel state. Audio synthesis buffers do not encode future logical command decisions.",
+      "reads": [
+        ["src/sound/midi_player.c", 104, "midi_song_data_handle = snd_active_song_record->data"],
+        ["src/sound/midi_player.c", 244, "SONG(*midi_active_offset_pointer)"],
+        ["src/sound/sample_timer.asm", 335, "les     bx, dword ptr [si+2]"],
+        ["src/sound/sample_timer.asm", 352, "bx, word ptr [si+0Ch]"]
+      ]
+    },
+    {
+      "id": "resources",
+      "class": "presentation",
+      "fields": "database kind and object, active lifetime, mutable WIN and MENU contents, font and bitmap selection, startup credits text",
+      "contract": "Derive shipped selections by logical use. Resolve mutable resources before dropping cache data. Customer strings are startup-only for this boundary.",
+      "reads": [
+        ["src/resources/database_objects.c", 112, "DBRecall(db_handles[i], object, kind"],
+        ["src/resources/object_cache.c", 152, "p->k.id == object && p->k.type == type"],
+        ["src/ui/intro_credits.c", 268, "p = mem_Lock(startup_info_block_handle[0])"],
+        ["src/window/drawing.c", 288, "win_DrawBitMapAtObj(obj->payload28"]
+      ]
+    },
+    {
+      "id": "cache",
+      "class": "machine",
+      "fields": "lookup slots, hash keys, count, occupied slots, probe statistics, cleanup phase, file cursors, page slots and compressed bytes",
+      "contract": "Cache lookup and purge order affect capacity. Keep pinned content independently. No claim that discarding mutable resources preserves their state.",
+      "reads": [
+        ["src/resources/object_cache.c", 169, "handle = (*table)->e[count + i].h"],
+        ["src/resources/object_cache.c", 194, "used == count || s_8C7A > 30"],
+        ["src/resources/object_cache.c", 269, "age > oldest && RallocType(hp->h) == 3"],
+        ["src/resources/database_ems.c", 218, "lseek(file, offset, 0)"]
+      ]
+    },
+    {
+      "id": "capacity",
+      "class": "machine",
+      "fields": "arena headers, paragraphs, links, type, attributes, lock and age, unused capacity, master table and encoded slot ordinals",
+      "contract": "Account for capacity and layout only. Follow typed roots for live payloads. A tag alone never establishes an object type.",
+      "reads": [
+        ["src/memory/ralloc.c", 57, "#define NEXTBLK(p)"],
+        ["src/memory/ralloc.c", 290, "if (s_2F2A)"],
+        ["src/memory/ralloc.c", 430, "((unsigned long)s_8C72 + mem_arena_start_segment"],
+        ["src/memory/ralloc.c", 606, "end = emsOnly ? mem_ems_boundary_segment : s_8C70"],
+        ["src/memory/ralloc.c", 63, "h = s_2F46 - i - 1"],
+        ["src/memory/ralloc.c", 1205, "if (HDR(h)->lock > 100)"],
+        ["src/resources/object_cache.c", 268, "age = mem_handle_age_delta(hp->h)"]
+      ]
+    },
+    {
+      "id": "observer",
+      "class": "machine",
+      "fields": "boundary registers, return binding, PIC, PIT, VGA, device queues and serialized component images",
+      "contract": "The portable document omits machine images. Transfers require the original to have reached a matching foreground phase.",
+      "reads": [
+        ["oracle/checkpoint.py", 419, "if return_pc != base"],
+        ["oracle/checkpoint_observer.inc", 60, "checkpoint_external_guard != CheckpointExternal()"],
+        ["oracle/checkpoint_ideal.inc", 109, "PIT0_GetAssignedCounter()!=counter"]
+      ]
+    }
+  ]
+}

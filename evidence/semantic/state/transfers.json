@@ -1,0 +1,183 @@
+{
+  "schema": "simant-portable-state-transfers-1",
+  "oracle_sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
+  "observer_sha256": "1141e315553a7335f685755ca302fef55fb89416fdeaeaee2555c76104abf6ac",
+  "clock": "ideal-v1",
+  "boundary": "DoAntSim:before-retf",
+  "sound_off": false,
+  "resumable": false,
+  "status": "sufficient_for_tested_continuations_only",
+  "method": [
+    "Run each recipe from process entry with S=1 and R=1. Use transfer.py CASES for the independent preflight and third process seeds. Stage a generated save with RainCnt 85 for the Yard recipe and 32 for the short-rain controls.",
+    "Require preflight equality of logical objects, input queues and service phase. Send only named portable scalar and array values through recipient bindings. The original applies the guest writes under the SCP2 external phase guard. No donor heap, CPU or device image is transferred.",
+    "The two SHA-256 values cover the exact following snapshots.jsonl rows in donor and transferred order, excluding the intervention. Control records the first difference from the untreated preflight. Compare projected full frames and guards including the boundary every 16 steps in Quick Game and every step elsewhere."
+  ],
+  "limits": [
+    "These six finite comparisons assume matching command history and reconstructed objects. They do not prove that the projected fields alone can build the objects or restart the clock at an arbitrary phase.",
+    "Modal loops, nested clip stacks, different memory capacities and other sound backends are outside these tests. The pending key release was recreated by the command stream. The paused walk covers only four following steps."
+  ],
+  "capacity_accounting": {
+    "case": "speech",
+    "check": "At step 31 use oracle.checkpoint.export on donor-event-planes-balloons, preflight-speech and speech, in that order. In machine.heap read capacity, sum blocks[].paragraphs, count all blocks and count type 128 separately.",
+    "master_capacity_each": 300,
+    "paragraphs_each": 9274,
+    "total_blocks": [106, 108, 108],
+    "free_blocks": [6, 8, 8],
+    "finding": "The recipient retained its own layout at equal capacity. The projected state and subsequent snapshots agreed despite the different number of free blocks."
+  },
+  "reproduction": [
+    "python -m oracle.ideal --out build/workers/recon-state/observer",
+    "python evidence/semantic/state/transfer.py --observer build/workers/recon-state/observer/observer-build.json --out build/workers/recon-state/new --all-frames"
+  ],
+  "cases": {
+    "quick": {
+      "step": 16,
+      "witness": {
+        "CurGameType": 1,
+        "GamePaused": 0
+      },
+      "writes": 515,
+      "spans": 106,
+      "changed_bytes": 67,
+      "payload_sha256": "90a635b22ec689c12e5d41dbd7dbf4c9cb1836c2570ca20b4c463667f33c8874",
+      "command_sha256": "c74e85f0a331bbb1458b091be6b67c14d449e02e97ba4338221db5263bee770d",
+      "control": {
+        "first_difference": 17,
+        "field": "ants.black_nest[0].x"
+      },
+      "equal_following": 368,
+      "end": 384,
+      "sha256": [
+        "8a2e9411afc2a5645c7d336cd1ae6c4d7fb469b90ed57182ef850a4c033fb74b",
+        "8a2e9411afc2a5645c7d336cd1ae6c4d7fb469b90ed57182ef850a4c033fb74b"
+      ],
+      "equal_frames_including_boundary": 24
+    },
+    "yard-rain": {
+      "step": 63,
+      "witness": {
+        "front_to_back": [
+          25,
+          0,
+          18,
+          19
+        ],
+        "RainOn": 1,
+        "RainCnt": 57,
+        "drops": 14
+      },
+      "writes": 515,
+      "spans": 106,
+      "changed_bytes": 1,
+      "payload_sha256": "8fdd9eb35f8c81e050bdd7f3b923dbe428a7185309718938f475a123d08f1439",
+      "command_sha256": "2d2b2773083fdfe088dfc347a9ff26e8705b349e2660a1ece33da32adcf9940d",
+      "control": {
+        "first_difference": 64,
+        "field": "yard.rain_count"
+      },
+      "equal_following": 27,
+      "end": 90,
+      "sha256": [
+        "6eae768a8f844331b326b3227066621304e97eac81f0d1f704871dcbca96ccdc",
+        "6eae768a8f844331b326b3227066621304e97eac81f0d1f704871dcbca96ccdc"
+      ],
+      "equal_frames_including_boundary": 28
+    },
+    "pending-release": {
+      "step": 62,
+      "witness": {
+        "due": [
+          {
+            "tick": 556,
+            "transition": 31,
+            "command": "106000300 keyup lctrl"
+          }
+        ]
+      },
+      "writes": 515,
+      "spans": 106,
+      "changed_bytes": 1,
+      "payload_sha256": "0e045ed1985e081ff93c005c2635aeb0a89248fcf051e9efc0b3595054c5403f",
+      "command_sha256": "2d2b2773083fdfe088dfc347a9ff26e8705b349e2660a1ece33da32adcf9940d",
+      "control": {
+        "first_difference": 63,
+        "field": "yard.rain_count"
+      },
+      "equal_following": 28,
+      "end": 90,
+      "sha256": [
+        "2d9c9c17b632c9d7764deee7f13be12c1b908cf29dad3a9bab16fce3bc3631bb",
+        "2d9c9c17b632c9d7764deee7f13be12c1b908cf29dad3a9bab16fce3bc3631bb"
+      ],
+      "equal_frames_including_boundary": 29
+    },
+    "paused-walk": {
+      "step": 37,
+      "witness": {
+        "GamePaused": 1,
+        "MeMoveMe": 1
+      },
+      "writes": 515,
+      "spans": 106,
+      "changed_bytes": 4,
+      "payload_sha256": "3050b9837e463b356add34cb6ec044e44524c51b412e70329ecec58ed53e28b9",
+      "command_sha256": "c08f9f82b4fe0236b86c7db5a1b70bb84a08ac681314b61281c9248fc5ee54da",
+      "control": {
+        "first_difference": 38,
+        "field": "rng.runtime_lcg"
+      },
+      "equal_following": 4,
+      "end": 41,
+      "sha256": [
+        "c39c113fabc6c42f7b9dbdc43e44f8aac796f9fce56a7175ae95d63f23c40cc2",
+        "c39c113fabc6c42f7b9dbdc43e44f8aac796f9fce56a7175ae95d63f23c40cc2"
+      ],
+      "equal_frames_including_boundary": 5
+    },
+    "speech": {
+      "step": 31,
+      "witness": {
+        "QueenBalloonTicks": 638,
+        "software_tick": 430
+      },
+      "writes": 515,
+      "spans": 106,
+      "changed_bytes": 50,
+      "payload_sha256": "765ee370574683603dacefbf33891d3b7f9bc7068ea0e01c2142f7c6db89f632",
+      "command_sha256": "d58a284cc983b7606f638d2f6c4578f5a6df2a0abe6ee819cbf2be05ef21b7af",
+      "control": {
+        "first_difference": 32,
+        "field": "ants.surface[0].direction"
+      },
+      "equal_following": 165,
+      "end": 196,
+      "sha256": [
+        "1a5330012c66c99c6d8b1ce6f4c6b1c9351a1ef7f2e7de8c00a2ab93bd8c9e59",
+        "1a5330012c66c99c6d8b1ce6f4c6b1c9351a1ef7f2e7de8c00a2ab93bd8c9e59"
+      ],
+      "equal_frames_including_boundary": 166
+    },
+    "loaded": {
+      "step": 38,
+      "witness": {
+        "load_completed": 1
+      },
+      "writes": 515,
+      "spans": 106,
+      "changed_bytes": 547,
+      "payload_sha256": "d965ee207b33221804ab9e2a79e1e2e7dd3bb257d015e305d8dde398867b5387",
+      "command_sha256": "2d2b2773083fdfe088dfc347a9ff26e8705b349e2660a1ece33da32adcf9940d",
+      "control": {
+        "first_difference": 39,
+        "field": "ants.surface[0].direction"
+      },
+      "equal_following": 52,
+      "end": 90,
+      "sha256": [
+        "bb1a6db81aa7c36fade464db04a0b1f4b62ebf6aaa4720ea1c9648c58a5685b1",
+        "bb1a6db81aa7c36fade464db04a0b1f4b62ebf6aaa4720ea1c9648c58a5685b1"
+      ],
+      "equal_frames_including_boundary": 53
+    }
+  }
+}

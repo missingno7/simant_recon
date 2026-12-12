@@ -9,7 +9,7 @@
     "index": {"$ref": "#/$defs/index"},
     "topics": {
       "type": "object",
-      "required": ["functions", "globals", "types", "constants", "state-machines", "rng-consumers", "presentation-effects", "save-records", "resources", "contracts", "coverage", "commands"],
+      "required": ["functions", "globals", "types", "constants", "state-machines", "rng-consumers", "presentation-effects", "save-records", "resources", "contracts", "coverage", "commands", "content", "audio"],
       "properties": {
         "functions": {"$ref": "#/$defs/functions"},
         "globals": {"$ref": "#/$defs/globals"},
@@ -18,11 +18,13 @@
         "state-machines": {"$ref": "#/$defs/stateMachines"},
         "rng-consumers": {"$ref": "#/$defs/rngConsumers"},
         "presentation-effects": {"$ref": "#/$defs/presentationEffects"},
+        "audio": {"$ref": "#/$defs/audio"},
         "save-records": {"$ref": "#/$defs/saveRecords"},
         "resources": {"$ref": "#/$defs/resources"},
         "contracts": {"$ref": "#/$defs/contracts"},
         "coverage": {"$ref": "#/$defs/coverage"},
-        "commands": {"$ref": "#/$defs/commands"}
+        "commands": {"$ref": "#/$defs/commands"},
+        "content": {"$ref": "#/$defs/content"}
       },
       "additionalProperties": false
     }
@@ -133,6 +135,86 @@
         "admission_defaults": {"type": "object"}
       },
       "additionalProperties": false
+    },
+    "audioIdentity": {
+      "type": "object",
+      "required": ["symbol", "request_sites"],
+      "properties": {
+        "symbol": {"type": ["string", "null"]},
+        "request_sites": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 0}}
+      }
+    },
+    "audioCitation": {
+      "type": "object",
+      "required": ["path", "function", "line", "anchor"],
+      "properties": {
+        "path": {"type": "string", "pattern": "^src/"},
+        "function": {"type": ["string", "null"]},
+        "line": {"type": "integer", "minimum": 1},
+        "anchor": {"type": "string", "minLength": 1}
+      }
+    },
+    "audioRule": {
+      "type": "object",
+      "required": ["id", "classification", "behavior", "citations"],
+      "properties": {
+        "id": {"type": "string"},
+        "classification": {"enum": ["essential gameplay behaviour", "logical presentation behaviour", "serialization requirement", "historical implementation artifact", "original bug", "unreachable or irrelevant condition", "unresolved semantic dependency"]},
+        "behavior": {"type": "string", "minLength": 1},
+        "citations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/audioCitation"}},
+        "checks": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "audio": {
+      "type": "object",
+      "required": ["schema", "requests", "rules", "open_points", "resources", "modes", "compiled", "songs", "checks", "references", "vocabulary"],
+      "properties": {
+        "schema": {"const": "simant-semantic-export-audio-v1"},
+        "requests": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/audioCitation",
+            "required": ["api", "args", "phase", "trigger", "conditions"],
+            "properties": {
+              "function": {"type": "string"},
+              "api": {"type": "string"},
+              "args": {"type": "array", "items": {"type": "string"}},
+              "phase": {"type": "string"},
+              "trigger": {"type": "string", "minLength": 1},
+              "conditions": {"type": "array", "items": {"type": "string"}},
+              "ids": {"type": "array", "minItems": 1, "items": {"type": "integer"}}
+            }
+          }
+        },
+        "rules": {"type": "array", "items": {"$ref": "#/$defs/audioRule"}},
+        "open_points": {"type": "array", "items": {"$ref": "#/$defs/audioRule"}},
+        "resources": {"type": "object", "required": ["database", "song", "effect", "citations"]},
+        "modes": {"type": "array", "items": {"type": "object", "required": ["mode", "when", "voices", "bank"]}},
+        "compiled": {
+          "type": "object", "required": ["path", "effects", "banks", "samples", "sample_pitch", "channels", "channel_source"],
+          "properties": {
+            "sample_pitch": {
+              "type": "object", "required": ["path", "line", "steps"],
+              "properties": {"steps": {"type": "array", "minItems": 12, "maxItems": 12, "items": {"type": "integer"}}}
+            },
+            "effects": {"type": "array", "items": {"$ref": "#/$defs/audioIdentity", "required": ["id", "instrument", "note", "priority", "volume", "line"]}},
+            "banks": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": ["object", "null"]}}},
+            "samples": {"type": "object", "additionalProperties": {"type": "object", "required": ["pcm", "loop", "looped", "octave", "tune", "line"]}},
+            "channels": {"type": "array", "items": {"type": "object", "required": ["channel", "priority", "instrument"]}}
+          }
+        },
+        "songs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/audioIdentity", "required": ["id", "midi", "transpose", "note_channels", "completion_countdowns"],
+            "properties": {
+              "id": {"type": "integer"}, "midi": {"type": "integer"}, "transpose": {"type": "integer"},
+              "note_channels": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 15}},
+              "completion_countdowns": {"type": "integer", "minimum": 5}
+            }
+          }
+        }
+      }
     },
     "sha256Map": {
       "type": "object",
@@ -300,6 +382,42 @@
     "resources": {
       "type": "object", "required": ["schema", "resource_kinds"],
       "properties": {"schema": {"const": "simant-semantic-export-resources-v1"}, "resource_kinds": {"type": "array", "items": {"type": "object", "required": ["id", "name", "description", "documentation_status", "source"]}}},
+      "additionalProperties": false
+    },
+    "contentRecord": {
+      "type": "object", "required": ["database", "kind", "id"],
+      "properties": {
+        "database": {"enum": ["HCEGANT", "SHARED", "SOUND"]},
+        "kind": {"type": "integer"}, "id": {"type": "integer"},
+        "tile": {"$ref": "#/$defs/contentRange"}, "string": {"$ref": "#/$defs/contentRange"},
+        "frame": {"type": "integer"}, "object": {"type": "integer"}, "chunk": {"type": "integer"}
+      }
+    },
+    "contentRange": {
+      "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}
+    },
+    "content": {
+      "type": "object", "required": ["schema", "vocabulary", "tables", "items", "bindings", "unassigned", "lookupScope"],
+      "properties": {
+        "schema": {"const": "simant-semantic-export-content-v1"},
+        "vocabulary": {"type": "string"},
+        "tables": {"type": "object", "additionalProperties": {"type": "object", "required": ["path", "line", "width", "shape", "indices"]}},
+        "items": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": {
+            "type": "object", "required": ["role", "records", "consumers"],
+            "properties": {
+              "role": {"type": "string", "minLength": 1},
+              "records": {"type": "array", "items": {"$ref": "#/$defs/contentRecord"}},
+              "consumers": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["path", "function", "line"]}},
+              "objects": {"type": "array", "items": {"type": "object", "required": ["id", "index", "type", "group", "role", "flags", "colours"]}}
+            }
+          }
+        },
+        "bindings": {"type": "object", "additionalProperties": {"type": "object", "required": ["value", "path", "line", "items"]}},
+        "unassigned": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/contentRecord"}, {"required": ["reason"]}]}},
+        "lookupScope": {"type": "object"}
+      },
       "additionalProperties": false
     },
     "contracts": {

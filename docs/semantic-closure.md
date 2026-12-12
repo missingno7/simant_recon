@@ -687,3 +687,22 @@ draw (the speech draws are in `DrawCurBalloons`, `PreDrawBalloons` and `DrawSpid
 stale balloon-queue condition that makes both the original and the canonical code acquire
 a resource a second time is recorded as an original bug; whether ordinary play reaches it
 is unresolved.
+
+Portable state, content and audio now have registries checked against the original code.
+Portable state (`evidence/semantic/state/portable-state.json`): every snapshot element and
+checkpoint extent is classified as gameplay, pending work, schedule, RNG, input,
+presentation or machine state, with the reason; `oracle/portable_state.py` and
+`oracle/schema/checkpoint-v2-draft.json` describe a checkpoint that is deliberately not
+resumable yet; `state/transfer.py` shows at six boundaries which named writes carry state
+across. Open: independent reconstruction of the non-portable objects and a clock restart at
+an arbitrary phase. Content (`evidence/semantic/content/catalogue.json`, export topic
+`content`): 552 logical items account for all 840 resource records (812 assigned, 28
+unassigned with a reason), with the value-to-tile and value-to-sprite tables checked by
+running the original drawing routines; 178 window controls and menu entries join the
+command catalogue; nothing in the DOS game loads `SHARED` 9/1001 or 11/0-1. Audio
+(`evidence/semantic/audio/model.json`, export topic `audio`, `tools/audio.py`): 181
+request sites, 56 effects, 33 songs and 30 MIDI streams with their logical parameters; the
+seven remaining `SONG` words are never read. The audio state the simulation depends on is
+explicit: the yellow ant's fight loop runs until the song query reports completion or an
+iteration limit that differs between music disabled, driver 0 and an active song, and each
+iteration draws from S. Open: IRQ overlap under load on the physical machine.

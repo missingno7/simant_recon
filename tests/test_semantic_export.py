@@ -16,6 +16,15 @@ import export
 from jsonschema import Draft202012Validator
 
 
+class AudioEvidence(unittest.TestCase):
+    def test_audio_model(self):
+        verifier = ROOT / "evidence/semantic/audio/verify.py"
+        extra = ["--original"] if (ROOT / "assets/SIMANT.EXE").exists() else []
+        result = subprocess.run([sys.executable, str(verifier), "--negative-controls", *extra],
+                                cwd=ROOT, capture_output=True, text=True, timeout=600)
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
+
 class SemanticExport(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -75,9 +84,80 @@ class SemanticExport(unittest.TestCase):
                 actual_rows = len(document["rows"])
             elif topic == "commands":
                 actual_rows = len(document["commands"])
+            elif topic == "content":
+                actual_rows = len(document["items"])
+            elif topic == "audio":
+                actual_rows = len(document["requests"])
             else:
                 actual_rows = len(document["artifacts"])
             self.assertEqual(item["row_count"], actual_rows, item["name"])
+
+    def test_content_is_the_pinned_catalogue(self):
+        relative = "evidence/semantic/content/catalogue.json"
+        self.assertIn(relative, self.index["input_hashes"])
+        doc = self.topics["content"]
+        self.assertEqual(doc, json.loads((ROOT / relative).read_text(encoding="utf-8")))
+        items = doc["items"]
+        self.assertEqual(items["terrain.house"]["records"][0]["id"], 9)
+        self.assertEqual(items["life.surface"]["mapping"]["compact"], 14)
+        self.assertEqual(items["life.nest"]["mapping"]["emsBase"], 18)
+        self.assertEqual(items["window.map"]["objects"][2]["symbol"], "OBJ_MAP_VIEWPORT")
+        self.assertEqual(items["info.start"]["records"][0]["id"], 128)
+        self.assertTrue(any(r["database"] == "SHARED" and r["kind"] == 9 and r["id"] == 1001
+                            for r in doc["unassigned"]))
+
+    def test_content_selector_relationships(self):
+        doc = self.topics["content"]
+        items = doc["items"]
+        bindings = doc["bindings"]
+        for table, window in (("g_1960", "map"), ("g_1984", "yard")):
+            controls = items["window." + window]["objects"]
+            for packed in doc["tables"][table]["indices"]:
+                control = controls[packed & 255]
+                self.assertEqual(bindings[control["symbol"]]["value"], packed)
+                self.assertIn("command", control)
+        slider = items["window.file_select"]["objects"][8]
+        self.assertEqual(slider["linkedObject"], bindings["OBJ_FILE_SELECT_LIST"]["value"])
+        self.assertEqual(items["picture.spider_dialog_frame_base"]["mapping"]["order"], [1, 2, 1, 0])
+        self.assertEqual(items["info.mouth"]["chunks"][-1],
+                         {"picture": 212, "links": [], "requested": False})
+        self.assertEqual({r["id"] for r in doc["unassigned"] if r["kind"] == 11}, {0, 1, 2, 3})
+
+    def test_audio_requests_and_resource_joins(self):
+        topic = self.topics["audio"]
+        registry = "evidence/semantic/audio/model.json"
+        for key, value in json.loads((ROOT / registry).read_text(encoding="utf-8")).items():
+            self.assertEqual(topic[key], value, key)
+        for path in (registry, "tools/audio.py", "assets/SOUND.NDX", "assets/SOUND.DAT"):
+            self.assertIn(path, self.index["input_hashes"])
+        compiled = topic["compiled"]
+        songs = {s["id"]: s for s in topic["songs"]}
+        self.assertEqual(len(songs), 33)
+        self.assertEqual(len({s["midi"] for s in songs.values()}), 30)
+        self.assertEqual([(songs[i]["midi"], songs[i]["transpose"]) for i in range(11013, 11016)],
+                         [(11013, 0), (11013, 6), (11013, 12)])
+        self.assertEqual({songs[i]["completion_countdowns"] for i in range(11013, 11016)}, {939})
+        self.assertEqual({i for i, s in songs.items() if not s["request_sites"]}, {10006, 10007, 11004, 11007})
+        self.assertEqual(songs[10003]["symbol"], "SONG_ANT_THEME_BASE")
+        self.assertIsNone(songs[10004]["symbol"])
+        self.assertIsNone(compiled["effects"][35]["symbol"])
+        self.assertEqual(compiled["effects"][55]["symbol"], "SND_LASER")
+        for index, site in enumerate(topic["requests"]):
+            for value in site.get("ids", []):
+                if site["api"] == "myBeginSong":
+                    self.assertIn(value, songs)
+                    self.assertGreater(songs[value]["completion_countdowns"], 0)
+                    self.assertIn(index, songs[value]["request_sites"])
+                else:
+                    self.assertEqual(compiled["effects"][value]["id"], value)
+                    self.assertIn(index, compiled["effects"][value]["request_sites"])
+        self.assertEqual(compiled["sample_pitch"]["steps"][0], 256)
+        laser = compiled["effects"][55]
+        self.assertEqual((laser["instrument"], laser["note"], laser["priority"]), (10, 100, 4))
+        opl = compiled["banks"]["snd_opl_instruments"]
+        self.assertEqual(opl[laser["instrument"]]["pcm"], 10)
+        self.assertEqual(opl[30]["descriptor"], "fm05")
+        self.assertEqual(compiled["banks"]["snd_lpt_instruments"][30]["pcm"], 30)
 
     def test_every_function_and_primary_global_appears_once(self):
         functions = self.topics["functions"]["functions"]

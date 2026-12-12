@@ -22,6 +22,9 @@ class SemanticEvidence(unittest.TestCase):
         if not ORACLE.exists():
             self.skipTest('command reachability requires the pinned DOS oracle')
         result = run(ROOT / 'evidence/semantic/commands/verify.py', '--negative-controls')
+    @unittest.skipUnless(ORACLE.exists(), 'requires shipped databases and DOS executable')
+    def test_content_catalogue(self):
+        result = run(ROOT / 'evidence/semantic/content/verify.py', '--negative-controls', '--original')
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
     def test_game_model_registries(self):
@@ -54,11 +57,20 @@ class SemanticEvidence(unittest.TestCase):
         result = run(ROOT / 'evidence/semantic/windows/verify.py', *extra)
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
-    def test_presentation_effects(self):
+    def ensure_graph(self):
         # The verifier reads the generated program graph; build it when a fresh checkout lacks it.
         if not (ROOT / 'build/current/semantic/program.json').is_file():
             built = run(ROOT / 'tools/semantic.py', '--jobs', '4')
             self.assertEqual(built.returncode, 0, built.stdout[-3000:] + built.stderr[-3000:])
+
+    @unittest.skipUnless(ORACLE.exists(), "requires original DOS operand bindings")
+    def test_portable_state(self):
+        self.ensure_graph()
+        result = run(ROOT / 'evidence/semantic/state/verify.py')
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
+    def test_presentation_effects(self):
+        self.ensure_graph()
         result = run(ROOT / 'evidence/semantic/presentation/verify.py')
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 

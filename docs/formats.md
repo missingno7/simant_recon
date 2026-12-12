@@ -214,6 +214,17 @@ serialization of mutable heap objects, a full private-static/alias liveness proo
 and the explicitly unresolved extent/classification views. Device serialization
 is a historical transfer aid and does not settle any future implementation design.
 
+## Portable checkpoint v2 draft
+
+`python -m oracle checkpoint CAPTURE --step N --portable --out build/state.json`
+projects an original ideal-clock full frame with a phase guard into the
+[v2 draft](../oracle/schema/checkpoint-v2-draft.json). It is separate from the
+observation snapshot and the SaveRec file. The [state registry](../evidence/semantic/state/portable-state.json)
+describes logical objects and what to rebuild. In [six guarded transfers](../evidence/semantic/state/transfers.json)
+the original recreated matching objects by ordinary commands and all 644 following
+snapshots matched. Independent object reconstruction and clock restart remain
+unproved, so the draft keeps `resumable: false`.
+
 ## Resource database container
 
 DOS sources: [database_index.c](../src/resources/database_index.c),
