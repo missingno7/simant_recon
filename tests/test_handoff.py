@@ -78,6 +78,8 @@ def fixture(root):
     write(case / "receipt.json", dict(target="original", clock_contract="logical-v2", profile_sha256=digest,
                                       observer_executable_sha256=digest, scenario=scenario,
                                       logical_trace_sha256=lane["logical_trace_sha256"], **summary))
+    (case / "logical-hits.log").write_bytes(b"hits\n")
+    summary["original_hits_sha256"] = h.sha(case / "logical-hits.log")
     summary["lanes"] = dict(original=dict(lane, target="original"), repeat=dict(lane, target="original"),
                             canonical=dict(lane, target="canonical"))
     write(case.parent / "results.json", dict(profile="logical-v2", profile_sha256=digest,

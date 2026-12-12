@@ -178,7 +178,10 @@ def check_scenarios(directory, index, component, manifest, validator):
     fields = {"scenario.json": "command_stream_sha256", "schedule.json": "schedule_sha256",
               "snapshots.jsonl": "snapshots_sha256", "logical.log": "logical_trace_sha256",
               "invariants.json": "invariants_sha256"}
-    expected = {"results.json"} | {f"{case}/{f}" for case in cases for f in [*fields, "receipt.json"]}
+    # logical-hits.log: first hits of the original's function entries and RNG calls, the
+    # measurement tools/coverage.py joins to behaviour rows. Its digest is in the summary only.
+    expected = {"results.json"} | {f"{case}/{f}" for case in cases
+                                   for f in [*fields, "receipt.json", "logical-hits.log"]}
     require(cases and set(component["files"]) == expected, "scenario file inventory differs")
     for name, summary in cases.items():
         base = directory / name
@@ -189,8 +192,10 @@ def check_scenarios(directory, index, component, manifest, validator):
                 and receipt["observer_executable_sha256"] == index["observer_sha256"]
                 and receipt["scenario"] == scenario and receipt["steps"] == scenario["steps"]
                 and summary["steps"] == receipt["steps"] > 0, f"{name} receipt differs")
-        for key in summary.keys() - {"lanes", "verification"}:
+        for key in summary.keys() - {"lanes", "verification", "original_hits_sha256"}:
             require(summary[key] == receipt[key], f"{name} {key} differs")
+        require(summary["original_hits_sha256"] == component["files"][f"{name}/logical-hits.log"],
+                f"{name} logical-hits.log differs")
         require(set(fields.values()) - {"logical_trace_sha256"} <= summary.keys(), f"{name} missing digest")
         for filename, key in fields.items():
             require(receipt[key] == component["files"][f"{name}/{filename}"], f"{name} {filename} differs")
