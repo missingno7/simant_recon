@@ -12,6 +12,8 @@ from .verification import INPUTS
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="action", required=True)
+    from . import vectors
+    vectors.options(subs.add_parser("vectors", help="Run original function vectors"))
     for name in ("decode-save", "decode-memory"):
         sub = subs.add_parser(name)
         sub.add_argument("input", type=Path)
@@ -60,6 +62,8 @@ def main():
                      help="Declare input provenance. Repeat when both independent rules and external inputs are used.")
     args = parser.parse_args()
     try:
+        if args.action == "vectors":
+            return vectors.run(args)
         if args.action == "checkpoint":
             if args.portable:
                 from .portable_state import export

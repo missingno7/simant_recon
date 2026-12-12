@@ -739,3 +739,13 @@ seven remaining `SONG` words are never read. The audio state the simulation depe
 explicit: the yellow ant's fight loop runs until the song query reports completion or an
 iteration limit that differs between music disabled, driver 0 and an active song, and each
 iteration draws from S. Open: IRQ overlap under load on the physical machine.
+
+Function vectors (`python -m oracle vectors`, schema
+`oracle/schema/function-vectors-v1.json`, described in `oracle/README.md`): single calls of
+the original at simulation boundaries, recorded by canonical name with inputs, state
+before and after, the ordered random draws, external calls with their replies, jump-table
+dispatches and platform inputs. Generator 1.1 produces 2,593 portable cases for 361
+functions that execute 6,871 of their 6,909 original basic blocks; every case replays on
+the canonical source and two generations are byte-identical. The 38 blocks not reached
+are listed with the condition that excludes each; three of them (`YellowDeath`'s transfer
+to another colony) need a window event the harness has no contract for.

@@ -372,3 +372,152 @@ Run the offline controls with
 `python -m unittest discover -s tests -p test_semantic_verification.py`.
 Set `SIMANT_ORACLE_IDEAL_OBSERVER` to opt into the paired DOS test.
 Set `SIMANT_ORACLE_ROUNDTRIP_CAPTURE` to opt into the original load check.
+
+## Original function vectors
+
+The [v1 function schema](schema/function-vectors-v1.json) describes independent
+calls at a simulation boundary. To generate them, use a V1 **original** capture
+with its receipt, guest dumps and register files. The first capture command above
+makes one. Generation needs the original assets, Unicorn, Capstone, the semantic
+export and the repository's pinned compiler for data bindings. No DOS session or
+compiler is needed to consume a published vector.
+
+```powershell
+python tools/export.py --no-verify-fixups
+$capture = "build/workers/oracle-1/original"
+python -m oracle.vectors --capture $capture --tick 1 --cross-check
+python -m oracle vectors --capture $capture --function RandWorld --function RandYard --out build/workers/world-vectors
+python tests/function_vector_consumer.py build/current/handoff/vectors
+$env:SIMANT_VECTOR_CAPTURE = $capture
+$env:SIMANT_VECTOR_DIR = "build/current/handoff/vectors"
+python tests/test_function_vectors.py -v
+```
+
+`--tick` is the one-based return ordinal of DoAntSim (default 1). The generator
+validates receipt hashes, the dump's load base, return address and DGROUP. Each
+call starts afresh from that frame's resident data, live storage and explicit
+S and R seeds. Code, including overlay loads, comes from the locked executable.
+The cases in [vector_cases.py](vector_cases.py) and the additional branch
+scenarios in [vector_branches.py](vector_branches.py) select inputs only.
+RandYard and RandWorld each include three seed pairs for each of the four
+game types. RandWorld itself resets S from its first argument.
+
+Use `--export DIR` to select an existing current export. `--specs FILE` replaces
+the built-in inputs with a JSON array, for example
+
+```json
+[{"id":"last-unit","function":"PickupFoodB","arguments":[4,2],
+  "seed":{"S":1,"R":23},
+  "changes":[{"name":"MapB","index":258,"values":[16]},
+             {"name":"FoodB","values":[3]}]}]
+```
+
+Each change specifies consecutive values starting at `index` (default zero)
+and optional record `field`. Arguments follow the signature in the export.
+The supported ABI covers integer arguments and results, void returns and
+far int output homes. Unsupported signatures, missing scalar replies and
+unrecognized pointer destinations stop generation. A spec may set `clock`
+(default 4660), `returns` keyed by external function (a single value or a
+list of successive replies), and `overlay` with
+controlled `TERRAINset` and `Barrier` values if OverlayTileSet is reached.
+
+### Reading a case
+
+1. Select a case with `portable: true`. Load game state from `pre` and
+   `rng_before`. Supply `inputs` through the platform interface for this call.
+   The `dispatch` trace is optional for consumers.
+   Runs use a canonical `name`, a zero-based flattened row-major `index`,
+   an optional dotted member path with subscripts, and consecutive integer
+   `values` of the stated signed or unsigned width. A scalar has index zero.
+   Record runs advance the outer index and keep the same member. For example,
+   MapB[4][2] is element 258. A file-local table uses its declaration census
+   name including the source path. The captured sine quadrant is indexed by
+   signed 16-bit element under `sine_quadrant_resource`.
+2. Invoke the named function with `arguments` in order. A `ref_i16` value
+   initializes a local integer whose final value appears by name in `outputs`.
+   Compare `return` using `return_type` (null for void). `executed` contains
+   distinct original entries in first-entry order, including runtime helpers.
+3. Check `draws` in order and both states in `rng_after`. S is the unsigned
+   16-bit simulation LFSR. R is the unsigned 32-bit MSC rand state. Every
+   advance has a primitive, a range or mask and a result. RRand represents
+   its nested rand call once. Raw warm-up draws are `_rand`. Replacing a
+   seed is not a draw. GetRRandSeed reads a separate physical input.
+4. Compare the ordered `effects` and supply only each call's declared
+   `supplied` data. Effects have a callee and positional arguments. References
+   identify named elements or output homes. An empty reply supplies nothing.
+   The controls include clock and window replies, a zero local rectangle,
+   captured knob dimensions, terrain selection and BlockMove's source snapshot
+   at the call boundary. BlockMove records the source read and applies the
+   supplied bytes at the named destination.
+5. Compare `post` for changes and `unchanged_writes` for other elements
+   written, including write-only assignments and values restored before return.
+   Together they describe the full final write set. The machine tracks reads
+   before the first write per byte and then projects to whole typed elements.
+   A write-only destination need not exist in `pre`. Ignore unobserved values.
+   `references` lists resolved address dependencies. `stack_check` records a
+   private CRT stack-limit check. Neither needs a DOS address for replay.
+
+The execution boundary follows the semantic export's simulation, ant AI, colony,
+strategic yard, generation, scoring and state-changing player categories.
+The player command module includes the state-changing YellowDeath switch,
+which has direct cases for causes 0 through 10. YellowDialog and LionDialog
+are presentation within player commands. External calls, including
+presentation with simulation effects, are recorded and returned from at entry.
+The results apply only to that boundary and its supplied inputs. Arithmetic,
+stack checks and RNG runtime helpers execute in the original. The directed
+GetRRandSeed probe is the sole DOS-platform target.
+
+Generator 1.1 adds two arrays to each case. Both may be empty.
+
+* `inputs` lists the platform values the call actually read, once per name.
+  Supply each unsigned `value` through the implementation's own interface for
+  the duration of the call. `width` is in bits. The defaults come from the
+  captured frame. A directed spec may override them by name, for example
+  `"inputs":{"bios_keyboard_flags":11}`. The 8-bit `bios_keyboard_flags`
+  represents 0000:0417. The 32-bit `bios_tick_count` is a descriptive interface
+  name for GetRRandSeed's little-endian input at **046C:0000**. Its ownership
+  is unknown. The BIOS clock at **0040:006C** is a different location. Never
+  substitute the clock or the R state for this value.
+* `dispatch` records switches in execution order for audit. `function` owns
+  the switch, `table` selects its zero-based entry in `dispatch_tables` in
+  coverage.json, `index` selects a zero-based table word and `block` is the
+  destination block ID in that function. A C++ implementation can ignore
+  these code details. The generator verifies the jump instruction, aligned
+  word within the function's table, original target and actual next block.
+  Canonical replay compares the same events relative to each compiled entry.
+  This includes the 38 room indices in MakeHousePatch.
+
+Unresolved data accesses remain in `unbound` with normalized image-relative
+segment, offset, byte count and read/write flags. These make the case
+nonportable. A named compiler segment reference requires the module's pinned
+OMF fixup, the original relocation and the captured relocated value. File-local
+tables require agreement of the entire initialized data contribution with
+the original. No candidate output supplies an expected value.
+
+### Coverage and verification
+
+The default directory is `build/current/handoff/vectors/`. Use a separate
+`--out` under `build/` for a subset. Each function has one JSON file.
+`coverage.json` includes direct case counts by source and visits through
+callees. Per-case `blocks` are zero-based indices into each function's sorted
+`starts`. Static traversal follows conditional branches and reviewed dispatch
+tables, splitting at calls and excluding embedded table words. Uncovered ranges
+have exclusive ends and known incoming branch conditions. `bindings` audits
+the compiler and stack references separately.
+
+`manifest.json` identifies the executable, capture frame, git revision,
+generator version, generator modules and hashes of every other output file.
+`--cross-check` additionally compiles whole canonical modules, strictly binds
+each selected entry and replays every portable case. It uses the compiled
+entries listed in the manifest and delegates other callees to the original.
+It compares the same observable fields except original block IDs. To check
+determinism, repeat with identical inputs and flags in a fresh directory and
+compare manifests and file hashes.
+
+The standalone standard-library consumer independently computes the random
+functions, AlarmHere, PickupFoodB and GetWinner. For other portable cases it
+audits the recorded RNG requests and the yard seed handoff. This narrower
+check does not predict those functions' draw order. The tests run offline
+schema, mapping and mutation controls, then original RNG checks when assets
+exist. The two environment variables above enable a two-run capture test
+and full handoff validation respectively.
