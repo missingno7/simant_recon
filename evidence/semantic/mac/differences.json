@@ -17,6 +17,7 @@
       "10": "c89c81f052c82787221aae3745fe897a8986688444bc005ffe46e085c6201a13",
       "11": "2cf5b15841ec848a8ec2dfab047a8b192b7311be674eceb911e97f0cfbd44324",
       "12": "8ddc8a30684a6a67889eb5f70cb7f699c71a121dc96977f3f2995c890783365a",
+      "4": "ae464e6484885562d5d5a140f7c3571fb95e3b99700d9ad7ffce1b4a25f66718",
       "5": "f7b46796d3f57174fdcca3d983a447e47599b0183502eee8a6f4bb84bf515917",
       "6": "1f08adf42031406c8c57c3aefaadfacc14c8d658236e03058c01e06f119bf022"
     },
@@ -30046,6 +30047,1065 @@
               "5BBC",
               "addq.w",
               "#$1, -$1c82(a5)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "step-admission",
+      "group": "execution",
+      "verdict": "different-algorithm",
+      "scope": "Speed table, time source and return to the event pump",
+      "finding": "DOS and Mac add the same signed offsets to fresh samples. DOS samples triple the private tick and pumps once more outside the redraw gate. Mac samples Toolbox ticks, services audio, steps once at most and skips both drawing and the pump on three Ultra phases. Win16 compares and clears credits, then can repeat inside the callback. See timer-callback and redraw-cadence in the Windows registry.",
+      "dos": [
+        {
+          "file": "src/startup/main.c",
+          "line": 137,
+          "anchor": "i = MacTickCount();"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 139,
+          "anchor": "i += game_speed_delay_table[GameSpeed];"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 140,
+          "anchor": "DoAntSim();"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 169,
+          "anchor": "while (MacTickCount() < i);"
+        },
+        {
+          "file": "src/startup/main.c",
+          "line": 171,
+          "anchor": "ui_pump_events_edge_scroll();"
+        }
+      ],
+      "win16": [
+        {
+          "segment": 8,
+          "offset": "8616",
+          "hex": "060002000000ffff"
+        },
+        {
+          "symbol": "MYTIMERFUNC",
+          "segment": 1,
+          "entry": "2440",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "266B",
+              "mnemonic": "cmp",
+              "operands": "word ptr [bp - 0x2a], ax",
+              "targets": []
+            },
+            {
+              "at": "267D",
+              "mnemonic": "mov",
+              "operands": "word ptr [0x2ee], 0",
+              "targets": []
+            },
+            {
+              "at": "2683",
+              "mnemonic": "lcall",
+              "operands": "0xffff, 0",
+              "targets": [
+                "_DoAntSim"
+              ]
+            },
+            {
+              "at": "2688",
+              "mnemonic": "lcall",
+              "operands": "0x2712, 0xa216",
+              "targets": [
+                "_myServiceSong"
+              ]
+            },
+            {
+              "at": "26C9",
+              "mnemonic": "call",
+              "operands": "0x2224",
+              "targets": [
+                "_UpdateWindows"
+              ]
+            },
+            {
+              "at": "2803",
+              "mnemonic": "jmp",
+              "operands": "0x25b6",
+              "targets": []
+            }
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 2,
+          "entry": "0004",
+          "instructions": [
+            [
+              "0016",
+              ".byte",
+              "0xa9, 0x75"
+            ],
+            [
+              "0020",
+              "jsr",
+              "$3aa(a5)",
+              "4:1006"
+            ],
+            [
+              "0024",
+              "jsr",
+              "$3c2(a5)",
+              "4:0DFA"
+            ],
+            [
+              "003E",
+              "move.w",
+              "-$423e(a5), d0"
+            ],
+            [
+              "0048",
+              "movea.w",
+              "-$423c(a0), a0"
+            ],
+            [
+              "004C",
+              "add.l",
+              "a0, d7"
+            ],
+            [
+              "004E",
+              "jsr",
+              "$7d2(a5)",
+              "9:0DD2"
+            ],
+            [
+              "0060",
+              "bne.w",
+              "$ec"
+            ],
+            [
+              "008E",
+              "jsr",
+              "$452(a5)",
+              "5:270E"
+            ],
+            [
+              "0092",
+              "jsr",
+              "$43a(a5)",
+              "5:3F6E"
+            ],
+            [
+              "00AE",
+              "jsr",
+              "$452(a5)",
+              "5:270E"
+            ],
+            [
+              "00B6",
+              "jsr",
+              "$43a(a5)",
+              "5:3F6E"
+            ],
+            [
+              "00CE",
+              "jsr",
+              "$462(a5)",
+              "5:460E"
+            ],
+            [
+              "00D2",
+              "jsr",
+              "$4d2(a5)",
+              "5:2054"
+            ],
+            [
+              "00DA",
+              "jsr",
+              "$44e(pc)",
+              "2:044E"
+            ],
+            [
+              "00DE",
+              "jsr",
+              "$39c(pc)",
+              "2:039C"
+            ],
+            [
+              "00EA",
+              "bhi.b",
+              "$d6"
+            ],
+            [
+              "00FA",
+              "bra.w",
+              "$14"
+            ]
+          ],
+          "globals": [
+            {
+              "a5": -16958,
+              "hex": "0001001500070000ffff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "song-service",
+      "group": "execution",
+      "verdict": "different-algorithm",
+      "scope": "Song request, foreground service and completion predicates",
+      "finding": "DOS polls service with the music option enabled. Win16 peeks messages on the multimedia path and tests a separate song state only for its eligible backend. Mac gates starts and service on the music option, but the completion query checks initialization and bit 0 of the channel flags. Turning music off stops and clears that bit. The first successful result poll in all three consumes S(2) before the next request.",
+      "dos": [
+        {
+          "file": "src/sound/game_interface.c",
+          "line": 123,
+          "anchor": "if (snd_interface_initialized && OptionStates[OPTION_MUSIC])"
+        },
+        {
+          "file": "src/sound/game_interface.c",
+          "line": 124,
+          "anchor": "return snd_service_and_test_stopped();"
+        },
+        {
+          "file": "src/sound/game_interface.c",
+          "line": 125,
+          "anchor": "return 1;"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 587,
+          "anchor": "if (mySongIsDone() && !played) {"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 589,
+          "anchor": "myBeginSong(SRand2() + SONG_ANT_THEME_BASE, 0x7e);"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_myServiceSong",
+          "segment": 2,
+          "entry": "A216",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "instructions": [
+            {
+              "at": "A21A",
+              "mnemonic": "cmp",
+              "operands": "word ptr [0xaf6], 0",
+              "targets": [
+                "_songsOnFlag"
+              ]
+            },
+            {
+              "at": "A225",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x8d08], 0",
+              "targets": []
+            },
+            {
+              "at": "A22D",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x8d0a], 0",
+              "targets": []
+            },
+            {
+              "at": "A235",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x8d0c], 0",
+              "targets": []
+            },
+            {
+              "at": "A23D",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x8d0e], 0",
+              "targets": []
+            },
+            {
+              "at": "A25D",
+              "mnemonic": "lcall",
+              "operands": "0, 0x9b9c",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_mySongIsDone",
+          "segment": 2,
+          "entry": "A1A0",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "A1A4",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x8d06], 0",
+              "targets": []
+            },
+            {
+              "at": "A1AC",
+              "mnemonic": "cmp",
+              "operands": "word ptr [0xaf6], 0",
+              "targets": [
+                "_songsOnFlag"
+              ]
+            },
+            {
+              "at": "A1B3",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x8d08], 0",
+              "targets": []
+            },
+            {
+              "at": "A1BB",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x8d0c], 0",
+              "targets": []
+            },
+            {
+              "at": "A1C3",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x8d0a], 0",
+              "targets": []
+            },
+            {
+              "at": "A1CB",
+              "mnemonic": "mov",
+              "operands": "bx, 1",
+              "targets": []
+            },
+            {
+              "at": "A1D2",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x8d1c], 1",
+              "targets": []
+            },
+            {
+              "at": "A1DE",
+              "mnemonic": "mov",
+              "operands": "ax, 1",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_EndGameDialog",
+          "segment": 1,
+          "entry": "6602",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "66A7",
+              "mnemonic": "lcall",
+              "operands": "0x66c3, 0xa1a0",
+              "targets": [
+                "_mySongIsDone"
+              ]
+            },
+            {
+              "at": "66B0",
+              "mnemonic": "or",
+              "operands": "di, di",
+              "targets": []
+            },
+            {
+              "at": "66B7",
+              "mnemonic": "lcall",
+              "operands": "0x6183, 0x15ae",
+              "targets": [
+                "_SRand2"
+              ]
+            },
+            {
+              "at": "66BC",
+              "mnemonic": "add",
+              "operands": "ax, 0x2713",
+              "targets": []
+            },
+            {
+              "at": "66C0",
+              "mnemonic": "lcall",
+              "operands": "0x66fb, 0x858e",
+              "targets": [
+                "_myBeginSong"
+              ]
+            }
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 4,
+          "entry": "0DFA",
+          "instructions": [
+            [
+              "0DFA",
+              "tst.w",
+              "-$1288(a5)"
+            ],
+            [
+              "0E00",
+              "tst.b",
+              "-$4259(a5)"
+            ],
+            [
+              "0E06",
+              "btst.b",
+              "#$0, -$1298(a5)"
+            ],
+            [
+              "0E0E",
+              "move.l",
+              "#$90000, -(a7)"
+            ],
+            [
+              "0E14",
+              "jsr",
+              "$1c2(a5)",
+              "2:2ACC"
+            ]
+          ]
+        },
+        {
+          "code": 4,
+          "entry": "0E34",
+          "instructions": [
+            [
+              "0E34",
+              "tst.w",
+              "-$1288(a5)"
+            ],
+            [
+              "0E38",
+              "beq.b",
+              "$e5a"
+            ],
+            [
+              "0E3A",
+              "btst.b",
+              "#$0, -$1298(a5)"
+            ],
+            [
+              "0E40",
+              "beq.b",
+              "$e5a"
+            ],
+            [
+              "0E42",
+              "move.l",
+              "#$70000, -(a7)"
+            ],
+            [
+              "0E48",
+              "jsr",
+              "$1c2(a5)",
+              "2:2ACC"
+            ],
+            [
+              "0E5A",
+              "moveq",
+              "#$1, d0"
+            ]
+          ]
+        },
+        {
+          "code": 4,
+          "entry": "0E8E",
+          "instructions": [
+            [
+              "0E98",
+              "tst.w",
+              "-$1288(a5)"
+            ],
+            [
+              "0E9E",
+              "tst.b",
+              "-$4259(a5)"
+            ],
+            [
+              "0EAC",
+              "jsr",
+              "$e34(pc)",
+              "4:0E34"
+            ],
+            [
+              "0ED6",
+              "jsr",
+              "$d46(pc)",
+              "4:0D46"
+            ],
+            [
+              "0EDA",
+              "jsr",
+              "$d9c(pc)",
+              "4:0D9C"
+            ],
+            [
+              "0EE2",
+              "move.w",
+              "#$2, -(a7)"
+            ],
+            [
+              "0EE6",
+              "jsr",
+              "$1c2(a5)",
+              "2:2ACC"
+            ]
+          ]
+        },
+        {
+          "code": 6,
+          "entry": "1D38",
+          "instructions": [
+            [
+              "1D46",
+              "move.b",
+              "d0, -$4259(a5)"
+            ],
+            [
+              "1D5C",
+              "tst.b",
+              "-$4259(a5)"
+            ],
+            [
+              "1D64",
+              "jsr",
+              "$3b2(a5)",
+              "4:0D9C"
+            ],
+            [
+              "1D68",
+              "jsr",
+              "$382(a5)",
+              "4:0E5E"
+            ],
+            [
+              "1D6C",
+              "jsr",
+              "$39a(a5)",
+              "4:0D60"
+            ]
+          ]
+        },
+        {
+          "code": 4,
+          "entry": "0D60",
+          "instructions": [
+            [
+              "0D66",
+              "btst.b",
+              "#$0, -$1298(a5)"
+            ],
+            [
+              "0D6E",
+              "andi.b",
+              "#$fe, -$1298(a5)"
+            ],
+            [
+              "0D74",
+              "move.l",
+              "#$50000, -(a7)"
+            ]
+          ]
+        },
+        {
+          "code": 7,
+          "entry": "2466",
+          "instructions": [
+            [
+              "2466",
+              "jsr",
+              "$34a(a5)",
+              "4:0E34"
+            ],
+            [
+              "246E",
+              "tst.w",
+              "d4"
+            ],
+            [
+              "2472",
+              "addq.w",
+              "#$1, d4"
+            ],
+            [
+              "2478",
+              "jsr",
+              "$192(a5)",
+              "2:1774"
+            ],
+            [
+              "247C",
+              "addi.w",
+              "#$2713, d0"
+            ],
+            [
+              "2482",
+              "jsr",
+              "$35a(a5)",
+              "4:0E8E"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "birth-waits",
+      "group": "execution",
+      "verdict": "different-algorithm",
+      "scope": "YellowBirth song and effect waits by caller mode",
+      "finding": "Death rebirth passes zero and skips both song waits. Queen-to-worker passes one and polls twice, first with a 300-tick limit, then without an outer timeout. DOS and Win16 allow events to cut the first wait short and always report effect completion. Mac uses TickCount and service delays, then tests actual effect state after the final redraw. New effects require the effects option and song completion. Existing effect status depends on the active bit and pending count.",
+      "dos": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 413,
+          "anchor": "if (mode != 0) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 416,
+          "anchor": "while (!mySongIsDone()) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 417,
+          "anchor": "if (TickCount() >= t || win_Events())"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 445,
+          "anchor": "if (mode != 0)"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 446,
+          "anchor": "while (!mySongIsDone())"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 472,
+          "anchor": "while (!mySoundIsDone())"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 699,
+          "anchor": "YellowBirth(MePlane, RebornX, RebornY, MeType, 0);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 1081,
+          "anchor": "MeLocY + Dy8[MeDir ^ 4] * 2, 0x10, 1);"
+        },
+        {
+          "file": "src/sound/game_interface.c",
+          "line": 113,
+          "anchor": "return 1;"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_YellowCommand",
+          "segment": 1,
+          "entry": "87BA",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "8990",
+              "mnemonic": "push",
+              "operands": "1",
+              "targets": []
+            },
+            {
+              "at": "89C3",
+              "mnemonic": "call",
+              "operands": "0x739e",
+              "targets": [
+                "_YellowBirth"
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_YellowDeath",
+          "segment": 1,
+          "entry": "7746",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "7D65",
+              "mnemonic": "push",
+              "operands": "0",
+              "targets": []
+            },
+            {
+              "at": "7D83",
+              "mnemonic": "call",
+              "operands": "0x739e",
+              "targets": [
+                "_YellowBirth"
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_YellowBirth",
+          "segment": 1,
+          "entry": "739E",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "73A9",
+              "mnemonic": "call",
+              "operands": "0",
+              "targets": [
+                "_StopSimulation"
+              ]
+            },
+            {
+              "at": "742F",
+              "mnemonic": "or",
+              "operands": "di, di",
+              "targets": []
+            },
+            {
+              "at": "7431",
+              "mnemonic": "je",
+              "operands": "0x74a0",
+              "targets": []
+            },
+            {
+              "at": "7445",
+              "mnemonic": "add",
+              "operands": "ax, 0x12c",
+              "targets": []
+            },
+            {
+              "at": "7451",
+              "mnemonic": "lcall",
+              "operands": "0x745d, 0xa1a0",
+              "targets": [
+                "_mySongIsDone"
+              ]
+            },
+            {
+              "at": "746B",
+              "mnemonic": "lcall",
+              "operands": "0x74a3, 0xd040",
+              "targets": [
+                "_win_Events"
+              ]
+            },
+            {
+              "at": "75F6",
+              "mnemonic": "cmp",
+              "operands": "word ptr [bp + 0xe], 0",
+              "targets": []
+            },
+            {
+              "at": "75FA",
+              "mnemonic": "je",
+              "operands": "0x761a",
+              "targets": []
+            },
+            {
+              "at": "75FC",
+              "mnemonic": "lcall",
+              "operands": "0x7614, 0xa1a0",
+              "targets": [
+                "_mySongIsDone"
+              ]
+            },
+            {
+              "at": "760B",
+              "mnemonic": "call",
+              "operands": "0x9620",
+              "targets": [
+                "_myDelay"
+              ]
+            },
+            {
+              "at": "7611",
+              "mnemonic": "lcall",
+              "operands": "0x7623, 0xa1a0",
+              "targets": [
+                "_mySongIsDone"
+              ]
+            },
+            {
+              "at": "76EB",
+              "mnemonic": "lcall",
+              "operands": "0x7703, 0xa188",
+              "targets": [
+                "_mySoundIsDone"
+              ]
+            },
+            {
+              "at": "773F",
+              "mnemonic": "call",
+              "operands": "0x34",
+              "targets": [
+                "_RestartSimulation"
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_mySoundIsDone",
+          "segment": 2,
+          "entry": "A188",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "instructions": [
+            {
+              "at": "A188",
+              "mnemonic": "mov",
+              "operands": "ax, 1",
+              "targets": []
+            },
+            {
+              "at": "A18B",
+              "mnemonic": "retf",
+              "operands": "",
+              "targets": []
+            }
+          ]
+        }
+      ],
+      "mac": [
+        {
+          "code": 10,
+          "entry": "5A98",
+          "instructions": [
+            [
+              "5A98",
+              "clr.w",
+              "-(a7)"
+            ],
+            [
+              "5AAA",
+              "jsr",
+              "$51ee(pc)",
+              "10:51EE"
+            ]
+          ]
+        },
+        {
+          "code": 10,
+          "entry": "63C4",
+          "instructions": [
+            [
+              "63C4",
+              "move.l",
+              "#$100001, -(a7)"
+            ],
+            [
+              "6402",
+              "jsr",
+              "$51ee(pc)",
+              "10:51EE"
+            ]
+          ]
+        },
+        {
+          "code": 10,
+          "entry": "51EE",
+          "instructions": [
+            [
+              "51FA",
+              "move.w",
+              "$10(a6), d5"
+            ],
+            [
+              "527A",
+              "tst.w",
+              "d5"
+            ],
+            [
+              "527C",
+              "beq.b",
+              "$52c8"
+            ],
+            [
+              "5284",
+              "jsr",
+              "$35a(a5)",
+              "4:0E8E"
+            ],
+            [
+              "528E",
+              "lea.l",
+              "$12c(a0), a0"
+            ],
+            [
+              "529A",
+              "jsr",
+              "$2c2(a5)",
+              "2:0F18"
+            ],
+            [
+              "52A0",
+              "jsr",
+              "$34a(a5)",
+              "4:0E34"
+            ],
+            [
+              "52AE",
+              "bhi.b",
+              "$5296"
+            ],
+            [
+              "5354",
+              "jsr",
+              "$3126(pc)",
+              "10:3126"
+            ],
+            [
+              "5364",
+              "jsr",
+              "$2c2(a5)",
+              "2:0F18"
+            ],
+            [
+              "5374",
+              "tst.w",
+              "d5"
+            ],
+            [
+              "5376",
+              "bne.b",
+              "$5384"
+            ],
+            [
+              "537E",
+              "jsr",
+              "$2c2(a5)",
+              "2:0F18"
+            ],
+            [
+              "5384",
+              "jsr",
+              "$34a(a5)",
+              "4:0E34"
+            ],
+            [
+              "538A",
+              "beq.b",
+              "$537a"
+            ],
+            [
+              "5494",
+              "jsr",
+              "$3126(pc)",
+              "10:3126"
+            ],
+            [
+              "54A4",
+              "jsr",
+              "$352(a5)",
+              "4:0E1C"
+            ]
+          ]
+        },
+        {
+          "code": 4,
+          "entry": "0EF2",
+          "instructions": [
+            [
+              "0F0E",
+              "tst.b",
+              "-$4258(a5)"
+            ],
+            [
+              "0F16",
+              "jsr",
+              "$e34(pc)",
+              "4:0E34"
+            ],
+            [
+              "0F1C",
+              "beq.w",
+              "$fae"
+            ],
+            [
+              "0F20",
+              "jsr",
+              "$e1c(pc)",
+              "4:0E1C"
+            ],
+            [
+              "0F5A",
+              "cmpi.w",
+              "#$7e, d6"
+            ],
+            [
+              "0F68",
+              "moveq",
+              "#$3, d7"
+            ],
+            [
+              "0F72",
+              "bhi.b",
+              "$f6c"
+            ]
+          ]
+        },
+        {
+          "code": 4,
+          "entry": "0E1C",
+          "instructions": [
+            [
+              "0E1C",
+              "tst.w",
+              "-$1288(a5)"
+            ],
+            [
+              "0E22",
+              "btst.b",
+              "#$1, -$1298(a5)"
+            ],
+            [
+              "0E2A",
+              "jsr",
+              "$1f2(a5)",
+              "2:2902"
+            ],
+            [
+              "0E30",
+              "moveq",
+              "#$1, d0"
+            ]
+          ]
+        },
+        {
+          "code": 2,
+          "entry": "2902",
+          "instructions": [
+            [
+              "2902",
+              "tst.w",
+              "-$465e(a5)"
+            ],
+            [
+              "2906",
+              "bgt.b",
+              "$290c"
+            ],
+            [
+              "2908",
+              "moveq",
+              "#$1, d0"
+            ],
+            [
+              "290C",
+              "moveq",
+              "#$0, d0"
             ]
           ]
         }

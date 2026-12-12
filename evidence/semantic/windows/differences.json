@@ -105,7 +105,7 @@
       "id": "timer-callback",
       "group": "scheduling",
       "verdict": "different",
-      "summary": "Win16 uses timer ID 0 on rootWnd, a 17 ms interval while active and a 170 ms interval when deactivated. Dispatch calls its callback directly; nested custom pumps can dispatch it. The callback drains WM_TIMER messages, credits their ticks, and exits its loop when at least two extra ticks and three passes have occurred, at least three extra ticks have been consumed, a left press is detected, or the main window is gone. DOS does not accumulate missed step deadlines.",
+      "summary": "Win16 uses timer ID 0 on rootWnd, a 17 ms interval while active and a 170 ms interval when deactivated. Dispatch calls its callback directly; nested custom pumps can dispatch it. The callback drains WM_TIMER messages, credits their ticks, and exits its loop when at least two extra ticks and three passes have occurred, at least three extra ticks have been consumed, a left press is detected, or the main window is gone. DOS does not accumulate missed step deadlines. One credit at entry, one per removed message. The back edge bypasses the entry increment. With fewer than two extras there is no pass cap. Fast and Ultra bypass the credit comparison on every pass.",
       "dos": [
         {
           "file": "src/startup/main.c",
@@ -156,9 +156,51 @@
           "proof": "DISASSEMBLED",
           "instructions": [
             {
+              "at": "244B",
+              "mnemonic": "xor",
+              "operands": "si, si",
+              "targets": []
+            },
+            {
+              "at": "244D",
+              "mnemonic": "mov",
+              "operands": "di, si",
+              "targets": []
+            },
+            {
               "at": "25A6",
               "mnemonic": "inc",
               "operands": "word ptr [0x2ee]",
+              "targets": []
+            },
+            {
+              "at": "25BA",
+              "mnemonic": "add",
+              "operands": "word ptr es:[0x9b2c], 1",
+              "targets": []
+            },
+            {
+              "at": "265F",
+              "mnemonic": "inc",
+              "operands": "ax",
+              "targets": []
+            },
+            {
+              "at": "2660",
+              "mnemonic": "je",
+              "operands": "0x2670",
+              "targets": []
+            },
+            {
+              "at": "2666",
+              "mnemonic": "je",
+              "operands": "0x2670",
+              "targets": []
+            },
+            {
+              "at": "266E",
+              "mnemonic": "jg",
+              "operands": "0x26d6",
               "targets": []
             },
             {
@@ -174,9 +216,21 @@
               "targets": []
             },
             {
+              "at": "27BA",
+              "mnemonic": "je",
+              "operands": "0x27dc",
+              "targets": []
+            },
+            {
               "at": "27BF",
               "mnemonic": "inc",
               "operands": "word ptr [0x2ee]",
+              "targets": []
+            },
+            {
+              "at": "27C3",
+              "mnemonic": "inc",
+              "operands": "si",
               "targets": []
             },
             {
@@ -186,9 +240,27 @@
               "targets": []
             },
             {
+              "at": "27DA",
+              "mnemonic": "jne",
+              "operands": "0x27bf",
+              "targets": []
+            },
+            {
+              "at": "27DC",
+              "mnemonic": "inc",
+              "operands": "di",
+              "targets": []
+            },
+            {
               "at": "27E9",
               "mnemonic": "cmp",
               "operands": "si, 2",
+              "targets": []
+            },
+            {
+              "at": "27EC",
+              "mnemonic": "jl",
+              "operands": "0x27f8",
               "targets": []
             },
             {
@@ -198,15 +270,39 @@
               "targets": []
             },
             {
+              "at": "27F1",
+              "mnemonic": "jge",
+              "operands": "0x2806",
+              "targets": []
+            },
+            {
               "at": "27F3",
               "mnemonic": "cmp",
               "operands": "si, 3",
               "targets": []
             },
             {
+              "at": "27F6",
+              "mnemonic": "jge",
+              "operands": "0x2806",
+              "targets": []
+            },
+            {
               "at": "27FA",
               "mnemonic": "lcall",
               "operands": "0, 0x1555",
+              "targets": []
+            },
+            {
+              "at": "27FF",
+              "mnemonic": "test",
+              "operands": "al, 1",
+              "targets": []
+            },
+            {
+              "at": "2801",
+              "mnemonic": "jne",
+              "operands": "0x2806",
               "targets": []
             },
             {
@@ -392,7 +488,7 @@
       "id": "redraw-cadence",
       "group": "scheduling",
       "verdict": "different",
-      "summary": "Win16 skips scheduled world-window redraw when iconic and normally redraws every eighth qualified frame while inactive. Its speed gates use every second Fast phase and every fourth Ultra phase. Open yard and edit windows have alternating background updates and yard mode >= 2 is subject to the 72-tick test. DOS only gates the whole redraw at Ultra, and its yard test takes the update path for modes <= 2.",
+      "summary": "Win16 skips scheduled world-window redraw when iconic and normally redraws every eighth qualified frame while inactive. Its speed gates use every second Fast phase and every fourth Ultra phase. Open yard and edit windows have alternating background updates and yard mode >= 2 is subject to the 72-tick test. DOS only gates the whole redraw at Ultra, and its yard test takes the update path for modes <= 2. In local play the frame advances even on an iconic or inactive skip. The independent speed phase advances inside UpdateWindows only. Skipping that call omits its yard and edit RNG paths.",
       "dos": [
         {
           "file": "src/startup/main.c",
@@ -423,9 +519,35 @@
               "targets": []
             },
             {
+              "at": "26B6",
+              "mnemonic": "jne",
+              "operands": "0x26cc",
+              "targets": []
+            },
+            {
+              "at": "26B8",
+              "mnemonic": "mov",
+              "operands": "cx, word ptr [0x34]",
+              "targets": [
+                "_activeAppFlag"
+              ]
+            },
+            {
+              "at": "26BE",
+              "mnemonic": "jne",
+              "operands": "0x26c7",
+              "targets": []
+            },
+            {
               "at": "26C0",
               "mnemonic": "test",
               "operands": "byte ptr [0x2f0], 7",
+              "targets": []
+            },
+            {
+              "at": "26C5",
+              "mnemonic": "jne",
+              "operands": "0x26cc",
               "targets": []
             },
             {
@@ -435,6 +557,12 @@
               "targets": [
                 "_UpdateWindows"
               ]
+            },
+            {
+              "at": "26CC",
+              "mnemonic": "add",
+              "operands": "word ptr [0x2f0], 1",
+              "targets": []
             }
           ]
         },
@@ -520,6 +648,72 @@
               "operands": "0x18e6, 0x11e0",
               "targets": [
                 "_UpdateEdit"
+              ]
+            },
+            {
+              "at": "2435",
+              "mnemonic": "inc",
+              "operands": "al",
+              "targets": []
+            },
+            {
+              "at": "2437",
+              "mnemonic": "and",
+              "operands": "ax, 0x3f",
+              "targets": []
+            },
+            {
+              "at": "243A",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0x9b00], ax",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_UpdateYard",
+          "segment": 3,
+          "entry": "AEDC",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "instructions": [
+            {
+              "at": "AEF3",
+              "mnemonic": "call",
+              "operands": "0xb462",
+              "targets": [
+                "_Draw_SimYard"
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_Draw_SimYard",
+          "segment": 3,
+          "entry": "B462",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "B7BE",
+              "mnemonic": "lcall",
+              "operands": "0xb7d2, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "B7CF",
+              "mnemonic": "lcall",
+              "operands": "0xa0aa, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "B845",
+              "mnemonic": "call",
+              "operands": "0xbb0e",
+              "targets": [
+                "_DrawSwarm"
               ]
             }
           ]
@@ -3766,7 +3960,7 @@
       "id": "sound-and-clock",
       "group": "platform",
       "verdict": "replacement",
-      "summary": "DOS sound servicing and software clock are tied to the DOS loop and interrupt drivers; Win16 services songs inside the timer and handles registered sound and waveform-completion messages. Game callers still use logical myBeginSound/myBeginSong.",
+      "summary": "DOS sound servicing and software clock are tied to the DOS loop and interrupt drivers; Win16 services songs inside the timer and handles registered sound and waveform-completion messages. Game callers still use logical myBeginSound/myBeginSong. Deactivation stops the song and, on transition from active, saves and clears the music and effects options and their playback mirrors. Activation restores both pairs. This also changes the option tested in the fight loop.",
       "dos": [
         {
           "file": "src/startup/main.c",
@@ -3815,10 +4009,114 @@
           "proof": "DISASSEMBLED",
           "instructions": [
             {
+              "at": "2994",
+              "mnemonic": "lcall",
+              "operands": "0x2aae, 0x802c",
+              "targets": [
+                "_SoundBlasterMessage"
+              ]
+            },
+            {
+              "at": "2EA2",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0x85f6], ax",
+              "targets": []
+            },
+            {
+              "at": "2EAA",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0x85f4], cx",
+              "targets": []
+            },
+            {
+              "at": "2EB3",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0xaf6], cx",
+              "targets": []
+            },
+            {
+              "at": "2EBC",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0xaf8], ax",
+              "targets": []
+            },
+            {
+              "at": "301B",
+              "mnemonic": "lcall",
+              "operands": "0x307d, 0x8294",
+              "targets": [
+                "_StopSong"
+              ]
+            },
+            {
+              "at": "3020",
+              "mnemonic": "cmp",
+              "operands": "word ptr [0x34], 0",
+              "targets": [
+                "_activeAppFlag"
+              ]
+            },
+            {
+              "at": "3025",
+              "mnemonic": "je",
+              "operands": "0x3057",
+              "targets": []
+            },
+            {
+              "at": "302F",
+              "mnemonic": "mov",
+              "operands": "word ptr [0x378], ax",
+              "targets": []
+            },
+            {
+              "at": "3036",
+              "mnemonic": "mov",
+              "operands": "word ptr [0x37a], ax",
+              "targets": []
+            },
+            {
+              "at": "3039",
+              "mnemonic": "xor",
+              "operands": "ax, ax",
+              "targets": []
+            },
+            {
+              "at": "303B",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0x85f4], ax",
+              "targets": []
+            },
+            {
+              "at": "3043",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0xaf6], ax",
+              "targets": []
+            },
+            {
+              "at": "304B",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0x85f6], ax",
+              "targets": []
+            },
+            {
+              "at": "3053",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0xaf8], ax",
+              "targets": []
+            },
+            {
               "at": "3BB6",
               "mnemonic": "push",
               "operands": "word ptr [bp + 8]",
               "targets": []
+            },
+            {
+              "at": "3BBF",
+              "mnemonic": "lcall",
+              "operands": "0x3c12, 0x8154",
+              "targets": [
+                "_MciMessage"
+              ]
             }
           ]
         },
@@ -3826,6 +4124,34 @@
           "file": "evidence/port/sections/ANSWERS.md",
           "line": 82,
           "anchor": "MM_WOM_DONE"
+        },
+        {
+          "symbol": "_AnimYellowFight",
+          "segment": 6,
+          "entry": "7E56",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "7EBC",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x85f4], 1",
+              "targets": []
+            },
+            {
+              "at": "7FB9",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x85f4], 0",
+              "targets": []
+            },
+            {
+              "at": "7FC1",
+              "mnemonic": "lcall",
+              "operands": "0x7bda, 0xa1a0",
+              "targets": [
+                "_mySongIsDone"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -5638,7 +5964,7 @@
       "id": "DoWinHelp",
       "group": "commands",
       "verdict": "replacement",
-      "summary": "DOS changes the logical window flags and draws a game-specific help surface inside the window manager. Win16 asks USER WinHelp for the context derived from context & 0xff00.",
+      "summary": "DOS changes the logical window flags and draws a game-specific help surface inside the window manager. Win16 asks USER WinHelp for the context derived from context & 0xff00. The separate right-down help mode toggles bHelp and cursor. DoEvent consumes it before normal handling, mapping Edit to 4, Map and Yard to 0x102, and other supported hits to window, object, remapped or user-button contexts. DoMenuEntry consumes it with the menu ID. The help file name is simant.hlp. Yellow command zero chooses context 0x10100, 0x20100 or 0x30100 by mode and type.",
       "dos": [
         {
           "file": "src/ui/scenario_dialogs.c",
@@ -5667,6 +5993,430 @@
             "line": 100,
             "anchor": "WinHelp(rootWnd, helpFile, 1, (unsigned long)(context & 0xff00));"
           }
+        },
+        {
+          "symbol": "MAINWNDPROC",
+          "segment": 1,
+          "entry": "2930",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "2940",
+              "mnemonic": "cmp",
+              "operands": "ax, 0xa4",
+              "targets": []
+            },
+            {
+              "at": "2945",
+              "mnemonic": "jmp",
+              "operands": "0x330e",
+              "targets": []
+            },
+            {
+              "at": "2A24",
+              "mnemonic": "sub",
+              "operands": "ax, 0x201",
+              "targets": []
+            },
+            {
+              "at": "2A2C",
+              "mnemonic": "sub",
+              "operands": "ax, 2",
+              "targets": []
+            },
+            {
+              "at": "2A34",
+              "mnemonic": "dec",
+              "operands": "ax",
+              "targets": []
+            },
+            {
+              "at": "2A37",
+              "mnemonic": "jmp",
+              "operands": "0x330e",
+              "targets": []
+            },
+            {
+              "at": "330E",
+              "mnemonic": "cmp",
+              "operands": "word ptr [0x10], 1",
+              "targets": [
+                "_bHelp"
+              ]
+            },
+            {
+              "at": "3317",
+              "mnemonic": "mov",
+              "operands": "word ptr [0x10], ax",
+              "targets": [
+                "_bHelp"
+              ]
+            },
+            {
+              "at": "3322",
+              "mnemonic": "push",
+              "operands": "word ptr es:[0x72d0]",
+              "targets": []
+            },
+            {
+              "at": "3335",
+              "mnemonic": "lcall",
+              "operands": "0, 0x2fa2",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_DoEvent",
+          "segment": 1,
+          "entry": "0BC2",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "0BC6",
+              "mnemonic": "cmp",
+              "operands": "word ptr [0x10], 0",
+              "targets": [
+                "_bHelp"
+              ]
+            },
+            {
+              "at": "0BD0",
+              "mnemonic": "mov",
+              "operands": "word ptr [0x10], 0",
+              "targets": [
+                "_bHelp"
+              ]
+            },
+            {
+              "at": "0BD6",
+              "mnemonic": "mov",
+              "operands": "ah, byte ptr [bp + 0x13]",
+              "targets": []
+            },
+            {
+              "at": "0BE7",
+              "mnemonic": "je",
+              "operands": "0xc12",
+              "targets": []
+            },
+            {
+              "at": "0BEC",
+              "mnemonic": "je",
+              "operands": "0xc2a",
+              "targets": []
+            },
+            {
+              "at": "0C04",
+              "mnemonic": "je",
+              "operands": "0xc2a",
+              "targets": []
+            },
+            {
+              "at": "0C20",
+              "mnemonic": "push",
+              "operands": "4",
+              "targets": []
+            },
+            {
+              "at": "0C22",
+              "mnemonic": "lcall",
+              "operands": "0, 0xb9",
+              "targets": []
+            },
+            {
+              "at": "0C38",
+              "mnemonic": "push",
+              "operands": "0x102",
+              "targets": []
+            },
+            {
+              "at": "0C70",
+              "mnemonic": "push",
+              "operands": "word ptr [bp - 2]",
+              "targets": []
+            },
+            {
+              "at": "0CCC",
+              "mnemonic": "push",
+              "operands": "word ptr [bp + 0x12]",
+              "targets": []
+            },
+            {
+              "at": "0CE1",
+              "mnemonic": "sub",
+              "operands": "ax, 3",
+              "targets": []
+            },
+            {
+              "at": "0CFE",
+              "mnemonic": "mov",
+              "operands": "bx, word ptr [bx - 0x440e]",
+              "targets": []
+            },
+            {
+              "at": "0D0A",
+              "mnemonic": "push",
+              "operands": "word ptr es:[bx - 0x751a]",
+              "targets": []
+            },
+            {
+              "at": "0D20",
+              "mnemonic": "push",
+              "operands": "0xfd48",
+              "targets": []
+            },
+            {
+              "at": "0D3B",
+              "mnemonic": "mov",
+              "operands": "bx, word ptr [bx - 0x45f4]",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_DoMenuEntry",
+          "segment": 1,
+          "entry": "1876",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "187C",
+              "mnemonic": "cmp",
+              "operands": "word ptr [0x10], 0",
+              "targets": [
+                "_bHelp"
+              ]
+            },
+            {
+              "at": "1883",
+              "mnemonic": "mov",
+              "operands": "word ptr [0x10], 0",
+              "targets": [
+                "_bHelp"
+              ]
+            },
+            {
+              "at": "188E",
+              "mnemonic": "call",
+              "operands": "0x4fa6",
+              "targets": [
+                "_ProcMenuHelp"
+              ]
+            },
+            {
+              "at": "1897",
+              "mnemonic": "retf",
+              "operands": "",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_ProcMenuHelp",
+          "segment": 1,
+          "entry": "4FA6",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "instructions": [
+            {
+              "at": "4FB7",
+              "mnemonic": "push",
+              "operands": "word ptr [bp + 6]",
+              "targets": []
+            },
+            {
+              "at": "4FBA",
+              "mnemonic": "lcall",
+              "operands": "0, 0xe2f",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_SetHelpCursor",
+          "segment": 2,
+          "entry": "0000",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "0024",
+              "mnemonic": "lcall",
+              "operands": "0x5ee0, 0x762",
+              "targets": [
+                "_getcwd"
+              ]
+            },
+            {
+              "at": "0087",
+              "mnemonic": "mov",
+              "operands": "si, word ptr es:[0x8b3a]",
+              "targets": []
+            },
+            {
+              "at": "008C",
+              "mnemonic": "mov",
+              "operands": "cx, word ptr es:[0x8b3c]",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "segment": 8,
+          "offset": "8B3A",
+          "hex": "2b01"
+        },
+        {
+          "segment": 10,
+          "offset": "012B",
+          "hex": "73696d616e742e686c7000"
+        },
+        {
+          "symbol": "_IBMInitStuff",
+          "segment": 2,
+          "entry": "0220",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "069F",
+              "mnemonic": "push",
+              "operands": "0x76ac",
+              "targets": []
+            },
+            {
+              "at": "06A2",
+              "mnemonic": "lcall",
+              "operands": "0x36b, 0x762",
+              "targets": [
+                "_getcwd"
+              ]
+            },
+            {
+              "at": "0705",
+              "mnemonic": "mov",
+              "operands": "si, word ptr es:[0x8b3a]",
+              "targets": []
+            },
+            {
+              "at": "070A",
+              "mnemonic": "mov",
+              "operands": "cx, word ptr es:[0x8b3c]",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_YellowCommand",
+          "segment": 1,
+          "entry": "87BA",
+          "proof": "DISASSEMBLED",
+          "instructions": [
+            {
+              "at": "87F4",
+              "mnemonic": "dw",
+              "operands": "offset 0x880e",
+              "targets": []
+            },
+            {
+              "at": "881A",
+              "mnemonic": "cmp",
+              "operands": "word ptr [bp - 6], 0",
+              "targets": []
+            },
+            {
+              "at": "8820",
+              "mnemonic": "cmp",
+              "operands": "word ptr [0xcc84], 0x40",
+              "targets": [
+                "_MeType"
+              ]
+            },
+            {
+              "at": "882A",
+              "mnemonic": "mov",
+              "operands": "dx, 3",
+              "targets": []
+            },
+            {
+              "at": "8833",
+              "mnemonic": "mov",
+              "operands": "dx, 1",
+              "targets": []
+            },
+            {
+              "at": "883B",
+              "mnemonic": "mov",
+              "operands": "dx, 2",
+              "targets": []
+            },
+            {
+              "at": "8846",
+              "mnemonic": "lcall",
+              "operands": "0, 0x5ac4",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_HelpKeyDown",
+          "segment": 1,
+          "entry": "0DE6",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "instructions": [
+            {
+              "at": "0DEC",
+              "mnemonic": "cmp",
+              "operands": "bx, 0x70",
+              "targets": []
+            },
+            {
+              "at": "0DF1",
+              "mnemonic": "push",
+              "operands": "0x10",
+              "targets": []
+            },
+            {
+              "at": "0E06",
+              "mnemonic": "mov",
+              "operands": "word ptr [0x10], ax",
+              "targets": [
+                "_bHelp"
+              ]
+            },
+            {
+              "at": "0E28",
+              "mnemonic": "push",
+              "operands": "3",
+              "targets": []
+            },
+            {
+              "at": "0E38",
+              "mnemonic": "cmp",
+              "operands": "bx, 0x1b",
+              "targets": []
+            },
+            {
+              "at": "0E44",
+              "mnemonic": "mov",
+              "operands": "word ptr [0x10], 0",
+              "targets": [
+                "_bHelp"
+              ]
+            },
+            {
+              "at": "0E58",
+              "mnemonic": "cmp",
+              "operands": "bx, 0x2e",
+              "targets": []
+            },
+            {
+              "at": "0E66",
+              "mnemonic": "mov",
+              "operands": "word ptr [0x10], ax",
+              "targets": [
+                "_bHelp"
+              ]
+            }
+          ]
         }
       ]
     },

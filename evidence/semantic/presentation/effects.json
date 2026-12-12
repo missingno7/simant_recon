@@ -3769,9 +3769,33 @@
       "win16_extra": [
         {
           "entry": "_YellowDeath",
-          "finding": "Medium structural Mac pairing exists. Per-cause variant alignment is open.",
           "coordinate": "1:7746",
-          "calls": []
+          "finding": "1:784E dispatches causes 1 and 2 through the common 78C9 S(5) call. Other variant sites at 7868, 7974, 79A2, 79D4, 7A06 and 7A4C.",
+          "calls": [
+            "_SRand1",
+            "_myBeginSong",
+            "_SpiderDialog",
+            "_LionDialog"
+          ]
+        },
+        {
+          "entry": "_SpiderDialog",
+          "coordinate": "1:673A",
+          "finding": "1:6853-6855 takes S(2) after DialogDone.",
+          "calls": [
+            "_DialogDone",
+            "_SRand1"
+          ]
+        },
+        {
+          "entry": "_EndGameDialog",
+          "coordinate": "1:6602",
+          "finding": "1:66A7-66C0 tests completion and the one-shot latch before S(2) + 10003.",
+          "calls": [
+            "_mySongIsDone",
+            "_SRand2",
+            "_myBeginSong"
+          ]
         }
       ],
       "mac": [
@@ -3779,8 +3803,20 @@
           "code": 10,
           "export": "54E8",
           "end": "5F78",
-          "finding": "Mac death arms use the same S range-5 draw for song variants with a different resource base and the spider dialog precedes the cause-1 song roll.",
+          "finding": "Causes 0, 1, 2 and 5 through 9 take S(5) + 20007. Optional spider and lion panels precede the corresponding draws.",
           "instructions": {
+            "55A8": [
+              "lea.l",
+              "$5b0e(pc), a1"
+            ],
+            "55AE": [
+              "adda.w",
+              "(a1, d0.w), a1"
+            ],
+            "55B2": [
+              "jmp",
+              "(a1)"
+            ],
             "55B8": [
               "move.w",
               "#$5, -(a7)"
@@ -3792,6 +3828,10 @@
             "55C0": [
               "addi.w",
               "#$4e27, d0"
+            ],
+            "55C6": [
+              "jsr",
+              "$35a(a5)"
             ],
             "55FE": [
               "jsr",
@@ -3805,6 +3845,14 @@
               "jsr",
               "$17a(a5)"
             ],
+            "5612": [
+              "addi.w",
+              "#$4e27, d0"
+            ],
+            "5644": [
+              "jsr",
+              "$5c98(pc)"
+            ],
             "5650": [
               "move.w",
               "#$5, -(a7)"
@@ -3812,6 +3860,10 @@
             "5654": [
               "jsr",
               "$17a(a5)"
+            ],
+            "5658": [
+              "addi.w",
+              "#$4e27, d0"
             ],
             "56DC": [
               "move.w",
@@ -3821,6 +3873,10 @@
               "jsr",
               "$17a(a5)"
             ],
+            "56E4": [
+              "addi.w",
+              "#$4e27, d0"
+            ],
             "5712": [
               "move.w",
               "#$5, -(a7)"
@@ -3828,7 +3884,62 @@
             "5716": [
               "jsr",
               "$17a(a5)"
+            ],
+            "571A": [
+              "addi.w",
+              "#$4e27, d0"
+            ],
+            "5748": [
+              "move.w",
+              "#$5, -(a7)"
+            ],
+            "574C": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "5750": [
+              "addi.w",
+              "#$4e27, d0"
+            ],
+            "577E": [
+              "move.w",
+              "#$5, -(a7)"
+            ],
+            "5782": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "5786": [
+              "addi.w",
+              "#$4e27, d0"
+            ],
+            "57B2": [
+              "move.w",
+              "#$5, -(a7)"
+            ],
+            "57B6": [
+              "jsr",
+              "$17a(a5)"
+            ],
+            "57BA": [
+              "addi.w",
+              "#$4e27, d0"
             ]
+          },
+          "jump_tables": {
+            "5B0E": {
+              "0": "55B4",
+              "1": "55F8",
+              "2": "563E",
+              "3": "5684",
+              "4": "56AE",
+              "5": "56D8",
+              "6": "570E",
+              "7": "5744",
+              "8": "577A",
+              "9": "57AE",
+              "10": "57E2"
+            }
           }
         },
         {
@@ -4071,7 +4182,7 @@
           "code": 5,
           "export": "361E",
           "end": "3F6E",
-          "finding": "The Mac payoff brings the yard window forward, sets yard mode and map plane to zero as needed, invokes its yard and swarm redraws, then times the picture and song loop on Toolbox TickCount. It uses the same +30 start, +600 timeout and +8 frame counts.",
+          "finding": "The Mac payoff brings the yard window forward, sets yard mode and map plane to zero as needed, invokes its yard and swarm redraws, then times the picture and song loop on Toolbox TickCount. It uses the same +30 start, +600 timeout and +8 frame counts. After timeout or dismissal Mac additionally draws S(8) per 16-pixel cell for a tile sweep before the final delay.",
           "instructions": {
             "3634": [
               "move.l",
@@ -4148,6 +4259,66 @@
             "37BC": [
               "moveq",
               "#$8, d4"
+            ],
+            "3826": [
+              "jsr",
+              "$262(a5)"
+            ],
+            "382C": [
+              "bne.b",
+              "$3838"
+            ],
+            "3834": [
+              "bhi.w",
+              "$3794"
+            ],
+            "389A": [
+              "moveq",
+              "#$10, d0"
+            ],
+            "38A4": [
+              "moveq",
+              "#$10, d0"
+            ],
+            "38AE": [
+              "jsr",
+              "$1ba(a5)"
+            ],
+            "38B2": [
+              "addi.w",
+              "#$310, d0"
+            ],
+            "38DC": [
+              ".byte",
+              "0xa8, 0xec"
+            ],
+            "38DE": [
+              "addi.w",
+              "#$10, d6"
+            ],
+            "38EA": [
+              "blt.b",
+              "$3892"
+            ],
+            "38F0": [
+              "jsr",
+              "$2c2(a5)"
+            ],
+            "38F6": [
+              "addi.w",
+              "#$fff0, d7"
+            ],
+            "38FE": [
+              "bge.b",
+              "$388e"
+            ],
+            "3900": [
+              "pea.l",
+              "$12c.w"
+            ],
+            "3904": [
+              "jsr",
+              "$272(a5)"
             ]
           }
         }
@@ -4526,6 +4697,142 @@
             "31F4": [
               "jsr",
               "$31c2(pc)"
+            ]
+          }
+        },
+        {
+          "code": 6,
+          "export": "0C60",
+          "end": "1088",
+          "finding": "On Yard hit index 4, Mac consumes S(4). Zero tries the rotating theme instead of the usual effect before changing the view.",
+          "instructions": {
+            "0EA4": [
+              "moveq",
+              "#$0, d7"
+            ],
+            "0EA6": [
+              "lea.l",
+              "-$40b4(a5), a4"
+            ],
+            "0EB2": [
+              "jsr",
+              "$41a(a5)"
+            ],
+            "0EBA": [
+              "beq.b",
+              "$f0a"
+            ],
+            "0EBC": [
+              "cmpi.w",
+              "#$4, d7"
+            ],
+            "0EC0": [
+              "bne.b",
+              "$ed0"
+            ],
+            "0EC2": [
+              "jsr",
+              "$1aa(a5)"
+            ],
+            "0EC8": [
+              "bne.b",
+              "$ed0"
+            ],
+            "0ECA": [
+              "jsr",
+              "$84a(a5)"
+            ],
+            "0ECE": [
+              "bra.b",
+              "$ede"
+            ],
+            "0ED8": [
+              "jsr",
+              "$362(a5)"
+            ],
+            "0EDE": [
+              "cmpi.w",
+              "#$1, d7"
+            ],
+            "0F00": [
+              "jsr",
+              "$33e(pc)"
+            ],
+            "0F0E": [
+              "cmpi.w",
+              "#$5, d7"
+            ]
+          }
+        },
+        {
+          "code": 6,
+          "export": "1088",
+          "end": "1438",
+          "finding": "Off the yard plane, Map hit index 0 takes S(8) and on zero takes S(2) for song 10006 or 10007 before switching to plane 0. Both draws precede the song option check.",
+          "instructions": {
+            "10AC": [
+              "tst.w",
+              "-$3722(a5)"
+            ],
+            "10B0": [
+              "bne.b",
+              "$10c2"
+            ],
+            "10B8": [
+              "jsr",
+              "$e5e(pc)"
+            ],
+            "114A": [
+              "moveq",
+              "#$0, d6"
+            ],
+            "115A": [
+              "pea.l",
+              "-$4154(a0)"
+            ],
+            "1162": [
+              "jsr",
+              "$41a(a5)"
+            ],
+            "116A": [
+              "beq.w",
+              "$140c"
+            ],
+            "1176": [
+              "jsr",
+              "$362(a5)"
+            ],
+            "1182": [
+              "move.w",
+              "d6, d0"
+            ],
+            "1184": [
+              "beq.b",
+              "$118e"
+            ],
+            "118E": [
+              "jsr",
+              "$1ba(a5)"
+            ],
+            "1194": [
+              "bne.b",
+              "$11aa"
+            ],
+            "119A": [
+              "jsr",
+              "$192(a5)"
+            ],
+            "119E": [
+              "addi.w",
+              "#$2716, d0"
+            ],
+            "11A4": [
+              "jsr",
+              "$35a(a5)"
+            ],
+            "11AC": [
+              "jsr",
+              "$546(pc)"
             ]
           }
         }

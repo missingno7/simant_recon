@@ -3,6 +3,8 @@
 Each verifier checks its own citations (path, line, anchor text) and coverage; a source
 change that moves or renames a cited line must refresh the registry in the same change.
 """
+import json
+import struct
 import subprocess
 import sys
 import unittest
@@ -88,6 +90,20 @@ class SemanticEvidence(unittest.TestCase):
         extra = ['--win-root', str(win16)] if (win16 / 'src/recovery.json').is_file() else []
         result = run(ROOT / 'evidence/semantic/mac/verify.py', *extra)
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
+    def test_mac_speed_table_matches_dos_delays(self):
+        # The Mac verifier binds these big-endian A5 words to DATA/ZERO.
+        # Check the shared offsets independently of either host's tick rate.
+        root = ROOT / 'evidence/semantic'
+        mac = json.loads((root / 'mac/differences.json').read_text(encoding='utf-8'))
+        schedule = json.loads((root / 'execution-model/schedule.json').read_text(encoding='utf-8'))
+        admission = next(r for r in mac['records'] if r['id'] == 'step-admission')
+        table, = (g for site in admission['mac'] for g in site.get('globals', [])
+                  if g['a5'] == -0x423e)
+        speed = next(r for r in schedule['outer_loop'] if r['id'] == 'speeds')
+        delays = {item['value']: item['mac_ticks'] for item in speed['entries']}
+        self.assertEqual(struct.unpack('>h4h', bytes.fromhex(table['hex'])),
+                         (1, *(delays[i] for i in range(4))))
 
     def test_adjacency_classification(self):
         result = run(ROOT / 'evidence/semantic/adjacency/verify.py')

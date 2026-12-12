@@ -114,9 +114,10 @@ at the relevant draw; advancing the clock alone does not make them expire.
 Win16 keeps the admitted step's relative ordering, phase masks, pause-walk
 exception, RNG recurrences and many local view/deadline rules. Its root
 timer ID 0 requests 17 ms when active and 170 ms when deactivated. The
-callback drains queued timer messages into credits and permits bounded
-repeat passes. The reviewed exit conditions include two extra credits with
-three passes, three extra credits, a left press or loss of the root window.
+callback drains queued timer messages into credits. With fewer than two
+extra credits there is [no fixed pass limit](cross-version-timing.md#pacing).
+It exits on two extra credits with at least three passes, three or more extra
+credits, a left press or loss of the root window.
 Modal pumps may dispatch timers unless suspended. Its speed
 thresholds are callback credits (6, 2, 0, −1); Fast schedules every second
 redraw phase, Ultra every fourth, subject to window and activation gates.

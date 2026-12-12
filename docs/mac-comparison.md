@@ -9,8 +9,10 @@ regarded a shared edge case as a bug.
 The [comparison registry](../evidence/semantic/mac/differences.json) gives
 DOS source extents, Win16 MAPSYM entries and disassembly, and Macintosh CODE
 resource offsets for every row. The entry names in this document follow
-DOS. Mac names are correspondence labels. The 163 records comprise 149
-identical rules, 11 algorithm differences and three constant differences.
+DOS. Mac names are correspondence labels. The 166 records comprise 149
+identical rules, 14 algorithm differences and three constant differences.
+The [timing comparison](cross-version-timing.md) covers step admission,
+song service and birth waits.
 Each verdict covers its stated operation on equivalent inputs. The
 comparison is static. Scheduled traces also depend on inputs, clocks,
 resource contents and both random streams.
