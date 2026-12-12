@@ -1,0 +1,105 @@
+{
+  "profile": "logical-v2",
+  "description": "Use Map modifiers on both ant colours and food, then Mystery. Create both queens, populate the Yard, drain both colonies and follow the outcome to the chooser.",
+  "steps": 128,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "map"
+    },
+    {
+      "command": "cheat",
+      "after_step": 2,
+      "name": "add_ants",
+      "color": "black"
+    },
+    {
+      "command": "cheat",
+      "after_step": 3,
+      "name": "add_ants",
+      "color": "red"
+    },
+    {
+      "command": "cheat",
+      "after_step": 4,
+      "name": "remove_ants",
+      "color": "black"
+    },
+    {
+      "command": "cheat",
+      "after_step": 5,
+      "name": "remove_ants",
+      "color": "red"
+    },
+    {
+      "command": "cheat",
+      "after_step": 6,
+      "name": "add_food"
+    },
+    {
+      "command": "cheat",
+      "after_step": 7,
+      "name": "remove_food"
+    },
+    {
+      "command": "cheat",
+      "after_step": 8,
+      "name": "mystery"
+    },
+    {
+      "command": "cheat",
+      "after_step": 10,
+      "name": "create_black_queen"
+    },
+    {
+      "command": "cheat",
+      "after_step": 11,
+      "name": "create_red_queen"
+    },
+    {
+      "command": "cheat",
+      "after_step": 12,
+      "name": "black_yard_population"
+    },
+    {
+      "command": "cheat",
+      "after_step": 13,
+      "name": "mixed_yard_population"
+    },
+    {
+      "command": "cheat",
+      "after_step": 14,
+      "name": "kill_red_colony"
+    },
+    {
+      "command": "cheat",
+      "after_step": 15,
+      "name": "kill_black_colony"
+    },
+    {
+      "command": "new_game",
+      "after_step": 127,
+      "game": "quick",
+      "on_game_over": true
+    }
+  ]
+}

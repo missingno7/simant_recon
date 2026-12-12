@@ -25,7 +25,7 @@ def check_difference(out):
         raise ValueError(f"{out.parent.name} {out.name} first difference {result['first_difference']}")
 
 
-def run_case(scenario, observer, report, work, destination):
+def run_case(scenario, observer, report, work, destination, cited_sites):
     case = scenario.stem
     records = {}
     for lane, build in (("original", None), ("repeat", None), ("canonical", report)):
@@ -35,11 +35,14 @@ def run_case(scenario, observer, report, work, destination):
         with (out.parent / (lane + ".log")).open("w") as log, contextlib.redirect_stdout(log):
             try:
                 receipt = semantic.record(out, semantic=scenario, observer=observer,
-                                          build_report=build, sound_off=True, logical=True)
+                                          build_report=build, sound_off=True, logical=True, cited_sites=cited_sites)
             except ValueError:
                 check_difference(out)
                 raise
         records[lane] = receipt
+        if lane == "repeat" and (not receipt.get("line_hits") or
+                                 receipt["line_hits"] != records["original"]["line_hits"]):
+            raise ValueError(f"{case} original statement hits differ on repeat or are missing")
         if lane == "repeat" and capture.sha(out / "guest/logical-hits.log") != capture.sha(
                 out.parent / "original/guest/logical-hits.log"):
             raise ValueError(f"{case} original first hits differ on repeat")
@@ -52,7 +55,7 @@ def run_case(scenario, observer, report, work, destination):
     ref = records["original"]
     summary = {k: ref[k] for k in ("steps", "passes", "first_tick", "last_tick", "ticks", "pump_counts",
                                    "visibility", "hypothesis_violations", "command_stream_sha256",
-                                   "schedule_sha256", "snapshots_sha256", "invariants_sha256")}
+                                   "schedule_sha256", "snapshots_sha256", "invariants_sha256", "line_hits_sha256")}
     summary["lanes"] = {name: {"target": record["target"], "snapshots_sha256": record["snapshots_sha256"],
                                "logical_trace_sha256": record["logical_trace_sha256"]}
                         for name, record in records.items()}
@@ -75,7 +78,8 @@ def run_case(scenario, observer, report, work, destination):
 def digests(summary):
     """Keep only reproducible checks, without paths or recorded original state."""
     return {name: {**{k: row[k] for k in ("steps", "command_stream_sha256", "snapshots_sha256",
-                                          "schedule_sha256", "invariants_sha256", "original_hits_sha256")},
+                                          "schedule_sha256", "invariants_sha256", "original_hits_sha256",
+                                          "line_hits_sha256")},
                    "logical_trace_sha256": row["lanes"]["original"]["logical_trace_sha256"]}
             for name, row in summary["cases"].items()}
 
@@ -104,13 +108,21 @@ def main():
                    original_sha256=capture.sha(capture.ROOT / "assets/SIMANT.EXE"),
                    canonical_sha256=build["sha256"],
                    observer_sha256=observer["sha256"], input_hashes=inputs, cases={})
+    sites = tuple(logical_hits.cited_sites())
+    print(f"{len(sites)} cited statement sites before overlay filtering", flush=True)
     for path in sorted(CASES.glob("*.json")):
-        summary["cases"][path.stem] = run_case(path, args.observer, args.build_report, work, destination)
+        summary["cases"][path.stem] = run_case(path, args.observer, args.build_report, work, destination, sites)
         capture.write_json(work / "results.json", summary)
     if not summary["cases"]:
         parser.error("Missing logical-v2 scenarios")
     if args.write_expected:
-        EXPECTED.write_text(json.dumps(digests(summary), indent=2) + "\n", encoding="utf-8", newline="\n")
+        current = digests(summary)
+        if EXPECTED.exists():
+            for name, previous in json.loads(EXPECTED.read_text()).items():
+                for key, value in previous.items():
+                    if current.get(name, {}).get(key) != value:
+                        raise ValueError(f"Refusing to overwrite {name} {key}, see {work / 'results.json'}")
+        EXPECTED.write_text(json.dumps(current, indent=2) + "\n", encoding="utf-8", newline="\n")
     elif digests(summary) != json.loads(EXPECTED.read_text()):
         raise ValueError(f"Logical results differ from {EXPECTED}, see {work / 'results.json'}")
     capture.write_json(destination / "results.json", summary)

@@ -196,6 +196,11 @@ def check_scenarios(directory, index, component, manifest, validator):
             require(summary[key] == receipt[key], f"{name} {key} differs")
         require(summary["original_hits_sha256"] == component["files"][f"{name}/logical-hits.log"],
                 f"{name} logical-hits.log differs")
+        if "line_hits_sha256" in summary:
+            tape = receipt.get("line_hits")
+            require(isinstance(tape, str) and tape and tape.isascii()
+                    and hashlib.sha256(tape.encode("ascii")).hexdigest() == summary["line_hits_sha256"],
+                    f"{name} statement hits differ")
         require(set(fields.values()) - {"logical_trace_sha256"} <= summary.keys(), f"{name} missing digest")
         for filename, key in fields.items():
             require(receipt[key] == component["files"][f"{name}/{filename}"], f"{name} {filename} differs")
@@ -325,6 +330,7 @@ def vector_identity(frame, directory):
 
 def scenario_identity():
     from dos import run
+    from oracle.logical_hits import INPUTS
     lock = read(ROOT / "layout/oracle.lock.json")
     resources = {}
     for name in run.RESOURCES:
@@ -341,7 +347,7 @@ def scenario_identity():
         files.add(f"oracle/{module}.py")
     for module in ("ideal_build", "build_observer", "audio_bindings", "modifier_reads", "sound_off", "event_context"):
         files.add(f"portable/tests/acceptance/{module}.py")
-    return identity("scenarios-v2", files, resources)
+    return identity("scenarios-v2", files | set(INPUTS), resources)
 
 
 def reusable(name, expected, old, revision):

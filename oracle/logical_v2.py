@@ -1,6 +1,7 @@
 """Bind logical-v2 game boundaries separately in the original and canonical DOS images."""
 import argparse
 from collections import Counter
+from functools import cache
 import json
 from pathlib import Path
 import re
@@ -18,6 +19,12 @@ GAMES = ("tutorial", "quick", "full", "experimental")
 TOOLS = ("wall", "dig", "ant", "food", "scent", "kill")
 INTERACTIONS = {"pick_up": 1, "drop": 1, "attack": 3, "request_food": 4}
 PLAYER_KEYS = {"queen_become_worker": "2", "exchange_begin_or_cancel": "x"}
+SPIDER_KEYS = {"spider_target_begin_or_cancel": (ord("1"), 0),
+               "spider_hunt_toggle": (ord("2"), 7), "spider_laser_toggle": (0x824, 8)}
+PATCHES = ("place_queen", "select_patch", "transfer_patch", "relocate_after_death")
+WEIGHTS = ("behavior_weights", "caste_weights")
+WARNINGS = ("player_health_warning", "colony_health_warning")
+MAP_CHEATS = {"add_ants": 5, "remove_ants": 13, "add_food": 4, "remove_food": 12}
 PLANES = ("yard", "surface", "black_nest", "red_nest")
 YARD = ("yard", "house", "strategic", "graphic")
 SCENTS = ("black_nest_scent", "black_trail_scent", "red_nest_scent", "red_trail_scent", "alarm_scent")
@@ -39,6 +46,15 @@ def ids():
     return result
 
 
+@cache
+def cheat_rows():
+    """Use catalogue identities. The guest supplies the actual four key bytes."""
+    catalogue = json.loads((ROOT / "evidence/semantic/commands/catalogue.json").read_text())
+    return {entry["id"].removeprefix("cheat."): int(match[1])
+            for entry in catalogue["commands"] if entry["id"].startswith("cheat.")
+            if (match := re.search(r"cheat_code_table row (\d+);", entry["availability"]["rule"]))}
+
+
 def code(cmd, constants):
     kind = cmd["command"]
 
@@ -53,17 +69,34 @@ def code(cmd, constants):
         return constants["OBJ_SCENARIO_QUICK_GAME"]
     if kind in PLAYER_KEYS:
         return ord(PLAYER_KEYS[kind])
+    if kind in SPIDER_KEYS:
+        return SPIDER_KEYS[kind][0]
+    if kind in WARNINGS and type(cmd["percent"]) is int and 0 < cmd["percent"] <= 100:
+        return 17 + WARNINGS.index(kind)
+    if kind == "cheat":
+        name = cmd["name"]
+        if name == "mystery":
+            return constants["OBJ_MAP_MYSTERY"]
+        if name in MAP_CHEATS and cmd.get("color", "black") in ("black", "red"):
+            return constants["OBJ_MAP_YELLOW_ANT"]
+        if name in cheat_rows():
+            return cheat_rows()[name]
     if kind == "focus_player":
         return 11  # ProcEditEvent -> GotoMyAnt
     if kind == "mating_flight":
         return constants["OBJ_YARD_MATING"]
-    if kind in ("place_queen", "transfer_patch") and all(type(cmd[k]) is int and 0 <= cmd[k] < size
+    if kind == "queen_placement_mode" and cmd["mode"] in ("place", "drop"):
+        return constants[f'OBJ_YARD_{cmd["mode"].upper()}_QUEEN_MODE']
+    if kind in PATCHES and all(type(cmd[k]) is int and 0 <= cmd[k] < size
                                                          for k, size in (("x", 12), ("y", 16))):
         return constants["OBJ_YARD_PLACE_QUEEN" if kind == "place_queen" else "OBJ_YARD_VIEWPORT"]
     if kind in ("save", "load") and cmd["path"] == "A.ANT":
         return menu(kind, ("save", "load"))
-    if kind == "caste_weights" and cmd["weights"] == [65535, 0, 0] and all(type(v) is int for v in cmd["weights"]):
-        return constants["OBJ_CASTE_TRIANGLE"]
+    if kind in WEIGHTS:
+        weights = cmd["weights"]
+        if (isinstance(weights, list) and len(weights) == 3 and
+                all(type(v) is int and 0 <= v <= 65535 for v in weights) and sum(weights) == 65535):
+            return constants["OBJ_" + kind.split("_")[0].upper() + "_TRIANGLE"]
     if kind == "speed":
         return menu(cmd["speed"], SPEEDS)
     if kind == "plane":
@@ -82,11 +115,15 @@ def code(cmd, constants):
             return first + cmd["preset"]
     if kind == "recruit" and type(cmd["count"]) is int and cmd["count"] == 1000:
         return constants["EVENT_SCAN_RECRUIT_THOUSAND_SHORTCUT"]
-    if kind == "tool" and cmd["tool"] in TOOLS:
-        return 7  # ProcEditEvent -> EditToolsMenu
+    if kind == "tool" and cmd["tool"] in ("magnify", *TOOLS):
+        sub = cmd.get("subtype")
+        if sub is None or (type(sub) is int and cmd["tool"] != "magnify" and
+                           0 <= sub <= (4 if cmd["tool"] == "scent" else 1)):
+            return 7  # ProcEditEvent -> EditToolsMenu
     if kind == "close" and cmd["window"] in ("map", "history", "yard"):
         return events.WINDOWS[cmd["window"]]
-    if kind in ("walk", "dig", "experiment", "exchange", *INTERACTIONS) and all(type(cmd[k]) is int and 0 <= cmd[k] < size
+    if kind in ("walk", "dig", "experiment", "exchange", "spider_walk", "spider_target",
+                *INTERACTIONS) and all(type(cmd[k]) is int and 0 <= cmd[k] < size
                                          for k, size in (("x", 128), ("y", 64))):
         return 4  # ProcEditEvent's Edit viewport selection
     raise ValueError(f"Unsupported logical-v2 command {cmd}")
@@ -111,16 +148,21 @@ def prepare(scenario):
     fields = {"speed": {"speed"}, "plane": {"plane"}, "map_mode": {"mode"},
               "open": {"window"}, "close": {"window"}, "pause": set(), "silly": set(),
               "behavior": {"preset"}, "caste": {"preset"}, "recruit": {"count"}, "tool": {"tool"},
-              "caste_weights": {"weights"}, "mating_flight": set(),
+              "queen_placement_mode": {"mode"}, "mating_flight": set(), "cheat": {"name"},
               "save": {"path"}, "load": {"path", "discard"}, "new_game": {"game", "on_game_over"},
-              "place_queen": {"x", "y"}, "transfer_patch": {"x", "y"}}
-    fields.update(dict.fromkeys((*PLAYER_KEYS, "focus_player"), set()))
-    fields.update(dict.fromkeys(("walk", "dig", "experiment", "exchange", *INTERACTIONS), {"x", "y"}))
+              **dict.fromkeys(WEIGHTS, {"weights"}), **dict.fromkeys(WARNINGS, {"percent"})}
+    fields.update(dict.fromkeys((*PLAYER_KEYS, *SPIDER_KEYS, "focus_player"), set()))
+    fields.update(dict.fromkeys(("walk", "dig", "experiment", "exchange", "spider_walk", "spider_target",
+                                *PATCHES, *INTERACTIONS), {"x", "y"}))
     selected = None
     files = []
-    for cmd in commands[1:]:
+    for index, cmd in enumerate(commands[1:], 1):
         kind = cmd.get("command")
+        if kind == "cheat":
+            fields[kind] = {"name", "color"} if cmd.get("name") in ("add_ants", "remove_ants") else {"name"}
         allowed = {"command", "after_step", "idle_passes"} | fields.get(kind, set())
+        if kind == "tool":
+            allowed.add("subtype")
         if kind == "open" and cmd.get("window") == "yard":
             allowed.add("mode")
         if kind not in fields or set(cmd) - allowed or not fields[kind] <= cmd.keys() or "after_step" not in cmd:
@@ -132,8 +174,12 @@ def prepare(scenario):
         code(cmd, constants)
         if kind == "new_game" and (cmd is not commands[-1] or when != (n - 1, 0)):
             raise ValueError("The end-game chooser must be armed on the final pass")
-        if kind in ("mating_flight", "queen_become_worker", "place_queen", "transfer_patch") and commands[0]["game"] != "full":
+        if kind in ("mating_flight", "queen_become_worker", "queen_placement_mode", *PATCHES) and commands[0]["game"] != "full":
             raise ValueError(f"{kind} requires Full Game")
+        if kind.startswith("spider_") and commands[0]["game"] == "experimental":
+            raise ValueError("Spider control requires a player")
+        if kind == "relocate_after_death" and any(c.get("after_step") == when[0] for c in commands[index+1:]):
+            raise ValueError("Arm relocation last at this step")
         if kind in ("save", "load"):
             if ((kind == "save" and files) or
                     (kind == "load" and (files != ["save"] or cmd["discard"] is not True))):
@@ -162,7 +208,7 @@ def far_symbols(build_report):
     return result
 
 
-def bind(scenario, memory, base, image, build_report):
+def bind(scenario, memory, base, image, build_report, cited_sites=()):
     profile = json.loads(PROFILE.read_text())
     addresses = image.binding.addresses
     offsets = struct.unpack_from("<4h", memory, base + addresses["game_speed_delay_table"])
@@ -213,6 +259,7 @@ def bind(scenario, memory, base, image, build_report):
              "setLine": far("list_set_line_selected"), "fileList": constants["OBJ_FILE_SELECT_LIST"],
              "fileWindow": constants["WIN_FILE_SELECT"], "acceptFile": constants["OBJ_FILE_SELECT_ACCEPT"],
              "yardViewport": constants["OBJ_YARD_VIEWPORT"],
+             "getRect": far("win_GetObjRect"), "setProx": far("_win_SetProxItem"),
              "quick": constants["OBJ_SCENARIO_" + choice], "patch": constants["OBJ_YARD_PATCH"],
              "toolMenu": constants["WIN_EXPERIMENT_TOOLS_MENU"],
              "firstTool": constants["OBJ_EXPERIMENT_TOOLS_MENU_FIRST_TOOL"],
@@ -225,7 +272,10 @@ def bind(scenario, memory, base, image, build_report):
                 "FlyAwayB", "casteVerts", "IdealCaste", "ui_pending_menu_item", "gGameNeedsSaving",
                 "map_viewport_rect", "yard_screen_origin", "QueenStorageB", "CurYardPnt", "YMapPnt",
                 "gfx_screen_width_pixels", "kbd_pointer_suppressed", "text_entry_pending_key",
-                "BlackWon", "IsGameOver"):
+                "BlackWon", "IsGameOver", "HouseColonies", "ForSaleState", "ColonyTotalRed",
+                "YMapPopB", "LayDownQueenMode", "modeVerts", "modeLevels",
+                "casteLevels", "ExpSubStates", "MeWarnHealth", "BlkWarnHealth", "cheat_key_count",
+                "cheat_code_table", "Starg", "StargLife", "SMode", "MeSMode", "SuserX", "SuserY"):
         if key not in extra:
             extra[key] = base + addresses[key]
     rows = ["LOGICAL " + " ".join(map(str, scenario["seeds"]["startup_ticks"]))]
@@ -260,6 +310,9 @@ def bind(scenario, memory, base, image, build_report):
     site(seeds["SeedRRand"], "seedR", "SeedRRand")
     site(linear("timer_input_interrupt"), "irq", "INT08")
     site(linear("list_replace_text"), "files", "list_replace_text")
+    for name, effect in (("KillSomeAnts", 13), ("AddSomeAnts", 5), ("SubtractFood", 12),
+                         ("AddFood", 4), ("MysteryButton", "MysteryButton")):
+        site(linear(name), "map-effect", str(effect))
     site(base + image.step_return, "step", "DoAntSim")
     site(linear("DrawSpider"), "spider", "DrawSpider")
     site(decode.instructions(memory, linear("BalloonIsVisible"))[-1].address,
@@ -268,18 +321,34 @@ def bind(scenario, memory, base, image, build_report):
         site(linear(name), "poll", name)
     if build_report is None:
         from .logical_hits import probes
-        rows.extend(probes(raw, claims, base, addresses))
+        rows.extend(probes(raw, claims, base, addresses, cited_sites))
     for cmd in scenario["commands"][1:]:
         kind = "map" if cmd["command"] == "open" and cmd["window"] == "map" else cmd["command"]
-        x = cmd.get("x", 0)
+        x, y = cmd.get("x", 0), cmd.get("y", 0)
         if kind in INTERACTIONS:
             kind = "interact"
         elif kind == "tool":
-            x = TOOLS.index(cmd["tool"]) + 1
+            x = ("magnify", *TOOLS).index(cmd["tool"])
+            if cmd.get("subtype") is not None:
+                y = constants[f'WIN_{cmd["tool"].upper()}_TOOL_MENU'] + 2 + cmd["subtype"]
+        elif kind in SPIDER_KEYS:
+            x = SPIDER_KEYS[kind][1]
+            kind = "spider_key"
+        elif kind in WARNINGS:
+            x = cmd["percent"]
+        elif kind in WEIGHTS:
+            x, y, _ = cmd["weights"]
+        elif kind == "queen_placement_mode":
+            x = int(cmd["mode"] == "drop")
+        elif kind == "cheat" and cmd["name"] in MAP_CHEATS:
+            kind = "map_cheat"
+            x, y = MAP_CHEATS[cmd["name"]], int(cmd.get("color") == "black")
+        elif kind == "cheat" and cmd["name"] == "mystery":
+            kind = "mystery"
         elif kind in ("behavior", "caste"):
             x = 3 if cmd["preset"] == "automatic" else cmd["preset"]
         rows.append(f'AT {cmd["after_step"]} {cmd.get("idle_passes", 0)} {kind} '
-                    f'{code(cmd, constants)} {x} {cmd.get("y", 0)}')
+                    f'{code(cmd, constants)} {x} {y}')
     return "\n".join(rows + ["END", ""])
 
 
@@ -306,11 +375,25 @@ def command_result(cmd, before, state):
         return state["CurGameType"] == 3 and state["windows"][0] == "edit"
     if kind in ("behavior", "caste"):
         return state["windows"][0] == kind
-    if kind == "caste_weights":
-        return state["windows"][0] == "caste"
+    if kind in WEIGHTS:
+        return state["windows"][0] == kind.split("_")[0]
+    if kind in WARNINGS:
+        return state["windows"][0] == "edit"
+    if kind == "cheat":
+        return (before["windows"][0] == "map" if cmd["name"] in (*MAP_CHEATS, "mystery")
+                else before["CurGameType"] == state["CurGameType"])
+    if kind == "spider_target_begin_or_cancel":
+        return ((before["CurGameTool"] == -1 and state["CurGameTool"] == 11 and state["GamePaused"] == 1)
+                or (before["CurGameTool"] == 11 and state["CurGameTool"] == -1))
+    if kind == "spider_target":
+        return before["CurGameTool"] == 11 and state["CurGameTool"] == -1
+    if kind in (*SPIDER_KEYS, "spider_walk"):
+        return before["CurGameType"] != 3 and state["CurGameTool"] == before["CurGameTool"]
     if kind in ("save", "load"):
         return kind == "save" or state["GamePaused"] == 1
-    if kind in ("mating_flight", "place_queen", "transfer_patch"):
+    if kind == "relocate_after_death":
+        return state["CurGameType"] == 2 and not state["GamePaused"]
+    if kind in ("mating_flight", "queen_placement_mode", *PATCHES):
         return state["windows"][0] == "yard" and state["CurGameType"] == 2
     if kind == "recruit":
         return state["CurGameType"] != 3 and cmd["count"] == 1000
@@ -381,11 +464,27 @@ def schedule(scenario, trace):
             require(quick is None and values == [now] and
                     ticks == {"IBMInitStuff+3bd": 72, "ShowIntro+249": 720, "PictureDialog+18f": 270})
             quick = now
+        elif tag == "X":
+            step, number, t, x, y = values
+            require(applied and commands[len(applied)-1]["command"] == "relocate_after_death"
+                    and "selection_tick" not in applied[-1] and step == completed
+                    and number == len(passes) == applied[-1]["pass"] and t == now)
+            cmd = commands[len(applied)-1]
+            require((x, y) == (cmd["x"], cmd["y"]))
+            applied[-1]["selection_tick"] = now
+        elif tag == "G":
+            step, number, t, house, sale, red, score = values
+            require(applied and commands[-1]["command"] == "new_game" and "victory" not in applied[-1]
+                    and completed == step == scenario["steps"] - 1 and number == len(passes) and now == t
+                    and initial["CurGameType"] == GAMES.index("full") and sale and red == 0)
+            applied[-1]["victory"] = dict(house_colonies=house, for_sale=sale, red_colonies=red,
+                                          score=score, score_tick=t)
         elif tag == "W":
             step, number, t, game, won = values
             require(applied and commands[-1]["command"] == "new_game" and "outcome" not in applied[-1]
                     and completed == step == scenario["steps"] - 1 and number == len(passes) and now == t
                     and game == initial["CurGameType"] and won in (0, 1))
+            require(("victory" in applied[-1]) == (game == GAMES.index("full") and bool(won)))
             applied[-1]["outcome"] = dict(chooser_tick=t, black_won=bool(won))
         elif tag == "H":
             require(quick is not None and not passes and initial is None)
@@ -414,6 +513,9 @@ def schedule(scenario, trace):
         elif tag == "E":
             row = passes[-1]
             require(values[1] == len(passes) and row["run"] and "step" not in row and "final" not in row)
+            if (applied and applied[-1]["pass"] == len(passes) and
+                    commands[len(applied)-1]["command"] == "relocate_after_death"):
+                require("selection_tick" in applied[-1])
             current = state(values)
             completed += 1
             if completed == scenario["steps"] and commands and commands[-1]["command"] == "new_game":
@@ -469,7 +571,10 @@ def verify(scenario, out):
     hard = [k for k in failed if result["checks"][k]["scope"] != "hypothesis"]
     if hard or result["observations"] != scenario["steps"]:
         raise ValueError(f"Failed snapshot checks {hard}, see {out / 'invariants.json'}")
-    return dict(clock_contract="logical-v2", scenario=scenario, profile_sha256=capture.sha(PROFILE),
+    lines = out / "guest/logical-lines.log"
+    supplemental = (dict(line_hits=lines.read_bytes().decode("ascii"), line_hits_sha256=capture.sha(lines))
+                    if lines.is_file() else {})
+    return dict(**supplemental, clock_contract="logical-v2", scenario=scenario, profile_sha256=capture.sha(PROFILE),
                 logical_trace_sha256=capture.sha(trace), schedule_sha256=capture.sha(out / "schedule.json"),
                 invariants_sha256=capture.sha(out / "invariants.json"), hypothesis_violations=failed,
                 passes=len(log["passes"]), first_tick=steps[0]["snapshot"], last_tick=steps[-1]["snapshot"],

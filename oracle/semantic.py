@@ -145,7 +145,7 @@ def decode_frames(image, base, plan, out, guest, steps, full_every):
 def record(out, *, semantic, observer, build_report=None, saved_game=None, cycles=None,
            host_seconds=None, max_steps=10000, full_every=256, seeds=None, sound_off=False,
            restore_checkpoint=None, omit_checkpoint_fields=(), checkpoint_machine_step=None,
-           clock_case=None, logical=False):
+           clock_case=None, logical=False, cited_sites=()):
     capture.hidden_desktop.install()
     out = capture.run.observation_path(out)
     observer_receipt = json.loads(observer.read_text())
@@ -247,7 +247,7 @@ def record(out, *, semantic, observer, build_report=None, saved_game=None, cycle
         if seeds is not None:
             specification += f"SEED {base + image.step_entry:X} {seeds[0]:X} {seeds[1]:X}\n"
         if logical:
-            specification += logical_v2.bind(scenario, memory, base, image, build_report)
+            specification += logical_v2.bind(scenario, memory, base, image, build_report, cited_sites)
         if clock_case is not None:
             software_address, width = image.binding.runtime["software_tick"]
             if width != 4:

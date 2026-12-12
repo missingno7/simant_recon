@@ -1,0 +1,104 @@
+{
+  "profile": "logical-v2",
+  "description": "Raise a mating flight, found a colony at (8,5), select it, switch between drop and place, then transfer there from the Yard.",
+  "steps": 980,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "full"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "pick_up",
+      "after_step": 1,
+      "x": 31,
+      "y": 33
+    },
+    {
+      "command": "plane",
+      "after_step": 6,
+      "plane": "black_nest"
+    },
+    {
+      "command": "dig",
+      "after_step": 7,
+      "x": 33,
+      "y": 11
+    },
+    {
+      "command": "dig",
+      "after_step": 30,
+      "x": 29,
+      "y": 12
+    },
+    {
+      "command": "queen_become_worker",
+      "after_step": 55
+    },
+    {
+      "command": "open",
+      "after_step": 85,
+      "window": "caste"
+    },
+    {
+      "command": "caste_weights",
+      "weights": [
+        65535,
+        0,
+        0
+      ],
+      "after_step": 86
+    },
+    {
+      "command": "open",
+      "after_step": 360,
+      "window": "yard",
+      "mode": "strategic"
+    },
+    {
+      "command": "mating_flight",
+      "after_step": 730
+    },
+    {
+      "command": "place_queen",
+      "after_step": 905,
+      "x": 8,
+      "y": 5
+    },
+    {
+      "command": "select_patch",
+      "after_step": 907,
+      "x": 8,
+      "y": 5
+    },
+    {
+      "command": "queen_placement_mode",
+      "after_step": 908,
+      "mode": "drop"
+    },
+    {
+      "command": "queen_placement_mode",
+      "after_step": 909,
+      "mode": "place"
+    },
+    {
+      "command": "transfer_patch",
+      "after_step": 916,
+      "x": 8,
+      "y": 5
+    }
+  ]
+}

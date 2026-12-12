@@ -157,6 +157,17 @@ class Handoff(unittest.TestCase):
         files[file] = write(self.root / "scenarios-v2" / file, {"changed": True})
         self.assertIn("schedule.json differs", self.run_cli())
 
+    def test_statement_tape_must_match_its_summary(self):
+        part = self.parts["scenarios-v2"]
+        base = self.root / "scenarios-v2"
+        receipt = h.read(base / "example/receipt.json")
+        results = h.read(base / "results.json")
+        receipt["line_hits"] = "0 line:src/a.c:7:root:10\n"
+        results["cases"]["example"]["line_hits_sha256"] = receipt["line_hits_sha256"] = "0" * 64
+        part["files"]["results.json"] = write(base / "results.json", results)
+        part["files"]["example/receipt.json"] = write(base / "example/receipt.json", receipt)
+        self.assertIn("statement hits differ", self.run_cli())
+
     def test_reuse_requires_source_inputs_and_output(self):
         name = "scenarios-v2"
         part = self.parts[name]

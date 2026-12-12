@@ -491,8 +491,16 @@ class SemanticExport(unittest.TestCase):
             for hit in dos:
                 self.assertEqual(hit['level'], 3)
                 case = observed[hit['case_id']]
-                self.assertEqual(hit['receipt'], case['receipt'])
-                if row['kind'] == 'function':
+                statement = row['kind'] in ('transition', 'schedule')
+                self.assertEqual(hit['receipt'], case['line_receipt' if statement else 'receipt'])
+                if statement:
+                    self.assertEqual(hit['scope'], 'cited_lines')
+                    label = hit['label']
+                    line, = hit['executed_lines']
+                    self.assertIn(label, case['statements'][line['path'], line['line']])
+                    self.assertTrue(any(ref['direct'] and ref['path'] == line['path']
+                                        and ref['line'] == line['line'] for ref in row['source_citations']))
+                elif row['kind'] == 'function':
                     self.assertEqual(hit['scope'], 'function')
                     label = 'fn:' + row['functions'][0]
                 elif row['kind'] == 'random_draw':

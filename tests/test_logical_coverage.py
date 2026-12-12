@@ -1,15 +1,30 @@
 """Evidence controls for original logical-v2 observations."""
+import hashlib
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_semantic_coverage import behavioural, unit
 
 
 class LogicalCoverageControls(unittest.TestCase):
+    def test_statement_lines_account_for_repeated_includes_and_blank_lines(self):
+        from oracle.logical_hits import source_lines
+        from tools import compiler
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'include').mkdir()
+            body = b'int one;\nint two;\n'
+            (root / 'include/test.h').write_bytes(body)
+            profile = {'include_files': {'repo:include/test.h': hashlib.sha256(body).hexdigest()}}
+            text = 'void run(void) {\n\n#include "test.h"\n    a();\n#include "test.h"\n    b();\n}\n'
+            with patch.object(compiler, 'ROOT', root):
+                self.assertEqual(source_lines(text, profile, {3, 4, 5, 6}), {5: 4, 7: 6})
+
     def test_logical_handoff_requires_current_recipe_probes_and_three_lanes(self):
         from oracle.logical_hits import INPUTS
         with tempfile.TemporaryDirectory() as directory:
@@ -28,11 +43,15 @@ class LogicalCoverageControls(unittest.TestCase):
             hits = folder / 'case/logical-hits.log'
             hits.parent.mkdir(parents=True)
             hits.write_text('0 fn:Rule\n')
+            lines = '0 line:src/rule.c:7:root:FACE\n'
+            receipt = hits.with_name('receipt.json')
+            put(receipt, {'line_hits': lines})
             recipe = behavioural.RECIPES + '/case.json'
             pin = dict(steps=1, command_stream_sha256=put(recipe, {'steps': 1}),
                        snapshots_sha256='state', logical_trace_sha256='trace',
                        schedule_sha256='clock', invariants_sha256='checks',
-                       original_hits_sha256=behavioural.digest(hits))
+                       original_hits_sha256=behavioural.digest(hits),
+                       line_hits_sha256=hashlib.sha256(lines.encode()).hexdigest())
             put(behavioural.EXPECTED, {'case': pin})
             lanes = {key: dict(target='original' if key == 'repeat' else key,
                                snapshots_sha256='state', logical_trace_sha256='trace')
@@ -47,6 +66,16 @@ class LogicalCoverageControls(unittest.TestCase):
                 self.assertEqual(len(gaps), int(not accepted))
 
             check(True)
+            put(receipt, {'line_hits': lines.replace(':7:', ':8:')})
+            check(False)
+            put(receipt, {'line_hits': lines})
+            cases, _ = behavioural.logical_measurements(root)
+            rows = [unit(), unit('schedule'), unit(), unit(), unit('save_record')]
+            rows[2]['source_citations'][0]['direct'] = False
+            rows[3]['source_citations'][0].update(line=8, last=8)
+            behavioural.apply_evidence(rows, {'logical': cases})
+            self.assertEqual([r['status'] for r in rows], ['exact_scenario'] * 2 + ['not_executed'] * 3)
+            self.assertEqual(rows[0]['evidence'][0]['label'], lines.split()[1])
             repeat = lanes.pop('repeat')
             check(False)
             lanes['repeat'] = repeat

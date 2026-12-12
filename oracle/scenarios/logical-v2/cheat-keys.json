@@ -1,0 +1,110 @@
+{
+  "profile": "logical-v2",
+  "description": "Enter the health, hunger, invincibility, spider, egg, queen, colony, nest, payoff and message cheats through the keyboard.",
+  "steps": 80,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "cheat",
+      "after_step": 1,
+      "name": "restore_player_health"
+    },
+    {
+      "command": "cheat",
+      "after_step": 2,
+      "name": "reduce_player_health"
+    },
+    {
+      "command": "cheat",
+      "after_step": 3,
+      "name": "hunger_toggle"
+    },
+    {
+      "command": "cheat",
+      "after_step": 4,
+      "name": "invincible_toggle"
+    },
+    {
+      "command": "cheat",
+      "after_step": 5,
+      "name": "reverse_spider_toggle"
+    },
+    {
+      "command": "cheat",
+      "after_step": 6,
+      "name": "restore_black_health"
+    },
+    {
+      "command": "cheat",
+      "after_step": 7,
+      "name": "restore_red_health"
+    },
+    {
+      "command": "cheat",
+      "after_step": 8,
+      "name": "black_eggs"
+    },
+    {
+      "command": "cheat",
+      "after_step": 9,
+      "name": "red_eggs"
+    },
+    {
+      "command": "cheat",
+      "after_step": 10,
+      "name": "black_queen_stock"
+    },
+    {
+      "command": "cheat",
+      "after_step": 11,
+      "name": "red_queen_stock"
+    },
+    {
+      "command": "cheat",
+      "after_step": 12,
+      "name": "colony_health_toggle"
+    },
+    {
+      "command": "cheat",
+      "after_step": 13,
+      "name": "open_black_nest"
+    },
+    {
+      "command": "cheat",
+      "after_step": 14,
+      "name": "open_red_nest"
+    },
+    {
+      "command": "cheat",
+      "after_step": 15,
+      "name": "payoff_animation"
+    },
+    {
+      "command": "cheat",
+      "after_step": 16,
+      "name": "money_message"
+    },
+    {
+      "command": "cheat",
+      "after_step": 17,
+      "name": "riddle_messages"
+    }
+  ]
+}

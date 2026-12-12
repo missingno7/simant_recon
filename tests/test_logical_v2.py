@@ -50,7 +50,7 @@ class LogicalTest(unittest.TestCase):
                 row = pins[path.stem]
                 self.assertEqual(row["command_stream_sha256"], logical.capture.sha(path))
                 self.assertEqual(row["steps"], json.loads(path.read_text())["steps"])
-                for key in ("snapshots", "schedule", "logical_trace", "invariants", "original_hits"):
+                for key in ("snapshots", "schedule", "logical_trace", "invariants", "original_hits", "line_hits"):
                     self.assertRegex(row[key + "_sha256"], r"^[0-9a-f]{64}$")
 
     def test_directed_admission_is_bounded(self):
@@ -60,7 +60,22 @@ class LogicalTest(unittest.TestCase):
                           ("quick", {"command": "recruit", "count": 10}),
                           ("quick", {"command": "behavior", "preset": True}),
                           ("quick", {"command": "caste", "preset": 3}),
-                          ("quick", {"command": "caste_weights", "weights": [0, 0, 65535]}),
+                          ("quick", {"command": "caste_weights", "weights": [0, 1, 65535]}),
+                          ("quick", {"command": "behavior_weights", "weights": [False, 0, 65535]}),
+                          ("quick", {"command": "player_health_warning", "percent": 101}),
+                          ("quick", {"command": "colony_health_warning", "percent": True}),
+                          ("quick", {"command": "relocate_after_death", "x": 1, "y": 2}),
+                          ("full", {"command": "relocate_after_death", "x": 2, "y": -1}),
+                          ("full", {"command": "queen_placement_mode", "mode": "auto"}),
+                          ("experimental", {"command": "spider_laser_toggle"}),
+                          ("quick", {"command": "spider_target", "x": 128, "y": 1}),
+                          ("experimental", {"command": "tool", "tool": "food", "subtype": 2}),
+                          ("experimental", {"command": "tool", "tool": "scent", "subtype": 5}),
+                          ("experimental", {"command": "tool", "tool": "magnify", "subtype": 0}),
+                          ("quick", {"command": "cheat", "name": "add_ants"}),
+                          ("quick", {"command": "cheat", "name": "remove_ants", "color": "yellow"}),
+                          ("quick", {"command": "cheat", "name": "add_food", "color": "red"}),
+                          ("quick", {"command": "cheat", "name": "unknown"}),
                           ("quick", {"command": "mating_flight"}),
                           ("quick", {"command": "exchange", "x": 0, "y": 64}),
                           ("full", {"command": "queen_become_worker", "key": "2"}),
@@ -97,6 +112,16 @@ class LogicalTest(unittest.TestCase):
         self.assertEqual(list(logical.TOOLS), choices("experiment.select_tool", "tool")[1:])
         for name in (*logical.PLAYER_KEYS, *logical.INTERACTIONS, "exchange", "recruit"):
             self.assertIn("player." + name, catalogue)
+        self.assertEqual({"cheat." + k for k in (*logical.MAP_CHEATS, "mystery", *logical.cheat_rows())},
+                         {k for k in catalogue if k.startswith("cheat.")})
+        used = {c["name"] for path in CASES.glob("cheat-*.json")
+                for c in json.loads(path.read_text())["commands"] if c["command"] == "cheat"}
+        self.assertEqual({"cheat." + k for k in used}, {k for k in catalogue if k.startswith("cheat.")})
+        self.assertEqual(set(logical.cheat_rows().values()), set(range(23)))
+        for key in (*logical.SPIDER_KEYS, "spider_walk", "spider_target", *logical.WARNINGS, *logical.WEIGHTS):
+            self.assertIn(key.replace("_", ".", 1), catalogue)
+        for key in (*logical.PATCHES, "queen_placement_mode"):
+            self.assertIn("yard." + key, catalogue)
         self.assertIn(1000, choices("player.recruit", "count"))
         self.assertIn("view.focus_player", catalogue)
         self.assertIn("caste.weights", catalogue)
@@ -198,6 +223,73 @@ class EncounterTest(unittest.TestCase):
             self.assertEqual(logical.capture.sha(path), json.loads(EXPECTED.read_text())[case]["schedule_sha256"])
             armed = json.loads(path.read_text())["commands"][-1]
             self.assertIs(armed["outcome"]["black_won"], won)
+
+
+    def hits(self, case, step, *functions):
+        source = HANDOFF / case / "logical-hits.log"
+        self.assertEqual(logical.capture.sha(source), json.loads(EXPECTED.read_text())[case]["original_hits_sha256"])
+        lines = set(source.read_text().splitlines())
+        for name in functions:
+            self.assertIn(f"{step} fn:{name}", lines)
+
+    @unittest.skipUnless((HANDOFF / "full-victory/schedule.json").is_file(), "requires Full victory")
+    def test_full_victory_before_the_world_resets(self):
+        case = "full-victory"
+        red, eliminated, waiting, reset = self.samples(case, 4672, 4673, 8384, 8385)
+        self.assertEqual([s["colonies"]["red"]["yard_colony_total"] for s in (red, eliminated)], [1, 0])
+        self.assertEqual(eliminated["yard"]["house_colonies"], 5)
+        self.assertEqual((waiting["yard"]["house_colonies"], waiting["yard"]["for_sale"]), (24, 0))
+        self.assertEqual((waiting["game"]["type"], reset["game"]["type"]), (2, 1))
+        path = HANDOFF / case / "schedule.json"
+        self.assertEqual(logical.capture.sha(path), json.loads(EXPECTED.read_text())[case]["schedule_sha256"])
+        last = json.loads(path.read_text())["commands"][-1]
+        self.assertEqual(last["victory"], dict(house_colonies=25, for_sale=1, red_colonies=0,
+                                                score=3712990, score_tick=6073))
+        self.assertEqual(last["outcome"], dict(black_won=True, chooser_tick=7873))
+        self.hits(case, 8384, "DrawSimPayoff", "DrawForSale", "EndGameDialog", "CalcScore")
+
+    @unittest.skipUnless((HANDOFF / "full-relocation/schedule.json").is_file(), "requires Full relocation")
+    def test_loss_and_relocation_in_one_step(self):
+        case = "full-relocation"
+        before, after = [s["yard"] for s in self.samples(case, 44, 45)]
+        self.assertEqual((before["active_patch"], after["active_patch"]), ([11, 8], [8, 6]))
+        self.assertEqual([s["black_populations"][11][8] for s in (before, after)], [1, 0])
+        self.assertEqual([s["black_populations"][8][6] for s in (before, after)], [7, 7])
+        self.hits(case, 44, "YellowDeath", "SpecialXfer", "XferPatch")
+        trace = (HANDOFF / case / "logical.log").read_text()
+        scenario = json.loads((CASES / (case + ".json")).read_text())
+        marker = "X 44 45 1562 8 6\n"
+        self.assertIn(marker, trace)
+        for replacement in ("", marker * 2, marker.replace("8 6", "8 7")):
+            bad = Mock()
+            bad.read_text.return_value = trace.replace(marker, replacement)
+            with self.assertRaises(ValueError):
+                logical.schedule(scenario, bad)
+
+    @unittest.skipUnless((HANDOFF / "spider-commands/schedule.json").is_file(), "requires catalogue cases")
+    def test_catalogue_effects(self):
+        case = "spider-commands"
+        frames = self.samples(case, 5, 281, 341, 451)
+        self.assertEqual([s["player"]["special_mode"] for s in frames], [7, 6, 8, 0])
+        spider = frames[1]["creatures"]["spider"]
+        self.assertEqual((spider["target"], spider["mode"]), (1, 2))
+        self.hits(case, 340, "SpiderScan")
+        self.hits(case, 345, "DoLaserFire")
+        self.hits("experimental-subtypes", 24, "ClearLifeB", "FillDirtB")
+        self.hits("experimental-subtypes", 34, "ClearLifeR", "FillDirtR")
+        self.hits("experimental-red-raid", 2, "StealFoodB")
+        self.hits("experimental-red-raid", 5, "DoNestFightB")
+        self.hits("cheat-map", 8, "MysteryButton")
+        self.hits("cheat-keys", 1, "CheatKeys")
+        self.hits("health-warnings", 1, "DoHealthSetY")
+        self.hits("health-warnings", 2, "DoWarnSetB")
+        self.assertEqual(self.samples("health-warnings", 2)[0]["player"]["warning_health"], 100)
+        view, move = [s["yard"] for s in self.samples("full-yard-controls", 908, 917)]
+        self.assertEqual((view["active_patch"], view["viewed_patch"]), ([11, 8], [8, 5]))
+        self.assertEqual(move["active_patch"], [8, 5])
+        levels = [s["colonies"]["allocation"] for s in self.samples("colony-weights", 3, 4, 5, 7, 8)]
+        self.assertEqual([a["mode"] for a in levels[:3]], [[0, 65535, 0], [0, 0, 65535], [65535, 0, 0]])
+        self.assertEqual([a["ideal_caste"] for a in levels[3:]], [[100, 0, 0, 0], [0, 100, 0, 0]])
 
 
 if __name__ == "__main__":

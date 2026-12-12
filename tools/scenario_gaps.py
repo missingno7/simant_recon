@@ -73,18 +73,12 @@ def obstacle(row, title, commands, unreferenced):
         return 'situation', 'Needs a verified save or load and a complete ordered transfer trace.'
     if title.startswith('Transfer into') and row['kind'] in ('function', 'random_draw'):
         return 'situation', 'Place queens and transfer into further house patches. The patch number selects the room generator.'
-    if 'SpecialXfer' in row['functions']:
-        return 'input', 'Relocation after death needs a Yard selection during the loss dialog.'
-    if title == 'Hunt as the spider':
-        return 'input', 'Life exchange is admitted. Spider walking, target selection and hunting controls are missing.'
-    if set(row['functions']) & {'ClearLifeB', 'ClearLifeR', 'FillDirtB', 'FillDirtR'}:
-        return 'input', 'Fill needs the alternate Experimental dig subtype or an Alt modifier. The current tool only excavates.'
     if title.startswith('Quit'):
         return 'input', 'The profile stops at a step boundary and has no quit, demo expiry or post-exit observation.'
-    if title.startswith('Request a diagnostic') or commands and all(c.startswith(('cheat.', 'debug.')) for c in commands):
-        return 'input', 'The catalogue lists diagnostic or cheat inputs, which logical-v2 does not admit.'
+    if commands and all(c.startswith('debug.') for c in commands):
+        return 'input', 'The profile admits ordinary cheat commands only. Diagnostic controls are outside its scope.'
     if commands and set(commands) <= {'player.release', 'player.center', 'player.alarm_toggle', 'view.edit_scent',
-                                     'dialog.cancel_popup', 'colony.health_warning', 'player.health_warning',
+                                     'dialog.cancel_popup',
                                      'view.population', 'view.score', 'experiment.inspect'}:
         return 'input', 'The relevant catalogue control is outside the logical subset. See catalogue_handlers.'
     if title == PRESENTATION:
@@ -93,9 +87,9 @@ def obstacle(row, title, commands, unreferenced):
         if not any(c['direct'] and c['line'] and c.get('source_status') == 'current'
                    for c in row['source_citations']):
             return 'measurement', 'No current direct line for this rule. Bind the rule to a DOS instruction first.'
-        return 'measurement', 'Needs a cited-line or transition witness in this situation. Entry alone cannot establish the rule.'
+        return 'measurement', 'Check for an unambiguous interior statement PC and a hit at that PC. Entry alone cannot establish the rule.'
     if title.startswith('Raid'):
-        return 'situation', 'Let red raiders reach the black nest. The scripted incursion currently sends black ants into red tunnels.'
+        return 'situation', 'Vary food stores and defenders during the incursions into each nest.'
     if title.startswith('Raise and drain'):
         return 'situation', 'Time another burst of rain with occupied lower tunnels, exits and the Yard view.'
     if title.startswith('Raise a swarm'):

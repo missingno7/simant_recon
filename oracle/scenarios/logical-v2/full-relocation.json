@@ -1,0 +1,93 @@
+{
+  "profile": "logical-v2",
+  "description": "Use the black queen stock cheat to found a second colony at (8,6). Walk the starting queen into a pit and select the surviving colony in the death dialog.",
+  "steps": 120,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "full"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "cheat",
+      "after_step": 1,
+      "name": "black_queen_stock"
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "yard",
+      "mode": "strategic"
+    },
+    {
+      "command": "queen_placement_mode",
+      "after_step": 1,
+      "mode": "place"
+    },
+    {
+      "command": "place_queen",
+      "after_step": 1,
+      "x": 8,
+      "y": 6
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "map"
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "edit"
+    },
+    {
+      "command": "focus_player",
+      "after_step": 1
+    },
+    {
+      "command": "walk",
+      "after_step": 1,
+      "x": 39,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 18
+    },
+    {
+      "command": "walk",
+      "after_step": 18,
+      "x": 48,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 36
+    },
+    {
+      "command": "walk",
+      "after_step": 36,
+      "x": 56,
+      "y": 29
+    },
+    {
+      "command": "relocate_after_death",
+      "after_step": 44,
+      "x": 8,
+      "y": 6
+    }
+  ]
+}

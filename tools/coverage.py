@@ -17,6 +17,7 @@ from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,7 +95,8 @@ def logical_inputs(root=ROOT):
     paths = [EXPECTED, 'evidence/semantic/scheduling/profile-v2.json', 'layout/oracle.lock.json',
              *INPUTS, f'{LOGICAL}/results.json']
     for path in sorted((root / RECIPES).glob('*.json')):
-        paths.extend([path.relative_to(root).as_posix(), f'{LOGICAL}/{path.stem}/logical-hits.log'])
+        paths.extend([path.relative_to(root).as_posix(), f'{LOGICAL}/{path.stem}/logical-hits.log',
+                      f'{LOGICAL}/{path.stem}/receipt.json'])
     return [p for p in paths if (root / p).is_file()]
 
 
@@ -117,9 +119,13 @@ def logical_measurements(root=ROOT):
         case = report['cases'].get(name, {})
         pin = expected.get(name, {})
         hits = directory / name / 'logical-hits.log'
+        receipt = hits.with_name('receipt.json')
+        lines = read(receipt).get('line_hits') if receipt.is_file() else None
         lanes = case.get('lanes', {})
         recipe = read(path)
         if not (current and pin and case.get('steps') == recipe['steps'] and
+                isinstance(lines, str) and lines and
+                hashlib.sha256(lines.encode('ascii')).hexdigest() == pin.get('line_hits_sha256') and
                 digest(path) == pin['command_stream_sha256'] and hits.is_file() and
                 digest(hits) == pin['original_hits_sha256'] and
                 all(case.get(k) == v for k, v in pin.items() if k != 'logical_trace_sha256') and
@@ -144,7 +150,16 @@ def logical_measurements(root=ROOT):
                                   for i in range(len(records()))]
             if transfers != expected_transfers:
                 raise ValueError(f'Incomplete or out-of-order SaveRec transfer in {hits}')
-        cases.append(dict(id=name, first_hits=first, receipt=hits.relative_to(root).as_posix()))
+        statements = defaultdict(list)
+        for line in lines.splitlines():
+            step, label = line.split()
+            match = re.fullmatch(r'line:(src/[\w/]+\.c):(\d+):(root|S\d+):[0-9A-F]+', label)
+            if not match or label in first or not 0 <= int(step) < case['steps']:
+                raise ValueError(f'Invalid logical line hit in {receipt}: {line}')
+            first[label] = int(step)
+            statements[match[1], int(match[2])].append(label)
+        cases.append(dict(id=name, first_hits=first, receipt=hits.relative_to(root).as_posix(),
+                          statements=statements, line_receipt=receipt.relative_to(root).as_posix()))
     return cases, gaps
 
 
@@ -426,6 +441,16 @@ def apply_evidence(rows, measurements, before_logical=None):
                     evidence.append(dict(kind='logical_v2_dos', level=3, case_id=case['id'], scope=scope,
                                          first_after_step=case['first_hits'][label], receipt=case['receipt']))
                     statuses.append('exact_scenario')
+        if row['kind'] in ('transition', 'schedule'):
+            for case in measurements.get('logical', []):
+                matches = [(case['first_hits'][label], label, path, number) for path, number in cited
+                           for label in case.get('statements', {}).get((path, number), ())]
+                if matches:
+                    step, label, path, number = min(matches)
+                    evidence.append(dict(kind='logical_v2_dos', level=3, case_id=case['id'], scope='cited_lines',
+                                         first_after_step=step, receipt=case['line_receipt'], label=label,
+                                         executed_lines=[dict(path=path, line=number)]))
+                    statuses.append('exact_scenario')
         row['evidence'] = evidence
         row['status'] = min(statuses, key=STATUSES.index) if statuses else 'not_executed'
         row['line_coverage'] = {'cited_lines': len(cited), 'measured_lines': len(measured),
@@ -510,7 +535,7 @@ def build(functions, save_records, root=ROOT, measurements=None, before_logical=
             gaps.append({'id': VECTOR_PATH, 'reason': 'unsupported_vector_coverage_shape',
                          'detail': 'Expected functions/coverage keyed by function name or rows with function/name.'})
     return {'schema': 'simant-semantic-export-coverage-v1', 'generator': 'tools/coverage.py',
-            'scope': 'Executed cited lines, measured function entries, original RNG call PCs and checked SaveRec transfers. Byte-exact source proof alone is not behavioural coverage. Line execution does not prove every branch or described transition.',
+            'scope': 'Executed cited lines (native gcov or original DOS statement PC), measured function entries, original RNG call PCs and checked SaveRec transfers. Line counts are native gcov only. Line execution does not prove every branch or described transition.',
             'status_order': list(STATUSES), 'rows': rows, 'summary': summary(rows), 'gaps': gaps,
             'original_basic_blocks': vector_status,
             'measurement_input_hashes': {**measurements.get('input_hashes', {}),

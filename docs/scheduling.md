@@ -274,18 +274,62 @@ after step 70 precedes the snapshot for step 71. A first hit recorded at
 zero can also come from startup. The profile spells out each supported
 selection and its checks against the [command catalogue](../evidence/semantic/commands/catalogue.json).
 Tile commands use the live Edit viewport. Experimental tools supply a
-single selection to the open tools menu and single clicks to Edit.
+selection to the open tools menu and single clicks to Edit. An explicit
+`subtype` uses guest proximity events to open the corresponding submenu
+and accepts an object there. Check both the current tool and its stored
+choice. Scent has five choices, magnify has none, the other tools have two.
 The game sets the tile and ant state. The replay has no world editor of its own.
 
+After exchanging lives with the spider, keys 1 and 2 control targeting
+and hunting. The laser key uses the extended-key path (push back 0x24,
+then zero). Check target tool and pause or the requested mode toggle.
+Walking must set the spider goal. Targeting requires a visible surface
+ant in target mode and must resolve a slot, start pursuit and leave the
+tool. `spider-commands` exercises cancel, hunt, walk, target and laser.
+
+Behavior and Caste weights are triples of unsigned words summing to
+65535. Search the foreground triangle for a pixel producing exactly the
+requested weights. Check manual mode, the three levels and, for Caste,
+the four converted targets. Player and colony warning percentages must
+be attainable rows of the corresponding live Edit bar. Check the actual
+threshold on return. Unrepresentable values stop the run.
+
+`cheat` takes the suffix of a catalogue `cheat.*` id. Keyboard sequences
+start with empty input and prefix state, use four ordinary key pumps at
+one boundary and keep normal shortcut effects. Require each prefix length,
+the recognised table row and a cleared queue. Map commands need foreground
+Map. Use Mystery or the yellow-ant object with temporary BIOS modifiers
+(Ctrl, Alt to remove, Shift for ants). Require the guest handler call
+and check the requested colour for ants. Restore the modifiers on return.
+
 Full games can spend stored queens via the Yard placement dialog and move
-between eligible patches. The guest applies the placement radius, checks
-populations and regenerates the active patch. For a terminal step,
+between eligible patches. Place and drop must set the corresponding
+mode. A single Yard click must change the viewed patch to the requested
+one, a double click must reach it as the active patch. The guest applies
+the placement radius, checks populations and regenerates the active patch.
+
+`relocate_after_death` adds only a patch (x 0..11, y 0..15) as the last
+command at a running Full boundary. It arms one selection. Only the
+guest's own `SpecialXfer+ab` event poll with strategic Yard in front and
+map plane zero can consume it. Require a different, populated black patch,
+send its viewport centre and record **X** with step, pass, tick and patch.
+The same step must return on that patch. `full-relocation` spends a queen
+from the black queen stock cheat to establish the surviving colony.
+
+For a terminal step,
 `EndGameDialog` computes the score and calls `NewGame` inside `DoAntSim`.
 The final command can arm a single Quick choice with `on_game_over`.
 The observer requires the real game-over flag at the chooser and records
 `BlackWon` at **W** in the trace and `outcome` on that schedule command.
 The step snapshot sees the newly generated world. Ending a recipe one
 step earlier would miss the outcome.
+On Full victory, **G** reads the signed long score argument at the
+dialog's print call, house count, sale state and red colony count. Require
+eviction and zero red colonies before the winning **W**. `full-victory`
+uses four mating flights without cheats. Red reaches zero at snapshot
+4673 with five house colonies. Snapshot 8384 has 24, still below the
+eviction requirement. During step 8385 the count reaches 25 and the
+displayed score is 3,712,990. Snapshot 8385 already sees Quick.
 
 The file path is limited to one fresh `A.ANT` per isolated guest drive.
 Only that file can be reloaded, with explicit discard of intervening edits.
@@ -299,7 +343,7 @@ has game time 354 and the player is carrying the egg again.
 The suite discovers every JSON recipe. It compares the complete original,
 repeat and canonical streams, then checks the tracked digests. Use
 `--write-expected` when adding cases. It writes only after the whole suite
-passes. A snapshot difference stops the run and leaves the first tick,
+passes and every prior digest still agrees. A snapshot difference stops the run and leaves the first tick,
 field and values in `CASE/LANE-difference.json` in the work directory.
 Keep the captures and their original-only hit logs under ignored `build/`.
 
@@ -310,6 +354,17 @@ Only the first hit per label is retained, and the original repeat must
 reproduce the file. The canonical run compares the same semantic state and
 schedule independently of those addresses. An entry cannot cover every
 transition inside that function.
+
+The suite also recompiles modules with directly cited single lines for
+transition and schedule rows. It reverses include expansion and takes
+unambiguous interior statement offsets from MSC LINNUM records in
+whole-module exact functions of equal extent. These PCs pass the same
+overlay signature check. Original and repeat must agree on this separate
+tape, stored as `line_hits` in the original receipt with its own tracked
+digest. This preserves existing first-hit logs. A hit proves execution at
+the cited statement, leaving branch direction and completion of its effects
+open. Inherited references, missing line records, shared offsets and
+function entries supply no such witness.
 
 Save and load witnesses run at S09 offsets 031F and 0109 respectively,
 immediately after the CRT far calls and before argument cleanup. The probe

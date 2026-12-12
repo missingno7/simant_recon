@@ -1,0 +1,275 @@
+{
+  "profile": "logical-v2",
+  "description": "Use both wall, dig, ant, food and kill choices and all five scents. Fill occupied tiles in both nests.",
+  "steps": 180,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "tool",
+      "after_step": 1,
+      "tool": "wall",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 32
+    },
+    {
+      "command": "tool",
+      "after_step": 2,
+      "tool": "wall",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 60,
+      "y": 32
+    },
+    {
+      "command": "tool",
+      "after_step": 3,
+      "tool": "ant",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 3,
+      "x": 62,
+      "y": 31
+    },
+    {
+      "command": "tool",
+      "after_step": 4,
+      "tool": "ant",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 4,
+      "x": 63,
+      "y": 31
+    },
+    {
+      "command": "tool",
+      "after_step": 5,
+      "tool": "food",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 5,
+      "x": 63,
+      "y": 33
+    },
+    {
+      "command": "tool",
+      "after_step": 6,
+      "tool": "food",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 6,
+      "x": 61,
+      "y": 34
+    },
+    {
+      "command": "tool",
+      "after_step": 7,
+      "tool": "scent",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 7,
+      "x": 64,
+      "y": 33
+    },
+    {
+      "command": "tool",
+      "after_step": 8,
+      "tool": "scent",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 8,
+      "x": 64,
+      "y": 33
+    },
+    {
+      "command": "tool",
+      "after_step": 9,
+      "tool": "scent",
+      "subtype": 2
+    },
+    {
+      "command": "experiment",
+      "after_step": 9,
+      "x": 64,
+      "y": 33
+    },
+    {
+      "command": "tool",
+      "after_step": 10,
+      "tool": "scent",
+      "subtype": 3
+    },
+    {
+      "command": "experiment",
+      "after_step": 10,
+      "x": 64,
+      "y": 33
+    },
+    {
+      "command": "tool",
+      "after_step": 11,
+      "tool": "scent",
+      "subtype": 4
+    },
+    {
+      "command": "experiment",
+      "after_step": 11,
+      "x": 64,
+      "y": 33
+    },
+    {
+      "command": "tool",
+      "after_step": 12,
+      "tool": "kill",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 12,
+      "x": 62,
+      "y": 31
+    },
+    {
+      "command": "tool",
+      "after_step": 13,
+      "tool": "kill",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 13,
+      "x": 63,
+      "y": 31
+    },
+    {
+      "command": "plane",
+      "after_step": 20,
+      "plane": "black_nest"
+    },
+    {
+      "command": "tool",
+      "after_step": 21,
+      "tool": "dig",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 22,
+      "x": 34,
+      "y": 10
+    },
+    {
+      "command": "tool",
+      "after_step": 23,
+      "tool": "dig",
+      "subtype": 1
+    },
+    {
+      "command": "tool",
+      "after_step": 24,
+      "tool": "ant",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 24,
+      "x": 34,
+      "y": 10
+    },
+    {
+      "command": "tool",
+      "after_step": 24,
+      "tool": "dig",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 24,
+      "x": 34,
+      "y": 10
+    },
+    {
+      "command": "plane",
+      "after_step": 30,
+      "plane": "red_nest"
+    },
+    {
+      "command": "tool",
+      "after_step": 31,
+      "tool": "dig",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 32,
+      "x": 34,
+      "y": 10
+    },
+    {
+      "command": "tool",
+      "after_step": 33,
+      "tool": "dig",
+      "subtype": 1
+    },
+    {
+      "command": "tool",
+      "after_step": 34,
+      "tool": "ant",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 34,
+      "x": 34,
+      "y": 10
+    },
+    {
+      "command": "tool",
+      "after_step": 34,
+      "tool": "dig",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 34,
+      "x": 34,
+      "y": 10
+    }
+  ]
+}

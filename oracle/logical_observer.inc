@@ -23,9 +23,14 @@ struct Probe {
 };
 static std::unordered_map<uint32_t, std::vector<Probe>> probes;
 static FILE *coverage;
+static FILE *line_coverage;
 static unsigned submenu;
+static unsigned subwindow, subitem;
+static bool reading_rect, relocating, relocated, recognized;
+static unsigned key_count, saved_shift;
+static int old_spider_mode;
 static unsigned terminal_choice;
-static bool pushing_key;
+static bool pushing_key, extended_key, map_handled;
 static int queen_stock;
 static bool placing;
 enum class FilePhase { idle, deferred, saving, discard, loading, selected, accepted };
@@ -37,11 +42,20 @@ static unsigned reads, writes;
 static void stop(const char *reason);
 static void observe(uint32_t pc) {
     auto &remaining = probes.at(pc);
-    for (auto it = remaining.begin(); it != remaining.end(); ++it) {
+    for (auto it = remaining.begin(); it != remaining.end();) {
         const auto &probe = *it;
         unsigned i = 0;
         while (i < probe.bytes.size() && mem_readb(pc+i) == probe.bytes[i]) ++i;
         if (i == probe.bytes.size()) {
+            if (probe.id.compare(0, 5, "line:") == 0) {
+                // Line probes come first. The same instruction may also be
+                // an RNG call. Keep the historical first-hit tape independent.
+                fprintf(line_coverage, "%u %s\n", semantic_step, probe.id.c_str());
+                fflush(line_coverage);
+                it = remaining.erase(it);
+                if (remaining.empty()) watch[pc] &= ~2;
+                continue;
+            }
             if (probe.id == "save" || probe.id == "load") {
                 // Just after the CRT far call, before cdecl stack cleanup.
                 const auto args = SegPhys(ss) + reg_sp;
@@ -62,6 +76,7 @@ static void observe(uint32_t pc) {
             if (remaining.empty()) watch[pc] &= ~2;
             return;
         }
+        ++it;
     }
 }
 static uint32_t tick, samples[3], last_poll, pass_start, previous_step;
@@ -168,6 +183,84 @@ static void patch_event(const Command &c, bool transfer) {
     event(addr("yardViewport"), word("map_viewport_rect")+x,
           (int16_t)mem_readw(addr("map_viewport_rect")+2)+y, transfer ? 0x2000 : 0);
 }
+static bool patch_is(const char *point, const Command &c) {
+    return mem_readw(addr(point)) == c.x && mem_readw(addr(point)+2) == c.y;
+}
+// win_GetObjRect takes AX and a stack far pointer, and pops the pointer.
+// The eight bytes of temporary rectangle storage belong to this caller.
+static void request_rect(unsigned obj) {
+    if (reg_sp < 20) stop("rect-stack");
+    reg_sp -= 12;
+    mem_writew(SegPhys(ss)+reg_sp, reg_sp+4);
+    mem_writew(SegPhys(ss)+reg_sp+2, SegValue(ss));
+    reg_ax = (uint16_t)obj;
+    reading_rect = true;
+    invoke(addr("getRect"));
+    call_sp += 4;
+}
+static void rect_event(const Command &c) {
+    const auto at = SegPhys(ss)+reg_sp;
+    const int left = (int16_t)mem_readw(at), top = (int16_t)mem_readw(at+2);
+    const int right = (int16_t)mem_readw(at+4), bottom = (int16_t)mem_readw(at+6);
+    reg_sp += 8;
+    reading_rect = false;
+    if (right <= left || bottom <= top) stop("empty-rect");
+    if (c.kind == "map_cheat") {
+        saved_shift = mem_readb(0x417);
+        mem_writeb(0x417, (uint8_t)((saved_shift & ~15u) | c.x));
+        event(c.code, c.y ? left : right-1, top);
+    } else {
+        for (int y = top; y < bottom; ++y)
+            if ((bottom-y)*100/(bottom-top) == (int)c.x) {
+                event(c.code, left, y);
+                return;
+            }
+        stop("unreachable-percent");
+    }
+}
+// Invert GetTriLatDist over integer points of the live triangle. Restrict
+// the search to IsPointInIsoTri and verify the actual guest result below.
+static void triangle(const Command &c) {
+    const auto v = addr(c.kind == "caste_weights" ? "casteVerts" : "modeVerts");
+    const int top = mem_readw(v+2), left = mem_readw(v+4);
+    const int h = mem_readw(v+6)-top, width = mem_readw(v+8)-left;
+    if (h <= 2 || width <= 2 || h > 480 || width > 640) stop("triangle-geometry");
+    for (int dy = 0; dy < h; ++dy) {
+        const unsigned apex = dy >= h-2 ? 0 : (h-dy-2)*65535u/(h-2);
+        if (apex != c.x) continue;
+        const int w = apex*(width/2)/65535u, row = width-2*w;
+        for (int dx = (width/2)*(h-dy)/h; dx <= width/2+(width-width/2)*dy/h; ++dx) {
+            const unsigned right = row <= 2 ? 0 : dx-w >= row-2 ? 65535-apex :
+                                   dx-w <= 2 ? 0 : (65535-apex)*(dx-w)/(row-2);
+            if (right+c.y+apex == 65535) {
+                event(c.code, left+dx, top+dy);
+                return;
+            }
+        }
+    }
+    stop("unreachable-weights");
+}
+static void check_triangle(const Command &c) {
+    const bool caste = c.kind == "caste_weights";
+    const auto levels = addr(caste ? "casteLevels" : "modeLevels");
+    const unsigned right = 65535-c.x-c.y;
+    if (word(caste ? "CasteAuto" : "ModeAuto") || mem_readw(levels) != c.x ||
+        mem_readw(levels+2) != c.y || mem_readw(levels+4) != right) stop("wrong-weights");
+    if (caste) {
+        const auto ideal = addr("IdealCaste");
+        const unsigned half = (50*c.x+0x3fff)/65535;
+        if (mem_readw(ideal) != (100*c.y+0x3fff)/65535 ||
+            mem_readw(ideal+2) != (100*right+0x3fff)/65535 ||
+            mem_readw(ideal+4) != half || mem_readw(ideal+6) != half) stop("wrong-caste-allocation");
+    }
+}
+static void cheat_key(const Command &c) {
+    if (word("cheat_key_count") != (int)key_count || mem_readd(addr("keyBuffer")) ||
+        mem_readb(addr("pending")) || word("input_event_ring_state")) stop("cheat-prefix");
+    const auto row = addr("cheat_code_table")+4*c.code;
+    if (!mem_readb(row)) stop("cheat-row");
+    push_key(mem_readb(row + key_count++) ^ 255);
+}
 // FileSelect supplies NUL-separated, space-padded entries after sorting.
 // Skip directory rows. list_replace_text takes AX and a stacked far pointer.
 static void file_list() {
@@ -227,6 +320,13 @@ static void boundary() {
         if (pushing_key) {
             pushing_key = false;
             reg_sp += 2; // cdecl caller removes kbd_unread_char's single word
+            if (extended_key) {
+                // kbd_read_key_code reads zero then the scan byte. The
+                // pushback queue is LIFO, so insert the marker second.
+                extended_key = false;
+                push_key(0);
+                return;
+            }
             invoke(addr("pump"));
             return;
         }
@@ -236,8 +336,30 @@ static void boundary() {
             invoke(addr("pump"));
             return;
         }
-        if (submenu) stop("tool-menu-not-consumed");
+        if (submenu || subwindow) stop("tool-menu-not-consumed");
         const auto &done = commands[index-1];
+        if (reading_rect) {
+            rect_event(done);
+            invoke(addr("pump"));
+            return;
+        }
+        if (done.kind == "map_cheat" || done.kind == "mystery") {
+            if (!map_handled) stop("map-cheat-not-dispatched");
+            map_handled = false;
+            if (done.kind == "map_cheat") mem_writeb(0x417, (uint8_t)saved_shift);
+        }
+        if (done.kind == "cheat") {
+            if (key_count < 4) {
+                cheat_key(done);
+                return;
+            }
+            if (!recognized || word("cheat_key_count") || mem_readd(addr("keyBuffer"))) stop("cheat-refused");
+            recognized = false;
+            key_count = 0;
+        }
+        if ((done.kind == "player_health_warning" && word("MeWarnHealth") != (int)done.x) ||
+            (done.kind == "colony_health_warning" && word("BlkWarnHealth") != (int)done.x))
+            stop("wrong-warning");
         if (file == FilePhase::deferred) {
             if (word("ui_pending_menu_item") != (int)(done.code & 255) ||
                 mem_readd(addr("keyBuffer"))) stop("file-not-deferred");
@@ -256,22 +378,34 @@ static void boundary() {
             if ((done.kind == "save" ? writes : reads) != records.size()) stop("incomplete-records");
             file = FilePhase::idle;
         }
-        if (done.kind == "place_queen" || done.kind == "transfer_patch") {
+        if (done.kind == "queen_placement_mode" && word("LayDownQueenMode") != (int)done.x)
+            stop("wrong-queen-mode");
+        if (done.kind == "place_queen" || done.kind == "transfer_patch" || done.kind == "select_patch") {
             const bool place = done.kind == "place_queen";
-            const auto point = addr(place ? "YMapPnt" : "CurYardPnt");
-            if (placing || mem_readw(point) != done.x || mem_readw(point+2) != done.y ||
+            if (placing || !patch_is("YMapPnt", done) ||
+                (done.kind == "transfer_patch" && !patch_is("CurYardPnt", done)) ||
                 (place && word("QueenStorageB") != queen_stock-1)) stop("patch-rejected");
         }
+        if (done.kind == "spider_key") {
+            if (mem_readd(addr("keyBuffer")) || word("MeMode") != 1) stop("spider-key");
+            if (done.x && word("MeSMode") != (old_spider_mode == (int)done.x ? 0 : (int)done.x))
+                stop("spider-toggle");
+        }
+        if (done.kind == "spider_target" && (word("SMode") != 2 || word("Starg") < 0 ||
+            !word("StargLife") || word("MeSMode") != 6 || word("CurGameTool") != -1))
+            stop("no-prey");
+        if (done.kind == "spider_walk" && (word("Starg") != -2 || word("StargLife") != -1 ||
+            word("SMode") || word("SuserX") != (int)done.x || word("SuserY") != (int)done.y))
+            stop("spider-goal");
         if ((done.kind == "exchange_begin_or_cancel" || done.kind == "queen_become_worker") &&
             mem_readd(addr("keyBuffer"))) stop("key-unconsumed");
         if (done.kind == "queen_become_worker" && (!word("MeNestStarted") || word("MeType") != 0x10))
             stop("founding-failed");
         if (done.kind == "exchange" && word("CurGameTool") != -1) stop("exchange-failed");
         if (done.kind == "mating_flight" && word("FlyAwayB") != 200) stop("flight-rejected");
-        if (done.kind == "caste_weights" && (word("CasteAuto") ||
-            mem_readd(addr("IdealCaste")) || mem_readw(addr("IdealCaste")+4) != 50 ||
-            mem_readw(addr("IdealCaste")+6) != 50)) stop("wrong-caste-allocation");
-        if (done.kind == "tool" && word("CurExpTool") != (int)done.x) stop("wrong-tool");
+        if (done.kind == "caste_weights" || done.kind == "behavior_weights") check_triangle(done);
+        if (done.kind == "tool" && (word("CurExpTool") != (int)done.x ||
+            (done.y && mem_readb(addr("ExpSubStates")+done.x) != (done.y & 255)-2))) stop("wrong-tool");
         if (done.kind == "behavior" || done.kind == "caste") {
             const bool caste = done.kind == "caste";
             if (word(caste ? "CasteAuto" : "ModeAuto") != (done.x == 3) ||
@@ -293,6 +427,13 @@ static void boundary() {
         if (c.step < semantic_step || (c.step == semantic_step && c.idle < idle)) stop("missed-command");
         if (c.step == semantic_step && c.idle == idle) {
             fprintf(trace, "A %u %u %u %u %u\n", index++, semantic_step, idle, pass, tick);
+            if (c.kind == "relocate_after_death") {
+                if (word("CurGameType") != 2 || word("GamePaused")) stop("relocation-context");
+                relocating = true;
+                state('D');
+                state('P');
+                return;
+            }
             if (c.kind == "new_game") {
                 // Arm only at this pass head. EndGameDialog calls NewGame
                 // before the terminal DoAntSim can return a snapshot.
@@ -307,39 +448,63 @@ static void boundary() {
                 invoke(addr("close"));
                 return;
             }
-            if (c.kind == "queen_become_worker" || c.kind == "exchange_begin_or_cancel") {
-                if (word("MeMode") != 0 || reg_sp < 10 ||
+            if (c.kind == "cheat") {
+                cheat_key(c);
+                return;
+            }
+            if (c.kind == "mystery" && mem_readw(semantic_windows) != (c.code & 0xff00))
+                stop("map-not-front");
+            if (c.kind == "map_cheat" || c.kind == "player_health_warning" || c.kind == "colony_health_warning") {
+                if (mem_readw(semantic_windows) != (c.code & 0xff00)) stop("object-not-front");
+                request_rect(c.code);
+                return;
+            }
+            if (c.kind == "queen_become_worker" || c.kind == "exchange_begin_or_cancel" || c.kind == "spider_key") {
+                if (word("MeMode") != (c.kind == "spider_key" ? 1 : 0) || reg_sp < 10 ||
                     mem_readb(addr("pending")) || word("input_event_ring_state") ||
                     mem_readd(addr("keyBuffer"))) stop("key-context");
+                if (c.kind == "spider_key") old_spider_mode = word("MeSMode");
                 if (c.kind == "queen_become_worker" && (word("MeType") != 0x40 ||
                     word("MeNestStarted") || word("MePlane") != 2 || word("MeLocY") < 3))
                     stop("founding-context");
-                push_key((uint16_t)c.code);
+                extended_key = c.code == 0x824;
+                push_key((uint8_t)c.code);
                 return;
             } else if (c.kind == "save" || c.kind == "load") {
                 if (word("ui_pending_menu_item")) stop("pending-file");
                 file = FilePhase::deferred;
                 event(c.code);
-            } else if (c.kind == "place_queen" || c.kind == "transfer_patch") {
+            } else if (c.kind == "place_queen" || c.kind == "transfer_patch" ||
+                       c.kind == "select_patch" || c.kind == "queen_placement_mode") {
                 if (word("CurGameType") != 2 || mem_readw(semantic_windows) != (c.code & 0xff00))
                     stop("yard-context");
                 if (c.kind == "place_queen") {
                     if ((queen_stock = word("QueenStorageB")) < 1) stop("no-queens");
                     placing = true;
                     event(c.code);
-                } else patch_event(c, true);
+                } else if (c.kind == "queen_placement_mode") event(c.code);
+                else {
+                    if (c.kind == "transfer_patch" && patch_is("CurYardPnt", c)) stop("same-patch");
+                    patch_event(c, c.kind == "transfer_patch");
+                }
             } else if (c.kind == "tool") {
                 if (word("CurGameType") != 3 || mem_readw(semantic_windows) != 0) stop("tool-context");
                 submenu = addr("firstTool") + c.x;
+                subwindow = c.y & 0xff00;
+                subitem = c.y;
                 event(c.code);
             } else if (c.kind == "walk" || c.kind == "dig" || c.kind == "experiment" ||
-                       c.kind == "interact" || c.kind == "exchange") {
+                       c.kind == "interact" || c.kind == "exchange" ||
+                       c.kind == "spider_walk" || c.kind == "spider_target") {
                 const bool experiment = c.kind == "experiment";
+                const bool spider = c.kind == "spider_walk" || c.kind == "spider_target";
+                const int tool = c.kind == "exchange" ? 10 : c.kind == "spider_target" ? 11 : -1;
                 int col = (int)c.x - word("MapPnt"), row = (int)c.y - word("MapY");
                 if (col < 0 || row < 0 || col >= word("edit_view_columns_tiles") ||
-                    row >= word("edit_view_rows_tiles") || word("CurGameTool") != (c.kind == "exchange" ? 10 : -1) ||
+                    row >= word("edit_view_rows_tiles") || word("CurGameTool") != tool ||
                     !opened(0) || experiment != (word("CurGameType") == 3) ||
-                    (experiment ? mem_readw(semantic_windows) != 0 : word("MeMode") != 0) || c.y >= 64 ||
+                    (experiment ? mem_readw(semantic_windows) != 0 : word("MeMode") != (spider ? 1 : 0)) ||
+                    (spider && word("MapPlane") != 1) || c.y >= 64 ||
                     c.x >= (word("MapPlane") == 1 ? 128u : 64u) ||
                     word("MapPlane") < (c.kind == "dig" ? 2 : 1)) stop("tile-context");
                 event(c.code, word("editTileRect") + col * word("tileWidth"),
@@ -353,10 +518,9 @@ static void boundary() {
                 if (word("CurGameType") != 2 || mem_readw(semantic_windows) != (c.code & 0xff00) ||
                     word("FlyAwayB")) stop("flight-context");
                 event(c.code);
-            } else if (c.kind == "caste_weights") {
+            } else if (c.kind == "caste_weights" || c.kind == "behavior_weights") {
                 if (mem_readw(semantic_windows) != (c.code & 0xff00)) stop("control-not-front");
-                // ProcCasteEvent reads the initial point before testing StillDown.
-                event(c.code, word("casteVerts"), mem_readw(addr("casteVerts")+2));
+                triangle(c);
             } else if (c.kind == "behavior" || c.kind == "caste") {
                 if (mem_readw(semantic_windows) != (c.code & 0xff00)) stop("control-not-front");
                 event(c.code);
@@ -373,13 +537,74 @@ static void boundary() {
     state('P');
     fflush(trace);
 }
+// Translate each proximity change through the game's own highlight routine.
+// Resume the interrupted win_GetEvent with the original pump frame intact.
+static void tool_event(unsigned front) {
+    static bool setting;
+    static uint16_t ax, bx, cx, dx, es_value, outer_ss, outer_sp;
+    if (!subwindow) {
+        event(submenu);
+        submenu = 0;
+        return;
+    }
+    if (!setting) {
+        ax = reg_ax; bx = reg_bx; cx = reg_cx; dx = reg_dx; es_value = SegValue(es);
+        outer_ss = call_ss; outer_sp = call_sp;
+        setting = true;
+        reg_ax = (uint16_t)(submenu ? submenu : subitem);
+        invoke(addr("setProx"));
+        return;
+    }
+    if (reg_sp != call_sp || SegValue(ss) != call_ss) stop("prox-return");
+    setting = false;
+    reg_ax = ax; reg_bx = bx; reg_cx = cx; reg_dx = dx; SegSet16(es, es_value);
+    call_ss = outer_ss; call_sp = outer_sp;
+    event(0xfb00 | (front >> 8));
+    if (submenu) submenu = 0;
+    else {
+        subwindow = 0;
+        submenu = subitem; // next poll accepts the highlighted submenu object
+    }
+}
 static void hit(uint32_t pc, const Site &s) {
     // Overlay sections reuse linear addresses. A site must still be a
     // relocated far call to this executable's independently bound callee.
     if (s.target && (mem_readb(pc) != 0x9a ||
         mem_readw(pc+1) + 16u*mem_readw(pc+3) != s.target)) return;
     const auto &op = s.action;
-    if (op == "files") file_list();
+    if (op == "map-effect") {
+        if (!calling || !index) return;
+        const auto &c = commands[index-1];
+        if (c.kind == "mystery" && s.label == "MysteryButton") map_handled = true;
+        if (c.kind == "map_cheat" && s.label == std::to_string(c.x)) {
+            const auto arg = mem_readw(SegPhys(ss)+reg_sp+4);
+            if ((c.x & 1) && arg != c.y) stop("map-cheat-side");
+            if (c.x == 4 && arg != 150) stop("map-food-amount");
+            map_handled = true;
+        }
+    } else if (op == "score") {
+        if (word("CurGameType") == 2 && word("BlackWon")) {
+            const auto args = SegPhys(ss) + reg_sp;
+            if (!terminal_choice || !word("IsGameOver") || mem_readw(args) != 0x403 ||
+                !word("ForSaleState") || word("ColonyTotalRed")) stop("full-victory-context");
+            fprintf(trace, "G %u %u %u %d %d %d %d\n", semantic_step, pass, tick,
+                    word("HouseColonies"), word("ForSaleState"), word("ColonyTotalRed"),
+                    (int32_t)mem_readd(args+6));
+        }
+    } else if (op == "relocate") {
+        if (!relocating || relocated || mem_readw(semantic_windows) != (addr("yardViewport") & 0xff00) ||
+            word("YardMode") != 2 || word("MapPlane") != 0) stop("unexpected-relocation");
+        const auto &c = commands[index-1];
+        if (patch_is("CurYardPnt", c) || !mem_readb(addr("YMapPopB")+16*c.x+c.y)) stop("empty-colony");
+        patch_event(c, false);
+        relocated = true;
+        fprintf(trace, "X %u %u %u %u %u\n", semantic_step, pass, tick, c.x, c.y);
+    } else if (op == "recognized") {
+        // CheatKeys pushes the row followed by the far format pointer.
+        if (key_count != 4 || recognized ||
+            mem_readw(SegPhys(ss)+reg_sp+4) != commands[index-1].code) stop("cheat-row-mismatch");
+        recognized = true;
+    } else if (op == "files") file_list();
     else if (op == "pass") boundary();
     else if (op == "final") fprintf(trace, "F %u %u %u\n", semantic_step, pass, tick);
     else if (op == "quick") {
@@ -417,9 +642,10 @@ static void hit(uint32_t pc, const Site &s) {
             patch_event(commands[index-1], false);
             placing = false;
         }
-        if (submenu && s.label == "win_GetEvent" && mem_readw(semantic_windows) == addr("toolMenu")) {
-            event(submenu);
-            submenu = 0;
+        if ((submenu || subwindow) && s.label == "win_GetEvent" &&
+            mem_readw(semantic_windows) == (submenu ? submenu & 0xff00 : subwindow)) {
+            tool_event(mem_readw(semantic_windows));
+            if (ideal_yield) return;
         }
         last_poll = mem_readw(SegPhys(ss)+reg_sp) + 16u*mem_readw(SegPhys(ss)+reg_sp+2);
         if (++polls > 16384) stop("unruled-poll");
@@ -428,6 +654,10 @@ static void hit(uint32_t pc, const Site &s) {
     else if (op == "spider") fprintf(trace, "V %u %u\n", semantic_step, pass);
     else if (op == "step") {
         if (calling || !pass) stop("step-context");
+        if (relocating) {
+            if (!relocated || !patch_is("CurYardPnt", commands[index-1])) stop("relocation-incomplete");
+            relocating = relocated = false;
+        }
         state('E');
         if (semantic_step + 1 == semantic_limit - 1) {
             if (index != commands.size() || terminal_choice) stop("commands-remaining");
@@ -473,6 +703,10 @@ static void LogicalConfigure(std::istream &input) {
             }
             if (!coverage) coverage = fopen("logical-hits.log", "wb");
             if (!coverage) abort();
+            if (probe.id.compare(0, 5, "line:") == 0 && !line_coverage) {
+                line_coverage = fopen("logical-lines.log", "wb");
+                if (!line_coverage) abort();
+            }
             probes[address].push_back(probe);
             watch[address] |= 2;
         } else if (key == "AT") {

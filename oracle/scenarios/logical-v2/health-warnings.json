@@ -1,0 +1,35 @@
+{
+  "profile": "logical-v2",
+  "description": "Set the player warning to 100 percent and the black colony warning to 50 percent.",
+  "steps": 50,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "player_health_warning",
+      "after_step": 1,
+      "percent": 100
+    },
+    {
+      "command": "colony_health_warning",
+      "after_step": 2,
+      "percent": 50
+    }
+  ]
+}
