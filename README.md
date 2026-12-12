@@ -32,6 +32,44 @@ Read these references in order:
    are listed in `index.json` instead of being inferred.
 8. Review [semantic closure](docs/semantic-closure.md) for remaining unknowns and work.
 
+### Build and pin the reimplementation handoff
+
+Run these commands from the reconstruction root. The build uses the original assets,
+the pinned compiler, Unicorn and an [original V1 capture](oracle/README.md#original-function-vectors).
+It takes frame 1 from `build/workers/oracle-1/original` by default. Pass
+`--capture DIR` to select another capture with its receipt, dump and registers.
+
+```powershell
+python tools/handoff.py build
+python tools/handoff.py verify build/current/handoff
+python tools/handoff.py pin
+```
+
+For the first build, add `--scenarios build/current/handoff/scenarios-v2` to import
+the existing trusted [logical-v2 suite](docs/scheduling.md). Another suite directory
+also works. The import checks the original executable, profile, recipes, lane results
+and output digests against the receipts. Those receipts lack generator source hashes,
+so the manifest identifies the source baseline as observed at import. Subsequent
+builds compare source, input and output hashes. If the suite goes stale, the build
+prints the private-desktop refresh command and stops. It never launches DOSBox.
+Use fresh work and output directories for the suite and import its new results.
+
+`build/current/handoff/manifest.json` links the export index (including the catalogues),
+vector manifest, scenario results and their bundled schemas. The export includes
+coverage from the packaged vectors. Vectors and scenarios contain recorded original
+state. Keep the **entire package out of git** in both repositories.
+
+The consumer can copy `tools/handoff.py` and run `verify PATH` offline with Python
+3.10+ and `jsonschema>=4.18`. It checks every file, each component's own records,
+and the export, every vector document and every snapshot against their schemas.
+Each component prints a verdict. A nonzero exit rejects the package.
+
+After verification, keep the JSON printed by `pin [PATH]` as `recon.lock.json` in
+the consumer repository. Its fields are `git_revision` (full reconstruction commit),
+`format_version` (integer, currently 1) and `manifest_sha256` (lowercase hex digest
+of the exact bytes of `manifest.json`). Compare all three with the trusted lock
+in the consumer gate. Check `tree_clean` in the manifest before publishing a pin.
+
 ## Build and validation
 
 Local prerequisites: Python 3.10+, Capstone 5.x, the hash-pinned period tools
