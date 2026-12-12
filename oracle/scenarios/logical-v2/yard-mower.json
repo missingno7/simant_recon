@@ -1,0 +1,31 @@
+{
+  "profile": "logical-v2",
+  "description": "Time the player exit from the black nest to meet the mower, then run through rebirth and spider food conversion.",
+  "steps": 1900,
+  "seeds": {
+    "S": 6443,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "dig",
+      "after_step": 1326,
+      "x": 32,
+      "y": 0
+    }
+  ]
+}

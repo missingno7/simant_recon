@@ -1,0 +1,55 @@
+{
+  "profile": "logical-v2",
+  "description": "Request food from the black queen, dig to the surface, carry and drop a rock and return through the hole.",
+  "steps": 350,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "request_food",
+      "after_step": 1,
+      "x": 36,
+      "y": 9
+    },
+    {
+      "command": "dig",
+      "after_step": 15,
+      "x": 32,
+      "y": 0
+    },
+    {
+      "command": "pick_up",
+      "after_step": 35,
+      "x": 22,
+      "y": 36
+    },
+    {
+      "command": "drop",
+      "after_step": 60,
+      "x": 21,
+      "y": 35
+    },
+    {
+      "command": "walk",
+      "after_step": 78,
+      "x": 20,
+      "y": 32
+    }
+  ]
+}

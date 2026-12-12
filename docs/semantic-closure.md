@@ -769,3 +769,23 @@ functions that execute 6,871 of their 6,909 original basic blocks; every case re
 the canonical source and two generations are byte-identical. The 38 blocks not reached
 are listed with the condition that excludes each; three of them (`YellowDeath`'s transfer
 to another colony) need a window event the harness has no contract for.
+
+### Directed logical-v2 scenarios (2026-12-12)
+
+The [game-level reference](scheduling.md#directed-runs) now has 31 recipes across
+all four modes. The original, repeat and canonical DOS runs agreed on 20,115
+step snapshots per lane. All eight earlier Quick receipts retained their
+previous results. Six recipes save and reload within the same process.
+The Full house run follows four mating flights through to the kitchen.
+Terminal cases observe Full defeat and Quick victory at the chooser.
+Full victory, relocation after losing the active colony and several player
+inputs remain open.
+
+The 581 exact rows above came from the native measurements. Adding repeated
+original DOS hits from the eight Quick controls brings that to 752. With
+the 23 directed recipes the matrix has 1,286 exact scenario rows and 788
+without execution evidence. Of those 788, 539 are transition rules and 55
+are schedule rules. A run can enter a function without establishing which
+rule fired. Run `python tools/coverage.py` with the measurements and handoff
+present for the per-subsystem comparison and ranked remaining rows in
+`build/current/semantic/coverage/scenario-gaps.{md,json}`.

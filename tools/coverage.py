@@ -7,7 +7,8 @@ python tools/coverage.py --run-scenarios --build build/workers/NAME/portable
 The optional runs are headless. Exact-scenario means executed cited lines in a
 run whose complete semantic snapshot stream equals the recorded original digest.
 It does not prove both sides of a branch, or every transition described in prose.
-Function-entry evidence is retained separately from cited-line evidence.
+Logical-v2 adds repeated original DOS entries, RNG calls and file transfers from the verified
+handoff. Function-entry evidence is retained separately from cited lines.
 """
 from __future__ import annotations
 
@@ -46,6 +47,9 @@ SCHEDULE = 'evidence/semantic/execution-model/schedule.json'
 PROFILE = 'evidence/semantic/scheduling/profile.json'
 OPERATIONS = 'evidence/semantic/logical-ops/operations.json'
 VECTOR_PATH = 'build/current/handoff/vectors/coverage.json'
+LOGICAL = 'build/current/handoff/scenarios-v2'
+EXPECTED = 'evidence/semantic/scheduling/logical-results.json'
+RECIPES = 'oracle/scenarios/logical-v2'
 
 
 def read(path):
@@ -82,6 +86,66 @@ def pins(root=ROOT):
     # Projection edits do not change the executions. Runner edits do.
     return {p: digest(root / p) for p in input_paths(root)
             if p != 'tools/coverage.py' and (root / p).is_file()}
+
+
+def logical_inputs(root=ROOT):
+    """Separate from gcov pins. A new DOS capture cannot invalidate an SDL run."""
+    from oracle.logical_hits import INPUTS
+    paths = [EXPECTED, 'evidence/semantic/scheduling/profile-v2.json', 'layout/oracle.lock.json',
+             *INPUTS, f'{LOGICAL}/results.json']
+    for path in sorted((root / RECIPES).glob('*.json')):
+        paths.extend([path.relative_to(root).as_posix(), f'{LOGICAL}/{path.stem}/logical-hits.log'])
+    return [p for p in paths if (root / p).is_file()]
+
+
+def logical_measurements(root=ROOT):
+    """Admit only repeated DOS observations bound to the tracked three-lane results."""
+    from oracle.logical_hits import INPUTS
+    directory = root / LOGICAL
+    expected = read(root / EXPECTED) if (root / EXPECTED).is_file() else {}
+    if not (directory / 'results.json').is_file():
+        return [], [dict(id=LOGICAL, reason='logical_suite_not_measured',
+                         detail='Run python -m oracle.logical_suite for the original first-hit logs.')]
+    report = read(directory / 'results.json')
+    original = read(root / 'layout/oracle.lock.json')['inputs']['SIMANT.EXE']['sha256']
+    current = (report.get('profile') == 'logical-v2' and report.get('original_sha256') == original and
+               report.get('input_hashes') == {p: digest(root / p) for p in INPUTS} and
+               report.get('profile_sha256') == digest(root / 'evidence/semantic/scheduling/profile-v2.json'))
+    cases, gaps = [], []
+    for path in sorted((root / RECIPES).glob('*.json')):
+        name = path.stem
+        case = report['cases'].get(name, {})
+        pin = expected.get(name, {})
+        hits = directory / name / 'logical-hits.log'
+        lanes = case.get('lanes', {})
+        recipe = read(path)
+        if not (current and pin and case.get('steps') == recipe['steps'] and
+                digest(path) == pin['command_stream_sha256'] and hits.is_file() and
+                digest(hits) == pin['original_hits_sha256'] and
+                all(case.get(k) == v for k, v in pin.items() if k != 'logical_trace_sha256') and
+                set(lanes) == {'original', 'repeat', 'canonical'} and
+                all(lane.get('target') == ('canonical' if key == 'canonical' else 'original') and
+                    all(lane.get(k) == pin[k] for k in ('logical_trace_sha256', 'snapshots_sha256'))
+                    for key, lane in lanes.items())):
+            gaps.append(dict(id=name, reason='logical_suite_stale_or_incomplete',
+                             detail='Recipe, profile, three-lane digests or first-hit receipt differ.'))
+            continue
+        first = {}
+        for line in hits.read_text().splitlines():
+            step, label = line.split()
+            if label in first or not 0 <= int(step) < case['steps'] or not label.startswith(('fn:', 'rng:', 'save:', 'load:')):
+                raise ValueError(f'Invalid logical hit in {hits}: {line}')
+            first[label] = int(step)
+        transfers = [(label, step) for label, step in first.items() if label.startswith(('save:', 'load:'))]
+        if transfers or any(c['command'] in ('save', 'load') for c in recipe.get('commands', [])):
+            from oracle.snapshot import records
+            expected_transfers = [(f"{c['command']}:{i}", c['after_step'])
+                                  for c in recipe['commands'] if c['command'] in ('save', 'load')
+                                  for i in range(len(records()))]
+            if transfers != expected_transfers:
+                raise ValueError(f'Incomplete or out-of-order SaveRec transfer in {hits}')
+        cases.append(dict(id=name, first_hits=first, receipt=hits.relative_to(root).as_posix()))
+    return cases, gaps
 
 
 def gameplay_areas(functions):
@@ -300,7 +364,7 @@ def registry_rows(functions, save_records, root=ROOT):
     return rows, gaps
 
 
-def apply_evidence(rows, measurements):
+def apply_evidence(rows, measurements, before_logical=None):
     """Pure join, used by controls. Container execution cannot cover a transition."""
     scenarios = measurements.get('scenarios', [])
     functions = measurements.get('function_evidence', [])
@@ -345,6 +409,23 @@ def apply_evidence(rows, measurements):
             evidence.append({**item, 'scope': 'function' if direct else 'enclosing_function'})
             if direct:
                 statuses.append(item['status'])
+        if before_logical is not None:
+            before_logical[row['id']] = min(statuses, key=STATUSES.index) if statuses else 'not_executed'
+        if row['kind'] == 'function':
+            labels = [('fn:' + row['functions'][0], 'function')]
+        elif row['kind'] == 'random_draw':
+            labels = [('rng:' + row.get('original_site', ''), 'original_site')]
+        elif row['kind'] == 'save_record':
+            ordinal = row['registry_record']['pointer'].rsplit('/', 1)[-1]
+            labels = [(f'{operation}:{ordinal}', operation + '_record') for operation in ('save', 'load')]
+        else:
+            labels = []
+        for label, scope in labels:
+            for case in measurements.get('logical', []):
+                if label in case['first_hits']:
+                    evidence.append(dict(kind='logical_v2_dos', level=3, case_id=case['id'], scope=scope,
+                                         first_after_step=case['first_hits'][label], receipt=case['receipt']))
+                    statuses.append('exact_scenario')
         row['evidence'] = evidence
         row['status'] = min(statuses, key=STATUSES.index) if statuses else 'not_executed'
         row['line_coverage'] = {'cited_lines': len(cited), 'measured_lines': len(measured),
@@ -385,12 +466,15 @@ def load_measurements(path=OUT / 'measurements.json', root=ROOT):
     return data, data.get('gaps', [])
 
 
-def build(functions, save_records, root=ROOT, measurements=None):
+def build(functions, save_records, root=ROOT, measurements=None, before_logical=None):
     rows, gaps = registry_rows(functions, save_records, root)
     if measurements is None:
         measurements, execution_gaps = load_measurements(root / 'build/current/semantic/coverage/measurements.json', root)
         gaps.extend(execution_gaps)
-    apply_evidence(rows, measurements)
+        logical, logical_gaps = logical_measurements(root)
+        gaps.extend(logical_gaps)
+        measurements['logical'] = logical
+    apply_evidence(rows, measurements, before_logical)
     recorded_scenarios = read(root / 'evidence/semantic/scheduling/cases-results.json')['cases']
     measured_scenarios = {row['id'] for row in measurements.get('scenarios', [])}
     for name in sorted(recorded_scenarios.keys() - measured_scenarios):
@@ -399,11 +483,13 @@ def build(functions, save_records, root=ROOT, measurements=None):
     gaps.extend([
         {'id': 'branches', 'reason': 'branch_outcomes_not_measured',
          'detail': 'gcov cited-line execution cannot establish both guard outcomes or every transition described by a record.'},
-        {'id': 'save_records', 'reason': 'record_access_not_measured',
-         'detail': 'SaveRec declaration lines are data; save/load function entry alone cannot prove each record was processed.'},
         {'id': 'statistics', 'reason': 'statistical_metrics_have_no_function_execution_binding',
          'detail': 'Distribution reports describe snapshot metrics, without measured function or cited-line execution.'},
     ])
+    missing = sum(row['kind'] == 'save_record' and row['status'] != 'exact_scenario' for row in rows)
+    if missing:
+        gaps.append({'id': 'save_records', 'reason': 'record_access_not_measured',
+                     'detail': f'{missing} records lack a checked transfer. A declaration or function entry alone cannot prove access.'})
     vector = root / VECTOR_PATH
     vector_status = {'status': 'not_available', 'path': VECTOR_PATH}
     if vector.is_file():
@@ -424,10 +510,12 @@ def build(functions, save_records, root=ROOT, measurements=None):
             gaps.append({'id': VECTOR_PATH, 'reason': 'unsupported_vector_coverage_shape',
                          'detail': 'Expected functions/coverage keyed by function name or rows with function/name.'})
     return {'schema': 'simant-semantic-export-coverage-v1', 'generator': 'tools/coverage.py',
-            'scope': 'Executed cited lines and measured function entries only. Byte-exact source proof alone is not behavioural coverage. Line execution does not prove every branch or described transition.',
+            'scope': 'Executed cited lines, measured function entries, original RNG call PCs and checked SaveRec transfers. Byte-exact source proof alone is not behavioural coverage. Line execution does not prove every branch or described transition.',
             'status_order': list(STATUSES), 'rows': rows, 'summary': summary(rows), 'gaps': gaps,
             'original_basic_blocks': vector_status,
-            'measurement_input_hashes': measurements.get('input_hashes', {})}
+            'measurement_input_hashes': {**measurements.get('input_hashes', {}),
+                                         **({p: digest(root / p) for p in logical_inputs(root)}
+                                            if measurements.get('logical') else {})}}
 
 
 def print_summary(document):
@@ -476,7 +564,13 @@ def main():
     program, _ = semantic.build(verify_fixups=False)
     declarations = read(ROOT / 'evidence/semantic/declarations/inventory.json')
     functions = export.function_topic(program, declarations, export.symbols.load(), export.modules.load_manifest())
-    document = build(functions['functions'], export.save_records_topic(program)['records'])
+    from scenario_gaps import report, write_summary
+    before = {}
+    document = build(functions['functions'], export.save_records_topic(program)['records'], before_logical=before)
+    plan = report(document, before, functions=functions['functions'])
+    write(OUT / 'scenario-gaps.json', plan)
+    write_summary(OUT / 'scenario-gaps.md', plan)
+    print('Scenario coverage:', plan['counts']['all'])
     write(OUT / 'matrix.json', document)
     write(OUT / 'summary.json', document['summary'])
     print_summary(document)

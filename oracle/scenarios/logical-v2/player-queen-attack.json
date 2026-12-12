@@ -1,0 +1,36 @@
+{
+  "profile": "logical-v2",
+  "description": "Select the red queen for attack from the red nest view. Follow the player into the opposing nest through a fight, death and rebirth.",
+  "steps": 460,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "plane",
+      "after_step": 1,
+      "plane": "red_nest"
+    },
+    {
+      "command": "attack",
+      "after_step": 2,
+      "x": 41,
+      "y": 11
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "profile": "logical-v2",
+  "description": "Dig more slowly during the same rain. Reach the end of the health countdown on dry ground as the water recedes.",
+  "steps": 520,
+  "seeds": {
+    "S": 12345,
+    "R": 63056,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "dig",
+      "after_step": 1,
+      "x": 34,
+      "y": 19
+    },
+    {
+      "after_step": 18,
+      "command": "focus_player"
+    },
+    {
+      "command": "dig",
+      "after_step": 18,
+      "x": 34,
+      "y": 28
+    },
+    {
+      "after_step": 36,
+      "command": "focus_player"
+    },
+    {
+      "command": "dig",
+      "after_step": 36,
+      "x": 34,
+      "y": 37
+    },
+    {
+      "after_step": 54,
+      "command": "focus_player"
+    },
+    {
+      "command": "dig",
+      "after_step": 54,
+      "x": 34,
+      "y": 46
+    },
+    {
+      "after_step": 72,
+      "command": "focus_player"
+    },
+    {
+      "command": "dig",
+      "after_step": 72,
+      "x": 34,
+      "y": 55
+    },
+    {
+      "after_step": 90,
+      "command": "focus_player"
+    },
+    {
+      "command": "dig",
+      "after_step": 90,
+      "x": 34,
+      "y": 62
+    }
+  ]
+}

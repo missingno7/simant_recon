@@ -1,0 +1,72 @@
+{
+  "profile": "logical-v2",
+  "description": "Use the Experimental ant tool to put ants in the caterpillar path and follow its conversion to food.",
+  "steps": 310,
+  "seeds": {
+    "S": 11024,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "tool",
+      "after_step": 230,
+      "tool": "ant"
+    },
+    {
+      "command": "experiment",
+      "after_step": 230,
+      "x": 56,
+      "y": 22
+    },
+    {
+      "command": "experiment",
+      "after_step": 230,
+      "x": 56,
+      "y": 23
+    },
+    {
+      "command": "experiment",
+      "after_step": 230,
+      "x": 56,
+      "y": 24
+    },
+    {
+      "command": "experiment",
+      "after_step": 230,
+      "x": 58,
+      "y": 22
+    },
+    {
+      "command": "experiment",
+      "after_step": 230,
+      "x": 58,
+      "y": 23
+    },
+    {
+      "command": "experiment",
+      "after_step": 230,
+      "x": 58,
+      "y": 24
+    },
+    {
+      "command": "experiment",
+      "after_step": 230,
+      "x": 57,
+      "y": 24
+    }
+  ]
+}

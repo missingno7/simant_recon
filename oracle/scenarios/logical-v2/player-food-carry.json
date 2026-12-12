@@ -1,0 +1,87 @@
+{
+  "profile": "logical-v2",
+  "description": "Dig out, walk north of the hunting spider, collect food from the surface patch and drop it nearby.",
+  "steps": 270,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "dig",
+      "after_step": 2,
+      "x": 32,
+      "y": 0
+    },
+    {
+      "command": "focus_player",
+      "after_step": 15
+    },
+    {
+      "command": "walk",
+      "after_step": 15,
+      "x": 27,
+      "y": 24
+    },
+    {
+      "command": "focus_player",
+      "after_step": 36
+    },
+    {
+      "command": "walk",
+      "after_step": 36,
+      "x": 35,
+      "y": 16
+    },
+    {
+      "command": "focus_player",
+      "after_step": 55
+    },
+    {
+      "command": "walk",
+      "after_step": 55,
+      "x": 44,
+      "y": 13
+    },
+    {
+      "command": "focus_player",
+      "after_step": 72
+    },
+    {
+      "command": "walk",
+      "after_step": 72,
+      "x": 53,
+      "y": 13
+    },
+    {
+      "command": "focus_player",
+      "after_step": 94
+    },
+    {
+      "command": "pick_up",
+      "after_step": 94,
+      "x": 58,
+      "y": 13
+    },
+    {
+      "command": "drop",
+      "after_step": 120,
+      "x": 56,
+      "y": 14
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "profile": "logical-v2",
+  "description": "Save on the way to the red queen. After losing the fight and being reborn, reload and follow the second attack through Quick victory, scoring and the next chooser.",
+  "steps": 168,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "plane",
+      "after_step": 1,
+      "plane": "red_nest"
+    },
+    {
+      "command": "attack",
+      "after_step": 2,
+      "x": 41,
+      "y": 11
+    },
+    {
+      "command": "save",
+      "after_step": 108,
+      "path": "A.ANT"
+    },
+    {
+      "command": "load",
+      "after_step": 148,
+      "path": "A.ANT",
+      "discard": true
+    },
+    {
+      "command": "pause",
+      "after_step": 148
+    },
+    {
+      "command": "new_game",
+      "game": "quick",
+      "after_step": 167,
+      "on_game_over": true
+    }
+  ]
+}

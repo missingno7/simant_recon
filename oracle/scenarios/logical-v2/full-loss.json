@@ -1,0 +1,61 @@
+{
+  "profile": "logical-v2",
+  "description": "Walk the unfounded Full game queen into an ant lion pit. Wait through defeat and scoring. Answer the terminal chooser with Quick.",
+  "steps": 45,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "full"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "focus_player",
+      "after_step": 1
+    },
+    {
+      "command": "walk",
+      "after_step": 1,
+      "x": 39,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 18
+    },
+    {
+      "command": "walk",
+      "after_step": 18,
+      "x": 48,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 36
+    },
+    {
+      "command": "walk",
+      "after_step": 36,
+      "x": 56,
+      "y": 29
+    },
+    {
+      "command": "new_game",
+      "game": "quick",
+      "after_step": 44,
+      "on_game_over": true
+    }
+  ]
+}

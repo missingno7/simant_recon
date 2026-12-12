@@ -1,0 +1,40 @@
+{
+  "profile": "logical-v2",
+  "description": "Select the spider on the surface during a life exchange and follow the change in player control.",
+  "steps": 400,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "plane",
+      "after_step": 2,
+      "plane": "surface"
+    },
+    {
+      "command": "exchange_begin_or_cancel",
+      "after_step": 2
+    },
+    {
+      "command": "exchange",
+      "after_step": 2,
+      "x": 64,
+      "y": 32
+    }
+  ]
+}

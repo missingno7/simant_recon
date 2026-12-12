@@ -1,0 +1,48 @@
+{
+  "profile": "logical-v2",
+  "description": "Request food before attacking the red queen. Wait for the Quick game victory and score, then accept the next Quick game at the chooser.",
+  "steps": 192,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "request_food",
+      "after_step": 1,
+      "x": 36,
+      "y": 9
+    },
+    {
+      "command": "plane",
+      "after_step": 10,
+      "plane": "red_nest"
+    },
+    {
+      "command": "attack",
+      "after_step": 11,
+      "x": 41,
+      "y": 11
+    },
+    {
+      "command": "new_game",
+      "game": "quick",
+      "after_step": 191,
+      "on_game_over": true
+    }
+  ]
+}

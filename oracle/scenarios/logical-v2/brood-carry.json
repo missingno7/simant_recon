@@ -1,0 +1,52 @@
+{
+  "profile": "logical-v2",
+  "description": "Pick up an egg, save while carrying it, drop it and reload the carried state in the black nest.",
+  "steps": 468,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "pick_up",
+      "after_step": 350,
+      "x": 35,
+      "y": 10
+    },
+    {
+      "command": "save",
+      "after_step": 353,
+      "path": "A.ANT"
+    },
+    {
+      "command": "drop",
+      "after_step": 360,
+      "x": 34,
+      "y": 9
+    },
+    {
+      "command": "load",
+      "after_step": 366,
+      "path": "A.ANT",
+      "discard": true
+    },
+    {
+      "command": "pause",
+      "after_step": 366
+    }
+  ]
+}

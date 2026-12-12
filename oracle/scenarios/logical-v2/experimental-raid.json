@@ -1,0 +1,200 @@
+{
+  "profile": "logical-v2",
+  "description": "Use Experimental wall, scent and food tools on the surface, then dig and stock a red tunnel and place black ants inside. Exercise theft, fighting and the kill tool, save the raid and reload it.",
+  "steps": 369,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "tool",
+      "after_step": 0,
+      "tool": "wall"
+    },
+    {
+      "command": "experiment",
+      "after_step": 0,
+      "x": 65,
+      "y": 32
+    },
+    {
+      "command": "tool",
+      "after_step": 0,
+      "tool": "scent"
+    },
+    {
+      "command": "experiment",
+      "after_step": 0,
+      "x": 61,
+      "y": 32
+    },
+    {
+      "command": "tool",
+      "after_step": 0,
+      "tool": "food"
+    },
+    {
+      "command": "experiment",
+      "after_step": 0,
+      "x": 62,
+      "y": 33
+    },
+    {
+      "command": "plane",
+      "after_step": 1,
+      "plane": "red_nest"
+    },
+    {
+      "command": "tool",
+      "after_step": 1,
+      "tool": "dig"
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 37,
+      "y": 10
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 38,
+      "y": 10
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 39,
+      "y": 10
+    },
+    {
+      "command": "tool",
+      "after_step": 1,
+      "tool": "food"
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 38,
+      "y": 10
+    },
+    {
+      "command": "tool",
+      "after_step": 2,
+      "tool": "ant"
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 37,
+      "y": 10
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 38,
+      "y": 10
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 39,
+      "y": 10
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 39,
+      "y": 11
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 39,
+      "y": 12
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 40,
+      "y": 12
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 41,
+      "y": 12
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 42,
+      "y": 12
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 42,
+      "y": 11
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 42,
+      "y": 10
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 41,
+      "y": 10
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 40,
+      "y": 10
+    },
+    {
+      "command": "tool",
+      "after_step": 70,
+      "tool": "kill"
+    },
+    {
+      "command": "experiment",
+      "after_step": 70,
+      "x": 40,
+      "y": 11
+    },
+    {
+      "command": "save",
+      "after_step": 80,
+      "path": "A.ANT"
+    },
+    {
+      "command": "load",
+      "after_step": 165,
+      "path": "A.ANT",
+      "discard": true
+    },
+    {
+      "command": "pause",
+      "after_step": 165
+    }
+  ]
+}

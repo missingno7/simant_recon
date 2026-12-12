@@ -1384,6 +1384,7 @@ def input_paths():
     }
     paths.update(EDGE_REGISTRIES)
     paths.update(behavioural_coverage.input_paths())
+    paths.update(behavioural_coverage.logical_inputs())
     paths.update(p for p in ("tools/coverage_runs.py", "build/current/semantic/coverage/measurements.json",
                              behavioural_coverage.VECTOR_PATH) if (ROOT / p).is_file())
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "src").rglob("*")

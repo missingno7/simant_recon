@@ -1,0 +1,112 @@
+{
+  "profile": "logical-v2",
+  "description": "Switch Behavior and Caste presets, restore automatic control and recruit in the nest and on the surface.",
+  "steps": 640,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "behavior"
+    },
+    {
+      "command": "behavior",
+      "after_step": 1,
+      "preset": 1
+    },
+    {
+      "command": "open",
+      "after_step": 30,
+      "window": "caste"
+    },
+    {
+      "command": "caste",
+      "after_step": 30,
+      "preset": 2
+    },
+    {
+      "command": "open",
+      "after_step": 70,
+      "window": "edit"
+    },
+    {
+      "command": "recruit",
+      "after_step": 70,
+      "count": 1000
+    },
+    {
+      "command": "open",
+      "after_step": 110,
+      "window": "behavior"
+    },
+    {
+      "command": "behavior",
+      "after_step": 110,
+      "preset": "automatic"
+    },
+    {
+      "command": "open",
+      "after_step": 120,
+      "window": "caste"
+    },
+    {
+      "command": "caste",
+      "after_step": 120,
+      "preset": "automatic"
+    },
+    {
+      "command": "open",
+      "after_step": 180,
+      "window": "edit"
+    },
+    {
+      "command": "recruit",
+      "after_step": 185,
+      "count": 1000
+    },
+    {
+      "command": "dig",
+      "after_step": 240,
+      "x": 32,
+      "y": 0
+    },
+    {
+      "command": "recruit",
+      "after_step": 300,
+      "count": 1000
+    },
+    {
+      "command": "walk",
+      "after_step": 340,
+      "x": 30,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 400
+    },
+    {
+      "command": "walk",
+      "after_step": 400,
+      "x": 39,
+      "y": 32
+    }
+  ]
+}

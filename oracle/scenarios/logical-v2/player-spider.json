@@ -1,0 +1,81 @@
+{
+  "profile": "logical-v2",
+  "description": "Walk the player into the hunting spider and follow death and rebirth.",
+  "steps": 280,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "dig",
+      "after_step": 2,
+      "x": 32,
+      "y": 0
+    },
+    {
+      "after_step": 15,
+      "command": "focus_player"
+    },
+    {
+      "command": "walk",
+      "after_step": 15,
+      "x": 30,
+      "y": 32
+    },
+    {
+      "after_step": 30,
+      "command": "focus_player"
+    },
+    {
+      "command": "walk",
+      "after_step": 30,
+      "x": 39,
+      "y": 32
+    },
+    {
+      "after_step": 45,
+      "command": "focus_player"
+    },
+    {
+      "command": "walk",
+      "after_step": 45,
+      "x": 48,
+      "y": 32
+    },
+    {
+      "after_step": 60,
+      "command": "focus_player"
+    },
+    {
+      "command": "walk",
+      "after_step": 60,
+      "x": 56,
+      "y": 33
+    },
+    {
+      "after_step": 75,
+      "command": "focus_player"
+    },
+    {
+      "command": "walk",
+      "after_step": 75,
+      "x": 61,
+      "y": 29
+    }
+  ]
+}

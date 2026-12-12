@@ -1,0 +1,295 @@
+{
+  "profile": "logical-v2",
+  "description": "Raise four reproductive flights. Spend stored queens to establish colonies and transfer through yard, tiled floor, carpet and kitchen patches, ending at the sink.",
+  "steps": 5350,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "full"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "pick_up",
+      "after_step": 1,
+      "x": 31,
+      "y": 33
+    },
+    {
+      "command": "plane",
+      "after_step": 6,
+      "plane": "black_nest"
+    },
+    {
+      "command": "dig",
+      "after_step": 7,
+      "x": 33,
+      "y": 11
+    },
+    {
+      "command": "dig",
+      "after_step": 30,
+      "x": 29,
+      "y": 12
+    },
+    {
+      "command": "queen_become_worker",
+      "after_step": 55
+    },
+    {
+      "command": "open",
+      "after_step": 85,
+      "window": "caste"
+    },
+    {
+      "command": "caste_weights",
+      "weights": [
+        65535,
+        0,
+        0
+      ],
+      "after_step": 86
+    },
+    {
+      "command": "open",
+      "after_step": 360,
+      "window": "yard",
+      "mode": "strategic"
+    },
+    {
+      "command": "mating_flight",
+      "after_step": 730
+    },
+    {
+      "command": "place_queen",
+      "after_step": 905,
+      "x": 8,
+      "y": 5
+    },
+    {
+      "command": "transfer_patch",
+      "after_step": 916,
+      "x": 8,
+      "y": 5
+    },
+    {
+      "command": "open",
+      "after_step": 932,
+      "window": "caste"
+    },
+    {
+      "command": "caste_weights",
+      "after_step": 933,
+      "weights": [
+        65535,
+        0,
+        0
+      ]
+    },
+    {
+      "command": "close",
+      "after_step": 937,
+      "window": "yard"
+    },
+    {
+      "command": "open",
+      "after_step": 940,
+      "window": "yard",
+      "mode": "strategic"
+    },
+    {
+      "command": "mating_flight",
+      "after_step": 2040
+    },
+    {
+      "command": "place_queen",
+      "after_step": 2160,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "command": "place_queen",
+      "after_step": 2161,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "command": "place_queen",
+      "after_step": 2162,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "command": "place_queen",
+      "after_step": 2163,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "command": "transfer_patch",
+      "after_step": 2170,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "command": "open",
+      "after_step": 2192,
+      "window": "caste"
+    },
+    {
+      "command": "caste_weights",
+      "after_step": 2193,
+      "weights": [
+        65535,
+        0,
+        0
+      ]
+    },
+    {
+      "command": "close",
+      "after_step": 2197,
+      "window": "yard"
+    },
+    {
+      "command": "open",
+      "after_step": 2200,
+      "window": "yard",
+      "mode": "strategic"
+    },
+    {
+      "command": "mating_flight",
+      "after_step": 3380
+    },
+    {
+      "command": "place_queen",
+      "after_step": 3550,
+      "x": 2,
+      "y": 0
+    },
+    {
+      "command": "place_queen",
+      "after_step": 3551,
+      "x": 2,
+      "y": 4
+    },
+    {
+      "command": "place_queen",
+      "after_step": 3552,
+      "x": 2,
+      "y": 3
+    },
+    {
+      "command": "place_queen",
+      "after_step": 3553,
+      "x": 2,
+      "y": 3
+    },
+    {
+      "command": "place_queen",
+      "after_step": 3554,
+      "x": 2,
+      "y": 3
+    },
+    {
+      "command": "place_queen",
+      "after_step": 3555,
+      "x": 2,
+      "y": 3
+    },
+    {
+      "command": "transfer_patch",
+      "after_step": 3556,
+      "x": 2,
+      "y": 0
+    },
+    {
+      "command": "transfer_patch",
+      "after_step": 3570,
+      "x": 2,
+      "y": 4
+    },
+    {
+      "command": "transfer_patch",
+      "after_step": 3600,
+      "x": 2,
+      "y": 3
+    },
+    {
+      "command": "open",
+      "after_step": 3620,
+      "window": "caste"
+    },
+    {
+      "command": "caste_weights",
+      "after_step": 3621,
+      "weights": [
+        65535,
+        0,
+        0
+      ]
+    },
+    {
+      "command": "close",
+      "after_step": 3626,
+      "window": "yard"
+    },
+    {
+      "command": "open",
+      "after_step": 3630,
+      "window": "yard",
+      "mode": "strategic"
+    },
+    {
+      "command": "mating_flight",
+      "after_step": 4800
+    },
+    {
+      "command": "place_queen",
+      "after_step": 4970,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "command": "place_queen",
+      "after_step": 4971,
+      "x": 0,
+      "y": 6
+    },
+    {
+      "command": "place_queen",
+      "after_step": 4972,
+      "x": 1,
+      "y": 5
+    },
+    {
+      "command": "transfer_patch",
+      "after_step": 4980,
+      "x": 1,
+      "y": 5
+    },
+    {
+      "command": "transfer_patch",
+      "after_step": 4990,
+      "x": 0,
+      "y": 6
+    },
+    {
+      "command": "transfer_patch",
+      "after_step": 5010,
+      "x": 0,
+      "y": 0
+    }
+  ]
+}

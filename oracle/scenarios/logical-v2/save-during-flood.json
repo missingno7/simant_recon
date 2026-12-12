@@ -1,0 +1,96 @@
+{
+  "profile": "logical-v2",
+  "description": "Save during the submerged health countdown, allow death and rebirth, then reload the flooded nest. Follow the resumed player through the receding water.",
+  "steps": 578,
+  "seeds": {
+    "S": 12345,
+    "R": 63056,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "dig",
+      "after_step": 1,
+      "x": 34,
+      "y": 19
+    },
+    {
+      "command": "focus_player",
+      "after_step": 12
+    },
+    {
+      "command": "dig",
+      "after_step": 12,
+      "x": 34,
+      "y": 28
+    },
+    {
+      "command": "focus_player",
+      "after_step": 22
+    },
+    {
+      "command": "dig",
+      "after_step": 22,
+      "x": 34,
+      "y": 37
+    },
+    {
+      "command": "focus_player",
+      "after_step": 32
+    },
+    {
+      "command": "dig",
+      "after_step": 32,
+      "x": 34,
+      "y": 46
+    },
+    {
+      "command": "focus_player",
+      "after_step": 42
+    },
+    {
+      "command": "dig",
+      "after_step": 42,
+      "x": 34,
+      "y": 55
+    },
+    {
+      "command": "focus_player",
+      "after_step": 52
+    },
+    {
+      "command": "dig",
+      "after_step": 52,
+      "x": 34,
+      "y": 62
+    },
+    {
+      "command": "save",
+      "after_step": 193,
+      "path": "A.ANT"
+    },
+    {
+      "command": "load",
+      "after_step": 275,
+      "path": "A.ANT",
+      "discard": true
+    },
+    {
+      "command": "pause",
+      "after_step": 275
+    }
+  ]
+}

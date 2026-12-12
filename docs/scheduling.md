@@ -207,7 +207,8 @@ with SHA-256 `58656a5476d61b7cf92b268d79209e713c982d1c74824e3f14e7f3d14aa3409d`.
 ## Game-level reference (logical-v2)
 
 [Rules and DOS sites](../evidence/semantic/scheduling/profile-v2.json) ·
-[Quick Game inputs](../oracle/scenarios/logical-v2) ·
+[Scenario inputs](../oracle/scenarios/logical-v2) ·
+[Expected digests](../evidence/semantic/scheduling/logical-results.json) ·
 [Observer](../oracle/logical_observer.inc)
 
 Use Sound Mode 0. Start private tick T at zero and BIOS at `0xc0058`.
@@ -218,9 +219,10 @@ freezes hardware time at main and rejects a timer interrupt or clock drift.
 
 1. Supply the three startup seed samples in order and retain the RNG warm-up.
    The logo, intro and customer panel time out after 72, 720 and 270 ticks
-   respectively. Select Quick at T = 1,062 and run world generation and setup.
-   These inputs start on black nest with a 22 by 21 viewport at (23, 0) and
-   Edit, Map, Behavior and Caste open in that order. Install the scenario's
+   respectively. Select the requested game at T = 1,062 and run its own
+   world generation and setup. The eight Quick controls start on black nest
+   with a 22 by 21 viewport at (23, 0) and Edit, Map, Behavior and Caste
+   open in that order. Install the scenario's
    S and R once, on entry to the first step.
 2. Before each pass, apply commands in order at the named completed step
    count. `idle_passes` selects a later pass at that same count. Dispatch
@@ -246,17 +248,81 @@ as input. The schedule, visibility trace and snapshots are comparison outputs.
 For a single capture use `python -m oracle.logical_v2 SCENARIO --observer
 RECEIPT --out FRESH_WORKER_DIRECTORY`, adding `--build-report` for canonical DOS.
 
-The eight reference cases agreed on 3,700 complete snapshots per run.
+The eight Quick controls agreed on 3,700 complete snapshots per run.
 The ordinary-play checks and invariants passed. The separate live caste
 census hypothesis differed in 6,205 of 7,400 colony samples. The suite
 exercised startup, recurring pumps and Edit lookahead. As a separate
 diagnostic, raising the Ultra limit to 3,072 on both executables yielded
 48 fight-wait ticks, four further picture timeouts and 1,800 end-dialog
 ticks. Both stopped at the unscripted second chooser at T = 4,758, before
-step 3,072 returned. Other modal waits still need directed runs.
+step 3,072 returned. A second chooser still stops a run unless the recipe
+explicitly arms the terminal choice below.
 
 ```powershell
 python dos/build.py --link --jobs 8
 python -m oracle.ideal --logical-v2 --out build/workers/logical/observer
 python -m oracle.logical_suite --observer build/workers/logical/observer/observer-build.json --work build/workers/logical/runs
+python tools/coverage.py
 ```
+
+### Directed runs
+
+The recipes select a game once. Their descriptions explain the intended
+encounters. A command names a completed step count. For example, an event
+after step 70 precedes the snapshot for step 71. A first hit recorded at
+zero can also come from startup. The profile spells out each supported
+selection and its checks against the [command catalogue](../evidence/semantic/commands/catalogue.json).
+Tile commands use the live Edit viewport. Experimental tools supply a
+single selection to the open tools menu and single clicks to Edit.
+The game sets the tile and ant state. The replay has no world editor of its own.
+
+Full games can spend stored queens via the Yard placement dialog and move
+between eligible patches. The guest applies the placement radius, checks
+populations and regenerates the active patch. For a terminal step,
+`EndGameDialog` computes the score and calls `NewGame` inside `DoAntSim`.
+The final command can arm a single Quick choice with `on_game_over`.
+The observer requires the real game-over flag at the chooser and records
+`BlackWon` at **W** in the trace and `outcome` on that schedule command.
+The step snapshot sees the newly generated world. Ending a recipe one
+step earlier would miss the outcome.
+
+The file path is limited to one fresh `A.ANT` per isolated guest drive.
+Only that file can be reloaded, with explicit discard of intervening edits.
+In each case `ProcMenu` queues the action and a second pump runs it.
+The translated file inputs retain the guest text editor, sorted file list,
+I/O and modal waits. The recipe explicitly unpauses after load. The snapshot
+ordinal continues across reload even when saved game time goes backwards.
+For example, after loading a carried egg in `brood-carry`, observation 367
+has game time 354 and the player is carrying the egg again.
+
+The suite discovers every JSON recipe. It compares the complete original,
+repeat and canonical streams, then checks the tracked digests. Use
+`--write-expected` when adding cases. It writes only after the whole suite
+passes. A snapshot difference stops the run and leaves the first tick,
+field and values in `CASE/LANE-difference.json` in the work directory.
+Keep the captures and their original-only hit logs under ignored `build/`.
+
+The [DOS probes](../oracle/logical_hits.py) check reconstructed entry
+addresses and registered RNG call sites against relocated original code in
+guest memory. A shared overlay address needs a distinguishing signature.
+Only the first hit per label is retained, and the original repeat must
+reproduce the file. The canonical run compares the same semantic state and
+schedule independently of those addresses. An entry cannot cover every
+transition inside that function.
+
+Save and load witnesses run at S09 offsets 031F and 0109 respectively,
+immediately after the CRT far calls and before argument cleanup. The probe
+compares each stacked buffer and length with the next canonical SaveRec
+binding and requires AX to return the full length. Coverage checks the
+complete ordered log for each direction and command boundary. This proves
+transfer of those records. It makes no claim that every possible value of
+each record has been exercised.
+
+`python tools/coverage.py` combines the existing ideal-v1 native measurements
+with current, verified DOS hit logs. In `build/current/semantic/coverage/`,
+`scenario-gaps.md` compares the native baseline, the eight `quick-*` controls
+and the full suite by subsystem. `scenario-gaps.json` groups the baseline
+gaps by situation, links them to catalogue handlers and lists the remaining
+row IDs. Use `matrix.json` for the individual witnesses. A missing witness
+can mean that a transition lacks a usable execution site. The planning
+groups describe what to try next, without claiming reachability.

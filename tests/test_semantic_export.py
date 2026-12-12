@@ -435,10 +435,30 @@ class SemanticExport(unittest.TestCase):
         rng = export.read_json(ROOT / behavioural.RNG)
         self.assertCountEqual([row['original_site'] for row in rows if row['kind'] == 'random_draw'],
                               [site for edge in rng['original_edges'] for site in edge['sites']])
+        cases, _ = behavioural.logical_measurements()
+        observed = {case['id']: case for case in cases}
         for row in rows:
+            dos = [e for e in row['evidence'] if e['kind'] == 'logical_v2_dos']
+            for hit in dos:
+                self.assertEqual(hit['level'], 3)
+                case = observed[hit['case_id']]
+                self.assertEqual(hit['receipt'], case['receipt'])
+                if row['kind'] == 'function':
+                    self.assertEqual(hit['scope'], 'function')
+                    label = 'fn:' + row['functions'][0]
+                elif row['kind'] == 'random_draw':
+                    self.assertEqual(hit['scope'], 'original_site')
+                    label = 'rng:' + row['original_site']
+                else:
+                    self.assertEqual(row['kind'], 'save_record')
+                    self.assertIn(hit['scope'], {'save_record', 'load_record'})
+                    ordinal = row['registry_record']['pointer'].split('/')[-1]
+                    label = hit['scope'].split('_')[0] + ':' + ordinal
+                self.assertEqual(hit['first_after_step'], case['first_hits'][label], row['id'])
             if row['status'] == 'exact_scenario':
-                self.assertTrue(any(e['kind'] == 'gcov' and e['level'] == 3
-                                    and e['scope'] in {'cited_lines', 'function'} for e in row['evidence']), row['id'])
+                native = any(e['kind'] == 'gcov' and e['level'] == 3 and e['scope'] in {'cited_lines', 'function'}
+                             for e in row['evidence'])
+                self.assertTrue(native or dos, row['id'])
 
     def test_commands_use_current_registry_and_routine_graph_evidence(self):
         topic = self.topics["commands"]
