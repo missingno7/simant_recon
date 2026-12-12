@@ -1,0 +1,205 @@
+{
+  "profile": "logical-v2",
+  "description": "Put a line of alarm scent through a group of Experimental foragers and let them leave the scented area.",
+  "steps": 170,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "tool",
+      "after_step": 1,
+      "tool": "ant",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 33
+    },
+    {
+      "command": "tool",
+      "after_step": 2,
+      "tool": "scent",
+      "subtype": 4
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 60,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 62,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 64,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 66,
+      "y": 32
+    }
+  ]
+}

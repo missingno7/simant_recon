@@ -1,0 +1,141 @@
+{
+  "profile": "logical-v2",
+  "description": "Place invaders in separate pockets deep inside both enemy nests. With no exit gradient, raid movement falls back to random directions.",
+  "steps": 100,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "plane",
+      "after_step": 1,
+      "plane": "black_nest"
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "map"
+    },
+    {
+      "command": "center_tile",
+      "after_step": 1,
+      "x": 32,
+      "y": 50
+    },
+    {
+      "command": "tool",
+      "after_step": 1,
+      "tool": "ant",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 25,
+      "y": 50
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 28,
+      "y": 50
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 31,
+      "y": 50
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 34,
+      "y": 50
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 37,
+      "y": 50
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 40,
+      "y": 50
+    },
+    {
+      "command": "plane",
+      "after_step": 3,
+      "plane": "red_nest"
+    },
+    {
+      "command": "open",
+      "after_step": 3,
+      "window": "map"
+    },
+    {
+      "command": "center_tile",
+      "after_step": 3,
+      "x": 32,
+      "y": 50
+    },
+    {
+      "command": "tool",
+      "after_step": 3,
+      "tool": "ant",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 3,
+      "x": 25,
+      "y": 50
+    },
+    {
+      "command": "experiment",
+      "after_step": 3,
+      "x": 28,
+      "y": 50
+    },
+    {
+      "command": "experiment",
+      "after_step": 3,
+      "x": 31,
+      "y": 50
+    },
+    {
+      "command": "experiment",
+      "after_step": 3,
+      "x": 34,
+      "y": 50
+    },
+    {
+      "command": "experiment",
+      "after_step": 3,
+      "x": 37,
+      "y": 50
+    },
+    {
+      "command": "experiment",
+      "after_step": 3,
+      "x": 40,
+      "y": 50
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "profile": "logical-v2",
+  "description": "Kill both ant lions with the single-tile tool, then leave the game running for the random replacement check.",
+  "steps": 160,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "tool",
+      "after_step": 1,
+      "tool": "kill",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 56,
+      "y": 29
+    },
+    {
+      "command": "open",
+      "after_step": 2,
+      "window": "map"
+    },
+    {
+      "command": "center_tile",
+      "after_step": 2,
+      "x": 80,
+      "y": 40
+    },
+    {
+      "command": "tool",
+      "after_step": 2,
+      "tool": "kill",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 77,
+      "y": 36
+    }
+  ]
+}

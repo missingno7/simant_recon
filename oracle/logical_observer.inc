@@ -30,6 +30,10 @@ static bool reading_rect, relocating, relocated, recognized;
 static unsigned key_count, saved_shift;
 static int old_spider_mode;
 static unsigned terminal_choice;
+enum class QuitPhase { idle, deferred, prompt, answered };
+static QuitPhase quitting = QuitPhase::idle;
+static bool handled, old_alarm;
+static unsigned hold_window, hold_polls, button_reads;
 static bool pushing_key, extended_key, map_handled;
 static int queen_stock;
 static bool placing;
@@ -205,7 +209,10 @@ static void rect_event(const Command &c) {
     reg_sp += 8;
     reading_rect = false;
     if (right <= left || bottom <= top) stop("empty-rect");
-    if (c.kind == "map_cheat") {
+    if (c.kind == "info_link" || c.kind == "info_popup") {
+        if (left+(int)c.x >= right || top+(int)c.y >= bottom) stop("info-point");
+        event(c.code, left+c.x, top+c.y);
+    } else if (c.kind == "map_cheat") {
         saved_shift = mem_readb(0x417);
         mem_writeb(0x417, (uint8_t)((saved_shift & ~15u) | c.x));
         event(c.code, c.y ? left : right-1, top);
@@ -343,6 +350,40 @@ static void boundary() {
             invoke(addr("pump"));
             return;
         }
+        if (quitting == QuitPhase::deferred) {
+            if (word("ui_pending_menu_item") != (int)(done.code & 255)) stop("quit-not-deferred");
+            quitting = QuitPhase::prompt;
+            invoke(addr("pump"));
+            return;
+        }
+        if (done.kind == "quit_cancel") {
+            if (quitting != QuitPhase::answered || word("ui_pending_menu_item") ||
+                !word("gGameNeedsSaving") || opened(addr("confirm"))) stop("quit-not-cancelled");
+            quitting = QuitPhase::idle;
+        }
+        if (done.kind == "quit") stop("quit-returned");
+        if (done.kind == "center" || done.kind == "release" || done.kind == "info_link" ||
+            done.kind == "info_popup" || done.kind == "minimap") {
+            if (!handled) stop("command-not-dispatched");
+            handled = false;
+        }
+        if (done.kind == "experiment_alt") {
+            if (!handled || !(mem_readb(0x417) & 8)) stop("alt-tool-not-dispatched");
+            mem_writeb(0x417, (uint8_t)saved_shift);
+            handled = false;
+        }
+        if (done.kind == "release" || done.kind == "alarm_toggle") {
+            if (mem_readd(addr("keyBuffer"))) stop("player-key-unconsumed");
+            if (done.kind == "alarm_toggle" && (word("MeDropAlarm") != !old_alarm ||
+                word("ELayerMode") != (old_alarm ? -1 : 0))) stop("alarm-rejected");
+        }
+        if (done.kind == "edit_scent" && word("ELayerMode") != (int)done.x-1) stop("scent-rejected");
+        if (done.kind == "switch_tools" && word("MeMode") != (done.x ? 2 : 0)) stop("tool-switch-rejected");
+        if (hold_window) {
+            if (button_reads != 2 || mem_readb(addr("mouse_button_state")) ||
+                (hold_window != 1 && opened(hold_window))) stop("popup-release");
+            hold_window = hold_polls = button_reads = 0;
+        }
         if (done.kind == "map_cheat" || done.kind == "mystery") {
             if (!map_handled) stop("map-cheat-not-dispatched");
             map_handled = false;
@@ -427,6 +468,61 @@ static void boundary() {
         if (c.step < semantic_step || (c.step == semantic_step && c.idle < idle)) stop("missed-command");
         if (c.step == semantic_step && c.idle == idle) {
             fprintf(trace, "A %u %u %u %u %u\n", index++, semantic_step, idle, pass, tick);
+            const auto front = mem_readw(semantic_windows);
+            if (c.kind == "quit" || c.kind == "quit_cancel") {
+                if (quitting != QuitPhase::idle || !word("gGameNeedsSaving") ||
+                    word("ui_pending_menu_item") || mem_readd(addr("keyBuffer"))) stop("quit-context");
+                quitting = QuitPhase::deferred;
+                event(c.code);
+                invoke(addr("pump"));
+                return;
+            }
+            if (c.kind == "release" || c.kind == "alarm_toggle") {
+                if (word("MeMode") || mem_readb(addr("pending")) || word("input_event_ring_state") ||
+                    mem_readd(addr("keyBuffer"))) stop("player-key-context");
+                if (c.kind == "alarm_toggle") {
+                    old_alarm = word("MeDropAlarm") != 0;
+                    if (!old_alarm && word("MePlane") != 1) stop("alarm-off-surface");
+                }
+                push_key((uint8_t)c.code);
+                return;
+            }
+            if (c.kind == "info_link" || c.kind == "info_popup") {
+                if (front != (c.code & 0xff00)) stop("info-not-front");
+                request_rect(c.code);
+                return;
+            }
+            if (c.kind == "center_tile") {
+                const int width = word("multiplier");
+                if (front != (c.code & 0xff00) || !word("MapPlane") ||
+                    width != (word("MapPlane") == 1 ? 128 : 64) || (int)c.x >= width ||
+                    word("mapXsize") <= 0 || word("mapYsize") <= 0) stop("map-point-context");
+                const int x = word("map_viewport_rect") + ((int)c.x + (width == 64 ? 32 : 0))*word("mapXsize");
+                const int y = (int16_t)mem_readw(addr("map_viewport_rect")+2) + c.y*word("mapYsize");
+                event(c.code, x, y, 0x2000);
+                invoke(addr("pump"));
+                return;
+            }
+            if (c.kind == "center" || c.kind == "switch_primary") {
+                if (c.kind == "center" && (word("MeMode") || word("MeMoveMe"))) stop("center-context");
+                event(c.code);
+                mem_writew(addr("window_current_event")+2, 0);
+                invoke(addr("pump"));
+                return;
+            }
+            if (c.kind == "switch_tools" || c.kind == "edit_scent" || c.kind == "minimap" ||
+                c.kind == "population" || c.kind == "help") {
+                if (front != (c.code & 0xff00)) stop("window-not-front");
+                if (c.kind == "switch_tools") {
+                    if (word("CurGameType") != (c.x ? 1 : 3)) stop("switch-tools-context");
+                    submenu = c.y;
+                } else if (c.kind == "edit_scent") submenu = c.y;
+                else if (c.kind != "minimap") hold_window = c.x;
+                if (mem_readb(addr("mouse_button_state"))) stop("button-already-down");
+                event(c.code);
+                invoke(addr("pump"));
+                return;
+            }
             if (c.kind == "relocate_after_death") {
                 if (word("CurGameType") != 2 || word("GamePaused")) stop("relocation-context");
                 relocating = true;
@@ -493,10 +589,28 @@ static void boundary() {
                 subwindow = c.y & 0xff00;
                 subitem = c.y;
                 event(c.code);
-            } else if (c.kind == "walk" || c.kind == "dig" || c.kind == "experiment" ||
+            } else if (c.kind == "ant_help") {
+                const int col = word("MeLocX") - word("MapPnt"), row = word("MeLocY") - word("MapY");
+                if (front || word("MeMode") || word("CurGameTool") != -1 || word("MeType") == 0x40 ||
+                    word("MePlane") != word("MapPlane") || col < 0 || col >= word("edit_view_columns_tiles") ||
+                    row < 0 || row >= word("edit_view_rows_tiles") || mem_readb(addr("mouse_button_state")))
+                    stop("ant-menu-context");
+                submenu = c.x;
+                event(c.code, word("editTileRect")+col*word("tileWidth"), word("editTop")+row*word("tileHeight"));
+            } else if (c.kind == "walk" || c.kind == "dig" || c.kind == "experiment" || c.kind == "experiment_alt" || c.kind == "inspect" ||
                        c.kind == "interact" || c.kind == "exchange" ||
                        c.kind == "spider_walk" || c.kind == "spider_target") {
-                const bool experiment = c.kind == "experiment";
+                const bool experiment = c.kind == "experiment" || c.kind == "experiment_alt" || c.kind == "inspect";
+                if (c.kind == "experiment_alt") {
+                    saved_shift = mem_readb(0x417);
+                    if (saved_shift & 15 || (word("CurExpTool") != 1 && word("CurExpTool") != 4) ||
+                        word("MapPlane") != 1) stop("alt-tool-context");
+                    mem_writeb(0x417, (uint8_t)(saved_shift | 8));
+                }
+                if (c.kind == "inspect") {
+                    if (word("CurExpTool") || mem_readb(addr("mouse_button_state"))) stop("inspect-context");
+                    hold_window = addr("magnify");
+                }
                 const bool spider = c.kind == "spider_walk" || c.kind == "spider_target";
                 const int tool = c.kind == "exchange" ? 10 : c.kind == "spider_target" ? 11 : -1;
                 int col = (int)c.x - word("MapPnt"), row = (int)c.y - word("MapY");
@@ -566,13 +680,62 @@ static void tool_event(unsigned front) {
         submenu = subitem; // next poll accepts the highlighted submenu object
     }
 }
+// Use the same guest close action as a top-level close, preserving the
+// interrupted win_GetEvent fastcall and the enclosing event pump.
+static void dismiss_minimap() {
+    static bool returning;
+    static uint16_t ax, bx, cx, dx, old_es, outer_ss, outer_sp;
+    if (!returning) {
+        if (mem_readw(semantic_windows) != addr("mini") || mem_readb(addr("pending"))) return;
+        ax = reg_ax; bx = reg_bx; cx = reg_cx; dx = reg_dx; old_es = SegValue(es);
+        outer_ss = call_ss; outer_sp = call_sp;
+        returning = true;
+        reg_ax = (uint16_t)addr("mini");
+        invoke(addr("close"));
+        return;
+    }
+    if (opened(addr("mini")) || reg_sp != call_sp || SegValue(ss) != call_ss) stop("minimap-close");
+    reg_ax = ax; reg_bx = bx; reg_cx = cx; reg_dx = dx; SegSet16(es, old_es);
+    call_ss = outer_ss; call_sp = outer_sp;
+    returning = false;
+    handled = true;
+}
 static void hit(uint32_t pc, const Site &s) {
     // Overlay sections reuse linear addresses. A site must still be a
     // relocated far call to this executable's independently bound callee.
     if (s.target && (mem_readb(pc) != 0x9a ||
         mem_readw(pc+1) + 16u*mem_readw(pc+3) != s.target)) return;
     const auto &op = s.action;
-    if (op == "map-effect") {
+    if (op == "exit") {
+        if (!semantic_defer_exit || !calling || quitting != QuitPhase::answered || !index ||
+            commands[index-1].kind != "quit" || index != commands.size() ||
+            mem_readw(SegPhys(ss)+reg_sp) != 0 || semantic_step+1 != semantic_limit) stop("unexpected-exit");
+        fprintf(trace, "J %u %u %u 0\n", semantic_step, pass, tick);
+        fflush(trace);
+        AcceptanceRunEvent(0);
+        return;
+    } else if (op == "command-effect") {
+        if (!calling || !index) return;
+        const auto &c = commands[index-1];
+        const auto args = SegPhys(ss) + reg_sp + 4;
+        if (s.label == c.kind) {
+            if (c.kind == "experiment_alt" && (mem_readw(args) != c.x || mem_readw(args+2) != c.y ||
+                    !(mem_readb(0x417) & 8))) stop("wrong-alt-tool-point");
+            if (c.kind == "release" && mem_readw(args) != c.x) stop("wrong-release");
+            if (c.kind == "info_link" && mem_readw(args) != vars.at("card"+std::to_string(index-1))) stop("wrong-card");
+            if (c.kind == "info_popup" && mem_readw(args+6) != vars.at("card"+std::to_string(index-1))) stop("wrong-popup");
+            handled = true;
+        }
+    } else if (op == "held") {
+        if (hold_window && (hold_window == 1 || mem_readw(semantic_windows) == hold_window)) ++hold_polls;
+    } else if (op == "button") {
+        // After ButtonHeld's two TickCount changes, let StillDown see a
+        // press and a release. Neither return value is supplied by the observer.
+        if (hold_polls >= 3 && button_reads < 2)
+            mem_writeb(addr("mouse_button_state"), ++button_reads == 1 ? 1 : 0);
+        if (calling && index && commands[index-1].kind == "ant_help" && submenu)
+            mem_writeb(addr("mouse_button_state"), 1);
+    } else if (op == "map-effect") {
         if (!calling || !index) return;
         const auto &c = commands[index-1];
         if (c.kind == "mystery" && s.label == "MysteryButton") map_handled = true;
@@ -634,6 +797,15 @@ static void hit(uint32_t pc, const Site &s) {
             event(addr("acceptFile"));
             file = FilePhase::accepted;
         }
+        if (calling && index && commands[index-1].kind == "minimap" && s.label == "win_GetEvent") {
+            dismiss_minimap();
+            if (ideal_yield) return;
+        }
+        if (quitting == QuitPhase::prompt && s.label == "win_GetEvent" &&
+            mem_readw(semantic_windows) == addr("confirm")) {
+            event(commands[index-1].kind == "quit" ? addr("discard") : addr("cancel"));
+            quitting = QuitPhase::answered;
+        }
         if (file != FilePhase::idle && s.label == "win_GetEvent") {
             file_event(mem_readw(semantic_windows));
             if (ideal_yield) return;
@@ -644,6 +816,7 @@ static void hit(uint32_t pc, const Site &s) {
         }
         if ((submenu || subwindow) && s.label == "win_GetEvent" &&
             mem_readw(semantic_windows) == (submenu ? submenu & 0xff00 : subwindow)) {
+            if (commands[index-1].kind == "ant_help") mem_writeb(addr("mouse_button_state"), 0);
             tool_event(mem_readw(semantic_windows));
             if (ideal_yield) return;
         }
@@ -660,7 +833,9 @@ static void hit(uint32_t pc, const Site &s) {
         }
         state('E');
         if (semantic_step + 1 == semantic_limit - 1) {
-            if (index != commands.size() || terminal_choice) stop("commands-remaining");
+            if (index+1 == commands.size() && commands[index].kind == "quit" &&
+                commands[index].step == semantic_step+1) semantic_defer_exit = true;
+            else if (index != commands.size() || terminal_choice) stop("commands-remaining");
             fflush(trace);
         }
     } else if (op == "delay" && !mem_readw(SegPhys(ss)+reg_sp+4)) return;

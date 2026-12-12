@@ -330,6 +330,7 @@ def function_topic(program, declarations, symbol_registry, manifest):
             "rng_use": rng_use,
             "source": source,
             "source_proof": fn["source_proof"],
+            **({"scenario_exclusion": fn["scenario_exclusion"]} if "scenario_exclusion" in fn else {}),
         })
     return {"schema": "simant-semantic-export-functions-v1", "functions": result}
 

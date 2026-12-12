@@ -74,15 +74,15 @@ def obstacle(row, title, commands, unreferenced):
     if title.startswith('Transfer into') and row['kind'] in ('function', 'random_draw'):
         return 'situation', 'Place queens and transfer into further house patches. The patch number selects the room generator.'
     if title.startswith('Quit'):
-        return 'input', 'The profile stops at a step boundary and has no quit, demo expiry or post-exit observation.'
+        return 'input', 'The profile admits cancel and discard through the ordinary quit path. Check for a separate demo or error exit before adding an input.'
     if commands and all(c.startswith('debug.') for c in commands):
         return 'input', 'The profile admits ordinary cheat commands only. Diagnostic controls are outside its scope.'
     if commands and set(commands) <= {'player.release', 'player.center', 'player.alarm_toggle', 'view.edit_scent',
                                      'dialog.cancel_popup',
                                      'view.population', 'view.score', 'experiment.inspect'}:
-        return 'input', 'The relevant catalogue control is outside the logical subset. See catalogue_handlers.'
+        return 'input', 'Check the guest context and catalogue handler for this control. Release, centring, alarm, Edit scent, population and magnify have profile inputs.'
     if title == PRESENTATION:
-        return 'input', 'Requires additional window, popup or scrolling inputs.'
+        return 'input', 'Check the front window, held selection or scrolling route. A dispatch table alone does not establish a path.'
     if row['kind'] in ('transition', 'schedule'):
         if not any(c['direct'] and c['line'] and c.get('source_status') == 'current'
                    for c in row['source_citations']):
@@ -157,16 +157,18 @@ def report(document, before, root=ROOT, functions=()):
         for area, rows in sorted(by_area.items()):
             index[area].append(dict(rank=number, before=len(rows), after=sum(not r['covered_by'] for r in rows)))
     keys = [stage + '_' + status for stage in ('baseline', 'with_quick', 'after')
-            for status in ('exact_scenario', 'not_executed')]
+            for status in ('exact_scenario', 'not_executed', 'excluded')]
     return dict(scope='One group per baseline gap. Areas overlap. Handler links indicate possible commands, '
                       'not reachability. Rank by feasibility then gaps after Quick, presentation last. '
                       'Transitions need direct witnesses and SaveRec needs record traversal even if the input is added. '
                       'No known path does not prove impossibility.',
+                excluded={r['id']: r['exclusion_reason'] for r in document['rows'] if r['status'] == 'excluded'},
                 counts={a: {k: c[k] for k in keys} for a, c in totals.items()}, by_subsystem=index, groups=ranked)
 
 
 def write_summary(path, plan):
     lines = ['# Directed scenario coverage', '', plan['scope'], '',
+             f"{len(plan['excluded'])} rows excluded from ordinary play. See scenario-gaps.json for reasons.", '',
              'Each pair is exact at scenario level / unexecuted. Baseline excludes logical-v2. '
              'Quick adds the eight controls. All includes the directed cases.', '',
              '| Subsystem | Baseline | Quick | All |', '|---|---:|---:|---:|']

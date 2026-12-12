@@ -1,0 +1,55 @@
+{
+  "profile": "logical-v2",
+  "description": "Select all five Edit scent layers and clear the overlay.",
+  "steps": 24,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "edit_scent",
+      "after_step": 1,
+      "layer": "alarm"
+    },
+    {
+      "command": "edit_scent",
+      "after_step": 2,
+      "layer": "black_nest"
+    },
+    {
+      "command": "edit_scent",
+      "after_step": 3,
+      "layer": "black_trail"
+    },
+    {
+      "command": "edit_scent",
+      "after_step": 4,
+      "layer": "red_nest"
+    },
+    {
+      "command": "edit_scent",
+      "after_step": 5,
+      "layer": "red_trail"
+    },
+    {
+      "command": "edit_scent",
+      "after_step": 6,
+      "layer": "none"
+    }
+  ]
+}

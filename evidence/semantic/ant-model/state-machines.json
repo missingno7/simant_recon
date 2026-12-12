@@ -39,6 +39,24 @@
               "path": "src/simulation/ant_lists.c",
               "line": 304,
               "text": "void far AddAntToRList("
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 281,
+              "statement_probe": true,
+              "text": "ListIndexA++;"
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 299,
+              "statement_probe": true,
+              "text": "ListIndexB++;"
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 317,
+              "statement_probe": true,
+              "text": "ListIndexR++;"
             }
           ]
         },
@@ -83,6 +101,12 @@
               "path": "src/simulation/ant_lists.c",
               "line": 117,
               "text": "void far RemoveFromAList(int index)"
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 122,
+              "statement_probe": true,
+              "text": "LifeA[AlistX[index]][AlistY[index]] = 0;"
             }
           ]
         },
@@ -114,6 +138,12 @@
               "path": "src/simulation/ant_lists.c",
               "line": 225,
               "text": "int far ExitHole(int x, int y, int type, int mode, int stat)"
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 262,
+              "statement_probe": true,
+              "text": "ListIndexA++;"
             }
           ]
         },
@@ -372,6 +402,12 @@
               "path": "src/simulation/surface_ants.c",
               "line": 457,
               "text": "void far DoRestAnt(int index)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 467,
+              "statement_probe": true,
+              "text": "AlistM[index] = ANT_MODE_FORAGE;"
             }
           ]
         },
@@ -385,6 +421,18 @@
               "path": "src/simulation/surface_ants.c",
               "line": 705,
               "text": "void far DoDigOutAntA(int index)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 729,
+              "statement_probe": true,
+              "text": "AlistM[index] = GetNewMode(digmode, attribute);"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 735,
+              "statement_probe": true,
+              "text": "AlistM[index] = GetNewMode(digmode, attribute);"
             }
           ]
         },
@@ -398,6 +446,18 @@
               "path": "src/simulation/surface_ants.c",
               "line": 1125,
               "text": "void far GoInNest(int x, int y, int index)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1132,
+              "statement_probe": true,
+              "text": "AddAntToBList(y, 1, (AlistT[index] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + 4, AlistM[index], AlistS[index]);"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1140,
+              "statement_probe": true,
+              "text": "AddAntToRList(y, 1, (AlistT[index] & ANT_TYPE_WITHOUT_DIRECTION_MASK) + 4, AlistM[index], AlistS[index]);"
             }
           ]
         }
@@ -428,6 +488,12 @@
               "path": "src/simulation/surface_ants.c",
               "line": 475,
               "text": "void far DoRepoLoit(int index)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 486,
+              "statement_probe": true,
+              "text": "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"
             }
           ]
         },
@@ -441,6 +507,12 @@
               "path": "src/simulation/surface_ants.c",
               "line": 493,
               "text": "void far DoRepoExit(int index)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 510,
+              "statement_probe": true,
+              "text": "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_FLY;"
             }
           ]
         },
@@ -454,6 +526,12 @@
               "path": "src/simulation/surface_ants.c",
               "line": 517,
               "text": "void far DoRepoFly(int index)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 525,
+              "statement_probe": true,
+              "text": "LifeA[AlistX[index]][AlistY[index]] = 0;"
             }
           ]
         },
@@ -528,6 +606,12 @@
               "path": "src/simulation/surface_ants.c",
               "line": 402,
               "text": "void far SimEggA(int index)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 414,
+              "statement_probe": true,
+              "text": "LifeA[x][y] = 0;"
             }
           ]
         },
@@ -566,6 +650,12 @@
             {
               "path": "src/simulation/black_nest.c",
               "line": 186,
+              "text": "TotalEggsDiedB++;"
+            },
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 447,
+              "statement_probe": true,
               "text": "TotalEggsDiedB++;"
             }
           ]
@@ -612,6 +702,18 @@
               "path": "src/simulation/world_generation.c",
               "line": 666,
               "text": "void far MakeRedQueen(int x, int y, int dir)"
+            },
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 634,
+              "statement_probe": true,
+              "text": "BlkQueens++;"
+            },
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 676,
+              "statement_probe": true,
+              "text": "RedQueens++;"
             }
           ]
         },
@@ -625,6 +727,12 @@
               "path": "src/simulation/black_nest.c",
               "line": 478,
               "text": "void far SimQueenB(int x, int y, int caste, int attr)"
+            },
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 489,
+              "statement_probe": true,
+              "text": "PictStrnDialog(0, STR_BLACK_QUEEN_STARVED, 1);"
             }
           ]
         },
@@ -700,6 +808,12 @@
               "path": "src/simulation/surface_ants.c",
               "line": 420,
               "text": "void far SimQueenA(int index)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 433,
+              "statement_probe": true,
+              "text": "AlistT[index] = 0;"
             }
           ]
         },
@@ -740,6 +854,12 @@
               "path": "src/simulation/surface_ants.c",
               "line": 1151,
               "text": "void far StartFightA(int ant, int x, int y, int nx, int ny)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1165,
+              "statement_probe": true,
+              "text": "AlistM[loser] = ANT_MODE_FIGHT;"
             }
           ]
         },
@@ -753,6 +873,12 @@
               "path": "src/simulation/surface_ants.c",
               "line": 1219,
               "text": "void far DoFightA(int index)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1230,
+              "statement_probe": true,
+              "text": "AlistT[index] = LifeA[x][y];"
             }
           ]
         },
@@ -766,6 +892,12 @@
               "path": "src/simulation/red_nest.c",
               "line": 391,
               "text": "void far DoNestFightR(int x, int y)"
+            },
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 396,
+              "statement_probe": true,
+              "text": "RlistT[Tindex] = LifeR[x][y] = RlistS[Tindex];"
             }
           ]
         },
@@ -779,6 +911,12 @@
               "path": "src/simulation/surface_ants.c",
               "line": 1181,
               "text": "int far GetWinner(int a, int b)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1188,
+              "statement_probe": true,
+              "text": "RAntsKilled++;"
             }
           ]
         },
@@ -792,6 +930,18 @@
               "path": "src/simulation/yellow_ant.c",
               "line": 489,
               "text": "void far YellowFight(int list, int index)"
+            },
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 517,
+              "statement_probe": true,
+              "text": "DeadAntHere(px[index], py[index], pl[index] & ANT_COLONY_RED_BIT);"
+            },
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 526,
+              "statement_probe": true,
+              "text": "DeadAntHere(MeLocX, MeLocY, MeColor);"
             }
           ]
         }
@@ -828,6 +978,18 @@
               "path": "src/simulation/ant_lists.c",
               "line": 202,
               "text": "void far DrownRList(int y)"
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 196,
+              "statement_probe": true,
+              "text": "BlistM[i] = ANT_MODE_DROWN;"
+            },
+            {
+              "path": "src/simulation/ant_lists.c",
+              "line": 217,
+              "statement_probe": true,
+              "text": "RlistM[i] = ANT_MODE_DROWN;"
             }
           ]
         },
@@ -841,6 +1003,18 @@
               "path": "src/simulation/black_nest.c",
               "line": 292,
               "text": "if (MapB[x][y] < 0x14) {"
+            },
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 293,
+              "statement_probe": true,
+              "text": "BlistM[Tindex] = GetNewModeB((attr & ANT_CASTE_MASK) >> 3);"
+            },
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 355,
+              "statement_probe": true,
+              "text": "RlistM[Tindex] = GetNewModeR((attr & ANT_CASTE_MASK) >> 3);"
             }
           ]
         },
@@ -854,6 +1028,18 @@
               "path": "src/simulation/red_nest.c",
               "line": 352,
               "text": "void far DoDrownR(int x, int y, int attr)"
+            },
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 362,
+              "statement_probe": true,
+              "text": "RlistT[Tindex] = LifeR[x][y] = 0;"
+            },
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 301,
+              "statement_probe": true,
+              "text": "BlistT[Tindex] = LifeB[x][y];"
             }
           ]
         },
@@ -867,6 +1053,12 @@
               "path": "src/simulation/surface_ants.c",
               "line": 311,
               "text": "void far DoAntSimA(void)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 329,
+              "statement_probe": true,
+              "text": "AlistT[Tindex] = 0;"
             }
           ]
         },
@@ -893,6 +1085,18 @@
               "path": "src/simulation/yellow_ant.c",
               "line": 287,
               "text": "void far DoAntSimY(void)"
+            },
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 299,
+              "statement_probe": true,
+              "text": "SetMyHealth(MeHealth - 1);"
+            },
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 304,
+              "statement_probe": true,
+              "text": "SetMyHealth(MeHealth - 1);"
             }
           ]
         },
@@ -936,6 +1140,12 @@
               "path": "src/simulation/red_initiator.c",
               "line": 23,
               "text": "void far MakeRedInitiator(void)"
+            },
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 37,
+              "statement_probe": true,
+              "text": "RedTask = 0;"
             }
           ]
         },
@@ -949,6 +1159,12 @@
               "path": "src/simulation/red_initiator.c",
               "line": 131,
               "text": "void far GetNewRedTask(void)"
+            },
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 139,
+              "statement_probe": true,
+              "text": "RedTask = 2;"
             }
           ]
         },
@@ -975,6 +1191,12 @@
               "path": "src/simulation/red_initiator.c",
               "line": 91,
               "text": "case 2:"
+            },
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 93,
+              "statement_probe": true,
+              "text": "RedDestX = FuzLocX;"
             }
           ]
         },
@@ -1015,6 +1237,12 @@
               "path": "src/simulation/food_water_counts.c",
               "line": 108,
               "text": "void far CountAnts(void)"
+            },
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 117,
+              "statement_probe": true,
+              "text": "TemCensus[i] = 0;"
             }
           ]
         },
@@ -1046,6 +1274,12 @@
               "path": "src/simulation/strategy.c",
               "line": 152,
               "text": "void far SetCasteProd(void)"
+            },
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 193,
+              "statement_probe": true,
+              "text": "MakeMe = CasteTabB[chosen];"
             }
           ]
         },
@@ -1059,6 +1293,12 @@
               "path": "src/simulation/strategy.c",
               "line": 199,
               "text": "void far SetModeProd(void)"
+            },
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 223,
+              "statement_probe": true,
+              "text": "ModeMe = ModeTabB[best];"
             }
           ]
         },
@@ -1077,6 +1317,30 @@
               "path": "src/simulation/strategy.c",
               "line": 501,
               "text": "int far GetNewModeR(int caste)"
+            },
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 489,
+              "statement_probe": true,
+              "text": "return ModeTabWB[StrategicModeB][SRand8()];"
+            },
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 491,
+              "statement_probe": true,
+              "text": "return ModeTabSB[StrategicModeB][SRand8()];"
+            },
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 504,
+              "statement_probe": true,
+              "text": "return ModeTabWB[StrategicModeR][SRand8()];"
+            },
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 506,
+              "statement_probe": true,
+              "text": "return ModeTabSB[StrategicModeR][SRand8()];"
             }
           ]
         }
@@ -1103,6 +1367,12 @@
               "path": "src/simulation/surface_ants.c",
               "line": 1242,
               "text": "void far DeadAntHere(int x, int y, int type)"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 1248,
+              "statement_probe": true,
+              "text": "if (++DdPtr >= ANT_DEAD_RING_SIZE)"
             }
           ]
         },
@@ -8686,17 +8956,17 @@
         {
           "function": "ForceModeA",
           "dos_entry": "root:1383:0553",
-          "finding": "No incoming source, DOS call, relocation or bound-fixup edge is classified. tools/context.py reports no callers; no ordinary command route is established."
+          "finding": "Excluded from ordinary DOS scenarios. The far entry has no call, pointer, vector, local branch or fall-through route. See classification-overrides.json at root:1383:0553."
         },
         {
           "function": "ForceModeB",
           "dos_entry": "root:1383:0649",
-          "finding": "No incoming source, DOS call, relocation or bound-fixup edge is classified. tools/context.py reports no callers; no ordinary command route is established."
+          "finding": "Excluded from ordinary DOS scenarios. The far entry has no call, pointer, vector, local branch or fall-through route. See classification-overrides.json at root:1383:0649."
         },
         {
           "function": "LeaveNestB",
           "dos_entry": "S25:39C7:1BBB",
-          "finding": "The reviewed body calls ExitHole, but no incoming source or DOS call edge is classified. Its transition sites have no established in-game entry path."
+          "finding": "Excluded from ordinary DOS scenarios. The far entry has no call, pointer, vector, local branch or fall-through route. See classification-overrides.json at S25:39C7:1BBB."
         }
       ]
     },

@@ -21,6 +21,13 @@
               "line": 384,
               "anchor": "void far RandYard(void)",
               "function": "RandYard"
+            },
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 399,
+              "statement_probe": true,
+              "anchor": "CurGameTool = GAME_TOOL_NORMAL;",
+              "function": "RandYard"
             }
           ]
         },
@@ -35,6 +42,13 @@
               "line": 617,
               "anchor": "void far StartLifeTransfer(void)",
               "function": "StartLifeTransfer"
+            },
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 624,
+              "statement_probe": true,
+              "anchor": "CurGameTool = GAME_TOOL_LIFE_TRANSFER;",
+              "function": "StartLifeTransfer"
             }
           ]
         },
@@ -48,6 +62,13 @@
               "path": "src/simulation/life_tiles.c",
               "line": 596,
               "anchor": "void far TargetAnt(void)",
+              "function": "TargetAnt"
+            },
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 603,
+              "statement_probe": true,
+              "anchor": "CurGameTool = GAME_TOOL_SPIDER_TARGET;",
               "function": "TargetAnt"
             }
           ]
@@ -75,6 +96,13 @@
               "line": 630,
               "anchor": "void far EndLifeTransferMode(void)",
               "function": "EndLifeTransferMode"
+            },
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 632,
+              "statement_probe": true,
+              "anchor": "CurGameTool = GAME_TOOL_NORMAL;",
+              "function": "EndLifeTransferMode"
             }
           ]
         },
@@ -100,6 +128,13 @@
               "path": "src/simulation/life_tiles.c",
               "line": 609,
               "anchor": "void far EndTargetMode(void)",
+              "function": "EndTargetMode"
+            },
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 611,
+              "statement_probe": true,
+              "anchor": "CurGameTool = GAME_TOOL_NORMAL;",
               "function": "EndTargetMode"
             }
           ]
@@ -134,6 +169,13 @@
               "path": "src/startup/game_session.c",
               "line": 295,
               "anchor": "int far NewGame(int flag)",
+              "function": "NewGame"
+            },
+            {
+              "path": "src/startup/game_session.c",
+              "line": 325,
+              "statement_probe": true,
+              "anchor": "if (CurGameTool == GAME_TOOL_LIFE_TRANSFER)",
               "function": "NewGame"
             }
           ]
@@ -172,6 +214,13 @@
               "line": 253,
               "anchor": "void far SetMapPlaneLocation(int plane, int x, int y)",
               "function": "SetMapPlaneLocation"
+            },
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 358,
+              "statement_probe": true,
+              "anchor": "SetMapPlaneLocation(plane, pt.x, pt.y);",
+              "function": "SetMapPlane"
             }
           ]
         },
@@ -185,6 +234,13 @@
               "path": "src/ui/view_commands.c",
               "line": 253,
               "anchor": "void far SetMapPlaneLocation(int plane, int x, int y)",
+              "function": "SetMapPlaneLocation"
+            },
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 261,
+              "statement_probe": true,
+              "anchor": "MapPlane = plane;",
               "function": "SetMapPlaneLocation"
             }
           ]
@@ -200,6 +256,13 @@
               "line": 135,
               "anchor": "void far SetMapModeAnt(int mode)",
               "function": "SetMapModeAnt"
+            },
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 138,
+              "statement_probe": true,
+              "anchor": "mode = MAP_MODE_SURFACE;",
+              "function": "SetMapModeAnt"
             }
           ]
         },
@@ -213,6 +276,13 @@
               "path": "src/ui/view_commands.c",
               "line": 135,
               "anchor": "void far SetMapModeAnt(int mode)",
+              "function": "SetMapModeAnt"
+            },
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 150,
+              "statement_probe": true,
+              "anchor": "SetMapPlane(MAP_PLANE_SURFACE);",
               "function": "SetMapModeAnt"
             }
           ]
@@ -228,6 +298,13 @@
               "line": 135,
               "anchor": "void far SetMapModeAnt(int mode)",
               "function": "SetMapModeAnt"
+            },
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 141,
+              "statement_probe": true,
+              "anchor": "MapMode = mode;",
+              "function": "SetMapModeAnt"
             }
           ]
         },
@@ -241,6 +318,13 @@
               "path": "src/ui/view_commands.c",
               "line": 135,
               "anchor": "void far SetMapModeAnt(int mode)",
+              "function": "SetMapModeAnt"
+            },
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 159,
+              "statement_probe": true,
+              "anchor": "win_MakeGroupUnselected(WIN_MAP, 2);",
               "function": "SetMapModeAnt"
             }
           ]
@@ -274,6 +358,20 @@
               "line": 187,
               "anchor": "void far SetYardMode(int newMode)",
               "function": "SetYardMode"
+            },
+            {
+              "path": "src/ui/yard_window.c",
+              "line": 101,
+              "statement_probe": true,
+              "anchor": "SetYardMode(YardMode ^ 1);",
+              "function": "ProcYardEvent"
+            },
+            {
+              "path": "src/ui/yard_window.c",
+              "line": 103,
+              "statement_probe": true,
+              "anchor": "SetYardMode(YARD_VIEW_YARD);",
+              "function": "ProcYardEvent"
             }
           ]
         },
@@ -294,6 +392,20 @@
               "line": 187,
               "anchor": "void far SetYardMode(int newMode)",
               "function": "SetYardMode"
+            },
+            {
+              "path": "src/ui/yard_window.c",
+              "line": 106,
+              "statement_probe": true,
+              "anchor": "SetYardMode(YARD_VIEW_STRATEGIC);",
+              "function": "ProcYardEvent"
+            },
+            {
+              "path": "src/ui/yard_window.c",
+              "line": 109,
+              "statement_probe": true,
+              "anchor": "SetYardMode(YARD_VIEW_GRAPHIC);",
+              "function": "ProcYardEvent"
             }
           ]
         },
@@ -308,6 +420,13 @@
               "line": 106,
               "anchor": "void far ProcMenu(struct Event far *ev)",
               "function": "ProcMenu"
+            },
+            {
+              "path": "src/ui/game_menu.c",
+              "line": 154,
+              "statement_probe": true,
+              "anchor": "SetYardMode(n);",
+              "function": "ProcMenu"
             }
           ]
         },
@@ -321,6 +440,13 @@
               "path": "src/ui/view_commands.c",
               "line": 187,
               "anchor": "void far SetYardMode(int newMode)",
+              "function": "SetYardMode"
+            },
+            {
+              "path": "src/ui/view_commands.c",
+              "line": 190,
+              "statement_probe": true,
+              "anchor": "SetMapPlane(OldMapPlane);",
               "function": "SetYardMode"
             }
           ]
@@ -368,6 +494,13 @@
               "line": 24,
               "anchor": "void far SetMenuEntries(void)",
               "function": "SetMenuEntries"
+            },
+            {
+              "path": "src/ui/game_menu.c",
+              "line": 191,
+              "statement_probe": true,
+              "anchor": "GameSpeed = n;",
+              "function": "ProcMenu"
             }
           ]
         },
@@ -406,6 +539,13 @@
               "line": 106,
               "anchor": "void far ProcMenu(struct Event far *ev)",
               "function": "ProcMenu"
+            },
+            {
+              "path": "src/ui/game_menu.c",
+              "line": 172,
+              "statement_probe": true,
+              "anchor": "OptionStates[item - MENU_CMD_AUTOTRACK] = !OptionStates[item - MENU_CMD_AUTOTRACK];",
+              "function": "ProcMenu"
             }
           ]
         },
@@ -426,6 +566,20 @@
               "line": 526,
               "anchor": "void far YellowDeath(int cause)",
               "function": "YellowDeath"
+            },
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 539,
+              "statement_probe": true,
+              "anchor": "OptionStates[OPTION_SOUND_EFFECTS] = 0;",
+              "function": "YellowDeath"
+            },
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 425,
+              "statement_probe": true,
+              "anchor": "OptionStates[OPTION_SOUND_EFFECTS] = save;",
+              "function": "YellowBirth"
             }
           ]
         }
@@ -453,6 +607,13 @@
               "line": 295,
               "anchor": "int far NewGame(int flag)",
               "function": "NewGame"
+            },
+            {
+              "path": "src/startup/game_session.c",
+              "line": 324,
+              "statement_probe": true,
+              "anchor": "CurGameType = r;",
+              "function": "NewGame"
             }
           ]
         },
@@ -473,6 +634,13 @@
               "line": 113,
               "anchor": "int far LoadGame(void)",
               "function": "LoadGame"
+            },
+            {
+              "path": "src/startup/game_session.c",
+              "line": 305,
+              "statement_probe": true,
+              "anchor": "if (LoadGame(0, 0) == 0)",
+              "function": "NewGame"
             }
           ]
         },
@@ -492,6 +660,20 @@
               "path": "src/ui/minimap.c",
               "line": 123,
               "anchor": "void far MapToolsMenu(void)",
+              "function": "MapToolsMenu"
+            },
+            {
+              "path": "src/ui/editor_menus.c",
+              "line": 90,
+              "statement_probe": true,
+              "anchor": "CurGameType = GAME_TYPE_EXPERIMENT;",
+              "function": "EditToolsMenu"
+            },
+            {
+              "path": "src/ui/minimap.c",
+              "line": 136,
+              "statement_probe": true,
+              "anchor": "CurGameType = GAME_TYPE_EXPERIMENT;",
               "function": "MapToolsMenu"
             }
           ]
@@ -513,6 +695,20 @@
               "line": 123,
               "anchor": "void far MapToolsMenu(void)",
               "function": "MapToolsMenu"
+            },
+            {
+              "path": "src/ui/editor_menus.c",
+              "line": 105,
+              "statement_probe": true,
+              "anchor": "CurGameType = GAME_TYPE_QUICK;",
+              "function": "EditToolsMenu"
+            },
+            {
+              "path": "src/ui/minimap.c",
+              "line": 153,
+              "statement_probe": true,
+              "anchor": "CurGameType = GAME_TYPE_QUICK;",
+              "function": "MapToolsMenu"
             }
           ]
         },
@@ -533,6 +729,13 @@
               "line": 77,
               "anchor": "int far DoEvent(void)",
               "function": "DoEvent"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 144,
+              "statement_probe": true,
+              "anchor": "CurGameType = GAME_TYPE_INVALID;",
+              "function": "LoadGame"
             }
           ]
         }
@@ -564,6 +767,13 @@
               "line": 48,
               "anchor": "int far DoExpMenu(int x, int y)",
               "function": "DoExpMenu"
+            },
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 60,
+              "statement_probe": true,
+              "anchor": "result = openSub = -1;",
+              "function": "DoExpMenu"
             }
           ]
         },
@@ -578,6 +788,20 @@
               "line": 48,
               "anchor": "int far DoExpMenu(int x, int y)",
               "function": "DoExpMenu"
+            },
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 133,
+              "statement_probe": true,
+              "anchor": "win_Open(i, r.left - size.x, r.top);",
+              "function": "DoExpMenu"
+            },
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 135,
+              "statement_probe": true,
+              "anchor": "win_Open(i, r.right, r.top);",
+              "function": "DoExpMenu"
             }
           ]
         },
@@ -591,6 +815,13 @@
               "path": "src/ui/experiment_menu.c",
               "line": 48,
               "anchor": "int far DoExpMenu(int x, int y)",
+              "function": "DoExpMenu"
+            },
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 104,
+              "statement_probe": true,
+              "anchor": "ExpSubStates[cur] = n - 2;",
               "function": "DoExpMenu"
             }
           ]
@@ -618,6 +849,20 @@
               "line": 123,
               "anchor": "void far MapToolsMenu(void)",
               "function": "MapToolsMenu"
+            },
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 141,
+              "statement_probe": true,
+              "anchor": "result = cur;",
+              "function": "DoExpMenu"
+            },
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 154,
+              "statement_probe": true,
+              "anchor": "result = cur;",
+              "function": "DoExpMenu"
             }
           ]
         },
@@ -644,6 +889,13 @@
               "line": 123,
               "anchor": "void far MapToolsMenu(void)",
               "function": "MapToolsMenu"
+            },
+            {
+              "path": "src/ui/experiment_menu.c",
+              "line": 157,
+              "statement_probe": true,
+              "anchor": "result = -1;",
+              "function": "DoExpMenu"
             }
           ]
         }
@@ -672,6 +924,13 @@
               "line": 35,
               "anchor": "void far EditScentMenu(void)",
               "function": "EditScentMenu"
+            },
+            {
+              "path": "src/ui/editor_menus.c",
+              "line": 42,
+              "statement_probe": true,
+              "anchor": "ELayerMode = r - 1;",
+              "function": "EditScentMenu"
             }
           ]
         },
@@ -686,6 +945,13 @@
               "line": 930,
               "anchor": "void far SetAlarmDropState(int state, int quiet)",
               "function": "SetAlarmDropState"
+            },
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 936,
+              "statement_probe": true,
+              "anchor": "MeDropAlarm = 1;",
+              "function": "SetAlarmDropState"
             }
           ]
         },
@@ -699,6 +965,13 @@
               "path": "src/ui/yellow_commands.c",
               "line": 930,
               "anchor": "void far SetAlarmDropState(int state, int quiet)",
+              "function": "SetAlarmDropState"
+            },
+            {
+              "path": "src/ui/yellow_commands.c",
+              "line": 942,
+              "statement_probe": true,
+              "anchor": "MeDropAlarm = 0;",
               "function": "SetAlarmDropState"
             }
           ]
@@ -813,6 +1086,13 @@
               "line": 113,
               "anchor": "int far LoadGame(void)",
               "function": "LoadGame"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 127,
+              "statement_probe": true,
+              "anchor": "return GAME_FILE_UNSUCCESSFUL;",
+              "function": "LoadGame"
             }
           ]
         },
@@ -833,6 +1113,13 @@
               "line": 573,
               "anchor": "void far DoPreLoadInits(void)",
               "function": "DoPreLoadInits"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 140,
+              "statement_probe": true,
+              "anchor": "DoPreLoadInits();",
+              "function": "LoadGame"
             }
           ]
         },
@@ -846,6 +1133,13 @@
               "path": "src/ui/save_load.c",
               "line": 113,
               "anchor": "int far LoadGame(void)",
+              "function": "LoadGame"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 144,
+              "statement_probe": true,
+              "anchor": "CurGameType = GAME_TYPE_INVALID;",
               "function": "LoadGame"
             }
           ]
@@ -867,6 +1161,13 @@
               "line": 588,
               "anchor": "void far DoLoadInitializations(void)",
               "function": "DoLoadInitializations"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 156,
+              "statement_probe": true,
+              "anchor": "DoLoadInitializations();",
+              "function": "LoadGame"
             }
           ]
         }
@@ -891,6 +1192,13 @@
               "line": 170,
               "anchor": "int far SaveGame(int useLast)",
               "function": "SaveGame"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 181,
+              "statement_probe": true,
+              "anchor": "_fstrcpy(name, save_last_filename);",
+              "function": "SaveGame"
             }
           ]
         },
@@ -904,6 +1212,13 @@
               "path": "src/ui/save_load.c",
               "line": 170,
               "anchor": "int far SaveGame(int useLast)",
+              "function": "SaveGame"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 193,
+              "statement_probe": true,
+              "anchor": "if (ui_choice_prompt(msg, CHOICE_SET_YES_NO) == CHOICE_FIRST)",
               "function": "SaveGame"
             }
           ]
@@ -919,6 +1234,13 @@
               "line": 170,
               "anchor": "int far SaveGame(int useLast)",
               "function": "SaveGame"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 217,
+              "statement_probe": true,
+              "anchor": "return GAME_FILE_UNSUCCESSFUL;",
+              "function": "SaveGame"
             }
           ]
         },
@@ -932,6 +1254,13 @@
               "path": "src/ui/save_load.c",
               "line": 170,
               "anchor": "int far SaveGame(int useLast)",
+              "function": "SaveGame"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 221,
+              "statement_probe": true,
+              "anchor": "gGameNeedsSaving = 0;",
               "function": "SaveGame"
             }
           ]
@@ -961,6 +1290,13 @@
               "path": "src/ui/edit_view.c",
               "line": 1967,
               "anchor": "void far AddMsgBalloon(int x, int y, int plane, int style, char far *msg)",
+              "function": "AddMsgBalloon"
+            },
+            {
+              "path": "src/ui/edit_view.c",
+              "line": 1987,
+              "statement_probe": true,
+              "anchor": "CurBalloonMsgs[message_balloon_count] = msg;",
               "function": "AddMsgBalloon"
             }
           ]
@@ -1001,6 +1337,13 @@
               "line": 384,
               "anchor": "void far RandYard(void)",
               "function": "RandYard"
+            },
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 400,
+              "statement_probe": true,
+              "anchor": "LastThemeTime = 0;",
+              "function": "RandYard"
             }
           ]
         },
@@ -1021,6 +1364,13 @@
               "line": 74,
               "anchor": "void far myBeginSong(int song)",
               "function": "myBeginSong"
+            },
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 705,
+              "statement_probe": true,
+              "anchor": "LastThemeTime = TickCount();",
+              "function": "TryAntTheme"
             }
           ]
         }
@@ -1042,6 +1392,13 @@
               "line": 266,
               "anchor": "void far DialogWaitInit(int secs)",
               "function": "DialogWaitInit"
+            },
+            {
+              "path": "src/ui/view_dialog_helpers.c",
+              "line": 271,
+              "statement_probe": true,
+              "anchor": "g_8BAC = secs * 18;",
+              "function": "DialogWaitInit"
             }
           ]
         },
@@ -1056,6 +1413,13 @@
               "line": 528,
               "anchor": "int far DialogAbort(void)",
               "function": "DialogAbort"
+            },
+            {
+              "path": "src/ui/view_dialog_helpers.c",
+              "line": 530,
+              "statement_probe": true,
+              "anchor": "if (DialogWait())",
+              "function": "DialogAbort"
             }
           ]
         },
@@ -1069,6 +1433,20 @@
               "path": "src/ui/view_dialog_helpers.c",
               "line": 540,
               "anchor": "int far DialogAbortOrCont(void)",
+              "function": "DialogAbortOrCont"
+            },
+            {
+              "path": "src/ui/view_dialog_helpers.c",
+              "line": 544,
+              "statement_probe": true,
+              "anchor": "if (DialogWait()) {",
+              "function": "DialogAbortOrCont"
+            },
+            {
+              "path": "src/ui/view_dialog_helpers.c",
+              "line": 546,
+              "statement_probe": true,
+              "anchor": "r = 1;",
               "function": "DialogAbortOrCont"
             }
           ]

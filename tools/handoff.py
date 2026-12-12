@@ -196,11 +196,12 @@ def check_scenarios(directory, index, component, manifest, validator):
             require(summary[key] == receipt[key], f"{name} {key} differs")
         require(summary["original_hits_sha256"] == component["files"][f"{name}/logical-hits.log"],
                 f"{name} logical-hits.log differs")
-        if "line_hits_sha256" in summary:
-            tape = receipt.get("line_hits")
-            require(isinstance(tape, str) and tape and tape.isascii()
-                    and hashlib.sha256(tape.encode("ascii")).hexdigest() == summary["line_hits_sha256"],
-                    f"{name} statement hits differ")
+        for key in ("line_hits", "extra_line_hits"):
+            if key + "_sha256" in summary:
+                tape = receipt.get(key)
+                require(isinstance(tape, str) and (tape or key == "extra_line_hits") and tape.isascii()
+                        and hashlib.sha256(tape.encode("ascii")).hexdigest() == summary[key + "_sha256"],
+                        f"{name} statement hits differ")
         require(set(fields.values()) - {"logical_trace_sha256"} <= summary.keys(), f"{name} missing digest")
         for filename, key in fields.items():
             require(receipt[key] == component["files"][f"{name}/{filename}"], f"{name} {filename} differs")

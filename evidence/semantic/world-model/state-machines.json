@@ -13,19 +13,55 @@
       "transitions": [
         {
           "when": "GetLife sees invalid location/unsupported switch plane or stored zero",
-          "effect": "returns -1; otherwise zero-extends stored byte"
+          "effect": "returns -1; otherwise zero-extends stored byte",
+          "citations": [
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 476,
+              "statement_probe": true,
+              "anchor": "result = -1;",
+              "function": "GetLife"
+            }
+          ]
         },
         {
           "when": "SetLife valid plane 2/3 with value>0 and IsItDigable",
-          "effect": "store byte, DigMyTile, SND_DIG, invalidate tile"
+          "effect": "store byte, DigMyTile, SND_DIG, invalidate tile",
+          "citations": [
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 379,
+              "statement_probe": true,
+              "anchor": "DigMyTile(plane, x, y);",
+              "function": "SetLife"
+            }
+          ]
         },
         {
           "when": "SetMyLife type==0x60",
-          "effect": "also SetQueenTail at direction^4; player 0xff converts to tail 0xfe"
+          "effect": "also SetQueenTail at direction^4; player 0xff converts to tail 0xfe",
+          "citations": [
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 562,
+              "statement_probe": true,
+              "anchor": "SetQueenTail(plane, x, y, dir, life);",
+              "function": "SetMyLife"
+            }
+          ]
         },
         {
           "when": "ClearLife expected value matches GetLife",
-          "effect": "SetLife(...,0); no change if occupied by a different value"
+          "effect": "SetLife(...,0); no change if occupied by a different value",
+          "citations": [
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 532,
+              "statement_probe": true,
+              "anchor": "SetLife(plane, x, y, 0);",
+              "function": "ClearLife"
+            }
+          ]
         }
       ],
       "citations": [
@@ -72,19 +108,83 @@
       "transitions": [
         {
           "when": "successful LoadGame invokes DoLoadInitializations",
-          "effect": "clear all LifeA/B/R cells; these arrays are not SaveRec payloads"
+          "effect": "clear all LifeA/B/R cells; these arrays are not SaveRec payloads",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 601,
+              "statement_probe": true,
+              "anchor": "LifeA[x][y] = 0;",
+              "function": "DoLoadInitializations"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 604,
+              "statement_probe": true,
+              "anchor": "LifeB[x][y] = 0;",
+              "function": "DoLoadInitializations"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 607,
+              "statement_probe": true,
+              "anchor": "LifeR[x][y] = 0;",
+              "function": "DoLoadInitializations"
+            }
+          ]
         },
         {
           "when": "each list rebuild",
-          "effect": "for i=ListIndex down through0 inclusive, assign Life[listX[i]][listY[i]]=listT[i]. The count entry is read, not only count-1..0; coordinate validity is not checked here"
+          "effect": "for i=ListIndex down through0 inclusive, assign Life[listX[i]][listY[i]]=listT[i]. The count entry is read, not only count-1..0; coordinate validity is not checked here",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 609,
+              "statement_probe": true,
+              "anchor": "LifeA[AlistX[i]][AlistY[i]] = AlistT[i];",
+              "function": "DoLoadInitializations"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 611,
+              "statement_probe": true,
+              "anchor": "LifeB[BlistX[i]][BlistY[i]] = BlistT[i];",
+              "function": "DoLoadInitializations"
+            },
+            {
+              "path": "src/ui/save_load.c",
+              "line": 613,
+              "statement_probe": true,
+              "anchor": "LifeR[RlistX[i]][RlistY[i]] = RlistT[i];",
+              "function": "DoLoadInitializations"
+            }
+          ]
         },
         {
           "when": "MeMode==0",
-          "effect": "SetMyLife(MePlane,MeLocX,MeLocY,MeType,MeDir,255) overlays player marker and possible queen tail"
+          "effect": "SetMyLife(MePlane,MeLocX,MeLocY,MeType,MeDir,255) overlays player marker and possible queen tail",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 615,
+              "statement_probe": true,
+              "anchor": "SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 255);",
+              "function": "DoLoadInitializations"
+            }
+          ]
         },
         {
           "when": "after occupancy rebuild",
-          "effect": "FullCount and UI initialization helpers run; terrain tile set is reloaded before the grid clears"
+          "effect": "FullCount and UI initialization helpers run; terrain tile set is reloaded before the grid clears",
+          "citations": [
+            {
+              "path": "src/ui/save_load.c",
+              "line": 616,
+              "statement_probe": true,
+              "anchor": "FullCount();",
+              "function": "DoLoadInitializations"
+            }
+          ]
         }
       ],
       "citations": [
@@ -127,27 +227,130 @@
         },
         {
           "when": "CreateNewHole interior, TERRAINset==0",
-          "effect": "MapA=0x50; HoleBorder alters neighbors <0x50"
+          "effect": "MapA=0x50; HoleBorder alters neighbors <0x50",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 89,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = WORLD_YARD_HOLE;",
+              "function": "CreateNewHole"
+            }
+          ]
         },
         {
           "when": "CreateNewHole interior, TERRAINset!=0",
-          "effect": "MapA=0x59 directly; note IsItHole house test accepts only 0x80..0x8f"
+          "effect": "MapA=0x59 directly; note IsItHole house test accepts only 0x80..0x8f",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 87,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = 0x59;",
+              "function": "CreateNewHole"
+            }
+          ]
         },
         {
           "when": "CreateNewHole interior",
-          "effect": "x<64 selects B otherwise R; HoleMap[y]=x; DigTile(y,1); LastNewHole=(x,y); LastNewExit=(y,0)"
+          "effect": "x<64 selects B otherwise R; HoleMap[y]=x; DigTile(y,1); LastNewHole=(x,y); LastNewExit=(y,0)",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 93,
+              "statement_probe": true,
+              "anchor": "HoleMapB[y] = x;",
+              "function": "CreateNewHole"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 100,
+              "statement_probe": true,
+              "anchor": "HoleMapR[y] = x;",
+              "function": "CreateNewHole"
+            }
+          ]
         },
         {
           "when": "MakeNewHole B/R search",
-          "effect": "start=SRand1(31); 34 attempts over 32 candidates. B surface x=2+(start+i)%32, R x=126-(start+i)%32. House uses CanBeHouseHole; yard uses IsClear3x3; first success records mapping and digs nest (inputColumn,1). Failure leaves mapping/last targets unchanged."
+          "effect": "start=SRand1(31); 34 attempts over 32 candidates. B surface x=2+(start+i)%32, R x=126-(start+i)%32. House uses CanBeHouseHole; yard uses IsClear3x3; first success records mapping and digs nest (inputColumn,1). Failure leaves mapping/last targets unchanged.",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 145,
+              "statement_probe": true,
+              "anchor": "start = SRand1(31);",
+              "function": "MakeNewHoleB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 212,
+              "statement_probe": true,
+              "anchor": "start = SRand1(31);",
+              "function": "MakeNewHoleR"
+            }
+          ]
         },
         {
           "when": "DropPebble at a hole",
-          "effect": "surface tile 0x51 and nest top 0x31 block the connection, while HoleMap remains recorded"
+          "effect": "surface tile 0x51 and nest top 0x31 block the connection, while HoleMap remains recorded",
+          "citations": [
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 901,
+              "statement_probe": true,
+              "anchor": "MapB[y][0] = 0x31;",
+              "function": "DropPebble"
+            },
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 903,
+              "statement_probe": true,
+              "anchor": "MapR[y][0] = 0x31;",
+              "function": "DropPebble"
+            },
+            {
+              "path": "src/simulation/life_tiles.c",
+              "line": 907,
+              "statement_probe": true,
+              "anchor": "MapA[plane == 2 ? HoleMapB[x] : HoleMapR[x]][x] = 0x51;",
+              "function": "DropPebble"
+            }
+          ]
         },
         {
           "when": "FillHoles BN/RN",
-          "effect": "for each nonzero mapping, seed scent to 255 unless surface tile exactly 0x51, then zero"
+          "effect": "for each nonzero mapping, seed scent to 255 unless surface tile exactly 0x51, then zero",
+          "citations": [
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 33,
+              "statement_probe": true,
+              "anchor": "PherMapBN[HoleMapB[y] >> 1][y >> 1] = WORLD_SCENT_HOLE_LEVEL;",
+              "function": "FillHolesBN"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 35,
+              "statement_probe": true,
+              "anchor": "PherMapBN[HoleMapB[y] >> 1][y >> 1] = 0;",
+              "function": "FillHolesBN"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 50,
+              "statement_probe": true,
+              "anchor": "PherMapRN[HoleMapR[y] >> 1][y >> 1] = WORLD_SCENT_HOLE_LEVEL;",
+              "function": "FillHolesRN"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 52,
+              "statement_probe": true,
+              "anchor": "PherMapRN[HoleMapR[y] >> 1][y >> 1] = 0;",
+              "function": "FillHolesRN"
+            }
+          ]
         }
       ],
       "citations": [
@@ -221,7 +424,23 @@
         },
         {
           "when": "y==0",
-          "effect": "if tile<0x30 write 0x18; always return"
+          "effect": "if tile<0x30 write 0x18; always return",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 398,
+              "statement_probe": true,
+              "anchor": "MapB[x][y] = WORLD_NEST_HOLE;",
+              "function": "SmoothEdgesB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 456,
+              "statement_probe": true,
+              "anchor": "MapR[x][y] = WORLD_NEST_HOLE;",
+              "function": "SmoothEdgesR"
+            }
+          ]
         },
         {
           "when": "other y, tile<0x20 OR 0x2f<tile<0x4f",
@@ -229,19 +448,83 @@
         },
         {
           "when": "eligible tile",
-          "effect": "wetOffset = tile>0x4d ? 0x2f : 0; build N/E/S/W bits 1/2/4/8 from RIsItDirt neighbors or borders (N forced for y<2)"
+          "effect": "wetOffset = tile>0x4d ? 0x2f : 0; build N/E/S/W bits 1/2/4/8 from RIsItDirt neighbors or borders (N forced for y<2)",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 406,
+              "statement_probe": true,
+              "anchor": "v = v > 0x4d ? WORLD_SMOOTH_WET_OFFSET : 0;",
+              "function": "SmoothEdgesB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 464,
+              "statement_probe": true,
+              "anchor": "v = v > 0x4d ? WORLD_SMOOTH_WET_OFFSET : 0;",
+              "function": "SmoothEdgesR"
+            }
+          ]
         },
         {
           "when": "bits != 0",
-          "effect": "tile = bits + wetOffset + 0x1f"
+          "effect": "tile = bits + wetOffset + 0x1f",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 425,
+              "statement_probe": true,
+              "anchor": "MapB[x][y] = bits + v + WORLD_SMOOTH_DIRT_BASE;",
+              "function": "SmoothEdgesB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 483,
+              "statement_probe": true,
+              "anchor": "MapR[x][y] = bits + v + WORLD_SMOOTH_DIRT_BASE;",
+              "function": "SmoothEdgesR"
+            }
+          ]
         },
         {
           "when": "bits == 0 and wetOffset==0",
-          "effect": "tile=SRand8()"
+          "effect": "tile=SRand8()",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 427,
+              "statement_probe": true,
+              "anchor": "MapB[x][y] = SRand8();",
+              "function": "SmoothEdgesB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 485,
+              "statement_probe": true,
+              "anchor": "MapR[x][y] = SRand8();",
+              "function": "SmoothEdgesR"
+            }
+          ]
         },
         {
           "when": "bits == 0 and wetOffset!=0",
-          "effect": "tile=0x4e"
+          "effect": "tile=0x4e",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 429,
+              "statement_probe": true,
+              "anchor": "MapB[x][y] = WORLD_NEST_WATER_OPEN;",
+              "function": "SmoothEdgesB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 487,
+              "statement_probe": true,
+              "anchor": "MapR[x][y] = WORLD_NEST_WATER_OPEN;",
+              "function": "SmoothEdgesR"
+            }
+          ]
         }
       ],
       "citations": [
@@ -280,27 +563,116 @@
       "transitions": [
         {
           "when": "DigTileB/R input IsItDirt",
-          "effect": "replace with SRand8; add x,y to long totals; increment signed count; update cached quotients iff count>0"
+          "effect": "replace with SRand8; add x,y to long totals; increment signed count; update cached quotients iff count>0",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 273,
+              "statement_probe": true,
+              "anchor": "MapB[x][y] = SRand8();",
+              "function": "DigTileB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 300,
+              "statement_probe": true,
+              "anchor": "MapR[x][y] = SRand8();",
+              "function": "DigTileR"
+            }
+          ]
         },
         {
           "when": "DigTileB y>53 and SRand1(64)==0 after digging dirt",
-          "effect": "MapB=0x14; DigTileR(x,y); MapR=0x14 (cross-nest connection)"
+          "effect": "MapB=0x14; DigTileR(x,y); MapR=0x14 (cross-nest connection)",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 283,
+              "statement_probe": true,
+              "anchor": "DigTileR(x, y);",
+              "function": "DigTileB"
+            }
+          ]
         },
         {
           "when": "DigTileB/R regardless of initial tile",
-          "effect": "smooth four cardinal neighbors then FixExitMap at the dug cell"
+          "effect": "smooth four cardinal neighbors then FixExitMap at the dug cell",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 291,
+              "statement_probe": true,
+              "anchor": "FixExitMapB(x, y);",
+              "function": "DigTileB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 313,
+              "statement_probe": true,
+              "anchor": "FixExitMapR(x, y);",
+              "function": "DigTileR"
+            }
+          ]
         },
         {
           "when": "DigTileThem: y<63 and below not IsItDirt, OR y>2 and above not dirt, OR x==0 or x>62",
-          "effect": "return 0 unchanged"
+          "effect": "return 0 unchanged",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 327,
+              "statement_probe": true,
+              "anchor": "return 0;",
+              "function": "DigTileThemB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 356,
+              "statement_probe": true,
+              "anchor": "return 0;",
+              "function": "DigTileThemR"
+            }
+          ]
         },
         {
           "when": "DigTileThem accepted",
-          "effect": "y==0: hole and MakeNewHole; else random floor. Increment totals/count regardless of prior tile; update mean iff count>0; smooth four neighbors; FixExitMap; return 1"
+          "effect": "y==0: hole and MakeNewHole; else random floor. Increment totals/count regardless of prior tile; update mean iff count>0; smooth four neighbors; FixExitMap; return 1",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 345,
+              "statement_probe": true,
+              "anchor": "return 1;",
+              "function": "DigTileThemB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 383,
+              "statement_probe": true,
+              "anchor": "return 1;",
+              "function": "DigTileThemR"
+            }
+          ]
         },
         {
           "when": "FillDirtB/R",
-          "effect": "write terrain0x2e and empty life; if count>1 subtract x/y from totals with floor zero and decrement count; smooth four neighbors; clear exit potential; cached mean not recalculated"
+          "effect": "write terrain0x2e and empty life; if count>1 subtract x/y from totals with floor zero and decrement count; smooth four neighbors; clear exit potential; cached mean not recalculated",
+          "citations": [
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 676,
+              "statement_probe": true,
+              "anchor": "MapB[x][y] = '.';",
+              "function": "FillDirtB"
+            },
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 709,
+              "statement_probe": true,
+              "anchor": "MapR[x][y] = '.';",
+              "function": "FillDirtR"
+            }
+          ]
         }
       ],
       "citations": [
@@ -355,43 +727,196 @@
       "transitions": [
         {
           "when": "RandWorld",
-          "effect": "clear grid then set every y=0 to 255"
+          "effect": "clear grid then set every y=0 to 255",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 258,
+              "statement_probe": true,
+              "anchor": "ExitMapR[count][0] = 0xff;",
+              "function": "RandWorld"
+            }
+          ]
         },
         {
           "when": "FixExitMap y<2",
-          "effect": "255 if tile==0x18, otherwise 254"
+          "effect": "255 if tile==0x18, otherwise 254",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 503,
+              "statement_probe": true,
+              "anchor": "ExitMapB[x][y] = WORLD_EXIT_HOLE_SEED;",
+              "function": "FixExitMapB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 505,
+              "statement_probe": true,
+              "anchor": "ExitMapB[x][y] = WORLD_EXIT_TOP_SEED;",
+              "function": "FixExitMapB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 535,
+              "statement_probe": true,
+              "anchor": "ExitMapR[x][y] = WORLD_EXIT_HOLE_SEED;",
+              "function": "FixExitMapR"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 537,
+              "statement_probe": true,
+              "anchor": "ExitMapR[x][y] = WORLD_EXIT_TOP_SEED;",
+              "function": "FixExitMapR"
+            }
+          ]
         },
         {
           "when": "FixExitMap y>=2",
-          "effect": "max valid eight-neighbor exit potential minus 1, or zero when maximum zero"
+          "effect": "max valid eight-neighbor exit potential minus 1, or zero when maximum zero",
+          "citations": [
+            {
+              "path": "src/simulation/digging.c",
+              "line": 518,
+              "statement_probe": true,
+              "anchor": "ExitMapB[x][y] = best - 1;",
+              "function": "FixExitMapB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 520,
+              "statement_probe": true,
+              "anchor": "ExitMapB[x][y] = 0;",
+              "function": "FixExitMapB"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 550,
+              "statement_probe": true,
+              "anchor": "ExitMapR[x][y] = best - 1;",
+              "function": "FixExitMapR"
+            },
+            {
+              "path": "src/simulation/digging.c",
+              "line": 552,
+              "statement_probe": true,
+              "anchor": "ExitMapR[x][y] = 0;",
+              "function": "FixExitMapR"
+            }
+          ]
         },
         {
           "when": "GetExitDir y==1",
-          "effect": "return 1 if Map[x][0]==0x18 else random 3 or 7"
+          "effect": "return 1 if Map[x][0]==0x18 else random 3 or 7",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 565,
+              "statement_probe": true,
+              "anchor": "return 1;",
+              "function": "GetExitDirB"
+            },
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 566,
+              "statement_probe": true,
+              "anchor": "return SRand2() * 4 + 3;",
+              "function": "GetExitDirB"
+            }
+          ]
         },
         {
           "when": "GetExitDir deeper",
-          "effect": "choose strict largest neighbor >0 excluding dir^4; return index+1 or 0 if none"
+          "effect": "choose strict largest neighbor >0 excluding dir^4; return index+1 or 0 if none",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 582,
+              "statement_probe": true,
+              "anchor": "return best;",
+              "function": "GetExitDirB"
+            }
+          ]
         },
         {
           "when": "GetEnterDir",
-          "effect": "exclude reverse and zero neighbors; choose smaller/equal potential than current, random ties; return zero-based direction or -1"
+          "effect": "exclude reverse and zero neighbors; choose smaller/equal potential than current, random ties; return zero-based direction or -1",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 635,
+              "statement_probe": true,
+              "anchor": "bestValue = ExitMapB[x][y];",
+              "function": "GetEnterDirB"
+            }
+          ]
         },
         {
           "when": "DoDigOutB selected in-bounds neighbor y>=1 has terrain>=0x30",
-          "effect": "decrement ExitMapB[x][y] as byte unconditionally, including 0->255"
+          "effect": "decrement ExitMapB[x][y] as byte unconditionally, including 0->255",
+          "citations": [
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 1013,
+              "statement_probe": true,
+              "anchor": "ExitMapB[x][y]--;",
+              "function": "DoDigOutB"
+            }
+          ]
         },
         {
           "when": "DoDigOutR selected in-bounds neighbor y>=1 has terrain>=0x30",
-          "effect": "decrement ExitMapR[x][y] only if nonzero; red does not wrap zero here"
+          "effect": "decrement ExitMapR[x][y] only if nonzero; red does not wrap zero here",
+          "citations": [
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 925,
+              "statement_probe": true,
+              "anchor": "ExitMapR[x][y]--;",
+              "function": "DoDigOutR"
+            }
+          ]
         },
         {
           "when": "GetOutB/R top tile !=0x18",
-          "effect": "decrement ExitMap[x][0] only if nonzero, before attempting side digging/movement"
+          "effect": "decrement ExitMap[x][0] only if nonzero, before attempting side digging/movement",
+          "citations": [
+            {
+              "path": "src/simulation/black_nest.c",
+              "line": 1095,
+              "statement_probe": true,
+              "anchor": "TryMoveDirB(x, 1, SRand8());",
+              "function": "GetOutB"
+            },
+            {
+              "path": "src/simulation/red_nest.c",
+              "line": 978,
+              "statement_probe": true,
+              "anchor": "TryMoveDirR(x, 1, SRand8());",
+              "function": "GetOutR"
+            }
+          ]
         },
         {
           "when": "FillDirtB/R",
-          "effect": "sets addressed exit cell to zero; ClrArrays clears entire grids"
+          "effect": "sets addressed exit cell to zero; ClrArrays clears entire grids",
+          "citations": [
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 694,
+              "statement_probe": true,
+              "anchor": "ExitMapB[x][y] = 0;",
+              "function": "FillDirtB"
+            },
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 727,
+              "statement_probe": true,
+              "anchor": "ExitMapR[x][y] = 0;",
+              "function": "FillDirtR"
+            }
+          ]
         }
       ],
       "citations": [
@@ -485,31 +1010,171 @@
       "transitions": [
         {
           "when": "JamScent BN/RN/BT/RT",
-          "effect": "at surface x>>1,y>>1 store supplied scent iff greater than old level; byte narrowing is preserved"
+          "effect": "at surface x>>1,y>>1 store supplied scent iff greater than old level; byte narrowing is preserved",
+          "citations": [
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 194,
+              "statement_probe": true,
+              "anchor": "PherMapBN[x >> 1][y >> 1] = scent;",
+              "function": "JamScentBN"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 216,
+              "statement_probe": true,
+              "anchor": "PherMapBT[x >> 1][y >> 1] = scent;",
+              "function": "JamScentBT"
+            }
+          ]
         },
         {
           "when": "FillHoles BN/RN nonzero HoleMap entry",
-          "effect": "overwrite 255 unless MapA tile exactly 0x51 then zero; entries with no mapping untouched"
+          "effect": "overwrite 255 unless MapA tile exactly 0x51 then zero; entries with no mapping untouched",
+          "citations": [
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 33,
+              "statement_probe": true,
+              "anchor": "PherMapBN[HoleMapB[y] >> 1][y >> 1] = WORLD_SCENT_HOLE_LEVEL;",
+              "function": "FillHolesBN"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 35,
+              "statement_probe": true,
+              "anchor": "PherMapBN[HoleMapB[y] >> 1][y >> 1] = 0;",
+              "function": "FillHolesBN"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 50,
+              "statement_probe": true,
+              "anchor": "PherMapRN[HoleMapR[y] >> 1][y >> 1] = WORLD_SCENT_HOLE_LEVEL;",
+              "function": "FillHolesRN"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 52,
+              "statement_probe": true,
+              "anchor": "PherMapRN[HoleMapR[y] >> 1][y >> 1] = 0;",
+              "function": "FillHolesRN"
+            }
+          ]
         },
         {
           "when": "ColonySmell BN/RN level>0",
-          "effect": "subtract one"
+          "effect": "subtract one",
+          "citations": [
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 66,
+              "statement_probe": true,
+              "anchor": "PherMapBN[x][y]--;",
+              "function": "ColonySmellBN"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 80,
+              "statement_probe": true,
+              "anchor": "PherMapRN[x][y]--;",
+              "function": "ColonySmellRN"
+            }
+          ]
         },
         {
           "when": "ColonySmell BT/RT level<8",
-          "effect": "zero; otherwise level-(level>>1) = ceil(level/2)"
+          "effect": "zero; otherwise level-(level>>1) = ceil(level/2)",
+          "citations": [
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 97,
+              "statement_probe": true,
+              "anchor": "PherMapBT[x][y] = 0;",
+              "function": "ColonySmellBT"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 99,
+              "statement_probe": true,
+              "anchor": "PherMapBT[x][y] = smell - (smell >> 1);",
+              "function": "ColonySmellBT"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 118,
+              "statement_probe": true,
+              "anchor": "PherMapRT[x][y] = 0;",
+              "function": "ColonySmellRT"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 120,
+              "statement_probe": true,
+              "anchor": "PherMapRT[x][y] -= smell >> 1;",
+              "function": "ColonySmellRT"
+            }
+          ]
         },
         {
           "when": "DecTSmell",
-          "effect": "red!=0 selects RT else BT; nonzero cell decremented by one"
+          "effect": "red!=0 selects RT else BT; nonzero cell decremented by one",
+          "citations": [
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 241,
+              "statement_probe": true,
+              "anchor": "PherMapRT[xh][yh]--;",
+              "function": "DecTSmell"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 244,
+              "statement_probe": true,
+              "anchor": "PherMapBT[xh][yh]--;",
+              "function": "DecTSmell"
+            }
+          ]
         },
         {
           "when": "GetSmellT half-grid neighbor outside 0..63,0..31",
-          "effect": "returns zero; otherwise RT for red!=0 else BT"
+          "effect": "returns zero; otherwise RT for red!=0 else BT",
+          "citations": [
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 258,
+              "statement_probe": true,
+              "anchor": "return 0;",
+              "function": "GetSmellT"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 266,
+              "statement_probe": true,
+              "anchor": "return PherMapRT[nx][ny];",
+              "function": "GetSmellT"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 267,
+              "statement_probe": true,
+              "anchor": "return PherMapBT[nx][ny];",
+              "function": "GetSmellT"
+            }
+          ]
         },
         {
           "when": "PlaceDrop on MapA<14",
-          "effect": "clear A,F,BT,RT; subtract 20 saturating at zero from BN,RN"
+          "effect": "clear A,F,BT,RT; subtract 20 saturating at zero from BN,RN",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 257,
+              "statement_probe": true,
+              "anchor": "PherMapF[x][y] = PherMapA[x][y] = 0;",
+              "function": "PlaceDrop"
+            }
+          ]
         }
       ],
       "citations": [
@@ -580,15 +1245,49 @@
       "transitions": [
         {
           "when": "AlarmHere",
-          "effect": "surface coordinates halve; v=old+level; cap only above 200; store as byte"
+          "effect": "surface coordinates halve; v=old+level; cap only above 200; store as byte",
+          "citations": [
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 169,
+              "statement_probe": true,
+              "anchor": "PherMapA[x][y] = v;",
+              "function": "AlarmHere"
+            }
+          ]
         },
         {
           "when": "AlarmHere2",
-          "effect": "return if old>level; otherwise assign level as byte"
+          "effect": "return if old>level; otherwise assign level as byte",
+          "citations": [
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 183,
+              "statement_probe": true,
+              "anchor": "PherMapA[x][y] = level;",
+              "function": "AlarmHere2"
+            }
+          ]
         },
         {
           "when": "SmoothAlarm",
-          "effect": "copy whole A grid to snapshot; each cell: sum of existing cardinal neighbors (missing neighbors contribute zero); v=(self+(sum>>2))>>1; keep iff v>8 else zero. Division always by four, including edges."
+          "effect": "copy whole A grid to snapshot; each cell: sum of existing cardinal neighbors (missing neighbors contribute zero); v=(self+(sum>>2))>>1; keep iff v>8 else zero. Division always by four, including edges.",
+          "citations": [
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 151,
+              "statement_probe": true,
+              "anchor": "PherMapA[x][y] = v;",
+              "function": "SmoothAlarm"
+            },
+            {
+              "path": "src/simulation/pheromones.c",
+              "line": 153,
+              "statement_probe": true,
+              "anchor": "PherMapA[x][y] = 0;",
+              "function": "SmoothAlarm"
+            }
+          ]
         }
       ],
       "citations": [
@@ -626,19 +1325,55 @@
       "transitions": [
         {
           "when": "DoAntSim",
-          "effect": "increment Cycle; if >0x1000 reset to zero; only call DoSmells when (Cycle&0x1f)==0"
+          "effect": "increment Cycle; if >0x1000 reset to zero; only call DoSmells when (Cycle&0x1f)==0",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 198,
+              "statement_probe": true,
+              "anchor": "DoSmells();",
+              "function": "DoAntSim"
+            }
+          ]
         },
         {
           "when": "DoSmells phase=(Cycle&0x60)>>5 ==0 or2",
-          "effect": "calls SmoothAlarm (alias SmoothAlarm), along with other simulation/count helpers"
+          "effect": "calls SmoothAlarm (alias SmoothAlarm), along with other simulation/count helpers",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 230,
+              "statement_probe": true,
+              "anchor": "SmoothAlarm();",
+              "function": "DoSmells"
+            }
+          ]
         },
         {
           "when": "phase==1",
-          "effect": "FillHolesBN, ColonySmellBN, ColonySmellBT in that order; open-hole BN seed255 therefore becomes254 in same call"
+          "effect": "FillHolesBN, ColonySmellBN, ColonySmellBT in that order; open-hole BN seed255 therefore becomes254 in same call",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 234,
+              "statement_probe": true,
+              "anchor": "FillHolesBN();",
+              "function": "DoSmells"
+            }
+          ]
         },
         {
           "when": "phase==3",
-          "effect": "FillHolesRN, ColonySmellRN, ColonySmellRT in that order; open-hole RN seed255 becomes254 in same call"
+          "effect": "FillHolesRN, ColonySmellRN, ColonySmellRT in that order; open-hole RN seed255 becomes254 in same call",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 245,
+              "statement_probe": true,
+              "anchor": "FillHolesRN();",
+              "function": "DoSmells"
+            }
+          ]
         }
       ],
       "citations": [
@@ -685,15 +1420,98 @@
       "transitions": [
         {
           "when": "GetSM(x,y) invalid IsValidSLoc",
-          "effect": "return -1; valid coordinates are already half-resolution, not surface tile positions"
+          "effect": "return -1; valid coordinates are already half-resolution, not surface tile positions",
+          "citations": [
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 788,
+              "statement_probe": true,
+              "anchor": "return -1;",
+              "function": "GetSM"
+            }
+          ]
         },
         {
           "when": "ExpSubStates[5] ==0,1,2,3,4",
-          "effect": "GetSM/SetSM select BN,BT,RN,RT,A respectively"
+          "effect": "GetSM/SetSM select BN,BT,RN,RT,A respectively",
+          "citations": [
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 791,
+              "statement_probe": true,
+              "anchor": "v = PherMapBN[x][y];",
+              "function": "GetSM"
+            },
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 794,
+              "statement_probe": true,
+              "anchor": "v = PherMapBT[x][y];",
+              "function": "GetSM"
+            },
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 797,
+              "statement_probe": true,
+              "anchor": "v = PherMapRN[x][y];",
+              "function": "GetSM"
+            },
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 800,
+              "statement_probe": true,
+              "anchor": "v = PherMapRT[x][y];",
+              "function": "GetSM"
+            },
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 803,
+              "statement_probe": true,
+              "anchor": "v = PherMapA[x][y];",
+              "function": "GetSM"
+            }
+          ]
         },
         {
           "when": "SetSM valid location",
-          "effect": "clamp val>255 to255; no lower clamp; selected byte assignment preserves negative-int narrowing"
+          "effect": "clamp val>255 to255; no lower clamp; selected byte assignment preserves negative-int narrowing",
+          "citations": [
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 820,
+              "statement_probe": true,
+              "anchor": "PherMapBN[x][y] = val;",
+              "function": "SetSM"
+            },
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 823,
+              "statement_probe": true,
+              "anchor": "PherMapBT[x][y] = val;",
+              "function": "SetSM"
+            },
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 826,
+              "statement_probe": true,
+              "anchor": "PherMapRN[x][y] = val;",
+              "function": "SetSM"
+            },
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 829,
+              "statement_probe": true,
+              "anchor": "PherMapRT[x][y] = val;",
+              "function": "SetSM"
+            },
+            {
+              "path": "src/ui/experiment_tools.c",
+              "line": 832,
+              "statement_probe": true,
+              "anchor": "PherMapA[x][y] = val;",
+              "function": "SetSM"
+            }
+          ]
         },
         {
           "when": "selector outside0..4",
@@ -729,15 +1547,42 @@
       "transitions": [
         {
           "when": "RainOn && TERRAINset==0",
-          "effect": "ClearRainFlag=1; with SRand1(10)==0 and WaterTable>4 decrement row then AddWater; each of 100 droplets advances 0x74..0x77 then resets to random 0..13 and PlaceDrop"
+          "effect": "ClearRainFlag=1; with SRand1(10)==0 and WaterTable>4 decrement row then AddWater; each of 100 droplets advances 0x74..0x77 then resets to random 0..13 and PlaceDrop",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 206,
+              "statement_probe": true,
+              "anchor": "ClearRainFlag = 1;",
+              "function": "DoWater"
+            }
+          ]
         },
         {
           "when": "not raining and TERRAINset==0 and ClearRainFlag==1",
-          "effect": "clear flag; each tracked tile still 0x74..0x77 becomes random 0..13"
+          "effect": "clear flag; each tracked tile still 0x74..0x77 becomes random 0..13",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 231,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = SRand1(14);",
+              "function": "DoWater"
+            }
+          ]
         },
         {
           "when": "not raining yard, WaterTable<64 and SRand1(10)==0",
-          "effect": "DropWater(current row), increment row"
+          "effect": "DropWater(current row), increment row",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 235,
+              "statement_probe": true,
+              "anchor": "DropWater(WaterTable);",
+              "function": "DoWater"
+            }
+          ]
         },
         {
           "when": "TERRAINset!=0",
@@ -745,11 +1590,43 @@
         },
         {
           "when": "AddWater(y)",
-          "effect": "call DrownBList/DrownRList; both nests: tile<0x20 ->0x4e; otherwise tile+0x2f, narrowed to byte; invalidate row cells"
+          "effect": "call DrownBList/DrownRList; both nests: tile<0x20 ->0x4e; otherwise tile+0x2f, narrowed to byte; invalidate row cells",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 297,
+              "statement_probe": true,
+              "anchor": "MapB[x][y] = t;",
+              "function": "AddWater"
+            },
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 303,
+              "statement_probe": true,
+              "anchor": "MapR[x][y] = t;",
+              "function": "AddWater"
+            }
+          ]
         },
         {
           "when": "DropWater(y)",
-          "effect": "both nests: tile==0x4e -> SRand1(8); else tile-0x2f, narrowed to byte"
+          "effect": "both nests: tile==0x4e -> SRand1(8); else tile-0x2f, narrowed to byte",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 323,
+              "statement_probe": true,
+              "anchor": "MapB[x][y] = t;",
+              "function": "DropWater"
+            },
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 329,
+              "statement_probe": true,
+              "anchor": "MapR[x][y] = t;",
+              "function": "DropWater"
+            }
+          ]
         },
         {
           "when": "FloodNestB",
@@ -804,15 +1681,56 @@
       "transitions": [
         {
           "when": "nest pickup 0x10",
-          "effect": "random floor 0..7; counter decrement if >0"
+          "effect": "random floor 0..7; counter decrement if >0",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 440,
+              "statement_probe": true,
+              "anchor": "MapB[x][y] = SRand8();",
+              "function": "PickupFoodB"
+            },
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 460,
+              "statement_probe": true,
+              "anchor": "MapR[x][y] = SRand8();",
+              "function": "PickupFoodR"
+            }
+          ]
         },
         {
           "when": "nest pickup 0x11..0x13",
-          "effect": "tile--; counter decrement if >0"
+          "effect": "tile--; counter decrement if >0",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 443,
+              "statement_probe": true,
+              "anchor": "MapB[x][y]--;",
+              "function": "PickupFoodB"
+            },
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 463,
+              "statement_probe": true,
+              "anchor": "MapR[x][y]--;",
+              "function": "PickupFoodR"
+            }
+          ]
         },
         {
           "when": "yard pickup 0x48",
-          "effect": "random floor 0..15"
+          "effect": "random floor 0..15",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 344,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = SRand16();",
+              "function": "PickupFoodA"
+            }
+          ]
         },
         {
           "when": "yard other recognized food",
@@ -820,35 +1738,135 @@
         },
         {
           "when": "house pickup tile%4==0",
-          "effect": "restore (tile-0x18)>>2; otherwise tile--; FoodA decrement if >0"
+          "effect": "restore (tile-0x18)>>2; otherwise tile--; FoodA decrement if >0",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 349,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = (v - 0x18) >> 2;",
+              "function": "PickupFoodA"
+            }
+          ]
         },
         {
           "when": "DropFoodA TERRAINset==1",
-          "effect": "floor<4 ->(tile+6)<<2; floor 8..23 ->(((tile-8)>>2)+6)<<2; 24..38 increments tile; remaining <64 calls FoodFall; others reject"
+          "effect": "floor<4 ->(tile+6)<<2; floor 8..23 ->(((tile-8)>>2)+6)<<2; 24..38 increments tile; remaining <64 calls FoodFall; others reject",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 367,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = (v + 6) << 2;",
+              "function": "DropFoodA"
+            },
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 373,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = (v + 6) << 2;",
+              "function": "DropFoodA"
+            },
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 378,
+              "statement_probe": true,
+              "anchor": "MapA[x][y]++;",
+              "function": "DropFoodA"
+            },
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 383,
+              "statement_probe": true,
+              "anchor": "FoodFall(x, y);",
+              "function": "DropFoodA"
+            }
+          ]
         },
         {
           "when": "DropFoodA TERRAINset!=1",
-          "effect": "tile<75: increment if >=72 else set 72; increment FoodA. Otherwise reject"
+          "effect": "tile<75: increment if >=72 else set 72; increment FoodA. Otherwise reject",
+          "citations": [
+            {
+              "path": "src/simulation/food_water_counts.c",
+              "line": 393,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = 0x48;",
+              "function": "DropFoodA"
+            }
+          ]
         },
         {
           "when": "AddFood count<0",
-          "effect": "center=(64,SRand1(48)+8), count=200; otherwise random center; radius=SRand8()+5; count placement attempts at polar offsets; reject outside map or occupied LifeA"
+          "effect": "center=(64,SRand1(48)+8), count=200; otherwise random center; radius=SRand8()+5; count placement attempts at polar offsets; reject outside map or occupied LifeA",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 721,
+              "statement_probe": true,
+              "anchor": "count = 200;",
+              "function": "AddFood"
+            }
+          ]
         },
         {
           "when": "AddFood house valid floor<24",
-          "effect": "if <4: (tile+6)<<2; else ((tile-8)&0xfc)+0x18; FoodA++"
+          "effect": "if <4: (tile+6)<<2; else ((tile-8)&0xfc)+0x18; FoodA++",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 739,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = (angle + 6) << 2;",
+              "function": "AddFood"
+            },
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 741,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = ((angle - 8) & 0xfc) + 0x18;",
+              "function": "AddFood"
+            }
+          ]
         },
         {
           "when": "AddFood house 24..39 and tile%4<3",
-          "effect": "increment tile and FoodA"
+          "effect": "increment tile and FoodA",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 744,
+              "statement_probe": true,
+              "anchor": "MapA[x][y]++;",
+              "function": "AddFood"
+            }
+          ]
         },
         {
           "when": "AddFood yard tile<24",
-          "effect": "set 72, FoodA++"
+          "effect": "set 72, FoodA++",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 749,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = 0x48;",
+              "function": "AddFood"
+            }
+          ]
         },
         {
           "when": "AddFood yard tile 72..74",
-          "effect": "increment tile, FoodA++"
+          "effect": "increment tile, FoodA++",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 752,
+              "statement_probe": true,
+              "anchor": "MapA[x][y]++;",
+              "function": "AddFood"
+            }
+          ]
         },
         {
           "when": "AddFood house input tile4..7, valid empty life location",
@@ -912,23 +1930,96 @@
       "transitions": [
         {
           "when": "MakeMap(x,y)",
-          "effect": "n=(x<<4)+y; n>0x25 -> MakeYardPatch; otherwise MakeHousePatch(n)"
+          "effect": "n=(x<<4)+y; n>0x25 -> MakeYardPatch; otherwise MakeHousePatch(n)",
+          "citations": [
+            {
+              "path": "src/simulation/map_patches.c",
+              "line": 58,
+              "statement_probe": true,
+              "anchor": "MakeYardPatch();",
+              "function": "MakeMap"
+            },
+            {
+              "path": "src/simulation/map_patches.c",
+              "line": 60,
+              "statement_probe": true,
+              "anchor": "MakeHousePatch(n);",
+              "function": "MakeMap"
+            }
+          ]
         },
         {
           "when": "MakeHousePatch TERRAINset!=1",
-          "effect": "set CurGndTileID=TILESET_HOUSE; OverlayTileSet(0,...); initialize no antlions and pillar"
+          "effect": "set CurGndTileID=TILESET_HOUSE; OverlayTileSet(0,...); initialize no antlions and pillar",
+          "citations": [
+            {
+              "path": "src/simulation/map_patches.c",
+              "line": 74,
+              "statement_probe": true,
+              "anchor": "OverlayTileSet(0, TILESET_HOUSE);",
+              "function": "MakeHousePatch"
+            }
+          ]
         },
         {
           "when": "MakeYardPatch TERRAINset!=0",
-          "effect": "set CurGndTileID=TILESET_YARD; OverlayTileSet; fill random floor; rocks; antlions SRand4()+1; pillar; bounded decor attempts"
+          "effect": "set CurGndTileID=TILESET_YARD; OverlayTileSet; fill random floor; rocks; antlions SRand4()+1; pillar; bounded decor attempts",
+          "citations": [
+            {
+              "path": "src/simulation/map_patches.c",
+              "line": 453,
+              "statement_probe": true,
+              "anchor": "OverlayTileSet(0, TILESET_YARD);",
+              "function": "MakeYardPatch"
+            }
+          ]
         },
         {
           "when": "FloorTiles",
-          "effect": "16x16 checker pattern then grid/edge tiles; DROPdir=0"
+          "effect": "16x16 checker pattern then grid/edge tiles; DROPdir=0",
+          "citations": [
+            {
+              "path": "src/simulation/map_patches.c",
+              "line": 148,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = 0;",
+              "function": "FloorTiles"
+            },
+            {
+              "path": "src/simulation/map_patches.c",
+              "line": 150,
+              "statement_probe": true,
+              "anchor": "MapA[x][y] = 1;",
+              "function": "FloorTiles"
+            }
+          ]
         },
         {
           "when": "CarpetFloorL/R, MakeKitchenWall",
-          "effect": "tile construction preserved in canonical source; set DROPdir to 1/3/2 respectively"
+          "effect": "tile construction preserved in canonical source; set DROPdir to 1/3/2 respectively",
+          "citations": [
+            {
+              "path": "src/simulation/map_patches.c",
+              "line": 80,
+              "statement_probe": true,
+              "anchor": "MakeKitchenWall();",
+              "function": "MakeHousePatch"
+            },
+            {
+              "path": "src/simulation/map_patches.c",
+              "line": 106,
+              "statement_probe": true,
+              "anchor": "CarpetFloorL();",
+              "function": "MakeHousePatch"
+            },
+            {
+              "path": "src/simulation/map_patches.c",
+              "line": 125,
+              "statement_probe": true,
+              "anchor": "CarpetFloorR();",
+              "function": "MakeHousePatch"
+            }
+          ]
         },
         {
           "when": "rock stamp candidate",
@@ -1125,35 +2216,135 @@
       "transitions": [
         {
           "when": "RandWorld entry",
-          "effect": "seed RNG; InitSpider; MakeMap alias MakeMap(mapWidth,mapKind); sizes += sizes>>2"
+          "effect": "seed RNG; InitSpider; MakeMap alias MakeMap(mapWidth,mapKind); sizes += sizes>>2",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 227,
+              "statement_probe": true,
+              "anchor": "InitSpider();",
+              "function": "RandWorld"
+            },
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 228,
+              "statement_probe": true,
+              "anchor": "MakeMap(mapWidth, mapKind);",
+              "function": "RandWorld"
+            }
+          ]
         },
         {
           "when": "after surface creation",
-          "effect": "nest fill=0x2e; clear exit/life; random nest top grass; top exit=255; clear six scent arrays"
+          "effect": "nest fill=0x2e; clear exit/life; random nest top grass; top exit=255; clear six scent arrays",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 237,
+              "statement_probe": true,
+              "anchor": "MapR[count][x] = WORLD_NEST_DIRT_LAST;",
+              "function": "RandWorld"
+            }
+          ]
         },
         {
           "when": "surface ant attempts",
-          "effect": "biased x: black SGRand(128), red 127-SGRand(128); require terrain<0x50 and empty occupancy; occupied retries stop after shared tries reaches 50; blocked terrain consumes attempt"
+          "effect": "biased x: black SGRand(128), red 127-SGRand(128); require terrain<0x50 and empty occupancy; occupied retries stop after shared tries reaches 50; blocked terrain consumes attempt",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 278,
+              "statement_probe": true,
+              "anchor": "count = SGRand(0x80);",
+              "function": "RandWorld"
+            },
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 300,
+              "statement_probe": true,
+              "anchor": "count = 0x7f - SGRand(0x80);",
+              "function": "RandWorld"
+            }
+          ]
         },
         {
           "when": "entrances",
-          "effect": "clear HoleMaps; B entrance column32 if gameType!=2 OR adjusted blackSize>=1; R if adjusted redSize>=1"
+          "effect": "clear HoleMaps; B entrance column32 if gameType!=2 OR adjusted blackSize>=1; R if adjusted redSize>=1",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 318,
+              "statement_probe": true,
+              "anchor": "HoleMapR[x] = 0;",
+              "function": "RandWorld"
+            }
+          ]
         },
         {
           "when": "before DigOut",
-          "effect": "zero excavation totals/counts/means AFTER entrance dig; WaterTable=64; adjusted sizes>1 dig size<<4 attempts"
+          "effect": "zero excavation totals/counts/means AFTER entrance dig; WaterTable=64; adjusted sizes>1 dig size<<4 attempts",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 324,
+              "statement_probe": true,
+              "anchor": "TileTotYR = 0;",
+              "function": "RandWorld"
+            }
+          ]
         },
         {
           "when": "remaining initialization",
-          "effect": "rebuild lists; reset queen/egg sentinels; place queens; InitYelloAnt; food counters zero; AddFood(-1,0) unless gameType==3; health=100; outcome/cycle zero; count and invalidate viewport"
+          "effect": "rebuild lists; reset queen/egg sentinels; place queens; InitYelloAnt; food counters zero; AddFood(-1,0) unless gameType==3; health=100; outcome/cycle zero; count and invalidate viewport",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 339,
+              "statement_probe": true,
+              "anchor": "BuildAntListA();",
+              "function": "RandWorld"
+            }
+          ]
         },
         {
           "when": "GrabMap out of surface bounds",
-          "effect": "wrap each coordinate independently to opposite edge (one-step boundary selection, not arbitrary modulo)"
+          "effect": "wrap each coordinate independently to opposite edge (one-step boundary selection, not arbitrary modulo)",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 846,
+              "statement_probe": true,
+              "anchor": "col = 0;",
+              "function": "GrabMap"
+            },
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 852,
+              "statement_probe": true,
+              "anchor": "row = 0;",
+              "function": "GrabMap"
+            }
+          ]
         },
         {
           "when": "RandYard",
-          "effect": "ClrArrays and yard init; generate all 192 seeds; call RandWorld with selected seed and initial sizes depending on gameType; set active view target from player"
+          "effect": "ClrArrays and yard init; generate all 192 seeds; call RandWorld with selected seed and initial sizes depending on gameType; set active view target from player",
+          "citations": [
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 388,
+              "statement_probe": true,
+              "anchor": "ClrArrays();",
+              "function": "RandYard"
+            },
+            {
+              "path": "src/simulation/world_generation.c",
+              "line": 397,
+              "statement_probe": true,
+              "anchor": "InitSimYard();",
+              "function": "RandYard"
+            }
+          ]
         }
       ],
       "citations": [

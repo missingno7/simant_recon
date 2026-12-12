@@ -1,0 +1,63 @@
+{
+  "profile": "logical-v2",
+  "description": "Open Info, follow two links, read a pop-up, go back one card and close the window.",
+  "steps": 24,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "info"
+    },
+    {
+      "command": "info_link",
+      "after_step": 2,
+      "resource": 130,
+      "x": 56,
+      "y": 51
+    },
+    {
+      "command": "info_link",
+      "after_step": 3,
+      "resource": 131,
+      "x": 118,
+      "y": 98
+    },
+    {
+      "command": "info_popup",
+      "after_step": 4,
+      "resource": 912,
+      "x": 123,
+      "y": 25
+    },
+    {
+      "command": "info_link",
+      "after_step": 5,
+      "resource": 130,
+      "x": 150,
+      "y": 190
+    },
+    {
+      "command": "close",
+      "after_step": 6,
+      "window": "info"
+    }
+  ]
+}

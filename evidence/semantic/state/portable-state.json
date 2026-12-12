@@ -494,8 +494,8 @@
       "fields": "recipe digest, due tick and transition, delivery order, repeat, admitted conditions, occurrences, previous windows and pause",
       "contract": "External commands remain necessary. The current step event follows the checkpoint. A release may already be pending while the guest ring is empty.",
       "reads": [
-        ["oracle/semantic_observer.inc", 68, "semantic_due.begin()->first <= SemanticBiosTick()"],
-        ["oracle/semantic_observer.inc", 216, "SemanticBoundary(\"step\", semantic_step)"],
+        ["oracle/semantic_observer.inc", 71, "semantic_due.begin()->first <= SemanticBiosTick()"],
+        ["oracle/semantic_observer.inc", 219, "SemanticBoundary(\"step\", semantic_step)"],
         ["oracle/checkpoint_ideal.inc", 85, "command.admitted=admitted!=0"],
         ["oracle/checkpoint_ideal.inc", 70, "compact_repeat_pending=repeat!=0"],
         ["oracle/checkpoint_ideal.inc", 94, "semantic_previous_windows.push_back"]

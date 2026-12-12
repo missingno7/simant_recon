@@ -1,0 +1,1657 @@
+{
+  "profile": "logical-v2",
+  "description": "Place and remove a dense block of ants on one boundary to wrap the 100-slot dead-ant ring and retire an earlier corpse tile.",
+  "steps": 16,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "tool",
+      "after_step": 1,
+      "tool": "ant",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 35
+    },
+    {
+      "command": "tool",
+      "after_step": 1,
+      "tool": "kill",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 57,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 58,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 59,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 60,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 61,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 62,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 63,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 64,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 65,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 66,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 67,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 68,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 69,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 70,
+      "y": 35
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 27
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 28
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 29
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 30
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 31
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 32
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 33
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 34
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 71,
+      "y": 35
+    }
+  ]
+}

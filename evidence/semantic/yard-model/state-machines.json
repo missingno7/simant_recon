@@ -3302,7 +3302,8 @@
               "anchor": "MigrateY = (y - 0x42) / 10;",
               "function": "StartMigrate"
             }
-          ]
+          ],
+          "excluded_entry": "S06:35F5:2433"
         },
         {
           "from_state": "selected source",
@@ -3316,7 +3317,8 @@
               "anchor": "half = YMapPopB[MigrateX][MigrateY] >> 1;",
               "function": "EndMigrate"
             }
-          ]
+          ],
+          "excluded_entry": "S06:35F5:24CA"
         },
         {
           "from_state": "current detailed patch",

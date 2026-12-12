@@ -1,0 +1,38 @@
+{
+  "profile": "logical-v2",
+  "description": "Hold Edit Help, then raise Map and hold the caste population object. Release each pop-up.",
+  "steps": 24,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "help",
+      "after_step": 1
+    },
+    {
+      "command": "open",
+      "after_step": 3,
+      "window": "map"
+    },
+    {
+      "command": "population",
+      "after_step": 4
+    }
+  ]
+}

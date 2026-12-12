@@ -1,0 +1,95 @@
+{
+  "profile": "logical-v2",
+  "description": "Flood eight red ants placed deep in their own nest. Follow drowning and the falling water level.",
+  "steps": 380,
+  "seeds": {
+    "S": 12345,
+    "R": 63056,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "plane",
+      "after_step": 2,
+      "plane": "red_nest"
+    },
+    {
+      "command": "open",
+      "after_step": 2,
+      "window": "map"
+    },
+    {
+      "command": "center_tile",
+      "after_step": 2,
+      "x": 32,
+      "y": 61
+    },
+    {
+      "command": "tool",
+      "after_step": 2,
+      "tool": "ant",
+      "subtype": 1
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 28,
+      "y": 61
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 29,
+      "y": 61
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 30,
+      "y": 61
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 31,
+      "y": 61
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 32,
+      "y": 61
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 33,
+      "y": 61
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 34,
+      "y": 61
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 35,
+      "y": 61
+    }
+  ]
+}

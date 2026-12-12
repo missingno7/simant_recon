@@ -242,6 +242,23 @@ freezes hardware time at main and rejects a timer interrupt or clock drift.
    wait rules, including the zero quotient of `myDelay(1)`. An unhandled
    stall stops the capture with its PC and last poll.
 
+The last snapshot normally ends capture before the return from DoAntSim.
+A terminal `quit` instead completes the ordinary redraw and pumps, then
+dispatches MenuQuit at the next pass head. The guest must reach the cleanup
+call to exit with status zero. The `J` record contains the completed step
+count, next pass number, tick and status. No simulation step follows it.
+The [profile](../evidence/semantic/scheduling/profile-v2.json) specifies the
+front windows, coordinates, menu objects and release checks for held inputs.
+
+Statement probes use only unambiguous interior LINNUM offsets in functions
+that match the original with their fixups. For modules without line records,
+the diagnostic compile adds /Zi and repeats the same proof. A registry
+citation marked `statement_probe` requests an additional line. Previously
+bound locations keep their labels. The receipt separates the ordered
+`line_hits` and `extra_line_hits` tapes so new probes preserve the old
+digests. A hit establishes arrival at the statement, leaving branch outcomes
+and completed writes to the snapshot and encounter checks.
+
 Run on the private desktop with the same prerequisites as above and fresh
 output directories. Each case must match its original repeat and canonical
 run before export to `build/current/handoff/scenarios-v2/`. Read the scenario

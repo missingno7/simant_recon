@@ -1,0 +1,29 @@
+{
+  "profile": "logical-v2",
+  "description": "Open the Edit minimap and close it in its nested event loop.",
+  "steps": 24,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "minimap",
+      "after_step": 1
+    }
+  ]
+}

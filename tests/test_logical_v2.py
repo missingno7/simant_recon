@@ -50,7 +50,8 @@ class LogicalTest(unittest.TestCase):
                 row = pins[path.stem]
                 self.assertEqual(row["command_stream_sha256"], logical.capture.sha(path))
                 self.assertEqual(row["steps"], json.loads(path.read_text())["steps"])
-                for key in ("snapshots", "schedule", "logical_trace", "invariants", "original_hits", "line_hits"):
+                for key in ("snapshots", "schedule", "logical_trace", "invariants", "original_hits",
+                            "line_hits", "extra_line_hits"):
                     self.assertRegex(row[key + "_sha256"], r"^[0-9a-f]{64}$")
 
     def test_directed_admission_is_bounded(self):
@@ -58,6 +59,17 @@ class LogicalTest(unittest.TestCase):
                           ("experimental", {"command": "tool", "tool": "return"}),
                           ("experimental", {"command": "experiment", "x": 1, "y": 2}),
                           ("quick", {"command": "recruit", "count": 10}),
+                          ("quick", {"command": "release", "all": 1}),
+                          ("quick", {"command": "edit_scent", "layer": "surface"}),
+                          ("quick", {"command": "switch_tools", "window": "edit", "experimental": False}),
+                          ("quick", {"command": "center_tile", "x": 128, "y": 2}),
+                          ("quick", {"command": "info_link", "x": 9, "y": 6, "resource": -912}),
+                          ("quick", {"command": "info_popup", "x": 9, "y": 200, "resource": 912}),
+                          ("experimental", {"command": "experiment_alt", "x": 2, "y": 2}),
+                          ("experimental", {"command": "inspect", "x": 2, "y": 2}),
+                          ("experimental", {"command": "alarm_toggle"}),
+                          ("experimental", {"command": "center"}),
+                          ("quick", {"command": "quit", "discard": True}),
                           ("quick", {"command": "behavior", "preset": True}),
                           ("quick", {"command": "caste", "preset": 3}),
                           ("quick", {"command": "caste_weights", "weights": [0, 1, 65535]}),
@@ -138,6 +150,25 @@ class LogicalTest(unittest.TestCase):
         for key in after:
             self.assertFalse(logical.command_result(cmd, before, {**after, key: 0}))
 
+    def test_map_center_clamps_and_requires_exact_origin(self):
+        cmd = dict(command="center_tile", x=127, y=2)
+        before = dict(windows=["map"])
+        after = dict(windows=["edit"], MapPlane=1, MapPnt=106, MapY=0,
+                     edit_view_columns_tiles=22, edit_view_rows_tiles=21)
+        self.assertTrue(logical.command_result(cmd, before, after))
+        for delta in (dict(MapPnt=105), dict(MapY=1), dict(windows=["map"])):
+            self.assertFalse(logical.command_result(cmd, before, {**after, **delta}))
+
+    def test_quit_needs_last_boundary_and_discard(self):
+        scenario = self.scenario()
+        cmd = dict(command="quit", after_step=scenario["steps"], discard=True)
+        scenario["commands"].append(cmd)
+        logical.prepare(scenario)
+        for changes in (dict(discard=False), dict(idle_passes=1), dict(after_step=0)):
+            scenario["commands"][-1] = {**cmd, **changes}
+            with self.assertRaises(ValueError):
+                logical.prepare(scenario)
+
     def test_first_difference_preserves_element_and_step(self):
         with tempfile.TemporaryDirectory() as directory:
             case = Path(directory)
@@ -177,6 +208,16 @@ class LogicalTest(unittest.TestCase):
             if n == 3:
                 log = logical.schedule(scenario, trace)
                 self.assertEqual(log["pump_counts"], {"normal/step/3": 1})
+                terminal = dict(scenario, commands=scenario["commands"] + [
+                    dict(command="quit", after_step=2, discard=True)])
+                pumps = [f"T 2 2 {1065+i} main+2e3" for i in range(1, 4)]
+                end = rows + pumps + ["F 2 2 1068", "A 0 2 0 3 1068"]
+                for tail in ([], ["J 2 3 1068 1"], ["J 2 2 1068 0"], ["J 2 3 1069 0"]):
+                    trace.read_text.return_value = "\n".join(end + tail)
+                    with self.assertRaises(ValueError):
+                        logical.schedule(terminal, trace)
+                trace.read_text.return_value = "\n".join(end + ["J 2 3 1068 0"])
+                self.assertEqual(logical.schedule(terminal, trace)["commands"][-1]["exit_status"], 0)
             else:
                 with self.assertRaises(ValueError):
                     logical.schedule(scenario, trace)
@@ -298,6 +339,96 @@ class EncounterTest(CaptureChecks, unittest.TestCase):
             self.assertEqual(logical.capture.sha(path), json.loads(EXPECTED.read_text())[case]["schedule_sha256"])
             armed = json.loads(path.read_text())["commands"][-1]
             self.assertIs(armed["outcome"]["black_won"], won)
+
+
+    def hits(self, case, step, *functions):
+        source = HANDOFF / case / "logical-hits.log"
+        self.assertEqual(logical.capture.sha(source), json.loads(EXPECTED.read_text())[case]["original_hits_sha256"])
+        lines = set(source.read_text().splitlines())
+        for name in functions:
+            self.assertIn(f"{step} fn:{name}", lines)
+
+    def test_nest_floods_and_colony_starvation(self):
+        for side, entry, step in (("black", "DoDrownB", 19), ("red", "DoDrownR", 24)):
+            case = "rain-" + side + "-residents"
+            self.hits(case, step, entry)
+            flooded, drained = self.samples(case, 32, 380)
+            self.assertEqual(flooded["yard"]["rain_on"], 1)
+            self.assertTrue(any(ant and ant["mode"] == 17 and ant["y"] == 61
+                                for ant in flooded["ants"][side + "_nest"]))
+            self.assertEqual(drained["yard"]["rain_on"], 0)
+        first, starving, lost = [s["colonies"]["black"] for s in
+                                 self.samples("colony-starvation", 1, 3200, 3550)]
+        self.assertEqual((first["health"], starving["health"]), (100, 0))
+        self.assertGreater(starving["population"], 0)
+        self.assertEqual((lost["health"], lost["population"], lost["yard_colony_total"],
+                          lost["queen_and_eggs"]["queens"]), (0, 0, 0, 0))
+
+    def test_founded_full_game_loss(self):
+        case = "full-red-victory"
+        founded, exhausted, last, reset = self.samples(case, 56, 81, 192, 193)
+        self.assertEqual(founded["colonies"]["black"]["queen_and_eggs"]["queens"], 1)
+        self.assertEqual(exhausted["colonies"]["black"]["health"], 0)
+        self.assertEqual([last["colonies"][side]["queen_and_eggs"]["queens"]
+                          for side in ("black", "red")], [0, 1])
+        self.assertEqual([s["game"]["type"] for s in (last, reset)], [2, 1])
+        self.hits(case, 192, "EndGameDialog", "CalcScore")
+        schedule = json.loads((HANDOFF / case / "schedule.json").read_text())
+        self.assertIs(schedule["commands"][-1]["outcome"]["black_won"], False)
+
+    def test_yard_and_ant_encounters(self):
+        self.hits("yard-rain", 1, "DrawRain")
+        self.hits("yard-cat", 2, "FollowCatDir")
+        self.hits("yard-cat", 4, "DrawSimCat", "DrawDog")
+        self.hits("yard-mower-view", 1342, "MowerFall")
+        approaching, departing = self.samples("yard-bird-swarm", 928, 936)
+        self.assertEqual([s["creatures"]["bird"]["active"] for s in (approaching, departing)], [1, 2])
+        self.assertEqual([s["yard"]["swarm"]["black"]["count"] for s in (approaching, departing)], [5, 3])
+        self.hits("red-emergency-attack", 3, "StartAttack")
+        self.hits("red-emergency-attack", 12, "DoAttackAnt")
+        self.hits("isolated-raiders", 2, "RaidOutB")
+        self.hits("isolated-raiders", 4, "RaidOutR")
+        self.hits("surface-pursuit", 22, "GetDefendDir")
+        self.hits("experimental-alarm", 3, "DoToAlarm")
+        self.hits("experimental-pit-removal", 1, "FindInLionList")
+        self.hits("full-house-combat", 65, "FillMapLegs", "DigOutRNest")
+        room, surface = self.samples("full-house-combat", 72, 128)
+        self.assertEqual(room["yard"]["active_patch"], [0, 8])
+        self.assertEqual((room["player"]["plane"], surface["player"]["plane"]), (2, 1))
+
+    def test_release_in_each_nest(self):
+        self.hits("nest-return", 5, "UnRecruit")
+        returned, = self.samples("nest-return", 6)
+        self.assertEqual(sum(bool(ant and ant["mode"] == 0) for ant in returned["ants"]["black_nest"]), 2)
+        self.hits("nest-pursuit", 169, "StayInR")
+        self.hits("nest-pursuit", 184, "UnRecruit")
+        before, after = self.samples("nest-pursuit", 184, 185)
+        self.assertEqual(before["player"]["plane"], 3)
+        def black_modes(step):
+            return [ant["mode"] for ant in step["ants"]["red_nest"] if ant and ant["colony"] == "black"]
+        self.assertIn(6, black_modes(before))
+        self.assertNotIn(6, black_modes(after))
+        self.assertIn(7, black_modes(after))
+
+    def test_window_controls_and_terminal_exit(self):
+        self.hits("edit-minimap", 1, "OpenMiniMapWin")
+        self.hits("info-navigation", 4, "PopUpInfoWindow")
+        self.hits("help-and-population", 1, "DoWinHelp")
+        self.hits("help-and-population", 4, "DrawCastePopUp")
+        self.hits("inspect-ant", 2, "MagnifyMenu")
+        self.hits("player-help", 1, "AntMenu", "YellowHelp")
+        self.hits("player-centering", 1, "CenterAnt")
+        self.hits("player-centering", 2, "DoTab")
+        self.hits("map-scrolling", 1, "MapAreaEvent")
+        self.hits("walk-alarm", 1, "SetAlarmDropState")
+        self.assertEqual([s["player"]["drop_alarm"] for s in self.samples("walk-alarm", 1, 8, 16)], [0, 1, 0])
+        self.hits("edit-scent-layers", 1, "EditScentMenu")
+        self.hits("release-followers", 5, "UnRecruit")
+        self.hits("switch-tools", 4, "MapToolsMenu")
+        self.hits("quit-game", 2, "MenuQuit")
+        self.hits("quit-game", 24, "app_cleanup_and_exit")
+        trace = (HANDOFF / "quit-game/logical.log").read_text().splitlines()
+        self.assertEqual(trace[-1], "J 24 25 1068 0")
 
     @unittest.skipUnless((HANDOFF / "full-victory/schedule.json").is_file(), "requires Full victory")
     def test_full_victory_before_the_world_resets(self):

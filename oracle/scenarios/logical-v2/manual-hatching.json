@@ -1,0 +1,39 @@
+{
+  "profile": "logical-v2",
+  "description": "Set the first behaviour weight to its maximum. Follow the manual egg survival draw in the black nest.",
+  "steps": 264,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "behavior"
+    },
+    {
+      "command": "behavior_weights",
+      "after_step": 2,
+      "weights": [
+        65535,
+        0,
+        0
+      ]
+    }
+  ]
+}

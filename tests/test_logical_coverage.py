@@ -12,6 +12,21 @@ from test_semantic_coverage import behavioural, unit
 
 
 class LogicalCoverageControls(unittest.TestCase):
+    def test_far_entry_review_checks_local_transfers_and_rejects_hits(self):
+        for code, target in ((b'\xe8\x01\0', 4), (b'\xe9\xfd\xff', 0),
+                             (b'\xeb\x03', 5), (b'\x75\xfe', 0), (b'\xe2\x01', 3)):
+            self.assertTrue(behavioural.local_branch_to(code, target))
+            self.assertFalse(behavioural.local_branch_to(code, target + 1))
+        row = dict(unit('function'), exclusion_reason='No transfer to the far entry.')
+        before = {}
+        behavioural.apply_evidence([row], {}, before)
+        self.assertEqual(row['status'], 'excluded')
+        self.assertEqual(before[row['id']], 'excluded')
+        self.assertEqual(behavioural.summary([row])['by_status']['excluded'], 1)
+        with self.assertRaisesRegex(ValueError, 'contradicts'):
+            behavioural.apply_evidence([row], {'logical': [
+                dict(id='control', first_hits={'fn:Rule': 0}, receipt='test')]})
+
     def test_statement_lines_account_for_repeated_includes_and_blank_lines(self):
         from oracle.logical_hits import source_lines
         from tools import compiler
@@ -76,6 +91,23 @@ class LogicalCoverageControls(unittest.TestCase):
             behavioural.apply_evidence(rows, {'logical': cases})
             self.assertEqual([r['status'] for r in rows], ['exact_scenario'] * 2 + ['not_executed'] * 3)
             self.assertEqual(rows[0]['evidence'][0]['label'], lines.split()[1])
+            from oracle.logical_v2 import statement_tapes
+            extra = '0 line:src/rule.c:8:root:FACF:extra\n'
+            tapes = statement_tapes((extra + lines).encode('ascii'))
+            self.assertEqual(tapes['line_hits_sha256'], pin['line_hits_sha256'])
+            self.assertEqual(tapes['extra_line_hits'], extra)
+            put(receipt, tapes)
+            check(False)
+            pin['extra_line_hits_sha256'] = tapes['extra_line_hits_sha256']
+            put(behavioural.EXPECTED, {'case': pin})
+            summary['cases']['case'].update(pin)
+            check(True)
+            cases, _ = behavioural.logical_measurements(root)
+            behavioural.apply_evidence([rows[3]], {'logical': cases})
+            self.assertEqual(rows[3]['status'], 'exact_scenario')
+            put(receipt, dict(tapes, extra_line_hits=''))
+            check(False)
+            put(receipt, tapes)
             repeat = lanes.pop('repeat')
             check(False)
             lanes['repeat'] = repeat

@@ -887,9 +887,13 @@ def apply_overrides(records, overrides, *, data=False):
     for key, override in overrides.items():
         if key not in records:
             raise ValueError(f"override names an absent entry: {key}")
-        if set(override) - {"category", "disposition", "reason", "evidence", "resolve", "review_source"}:
+        if set(override) - {"category", "disposition", "reason", "evidence", "resolve", "review_source", "scenario_exclusion"}:
             raise ValueError(f"invalid override fields for {key}")
         row = records[key]
+        if "scenario_exclusion" in override:
+            if data or override["scenario_exclusion"] != "unreferenced_far_entry" or "review_source" not in override:
+                raise ValueError(f"invalid scenario exclusion for {key}")
+            row["scenario_exclusion"] = override["scenario_exclusion"]
         if "review_source" in override:
             review = override["review_source"]
             path = ROOT / review["path"]

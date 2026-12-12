@@ -1,0 +1,39 @@
+{
+  "profile": "logical-v2",
+  "description": "Enable alarm on the surface, walk the founding queen and switch alarm off.",
+  "steps": 24,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "full"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "alarm_toggle",
+      "after_step": 1
+    },
+    {
+      "command": "walk",
+      "after_step": 2,
+      "x": 35,
+      "y": 33
+    },
+    {
+      "command": "alarm_toggle",
+      "after_step": 12
+    }
+  ]
+}

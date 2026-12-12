@@ -1,0 +1,167 @@
+{
+  "profile": "logical-v2",
+  "description": "Lead recruits down the red entrance, keep them with the player and release them inside the enemy nest.",
+  "steps": 187,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "map"
+    },
+    {
+      "command": "cheat",
+      "after_step": 2,
+      "name": "add_ants",
+      "color": "black"
+    },
+    {
+      "command": "open",
+      "after_step": 4,
+      "window": "edit"
+    },
+    {
+      "command": "dig",
+      "after_step": 5,
+      "x": 32,
+      "y": 0
+    },
+    {
+      "command": "recruit",
+      "after_step": 22,
+      "count": 1000
+    },
+    {
+      "command": "focus_player",
+      "after_step": 25
+    },
+    {
+      "command": "walk",
+      "after_step": 26,
+      "x": 30,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 38
+    },
+    {
+      "command": "walk",
+      "after_step": 39,
+      "x": 39,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 51
+    },
+    {
+      "command": "walk",
+      "after_step": 52,
+      "x": 48,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 64
+    },
+    {
+      "command": "walk",
+      "after_step": 65,
+      "x": 57,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 77
+    },
+    {
+      "command": "walk",
+      "after_step": 78,
+      "x": 66,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 90
+    },
+    {
+      "command": "walk",
+      "after_step": 91,
+      "x": 75,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 103
+    },
+    {
+      "command": "walk",
+      "after_step": 104,
+      "x": 84,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 116
+    },
+    {
+      "command": "walk",
+      "after_step": 117,
+      "x": 93,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 129
+    },
+    {
+      "command": "walk",
+      "after_step": 130,
+      "x": 102,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 142
+    },
+    {
+      "command": "walk",
+      "after_step": 143,
+      "x": 111,
+      "y": 32
+    },
+    {
+      "command": "focus_player",
+      "after_step": 155
+    },
+    {
+      "command": "walk",
+      "after_step": 156,
+      "x": 121,
+      "y": 32
+    },
+    {
+      "command": "release",
+      "after_step": 184,
+      "all": true
+    }
+  ]
+}

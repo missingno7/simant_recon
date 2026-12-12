@@ -1,0 +1,71 @@
+{
+  "profile": "logical-v2",
+  "description": "Give red a numerical advantage and drop its health below ten. Follow the emergency attack through the loss of the black queen.",
+  "steps": 192,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "map"
+    },
+    {
+      "command": "cheat",
+      "after_step": 2,
+      "name": "add_ants",
+      "color": "red"
+    },
+    {
+      "command": "cheat",
+      "after_step": 2,
+      "name": "add_ants",
+      "color": "red"
+    },
+    {
+      "command": "cheat",
+      "after_step": 2,
+      "name": "add_ants",
+      "color": "red"
+    },
+    {
+      "command": "cheat",
+      "after_step": 2,
+      "name": "add_ants",
+      "color": "red"
+    },
+    {
+      "command": "cheat",
+      "after_step": 2,
+      "name": "add_ants",
+      "color": "red"
+    },
+    {
+      "command": "cheat",
+      "after_step": 3,
+      "name": "kill_red_colony"
+    },
+    {
+      "command": "new_game",
+      "after_step": 191,
+      "game": "quick",
+      "on_game_over": true
+    }
+  ]
+}

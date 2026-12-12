@@ -1,6 +1,6 @@
 {
   "id": "logical-v2",
-  "scope": "Sound mode 0, fresh game, no physical input. Identical semantic snapshots are the comparison target. The observer stops before the last DoAntSim RETF.",
+  "scope": "Sound mode 0, fresh game, no physical input. Identical semantic snapshots are the comparison target. The observer stops before the last DoAntSim RETF unless a terminal quit extends the trace through the cleanup call to exit(0).",
   "inherits": [
     "../execution-model/schedule.json#/timers",
     "clocks.json#/groups",
@@ -99,7 +99,8 @@
       ["DoScenario", "1f", "win_GetEvent", "quick"],
       ["SpecialXfer", "ab", "win_GetEvent", "relocate"],
       ["CheatKeys", "eb", "WinPrintf", "recognized"],
-      ["EndGameDialog", "123", "win_PrintfAtObj", "score"]
+      ["EndGameDialog", "123", "win_PrintfAtObj", "score"],
+      ["app_cleanup_and_exit", "92", "exit", "exit"]
     ],
     "evidence": [
       "src/startup/main.c::main",
@@ -145,7 +146,24 @@
       "close": "Guest fastcall win_Close(window ID) with AX, as at DoScenario+0x41. Only open Map, Yard or History. See src/window/lifecycle.c::win_Close.",
       "walk": "ProcEditEvent case 4 calls processEdit with one translated single selection at a visible tile on the viewed plane. The front Edit six-tick double-click lookahead is synchronous. Require MeCmd=0 and movement on return.",
       "dig": "Same entry, translated double selection on a visible nest tile. Require MeCmd=2 and movement on return. The game decides dig vs lift or target. See src/ui/edit_view.c::ProcEditEvent and src/ui/yellow_commands.c::processEdit,SetGoalsY.",
-      "silly": "ProcMenu MENU_CMD_SILLY toggles the speech option. Check option state in the next snapshot (src/ui/game_menu.c)."
+      "silly": "ProcMenu MENU_CMD_SILLY toggles the speech option. Check option state in the next snapshot (src/ui/game_menu.c).",
+      "switch_primary": "Translate Tab through the event pump. Check that the front changed between Edit and Map or Yard (DoTab).",
+      "center": "Translate Backspace (0xfa0e) only for the stationary player. Require CenterAnt and the clamped player-centred Edit origin on MePlane.",
+      "center_tile": "Double select a Map viewport tile with Map in front. Use the guest viewport origin, tile scale and 32-column inset on a 64-wide plane. Require Edit in front and the exact clamped origin. Auto-tracking can move it and reject the command.",
+      "edit_scent": "Select one of the six Edit scent menu objects while Edit is in front. Require ELayerMode equal to the selected index minus one on return from EditScentMenu.",
+      "alarm_toggle": "Player key 0. Require an empty key queue, surface for activation, key consumption and both MeDropAlarm and ELayerMode changed as in SetAlarmDropState.",
+      "release": "Player key 3 or 4 for half or all. Require key consumption and the corresponding argument to UnRecruit. The number released depends on guest counts.",
+      "switch_tools": "Use the front Edit or Map tools menu to switch from Quick into Experimental or back. Verify CurGameType and MeMode, clear the profile tool selection.",
+      "experiment_alt": "Apply the selected wall or food tool to a visible surface tile with Alt. Require clear modifier bits, check DoTool coordinates and Alt at entry, then restore the BIOS flags after dispatch.",
+      "inspect": "Select a visible occupied tile with the Experimental magnifier. Require the magnifier window during ButtonHeld and release after two StillDown polls.",
+      "ant_help": "Select the visible player in Edit, hold through ButtonHeld, choose Help in AntMenu and release.",
+      "help": "Select Help from the front Edit window with the button initially up. A held selection supplies one pressed StillDown poll followed by release.",
+      "population": "Select the front Map caste population object. Check that ButtonHeld ran in the caste pop-up and that the pop-up closed on release.",
+      "minimap": "Select the Edit minimap object. Close the guest modal window at its nested event poll and check return to Edit.",
+      "info_link": "Click a point relative to the front Info content object returned by win_GetObjRect. Require the specified resource at DisplayCard.",
+      "info_popup": "Click the Info content point and check the resource argument to PopUpInfoWindow. The front must still be Info afterwards.",
+      "quit_cancel": "Request MenuQuit in a dirty game, choose Cancel in the guest confirmation and require a dirty game with no pending menu item or open confirmation.",
+      "quit": "Only as the last command, after the last sampled step, with discard=true. Finish the normal pump, request MenuQuit, discard changes, require J at the cleanup call to exit(0). There is no post-exit simulation step."
     }
   },
   "views": {

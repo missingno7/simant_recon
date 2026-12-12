@@ -51,17 +51,25 @@ def cited_sites():
     """
     from tools import records, coverage, modules
     wanted = defaultdict(set)
+    baseline = defaultdict(set)
     rows, _ = coverage.registry_rows([], [])
     for row in rows:
         if row["kind"] in ("transition", "schedule"):
             for ref in row["source_citations"]:
                 if ref["direct"] and ref["line"] and ref["line"] == ref["last"]:
                     wanted[ref["path"]].add(ref["line"])
+                    if not ref.get("statement_probe"):
+                        baseline[ref["path"]].add(ref["line"])
     manifest = json.loads((ROOT / "layout/manifest.json").read_text())
     for module in manifest["modules"].values():
         path = module["source"]
-        if path not in wanted or module["lang"] != "c" or not {"/Zi", "/Zd"}.intersection(module["flags"]):
+        if path not in wanted or module["lang"] != "c":
             continue
+        # A diagnostic build may supply missing LINNUM records. Keep exactly
+        # the same extent/fixup test against DOS for each function below.
+        diagnostic = not {"/Zi", "/Zd"}.intersection(module["flags"])
+        if diagnostic:
+            module = dict(module, flags=[*module["flags"], "/Zi"])
         text = (ROOT / path).read_text(encoding="ascii")
         if hashlib.sha256(text.encode()).hexdigest() != module["source_sha256"]:
             raise ValueError(f"Changed source for DOS lines: {path}")
@@ -89,7 +97,8 @@ def cited_sites():
                 line = lines.get(next(iter(entries)))
                 if line is not None:
                     pc = module["seg"] * 16 + original + offset - start
-                    yield module["unit"], pc, f"line:{path}:{line}:{module['unit']}:{pc:X}"
+                    suffix = ":extra" if diagnostic or line not in baseline[path] else ""
+                    yield module["unit"], pc, f"line:{path}:{line}:{module['unit']}:{pc:X}{suffix}"
 
 
 def probes(image, claims, base, addresses, lines=()):

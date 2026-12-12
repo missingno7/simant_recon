@@ -1,5 +1,6 @@
 """Bind logical-v2 game boundaries separately in the original and canonical DOS images."""
 import argparse
+import hashlib
 from collections import Counter
 from functools import cache
 import json
@@ -21,6 +22,11 @@ INTERACTIONS = {"pick_up": 1, "drop": 1, "attack": 3, "request_food": 4}
 PLAYER_KEYS = {"queen_become_worker": "2", "exchange_begin_or_cancel": "x"}
 SPIDER_KEYS = {"spider_target_begin_or_cancel": (ord("1"), 0),
                "spider_hunt_toggle": (ord("2"), 7), "spider_laser_toggle": (0x824, 8)}
+EDIT_SCENTS = ("none", "alarm", "black_nest", "black_trail", "red_nest", "red_trail")
+WINDOW_ACTIONS = {"center": 0xfa0e, "ant_help": 4, "minimap": 5, "help": 6, "edit_scent": 16,
+                  "alarm_toggle": ord("0"), "switch_primary": "EVENT_SCAN_TAB_SHORTCUT",
+                  "population": "OBJ_MAP_CASTE_POPULATION", "center_tile": "OBJ_MAP_VIEWPORT",
+                  "info_link": "OBJ_INFO_CONTENT", "info_popup": "OBJ_INFO_CONTENT"}
 PATCHES = ("place_queen", "select_patch", "transfer_patch", "relocate_after_death")
 WEIGHTS = ("behavior_weights", "caste_weights")
 WARNINGS = ("player_health_warning", "colony_health_warning")
@@ -63,6 +69,23 @@ def code(cmd, constants):
             raise ValueError(f"Unknown {kind} selection {item}")
         return constants["EVENT_MENU_COMMAND_BASE"] | constants["MENU_CMD_" + item.upper()]
 
+    if kind in ("quit", "quit_cancel"):
+        return menu("quit", ("quit",))
+    if kind == "release" and type(cmd["all"]) is bool:
+        return ord("4" if cmd["all"] else "3")
+    if kind == "switch_tools" and cmd["window"] in ("map", "edit") and type(cmd["experimental"]) is bool:
+        return constants["OBJ_MAP_TOOLS"] if cmd["window"] == "map" else 7
+    if kind in WINDOW_ACTIONS:
+        if kind == "edit_scent" and cmd["layer"] not in EDIT_SCENTS:
+            raise ValueError("Invalid Edit scent")
+        if kind in ("info_link", "info_popup", "center_tile"):
+            width, height = (128, 64) if kind == "center_tile" else (320, 200)
+            if not all(type(cmd[k]) is int and 0 <= cmd[k] < size for k, size in (("x", width), ("y", height))):
+                raise ValueError("Invalid view point")
+            if kind != "center_tile" and not (type(cmd["resource"]) is int and 0 < cmd["resource"] < 32768):
+                raise ValueError("Invalid info resource")
+        item = WINDOW_ACTIONS[kind]
+        return constants[item] if isinstance(item, str) else item
     if kind in ("pause", "silly"):
         return menu(kind, ("pause", "silly"))
     if kind == "new_game" and cmd["game"] == "quick" and cmd["on_game_over"] is True:
@@ -106,7 +129,7 @@ def code(cmd, constants):
     if kind == "open":
         if cmd["window"] == "yard":
             return menu(cmd.get("mode", "yard"), YARD)
-        return menu(cmd["window"], ("map", "history", "edit", "behavior", "caste"))
+        return menu(cmd["window"], ("map", "history", "edit", "behavior", "caste", "info"))
     if kind in ("behavior", "caste"):
         first = constants["OBJ_" + kind.upper() + "_FIRST_PRESET"]
         if cmd["preset"] == "automatic":
@@ -120,9 +143,9 @@ def code(cmd, constants):
         if sub is None or (type(sub) is int and cmd["tool"] != "magnify" and
                            0 <= sub <= (4 if cmd["tool"] == "scent" else 1)):
             return 7  # ProcEditEvent -> EditToolsMenu
-    if kind == "close" and cmd["window"] in ("map", "history", "yard"):
+    if kind == "close" and cmd["window"] in ("map", "history", "yard", "info"):
         return events.WINDOWS[cmd["window"]]
-    if kind in ("walk", "dig", "experiment", "exchange", "spider_walk", "spider_target",
+    if kind in ("walk", "dig", "experiment", "experiment_alt", "inspect", "exchange", "spider_walk", "spider_target",
                 *INTERACTIONS) and all(type(cmd[k]) is int and 0 <= cmd[k] < size
                                          for k, size in (("x", 128), ("y", 64))):
         return 4  # ProcEditEvent's Edit viewport selection
@@ -151,10 +174,16 @@ def prepare(scenario):
               "queen_placement_mode": {"mode"}, "mating_flight": set(), "cheat": {"name"},
               "save": {"path"}, "load": {"path", "discard"}, "new_game": {"game", "on_game_over"},
               **dict.fromkeys(WEIGHTS, {"weights"}), **dict.fromkeys(WARNINGS, {"percent"})}
+    fields.update(dict.fromkeys(WINDOW_ACTIONS, set()))
+    fields.update({"quit_cancel": set(), "quit": {"discard"}, "release": {"all"},
+                   "edit_scent": {"layer"}, "switch_tools": {"window", "experimental"},
+                   "center_tile": {"x", "y"}, "info_link": {"x", "y", "resource"},
+                   "info_popup": {"x", "y", "resource"}})
     fields.update(dict.fromkeys((*PLAYER_KEYS, *SPIDER_KEYS, "focus_player"), set()))
-    fields.update(dict.fromkeys(("walk", "dig", "experiment", "exchange", "spider_walk", "spider_target",
+    fields.update(dict.fromkeys(("walk", "dig", "experiment", "experiment_alt", "inspect", "exchange", "spider_walk", "spider_target",
                                 *PATCHES, *INTERACTIONS), {"x", "y"}))
     selected = None
+    game = commands[0]["game"]
     files = []
     for index, cmd in enumerate(commands[1:], 1):
         kind = cmd.get("command")
@@ -168,7 +197,9 @@ def prepare(scenario):
         if kind not in fields or set(cmd) - allowed or not fields[kind] <= cmd.keys() or "after_step" not in cmd:
             raise ValueError(f"Unknown or incomplete logical command {cmd}")
         when = cmd["after_step"], cmd.get("idle_passes", 0)
-        if not uint(when[0], n) or not uint(when[1], 4097) or when < previous:
+        if kind == "quit" and (cmd is not commands[-1] or when != (n, 0) or cmd["discard"] is not True):
+            raise ValueError("Quit requires a terminal discard after the last snapshot")
+        if not uint(when[0], n + (kind == "quit")) or not uint(when[1], 4097) or when < previous:
             raise ValueError(f"Invalid or out-of-order boundary {when}")
         previous = when
         code(cmd, constants)
@@ -185,10 +216,19 @@ def prepare(scenario):
                     (kind == "load" and (files != ["save"] or cmd["discard"] is not True))):
                 raise ValueError("Only one fresh save and a subsequent discard-and-load are admitted")
             files.append(kind)
+        if kind == "switch_tools":
+            if game not in ("quick", "experimental") or cmd["experimental"] == (game == "experimental"):
+                raise ValueError("Invalid Quick/Experimental switch")
+            game = "experimental" if cmd["experimental"] else "quick"
+            selected = None
         if kind == "tool":
             selected = cmd["tool"]
-        if ((kind in ("tool", "experiment") and commands[0]["game"] != "experimental") or
-                (kind == "experiment" and not selected)):
+        if kind in ("alarm_toggle", "center", "ant_help", "release") and game == "experimental":
+            raise ValueError("Player commands require an active player")
+        if ((kind in ("tool", "experiment", "experiment_alt", "inspect") and game != "experimental") or
+                (kind == "inspect" and selected != "magnify") or
+                (kind == "experiment_alt" and selected not in ("wall", "food")) or
+                (kind == "experiment" and selected in (None, "magnify"))):
             raise ValueError("Select an Experimental tool before applying it")
     # The only V3 template is a terminal exit. No PIC events or gestures.
     return (seeds["S"], seeds["R"]), {"schema": events.V2, "commands": [
@@ -228,6 +268,9 @@ def bind(scenario, memory, base, image, build_report, cited_sites=()):
         seg, off = symbols[name]
         return (seg + base // 16) << 16 | off
 
+    if build_report is None:
+        runtime = json.loads((ROOT / "layout/symbols.json").read_text())["runtime"]["_exit"]
+        symbols["exit"] = (runtime["seg"], runtime["off"])
     # win_Events reads the translated slot's private pending byte in DGROUP.
     # Require the same displacement at win_GetEvent's test and clear.
     flag = decode.single((ins for ins in decode.instructions(memory, linear("win_Events"))
@@ -265,8 +308,15 @@ def bind(scenario, memory, base, image, build_report, cited_sites=()):
              "firstTool": constants["OBJ_EXPERIMENT_TOOLS_MENU_FIRST_TOOL"],
              "surface": constants["EVENT_MENU_COMMAND_BASE"] | constants["MENU_CMD_SURFACE"],
              "SillySoundsOptionStorage": base + addresses["OptionStates"] + 2*snapshot.OPTION_NAMES.index("silly_sounds"),
+             "mini": constants["WIN_MINIMAP"], "magnify": constants["WIN_MAGNIFY"],
+             "confirm": constants["WIN_SAVE_CONFIRM"], "cancel": constants["OBJ_SAVE_CONFIRM_CANCEL"],
+             "discard": constants["OBJ_SAVE_CONFIRM_DISCARD"],
              "MapY": base + addresses["MapPnt"] + 2, "editTop": base + addresses["editTileRect"] + 2}
-    for key in (*VIEW, "timer_wait_countdown_units", "input_event_ring_state", "window_current_event",
+    for i, cmd in enumerate(scenario["commands"][1:]):
+        if cmd["command"] in ("info_link", "info_popup"):
+            extra[f"card{i}"] = cmd["resource"]
+    for key in (*VIEW, "mapXsize", "mapYsize", "multiplier", "ELayerMode", "MeDropAlarm",
+                "mouse_button_state", "timer_wait_countdown_units", "input_event_ring_state", "window_current_event",
                 "editTileRect", "tileWidth", "tileHeight", "MeMode", "CurExpTool",
                 "CasteAuto", "ModeAuto", "modeSet", "casteSet", "MeNestStarted", "MeType",
                 "FlyAwayB", "casteVerts", "IdealCaste", "ui_pending_menu_item", "gGameNeedsSaving",
@@ -288,7 +338,9 @@ def bind(scenario, memory, base, image, build_report, cited_sites=()):
     # Keep offsets in the registry. Check them against the exact original
     # caller and callee, then bind the corresponding call in the selected image.
     for caller, delta, callee, action in profile["waits"]["sites"] + profile["admission"]["sites"]:
-        fn, target = claims[caller], claims[callee]
+        fn = claims[caller]
+        target = (json.loads((ROOT / "layout/symbols.json").read_text())["runtime"]["_exit"]
+                  if callee == "exit" else claims[callee])
         pc = linear(caller) + int(delta, 16)
         original = fn["seg"] * 16 + fn["off"] + int(delta, 16)
         data = raw.read(fn["unit"], original, 5)
@@ -305,6 +357,12 @@ def bind(scenario, memory, base, image, build_report, cited_sites=()):
                 raise ValueError(f"Resident call differs at {caller}+{delta}")
             dest = linear(callee)
         site(pc, action, caller + "+" + delta, dest)
+    site(linear("ButtonHeld"), "held", "ButtonHeld")
+    site(linear("StillDown"), "button", "StillDown")
+    for handler, effect in (("UnRecruit", "release"), ("CenterAnt", "center"),
+                            ("DoTool", "experiment_alt"),
+                            ("DisplayCard", "info_link"), ("PopUpInfoWindow", "info_popup")):
+        site(linear(handler), "command-effect", effect)
     site(countdown[1], "countdown", "timer_wait_countdown")
     site(seeds["SeedSRand"], "seedS", "SeedSRand")
     site(seeds["SeedRRand"], "seedR", "SeedRRand")
@@ -325,7 +383,22 @@ def bind(scenario, memory, base, image, build_report, cited_sites=()):
     for cmd in scenario["commands"][1:]:
         kind = "map" if cmd["command"] == "open" and cmd["window"] == "map" else cmd["command"]
         x, y = cmd.get("x", 0), cmd.get("y", 0)
-        if kind in INTERACTIONS:
+        if kind == "edit_scent":
+            x = EDIT_SCENTS.index(cmd["layer"])
+            y = constants["WIN_SCENT_MENU"] + 2 + x
+        elif kind == "release":
+            x = int(cmd["all"])
+        elif kind == "switch_tools":
+            x = int(cmd["experimental"])
+            y = (constants["WIN_QUICK_GAME_TOOLS_MENU"] + 2 if x else
+                 constants["OBJ_EXPERIMENT_TOOLS_MENU_LAST_TOOL"])
+        elif kind == "population":
+            x = constants["WIN_CASTE_POPULATION"]
+        elif kind == "help":
+            x = 1
+        elif kind == "ant_help":
+            x = constants["WIN_ANT_COMMAND_MENU"] + 2 + 5
+        elif kind in INTERACTIONS:
             kind = "interact"
         elif kind == "tool":
             x = ("magnify", *TOOLS).index(cmd["tool"])
@@ -354,6 +427,31 @@ def bind(scenario, memory, base, image, build_report, cited_sites=()):
 
 def command_result(cmd, before, state):
     kind = cmd["command"]
+    if kind == "quit_cancel":
+        return before["CurGameType"] == state["CurGameType"] and before["windows"] == state["windows"]
+    if kind == "switch_tools":
+        return (before["windows"][0] == cmd["window"] and
+                (before["CurGameType"], state["CurGameType"]) == ((1, 3) if cmd["experimental"] else (3, 1)))
+    if kind == "switch_primary":
+        return state["windows"][0] in (("map", "yard") if before["windows"][0] == "edit" else ("edit",))
+    if kind in ("center_tile", "center"):
+        if kind == "center_tile":
+            if before["windows"][0] != "map" or state["windows"][0] != "edit":
+                return False
+            x, y = cmd["x"], cmd["y"]
+        else:
+            if before["MeMoveMe"] or state["MapPlane"] != state["MePlane"]:
+                return False
+            x, y = state["MeLocX"], state["MeLocY"]
+        width = 128 if state["MapPlane"] == 1 else 64
+        cols, rows = state["edit_view_columns_tiles"], state["edit_view_rows_tiles"]
+        return (state["MapPnt"] == min(width-cols, max(0, x-cols//2)) and
+                state["MapY"] == min(64-rows, max(0, y-rows//2)))
+    if kind in ("info_link", "info_popup", "edit_scent", "ant_help", "help", "minimap", "population"):
+        window = "info" if kind.startswith("info_") else "map" if kind == "population" else "edit"
+        return before["windows"][0] == state["windows"][0] == window
+    if kind in ("alarm_toggle", "release"):
+        return before["CurGameType"] == state["CurGameType"] != 3
     if kind == "new_game":
         return state["CurGameType"] == before["CurGameType"]  # armed, consumed at W
     if kind == "pause":
@@ -371,7 +469,7 @@ def command_result(cmd, before, state):
             return window in before["windows"] and window not in state["windows"]
         return window in state["windows"] and (window != "yard" or
             state["MapPlane"] == state["MapMode"] == 0 and state["YardMode"] == YARD.index(cmd.get("mode", "yard")))
-    if kind in ("tool", "experiment"):
+    if kind in ("tool", "experiment", "experiment_alt", "inspect"):
         return state["CurGameType"] == 3 and state["windows"][0] == "edit"
     if kind in ("behavior", "caste"):
         return state["windows"][0] == kind
@@ -432,6 +530,7 @@ def schedule(scenario, trace):
     ticks, pumps, visibility = Counter(), Counter(), Counter()
     passes, applied, samples = [], [], []
     now = completed = 0
+    quitting = bool(commands and commands[-1]["command"] == "quit")
     initial = current = active = quick = None
 
     def require(ok):
@@ -497,6 +596,12 @@ def schedule(scenario, trace):
             require(step == cmd["after_step"] and idle == cmd.get("idle_passes", 0))
             require(idle == (passes[-1]["idle"]+1 if passes and passes[-1]["completed"] == step else 0))
             active = {"command_index": i+1, "pass": number, "start": t}
+        elif tag == "J":
+            require(quitting and active and len(applied)+1 == len(commands) and
+                    completed == scenario["steps"] and passes[-1].get("final") is not None and
+                    values == [completed, len(passes)+1, now, 0])
+            applied.append(dict(active, end=now, exit_status=0))
+            active = None
         elif tag == "D":
             after = state(values)
             require(active and values[1] == active["pass"] and command_result(commands[len(applied)], current, after))
@@ -543,9 +648,22 @@ def schedule(scenario, trace):
             require(False)
     require(initial and not active and len(applied) == len(commands) and
             samples == scenario["seeds"]["startup_ticks"] and completed == scenario["steps"] and
-            len(passes) and passes[-1].get("step") == completed and "final" not in passes[-1])
+            len(passes) and passes[-1].get("step") == completed and ("final" in passes[-1]) == quitting)
     return dict(quick_at=quick, initial=initial, startup_ticks=samples, commands=applied, passes=passes,
                 ticks=dict(ticks), pump_counts=dict(pumps), visibility=dict(visibility))
+
+
+def statement_tapes(data):
+    """Keep the original ordered tape byte-for-byte when extending the probe set."""
+    tapes = {"line_hits": bytearray(), "extra_line_hits": bytearray()}
+    for line in data.splitlines(keepends=True):
+        key = "extra_line_hits" if line.rstrip().endswith(b":extra") else "line_hits"
+        tapes[key].extend(line)
+    result = {}
+    for key, tape in tapes.items():
+        result[key] = tape.decode("ascii")
+        result[key + "_sha256"] = hashlib.sha256(tape).hexdigest()
+    return result
 
 
 def verify(scenario, out):
@@ -572,8 +690,7 @@ def verify(scenario, out):
     if hard or result["observations"] != scenario["steps"]:
         raise ValueError(f"Failed snapshot checks {hard}, see {out / 'invariants.json'}")
     lines = out / "guest/logical-lines.log"
-    supplemental = (dict(line_hits=lines.read_bytes().decode("ascii"), line_hits_sha256=capture.sha(lines))
-                    if lines.is_file() else {})
+    supplemental = statement_tapes(lines.read_bytes()) if lines.is_file() else {}
     return dict(**supplemental, clock_contract="logical-v2", scenario=scenario, profile_sha256=capture.sha(PROFILE),
                 logical_trace_sha256=capture.sha(trace), schedule_sha256=capture.sha(out / "schedule.json"),
                 invariants_sha256=capture.sha(out / "invariants.json"), hypothesis_violations=failed,

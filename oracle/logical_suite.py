@@ -41,7 +41,8 @@ def run_case(scenario, observer, report, work, destination, cited_sites):
                 raise
         records[lane] = receipt
         if lane == "repeat" and (not receipt.get("line_hits") or
-                                 receipt["line_hits"] != records["original"]["line_hits"]):
+                                 any(receipt[k] != records["original"][k]
+                                     for k in ("line_hits", "extra_line_hits"))):
             raise ValueError(f"{case} original statement hits differ on repeat or are missing")
         if lane == "repeat" and capture.sha(out / "guest/logical-hits.log") != capture.sha(
                 out.parent / "original/guest/logical-hits.log"):
@@ -55,7 +56,8 @@ def run_case(scenario, observer, report, work, destination, cited_sites):
     ref = records["original"]
     summary = {k: ref[k] for k in ("steps", "passes", "first_tick", "last_tick", "ticks", "pump_counts",
                                    "visibility", "hypothesis_violations", "command_stream_sha256",
-                                   "schedule_sha256", "snapshots_sha256", "invariants_sha256", "line_hits_sha256")}
+                                   "schedule_sha256", "snapshots_sha256", "invariants_sha256",
+                                   "line_hits_sha256", "extra_line_hits_sha256")}
     summary["lanes"] = {name: {"target": record["target"], "snapshots_sha256": record["snapshots_sha256"],
                                "logical_trace_sha256": record["logical_trace_sha256"]}
                         for name, record in records.items()}
@@ -79,7 +81,7 @@ def digests(summary):
     """Keep only reproducible checks, without paths or recorded original state."""
     return {name: {**{k: row[k] for k in ("steps", "command_stream_sha256", "snapshots_sha256",
                                           "schedule_sha256", "invariants_sha256", "original_hits_sha256",
-                                          "line_hits_sha256")},
+                                          "line_hits_sha256", "extra_line_hits_sha256")},
                    "logical_trace_sha256": row["lanes"]["original"]["logical_trace_sha256"]}
             for name, row in summary["cases"].items()}
 

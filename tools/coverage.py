@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 OUT = ROOT / 'build/current/semantic/coverage'
 STATUSES = ('exact_scenario', 'exact_function', 'conditional', 'statistical',
-            'executed_unverified', 'not_executed')
+            'executed_unverified', 'not_executed', 'excluded')
 AREAS = (
     'ant castes/tasks/modes/movement',
     'queen, eggs, reproduction, colony initialisation',
@@ -120,12 +120,17 @@ def logical_measurements(root=ROOT):
         pin = expected.get(name, {})
         hits = directory / name / 'logical-hits.log'
         receipt = hits.with_name('receipt.json')
-        lines = read(receipt).get('line_hits') if receipt.is_file() else None
+        tapes = read(receipt) if receipt.is_file() else {}
+        lines = tapes.get('line_hits')
+        extra = tapes.get('extra_line_hits', '')
         lanes = case.get('lanes', {})
         recipe = read(path)
         if not (current and pin and case.get('steps') == recipe['steps'] and
                 isinstance(lines, str) and lines and
                 hashlib.sha256(lines.encode('ascii')).hexdigest() == pin.get('line_hits_sha256') and
+                isinstance(extra, str) and extra.isascii() and
+                (hashlib.sha256(extra.encode('ascii')).hexdigest() == pin['extra_line_hits_sha256']
+                 if 'extra_line_hits_sha256' in pin else not extra) and
                 digest(path) == pin['command_stream_sha256'] and hits.is_file() and
                 digest(hits) == pin['original_hits_sha256'] and
                 all(case.get(k) == v for k, v in pin.items() if k != 'logical_trace_sha256') and
@@ -136,10 +141,13 @@ def logical_measurements(root=ROOT):
             gaps.append(dict(id=name, reason='logical_suite_stale_or_incomplete',
                              detail='Recipe, profile, three-lane digests or first-hit receipt differ.'))
             continue
+        # MenuQuit runs at the head after the last sampled pass, before exit(0).
+        terminal = recipe.get('commands') and recipe['commands'][-1]['command'] == 'quit'
+        limit = case['steps'] + int(bool(terminal))
         first = {}
         for line in hits.read_text().splitlines():
             step, label = line.split()
-            if label in first or not 0 <= int(step) < case['steps'] or not label.startswith(('fn:', 'rng:', 'save:', 'load:')):
+            if label in first or not 0 <= int(step) < limit or not label.startswith(('fn:', 'rng:', 'save:', 'load:')):
                 raise ValueError(f'Invalid logical hit in {hits}: {line}')
             first[label] = int(step)
         transfers = [(label, step) for label, step in first.items() if label.startswith(('save:', 'load:'))]
@@ -151,10 +159,10 @@ def logical_measurements(root=ROOT):
             if transfers != expected_transfers:
                 raise ValueError(f'Incomplete or out-of-order SaveRec transfer in {hits}')
         statements = defaultdict(list)
-        for line in lines.splitlines():
+        for line in lines.splitlines() + extra.splitlines():
             step, label = line.split()
-            match = re.fullmatch(r'line:(src/[\w/]+\.c):(\d+):(root|S\d+):[0-9A-F]+', label)
-            if not match or label in first or not 0 <= int(step) < case['steps']:
+            match = re.fullmatch(r'line:(src/[\w/]+\.c):(\d+):(root|S\d+):[0-9A-F]+(?::extra)?', label)
+            if not match or label in first or not 0 <= int(step) < limit:
                 raise ValueError(f'Invalid logical line hit in {receipt}: {line}')
             first[label] = int(step)
             statements[match[1], int(match[2])].append(label)
@@ -211,6 +219,7 @@ def citations(value):
                               'basis': 'registry_line' if isinstance(first, int) else 'registry_function',
                               **({'anchor': item.get('anchor', item.get('text'))}
                                  if isinstance(item.get('anchor', item.get('text')), str) else {}),
+                              **({'statement_probe': True} if item.get('statement_probe') else {}),
                               **({'sha256': item['sha256']} if item.get('sha256') else {})})
             for child in item.values():
                 if isinstance(child, (dict, list)):
@@ -245,12 +254,77 @@ def function_ranges(functions, root):
     return ranges
 
 
+
+def local_branch_to(code, target):
+    """Check all byte positions, including any overlapping instructions, in this MSC frame."""
+    for i, op in enumerate(code):
+        if op in (0xe8, 0xe9):
+            width = 2
+        elif op == 0xeb or 0x70 <= op <= 0x7f or 0xe0 <= op <= 0xe3:
+            width = 1
+        else:
+            continue
+        end = i + 1 + width
+        if end <= len(code) and (end + int.from_bytes(code[i+1:end], 'little', signed=True)) % 65536 == target:
+            return True
+    return False
+
+
+def reviewed_entries(functions, root):
+    """Recheck the reviewed far C entries, never infer dead code from missing hits.
+
+    Scope is ordinary game control flow. MSC large-model calls and static far
+    callbacks require relocated addresses. Scan even resident data and RTLink
+    vectors. The exact C bodies have no external labels or computed entries.
+    The review excludes corruption, arbitrary saves and direct test harnesses.
+    """
+    reviewed = [fn for fn in functions if fn.get('scenario_exclusion') == 'unreferenced_far_entry']
+    if not reviewed:
+        return {}
+    from tools import exe
+    image = exe.Executable(root / 'assets/SIMANT.EXE')
+    targets = set()
+    for unit in image.units():
+        for site in image.reloc_sites(unit):
+            pair = image.read(unit, site - 2, 4)
+            targets.add(16 * int.from_bytes(pair[2:], 'little') + int.from_bytes(pair[:2], 'little'))
+    referenced = {ref['function_id'] for fn in functions for ref in fn['address_references']}
+    mentions = Counter()
+    for path in (root / 'src').rglob('*'):
+        if path.suffix in ('.c', '.asm'):
+            mentions.update(re.findall(r'\b[A-Za-z_]\w*', path.read_text(encoding='latin1')))
+    modules = read(root / 'layout/manifest.json')['modules']
+    exclusions = {}
+    for fn in reviewed:
+        name, ident = fn['name'], fn['id']
+        unit, segment, offset = ident.split(':')
+        module = modules[unit + ':' + segment]
+        base, off = int(segment, 16) * 16, int(offset, 16)
+        claim, = [c for c in module['claims'] if c['name'] == name and c['off'] == off]
+        pc = base + off
+        code = image.read(unit, base, max(c['off'] + c['size'] for c in module['claims']))
+        # SGIRand begins after the previous frame's RETF and a single alignment byte.
+        previous = image.read(unit, pc - 2, 2)
+        if (fn['source_proof'] != 'exact' or module['lang'] != 'c' or
+                'far' not in fn['signature']['declaration']['source_line'].split() or
+                fn['callers'] or ident in referenced or mentions[name] != 1 or mentions['_' + name] or
+                not (previous.endswith(b'\xcb') or previous == b'\xcb\0') or local_branch_to(code, off) or
+                any(t in targets for t in range(pc, pc + claim['size'])) or
+                any(v.unit == unit and v.target_seg * 16 + v.target_off == pc for v in image.vectors)):
+            raise ValueError(f'Recheck excluded DOS entry {ident} {name}')
+        exclusions[name] = (ident, f'{name} at {ident} requires a far entry transfer. '
+                            'No caller, address reference, relocated pointer, overlay vector or local branch '
+                            'supplies it. The preceding far return blocks fall-through during ordinary play.')
+    return exclusions
+
+
 def registry_rows(functions, save_records, root=ROOT):
     """Return every derivable unit, including citationless records and their gaps."""
     rows, gaps = [], []
     by_name = {f['name']: f for f in functions}
     ranges = function_ranges(functions, root)
     source_lines = {}
+    exclusions = reviewed_entries(functions, root)
 
     def add(kind, path, pointer, record, inherited=None, names=()):
         direct = citations(record)
@@ -303,6 +377,11 @@ def registry_rows(functions, save_records, root=ROOT):
         if not areas:
             gaps.append({'id': ident, 'reason': 'gameplay_area_unresolved',
                          'detail': 'No module/category rule applies to the cited functions.'})
+        if len(linked) == 1 and linked <= exclusions.keys():
+            name, = linked
+            entry, reason = exclusions[name]
+            if kind == 'function' or record.get('excluded_entry') == entry:
+                rows[-1]['exclusion_reason'] = reason
         return rows[-1]
 
     for path in MODELS:
@@ -314,8 +393,11 @@ def registry_rows(functions, save_records, root=ROOT):
             for j, transition in enumerate(machine.get('transitions', [])):
                 add('transition', path, f'/machines/{i}/transitions/{j}', transition, machine.get('citations'))
         # These are finer, instruction-anchored state changes already in the ant registry.
-        for j, transition in enumerate(doc.get('global_graph', {}).get('transitions', [])):
-            add('transition', path, f'/global_graph/transitions/{j}', transition)
+        graph = doc.get('global_graph', {})
+        unrooted = {r['function']: r['dos_entry'] for r in graph.get('writer_reachability', {}).get('unrooted', [])}
+        for j, transition in enumerate(graph.get('transitions', [])):
+            entry = unrooted.get(transition['site']['function'])
+            add('transition', path, f'/global_graph/transitions/{j}', dict(transition, excluded_entry=entry))
     rng = read(root / RNG)
     consumers = defaultdict(list)
     for consumer in rng['consumers']:
@@ -323,7 +405,7 @@ def registry_rows(functions, save_records, root=ROOT):
     for i, edge in enumerate(rng['original_edges']):
         group = consumers[(edge['caller'], edge['callee'])]
         for j, site in enumerate(edge['sites']):
-            row = add('random_draw', RNG, f'/original_edges/{i}/sites/{j}', {}, group,
+            row = add('random_draw', RNG, f'/original_edges/{i}/sites/{j}', edge, group,
                       [edge['caller']])
             # Citation groups are not a proven source-expression -> instruction bijection.
             row['original_site'] = site
@@ -453,6 +535,12 @@ def apply_evidence(rows, measurements, before_logical=None):
                     statuses.append('exact_scenario')
         row['evidence'] = evidence
         row['status'] = min(statuses, key=STATUSES.index) if statuses else 'not_executed'
+        if 'exclusion_reason' in row:
+            if statuses:
+                raise ValueError(f"Execution contradicts DOS exclusion for {row['id']}")
+            row['status'] = 'excluded'
+            if before_logical is not None:
+                before_logical[row['id']] = 'excluded'
         row['line_coverage'] = {'cited_lines': len(cited), 'measured_lines': len(measured),
                                 'executed_lines': len(measured - missing), 'unexecuted_lines': len(missing),
                                 'unmeasured_lines': len(unknown)}
@@ -464,7 +552,7 @@ def summary(rows):
     for area in AREAS:
         selected = [r for r in rows if area in r['gameplay_areas']]
         counts = Counter(r['status'] for r in selected)
-        largest = sorted((r for r in selected if r['kind'] in ('function', 'transition')
+        largest = sorted((r for r in selected if r['status'] != 'excluded' and r['kind'] in ('function', 'transition')
                           and (r['line_coverage']['unexecuted_lines'] or r['line_coverage']['unmeasured_lines'])),
                          key=lambda r: (-r['line_coverage']['unexecuted_lines'],
                                         -r['line_coverage']['unmeasured_lines'], r['id']))[:10]

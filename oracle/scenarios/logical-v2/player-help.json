@@ -1,0 +1,29 @@
+{
+  "profile": "logical-v2",
+  "description": "Hold on the player and choose Help from the ant menu.",
+  "steps": 24,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "ant_help",
+      "after_step": 1
+    }
+  ]
+}

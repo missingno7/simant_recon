@@ -1,0 +1,56 @@
+{
+  "profile": "logical-v2",
+  "description": "Recruit from a reinforced black colony. Release half and then all remaining followers.",
+  "steps": 24,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "map"
+    },
+    {
+      "command": "cheat",
+      "after_step": 2,
+      "name": "add_ants",
+      "color": "black"
+    },
+    {
+      "command": "open",
+      "after_step": 3,
+      "window": "edit"
+    },
+    {
+      "command": "recruit",
+      "after_step": 4,
+      "count": 1000
+    },
+    {
+      "command": "release",
+      "after_step": 5,
+      "all": false
+    },
+    {
+      "command": "release",
+      "after_step": 6,
+      "all": true
+    }
+  ]
+}

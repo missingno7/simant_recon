@@ -1,0 +1,58 @@
+{
+  "profile": "logical-v2",
+  "description": "Reposition Edit from the Experimental surface Map, first inside the world and then at opposite clamped edges.",
+  "steps": 24,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "open",
+      "after_step": 1,
+      "window": "map"
+    },
+    {
+      "command": "center_tile",
+      "after_step": 1,
+      "x": 80,
+      "y": 40
+    },
+    {
+      "command": "open",
+      "after_step": 2,
+      "window": "map"
+    },
+    {
+      "command": "center_tile",
+      "after_step": 2,
+      "x": 7,
+      "y": 9
+    },
+    {
+      "command": "open",
+      "after_step": 3,
+      "window": "map"
+    },
+    {
+      "command": "center_tile",
+      "after_step": 3,
+      "x": 119,
+      "y": 60
+    }
+  ]
+}

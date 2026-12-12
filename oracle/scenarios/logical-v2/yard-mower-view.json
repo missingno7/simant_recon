@@ -1,0 +1,30 @@
+{
+  "profile": "logical-v2",
+  "description": "Open the graphical Yard during the mower run. Watch the mower reach the active patch and the subsequent creature update.",
+  "steps": 1630,
+  "seeds": {
+    "S": 6443,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "open",
+      "after_step": 1150,
+      "window": "yard"
+    }
+  ]
+}

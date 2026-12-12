@@ -35,6 +35,9 @@ static int semantic_previous_pause = 0;
 static constexpr uint64_t semantic_template_start = 100000000, semantic_template_stride = 1000000;
 
 static bool semantic_ideal = false;
+// A logical quit retains the final step snapshot, then observes the guest
+// through the call to exit(0) before dispatching its single observer stop.
+static bool semantic_defer_exit = false;
 static uint32_t semantic_seed_pc = 0, semantic_seed_s = 0, semantic_seed_r = 0;
 static unsigned semantic_clock_step = 0;
 static uint32_t semantic_clock_pc = 0, semantic_clock_private = 0;
@@ -88,7 +91,7 @@ static void SemanticBoundary(const std::string &kind, int value) {
             if (semantic_ideal) {
                 if (acceptance_events[index].action == ACCEPT_EXIT) {
                     if (delay || !semantic_due.empty()) abort();
-                    AcceptanceRunEvent(index);
+                    if (!semantic_defer_exit) AcceptanceRunEvent(index);
                     return;
                 }
                 semantic_due.emplace(SemanticBiosTick() + SemanticTicks(delay), index);

@@ -1,0 +1,54 @@
+{
+  "profile": "logical-v2",
+  "description": "Switch between Quick and Experimental twice, first from Edit and then from Map.",
+  "steps": 24,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "switch_tools",
+      "after_step": 1,
+      "window": "edit",
+      "experimental": true
+    },
+    {
+      "command": "switch_tools",
+      "after_step": 2,
+      "window": "edit",
+      "experimental": false
+    },
+    {
+      "command": "open",
+      "after_step": 3,
+      "window": "map"
+    },
+    {
+      "command": "switch_tools",
+      "after_step": 4,
+      "window": "map",
+      "experimental": true
+    },
+    {
+      "command": "switch_tools",
+      "after_step": 5,
+      "window": "map",
+      "experimental": false
+    }
+  ]
+}

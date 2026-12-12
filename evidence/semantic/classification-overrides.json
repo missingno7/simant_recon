@@ -2397,7 +2397,8 @@
       "review_source": {
         "path": "src/simulation/yard.c",
         "sha256": "62b93e00157f7284983a8eccfaaac0e1f42396492888a501e595f7d3aa45f4b7"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "S06:35F5:24CA": {
       "category": "strategic_yard",
@@ -2408,7 +2409,8 @@
       "review_source": {
         "path": "src/simulation/yard.c",
         "sha256": "62b93e00157f7284983a8eccfaaac0e1f42396492888a501e595f7d3aa45f4b7"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "S07:35F5:0000": {
       "category": "player_control",
@@ -2463,7 +2465,8 @@
       "review_source": {
         "path": "src/simulation/world_generation.c",
         "sha256": "8824960dd9ae2e0a3a89e86552e8d94de521557699616f2265a4cda15ffdadf3"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "S08:35F5:0846": {
       "category": "world_generation",
@@ -2606,7 +2609,8 @@
       "review_source": {
         "path": "src/simulation/world_generation.c",
         "sha256": "8824960dd9ae2e0a3a89e86552e8d94de521557699616f2265a4cda15ffdadf3"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "S08:35F5:1240": {
       "category": "world_generation",
@@ -5012,7 +5016,8 @@
       "review_source": {
         "path": "src/simulation/black_nest.c",
         "sha256": "319d5f2649646c28c99849dfb85a6c6dbedf80a057cae3f5576824e54c5fa8eb"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "S25:39C7:1C81": {
       "category": "ant_ai",
@@ -5444,7 +5449,8 @@
       "review_source": {
         "path": "src/simulation/random.c",
         "sha256": "bb49ef6c127433330dcf6583a0bbd35fd585e0581c14676716696b774c8f86cb"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "root:0093:002B": {
       "category": "core_simulation",
@@ -5488,7 +5494,8 @@
       "review_source": {
         "path": "src/simulation/random.c",
         "sha256": "bb49ef6c127433330dcf6583a0bbd35fd585e0581c14676716696b774c8f86cb"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "root:0093:00B0": {
       "category": "core_simulation",
@@ -5496,7 +5503,12 @@
       "evidence": [
         "review"
       ],
-      "disposition": "omit"
+      "disposition": "omit",
+      "scenario_exclusion": "unreferenced_far_entry",
+      "review_source": {
+        "path": "src/simulation/random.c",
+        "sha256": "bb49ef6c127433330dcf6583a0bbd35fd585e0581c14676716696b774c8f86cb"
+      }
     },
     "root:0093:00B8": {
       "category": "dos_platform",
@@ -6484,7 +6496,12 @@
       "reason": "Sets the indoor Barrier threshold to 0x90",
       "evidence": [
         "writes"
-      ]
+      ],
+      "scenario_exclusion": "unreferenced_far_entry",
+      "review_source": {
+        "path": "src/platform/block_helpers.c",
+        "sha256": "9bfc38a18a7ba7dbf5f86de757832e584c9de600db4ebd395c773036807a3374"
+      }
     },
     "root:0250:000E": {
       "category": "pure_presentation",
@@ -6759,7 +6776,8 @@
       "review_source": {
         "path": "src/ui/edit_view.c",
         "sha256": "45ca05a8324a8f542c15fcf8fb28ce2037914094daf46fb98d58974573be2603"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "root:0250:0ED2": {
       "category": "pure_presentation",
@@ -7990,7 +8008,8 @@
       "review_source": {
         "path": "src/simulation/food_water_counts.c",
         "sha256": "93908e926770765b2731e44b7e77acbec08130c45b7ce2b974838749c821086f"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "root:0BE8:09D3": {
       "category": "core_simulation",
@@ -8001,7 +8020,8 @@
       "review_source": {
         "path": "src/simulation/food_water_counts.c",
         "sha256": "93908e926770765b2731e44b7e77acbec08130c45b7ce2b974838749c821086f"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "root:0BE8:0A5B": {
       "category": "colony_management",
@@ -8430,7 +8450,8 @@
       "review_source": {
         "path": "src/simulation/ant_lists.c",
         "sha256": "b3a635e016a4848ef2ca01b5125eaecbda52e35b5323ce2a29404aff8be96c99"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "root:0EC1:0719": {
       "category": "core_simulation",
@@ -9200,7 +9221,8 @@
       "review_source": {
         "path": "src/simulation/life_tiles.c",
         "sha256": "302643810de341c46b44d8c73f8e7c07a9fd0efa127ea791775598a511b062e8"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "root:10F7:1DD3": {
       "category": "player_control",
@@ -9332,7 +9354,8 @@
       "review_source": {
         "path": "src/simulation/life_tiles.c",
         "sha256": "302643810de341c46b44d8c73f8e7c07a9fd0efa127ea791775598a511b062e8"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "root:10F7:2640": {
       "category": "core_simulation",
@@ -9475,7 +9498,8 @@
       "review_source": {
         "path": "src/simulation/strategy.c",
         "sha256": "344bf3e9467251bf311b447fd7efb2c4f610e7db064302039726ca0f3cb7912c"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "root:1383:0649": {
       "category": "colony_management",
@@ -9486,7 +9510,8 @@
       "review_source": {
         "path": "src/simulation/strategy.c",
         "sha256": "344bf3e9467251bf311b447fd7efb2c4f610e7db064302039726ca0f3cb7912c"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "root:1383:0702": {
       "category": "colony_management",
@@ -9992,7 +10017,8 @@
       "review_source": {
         "path": "src/simulation/digging.c",
         "sha256": "b729339486126dd1b908fc50f5addd69a0f5346beb950c781396c480e6f95065"
-      }
+      },
+      "scenario_exclusion": "unreferenced_far_entry"
     },
     "root:15D9:0006": {
       "category": "pure_presentation",

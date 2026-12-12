@@ -1,0 +1,86 @@
+{
+  "profile": "logical-v2",
+  "description": "Launch a mating flight, then follow the swarm and the feeding bird in the graphical Yard.",
+  "steps": 1190,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "full"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "pick_up",
+      "after_step": 1,
+      "x": 31,
+      "y": 33
+    },
+    {
+      "command": "plane",
+      "after_step": 6,
+      "plane": "black_nest"
+    },
+    {
+      "command": "dig",
+      "after_step": 7,
+      "x": 33,
+      "y": 11
+    },
+    {
+      "command": "dig",
+      "after_step": 30,
+      "x": 29,
+      "y": 12
+    },
+    {
+      "command": "queen_become_worker",
+      "after_step": 55
+    },
+    {
+      "command": "open",
+      "after_step": 85,
+      "window": "caste"
+    },
+    {
+      "command": "caste_weights",
+      "weights": [
+        65535,
+        0,
+        0
+      ],
+      "after_step": 86
+    },
+    {
+      "command": "open",
+      "after_step": 360,
+      "window": "yard",
+      "mode": "strategic"
+    },
+    {
+      "command": "mating_flight",
+      "after_step": 730
+    },
+    {
+      "command": "open",
+      "after_step": 760,
+      "window": "yard"
+    },
+    {
+      "command": "speed",
+      "after_step": 825,
+      "speed": "fast"
+    }
+  ]
+}

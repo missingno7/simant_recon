@@ -1,0 +1,63 @@
+{
+  "profile": "logical-v2",
+  "description": "Found a Full Game black colony. Exhaust its health after 80 steps, lose the last black patch to red and choose Quick after scoring.",
+  "steps": 193,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "full"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "pick_up",
+      "after_step": 1,
+      "x": 31,
+      "y": 33
+    },
+    {
+      "command": "plane",
+      "after_step": 6,
+      "plane": "black_nest"
+    },
+    {
+      "command": "dig",
+      "after_step": 7,
+      "x": 33,
+      "y": 11
+    },
+    {
+      "command": "dig",
+      "after_step": 30,
+      "x": 29,
+      "y": 12
+    },
+    {
+      "command": "queen_become_worker",
+      "after_step": 55
+    },
+    {
+      "command": "cheat",
+      "after_step": 80,
+      "name": "kill_black_colony"
+    },
+    {
+      "command": "new_game",
+      "after_step": 192,
+      "game": "quick",
+      "on_game_over": true
+    }
+  ]
+}

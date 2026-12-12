@@ -1,0 +1,34 @@
+{
+  "profile": "logical-v2",
+  "description": "Cancel the first quit confirmation, keep playing, then discard changes and trace cleanup through the call to exit.",
+  "steps": 24,
+  "seeds": {
+    "S": 12345,
+    "R": 305419896,
+    "startup_ticks": [
+      2,
+      3,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "quick"
+    },
+    {
+      "command": "speed",
+      "speed": "ultra",
+      "after_step": 0
+    },
+    {
+      "command": "quit_cancel",
+      "after_step": 2
+    },
+    {
+      "command": "quit",
+      "after_step": 24,
+      "discard": true
+    }
+  ]
+}
