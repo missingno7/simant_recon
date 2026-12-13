@@ -1,7 +1,8 @@
-"""Check DOS citations and optionally corroborate them with the Win16 checkout."""
+"""Check static edition comparisons, local RNG witnesses and save arithmetic."""
 
 import argparse
 from collections import Counter
+from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -58,6 +59,157 @@ def check_source(root, citation):
                 f"compared body changed at {filename}:{line}-{end}")
 
 
+def check_stamp(image, stamp):
+    offset = int(stamp["file_offset"], 16)
+    require(offset >= 0 and image.startswith(stamp["text"].encode("ascii") + b"\0", offset),
+            f"version stamp changed at file offset {offset:#x}")
+
+
+def check_dos_instructions(claim, sites):
+    """Decode the complete cited interval from the appropriate DOS root or overlay."""
+    import context
+
+    base, data = context.exemod.load().unit_bytes(claim["unit"])
+    start = claim["seg"] * 16 + claim["off"] - base
+    code = data[start:start + claim["size"]]
+    lo, hi = (int(sites[i]["at"], 16) for i in (0, -1))
+    decoded = [{"at": f"{ins.address:04X}", "mnemonic": ins.mnemonic, "operands": ins.op_str}
+               for ins in context.md.disasm(code, claim["off"]) if lo <= ins.address <= hi]
+    require(decoded == sites, f"DOS instructions changed at {lo:04X}-{hi:04X}")
+
+
+def check_draw_order(row, rng):
+    key = row["id"]
+    witness = row["draw_order"]
+    entry = next((e for e in rng["evaluation_order"] if e["id"] == witness["rng_ref"]), None)
+    require(entry and entry["disassembly"].startswith(f"python tools/context.py {key}"),
+            f"{key}: wrong DOS RNG comparison")
+    dos = row["dos"][0]
+    unit, segment, _ = dos["address"].split(":")
+    sites = {site: edge["callee"] for edge in rng["original_edges"] if edge["caller"] == key
+             for site in edge["sites"]}
+    calls = [sites[f"{unit}:{int(segment, 16) * 16 + int(ins['at'], 16):05X}"]
+             for ins in dos["instructions"] if ins["mnemonic"] == "lcall"]
+    player = key == "InitYelloAnt"
+    expected = ["SRand16"] * 2 + ["SRand8"] * 2 if player else ["SRand1"] * 4
+    require(calls == expected, f"{key}: wrong DOS S calls")
+    words = []
+    state = witness["s_before"]
+    for _ in range(4):
+        state = ((state << 1) & 0xFFFF) ^ (0x1BF5 if state & 0x8000 else 0)
+        words.append(state)
+    require(words == witness["s_words"], f"{key}: S sequence changed")
+    for edition in ("dos", "win16"):
+        sample = witness[edition]
+        instructions = row[edition][0]["instructions"]
+        if player:
+            bounds = [16, 16, 8, 8]
+            signs = [-1, 1] if edition == "dos" else [1, -1]
+            operation = "32 + second - first" if edition == "dos" else "32 + first - second"
+            operands = ["di, cx", "bx, word ptr [bp - 0xa]"] if edition == "dos" else ["si, ax", "bx, ax"]
+            require([i["operands"] for i in instructions if i["mnemonic"] == "sub"] == operands,
+                    f"{key}: missing {edition} subtraction evidence")
+            bias = 32
+        else:
+            # DOS loads the range in a register before PUSH. Win16 pushes immediates.
+            if edition == "dos":
+                bounds = [int(i["operands"].split(", ")[1], 16) for i in instructions
+                          if i["mnemonic"] == "mov" and ", 0x" in i["operands"]]
+            else:
+                bounds = [int(i["operands"], 16) for i in instructions if i["mnemonic"] == "push"]
+            signs, operation, bias = [1, 1], "first + second", 0
+        require(len(bounds) == 4 and all(b > 0 for b in bounds)
+                and sample["bounds"] == bounds and sample["operation"] == operation,
+                f"{key}: {edition} draw order changed")
+        values = [word % bound for word, bound in zip(words, bounds)]
+        candidate = [bias + signs[0] * values[i] + signs[1] * values[i + 1] for i in (0, 2)]
+        require(sample["candidate"] == candidate, f"{key}: {edition} trial coordinates changed")
+    # Check every Win16 expansion, including both replacement paths in DoAntLions.
+    expansions = {"_InitYelloAnt": 1} if player else {
+        "_AddRandAntLion": 1, "_InitAntLions": 1, "_DoAntLions": 2}
+    for symbol, copies in expansions.items():
+        citation = next((c for c in row["win16"] if c.get("symbol") == symbol), None)
+        require(citation, f"{key}: missing Win16 placement site {symbol}")
+        code = citation["instructions"]
+        targets = [i["targets"] for i in code if i["mnemonic"] == "lcall"]
+        require(targets == [["_" + name] for name in expected] * copies,
+                f"{key}: wrong Win16 S calls")
+        if not player:
+            pushes = [int(i["operands"], 16) for i in code if i["mnemonic"] == "push"]
+            require(pushes == witness["win16"]["bounds"] * copies, f"{key}: wrong Win16 bounds")
+
+
+def check_rules(evidence, windows, original, save):
+    provenance = evidence["provenance"]
+    coverage = provenance["rule_comparison"]
+    manifest = read_json(ROOT / "layout/manifest.json")["modules"]
+    claims = {c["name"]: (m["source"], c) for m in manifest.values() for c in m.get("claims", [])}
+    simulation = {name for name, (path, _) in claims.items() if path.startswith("src/simulation/")}
+    mac = {r["id"] for r in read_json(HERE.parent / "mac/differences.json")["records"]}
+    rules = {r["id"]: r for r in evidence["records"] if r.get("classification") == "DIFFERENT-RULE"}
+    require(len(simulation) == coverage["simulation_pairs"] and
+            len(simulation.intersection(rules)) == coverage["simulation_differences"] and
+            len(rules.keys() - simulation) == coverage["other_differences"],
+            "rule comparison coverage changed")
+    if windows:
+        check_stamp(windows.image, provenance["version_stamps"]["win16"])
+        for name in simulation:
+            target = windows.targets["_" + name]
+            require(target["proof"] == "BYTE_MATCHED_RECONSTRUCTION" and
+                    (windows.root / target["source"]).is_file(), f"missing Win16 counterpart for {name}")
+    if original:
+        image = (ROOT / "assets/SIMANT.EXE").read_bytes()
+        require(digest(image) == provenance["dos_oracle_sha256"], "DOS EXE hash mismatch")
+        check_stamp(image, provenance["version_stamps"]["dos"])
+        sys.path.insert(0, str(ROOT / "tools"))
+    for name, row in rules.items():
+        path, claim = claims[name]
+        dos, win = row["dos"][0], row["win16"][0]
+        require(dos["symbol"] == name and dos["file"] == path and claim["provenance"].startswith("EXACT")
+                and win["symbol"] == "_" + name and win["admission"] == "src/recovery.json"
+                and win["proof"] == "BYTE_MATCHED_RECONSTRUCTION", f"{name}: mismatched function pair")
+        for key, site in (("dos_ref", dos), ("win_ref", win["source"])):
+            ref = f"{name} {site['file']}:{site['line']}-{site['end_line']}"
+            require(row[key] == ref and site["extent_sha256"], f"{name}: stale {key}")
+        require(row["mac"]["finding"] and set(row["mac"]["refs"]) <= mac,
+                f"{name}: missing or unknown Mac evidence")
+        require(row["inferred"]["consequence"] and row["inferred"]["assessment"],
+                f"{name}: missing interpretation")
+        if original and dos.get("instructions"):
+            check_dos_instructions(claim, dos["instructions"])
+    rng = read_json(HERE.parent / "execution-model/rng.json")
+    for name in ("InitYelloAnt", "AddRandAntLion"):
+        check_draw_order(rules[name], rng)
+    require(save[177] == (2, 1, "LayDownQueenMode"), "queen mode record changed")
+    threshold = rules["SaveGame"]["free_space"]
+    low_word = (SAVE_BYTES * 125) & 0xFFFF
+    require(threshold == {"multiplier": 125, "low_word": low_word, "divisor": 100,
+                          "exclusive_minimum": low_word // 100}, "Win16 space threshold changed")
+    return len(rules)
+
+
+def negative_controls(evidence, save):
+    """Challenge the joins and arithmetic without modifying source, evidence or images."""
+    for name, keys, wrong in (
+        ("SpiderScan", ("classification",), "same-body"),
+        ("IncFoodHere", ("dos_ref",), "IncFoodHere src/ui/experiment_tools.c:1-2"),
+        ("NewGame", ("mac", "refs"), ["unknown"]),
+        ("InitYelloAnt", ("draw_order", "win16", "candidate"), [34, 37]),
+        ("AddRandAntLion", ("draw_order", "dos", "bounds"), [64, 65, 32, 33]),
+        ("SaveGame", ("free_space", "exclusive_minimum"), SAVE_BYTES * 125 // 100),
+    ):
+        changed = deepcopy(evidence)
+        target = next(row for row in changed["records"] if row["id"] == name)
+        for key in keys[:-1]:
+            target = target[key]
+        target[keys[-1]] = wrong
+        try:
+            check_rules(changed, None, False, save)
+        except ValueError:
+            continue
+        raise ValueError(f"{name}: accepted incorrect {'.'.join(keys)}")
+
+
 def dos_save_records():
     """Read the explicit SaveRec initializer, including its terminating row."""
     source = "\n".join(source_lines(ROOT, SAVE_FILE))
@@ -104,6 +256,7 @@ class WindowsEvidence:
             sys.path.pop(0)
         with (self.root / "evidence/disassembly/cards.jsonl").open(encoding="utf-8") as file:
             self.cards = {card["symbol"]: card for line in file if (card := json.loads(line))}
+        self.targets = read_json(self.root / "src/recovery.json")["targets"]
         self.exe_hash = provenance["win16_exe_sha256"]
         self.sym_hash = provenance["win16_sym_sha256"]
 
@@ -127,11 +280,20 @@ class WindowsEvidence:
             card = self.cards[citation["symbol"]]
             require(card["exe_sha256"] == self.exe_hash and card["sym_sha256"] == self.sym_hash,
                     f"wrong oracle in Win16 card {citation['symbol']}")
-            require((card["segment"], card["offset"], card["proof"]) ==
+            # The disassembly cards freeze the source and proof at card creation.
+            # Later full translation units are admitted through src/recovery.json.
+            target = card
+            if "admission" in citation:
+                require(citation["admission"] == "src/recovery.json" and "source" in citation,
+                        "missing or unknown Win16 source admission")
+                target = self.targets[citation["symbol"]]
+                require((card["segment"], card["offset"]) == (target["segment"], target["offset"]),
+                        f"Win16 card and admitted target disagree for {citation['symbol']}")
+            require((target["segment"], target["offset"], target["proof"]) ==
                     (citation["segment"], int(citation["entry"], 16), citation["proof"]),
                     f"Win16 function entry or proof changed for {citation['symbol']}")
             if "source" in citation:
-                require(card["source"] == citation["source"]["file"],
+                require(target["source"] == citation["source"]["file"],
                         f"Win16 admitted source moved for {citation['symbol']}")
                 check_source(self.root, citation["source"])
             instructions = {item["offset"]: item for item in card["disassembly"]}
@@ -177,6 +339,8 @@ class WindowsEvidence:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--original", action="store_true", help="decode DOS original instruction sites and stamp")
+    parser.add_argument("--negative-controls", action="store_true", help="challenge rule and arithmetic checks")
     parser.add_argument("--win16", type=Path, help="read-only reference checkout of simantw_recon")
     args = parser.parse_args()
     evidence = read_json(HERE / "differences.json")
@@ -229,12 +393,20 @@ def main():
     save_bytes = json.dumps(save, separators=(",", ":")).encode("ascii")
     require(digest(save_bytes) == provenance["save_schema_sha256"],
             "DOS save record order, widths or target names changed")
+    rules = check_rules(evidence, windows, args.original, save)
+    if args.negative_controls:
+        negative_controls(evidence, save)
     if windows:
         windows.check_save_records(save)
         checked = f"{counts['windows']} Win16 citations and bilateral save records"
     else:
         checked = "Win16 checks available with --win16"
-    print(f"PASS: {len(ids)} records, {counts['dos']} DOS citations, "
+    if args.original:
+        checked += ", DOS stamp and original instructions"
+    if args.negative_controls:
+        checked += ", negative controls"
+    print(f"PASS: {len(ids)} records, {rules} static rule differences, 2 draw witnesses, "
+          f"{counts['dos']} DOS citations, "
           f"{SAVE_COUNT} DOS save records ({SAVE_BYTES:,} bytes); {checked}.")
 
 

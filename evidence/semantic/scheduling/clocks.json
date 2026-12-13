@@ -50,5 +50,699 @@
     "virtual_vga_grid": ["screen_refresh", "Ideal read admission consumes the next rational mode-12h boundary after a qualifying aperture or palette write. Changes sampled clocks without requiring a physical display. Grid retains fractional phase.", "portable/whole_program/platform/README.md"],
     "physical_scanout": ["screen_refresh", "Host upload, exposure, vsync and actual sample presentation are output operations. They supply no ticks to the ideal profile; logical redraw and virtual display writes continue in headless mode.", "portable/whole_program/platform/sdl3/host.c"],
     "win16_timer": ["historical_machine_time", "ID 0 messages credit passes of the Win16 callback at requested 17/170 ms cadence. Win16 TickCount takes GetTickCount()/55 independently. Neither is a DOS tick feed.", "docs/dos-windows.md"]
+  },
+  "cross_edition": {
+    "scope": "Static comparison of local DOS and Win16 clock consumers. Source ranges are one-based and inclusive at the inspected revisions. No elapsed-time measurement. Arithmetic assumes ordinary range unless stated.",
+    "revisions": {
+      "dos": "c7c0c211a232ae1b8cdd4416e7c52f9dbbeb015d",
+      "win16": "d2bf055d8893538687cb6585260b0dcecb36d9d9"
+    },
+    "units": {
+      "P": "Outer pass count, including failed step gates",
+      "T": "TickCount",
+      "M": "MacTickCount on each PC, low32(3*T)",
+      "L(n)": "myDelay(n)",
+      "S(n)": "One simulation random draw with bound n",
+      "R(n)": "One runtime random draw with bound n"
+    },
+    "records": {
+      "samples": {
+        "group": "tick_count",
+        "shared": "MacTickCount returns 3*T at long width. WaitedEnough accepts a backwards T sample or stamp + delay <= T, then takes a fresh T stamp.",
+        "dos": "TickCount reads two halves of a private input interrupt counter. The handler increments only when enabled.",
+        "win16": "TickCount divides GetTickCount milliseconds by 55 independently of timer-message credits.",
+        "sources": {
+          "dos": [
+            "src/platform/input_timer.asm:1109-1112::TickCount",
+            "src/platform/input_timer.asm:1148-1158::timer_input_interrupt",
+            "src/ui/view_dialog_helpers.c:225-228::MacTickCount",
+            "src/window/alerts.c:401-411::WaitedEnough"
+          ],
+          "win16": [
+            "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c:170-173::TickCount",
+            "src/recovered/MacTickCount.c:4-9::MacTickCount",
+            "src/recovered/tu_gr_45FA_514C_ms_CheckKeyState_21_reviewed-84603f39bb.c:115-130::WaitedEnough"
+          ]
+        }
+      },
+      "pacing": {
+        "group": "main_iteration_count",
+        "shared": "Each pass increments P before the local step gate. Running or (MeMoveMe and CurGameTool < 10) admits a step subject to host gates. The redraw phase advances modulo 64.",
+        "dos": "Sample M, add the speed offset only for a step. An eligible redraw includes at least one event pump and repeats it while M < deadline, even without a step. A separate final pump runs on every pass.",
+        "win16": "One credit per callback entry plus drained WM_TIMER messages. Thresholds 0 and -1 bypass credit testing. A guarded local step clears the entire balance. Only a completed step reaches the local UpdateWindows gate. Its phase advances per call.",
+        "speed_order": [
+          "Slow",
+          "Normal",
+          "Fast",
+          "Ultra"
+        ],
+        "dos_offset_M": [
+          21,
+          7,
+          0,
+          -1
+        ],
+        "win16_credits": [
+          6,
+          2,
+          0,
+          -1
+        ],
+        "win16_timer_ms": {
+          "active": 17,
+          "inactive": 170
+        },
+        "dos_redraw_divisor": [
+          1,
+          1,
+          1,
+          4
+        ],
+        "win16_redraw_divisor": [
+          1,
+          1,
+          2,
+          4
+        ],
+        "sources": {
+          "dos": [
+            "src/startup/main.c:126-172::main"
+          ],
+          "win16": [
+            "src/recovered/data_08a_controls-4d265af87b.c:15-16::SpeedDelayVals",
+            "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c:1537-1578::UpdateWindows",
+            "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c:1631-1674::MYTIMERFUNC",
+            "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c:2059-2071::MAINWNDPROC",
+            "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c:2203-2205::MAINWNDPROC",
+            "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c:2466-2489::WINMAIN"
+          ]
+        }
+      },
+      "yard-refresh": {
+        "group": "main_iteration_count",
+        "shared": "Open Yard samples WaitedEnough at 72 T before the mode test.",
+        "dos": "Modes 0 through 2 admit UpdateYard even when early. Higher modes refresh messages when early.",
+        "win16": "When early, modes >= 2 take data and message work. Other eligible updates can alternate in the background. Active noniconic callbacks also service messages outside the step gate.",
+        "sources": {
+          "dos": [
+            "src/startup/main.c:143-165::main"
+          ],
+          "win16": [
+            "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c:1542-1576::UpdateWindows",
+            "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c:1656-1659::MYTIMERFUNC"
+          ]
+        }
+      },
+      "seeding": {
+        "group": "tick_count",
+        "shared": "Startup takes low16(T) XOR 0x3751 twice for S, replacing the first seed. S(128) sets a warm-up count. The third low16(T) seeds the C runtime before that many rand calls. RandWorld separately installs its seed in S.",
+        "sources": {
+          "dos": [
+            "src/resources/game_strings.c:57-59::initStuff",
+            "src/simulation/random.c:99-102::SeedSRand",
+            "src/simulation/random.c:107-116::SeedRRand",
+            "src/simulation/world_generation.c:226-227::RandWorld"
+          ],
+          "win16": [
+            "src/recovered/tu_simone_0000_04DC_initStuff_5_reviewed-201f3c1dc7.c:60-61::initStuff",
+            "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c:44-47::SeedSRand",
+            "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c:49-60::SeedRRand",
+            "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c:228-229::RandWorld"
+          ]
+        }
+      },
+      "step": {
+        "group": "Cycle",
+        "shared": "DoAntSim preincrements Cycle, resets above 4096 and advances GameTime. On zero masked bits, 63 admits feeding and 31 admits scent work. Then yard, water, antlions, spider, odd Cycle pillar, strategy, mode clear, surface, black, red, player, tally, movement, feedback and conditional result. Dirty on return. RandWorld clears Cycle, RandYard clears GameTime. YardCycle starts at -1, advances modulo 1024 before human, bird, cat, dog (ForSaleState zero), rain and colonies.",
+        "sources": {
+          "dos": [
+            "src/simulation/surface_ants.c:179-216::DoAntSim",
+            "src/simulation/yard.c:221-222::InitSimYard",
+            "src/simulation/yard.c:229-243::DoSimYard",
+            "src/simulation/world_generation.c:365-366::RandWorld",
+            "src/simulation/world_generation.c:411-412::RandYard"
+          ],
+          "win16": [
+            "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c:197-234::DoAntSim",
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:223-224::InitSimYard",
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:231-245::DoSimYard",
+            "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c:367-368::RandWorld",
+            "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c:413-414::RandYard"
+          ]
+        }
+      },
+      "history": {
+        "group": "HistStart",
+        "shared": "Scent phases (Cycle >> 5) & 3 alternate census/history/alarm (0,2) and nest work (1 black, 3 red). Phase 0 also compacts the surface. HistUpdate writes ten series, saturates count at 63 and advances the slot modulo 64 before testing the window.",
+        "sources": {
+          "dos": [
+            "src/simulation/surface_ants.c:223-248::DoSmells",
+            "src/ui/history_window.c:324-341::HistUpdate"
+          ],
+          "win16": [
+            "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c:241-266::DoSmells",
+            "src/recovered/tu_simant_8A6A_8A76_OpenHistoryWindow_7_reviewed-4f379d7e1f.c:323-339::HistUpdate"
+          ]
+        }
+      },
+      "colonies": {
+        "group": "SwarmDelayB",
+        "shared": "Colony work requires YardCycle low five bits zero. Increment black delay only in LayDownQueenMode 1, red each update. Each compares strictly above a fresh 10 + S(8), clearing delay and spending stored queens on crossing.",
+        "sources": {
+          "dos": [
+            "src/simulation/yard.c:1180-1191::SimColonies",
+            "src/simulation/yard.c:1258-1276::SimColonies"
+          ],
+          "win16": [
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:1186-1197::SimColonies",
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:1264-1282::SimColonies"
+          ]
+        }
+      },
+      "flights": {
+        "group": "FlyAwayB",
+        "shared": "Black flight control and red strategy (inactive with caste 3 + 4 above 20) arm 200. ClrModePop decrements nonzero flight counters. StartAttack arms 30 + S(100) and red strategy decrements active JustToBeMean.",
+        "sources": {
+          "dos": [
+            "src/ui/yard_window.c:120-125::ProcYardEvent",
+            "src/simulation/strategy.c:229-235::GstrR",
+            "src/simulation/strategy.c:262-265::StartAttack",
+            "src/simulation/surface_ants.c:262-265::ClrModePop"
+          ],
+          "win16": [
+            "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c:198-204::ProcYardEvent",
+            "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c:264-270::ProcYardRibbonEvent",
+            "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c:226-232::GstrR",
+            "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c:259-262::StartAttack",
+            "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c:280-283::ClrModePop"
+          ]
+        }
+      },
+      "brood": {
+        "group": "AlistS",
+        "shared": "Egg age advances on zero Cycle mask 31 when BpopT <= 2 for black or RpopT == 1 for red, otherwise mask 127. Eligible nest queens test S(128) <= colony health on mask 15.",
+        "sources": {
+          "dos": [
+            "src/simulation/black_nest.c:430-436::SimEggB",
+            "src/simulation/black_nest.c:518-520::SimQueenB",
+            "src/simulation/red_nest.c:467-473::SimEggR",
+            "src/simulation/red_nest.c:529-531::SimQueenR"
+          ],
+          "win16": [
+            "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c:442-448::SimEggB",
+            "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c:530-532::SimQueenB",
+            "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c:482-488::SimEggR",
+            "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c:546-548::SimQueenR"
+          ]
+        }
+      },
+      "ant-fights": {
+        "group": "AlistS",
+        "shared": "Surface and nest fights take S(7) for a marker followed by S(16) per eligible dispatch. Zero on the second roll selects the resolution branch.",
+        "sources": {
+          "dos": [
+            "src/simulation/surface_ants.c:1219-1235::DoFightA",
+            "src/simulation/black_nest.c:347-362::DoNestFightB",
+            "src/simulation/red_nest.c:391-405::DoNestFightR"
+          ],
+          "win16": [
+            "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c:1245-1261::DoFightA",
+            "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c:354-373::DoNestFightB",
+            "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c:404-418::DoNestFightR"
+          ]
+        }
+      },
+      "player": {
+        "group": "MeSteps",
+        "shared": "Movement uses MeSteps parity. Steering uses negative MeCrazyCnt sentinels and a 16-count branch. Ant mode loses health on zero Cycle mask 63, separately on nest tiles >= 0x4e. Nest queen egg attempts use mask 15. Nonpositive health advances the death count to 100. Positive SetMyHealth resets it.",
+        "sources": {
+          "dos": [
+            "src/simulation/yellow_ant.c:175-192::DoAntMoveY",
+            "src/simulation/yellow_ant.c:287-331::DoAntSimY",
+            "src/simulation/yellow_ant.c:840-841::GetMyNextRandDirs",
+            "src/simulation/yellow_ant.c:854-855::GetMyInitialRandDir",
+            "src/simulation/yellow_ant.c:866-872::GetMyBestDir",
+            "src/simulation/life_tiles.c:1152-1160::SetMyHealth"
+          ],
+          "win16": [
+            "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c:157-174::DoAntMoveY",
+            "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c:269-313::DoAntSimY",
+            "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c:815-816::GetMyNextRandDirs",
+            "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c:825-826::GetMyInitialRandDir",
+            "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c:837-843::GetMyBestDir",
+            "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c:1187-1195::SetMyHealth"
+          ]
+        }
+      },
+      "bird": {
+        "group": "BirdDelay",
+        "shared": "On an inactive step P > BirdDelay rearms before eligibility. Patch x >= 5 admits S(2) before the swarm test. Entry takes S(64). Feeding removes rounded-up eighths of positive swarm and stored queen counts. Crossing the boundary sets the departure deadline.",
+        "dos": "P is main_iteration_count.",
+        "win16": "P is gameCycles, including passes failing the credit test.",
+        "strict_after_P": {
+          "retry": 20,
+          "departure": 30
+        },
+        "sources": {
+          "dos": [
+            "src/simulation/yard.c:810-845::SimBird"
+          ],
+          "win16": [
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:812-847::SimBird"
+          ]
+        }
+      },
+      "cat": {
+        "group": "CatDelay",
+        "shared": "On an inactive step M > CatDelay rearms before S(16), even with debug override. Active CatCycle advances modulo 4096. Sitting increments again and tests > 30. A walking graphical S(64) zero returns before sit (> 100) and chase (> 50) tests.",
+        "strict_after_M": {
+          "retry": 200,
+          "departure": 600
+        },
+        "sources": {
+          "dos": [
+            "src/simulation/yard.c:868-935::SimCat"
+          ],
+          "win16": [
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:871-941::SimCat"
+          ]
+        }
+      },
+      "dog": {
+        "group": "DogBarkDelay",
+        "shared": "DogTurnCnt decrements through zero, reloads at negative to 4, or 6 for the idle pose. Frames use YardCycle. Idle bark can take S(6) then S(4). MakeBark requires MapMode == 0, YardMode < 2 and M > DogBarkDelay. A fresh M plus 60 + S(30) sets the next deadline.",
+        "sources": {
+          "dos": [
+            "src/simulation/yard.c:240-241::DoSimYard",
+            "src/simulation/yard.c:953-970::SimDog",
+            "src/simulation/yard.c:989-990::SimDog",
+            "src/simulation/yard.c:1031-1046::MakeBark"
+          ],
+          "win16": [
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:242-243::DoSimYard",
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:959-976::SimDog",
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:995-996::SimDog",
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:1037-1052::MakeBark"
+          ]
+        }
+      },
+      "human": {
+        "group": "RainCnt",
+        "shared": "Outdoor FootHere restricts work to YardCycle low two bits zero. Nonmowing turn reloads 4 below zero. Standing loads 20 and decrements on standing visits. S(900) zero in state 1 starts approach, position starts mowing, S(200) zero in state 3 starts return. Indoors, nodes below 30 advance on ++NodeCnt above the node length.",
+        "sources": {
+          "dos": [
+            "src/simulation/yard.c:295-351::SimKidOutside",
+            "src/simulation/yard.c:387-393::SimKidOutside",
+            "src/simulation/yard.c:569-570::SimKidInside"
+          ],
+          "win16": [
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:297-353::SimKidOutside",
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:389-395::SimKidOutside",
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:571-572::SimKidInside"
+          ]
+        }
+      },
+      "speech": {
+        "group": "DogBarkDelay",
+        "shared": "SendBoyMsg accepts message <= 22 and stamps M + 300. DrawSimKid clears BoyMessOn on a running draw strictly past this deadline.",
+        "sources": {
+          "dos": [
+            "src/simulation/yard.c:250-256::SendBoyMsg",
+            "src/ui/yard_window.c:355-361::DrawSimKid"
+          ],
+          "win16": [
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:252-258::SendBoyMsg",
+            "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c:520-526::DrawSimKid"
+          ]
+        }
+      },
+      "rain": {
+        "group": "RainCnt",
+        "shared": "House terrain skips SimRain. Outside, inactive rain tests R(32) then conditional R(128) unless bypassed by debug input. Start sets RainCnt to 150 + S(150). Active calls decrement the count and switch off below 1. DoWater follows yard work within the same step.",
+        "sources": {
+          "dos": [
+            "src/simulation/yard.c:263-283::SimRain",
+            "src/simulation/surface_ants.c:199-200::DoAntSim",
+            "src/simulation/food_water_counts.c:201-214::DoWater"
+          ],
+          "win16": [
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:265-285::SimRain",
+            "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c:217-218::DoAntSim",
+            "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c:198-211::DoWater"
+          ]
+        }
+      },
+      "spider": {
+        "group": "Scycle",
+        "shared": "Scycle2 advances modulo 1024. The reached non-dying scan tests its low two bits. Inactive spawn outside tutorial tests S(300). Capture sets EatCnt to 11 for command >= long hunt, else 50. Decrement while positive and test S(2) at multiples of ten including zero, conditionally S(256). Completion on a later visit decrements the burp counter, reloaded to 10 on zero. Death counts down from 500 and calls DropFoodA three times at zero.",
+        "sources": {
+          "dos": [
+            "src/simulation/spider.c:115-116::MoveSpider",
+            "src/simulation/spider.c:161-166::MoveSpider",
+            "src/simulation/spider.c:177-178::MoveSpider",
+            "src/simulation/spider.c:346-361::MoveSpider",
+            "src/simulation/spider.c:389-394::MoveSpider",
+            "src/simulation/spider.c:443-446::KillSpider"
+          ],
+          "win16": [
+            "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c:132-133::MoveSpider",
+            "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c:178-183::MoveSpider",
+            "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c:194-195::MoveSpider",
+            "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c:361-376::MoveSpider",
+            "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c:404-409::MoveSpider",
+            "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c:458-461::KillSpider"
+          ]
+        }
+      },
+      "antlion": {
+        "group": "LionListS",
+        "shared": "Obstacle and prey set holds 25 and 50 at frame 1. Unless killed, advance frames below 4 before decrementing the hold. Odd remaining counts set 3 + S(4), which can put the frame below 4 again. Retract from 4 after the hold. A separate unblocked pillar head test decrements PillarSeg.",
+        "sources": {
+          "dos": [
+            "src/simulation/yard_creatures.c:238-243::DoAntLions",
+            "src/simulation/yard_creatures.c:269-307::DoAntLions",
+            "src/simulation/yard_creatures.c:402-409::DoPillar"
+          ],
+          "win16": [
+            "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c:237-242::DoAntLions",
+            "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c:268-306::DoAntLions",
+            "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c:401-408::DoPillar"
+          ]
+        }
+      },
+      "tutorial": {
+        "group": "TutorCnt",
+        "shared": "Step tail and FullCount call Feedback. Tutorial mode increments TutorCnt there, wraps above 1024 and polls on low three bits zero. Giving a lesson clears TutHowLong. Completion advances, otherwise > 15 polls and M > TimeTemp rearm delivery. Lessons 7, 9 and 26 set M + 600 after the picture. 7 and 26 need changed position sum, zero MeDis and strict expiry. 9 accepts changed camera sum or expiry. 3 and 4 store dug count + 2 or + 10 in the same reminder field.",
+        "dos": "Lesson 43 resets and tests a nonzero LessonTemp marker.",
+        "win16": "Giving lesson 43 advances directly into the next picture.",
+        "sources": {
+          "dos": [
+            "src/simulation/surface_ants.c:211-214::DoAntSim",
+            "src/simulation/food_water_counts.c:179-189::FullCount",
+            "src/simulation/tutorial.c:44-49::Feedback",
+            "src/simulation/tutorial.c:78-94::RunTutor",
+            "src/simulation/tutorial.c:122-147::GiveLesson",
+            "src/simulation/tutorial.c:199-203::GiveLesson",
+            "src/simulation/tutorial.c:255-258::GiveLesson",
+            "src/simulation/tutorial.c:333-347::LessonDone",
+            "src/simulation/tutorial.c:387-398::LessonDone"
+          ],
+          "win16": [
+            "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c:229-232::DoAntSim",
+            "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c:176-186::FullCount",
+            "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c:165-170::Feedback",
+            "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c:199-215::RunTutor",
+            "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c:243-268::GiveLesson",
+            "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c:320-324::GiveLesson",
+            "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c:376-380::GiveLesson",
+            "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c:449-466::LessonDone",
+            "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c:506-507::LessonDone"
+          ]
+        }
+      },
+      "theme": {
+        "group": "LastThemeTime",
+        "shared": "TryAntTheme tests T >= LastThemeTime + 7200 on entry, takes a fresh stamp and cycles the song index before requesting playback. RandYard and pre-load initialization reset the timestamp.",
+        "sources": {
+          "dos": [
+            "src/simulation/food_water_counts.c:702-709::TryAntTheme",
+            "src/simulation/world_generation.c:400-401::RandYard",
+            "src/ui/save_load.c:575-578::DoPreLoadInits"
+          ],
+          "win16": [
+            "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c:695-702::TryAntTheme",
+            "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c:402-403::RandYard",
+            "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c:1015-1018::DoPreLoadInits"
+          ]
+        }
+      },
+      "messages": {
+        "group": "editMessageRemoveTime",
+        "shared": "After suppression tests, EditMessage sets two deadlines using separate T reads plus floor(3*duration/2) for nonnegative durations, LONG_MAX for negative durations.",
+        "dos": "Edit tests its own deadline, Map and Yard the map deadline, each with strict greater-than.",
+        "win16": "Ribbon and animated Yard test the map deadline strictly. The callback also services messages outside the step gate.",
+        "sources": {
+          "dos": [
+            "src/ui/ribbon_messages.c:53-74::EditMessage",
+            "src/ui/edit_view.c:1065-1069::edit_render_viewport",
+            "src/ui/map_window.c:582-586::map_render_immediate",
+            "src/ui/yard_window.c:187-191::yard_update_message"
+          ],
+          "win16": [
+            "src/recovered/EditMessage-8baf42f177.c:12-38::EditMessage",
+            "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c:843-855::DrawRibbonMessage",
+            "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c:1656-1659::MYTIMERFUNC",
+            "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c:711-721::DrawAnimYardMessage"
+          ]
+        }
+      },
+      "balloons": {
+        "group": "SpidBalloonTicks",
+        "shared": "Eligible running speech tests strict T expiry. Deadlines from fresh T are black then red fight +60+S(32) each, egg +170+S(32), queen +180+S(32), rest +120+S(64), spider +180+S(64). With Silly enabled, spider mode change or mode > 4 separately resets to +30+S(32), including while paused.",
+        "sources": {
+          "dos": [
+            "src/ui/edit_view.c:1377-1394::DrawSpider",
+            "src/ui/edit_view.c:2035-2124::DrawCurBalloons"
+          ],
+          "win16": [
+            "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c:1196-1213::DrawSpider",
+            "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c:1663-1752::DrawCurBalloons"
+          ]
+        }
+      },
+      "load": {
+        "group": "Cycle",
+        "shared": "Ordinary load reads raw BirdDelay, BoyMsgCnt, CatDelay, DogBarkDelay and GameTime dwords plus Cycle, YardCycle and GameSpeed words. Pre-load resets precede the record reads. Successful load rebuilds Life and calls FullCount.",
+        "dos": "PauseGame precedes DoLoadInitializations.",
+        "win16": "DoLoadInitializations precedes PauseGame. A separate basename match against MiscStrs[0] skips the record read and recount path, runs GenerateTutorial and InitSimVars, then reseeds S from T.",
+        "sources": {
+          "dos": [
+            "src/ui/save_load.c:130-157::LoadGame",
+            "src/ui/save_load.c:574-578::DoPreLoadInits",
+            "src/ui/save_load.c:588-616::DoLoadInitializations",
+            "src/ui/save_load.c:958-962::save_record_table",
+            "src/ui/save_load.c:1067-1068::save_record_table",
+            "src/ui/save_load.c:1091-1092::save_record_table",
+            "src/ui/save_load.c:1209-1210::save_record_table"
+          ],
+          "win16": [
+            "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c:423-427::save_record_table",
+            "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c:532-533::save_record_table",
+            "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c:556-557::save_record_table",
+            "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c:674-675::save_record_table",
+            "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c:991-1010::SpecialTutorialInit",
+            "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c:1013-1018::DoPreLoadInits",
+            "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c:1022-1051::DoLoadInitializations",
+            "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c:1093-1129::LoadGame"
+          ]
+        }
+      },
+      "edit-input": {
+        "group": "click_stamp",
+        "shared": "A foreground Edit single enters a T + 6 wait. A preclassified double skips it.",
+        "dos": "Object classification compares event code, click bits and T - 10 < previous stamp. During the wait a matching double event can replace the original event.",
+        "win16": "processEdit uses the incoming modifier and spins to the deadline without replacing the event.",
+        "sources": {
+          "dos": [
+            "src/window/events.c:76-89::win_dispatch_object_event",
+            "src/ui/yellow_commands.c:90-104::processEdit"
+          ],
+          "win16": [
+            "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c:163-168::processEdit"
+          ]
+        }
+      },
+      "held": {
+        "group": "tmr_countdown",
+        "shared": "ButtonHeldInit arms a count of two observed T changes before held-state testing. Rejected queen placement with Shift held uses L(30).",
+        "dos": "Object feedback waits on countdown 5, with saturating subtraction of 5 on the input interrupt.",
+        "win16": "Key and mouse feedback use WaitHundredths(5), a deadline 50 raw milliseconds ahead.",
+        "sources": {
+          "dos": [
+            "src/window/menu_helpers.c:420-425::ButtonHeldInit",
+            "src/window/menu_helpers.c:430-446::ButtonHeld",
+            "src/window/events.c:69-72::win_dispatch_object_event",
+            "src/platform/input_timer.asm:1148-1151::timer_input_interrupt",
+            "src/ui/view_commands.c:628-634::PlaceQueenInYard"
+          ],
+          "win16": [
+            "src/recovered/tu_gr_45FA_514C_ms_CheckKeyState_21_reviewed-84603f39bb.c:183-187::WaitHundredths",
+            "src/recovered/tu_gr_45FA_514C_ms_CheckKeyState_21_reviewed-84603f39bb.c:199-204::ButtonHeldInit",
+            "src/recovered/tu_gr_45FA_514C_ms_CheckKeyState_21_reviewed-84603f39bb.c:206-221::ButtonHeld",
+            "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c:1013-1018::DoKeyDown",
+            "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c:1129-1134::DoMouse",
+            "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c:805-812::PlaceQueenInYard"
+          ]
+        }
+      },
+      "dialogs": {
+        "group": "g_8BA4",
+        "shared": "DialogWaitInit uses 18 T per second. DialogAbort tests expiry or Escape. L(n) tests floor(n/3) T for the cited arguments and can exit on events or dialog conditions. Empty scenario polls refresh the 5400 T wait before testing abort.",
+        "dos": "Shared stamp and duration. DialogAbortOrCont returns timeout or a pending key code, otherwise zero.",
+        "win16": "Stacked dialog slots. DialogAbortOrCont checks timeout or Space. ScoreDialog also refreshes on each poll.",
+        "sources": {
+          "dos": [
+            "src/ui/view_dialog_helpers.c:199-205::myDelay",
+            "src/ui/view_dialog_helpers.c:266-272::DialogWaitInit",
+            "src/ui/view_dialog_helpers.c:277-281::DialogClearWait",
+            "src/ui/view_dialog_helpers.c:528-534::DialogAbort",
+            "src/ui/view_dialog_helpers.c:540-554::DialogAbortOrCont",
+            "src/ui/scenario_dialogs.c:191-205::DoScenario"
+          ],
+          "win16": [
+            "src/recovered/tu_simant_94A4_UpdateLayQueenModeDisplay_14_reviewed-c961b89c68.c:135-150::myDelay",
+            "src/recovered/tu_simant_94A4_UpdateLayQueenModeDisplay_14_reviewed-c961b89c68.c:211-219::DialogClearWait",
+            "src/recovered/tu_simant_94A4_UpdateLayQueenModeDisplay_14_reviewed-c961b89c68.c:239-255::DialogWaitInit",
+            "src/recovered/tu_simant_94A4_UpdateLayQueenModeDisplay_14_reviewed-c961b89c68.c:257-263::DialogAbort",
+            "src/recovered/tu_simant_94A4_UpdateLayQueenModeDisplay_14_reviewed-c961b89c68.c:265-275::DialogAbortOrCont",
+            "src/recovered/tu_simant_94A4_UpdateLayQueenModeDisplay_14_reviewed-c961b89c68.c:277-280::DialogDone",
+            "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c:209-235::DoScenario",
+            "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c:326-334::ScoreDialog"
+          ]
+        }
+      },
+      "intro": {
+        "group": "IBMInitStuff.t",
+        "shared": "Logo waits for 72 T measured across initialization work. Intro requests a song and waits for input or a 720 T dialog timeout while open. PictureDialog arms 270 T.",
+        "dos": "Intro arms its timeout before processing optional customer data.",
+        "win16": "Intro arms its timeout after processing customer data.",
+        "sources": {
+          "dos": [
+            "src/startup/dos_config.c:177-188::IBMInitStuff",
+            "src/ui/intro_credits.c:262-289::ShowIntro",
+            "src/ui/scenario_dialogs.c:521-526::PictureDialog"
+          ],
+          "win16": [
+            "src/recovered/tu_gr_0000_08F4_SetHelpCursor_7_reviewed-d5c8e6d0fa.c:235-251::IBMInitStuff",
+            "src/recovered/tu_simant_CDA8_D3E2_DrawSimPayoff_3_reviewed-6be4381d12.c:267-298::ShowIntro",
+            "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c:585-608::PictureDialog"
+          ]
+        }
+      },
+      "credits": {
+        "group": "IBMInitStuff.t",
+        "shared": "Interruptible scroll waits 90 T before scrolling, 54 T at line 0 pixel 1, otherwise 1 T per increment.",
+        "dos": "The cited scroll loop uses the shared dialog timer.",
+        "win16": "The dialog saves and sets pause, breaks the scroll loop when inactive, then restores pause.",
+        "sources": {
+          "dos": [
+            "src/ui/intro_credits.c:172-195::AboutDialog"
+          ],
+          "win16": [
+            "src/recovered/tu_simant_CDA8_D3E2_DrawSimPayoff_3_reviewed-6be4381d12.c:143-156::AboutDialog",
+            "src/recovered/tu_simant_CDA8_D3E2_DrawSimPayoff_3_reviewed-6be4381d12.c:176-183::AboutDialog",
+            "src/recovered/tu_simant_CDA8_D3E2_DrawSimPayoff_3_reviewed-6be4381d12.c:250-256::AboutDialog"
+          ]
+        }
+      },
+      "payoff": {
+        "group": "IBMInitStuff.t",
+        "shared": "Full victory invokes the Yard payoff. L(150) precedes a loop bounded by dialog dismissal or 180 T and a separate M >= start + 600 test. First row at +30 M, then +8 M from a fresh read, cycling three rows. Song completion permits the next of two requests. L(300) follows.",
+        "dos": "Final delay still consults the shared dialog state.",
+        "win16": "DialogDone pops the payoff slot before the final delay.",
+        "sources": {
+          "dos": [
+            "src/simulation/yard.c:1286-1302::SimColonies",
+            "src/ui/intro_credits.c:72-118::DrawSimPayoff"
+          ],
+          "win16": [
+            "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:1292-1308::SimColonies",
+            "src/recovered/tu_simant_CDA8_D3E2_DrawSimPayoff_3_reviewed-6be4381d12.c:83-122::DrawSimPayoff"
+          ]
+        }
+      },
+      "result": {
+        "group": "IBMInitStuff.t",
+        "shared": "EndGameDialog can request a result song. First song completion in the loop admits one S(2) theme roll, even on a dismissal iteration. NewGame follows.",
+        "dos": "Input or 1800 T timeout can dismiss the result.",
+        "win16": "Window closure or object 0x401 ends the loop without an equivalent timeout.",
+        "sources": {
+          "dos": [
+            "src/ui/scenario_dialogs.c:545-593::EndGameDialog"
+          ],
+          "win16": [
+            "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c:655-692::EndGameDialog"
+          ]
+        }
+      },
+      "combat": {
+        "group": "processEdit.t",
+        "shared": "Fight waits strictly past the initial M sample, then rearms +6 M. Kind 0 has six iterations, kind 10 has 32. Death kinds 1 and 2 allow eight background or 64/32 foreground iterations with music on/off. With music on, completion after waiting can break before terrain, S(8), Life and redraw. Insanity waits strictly past M, then rearms +3 M, 32 front or eight background iterations without a song cut.",
+        "sources": {
+          "dos": [
+            "src/simulation/yellow_ant.c:362-408::AnimYellowFight",
+            "src/simulation/yellow_ant.c:443-461::AnimYellowInsane"
+          ],
+          "win16": [
+            "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c:344-390::AnimYellowFight",
+            "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c:426-450::AnimYellowInsane"
+          ]
+        }
+      },
+      "birth": {
+        "group": "processEdit.t",
+        "shared": "Nonzero mode requests a song, waits for completion, +300 T or input, then after the egg frames waits for completion without a timeout. Mode zero skips both waits. Both modes use L(45), six egg states 2 through 7 with +10 M or event per state, then an effect poll.",
+        "sources": {
+          "dos": [
+            "src/ui/yellow_commands.c:413-447::YellowBirth",
+            "src/ui/yellow_commands.c:472-473::YellowBirth"
+          ],
+          "win16": [
+            "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c:493-527::YellowBirth",
+            "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c:552-553::YellowBirth"
+          ]
+        }
+      },
+      "predators": {
+        "group": "IBMInitStuff.t",
+        "shared": "Spider panel rearms +8 M, reissues the effect on four-frame wrap, exits on event or 144 T dialog limit, then takes S(2). Lion panel polls effect completion first, then frames at +30 M until +300 M, input or window closure.",
+        "sources": {
+          "dos": [
+            "src/ui/scenario_dialogs.c:619-645::SpiderDialog",
+            "src/ui/yellow_commands.c:815-829::LionDialog"
+          ],
+          "win16": [
+            "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c:717-748::SpiderDialog",
+            "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c:905-920::LionDialog"
+          ]
+        }
+      },
+      "yellow-panels": {
+        "group": "processEdit.t",
+        "shared": "Events-enabled YellowDialog uses L(45) twice around the eating overlay or L(300) for birth and death. A conditional 54 T dialog wait follows.",
+        "dos": "Requires no event and a pending BIOS key to enter that wait. YellowHelp uses a 540 T dialog timer.",
+        "win16": "No event suffices to enter that wait. YellowHelp delegates to WinHelp.",
+        "sources": {
+          "dos": [
+            "src/ui/yellow_commands.c:861-893::YellowDialog",
+            "src/ui/yellow_commands.c:1125-1134::YellowHelp"
+          ],
+          "win16": [
+            "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c:961-1005::YellowDialog",
+            "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c:1244-1256::YellowHelp"
+          ]
+        }
+      },
+      "completion": {
+        "group": "midi_last_event_ticks",
+        "shared": "Exchange and eating loops use L(5) if an effect is busy. The PC effect queries return done. Song queries report done on missing initialization or disabled playback.",
+        "dos": "The music option gates the service and stopped-state test.",
+        "win16": "The songsOnFlag playback mirror gates the backend test.",
+        "sources": {
+          "dos": [
+            "src/sound/game_interface.c:111-114::mySoundIsDone",
+            "src/sound/game_interface.c:121-126::mySongIsDone",
+            "src/simulation/life_tiles.c:647-648::ExchangeLives",
+            "src/simulation/life_tiles.c:1190-1191::EatMyFood"
+          ],
+          "win16": [
+            "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c:1010-1013::mySoundIsDone",
+            "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c:1020-1025::mySongIsDone",
+            "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c:673-674::ExchangeLives",
+            "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c:1225-1226::EatMyFood"
+          ]
+        }
+      }
+    }
   }
 }

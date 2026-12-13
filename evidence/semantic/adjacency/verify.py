@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -11,6 +12,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from evidence.semantic.unknowns.cases import check_case
+
 DOC = ROOT / "docs" / "data-adjacency.md"
 DATA = ROOT / "evidence" / "semantic" / "adjacency" / "classification.json"
 CATEGORIES = {
@@ -30,7 +34,42 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
+def check_comparisons(findings, doc, windows_root):
+    targets = {}
+    if windows_root:
+        targets = json.loads((windows_root / "src/recovery.json").read_text(encoding="utf-8"))["targets"]
+    counts = Counter()
+    for row in findings:
+        case = row["cross_edition"]
+        check_case(dict(case, id=row["id"], dos=row["effect"]), windows_root)
+        counts[case["windows_status"]] += 1
+        if targets:
+            for ref in case["windows_sources"]:
+                name = ref["function"]
+                if name == "save_record_table":
+                    name = "SaveGame"  # TU-local descriptor array
+                if not any(targets.get(key, {}).get("source") == ref["path"]
+                           for key in (name, "_" + name, name.lstrip("_"))):
+                    fail(f"{row['id']}: {name} is not in the selected Win16 source")
+            layout = case.get("windows_layout")
+            if layout:
+                base, neighbor = (targets["_" + layout[key]] for key in ("base", "neighbor"))
+                offset, delta = layout["byte_offset"], layout["neighbor_offset"]
+                if (base["segment"] != neighbor["segment"] or offset < base["size"]
+                        or not 0 <= delta < neighbor["size"]
+                        or base["offset"] + offset != neighbor["offset"] + delta):
+                    fail(f"{row['id']}: Win16 storage relationship changed")
+    summary = (f"The {len(findings)} Win16 comparisons cover {counts['same']} same operations, "
+               f"{counts['different-layout']} with different layouts, {counts['changed']} changed "
+               f"implementations and {counts['absent']} absent mechanisms.")
+    if summary not in " ".join(doc.split()):
+        fail("refresh the Edition comparison totals in docs/data-adjacency.md")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--win-root", type=Path)
+    args = parser.parse_args()
     if not DOC.is_file() or not DATA.is_file():
         fail("required catalogue or classification file is missing")
     doc_lines = DOC.read_text(encoding="utf-8").splitlines()
@@ -56,10 +95,13 @@ def main() -> None:
     unknown = sorted(set(ids) - set(headings))
     if duplicates or missing or unknown:
         fail(f"coverage mismatch; duplicates={duplicates}, missing={missing}, unknown={unknown}")
+    check_comparisons(findings, "\n".join(doc_lines), args.win_root)
 
     errors: list[str] = []
     for row in findings:
         ident = row["id"]
+        if row["title"] != doc_lines[headings[ident] - 1]:
+            errors.append(f"{ident}: title does not match the catalogue")
         category = row.get("category")
         if category not in CATEGORIES:
             errors.append(f"{ident}: invalid category {category!r}")

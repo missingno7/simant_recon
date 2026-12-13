@@ -14588,7 +14588,7 @@
         }
       ],
       "mapping": {
-        "index": "First applicable warning or attack",
+        "index": "Feedback selects the first applicable warning (0..4). StartAttack independently requests index 5 once for Edit and Map, duration 120, mode 0.",
         "values": [
           "critical hunger",
           "below player threshold",
@@ -14613,6 +14613,11 @@
           "path": "src/simulation/strategy.c",
           "function": "StartAttack",
           "line": 262
+        },
+        {
+          "path": "src/ui/ribbon_messages.c",
+          "function": "EditMessage",
+          "line": 53
         }
       ]
     },

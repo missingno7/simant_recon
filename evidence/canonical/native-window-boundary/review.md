@@ -57,7 +57,7 @@ there is no rollback. That failure behavior is newly introduced.
 The 0/2/4 optional-word calls supply respectively none/first two/all four;
 others are frame residue. `win_DoProxMenu` root:22BF:0BAB explicitly forwards
 its `[BP+0A,+0C]` regardless of whether its caller supplied them. Native count
-and p0/p1 preserve actual supplied arguments; count=0 for AntMenu window 6
+and p0/p1 preserve actual supplied arguments; count=0 for EditScentMenu window 6
 replaces the forwarded residue. The count=2 forwarder zeroes Open's final two
 slots. `win_Open` retains its top-window equality branch and final
 `win_FlushEvents` on success or already-top entry. Its new failure return skips

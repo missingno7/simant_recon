@@ -9,13 +9,53 @@ regarded a shared edge case as a bug.
 The [comparison registry](../evidence/semantic/mac/differences.json) gives
 DOS source extents, Win16 MAPSYM entries and disassembly, and Macintosh CODE
 resource offsets for every row. The entry names in this document follow
-DOS. Mac names are correspondence labels. The 166 records comprise 149
-identical rules, 14 algorithm differences and three constant differences.
+DOS. Mac names are correspondence labels. The 166 records comprise 146
+identical rules, 17 algorithm differences and three constant differences.
 The [timing comparison](cross-version-timing.md) covers step admission,
 song service and birth waits.
 Each verdict covers its stated operation on equivalent inputs. The
-comparison is static. Scheduled traces also depend on inputs, clocks,
-resource contents and both random streams.
+comparison is static, apart from the separately identified heap snapshot.
+No cross-edition session was replayed. Scheduled traces also depend on
+inputs, clocks, resource contents and both random streams.
+
+## Where the PC editions differ
+
+The [DOS and Win16 comparison](dos-windows.md) gives the PC rules.
+The following checks use Mac instructions to distinguish between them.
+For the first two, the [DOS draw order](../evidence/semantic/execution-model/rng.json)
+comes from the original instructions. The C expressions alone leave
+operand order unspecified.
+
+- **Founding position.** Before the black nest starts in Full Game, Mac `InitYelloAnt`
+  saves the first result of each pair, adds it to 32 and subtracts the
+  second result. CODE 8:3FE0–4006 does this for S(16) on X and S(8) on Y.
+  That agrees with Win16. DOS subtracts the first result from the second.
+  All three accept the first tile below 16 and fall back to (64,32)
+  after 100 failed trials. Different candidates can change the retry count.
+- **Antlion placement.** Mac `AddRandAntLion` sums S(64) then S(65)
+  for X and S(32) then S(33) for Y, as in Win16. DOS reverses the
+  bounds in each pair. The Mac initialization and both later placement
+  sites call the same helper at CODE 12:01CE. See 12:01B8, 032E and
+  0660 for the calls and 12:01DA–020C for the sums.
+- **Dying spider.** The player laser branch in Mac `MoveSpider` excludes
+  pursuit and feeding (CODE 12:0F44–0FA8). Given state 5, `SpiderScan`
+  enters the radius loop as in DOS. CODE 12:1B6A–1BC0 reaches S(12)
+  through the loop tests at 1CB4 and 1CA8. Win16 returns −1 before any
+  draw. Whether ordinary play delivers the
+  laser command in this state remains unverified.
+- **Bark deadline.** After accepting a bark, Mac `MakeBark` saves a fresh
+  TickCount before drawing S(30), then adds the draw and 60 to the saved
+  tick (CODE 12:340E–3424, registry `SimDog`). DOS samples before the
+  draw too. Win16 samples afterward. A tick crossing between the two
+  operations could change the deadline.
+- **Black queen dispersal.** The Mac word at `A5-$39AE` starts at one in
+  expanded DATA/ZERO. DOS initializes it to zero. Win16 `NewGame` sets
+  it to one before calling `RandYard`. Neither DOS nor Mac `NewGame`
+  directly assigns it before that call (Mac CODE 6:1EF4–1F7A). Mac saves
+  and restores the word at packed offset 2406 (8:0A72 and 184C).
+  Its value on every later scenario entry is unproven. At one, all three
+  increment the black delay and draw S(8) before testing queen storage,
+  even when empty (Mac `SimColonies`, 12:3824–385C).
 
 ## Differences to carry into a behavioral comparison
 
@@ -24,11 +64,11 @@ resource contents and both random streams.
 | R uses the Microsoft CRT generator. | R calls Toolbox Random. | Even with identical S state, combat, seed selection and rain-drop placement can diverge. |
 | Rain start tries R(32) and then R(128). | The first attempt is S(32), followed conditionally by R(128). | Changes when S advances, including attempts that fail before the second draw. |
 | Both wet and dry water phases require yard terrain. | DoWater checks rain state and enters wet or dry work without the terrain guard. An admitted Full Game patch transfer can bring active rain into the house. | The house rain phase skips the duration update and the following water phase can take the rain-sound coin. |
-| The bird tries again after 30 or 20 loop or callback passes. | Both branches schedule Toolbox TickCount + 180. | The retry condition uses a different clock and delay. Per-flight movement and the colony loss rule are shared. |
+| The bird sets deadlines of +30 on exit and +20 when idle, in DOS outer iterations or Win16 callback passes. | Both branches schedule Toolbox TickCount + 180. | The retry condition uses a different clock and delay. Per-flight movement and the colony loss rule are shared. |
 | Migration converts vertical pixels with an offset of -66. | Mac uses +190, keeping the divisors and the other axis' combined offset. | Likely window-coordinate adaptation. Compare known patch indices before comparing transfers. |
 | Yard feature scatter draws S(125)+1 and S(61)+1. | The four scatter passes draw S(127)+1 and S(63)+1. | The first 2×2 stamp can write across a row or into the black nest. A corner candidate can read past the surface allocation. |
 | SaveRec serializes 48,386 bytes and omits the live RNGs. | SAGM writes 49,152 bytes and saves both live RNGs. Eight saved locations are overwritten in the staging buffer on load. | Historical reload can diverge even from matching state and RNGs at save time. |
-| Bark kinds 0 and 2 share a sound request. Four indoor doorway events share one sound request. | Mac has four distinct bark sound IDs and two doorway sound IDs. | Movement, hazards and conditional bark draws agree. |
+| Bark kinds 0 and 2 share a sound request. Four indoor doorway events share one sound request. | Mac has four distinct bark sound IDs and two doorway sound IDs. | Movement and hazards agree. The bark deadline sample order differs as described above. |
 | Win16 bypasses the lesson-43 help interaction. | Mac and DOS require the lesson marker. | Win16 advances one tutorial interaction without waiting for its DOS/Mac predicate. |
 
 ## Step and random streams
@@ -157,8 +197,8 @@ Mac CODE 12:1F3E, 35C8–3ABC. DOS/Win16 use the same local rules.
 
 | Creature | Checked rule in addition to the phase order | Mac CODE |
 |---|---|---|
-| Spider | User commands, four-phase crowd defence, prey validation, pursuit, feeding and dying progression agree, including the S draws tied to feeding sounds. | 12:0F22 |
-| Antlions | Shared regeneration, obstruction search, victim admission, active hold, seven-neighbour kill and retract-to-wait rules. | 12:030C |
+| Spider | Command dispatch, four-phase crowd defence, prey validation, pursuit, feeding and dying progression agree. The laser scan has a separate entry check in Win16. | 12:0F22 |
+| Antlions | Shared regeneration, obstruction search, victim admission, active hold, seven-neighbour kill and retract-to-wait rules. Placement draw order differs in DOS. | 12:030C |
 | Pillar/sow | Odd-cycle yard work, two-draw edge spawn, six-slot terrain underlay, stalled-head and crowd-death rules, and tail and head writes agree. | 12:07CE |
 | Bird | Flight movement and ceil(n/8) losses agree. Retry timing differs as above. | 12:2D4C |
 | Cat | Walking, sit and chase transitions, logical-view meow early return, and 600/200 tick deadlines agree in the ordinary tick range. | 12:2F1E |
@@ -260,7 +300,9 @@ all 128 surface row pointers before reading the one-past byte.
 
 With no options the verifier checks the DOS source citations and registry
 identities. The optional Win16 lane checks card instructions against the
-NE image and the bilateral SaveRec descriptors. The Mac lane checks fork
+NE image and the bilateral SaveRec descriptors. For citations marked
+`admission`, it checks the selected source in `src/recovery.json` independently
+of the historical source named on the disassembly card. The Mac lane checks fork
 and resource hashes, decoded instruction anchors, CODE 0 call bindings,
 switch targets, save sizes, packed-field copy directions, sine payload
 and data tables after the CODE 1 ZERO expansion. The yard witnesses run

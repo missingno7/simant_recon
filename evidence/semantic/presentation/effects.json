@@ -145,7 +145,9 @@
         "12:2010",
         "12:211C"
       ]
-    }
+    },
+    "win16_revision": "d2bf055d8893538687cb6585260b0dcecb36d9d9",
+    "mac": "../mac/differences.json"
   },
   "graph": {
     "categories": [
@@ -185,7 +187,7 @@
       ],
       "execution_model": "spider-palps",
       "dos": "DrawPalps takes SRand1(4) once when SMode>1 or MeSMode>=6 and uses the result as an index into palp offsets. Otherwise it uses index zero.",
-      "dependencies": "Edit regeneration and visible non-dead spider path. Geometry changes eligibility. Pause does not gate the inner draw.",
+      "dependencies": "Edit regeneration and visible non-dead spider path. DOS preparation requires the surface and an anchor inside the inclusive pixel bounds. Pause does not gate the inner draw.",
       "functions": [
         "DrawPalps"
       ],
@@ -265,7 +267,20 @@
       "intent": null,
       "measurement": "spider",
       "alternative": "A cosmetic stream or fixed pose preserves gameplay rules and changes the S replay.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "function": "PreDrawSpider",
+          "line": 1234,
+          "anchor": "if (MapPlane != MAP_PLANE_SURFACE)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "function": "DrawPalps",
+          "line": 1493,
+          "anchor": "r = SRand1(4);"
+        }
+      ],
       "mac_status": "branch-compared",
       "rng_sites": [
         {
@@ -273,7 +288,36 @@
           "line": 1493,
           "callee": "SRand1"
         }
-      ]
+      ],
+      "inferred_class": 3,
+      "win16": "PreDrawSpider also admits plane zero. The type-3 live body uses the DOS mode test and S(4) draw on regeneration. A retained blit need not regenerate it.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "PreDrawSpider",
+          "line": 1110,
+          "anchor": "if (MapPlane != MAP_PLANE_SURFACE && MapPlane != MAP_PLANE_YARD)"
+        },
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "DrawSpider",
+          "line": 1149,
+          "anchor": "if (pic->type == 3) {"
+        },
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "DrawSpider",
+          "line": 1170,
+          "anchor": "DrawPalps(x, y, SpidDir);"
+        },
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "DrawPalps",
+          "line": 1272,
+          "anchor": "r = SRand1(4);"
+        }
+      ],
+      "mac_summary": "Same mode guard and S(4) offset choice."
     },
     {
       "id": "spider-speech",
@@ -440,7 +484,20 @@
       ],
       "measurement": "spider clock_fixture",
       "alternative": "Keep message selection and timing in a separate visual state machine. Original message traces need the DOS deadlines, regeneration admissions and S order.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "function": "DrawSpider",
+          "line": 1379,
+          "anchor": "SpidBalloonTicks = TickCount() + SRand64() + 180;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "function": "DrawSpider",
+          "line": 1392,
+          "anchor": "SpidBalloonTicks = TickCount() + SRand32() + 30;"
+        }
+      ],
       "mac_status": "branch-compared",
       "rng_sites": [
         {
@@ -458,7 +515,24 @@
           "line": 1392,
           "callee": "SRand32"
         }
-      ]
+      ],
+      "inferred_class": 3,
+      "win16": "The running deadline takes S(64) then S(2). The independent mode reset takes S(32) even while paused. Preparation also admits plane zero.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "DrawSpider",
+          "line": 1198,
+          "anchor": "SpidBalloonTicks = TickCount() + SRand64() + 180;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "DrawSpider",
+          "line": 1211,
+          "anchor": "SpidBalloonTicks = TickCount() + SRand32() + 30;"
+        }
+      ],
+      "mac_summary": "Same three draw sites. Spider text draws directly before ant speech selection."
     },
     {
       "id": "ant-speech",
@@ -638,7 +712,26 @@
       ],
       "measurement": "balloons clock_fixture",
       "alternative": "Move reporters and deadlines to a logical speech update. Change view eligibility or use a cosmetic stream to change speech coverage or S phase respectively.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "function": "DrawCurBalloons",
+          "line": 2029,
+          "anchor": "if (!SillySoundsOptionStorage || ELayerMode != EDIT_SCENT_NONE)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "function": "DrawCurBalloons",
+          "line": 2041,
+          "anchor": "BFightBalloonTicks = TickCount() + SRand32() + 60;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "function": "DrawCurBalloons",
+          "line": 2116,
+          "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
+        }
+      ],
       "mac_status": "branch-compared",
       "rng_sites": [
         {
@@ -691,7 +784,30 @@
           "line": 2117,
           "callee": "SRand2"
         }
-      ]
+      ],
+      "inferred_class": 3,
+      "win16": "The same five channels use the same pairs of draws in DOS order, subject to buffer regeneration, Silly, scent and pause tests.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "DrawCurBalloons",
+          "line": 1657,
+          "anchor": "if (!OptionStates[5] || ELayerMode != EDIT_SCENT_NONE)"
+        },
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "DrawCurBalloons",
+          "line": 1669,
+          "anchor": "BFightBalloonTicks = TickCount() + SRand32() + 60;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "DrawCurBalloons",
+          "line": 1744,
+          "anchor": "RestBalloonTicks = TickCount() + SRand64() + 120;"
+        }
+      ],
+      "mac_summary": "The five pairs follow spider drawing and use Toolbox ticks."
     },
     {
       "id": "balloon-composite",
@@ -754,8 +870,38 @@
       "intent": null,
       "measurement": null,
       "alternative": "Compose passively from a snapshot. Preserve admission order if reproducing DOS balloon visibility.",
-      "citations": [],
-      "mac_status": "branch-compared"
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "function": "DrawBalloons",
+          "line": 2207,
+          "anchor": "if (shown >= 1 || CurBalloonMsgs[i] == 0)"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "function": "DrawBalloons",
+          "line": 2265,
+          "anchor": "message_balloon_count = 0;"
+        }
+      ],
+      "mac_status": "branch-compared",
+      "inferred_class": 4,
+      "win16": "Stops after one visible item or at a null message and clears the count.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "DrawBalloons",
+          "line": 1794,
+          "anchor": "if (shown >= 1 || CurBalloonMsgs[i] == 0)"
+        },
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "DrawBalloons",
+          "line": 1838,
+          "anchor": "CurBalloonCnt = 0;"
+        }
+      ],
+      "mac_summary": "Up to six entries are queued. The compositor traverses the queue before clearing it."
     },
     {
       "id": "yard-rain",
@@ -820,7 +966,20 @@
       "intent": null,
       "measurement": "yard",
       "alternative": "Independent rain particles preserve water rules. For DOS replay consume 28 draws at each admitted graphical draw.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "DrawRain",
+          "line": 697,
+          "anchor": "i = 14;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "DrawRain",
+          "line": 699,
+          "anchor": "x = SRand1(400) + 50;"
+        }
+      ],
       "mac_status": "branch-compared",
       "rng_sites": [
         {
@@ -833,7 +992,30 @@
           "line": 700,
           "callee": "SRand1"
         }
-      ]
+      ],
+      "inferred_class": 3,
+      "win16": "Rain in graphical Yard takes fourteen S(400), S(150) pairs before swarms.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "Draw_SimYard",
+          "line": 798,
+          "anchor": "if (RainOn)"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "DrawRain",
+          "line": 840,
+          "anchor": "i = 14;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "DrawRain",
+          "line": 842,
+          "anchor": "x = SRand1(400) + 50;"
+        }
+      ],
+      "mac_summary": "Thirty pairs per call. Swarms run on a separate pass."
     },
     {
       "id": "yard-swarms",
@@ -965,7 +1147,20 @@
       ],
       "measurement": "yard",
       "alternative": "Move particles to visual state, optionally export legacy offset bytes. A pure update at a DOS logical redraw preserves saves and S order. Particles on an independent clock or stream change offsets and S replay.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "DrawSwarm",
+          "line": 741,
+          "anchor": "if (i >= 16 || QueenStorageB <= i)"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "DrawSwarm",
+          "line": 771,
+          "anchor": "SwarmYR[i] = SwarmXR[i] = 0;"
+        }
+      ],
       "mac_status": "branch-compared",
       "rng_sites": [
         {
@@ -998,7 +1193,36 @@
           "line": 774,
           "callee": "SRand1"
         }
-      ]
+      ],
+      "inferred_class": 3,
+      "win16": "Both colors use the count, sixteen and queen stock limits. Black resets take two S(16), red resets zero both coordinates. Each walk takes two S(3).",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "DrawSwarm",
+          "line": 878,
+          "anchor": "if (i >= 16 || QueenStorageB <= i)"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "DrawSwarm",
+          "line": 881,
+          "anchor": "SwarmXB[i] = SRand16() - 10;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "DrawSwarm",
+          "line": 899,
+          "anchor": "if (i >= 16 || QueenStorageR <= i)"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "DrawSwarm",
+          "line": 902,
+          "anchor": "SwarmYR[i] = SwarmXR[i] = 0;"
+        }
+      ],
+      "mac_summary": "Same resets and walks. The reviewed loops test swarm counts alone."
     },
     {
       "id": "yard-human-message",
@@ -1076,8 +1300,38 @@
       ],
       "measurement": "speech clock_fixture",
       "alternative": "Expire on a dedicated visual clock, or preserve DOS draw eligibility for save/UI replay.",
-      "citations": [],
-      "mac_status": "branch-compared"
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SendBoyMsg",
+          "line": 253,
+          "anchor": "BoyMsgCnt = MacTickCount() + 300L;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "DrawSimKid",
+          "line": 359,
+          "anchor": "if (GamePaused == GAME_RUNNING && MacTickCount() > BoyMsgCnt)"
+        }
+      ],
+      "mac_status": "branch-compared",
+      "inferred_class": 4,
+      "win16": "Message posting sets a 300-unit deadline. The running human painter clears the flag strictly after expiry.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SendBoyMsg",
+          "line": 255,
+          "anchor": "BoyMsgCnt = MacTickCount() + 300L;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "DrawSimKid",
+          "line": 524,
+          "anchor": "if (GamePaused == GAME_RUNNING && MacTickCount() > BoyMsgCnt)"
+        }
+      ],
+      "mac_summary": "Same draw-dependent expiry, with a frame >=200 path that can skip it."
     },
     {
       "id": "ribbons-and-colony-redraw",
@@ -1086,7 +1340,7 @@
         "rule"
       ],
       "execution_model": "ribbons-and-colony-redraw",
-      "dos": "Edit and map ribbons expire along their display paths. EditMessage computes TickCount()+(duration*3)/2. Strategic draw zeros saved ColonyUpdateFlag. No DOS behavioral reader of that flag was found.",
+      "dos": "Edit and map ribbons expire along their display paths. EditMessage computes TickCount()+(duration*3)/2 for nonnegative durations, otherwise stores 0x7fffffff. Strategic draw zeros saved ColonyUpdateFlag. No DOS behavioral reader of that flag was found.",
       "dependencies": "Map/edit/yard redraw and ribbon clocks. Colony flag is cleared in Draw_SimYard with mode>1. See main.yard-stamp for the mode 3 choice between full and ribbon-only refresh.",
       "functions": [
         "Draw_SimYard"
@@ -1152,8 +1406,50 @@
       ],
       "measurement": "clock_fixture",
       "alternative": "Keep dirty flags and ribbon clocks in presentation. A legacy serializer and logical redraw update can keep the DOS byte and expiry parity.",
-      "citations": [],
-      "mac_status": "partial"
+      "citations": [
+        {
+          "file": "src/ui/ribbon_messages.c",
+          "function": "EditMessage",
+          "line": 60,
+          "anchor": "editMessageRemoveTime = TickCount() + (duration * 3L) / 2L;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "Draw_SimYard",
+          "line": 650,
+          "anchor": "ColonyUpdateFlag = 0;"
+        }
+      ],
+      "mac_status": "partial",
+      "inferred_class": 4,
+      "win16": "Both ribbon painters use the map deadline to clear both pointers. Content drawing with flags & 2 and YardMode > 1 clears the colony flag.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/EditMessage-8baf42f177.c",
+          "function": "EditMessage",
+          "line": 28,
+          "anchor": "mapMessageRemoveTime = TickCount() + (duration * 3L) / 2L;"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "DrawRibbonMessage",
+          "line": 846,
+          "anchor": "if (TickCount() > mapMessageRemoveTime) {"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "DrawAnimYardMessage",
+          "line": 716,
+          "anchor": "if (TickCount() > mapMessageRemoveTime) {"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "win_DrawYardWindow",
+          "line": 391,
+          "anchor": "ColonyUpdateFlag = 0;"
+        }
+      ],
+      "mac_summary": "A dirty test controls unforced strategic painting. The flag clears before painting."
     },
     {
       "id": "view-commands",
@@ -1286,8 +1582,50 @@
       ],
       "measurement": null,
       "alternative": "Retain view choices as explicit inputs to game/tutorial rules and give paint only their results. Reproduce callbacks and ordering when verifying a DOS replay.",
-      "citations": [],
-      "mac_status": "partial"
+      "citations": [
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "SetMapPlaneLocation",
+          "line": 261,
+          "anchor": "MapPlane = plane;"
+        },
+        {
+          "file": "src/ui/map_window.c",
+          "function": "win_DrawMapWindow",
+          "line": 657,
+          "anchor": "MapToYard();"
+        }
+      ],
+      "mac_status": "partial",
+      "inferred_class": 4,
+      "win16": "Mode and plane setters update the logical view. Map painting can call MapToYard.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "SetMapPlaneLocation",
+          "line": 364,
+          "anchor": "MapPlane = plane;"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "SetMapModeAnt",
+          "line": 189,
+          "anchor": "MapMode = mode;"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "SetYardMode",
+          "line": 269,
+          "anchor": "YardMode = newMode;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c",
+          "function": "win_DrawMapWindow",
+          "line": 695,
+          "anchor": "MapToYard();"
+        }
+      ],
+      "mac_summary": "Key and scrollbar paths change the camera. Full gesture parity remains open."
     },
     {
       "id": "tutorial-observations",
@@ -1309,7 +1647,9 @@
         "GiveLesson"
       ],
       "win16_records": [
-        "tutorial-file"
+        "tutorial-file",
+        "GiveLesson",
+        "RunTutor"
       ],
       "win16_extra": [
         {
@@ -1686,8 +2026,44 @@
       ],
       "measurement": null,
       "alternative": "Map camera/gesture outcomes to explicit lesson observations, or keep the DOS polling and clock for exact progression. Auto-completion changes lesson sequencing and its state effects.",
-      "citations": [],
-      "mac_status": "partial"
+      "citations": [
+        {
+          "file": "src/simulation/tutorial.c",
+          "function": "LessonDone",
+          "line": 346,
+          "anchor": "case LESSON_SCROLL_SCREEN: if (MapPnt.y + MapPnt.x != LessonTemp || MacTickCount() > TimeTemp)"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "function": "GiveLesson",
+          "line": 255,
+          "anchor": "case LESSON_OPEN_HELP:"
+        }
+      ],
+      "mac_status": "partial",
+      "inferred_class": 1,
+      "win16": "The camera sum or timeout can satisfy the scroll check. GiveLesson increments past lesson 43 to the help-buttons dialog although the marker predicate remains.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+          "function": "LessonDone",
+          "line": 465,
+          "anchor": "case LESSON_SCROLL_SCREEN: if (MapPnt.y + MapPnt.x != LessonTemp || MacTickCount() > TimeTemp)"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+          "function": "LessonDone",
+          "line": 545,
+          "anchor": "case LESSON_OPEN_HELP: if (LessonTemp != 0)"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+          "function": "GiveLesson",
+          "line": 377,
+          "anchor": "++TutLesson;"
+        }
+      ],
+      "mac_summary": "Uses focus and camera tests and the lesson 43 marker wait."
     },
     {
       "id": "terrain-resource-setup",
@@ -1806,8 +2182,38 @@
       ],
       "measurement": null,
       "alternative": "Set terrain and Barrier as world state then select assets. Preserve initialization order and cached-selector semantics where exercising load or exact compatibility.",
-      "citations": [],
-      "mac_status": "branch-compared"
+      "citations": [
+        {
+          "file": "src/ui/edit_view.c",
+          "function": "edit_load_terrain_tiles",
+          "line": 205,
+          "anchor": "TERRAINset = set;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "function": "OverlayTileSet",
+          "line": 233,
+          "anchor": "Barrier = 0x90;"
+        }
+      ],
+      "mac_status": "branch-compared",
+      "inferred_class": 2,
+      "win16": "For type zero the loader receives 1 for house or 0 for yard, paired with barriers 0x90 and 0x50 respectively.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "OverlayTileSet",
+          "line": 348,
+          "anchor": "LoadTerrainTiles(1);"
+        },
+        {
+          "file": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+          "function": "OverlayTileSet",
+          "line": 352,
+          "anchor": "Barrier = 0x50;"
+        }
+      ],
+      "mac_summary": "Sets the selector to resource ID minus 1000 and the same barrier values before TILE lookup."
     },
     {
       "id": "cat-view-branch",
@@ -1817,7 +2223,7 @@
         "rule"
       ],
       "execution_model": "cat-view-branch",
-      "dos": "After the movement coin, one SRand64 draw can request sound 0x0d at level 5 and return on zero before the next SRand16 sit test and the distance chase test. The later sound on the already committed chase has a view gate but no draw. The spawn roll and cooldown are a separate rule.",
+      "dos": "After the movement coin, one SRand64 draw can request sound 0x0d at level 5 and return on zero before the next SRand16 sit test and the distance chase test. The later sound on the already committed chase has a view gate but no draw. The spawn roll and cooldown are a separate rule. Sitting requires a zero roll, CatCycle > 100, DogDir == 2 and BoyHere == 0. Remaining walkers with CatCycle > 50 and dog distance <= 0x960 chase.",
       "dependencies": "CatOn==1 and logical MapMode==0 && YardMode<2. The draw gate is evaluated even if no yard pixels repaint.",
       "functions": [
         "SimCat"
@@ -1894,7 +2300,20 @@
       ],
       "measurement": "yard cat-control ordinary cat_conditional_partition",
       "alternative": "Keep view-conditioned early return for exact replay. A view-independent meow interruption preserves a chosen conditional rate in both views. Cosmetic-only meows allow both later checks and change conditional state rates.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimCat",
+          "line": 892,
+          "anchor": "if (MapMode == 0 && YardMode < 2 && SRand64() == 0) {"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimCat",
+          "line": 896,
+          "anchor": "if (SRand16() == 0 && CatCycle > 100 && DogDir == 2 && BoyHere == 0) {"
+        }
+      ],
       "mac_status": "branch-compared",
       "rng_sites": [
         {
@@ -1912,7 +2331,30 @@
           "line": 896,
           "callee": "SRand16"
         }
-      ]
+      ],
+      "inferred_class": 5,
+      "win16": "After movement the same logical view admits S(64). Zero returns before the sit roll and chase test.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimCat",
+          "line": 895,
+          "anchor": "if (MapMode == 0 && YardMode < 2 && SRand64() == 0) {"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimCat",
+          "line": 897,
+          "anchor": "return;"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimCat",
+          "line": 899,
+          "anchor": "if (SRand16() == 0 && CatCycle > 100 && DogDir == 2 && BoyHere == 0) {"
+        }
+      ],
+      "mac_summary": "Retains both the view-gated draw and the early return."
     },
     {
       "id": "cat-clock",
@@ -1995,7 +2437,20 @@
       ],
       "measurement": "yard ordinary stocked",
       "alternative": "Keep absolute clock semantics including save/load epochs, or use elapsed active time or simulation steps. The latter alternatives change attempts per simulation step and post-pause behavior.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimCat",
+          "line": 923,
+          "anchor": "CatDelay = MacTickCount() + 600L;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimCat",
+          "line": 929,
+          "anchor": "if (SRand16() == 0 || GlobalKey == 0x8d) {"
+        }
+      ],
       "mac_status": "branch-compared",
       "rng_sites": [
         {
@@ -2003,7 +2458,30 @@
           "line": 929,
           "callee": "SRand16"
         }
-      ]
+      ],
+      "inferred_class": 2,
+      "win16": "Uses the same +600 post-chase and +200 retry deadlines with a strict comparison and S(16) before the key override.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimCat",
+          "line": 929,
+          "anchor": "CatDelay = MacTickCount() + 600L;"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimCat",
+          "line": 933,
+          "anchor": "if (MacTickCount() > CatDelay) {"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimCat",
+          "line": 935,
+          "anchor": "if (SRand16() == 0 || GlobalKey == 0x8d) {"
+        }
+      ],
+      "mac_summary": "Uses Toolbox ticks with the same offsets and strict test."
     },
     {
       "id": "bird-and-dog-audio",
@@ -2167,7 +2645,26 @@
       ],
       "measurement": "yard ordinary stocked",
       "alternative": "Use a separate audio RNG and timeline while keeping spatial audibility and similar request rates. Exact compatibility retains draw order including pre-gate rolls.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimBird",
+          "line": 831,
+          "anchor": "if (SRand2() == 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimDog",
+          "line": 989,
+          "anchor": "if (DogFrame >= 100 && DogFrame <= 103 && SRand1(6) == 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "MakeBark",
+          "line": 1046,
+          "anchor": "DogBarkDelay = MacTickCount() + SRand1(30) + 60;"
+        }
+      ],
       "mac_status": "branch-compared",
       "rng_sites": [
         {
@@ -2190,7 +2687,36 @@
           "line": 1046,
           "callee": "SRand1"
         }
-      ]
+      ],
+      "inferred_class": 3,
+      "win16": "Bird sound follows feeding under the view gate. Dog frames 100 through 103 can roll before the gate. Accepted barks store now + 60 + S(30).",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimBird",
+          "line": 833,
+          "anchor": "if (SRand2() == 0)"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimDog",
+          "line": 995,
+          "anchor": "if (DogFrame >= 100 && DogFrame <= 103 && SRand1(6) == 0)"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "MakeBark",
+          "line": 1039,
+          "anchor": "if (MapMode == 0 && YardMode < 2 && MacTickCount() > DogBarkDelay) {"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "MakeBark",
+          "line": 1052,
+          "anchor": "DogBarkDelay = MacTickCount() + SRand1(30) + 60;"
+        }
+      ],
+      "mac_summary": "Bird and bark admission correspond. The bark throttle uses Toolbox ticks."
     },
     {
       "id": "bird-clock",
@@ -2199,7 +2725,7 @@
         "rule"
       ],
       "execution_model": "bird-and-dog-audio",
-      "dos": "Exit sets BirdDelay=outer+30. Inactive now>BirdDelay sets outer+20, then checks patch x>=5, SRand2()==0, then positive swarm stock. Success sets flight coordinates with y=SRand64()+4. This order consumes the spawn coin before checking swarm stock.",
+      "dos": "Exit sets BirdDelay=outer+30. Inactive now>BirdDelay sets outer+20, then checks patch x>=5, SRand2()==0, then positive swarm stock. Success sets flight coordinates with y=SRand64()+4. This order consumes the spawn coin before checking swarm stock. Feeding removes (n+7)>>3 from each positive swarm and stored-queen count.",
       "dependencies": "Inactive bird uses a strict deadline polled at each yard step. Outer DOS count grows during pause and at every speed.",
       "functions": [
         "SimBird"
@@ -2274,7 +2800,20 @@
       ],
       "measurement": "yard ordinary stocked",
       "alternative": "Choose a specified clock with documented attempt rates, or reproduce each DOS outer pass and both offsets for exact replay.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimBird",
+          "line": 821,
+          "anchor": "SwarmCntB -= (SwarmCntB + 7) >> 3;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimBird",
+          "line": 837,
+          "anchor": "BirdDelay = main_iteration_count + 20L;"
+        }
+      ],
       "mac_status": "branch-compared",
       "rng_sites": [
         {
@@ -2287,7 +2826,36 @@
           "line": 844,
           "callee": "SRand64"
         }
-      ]
+      ],
+      "inferred_class": 2,
+      "win16": "The +30 exit and +20 idle checks use gameCycles, incremented on inner passes even without a step. The same stock reductions precede the sound coin.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimBird",
+          "line": 823,
+          "anchor": "SwarmCntB -= (SwarmCntB + 7) >> 3;"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimBird",
+          "line": 839,
+          "anchor": "BirdDelay = gameCycles + 20L;"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimBird",
+          "line": 840,
+          "anchor": "if (CurYardPnt.x >= 5 && SRand2() == 0 &&"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1633,
+          "anchor": "++gameCycles;"
+        }
+      ],
+      "mac_summary": "Both deadlines use Toolbox TickCount + 180. Patch, coin and stock checks retain their order."
     },
     {
       "id": "human-text-and-audio",
@@ -2505,7 +3073,26 @@
       ],
       "measurement": null,
       "alternative": "Separate speech-only rolls and audio refresh from human motion. Preserve shared motion rolls and event decisions. Maintain logical draw cadence if exact sound-request traces are needed.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimKidOutside",
+          "line": 307,
+          "anchor": "if (SRand1(900) == 0) {"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimKidInside",
+          "line": 715,
+          "anchor": "if (MapMode == 0 && YardMode < 2) {"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "DrawMower",
+          "line": 524,
+          "anchor": "if (GamePaused == GAME_RUNNING)"
+        }
+      ],
       "mac_status": "partial",
       "rng_sites": [
         {
@@ -2553,7 +3140,36 @@
           "line": 594,
           "callee": "SRand1"
         }
-      ]
+      ],
+      "inferred_class": 1,
+      "win16": "Outdoor rolls can change state and post speech. Indoor footsteps use the four view-gated cases. Running mower redraw requests sound in states 3 and 4.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimKidOutside",
+          "line": 309,
+          "anchor": "if (SRand1(900) == 0) {"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimKidOutside",
+          "line": 346,
+          "anchor": "if (SRand1(200) == 0) {"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimKidInside",
+          "line": 717,
+          "anchor": "if (MapMode == 0 && YardMode < 2) {"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "DrawMower",
+          "line": 670,
+          "anchor": "if (GamePaused == GAME_RUNNING)"
+        }
+      ],
+      "mac_summary": "Similar outdoor transitions and mower requests. Doorway frames use two effect IDs."
     },
     {
       "id": "in-step-sound-rng",
@@ -3021,7 +3637,38 @@
       ],
       "measurement": null,
       "alternative": "Keep action rules and put audio variance/deadlines on an independent stream, or preserve the DOS shared-roll order including no-op requests.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "function": "DoWater",
+          "line": 204,
+          "anchor": "if (SRand1(50) == 0)"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "function": "MoveSpider",
+          "line": 354,
+          "anchor": "if (EatCnt % 10 == 0 && SRand2())"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "function": "DoAntLions",
+          "line": 259,
+          "anchor": "if (SRand8() == 0)"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "DropWall",
+          "line": 209,
+          "anchor": "myBeginSound(SND_FOOD_OR_WALL_ACTION, SRand1(10000) + 2000, 0x7e);"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "ExpKillAnts",
+          "line": 499,
+          "anchor": "myBeginSound(SND_EXPERIMENT_KILL, SRand1(1000) + 0x278f, 0x7e);"
+        }
+      ],
       "mac_status": "partial",
       "rng_sites": [
         {
@@ -3059,7 +3706,54 @@
           "line": 499,
           "callee": "SRand1"
         }
-      ]
+      ],
+      "inferred_class": 3,
+      "win16": "Retains rain, feeding and burp rolls, the S(8) test for an empty hook, and randomized wall and kill arguments.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c",
+          "function": "DoWater",
+          "line": 201,
+          "anchor": "if (SRand1(50) == 0)"
+        },
+        {
+          "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+          "function": "MoveSpider",
+          "line": 369,
+          "anchor": "if (EatCnt % 10 == 0 && SRand2())"
+        },
+        {
+          "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+          "function": "MoveSpider",
+          "line": 375,
+          "anchor": "if (OptionStates[OPTION_SILLY_SOUNDS] && !SRand2())"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+          "function": "DoAntLions",
+          "line": 258,
+          "anchor": "if (SRand8() == 0)"
+        },
+        {
+          "file": "src/recovered/myBeginSoundSection.c",
+          "function": "myBeginSoundSection",
+          "line": 2,
+          "anchor": "void myBeginSoundSection(void)"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "DropWall",
+          "line": 224,
+          "anchor": "myBeginSound(SND_FOOD_OR_WALL_ACTION, SRand1(10000) + 2000, 0x7e);"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "ExpKillAnts",
+          "line": 517,
+          "anchor": "myBeginSound(SND_EXPERIMENT_KILL, SRand1(1000) + 0x278f, 0x7e);"
+        }
+      ],
+      "mac_summary": "Antlion admission requests an effect. Rain sound and flood admission can run indoors with active rain. Spider and tool argument draws remain."
     },
     {
       "id": "yellow-fight-animation",
@@ -3249,7 +3943,50 @@
       ],
       "measurement": "animations ordinary active_fight",
       "alternative": "Keep relevant terrain and marker operations in an explicit transaction, or replay the complete frame loop with DOS time, music completion and RNG order.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "YellowFight",
+          "line": 510,
+          "anchor": "type = GetWinner(MeType, pl[index]);"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "AnimYellowFight",
+          "line": 392,
+          "anchor": "if (kind != 0 && kind < 10 && OptionStates[1] != 0 && mySongIsDone())"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "AnimYellowFight",
+          "line": 395,
+          "anchor": "SetMap(plane, x, y, n + 0x38);"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "AnimYellowFight",
+          "line": 401,
+          "anchor": "MoveMyLife(plane, x, y, type, SRand8());"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "function": "SetLife",
+          "line": 372,
+          "anchor": "DigMyTile(plane, x, y);"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "AnimYellowFight",
+          "line": 371,
+          "anchor": "count = OptionStates[1] ? 0x40 : 0x20;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "AnimYellowFight",
+          "line": 384,
+          "anchor": "t = MacTickCount() + 6;"
+        }
+      ],
       "mac_status": "branch-compared",
       "rng_sites": [
         {
@@ -3267,7 +4004,54 @@
           "line": 401,
           "callee": "SRand8"
         }
-      ]
+      ],
+      "inferred_class": 5,
+      "win16": "Combat resolves before motion. Focus and music affect the budget. The song break precedes kind-2 tile writes and S(8) Life motion. Positive underground writes can dig.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "YellowFight",
+          "line": 499,
+          "anchor": "type = GetWinner(MeType, pl[index]);"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "AnimYellowFight",
+          "line": 353,
+          "anchor": "count = OptionStates[1] ? 0x40 : 0x20;"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "AnimYellowFight",
+          "line": 374,
+          "anchor": "if (kind != 0 && kind < 10 && OptionStates[1] != 0 && mySongIsDone())"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "AnimYellowFight",
+          "line": 377,
+          "anchor": "SetMap(plane, x, y, n + 0x38);"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "AnimYellowFight",
+          "line": 383,
+          "anchor": "MoveMyLife(plane, x, y, type, SRand8());"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "SetLife",
+          "line": 396,
+          "anchor": "DigMyTile(plane, x, y);"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "AnimYellowFight",
+          "line": 366,
+          "anchor": "t = MacTickCount() + 6;"
+        }
+      ],
+      "mac_summary": "Same budgets, song break, flicker, tile and Life operations. Directed DOS outcomes have no corresponding measurement here."
     },
     {
       "id": "yellow-insane-animation",
@@ -3277,7 +4061,7 @@
         "rule"
       ],
       "execution_model": "yellow-insane-animation",
-      "dos": "Foreground 32 frames, otherwise 8. Wait until Mac clock > previous deadline, then set now+3. At origin before the last frame, draw two RRand(7) offsets; otherwise target origin. A failed direction consumes SRand8. The original probes show that a positive Life write can excavate an eligible start cell or a queen's rotated tail cell, and can erase an occupied fallback destination's Life byte without a terrain change. Direct path selection rejects dirt.",
+      "dos": "Death causes 7 through 9 enter this animation. Foreground 32 frames, otherwise 8. Wait until Mac clock > previous deadline, then set now+3. At origin before the last frame, draw two RRand(7) offsets; otherwise target origin. A failed direction consumes SRand8. The original probes show that a positive Life write can excavate an eligible start cell or a queen's rotated tail cell, and can erase an occupied fallback destination's Life byte without a terrain change. Direct path selection rejects dirt.",
       "dependencies": "Blocking animation, front Edit window, clocks and destination/path conditions.",
       "functions": [
         "AnimYellowInsane",
@@ -3470,6 +4254,30 @@
           "file": "src/simulation/life_tiles.c",
           "line": 377,
           "anchor": "LifeR[x][y] = value;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "AnimYellowInsane",
+          "line": 451,
+          "anchor": "d = GetBestDir(plane, x, y, RRand(7) + x - 3, RRand(7) + y - 3);"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "AnimYellowInsane",
+          "line": 459,
+          "anchor": "MoveMyLife(plane, x, y, type, d);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 546,
+          "anchor": "if (cause >= 7 && cause < 10)"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "function": "SetMyLife",
+          "line": 562,
+          "anchor": "SetQueenTail(plane, x, y, dir, life);"
         }
       ],
       "mac_status": "branch-compared",
@@ -3484,7 +4292,60 @@
           "line": 458,
           "callee": "SRand8"
         }
-      ]
+      ],
+      "inferred_class": 5,
+      "win16": "Foreground and background budgets are 32 and 8. Two R(7) offsets and an S(8) fallback feed the advancing Life path, including dig-capable placement.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "AnimYellowInsane",
+          "line": 426,
+          "anchor": "if (win_IsWinInFront(WIN_EDIT))"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "AnimYellowInsane",
+          "line": 440,
+          "anchor": "d = GetBestDir(plane, x, y, RRand(7) + x - 3, RRand(7) + y - 3);"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "AnimYellowInsane",
+          "line": 447,
+          "anchor": "d = SRand8();"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "AnimYellowInsane",
+          "line": 448,
+          "anchor": "MoveMyLife(plane, x, y, type, d);"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "MoveMyLife",
+          "line": 605,
+          "anchor": "SetMyLife(plane == 0 ? 1 : plane, x, y, type, dir, 0xff);"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "SetLife",
+          "line": 403,
+          "anchor": "DigMyTile(plane, x, y);"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 632,
+          "anchor": "if (cause >= 7 && cause < 10)"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "SetMyLife",
+          "line": 588,
+          "anchor": "SetQueenTail(plane, x, y, dir, life);"
+        }
+      ],
+      "mac_summary": "Uses QuickDraw Random for the offsets, with the same focus split and S fallback."
     },
     {
       "id": "birth-animation",
@@ -3494,7 +4355,7 @@
         "rule"
       ],
       "execution_model": "birth-animation",
-      "dos": "Set MeMode=0 and pass through egg/Life values 2..7, set MeNestStarted and health 100, then replace the marker or make a queen and adjust caste/pop counters. Each frame draws before its wait (MacTickCount()+10). Music/event waits and synchronous redraw decide elapsed time and indirect S use. Effects option is restored before egg sound.",
+      "dos": "Set MeMode=0 and pass through egg/Life values 2..7, set MeNestStarted and health 100, then replace the marker or make a queen and adjust caste/pop counters. Each frame draws before its wait (MacTickCount()+10). Music/event waits and synchronous redraw decide elapsed time and indirect S use. Effects option is restored before egg sound. Founding requires black nest depth >= 3. The worker starts two tiles behind the initial direction. Queen and worker slots increase, reproductive slot 4 decreases and population increases.",
       "dependencies": "Birth mode, plane, effects option, music completion, event waits, camera and draw eligibility.",
       "functions": [
         "YellowBirth",
@@ -3510,7 +4371,9 @@
         "FixExitMapR",
         "HoleBorder"
       ],
-      "win16_records": [],
+      "win16_records": [
+        "YellowCommand"
+      ],
       "win16_extra": [
         {
           "entry": "_YellowBirth",
@@ -3748,8 +4611,104 @@
       ],
       "measurement": "animations active_birth",
       "alternative": "Keep the state transaction and use an asynchronous visual depiction, or reproduce all DOS intermediate writes/waits for replay.",
-      "citations": [],
-      "mac_status": "branch-compared"
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowBirth",
+          "line": 429,
+          "anchor": "MeNestStarted = 1;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowBirth",
+          "line": 439,
+          "anchor": "SetLife(MePlane, x, y, i);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowCommand",
+          "line": 1078,
+          "anchor": "if (MePlane == 2 && MeLocY >= 3) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowCommand",
+          "line": 1080,
+          "anchor": "YellowBirth(MePlane, MeLocX + Dx8[MeDir ^ 4] * 2,"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowBirth",
+          "line": 455,
+          "anchor": "CastePopB[5]++;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowBirth",
+          "line": 463,
+          "anchor": "CastePopB[4]--;"
+        }
+      ],
+      "mac_status": "branch-compared",
+      "inferred_class": 1,
+      "win16": "StopSimulation and RestartSimulation bracket the egg, replacement or founding sequence, including player and Life writes. The founding guard, offset and caste changes match.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowBirth",
+          "line": 478,
+          "anchor": "StopSimulation();"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowBirth",
+          "line": 509,
+          "anchor": "MeNestStarted = 1;"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowBirth",
+          "line": 519,
+          "anchor": "SetLife(MePlane, x, y, i);"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowBirth",
+          "line": 540,
+          "anchor": "SetMyLife(MePlane, x, y, type, MeDir ^ 4, 0xff);"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowBirth",
+          "line": 560,
+          "anchor": "RestartSimulation();"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowCommand",
+          "line": 1209,
+          "anchor": "if (MePlane == 2 && MeLocY >= 3) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowCommand",
+          "line": 1211,
+          "anchor": "YellowBirth(MePlane, MeLocX + Dx8[MeDir ^ 4] * 2,"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowBirth",
+          "line": 535,
+          "anchor": "CastePopB[5]++;"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowBirth",
+          "line": 543,
+          "anchor": "CastePopB[4]--;"
+        }
+      ],
+      "mac_summary": "Retains egg stages and population changes. Omits the PC initial delay of 45 and the per-frame event break."
     },
     {
       "id": "modal-rng",
@@ -4051,7 +5010,26 @@
       "intent": null,
       "measurement": null,
       "alternative": "Use a visual/audio stream and preserve the death and end transitions. Reproduce modal admission and S draws to match original traces.",
-      "citations": [],
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 551,
+          "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "function": "SpiderDialog",
+          "line": 642,
+          "anchor": "frame = SRand1(2) ? STR_DEATH_SPIDER_VENOM : STR_DEATH_SPIDER_DRAINED;"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "function": "EndGameDialog",
+          "line": 589,
+          "anchor": "myBeginSong(SRand2() + SONG_ANT_THEME_BASE, 0x7e);"
+        }
+      ],
       "mac_status": "branch-compared",
       "rng_sites": [
         {
@@ -4104,7 +5082,36 @@
           "line": 604,
           "callee": "SRand1"
         }
-      ]
+      ],
+      "inferred_class": 3,
+      "win16": "Retains death song S(5), spider text S(2) and the first observed completion theme draw during native dialog handling.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 637,
+          "anchor": "myBeginSong(SRand1(5) + SONG_DEATH_VARIATION_BASE, 0x7e);"
+        },
+        {
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "function": "SpiderDialog",
+          "line": 742,
+          "anchor": "message = SRand1(2) ? STR_DEATH_SPIDER_VENOM : STR_DEATH_SPIDER_DRAINED;"
+        },
+        {
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "function": "EndGameDialog",
+          "line": 678,
+          "anchor": "if (mySongIsDone() && !played) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "function": "EndGameDialog",
+          "line": 680,
+          "anchor": "myBeginSong(SRand2() + SONG_ANT_THEME_BASE, 0x7e);"
+        }
+      ],
+      "mac_summary": "Corresponding death song, spider panel and first-completion draws."
     },
     {
       "id": "full-game-payoff-view",
@@ -4329,8 +5336,50 @@
       ],
       "measurement": null,
       "alternative": "Use a passive victory scene, or reproduce logical view changes and their redraws before the end dialog for exact compatibility.",
-      "citations": [],
-      "mac_status": "branch-compared"
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimColonies",
+          "line": 1301,
+          "anchor": "DrawSimPayoff();"
+        },
+        {
+          "file": "src/ui/intro_credits.c",
+          "function": "DrawSimPayoff",
+          "line": 76,
+          "anchor": "SetMapPlane(MAP_PLANE_YARD);"
+        }
+      ],
+      "mac_status": "branch-compared",
+      "inferred_class": 4,
+      "win16": "After victory, forces graphical Yard and plane zero as needed, redraws and starts a timed sequence with a 600-unit limit.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimColonies",
+          "line": 1307,
+          "anchor": "DrawSimPayoff();"
+        },
+        {
+          "file": "src/recovered/tu_simant_CDA8_D3E2_DrawSimPayoff_3_reviewed-6be4381d12.c",
+          "function": "DrawSimPayoff",
+          "line": 85,
+          "anchor": "SetYardMode(0);"
+        },
+        {
+          "file": "src/recovered/tu_simant_CDA8_D3E2_DrawSimPayoff_3_reviewed-6be4381d12.c",
+          "function": "DrawSimPayoff",
+          "line": 87,
+          "anchor": "SetMapPlane(0);"
+        },
+        {
+          "file": "src/recovered/tu_simant_CDA8_D3E2_DrawSimPayoff_3_reviewed-6be4381d12.c",
+          "function": "DrawSimPayoff",
+          "line": 98,
+          "anchor": "deadline = MacTickCount() + 0x258L;"
+        }
+      ],
+      "mac_summary": "Also forces Yard. The exit sweep adds an S(8) draw per 16-pixel cell."
     },
     {
       "id": "music-service-and-irq",
@@ -4504,8 +5553,56 @@
       ],
       "measurement": "animations clock_fixture",
       "alternative": "Give sound its own timeline. For exact compatibility expose logical completion and clock values to modal frame admissions.",
-      "citations": [],
-      "mac_status": "partial"
+      "citations": [
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "function": "TryAntTheme",
+          "line": 704,
+          "anchor": "if (TickCount() >= LastThemeTime + 0x1c20) {"
+        },
+        {
+          "file": "src/sound/game_interface.c",
+          "function": "mySongIsDone",
+          "line": 121,
+          "anchor": "int far mySongIsDone(void)"
+        },
+        {
+          "file": "src/sound/game_interface.c",
+          "function": "mySongIsDone",
+          "line": 123,
+          "anchor": "if (snd_interface_initialized && OptionStates[OPTION_MUSIC])"
+        }
+      ],
+      "mac_status": "partial",
+      "inferred_class": 4,
+      "win16": "Same inclusive 7200 threshold and three-theme rotation. Completion comes from native playback status or a fallback.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c",
+          "function": "TryAntTheme",
+          "line": 697,
+          "anchor": "if (TickCount() >= LastThemeTime + 0x1c20) {"
+        },
+        {
+          "file": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c",
+          "function": "TryAntTheme",
+          "line": 699,
+          "anchor": "if (++LastThemeSong > THEME_VARIANT_LAST)"
+        },
+        {
+          "file": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+          "function": "mySongIsDone",
+          "line": 1020,
+          "anchor": "int far mySongIsDone(void)"
+        },
+        {
+          "file": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+          "function": "mySongIsDone",
+          "line": 1022,
+          "anchor": "if (snd_interface_initialized && songsOnFlag)"
+        }
+      ],
+      "mac_summary": "Theme rotation uses Toolbox ticks. Completion can affect fight and result paths."
     },
     {
       "id": "input-and-controls",
@@ -4527,7 +5624,11 @@
       "win16_records": [
         "pause-and-speed",
         "mouse-activation",
-        "events-and-capture"
+        "events-and-capture",
+        "processEdit",
+        "MapAreaEvent",
+        "AntMenu",
+        "YellowCommand"
       ],
       "win16_extra": [],
       "mac": [
@@ -4843,8 +5944,62 @@
       ],
       "measurement": null,
       "alternative": "Record semantic commands and quantized control values. Preserve DOS click timing, held-drag phase and pause exceptions if matching original command admission and subsequent replay.",
-      "citations": [],
-      "mac_status": "partial"
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "processEdit",
+          "line": 98,
+          "anchor": "if (win_GetEvent(&ev) == 1 && (ev.modifiers & EVENT_MOD_DOUBLE_CLICK_MASK) && ev.code == ePtr->code) {"
+        },
+        {
+          "file": "src/ui/colony_controls.c",
+          "function": "ProcCasteEvent",
+          "line": 215,
+          "anchor": "cvtLevels2IdealCaste(IdealCaste);"
+        },
+        {
+          "file": "src/ui/colony_controls.c",
+          "function": "ProcModeEvent",
+          "line": 286,
+          "anchor": "_fmemcpy(&modeSetLevels[modeSet], &modeLevels, 6);"
+        }
+      ],
+      "mac_status": "partial",
+      "inferred_class": 1,
+      "win16": "Uses the event double-click bit. The six-tick wait omits the DOS second-event poll. Shift can suppress held menus. Dragging still writes allocation values.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "processEdit",
+          "line": 163,
+          "anchor": "shift = (ePtr->modifiers & EVENT_MOD_DOUBLE_CLICK_MASK) != 0;"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "processEdit",
+          "line": 166,
+          "anchor": "t = TickCount() + 6;"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "processEdit",
+          "line": 181,
+          "anchor": "if (myButton() == 1 && !(GetAsyncKeyState(VK_SHIFT) & 0x8000)) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_B324_InitTriVars_20_reviewed-054a2bf6ee.c",
+          "function": "ProcCasteEvent",
+          "line": 323,
+          "anchor": "cvtLevels2IdealCaste(IdealCaste);"
+        },
+        {
+          "file": "src/recovered/tu_simant_B324_InitTriVars_20_reviewed-054a2bf6ee.c",
+          "function": "ProcModeEvent",
+          "line": 396,
+          "anchor": "modeSetLevels[modeSet] = modeLevels;"
+        }
+      ],
+      "mac_summary": "Pause exceptions and tool exits are attested. Full coordinate and drag equivalence remains open."
     },
     {
       "id": "redraw-clock",
@@ -4969,6 +6124,18 @@
           "file": "src/startup/main.c",
           "line": 135,
           "anchor": "main_iteration_count++;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "function": "main",
+          "line": 142,
+          "anchor": "if (GameSpeed != 3 || (main_cycle_phase & 3) == 0) {"
+        },
+        {
+          "file": "src/startup/main.c",
+          "function": "main",
+          "line": 157,
+          "anchor": "if (WaitedEnough(&stamp, 0x48) || YardMode <= 2)"
         }
       ],
       "mac_status": "branch-compared",
@@ -4980,7 +6147,36 @@
         "wait-and-dispatch",
         "speeds",
         "pause"
-      ]
+      ],
+      "inferred_class": 4,
+      "win16": "Local timer credits admit steps. Non-iconic inactive updates use a one-in-eight phase. Fast and Ultra refresh on even and fourth phases. Yard throttling includes mode 2.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1642,
+          "anchor": "if ((SpeedDelayVals[GameSpeed] == -1 || SpeedDelayVals[GameSpeed] == 0 || timerCallCount >= SpeedDelayVals[GameSpeed]) && !simulating) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1651,
+          "anchor": "(activeAppFlag || (!(redrawCount & 7) && !activeAppFlag)))"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "UpdateWindows",
+          "line": 1540,
+          "anchor": "(GameSpeed == 2 && !(UDcntr & 1)) ||"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "UpdateWindows",
+          "line": 1556,
+          "anchor": "if (!WaitedEnough(&updateStamp, 0x48) && YardMode >= 2) {"
+        }
+      ],
+      "mac_summary": "Uses visible regions and the Ultra mask. No extra DOS-style pump outside the redraw block."
     },
     {
       "id": "score-dialog",
@@ -5195,7 +6391,8 @@
         {
           "file": "src/ui/scenario_dialogs.c",
           "line": 285,
-          "anchor": "OverallScore = CalcScore(scores);"
+          "anchor": "OverallScore = CalcScore(scores);",
+          "function": "ScoreDialog"
         },
         {
           "file": "src/ui/history_window.c",
@@ -5208,7 +6405,24 @@
           "anchor": "{ 4, 1, (void far *)&OverallScore },"
         }
       ],
-      "mac_status": "branch-compared"
+      "mac_status": "branch-compared",
+      "inferred_class": 4,
+      "win16": "The score dialog stores OverallScore. The result window separately calculates a local score.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "function": "ScoreDialog",
+          "line": 316,
+          "anchor": "OverallScore = CalcScore(scores);"
+        },
+        {
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "function": "win_DrawEndGameWindow",
+          "line": 631,
+          "anchor": "score = CalcScore(scores);"
+        }
+      ],
+      "mac_summary": "Caches the score and includes it in the save. The result path calculates a separate score."
     },
     {
       "id": "outcome-commands",
@@ -5223,7 +6437,8 @@
       "win16_records": [
         "load-state",
         "file-picker",
-        "save-records"
+        "save-records",
+        "NewGame"
       ],
       "win16_extra": [],
       "mac": [
@@ -5384,7 +6599,8 @@
         {
           "file": "src/ui/scenario_dialogs.c",
           "line": 592,
-          "anchor": "if (NewGame(0) < 0)"
+          "anchor": "if (NewGame(0) < 0)",
+          "function": "EndGameDialog"
         }
       ],
       "mac_status": "branch-compared",
@@ -5393,7 +6609,24 @@
         "session-reset",
         "patch-seeds"
       ],
-      "graph_scope": "All graph-resolved RNG and SaveRec endpoints behind these two explicit session commands inherit this record, with each called routine and its target preserved in the generated coverage report."
+      "graph_scope": "All graph-resolved RNG and SaveRec endpoints behind these two explicit session commands inherit this record, with each called routine and its target preserved in the generated coverage report.",
+      "inferred_class": 1,
+      "win16": "NewGame follows dialog cleanup. A negative result triggers cleanup and a posted quit.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "function": "EndGameDialog",
+          "line": 691,
+          "anchor": "if (NewGame(0) < 0) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "function": "EndGameDialog",
+          "line": 693,
+          "anchor": "PostQuitMessage(0);"
+        }
+      ],
+      "mac_summary": "The scenario chooser can start fresh, load with retry or exit."
     }
   ],
   "edge_cases": [
@@ -5463,6 +6696,2488 @@
           "anchor": "{ 2, 1, (void far *)&ColonyUpdateFlag },"
         }
       ]
+    }
+  ],
+  "inferred_classes": {
+    "1": "Intentional gameplay mechanic",
+    "2": "Simulation operation gated by presentation or host scheduling",
+    "3": "Cosmetic operation affecting gameplay through shared random draws",
+    "4": "Platform scheduling or implementation artifact",
+    "5": "Ambiguous intent or reachability"
+  },
+  "additional_effects": [
+    {
+      "id": "crossing-command",
+      "title": "Movement completion at a nest crossing",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "After EnterNest or ExitNest, an exact old-plane tile goal forces result -1 via moved if the new plane differs from MapPlane. Equality instead branches to done. With result zero, the goal plane mismatch prevents ordinary arrival and returns before ResetYellowVars and the later house hazard test. A goal on another plane already branches to done. The comparison itself draws no random number.",
+      "dependencies": "Movement enabled, exact old-plane crossing goal, destination plane and displayed plane. Ordinary gesture reach and additional paused steps are unmeasured.",
+      "functions": [
+        "DoAntMoveY",
+        "EnterNest",
+        "ExitNest",
+        "ResetYellowVars",
+        "SetGoalsY"
+      ],
+      "win16_records": [
+        "EnterNest"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 205,
+          "anchor": "|| MePlane == MapPlane)"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 218,
+          "anchor": "|| MePlane == MapPlane)"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 243,
+          "anchor": "if (result == 0 && MeGoalPlane == MePlane && MeGoalX == MeLocX"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 246,
+          "anchor": "if (result == 0)"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 265,
+          "anchor": "ResetYellowVars(MePlane, MeLocX, MeLocY);"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 266,
+          "anchor": "if (TERRAINset != 0 && MePlane == 1) {"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "EnterNest",
+          "line": 562,
+          "anchor": "MePlane = 2;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "ExitNest",
+          "line": 636,
+          "anchor": "SetMyLife(MePlane = 1, MeLocX, MeLocY, MeType, MeDir, 0xff);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "ResetYellowVars",
+          "line": 331,
+          "anchor": "MeMoveMe = 0;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "SetGoalsY",
+          "line": 347,
+          "anchor": "MeGoalPlane = plane;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 239,
+          "anchor": "result = -1;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 268,
+          "anchor": "if (tile == 0x76 || tile == 0x78)"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "DoAntMoveY",
+        "EnterNest",
+        "ExitNest"
+      ],
+      "inferred_class": 5,
+      "win16": "Both crossings test the destination against MapPlane before tracking. The zero-result path can retain the old goal and movement and skip the subsequent house tile check.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "DoAntMoveY",
+          "line": 187,
+          "anchor": "|| MePlane == MapPlane)"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "DoAntMoveY",
+          "line": 200,
+          "anchor": "|| MePlane == MapPlane)"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "DoAntMoveY",
+          "line": 225,
+          "anchor": "if (result == 0 && MeGoalPlane == MePlane && MeGoalX == MeLocX"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "DoAntMoveY",
+          "line": 228,
+          "anchor": "if (result == 0)"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "DoAntMoveY",
+          "line": 247,
+          "anchor": "ResetYellowVars(MePlane, MeLocX, MeLocY);"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "DoAntMoveY",
+          "line": 248,
+          "anchor": "if (TERRAINset != 0 && MePlane == 1) {"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "EnterNest",
+          "line": 546,
+          "anchor": "MePlane = 2;"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "ExitNest",
+          "line": 617,
+          "anchor": "SetMyLife(MePlane = 1, MeLocX, MeLocY, MeType, MeDir, 0xff);"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "ResetYellowVars",
+          "line": 407,
+          "anchor": "MeMoveMe = 0;"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "SetGoalsY",
+          "line": 423,
+          "anchor": "MeGoalPlane = plane;"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "DoAntMoveY",
+          "line": 221,
+          "anchor": "result = -1;"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "DoAntMoveY",
+          "line": 250,
+          "anchor": "if (tile == 0x76 || tile == 0x78)"
+        }
+      ],
+      "mac_summary": "The crossing and command paths correspond. The exact displayed-plane predicate remains unverified."
+    },
+    {
+      "id": "pause-walk-and-tools",
+      "title": "Walking during pause and modal tools",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "main admits a full DoAntSim while paused if MeMoveMe is nonzero and CurGameTool < 10. Exchange (10) and targeting (11) save pause, select a tool and pause. Closing restores prior pause. Unpausing exits these tools.",
+      "dependencies": "Movement, pause, active tool and host step admission.",
+      "functions": [
+        "main",
+        "SetPause",
+        "TargetAnt",
+        "EndTargetMode",
+        "StartLifeTransfer",
+        "EndLifeTransferMode"
+      ],
+      "win16_records": [
+        "pause-and-speed",
+        "timer-callback",
+        "YellowDeath"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "function": "main",
+          "line": 138,
+          "anchor": "if (GamePaused == 0 || (MeMoveMe != 0 && CurGameTool < 10)) {"
+        },
+        {
+          "file": "src/startup/main.c",
+          "function": "main",
+          "line": 140,
+          "anchor": "DoAntSim();"
+        },
+        {
+          "file": "src/ui/game_menu.c",
+          "function": "SetPause",
+          "line": 60,
+          "anchor": "EndLifeTransferMode();"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "function": "TargetAnt",
+          "line": 602,
+          "anchor": "SaveGamePaused = GamePaused;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "function": "EndTargetMode",
+          "line": 612,
+          "anchor": "PauseGame(SaveGamePaused);"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "function": "StartLifeTransfer",
+          "line": 623,
+          "anchor": "SaveGamePaused = GamePaused;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "function": "EndLifeTransferMode",
+          "line": 633,
+          "anchor": "PauseGame(SaveGamePaused);"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "step-admission"
+      ],
+      "mac_effects": [
+        "input-and-controls"
+      ],
+      "inferred_class": 1,
+      "win16": "The same pause exception applies on the local timer path, subject to credit and reentry checks. Both tools save and restore pause.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1641,
+          "anchor": "} else if (!GamePaused || (MeMoveMe && CurGameTool < 10)) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1645,
+          "anchor": "DoAntSim();"
+        },
+        {
+          "file": "src/recovered/tu_simant_4C24_SetMenuEntries_5_reviewed-8594d04b1e.c",
+          "function": "SetPause",
+          "line": 77,
+          "anchor": "EndLifeTransferMode();"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "TargetAnt",
+          "line": 628,
+          "anchor": "SaveGamePaused = GamePaused;"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "EndTargetMode",
+          "line": 638,
+          "anchor": "PauseGame(SaveGamePaused);"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "StartLifeTransfer",
+          "line": 649,
+          "anchor": "SaveGamePaused = GamePaused;"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "EndLifeTransferMode",
+          "line": 659,
+          "anchor": "PauseGame(SaveGamePaused);"
+        }
+      ],
+      "mac_summary": "The step exception and tool transitions match, including unpause dispatch."
+    },
+    {
+      "id": "patch-and-flight",
+      "title": "Mating, queen placement and patch transfer",
+      "kind": [
+        "rule",
+        "stream"
+      ],
+      "execution_model": null,
+      "dos": "Full Game mating sets FlyAwayB to 200 if caste slots 3+4 less one for player type 0x40 or 0x20 are positive. Each placement in the clipped +/-3 rectangle spends one stored queen and increments patch population and BColoniesStarted. Losing Yard foreground exits. Transfer requires a different patch, Full Game, ColonyTotalBlack > 1 or BpopT > 1, and black population there or an unstarted 0x40 player. It sets the active patch, clears both queen and swarm counts and calls RandWorld with destination seed and populations.",
+      "dependencies": "Active patch versus selection, player type, populations, stock and Yard foreground.",
+      "functions": [
+        "ProcYardEvent",
+        "PlaceQueenInYard",
+        "XferPatch"
+      ],
+      "win16_records": [
+        "RandWorld"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "ProcYardEvent",
+          "line": 116,
+          "anchor": "n = CastePopB[3] + CastePopB[4];"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "ProcYardEvent",
+          "line": 123,
+          "anchor": "FlyAwayB = 200;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "PlaceQueenInYard",
+          "line": 553,
+          "anchor": "r.left = CurYardPnt.x - 3;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "PlaceQueenInYard",
+          "line": 584,
+          "anchor": "if (!win_IsWinInFront(WIN_YARD))"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "PlaceQueenInYard",
+          "line": 617,
+          "anchor": "if (r.left <= x && r.right >= x && y >= r.top && y <= r.bottom) {"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "PlaceQueenInYard",
+          "line": 619,
+          "anchor": "QueenStorageB--;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "XferPatch",
+          "line": 480,
+          "anchor": "} else if (ColonyTotalBlack <= 1 && BpopT <= 1) {"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "XferPatch",
+          "line": 483,
+          "anchor": "} else if (YMapPopB[x][y] < 1 && (MeType != 0x40 || MeNestStarted != 0)) {"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "XferPatch",
+          "line": 498,
+          "anchor": "RandWorld(YMapSeeds[y][x], YMapPopB[x][y], YMapPopR[x][y], x, y);"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "YardArea",
+          "line": 990,
+          "anchor": "XferPatch();"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "XferPatch",
+          "line": 488,
+          "anchor": "CurYardPnt.x = x;"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "XferPatch",
+          "line": 492,
+          "anchor": "QueenStorageB = 0;"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "MakeMap",
+        "SimColonies"
+      ],
+      "mac_effects": [
+        "in-step-sound-rng"
+      ],
+      "inferred_class": 1,
+      "win16": "Same mating, placement and transfer tests. Manual placement explicitly stops simulation during selection. Both PCs allow a placement within the rectangle even on the current patch.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "ProcYardEvent",
+          "line": 194,
+          "anchor": "n = CastePopB[3] + CastePopB[4];"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "ProcYardEvent",
+          "line": 201,
+          "anchor": "FlyAwayB = 200;"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "PlaceQueenInYard",
+          "line": 724,
+          "anchor": "r.left = CurYardPnt.x - 3;"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "PlaceQueenInYard",
+          "line": 744,
+          "anchor": "StopSimulation();"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "PlaceQueenInYard",
+          "line": 758,
+          "anchor": "if (!win_IsWinInFront(WIN_YARD))"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "PlaceQueenInYard",
+          "line": 792,
+          "anchor": "if (r.left <= x && r.right >= x && y >= r.top && y <= r.bottom) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "PlaceQueenInYard",
+          "line": 794,
+          "anchor": "QueenStorageB--;"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "XferPatch",
+          "line": 648,
+          "anchor": "} else if (ColonyTotalBlack <= 1 && BpopT <= 1) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "XferPatch",
+          "line": 651,
+          "anchor": "} else if (YMapPopB[x][y] < 1 && (MeType != 0x40 || MeNestStarted != 0)) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "XferPatch",
+          "line": 666,
+          "anchor": "RandWorld(YMapSeeds[y][x], YMapPopB[x][y], YMapPopR[x][y], x, y);"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "YardArea",
+          "line": 1075,
+          "anchor": "XferPatch();"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "XferPatch",
+          "line": 656,
+          "anchor": "CurYardPnt.x = x;"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "XferPatch",
+          "line": 660,
+          "anchor": "QueenStorageB = 0;"
+        }
+      ],
+      "mac_summary": "Patch generation and a population-guarded transfer are attested. Full placement and flight gesture equivalence remains open."
+    },
+    {
+      "id": "death-and-relocation",
+      "title": "Death replacement and colony relocation",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "Death releases followers and clears active alarm deposition. Search descending black nest slots for values 1 through 7, then descending black nest, surface and red nest slots for values 8 through 0x67. Consume the selected slot for birth or an existing body. Without one, Quick loses. Full loses below two black colonies, otherwise SpecialXfer zeros local black population and waits for an occupied black patch.",
+      "dependencies": "Death cause, available bodies and eggs, game type, colonies and relocation input.",
+      "functions": [
+        "YellowDeath",
+        "SpecialXfer"
+      ],
+      "win16_records": [
+        "YellowDeath"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 629,
+          "anchor": "if (t != 0 && t < 8) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 641,
+          "anchor": "if (t != 0 && t > 7 && t < 0x68) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 655,
+          "anchor": "if (t != 0 && t > 7 && t < 0x68) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 669,
+          "anchor": "if (t != 0 && t > 7 && t < 0x68) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 685,
+          "anchor": "if (ColonyTotalBlack < 2) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 691,
+          "anchor": "SpecialXfer();"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "SpecialXfer",
+          "line": 737,
+          "anchor": "YMapPopB[CurYardPnt[0]][CurYardPnt[1]] = 0;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "SpecialXfer",
+          "line": 767,
+          "anchor": "if (YMapPopB[x][y]) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowDeath",
+          "line": 622,
+          "anchor": "UnRecruit(1);"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_effects": [
+        "birth-animation"
+      ],
+      "inferred_class": 1,
+      "win16": "On entry the routine stops simulation and ends an active transfer or targeting tool. Same descending replacement priority and loss thresholds. With no replacement YellowDeath calls RestartSimulation before choosing loss or relocation. SpecialXfer captures input.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 616,
+          "anchor": "StopSimulation();"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 715,
+          "anchor": "if (t != 0 && t < 8) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 727,
+          "anchor": "if (t != 0 && t > 7 && t < 0x68) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 741,
+          "anchor": "if (t != 0 && t > 7 && t < 0x68) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 755,
+          "anchor": "if (t != 0 && t > 7 && t < 0x68) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 766,
+          "anchor": "RestartSimulation();"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 772,
+          "anchor": "if (ColonyTotalBlack < 2) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 778,
+          "anchor": "SpecialXfer();"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "SpecialXfer",
+          "line": 826,
+          "anchor": "YMapPopB[CurYardPnt[0]][CurYardPnt[1]] = 0;"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "SpecialXfer",
+          "line": 832,
+          "anchor": "MySetCapture(win_hwnd[25]);"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "SpecialXfer",
+          "line": 851,
+          "anchor": "if (YMapPopB[x][y]) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 617,
+          "anchor": "if (CurGameTool == GAME_TOOL_LIFE_TRANSFER)"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowDeath",
+          "line": 620,
+          "anchor": "EndTargetMode();"
+        }
+      ],
+      "mac_summary": "The replacement birth path is attested. Full relocation handling remains open."
+    },
+    {
+      "id": "experimental-stroke",
+      "title": "Experimental tool sampling",
+      "kind": [
+        "rule",
+        "stream"
+      ],
+      "execution_model": null,
+      "dos": "With nonzero MapPlane the initial valid tile and changed valid tiles apply the tool. Each held poll advances main_cycle_phase. Tools >= EXP_TOOL_SCENT also apply once per valid poll, including stationary samples. Wall removal and unconnected addition can draw S(16) and S(3) respectively. Ant addition uses 16+S(8). Food scatter takes twenty S(9) pairs, eligible removal S(8). Kill takes eight trials, with S(9) pairs and randomized audio for scatter or a repeated fixed tile for single kill.",
+      "dependencies": "Held input, foreground Map or Edit, tile validity, modifier, tool and submode.",
+      "functions": [
+        "processExp",
+        "DropWall",
+        "ExpAddAnt",
+        "ExpAddFood",
+        "IncFoodHere",
+        "ExpKillAnts"
+      ],
+      "win16_records": [
+        "processExp",
+        "DoTool",
+        "ExpDig",
+        "ExpAddAnt",
+        "ExpIncSmell",
+        "ExpKillAnts",
+        "IncFoodHere"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "processExp",
+          "line": 59,
+          "anchor": "if (MapPlane) {"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "processExp",
+          "line": 68,
+          "anchor": "main_cycle_phase++;"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "processExp",
+          "line": 84,
+          "anchor": "DoTool(x, y);"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "processExp",
+          "line": 86,
+          "anchor": "if (CurExpTool >= EXP_TOOL_SCENT && IsValidLocation(MapPlane, nx, ny)) {"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "DropWall",
+          "line": 197,
+          "anchor": "if (*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 8) {"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "DropWall",
+          "line": 208,
+          "anchor": "MapA[x][y] = SRand1(3) + 0x51;"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "ExpAddAnt",
+          "line": 371,
+          "anchor": "amt = SRand1(8) + 16;"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "ExpAddFood",
+          "line": 424,
+          "anchor": "for (i = 0; i < 20; i++) {"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "ExpAddFood",
+          "line": 425,
+          "anchor": "fx = SRand1(9) + x - 4;"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "IncFoodHere",
+          "line": 572,
+          "anchor": "v = SRand1(8);"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "ExpKillAnts",
+          "line": 491,
+          "anchor": "for (i = 0; i < 8; i++) {"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "function": "ExpKillAnts",
+          "line": 497,
+          "anchor": "kx = SRand1(9) + x - 4;"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_effects": [
+        "in-step-sound-rng"
+      ],
+      "inferred_class": 1,
+      "win16": "Retains repeated valid samples and draw counts. No initial plane-zero guard in processExp. Uses client coordinates and UDcntr. The wall tool also admits plane zero and checks Control for removal.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "processExp",
+          "line": 78,
+          "anchor": "if (IsValidLocation(MapPlane, x, y))"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "processExp",
+          "line": 83,
+          "anchor": "ScreenToClient(MyGetTopWindow(rootWnd), &pt);"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "processExp",
+          "line": 84,
+          "anchor": "UDcntr++;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "processExp",
+          "line": 102,
+          "anchor": "if (CurExpTool >= EXP_TOOL_SCENT && IsValidLocation(MapPlane, nx, ny)) {"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "DoTool",
+          "line": 131,
+          "anchor": "if (MapPlane == MAP_PLANE_SURFACE || MapPlane == 0)"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "DropWall",
+          "line": 212,
+          "anchor": "if (GetAsyncKeyState(VK_CONTROL) & 0x8000) {"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "DropWall",
+          "line": 223,
+          "anchor": "MapA[x][y] = SRand1(3) + 0x51;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "ExpAddAnt",
+          "line": 388,
+          "anchor": "amt = SRand1(8) + 16;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "ExpAddFood",
+          "line": 442,
+          "anchor": "for (i = 0; i < 20; i++) {"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "ExpAddFood",
+          "line": 443,
+          "anchor": "fx = SRand1(9) + x - 4;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "IncFoodHere",
+          "line": 591,
+          "anchor": "v = SRand1(8);"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "ExpKillAnts",
+          "line": 509,
+          "anchor": "for (i = 0; i < 8; i++) {"
+        },
+        {
+          "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+          "function": "ExpKillAnts",
+          "line": 515,
+          "anchor": "kx = SRand1(9) + x - 4;"
+        }
+      ],
+      "mac_summary": "Random sound arguments in wall and kill paths are attested. Full stroke cadence remains open."
+    },
+    {
+      "id": "experimental-switch",
+      "title": "Quick and Experimental transitions",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "Both tool menus select Experimental, clear player occupancy, set MeMode to 2 and initialize the spider without calling InitYelloAnt on entry. Returning to Quick calls InitYelloAnt and repeats SetMyLife only if the surface is displayed.",
+      "dependencies": "Mode switch from Edit or Map and displayed plane on return.",
+      "functions": [
+        "EditToolsMenu",
+        "MapToolsMenu",
+        "InitYelloAnt"
+      ],
+      "win16_records": [
+        "InitYelloAnt",
+        "EditToolsMenu",
+        "MapToolsMenu"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/ui/editor_menus.c",
+          "function": "EditToolsMenu",
+          "line": 92,
+          "anchor": "MeMode = 2;"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "function": "EditToolsMenu",
+          "line": 106,
+          "anchor": "InitYelloAnt();"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "function": "EditToolsMenu",
+          "line": 107,
+          "anchor": "if (MapPlane == MAP_PLANE_SURFACE)"
+        },
+        {
+          "file": "src/ui/minimap.c",
+          "function": "MapToolsMenu",
+          "line": 138,
+          "anchor": "MeMode = 2;"
+        },
+        {
+          "file": "src/ui/minimap.c",
+          "function": "MapToolsMenu",
+          "line": 154,
+          "anchor": "InitYelloAnt();"
+        },
+        {
+          "file": "src/ui/minimap.c",
+          "function": "MapToolsMenu",
+          "line": 155,
+          "anchor": "if (MapPlane == MAP_PLANE_SURFACE)"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "function": "InitYelloAnt",
+          "line": 557,
+          "anchor": "SetMyLife(2, RebornX, RebornY, 0x10, 2, 0xff);"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "function": "EditToolsMenu",
+          "line": 90,
+          "anchor": "CurGameType = GAME_TYPE_EXPERIMENT;"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "function": "EditToolsMenu",
+          "line": 91,
+          "anchor": "ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);"
+        },
+        {
+          "file": "src/ui/minimap.c",
+          "function": "MapToolsMenu",
+          "line": 136,
+          "anchor": "CurGameType = GAME_TYPE_EXPERIMENT;"
+        },
+        {
+          "file": "src/ui/minimap.c",
+          "function": "MapToolsMenu",
+          "line": 137,
+          "anchor": "ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "InitYelloAnt"
+      ],
+      "inferred_class": 1,
+      "win16": "Both menus additionally call InitYelloAnt on entering Experimental. The initializer resets carried egg state, active alarm, health to 100 and movement, and places the player coordinates at (64,32) on plane 1. Return retains the extra surface-view write.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+          "function": "EditToolsMenu",
+          "line": 157,
+          "anchor": "InitYelloAnt();"
+        },
+        {
+          "file": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+          "function": "EditToolsMenu",
+          "line": 172,
+          "anchor": "InitYelloAnt();"
+        },
+        {
+          "file": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+          "function": "EditToolsMenu",
+          "line": 173,
+          "anchor": "if (MapPlane == MAP_PLANE_SURFACE)"
+        },
+        {
+          "file": "src/recovered/tu_antedit_DC1E_E100_MapToolsMenu_8_reviewed-ba825acd91.c",
+          "function": "MapToolsMenu",
+          "line": 132,
+          "anchor": "InitYelloAnt();"
+        },
+        {
+          "file": "src/recovered/tu_antedit_DC1E_E100_MapToolsMenu_8_reviewed-ba825acd91.c",
+          "function": "MapToolsMenu",
+          "line": 149,
+          "anchor": "InitYelloAnt();"
+        },
+        {
+          "file": "src/recovered/tu_antedit_DC1E_E100_MapToolsMenu_8_reviewed-ba825acd91.c",
+          "function": "MapToolsMenu",
+          "line": 150,
+          "anchor": "if (MapPlane == MAP_PLANE_SURFACE)"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+          "function": "InitYelloAnt",
+          "line": 548,
+          "anchor": "MeEggCarried = 0xfd;"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+          "function": "InitYelloAnt",
+          "line": 553,
+          "anchor": "SetMyHealth(100);"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+          "function": "InitYelloAnt",
+          "line": 585,
+          "anchor": "MeLocX = 0x40;"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+          "function": "InitYelloAnt",
+          "line": 590,
+          "anchor": "ResetYellowVars(MePlane, MeLocX, MeLocY);"
+        },
+        {
+          "file": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+          "function": "EditToolsMenu",
+          "line": 156,
+          "anchor": "ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);"
+        },
+        {
+          "file": "src/recovered/tu_antedit_DC1E_E100_MapToolsMenu_8_reviewed-ba825acd91.c",
+          "function": "MapToolsMenu",
+          "line": 131,
+          "anchor": "ClearMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir);"
+        }
+      ],
+      "mac_summary": "Initializer behavior corresponds. Invocation at the menu transitions remains open."
+    },
+    {
+      "id": "mystery-and-cheats",
+      "title": "Mystery and cheat commands",
+      "kind": [
+        "rule",
+        "stream"
+      ],
+      "execution_model": null,
+      "dos": "Mystery takes R(15) to choose an action. SubtractFood replaces eligible surface food with S(16) and zeros FoodA. Cheat cases 9 and 10 each try sixteen egg placements with two S(8) and one R(6) per attempt. Case 19 takes 192 S(2) draws. Case 20 enters the payoff.",
+      "dependencies": "Selected command, surface food, player location and follow-on placement or drawing.",
+      "functions": [
+        "MysteryButton",
+        "SubtractFood",
+        "CheatKeys"
+      ],
+      "win16_records": [
+        "CheatKeys"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "MysteryButton",
+          "line": 660,
+          "anchor": "switch (RRand(15)) {"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "function": "SubtractFood",
+          "line": 108,
+          "anchor": "MapA[row][column] = SRand16();"
+        },
+        {
+          "file": "src/ui/cheats.c",
+          "function": "CheatKeys",
+          "line": 122,
+          "anchor": "PlaceEggB(Dx8[SRand8()] + MeLocX, Dy8[SRand8()] + MeLocY, RRand(6) + 1);"
+        },
+        {
+          "file": "src/ui/cheats.c",
+          "function": "CheatKeys",
+          "line": 126,
+          "anchor": "PlaceEggR(Dx8[SRand8()] + MeLocX, Dy8[SRand8()] + MeLocY, RRand(6) + 0x81);"
+        },
+        {
+          "file": "src/ui/cheats.c",
+          "function": "CheatKeys",
+          "line": 172,
+          "anchor": "if (SRand2() == 0) {"
+        },
+        {
+          "file": "src/ui/cheats.c",
+          "function": "CheatKeys",
+          "line": 182,
+          "anchor": "DrawSimPayoff();"
+        }
+      ],
+      "mac_status": "open",
+      "inferred_class": 1,
+      "win16": "Same Mystery range, food replacement draws, egg attempt costs, 12 by 16 yard coins and payoff dispatch in the reviewed cases.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "MysteryButton",
+          "line": 839,
+          "anchor": "switch (RRand(15)) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "function": "SubtractFood",
+          "line": 144,
+          "anchor": "MapA[row][column] = SRand16();"
+        },
+        {
+          "file": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c",
+          "function": "CheatKeys",
+          "line": 114,
+          "anchor": "PlaceEggB(Dx8[SRand8()] + MeLocX, Dy8[SRand8()] + MeLocY, RRand(6) + 1);"
+        },
+        {
+          "file": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c",
+          "function": "CheatKeys",
+          "line": 118,
+          "anchor": "PlaceEggR(Dx8[SRand8()] + MeLocX, Dy8[SRand8()] + MeLocY, RRand(6) + 0x81);"
+        },
+        {
+          "file": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c",
+          "function": "CheatKeys",
+          "line": 164,
+          "anchor": "if (SRand2() == 0) {"
+        },
+        {
+          "file": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c",
+          "function": "CheatKeys",
+          "line": 174,
+          "anchor": "DrawSimPayoff();"
+        }
+      ],
+      "mac_summary": "Open for the full Mystery and cheat set."
+    },
+    {
+      "id": "clock-seeding",
+      "title": "Clock-derived launch seeds",
+      "kind": [
+        "stream"
+      ],
+      "execution_model": null,
+      "dos": "On the successful initialization path SeedSRand uses the low tick word XOR 0x3751. SeedRRand reseeds S, draws S(128), seeds the runtime generator from a fresh clock sample and discards that many rand results. The PC save stream omits the live generators.",
+      "dependencies": "Initialization path and sampled clock values.",
+      "functions": [
+        "initStuff",
+        "SeedSRand",
+        "SeedRRand"
+      ],
+      "win16_records": [
+        "SeedRRand",
+        "TickCount",
+        "save-records"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/resources/game_strings.c",
+          "function": "initStuff",
+          "line": 58,
+          "anchor": "SeedSRand();"
+        },
+        {
+          "file": "src/resources/game_strings.c",
+          "function": "initStuff",
+          "line": 59,
+          "anchor": "SeedRRand();"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "function": "SeedSRand",
+          "line": 101,
+          "anchor": "simulation_lfsr_state = (unsigned int)TickCount() ^ 0x3751;"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "function": "SeedRRand",
+          "line": 112,
+          "anchor": "SeedSRand();"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "function": "SeedRRand",
+          "line": 113,
+          "anchor": "count = SRand128();"
+        },
+        {
+          "file": "src/simulation/random.c",
+          "function": "SeedRRand",
+          "line": 114,
+          "anchor": "srand((unsigned int)TickCount());"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "SeedSRand",
+        "SeedRRand",
+        "LoadGame"
+      ],
+      "inferred_class": 4,
+      "win16": "SeedRRand inlines the S seed, takes the same S(128) count and warms the runtime generator after a fresh sample. Clock epoch and scheduling differ.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+          "function": "SeedSRand",
+          "line": 46,
+          "anchor": "seed = (unsigned int)TickCount() ^ 0x3751;"
+        },
+        {
+          "file": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+          "function": "SeedRRand",
+          "line": 54,
+          "anchor": "seed = tick.part[0] ^ 0x3751;"
+        },
+        {
+          "file": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+          "function": "SeedRRand",
+          "line": 55,
+          "anchor": "count = SRand128();"
+        },
+        {
+          "file": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+          "function": "SeedRRand",
+          "line": 56,
+          "anchor": "srand((unsigned int)TickCount());"
+        },
+        {
+          "file": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+          "function": "SeedRRand",
+          "line": 59,
+          "anchor": "do { rand(); --left; } while (left != 0);"
+        }
+      ],
+      "mac_summary": "Seeds S from Toolbox ticks. R uses Time and transformed ticks, with 5 + S(128) Toolbox Random calls. The save restores both live states."
+    },
+    {
+      "id": "minimized-icon",
+      "title": "Minimized window icon",
+      "kind": [
+        "stream"
+      ],
+      "execution_model": null,
+      "dos": "The DOS outer loop has no corresponding iconic-window selection draw.",
+      "dependencies": "Win16 timer callback, iconic state, pause and outcome.",
+      "functions": [
+        "main"
+      ],
+      "win16_records": [
+        "icon-rng",
+        "timer-callback"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "function": "main",
+          "line": 135,
+          "anchor": "main_iteration_count++;"
+        },
+        {
+          "file": "src/startup/main.c",
+          "function": "main",
+          "line": 142,
+          "anchor": "if (GameSpeed != 3 || (main_cycle_phase & 3) == 0) {"
+        }
+      ],
+      "mac_status": "open",
+      "inferred_class": 3,
+      "win16": "With a valid iconic root, unpaused and no game over, MYTIMERFUNC takes S(7) before comparing icons and before the inner loop. An unchanged icon still costs a draw.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1597,
+          "anchor": "if (IsIconic(mainRootWnd)) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1604,
+          "anchor": "} else if (IsGameOver) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1622,
+          "anchor": "SRand1(7)"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1633,
+          "anchor": "++gameCycles;"
+        }
+      ],
+      "mac_summary": "Open. No equivalent icon selection established."
+    },
+    {
+      "id": "mac-view-audio",
+      "title": "Audio selected during Macintosh view changes",
+      "kind": [
+        "stream"
+      ],
+      "execution_model": null,
+      "dos": "No corresponding direct S draws in ProcMapEvent or ProcYardEvent. Descendant redraws have separate costs.",
+      "dependencies": "Macintosh Yard and Map hit indices and selected plane.",
+      "functions": [
+        "ProcMapEvent",
+        "ProcYardEvent"
+      ],
+      "win16_records": [],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/ui/map_window.c",
+          "function": "ProcMapEvent",
+          "line": 145,
+          "anchor": "case OBJ_MAP_YARD: MapToYard(); break;"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "ProcYardEvent",
+          "line": 106,
+          "anchor": "SetYardMode(YARD_VIEW_STRATEGIC);"
+        },
+        {
+          "file": "src/ui/yard_window.c",
+          "function": "ProcYardEvent",
+          "line": 97,
+          "anchor": "YardToMap();"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_effects": [
+        "input-and-controls"
+      ],
+      "inferred_class": 3,
+      "win16": "No corresponding direct S draws in the reviewed Map, Yard or ribbon handlers.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c",
+          "function": "ProcMapEvent",
+          "line": 213,
+          "anchor": "case OBJ_MAP_YARD: MapToYard(); break;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "ProcYardEvent",
+          "line": 189,
+          "anchor": "case OBJ_YARD_MATING:"
+        },
+        {
+          "file": "src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c",
+          "function": "ProcMapRibbonEvent",
+          "line": 260,
+          "anchor": "ClearMapScentButtons(); SetMapPlane(2); break;"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "ProcYardRibbonEvent",
+          "line": 235,
+          "anchor": "YardToMap();"
+        },
+        {
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "function": "ProcYardEvent",
+          "line": 175,
+          "anchor": "YardToMap();"
+        }
+      ],
+      "mac_summary": "Yard hit 4 uses S(4), trying the theme on zero. Off the Yard plane, Map hit 0 takes S(8) and on zero S(2) for song 10006 or 10007. Selection precedes the view change and playback admission."
+    },
+    {
+      "id": "modal-step-admission",
+      "title": "Simulation during modal waits",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "A synchronous result dialog inside DoAntSim must return before main can issue another regular step. Song completion can still be polled in the dialog.",
+      "dependencies": "Position in the step, host loop, reentry guard and timer stop depth.",
+      "functions": [
+        "main",
+        "DoAntSim",
+        "EndGameDialog"
+      ],
+      "win16_records": [
+        "stop-restart",
+        "timer-callback"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/startup/main.c",
+          "function": "main",
+          "line": 140,
+          "anchor": "DoAntSim();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "function": "DoAntSim",
+          "line": 215,
+          "anchor": "EndGameDialog(0);"
+        },
+        {
+          "file": "src/ui/scenario_dialogs.c",
+          "function": "EndGameDialog",
+          "line": 587,
+          "anchor": "if (mySongIsDone() && !played) {"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "step-admission"
+      ],
+      "inferred_class": 4,
+      "win16": "The local step checks !simulating and sets it around DoAntSim, including the result path. The outermost stop kills and drains the timer. The last restart reinstalls it. A nested message pump alone does not demonstrate a stop.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1642,
+          "anchor": "if ((SpeedDelayVals[GameSpeed] == -1 || SpeedDelayVals[GameSpeed] == 0 || timerCallCount >= SpeedDelayVals[GameSpeed]) && !simulating) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1645,
+          "anchor": "DoAntSim();"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "MYTIMERFUNC",
+          "line": 1647,
+          "anchor": "simulating = 0;"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "StopSimulation",
+          "line": 463,
+          "anchor": "KillTimer(rootWnd, 0);"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "StopSimulation",
+          "line": 464,
+          "anchor": "while (PeekMessage(message, 0, 0x113, 0x113, 3))"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "RestartSimulation",
+          "line": 474,
+          "anchor": "SetTimer(rootWnd, 0, 0x11, lpTimerFunc);"
+        },
+        {
+          "file": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+          "function": "DoAntSim",
+          "line": 233,
+          "anchor": "EndGameDialog(0);"
+        },
+        {
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "function": "PictStrnDialog",
+          "line": 486,
+          "anchor": "StopSimulation();"
+        }
+      ],
+      "mac_summary": "The main loop admits at most one step per pass. Full modal coverage remains open."
+    },
+    {
+      "id": "migration-helpers",
+      "title": "Colony migration helpers",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "Start converts pixels with (y-66)/10 and (x+y-238)/28. Invalid bounds set MigrateX to -1 before a population read still using that index. With valid endpoints End subtracts floor(black population/2) and adds it to the destination capped at 250. No direct DOS C callers found.",
+      "dependencies": "Stored source and selected destination. A player gesture reaching these helpers is unproven.",
+      "functions": [
+        "StartMigrate",
+        "EndMigrate"
+      ],
+      "win16_records": [],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "function": "StartMigrate",
+          "line": 1374,
+          "anchor": "MigrateY = (y - 0x42) / 10;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "StartMigrate",
+          "line": 1377,
+          "anchor": "MigrateX = -1;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "StartMigrate",
+          "line": 1378,
+          "anchor": "if (YMapPopB[MigrateX][MigrateY] == 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "EndMigrate",
+          "line": 1395,
+          "anchor": "half = YMapPopB[MigrateX][MigrateY] >> 1;"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "EndMigrate",
+          "line": 1401,
+          "anchor": "YMapPopB[nx][ny] = 0xfa;"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "StartMigrate",
+        "EndMigrate"
+      ],
+      "inferred_class": 5,
+      "win16": "Point-based start uses the same coordinate transforms, including the read following invalidation. End uses the same transfer and 250 cap. Ordinary reach remains open.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "StartMigrate",
+          "line": 1380,
+          "anchor": "MigrateY = (pt.y - 0x42) / 10;"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "StartMigrate",
+          "line": 1383,
+          "anchor": "MigrateX = -1;"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "StartMigrate",
+          "line": 1384,
+          "anchor": "if (YMapPopB[MigrateX][MigrateY] == 0)"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "EndMigrate",
+          "line": 1401,
+          "anchor": "half = YMapPopB[MigrateX][MigrateY] >> 1;"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "EndMigrate",
+          "line": 1407,
+          "anchor": "YMapPopB[nx][ny] = 0xfa;"
+        }
+      ],
+      "mac_summary": "Vertical conversion uses (vertical+190)/10. The invalid-x read and capped transfer remain. Event coordinate equivalence is open."
+    },
+    {
+      "id": "cancel-or-center",
+      "title": "Cancel movement or center",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "Key 0x88 with Shift calls GotoMyAnt. Otherwise a moving ant resets movement, goals, command and counters, and a stationary ant centers. A different spider target resets to the player location and clears SMode, otherwise the spider centers. The ordinary ant recruitment branch for key 2 requests ten.",
+      "dependencies": "Key, modifiers, player mode, movement, target and location.",
+      "functions": [
+        "YellowCommandKey",
+        "ResetYellowVars"
+      ],
+      "win16_records": [
+        "YellowCommandKey"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowCommandKey",
+          "line": 980,
+          "anchor": "YellowCommand(YELLOW_CMD_RECRUIT_TEN);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowCommandKey",
+          "line": 995,
+          "anchor": "if (*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 3) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowCommandKey",
+          "line": 1001,
+          "anchor": "ResetYellowVars(MePlane, MeLocX, MeLocY);"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "YellowCommandKey",
+          "line": 1008,
+          "anchor": "SMode = 0;"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "ResetYellowVars",
+          "line": 331,
+          "anchor": "MeMoveMe = 0;"
+        }
+      ],
+      "mac_status": "open",
+      "inferred_class": 1,
+      "win16": "Backspace retains the Shift, movement and spider branches. In the ordinary recruitment branch Control+2 requests 1000 instead of ten.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowCommandKey",
+          "line": 1086,
+          "anchor": "if (GetAsyncKeyState(VK_SHIFT) & 0x8000) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowCommandKey",
+          "line": 1092,
+          "anchor": "ResetYellowVars(MePlane, MeLocX, MeLocY);"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowCommandKey",
+          "line": 1099,
+          "anchor": "SMode = 0;"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "YellowCommandKey",
+          "line": 1128,
+          "anchor": "YellowCommand(YELLOW_CMD_RECRUIT_THOUSAND);"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "ResetYellowVars",
+          "line": 407,
+          "anchor": "MeMoveMe = 0;"
+        }
+      ],
+      "mac_summary": "Open for equivalent shortcuts."
+    },
+    {
+      "id": "alarm-and-exchange",
+      "title": "Alarm deposition and body exchange",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "Enabling on plane 1 in ant mode sets MeDropAlarm and selects the alarm layer. Surface movement deposits 50. Disabling clears both. Selecting a scent layer alone does not enable deposition. ExchangeLives sets LessonTemp before the attempt. A queen head can be inserted before a tail insertion fails, with no rollback on the failure path.",
+      "dependencies": "Player mode and plane, alarm flag, selection and list insertion results.",
+      "functions": [
+        "SetAlarmDropState",
+        "DoAntMoveY",
+        "EditScentMenu",
+        "ExchangeLives",
+        "DoLifeExchange"
+      ],
+      "win16_records": [
+        "DoLifeExchange"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "SetAlarmDropState",
+          "line": 933,
+          "anchor": "if (MePlane == 1 && MeMode == 0) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "SetAlarmDropState",
+          "line": 936,
+          "anchor": "MeDropAlarm = 1;"
+        },
+        {
+          "file": "src/simulation/yellow_ant.c",
+          "function": "DoAntMoveY",
+          "line": 186,
+          "anchor": "AlarmHere(MeLocX, MeLocY, 50);"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "function": "EditScentMenu",
+          "line": 42,
+          "anchor": "ELayerMode = r - 1;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "function": "ExchangeLives",
+          "line": 641,
+          "anchor": "LessonTemp = 1;"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "function": "DoLifeExchange",
+          "line": 697,
+          "anchor": "if (!AddAntToList(MePlane, MeLocX, MeLocY, life, t, egg))"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "function": "DoLifeExchange",
+          "line": 700,
+          "anchor": "if (!AddAntToList(MePlane, MeLocX + Dx8[MeDir ^ 4],"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "function": "DoLifeExchange",
+          "line": 815,
+          "anchor": "return 0;"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "AlarmHere"
+      ],
+      "mac_effects": [
+        "tutorial-observations"
+      ],
+      "inferred_class": 1,
+      "win16": "Same deposition guard and amount. The lesson marker precedes the attempt. As on DOS, queen head insertion precedes tail insertion and a tail failure returns zero without rolling back the head.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "SetAlarmDropState",
+          "line": 1052,
+          "anchor": "if (MePlane == 1 && MeMode == 0) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "SetAlarmDropState",
+          "line": 1055,
+          "anchor": "MeDropAlarm = 1;"
+        },
+        {
+          "file": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+          "function": "DoAntMoveY",
+          "line": 168,
+          "anchor": "AlarmHere(MeLocX, MeLocY, 50);"
+        },
+        {
+          "file": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+          "function": "EditScentMenu",
+          "line": 133,
+          "anchor": "ELayerMode = r - 1;"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "ExchangeLives",
+          "line": 667,
+          "anchor": "LessonTemp = 1;"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "DoLifeExchange",
+          "line": 726,
+          "anchor": "if (!AddAntToList(MePlane, MeLocX, MeLocY, oldLife, t, egg))"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "DoLifeExchange",
+          "line": 729,
+          "anchor": "if (!AddAntToList(MePlane, MeLocX + Dx8[MeDir ^ 4],"
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "function": "DoLifeExchange",
+          "line": 844,
+          "anchor": "return 0;"
+        }
+      ],
+      "mac_summary": "Alarm cells saturate at 200. Exchange attempts set the lesson marker. Full failure ordering remains open."
+    },
+    {
+      "id": "warnings-and-help",
+      "title": "Health warnings and help routing",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "Vertical bar clicks change BlkWarnHealth or MeWarnHealth percentages used by Feedback for advice. They do not inflict damage. DoEvent closes auto-dismiss windows before dispatching a delivered event.",
+      "dependencies": "Bar geometry, warning thresholds, help state and event delivery.",
+      "functions": [
+        "DoWarnSetB",
+        "DoHealthSetY",
+        "Feedback",
+        "DoEvent"
+      ],
+      "win16_records": [
+        "mouse-activation"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/ui/editor_menus.c",
+          "function": "DoWarnSetB",
+          "line": 306,
+          "anchor": "BlkWarnHealth = (r.bottom - ev->v) * 100 / (r.bottom - r.top);"
+        },
+        {
+          "file": "src/ui/editor_menus.c",
+          "function": "DoHealthSetY",
+          "line": 321,
+          "anchor": "MeWarnHealth = (r.bottom - ev->v) * 100 / (r.bottom - r.top);"
+        },
+        {
+          "file": "src/simulation/tutorial.c",
+          "function": "Feedback",
+          "line": 50,
+          "anchor": "if (MeMode == 0 && (MeWarnHealth > MeHealth || MeHealth < 10)) {"
+        },
+        {
+          "file": "src/ui/game_events.c",
+          "function": "DoEvent",
+          "line": 106,
+          "anchor": "win_close_auto_dismiss();"
+        }
+      ],
+      "mac_status": "open",
+      "inferred_class": 4,
+      "win16": "Adds horizontal warning bars. Event and menu dispatch can consume the action for help. DoMouse rejects non-top windows other than the ribbon.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+          "function": "DoWarnSetB",
+          "line": 369,
+          "anchor": "BlkWarnHealth = (ev->h - r.left) * 100 / (r.right - r.left);"
+        },
+        {
+          "file": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+          "function": "DoHealthSetY",
+          "line": 380,
+          "anchor": "MeWarnHealth = (ev->h - r.left) * 100 / (r.right - r.left);"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+          "function": "Feedback",
+          "line": 171,
+          "anchor": "if (MeMode == 0 && (MeWarnHealth > MeHealth || MeHealth < 10)) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "DoEvent",
+          "line": 864,
+          "anchor": "if (bHelp) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "DoMenuEntry",
+          "line": 1205,
+          "anchor": "if (bHelp != 0) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "function": "DoMouse",
+          "line": 1093,
+          "anchor": "if (MyGetTopWindow(rootWnd) != window && window != ribbonBarWnd)"
+        }
+      ],
+      "mac_summary": "Open for warning bars and activation gestures."
+    },
+    {
+      "id": "load-and-recount",
+      "title": "Loading, occupancy reconstruction and feedback",
+      "kind": [
+        "rule",
+        "stream"
+      ],
+      "execution_model": null,
+      "dos": "Ordinary loading calls RandYard before reading saved ranges. Successful loading pauses before rebuilding terrain and Life, walks the three lists in descending order and reinstalls player Life in ant mode. FullCount calls CountAnts and CountUpdate, which calls Feedback and can poll the tutorial. Default windows and Edit centering follow.",
+      "dependencies": "Successful file selection, saved lists, player mode, tutorial and viewed plane.",
+      "functions": [
+        "LoadGame",
+        "DoPreLoadInits",
+        "DoLoadInitializations",
+        "FullCount",
+        "CountUpdate"
+      ],
+      "win16_records": [
+        "load-state",
+        "FullCount",
+        "LoadGame"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/ui/save_load.c",
+          "function": "LoadGame",
+          "line": 140,
+          "anchor": "DoPreLoadInits();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "function": "LoadGame",
+          "line": 155,
+          "anchor": "PauseGame(GAME_PAUSED);"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "function": "LoadGame",
+          "line": 156,
+          "anchor": "DoLoadInitializations();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "function": "DoPreLoadInits",
+          "line": 579,
+          "anchor": "RandYard();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "function": "DoLoadInitializations",
+          "line": 609,
+          "anchor": "LifeA[AlistX[i]][AlistY[i]] = AlistT[i];"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "function": "DoLoadInitializations",
+          "line": 616,
+          "anchor": "FullCount();"
+        },
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "function": "FullCount",
+          "line": 182,
+          "anchor": "CountUpdate();"
+        },
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "function": "CountUpdate",
+          "line": 189,
+          "anchor": "Feedback();"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "function": "LoadGame",
+          "line": 142,
+          "anchor": "if ((r = read(fd, p->data, n = p->count * p->size)) != n) {"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "LoadGame"
+      ],
+      "inferred_class": 1,
+      "win16": "The special tutorial branch bypasses ordinary file reading. Rebuild and recount precede the final pause. Sets the origin for the player plane and centers Edit only when the displayed and player planes match.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+          "function": "LoadGame",
+          "line": 1110,
+          "anchor": "DoPreLoadInits();"
+        },
+        {
+          "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+          "function": "LoadGame",
+          "line": 1124,
+          "anchor": "DoLoadInitializations();"
+        },
+        {
+          "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+          "function": "LoadGame",
+          "line": 1127,
+          "anchor": "PauseGame(1);"
+        },
+        {
+          "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+          "function": "DoPreLoadInits",
+          "line": 1019,
+          "anchor": "RandYard();"
+        },
+        {
+          "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+          "function": "DoLoadInitializations",
+          "line": 1044,
+          "anchor": "LifeA[AlistX[i]][AlistY[i]] = AlistT[i];"
+        },
+        {
+          "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+          "function": "DoLoadInitializations",
+          "line": 1051,
+          "anchor": "FullCount();"
+        },
+        {
+          "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+          "function": "DoLoadInitializations",
+          "line": 1061,
+          "anchor": "if (MapPlane == MePlane)"
+        },
+        {
+          "file": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c",
+          "function": "FullCount",
+          "line": 179,
+          "anchor": "CountUpdate();"
+        },
+        {
+          "file": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c",
+          "function": "CountUpdate",
+          "line": 186,
+          "anchor": "Feedback();"
+        },
+        {
+          "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+          "function": "LoadGame",
+          "line": 1096,
+          "anchor": "if (SpecialTutorialInit(name)) {"
+        }
+      ],
+      "mac_summary": "SAGM restores both generators. Eight reverse-direction copies leave live swarm and corpse offsets, Scycle2 and a display byte in place at unpack."
+    },
+    {
+      "id": "history-sampling",
+      "title": "History sampling and chart redraw",
+      "kind": [
+        "rule"
+      ],
+      "execution_model": null,
+      "dos": "When Cycle & 31 is zero, DoSmells phases 0 and 2 run FullCount, HistUpdate and SmoothAlarm in order. Ten series are written, HistCnt saturates at 63 and HistStart wraps modulo 64 before checking whether the history window is open for redraw.",
+      "dependencies": "Simulation cycle. Chart visibility gates painting after the sample.",
+      "functions": [
+        "DoAntSim",
+        "DoSmells",
+        "HistUpdate"
+      ],
+      "win16_records": [
+        "DoAntSim",
+        "DoSmells"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/simulation/surface_ants.c",
+          "function": "DoAntSim",
+          "line": 197,
+          "anchor": "if ((Cycle & 0x1f) == 0)"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "function": "DoSmells",
+          "line": 229,
+          "anchor": "HistUpdate();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "function": "DoSmells",
+          "line": 240,
+          "anchor": "HistUpdate();"
+        },
+        {
+          "file": "src/ui/history_window.c",
+          "function": "HistUpdate",
+          "line": 336,
+          "anchor": "if (HistCnt < 0x3f)"
+        },
+        {
+          "file": "src/ui/history_window.c",
+          "function": "HistUpdate",
+          "line": 338,
+          "anchor": "HistStart = (HistStart + 1) & 0x3f;"
+        },
+        {
+          "file": "src/ui/history_window.c",
+          "function": "HistUpdate",
+          "line": 339,
+          "anchor": "if (win_IsWinOpen(WIN_HISTORY)) {"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "DoSmells",
+        "HistUpdate"
+      ],
+      "inferred_class": 1,
+      "win16": "Same maintenance phases and ring indexing. Only the subsequent chart redraw tests for an open window.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+          "function": "DoAntSim",
+          "line": 215,
+          "anchor": "if ((Cycle & 0x1f) == 0)"
+        },
+        {
+          "file": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+          "function": "DoSmells",
+          "line": 247,
+          "anchor": "HistUpdate();"
+        },
+        {
+          "file": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+          "function": "DoSmells",
+          "line": 258,
+          "anchor": "HistUpdate();"
+        },
+        {
+          "file": "src/recovered/tu_simant_8A6A_8A76_OpenHistoryWindow_7_reviewed-4f379d7e1f.c",
+          "function": "HistUpdate",
+          "line": 333,
+          "anchor": "if (HistCnt < 0x3f)"
+        },
+        {
+          "file": "src/recovered/tu_simant_8A6A_8A76_OpenHistoryWindow_7_reviewed-4f379d7e1f.c",
+          "function": "HistUpdate",
+          "line": 335,
+          "anchor": "HistStart = (HistStart + 1) & 0x3f;"
+        },
+        {
+          "file": "src/recovered/tu_simant_8A6A_8A76_OpenHistoryWindow_7_reviewed-4f379d7e1f.c",
+          "function": "HistUpdate",
+          "line": 336,
+          "anchor": "if (win_IsWinOpen(WIN_HISTORY)) {"
+        }
+      ],
+      "mac_summary": "The census, sampling phases and 64-slot ring correspond."
+    },
+    {
+      "id": "laser-and-attack",
+      "title": "Spider laser and attack duration",
+      "kind": [
+        "rule",
+        "stream"
+      ],
+      "execution_model": null,
+      "dos": "The player laser branch in MoveSpider excludes pursuit and feeding, leaving the dying state eligible at that test. SpiderScan itself has no dying-state test. Up to two sweeps of 64 angles draw S(12)+1 per trial. On the first listed target DoLaserFire precedes S(4). Nonzero clears occupancy and the list slot and leaves a corpse. The display-plane check is inside the laser routine. Separately, StartAttack stores JustToBeMean = S(100)+30 before requesting a song.",
+      "dependencies": "Invocation of scan or attack, target eligibility and displayed plane for the laser only.",
+      "functions": [
+        "SpiderScan",
+        "DoLaserFire",
+        "StartAttack"
+      ],
+      "win16_records": [
+        "StartAttack",
+        "SpiderScan"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/simulation/spider.c",
+          "function": "SpiderScan",
+          "line": 527,
+          "anchor": "for (pass = 0; pass < 2; pass++) {"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "function": "SpiderScan",
+          "line": 529,
+          "anchor": "r = SRand1(12) + 1;"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "function": "SpiderScan",
+          "line": 534,
+          "anchor": "DoLaserFire(SpidX, SpidY, (x << 4) + 7, (y << 4) + 7);"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "function": "SpiderScan",
+          "line": 535,
+          "anchor": "if (SRand4()) {"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "function": "DoLaserFire",
+          "line": 208,
+          "anchor": "if (MapPlane == MAP_PLANE_SURFACE) {"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "function": "StartAttack",
+          "line": 264,
+          "anchor": "JustToBeMean = SRand1(100) + 30;"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "function": "MoveSpider",
+          "line": 118,
+          "anchor": "if (MeMode == 1 && SMode != SPIDER_STATE_PURSUE && SMode != SPIDER_STATE_FEED) {"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "function": "MoveSpider",
+          "line": 130,
+          "anchor": "SpiderScan();"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "SpiderScan"
+      ],
+      "inferred_class": 1,
+      "win16": "SpiderScan first rejects SPIDER_STATE_DYING. Otherwise the sweeps, hit roll and damage follow the same sequence. Attack duration is set before the song.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+          "function": "SpiderScan",
+          "line": 542,
+          "anchor": "if (SMode == SPIDER_STATE_DYING)"
+        },
+        {
+          "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+          "function": "SpiderScan",
+          "line": 553,
+          "anchor": "r = SRand1(12) + 1;"
+        },
+        {
+          "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+          "function": "SpiderScan",
+          "line": 558,
+          "anchor": "DoLaserFire(SpidX, SpidY, (x << 4) + 7, (y << 4) + 7);"
+        },
+        {
+          "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+          "function": "SpiderScan",
+          "line": 559,
+          "anchor": "if (SRand4()) {"
+        },
+        {
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "function": "DoLaserFire",
+          "line": 278,
+          "anchor": "if (MapPlane == MAP_PLANE_SURFACE) {"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c",
+          "function": "StartAttack",
+          "line": 261,
+          "anchor": "JustToBeMean = SRand1(100) + 30;"
+        },
+        {
+          "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+          "function": "MoveSpider",
+          "line": 135,
+          "anchor": "if (MeMode == 1 && SMode != SPIDER_STATE_PURSUE && SMode != SPIDER_STATE_FEED) {"
+        },
+        {
+          "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+          "function": "MoveSpider",
+          "line": 147,
+          "anchor": "SpiderScan();"
+        }
+      ],
+      "mac_summary": "The scan, laser trigger and nonzero S(4) kill test correspond. The attack duration is not compared here."
+    },
+    {
+      "id": "weather-and-person-hazards",
+      "title": "Weather, footfalls and mowing",
+      "kind": [
+        "rule",
+        "stream"
+      ],
+      "execution_model": null,
+      "dos": "Outside the house, inactive rain requires zero R(32) then zero R(128) unless GlobalKey is 0xa8. Duration is 150+S(150). Water processing checks terrain. Indoor footstep audio is gated separately. A matching patch other than indices 0,1,16,32 receives FootFall and 8*(BpopT+RpopT) S(128), S(64) coordinate trials. A Full Game surface player then risks YellowDeath(9) on S(4)=0. Outdoor mowing applies local hazards on the active patch or removes floor(n/4) from each positive remote population.",
+      "dependencies": "Terrain, rain, actor position, simulated patch, colony counts, game type and player plane. Normal use of the key override is unproven.",
+      "functions": [
+        "SimRain",
+        "DoWater",
+        "SimKidInside",
+        "SimKidOutside"
+      ],
+      "win16_records": [
+        "SimRain",
+        "DoWater"
+      ],
+      "win16_extra": [],
+      "mac": [],
+      "intent": null,
+      "measurement": null,
+      "alternative": null,
+      "citations": [
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimRain",
+          "line": 267,
+          "anchor": "if (GlobalKey != 0xa8) {"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimRain",
+          "line": 268,
+          "anchor": "if (RRand(32) != 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimRain",
+          "line": 270,
+          "anchor": "if (RRand(128) != 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimRain",
+          "line": 274,
+          "anchor": "RainCnt = SRand1(150) + 150;"
+        },
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "function": "DoWater",
+          "line": 203,
+          "anchor": "if (RainOn && !TERRAINset) {"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimKidInside",
+          "line": 715,
+          "anchor": "if (MapMode == 0 && YardMode < 2) {"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimKidInside",
+          "line": 729,
+          "anchor": "if (i == 0 || i == 1 || i == 16 || i == 32)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimKidInside",
+          "line": 751,
+          "anchor": "FootFall(FootX, FootY);"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimKidInside",
+          "line": 753,
+          "anchor": "for (x = 0; x < (BpopT + RpopT) << 3; x++) {"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimKidInside",
+          "line": 766,
+          "anchor": "if (CurGameType == GAME_TYPE_FULL && MePlane == 1 && SRand4() == 0)"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimKidOutside",
+          "line": 452,
+          "anchor": "MowerFall(MowX, MowY);"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "function": "SimKidOutside",
+          "line": 456,
+          "anchor": "if ((v -= v >> 2) == 0)"
+        }
+      ],
+      "mac_status": "partial",
+      "mac_records": [
+        "SimRain",
+        "DoWater",
+        "SimKidInside",
+        "SimKidOutside"
+      ],
+      "mac_effects": [
+        "in-step-sound-rng"
+      ],
+      "inferred_class": 1,
+      "win16": "Retains the PC weather draws, terrain guards, patch exclusions, coordinate trials, player death test and local versus remote mowing effects.",
+      "win16_citations": [
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimRain",
+          "line": 269,
+          "anchor": "if (GlobalKey != 0xa8) {"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimRain",
+          "line": 270,
+          "anchor": "if (RRand(32) != 0)"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimRain",
+          "line": 272,
+          "anchor": "if (RRand(128) != 0)"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimRain",
+          "line": 276,
+          "anchor": "RainCnt = SRand1(150) + 150;"
+        },
+        {
+          "file": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c",
+          "function": "DoWater",
+          "line": 200,
+          "anchor": "if (RainOn && !TERRAINset) {"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimKidInside",
+          "line": 717,
+          "anchor": "if (MapMode == 0 && YardMode < 2) {"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimKidInside",
+          "line": 731,
+          "anchor": "if (i == 0 || i == 1 || i == 16 || i == 32)"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimKidInside",
+          "line": 753,
+          "anchor": "FootFall(FootX, FootY);"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimKidInside",
+          "line": 755,
+          "anchor": "for (x = 0; x < (BpopT + RpopT) << 3; x++) {"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimKidInside",
+          "line": 768,
+          "anchor": "if (CurGameType == GAME_TYPE_FULL && MePlane == 1 && SRand4() == 0)"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimKidOutside",
+          "line": 454,
+          "anchor": "MowerFall(MowX, MowY);"
+        },
+        {
+          "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+          "function": "SimKidOutside",
+          "line": 458,
+          "anchor": "if ((v -= v >> 2) == 0)"
+        }
+      ],
+      "mac_summary": "Rain onset uses S(32) then R(128). Water omits the PC terrain guard, allowing processing after a raining-yard transfer indoors. Human hazard rules correspond."
     }
   ]
 }

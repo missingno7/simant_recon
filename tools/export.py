@@ -1126,6 +1126,8 @@ def state_machines_topic():
                                   "simulation_step": schedule.get("simulation_step", []),
                                   "transitions": schedule.get("transitions", []),
                                   "timers": schedule.get("timers", []),
+                                  "cross_edition": read_json(
+                                      ROOT / "evidence/semantic/scheduling/clocks.json")["cross_edition"],
                                   "uncertainties": schedule.get("uncertainties", [])}}
 
 
@@ -1195,7 +1197,9 @@ def presentation_topic(execution_effects):
             "cross_version_registry": {"registry": path,
                                        "references": cross_version.get("references", []),
                                        "graph": cross_version.get("graph", {}),
-                                       "effects": cross_version.get("effects", [])}}
+                                       "inferred_classes": cross_version["inferred_classes"],
+                                       # Only the original cohort has incidence measurements.
+                                       "effects": cross_version["effects"] + cross_version["additional_effects"]}}
 
 
 def save_records_topic(program):
@@ -1321,6 +1325,22 @@ def edge_byte_ranges(window, globals_by_id):
     return result
 
 
+def comparison_topic():
+    """Include the evidence itself so consumers can work from the export alone."""
+    root = ROOT / "evidence/semantic"
+    adjacency = read_json(root / "adjacency/classification.json")
+    return {
+        "windows": read_json(root / "windows/differences.json"),
+        "mac": read_json(root / "mac/differences.json"),
+        "adjacency": {"scope": adjacency["cross_edition_scope"],
+                      "cases": [{"id": row["id"], "dos": row["effect"],
+                                 "reached_in_play": row["reached_in_play"], **row["cross_edition"]}
+                                for row in adjacency["findings"]]},
+        "unknowns": read_json(root / "unknowns/findings.json")["cross_edition"],
+        "world_model": read_json(root / "world-model/state-machines.json")["cross_edition"],
+    }
+
+
 def contracts_topic(data):
     artifacts = []
 
@@ -1352,6 +1372,8 @@ def contracts_topic(data):
         {"snapshot_schema": "oracle/schema/snapshot-v1.json"})
     add("invariants_test", "tests/test_semantic_verification.py")
     add("cross_version_comparison", "evidence/semantic/windows/differences.json")
+    add("mac_comparison", "evidence/semantic/mac/differences.json")
+    add("unknowns", "evidence/semantic/unknowns/findings.json")
     add("adjacency_classification", "evidence/semantic/adjacency/classification.json")
     add("declaration_behaviour", "evidence/semantic/declarations/behaviour.json")
     edges = [{"registry": path, **row} for path in EDGE_REGISTRIES
@@ -1361,7 +1383,7 @@ def contracts_topic(data):
         for window in edge.get("byte_windows", []):
             window["ranges"] = edge_byte_ranges(window, globals_by_id)
     return {"schema": "simant-semantic-export-contracts-v1", "artifacts": artifacts,
-            "edge_cases": edges}
+            "edge_cases": edges, "cross_edition": comparison_topic()}
 
 
 def commands_topic(program):
@@ -1378,6 +1400,10 @@ def input_paths():
         "src/program.json", "layout/manifest.json", "layout/symbols.json", "layout/oracle.lock.json",
         "evidence/semantic/classification-overrides.json",
         "evidence/semantic/content/catalogue.json",
+        "evidence/semantic/content/cross-edition.json",
+        "evidence/semantic/mac/differences.json",
+        "evidence/semantic/scheduling/clocks.json",
+        "evidence/semantic/unknowns/findings.json",
         "evidence/semantic/declarations/inventory.json",
         "evidence/semantic/declarations/conflicts.json",
         "evidence/semantic/declarations/behaviour.json",
@@ -1493,7 +1519,8 @@ def write_export(program, output=OUT):
         "audio": audio_topic(),
         "save-records": save_records_topic(program),
         "resources": resources_topic(),
-        "content": read_json(ROOT / "evidence/semantic/content/catalogue.json"),
+        "content": {**read_json(ROOT / "evidence/semantic/content/catalogue.json"),
+                    "cross_edition": read_json(ROOT / "evidence/semantic/content/cross-edition.json")},
         "contracts": contracts_topic(data),
         "commands": commands_topic(program),
     }

@@ -2,7 +2,7 @@
   "schema": "simant-dos-win16-differences-v1",
   "provenance": {
     "dos_oracle_sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
-    "win16_revision": "c030975f8bbf435e1874755894134a2b6f78f6ae",
+    "win16_revision": "d2bf055d8893538687cb6585260b0dcecb36d9d9",
     "win16_exe_sha256": "538fed3f0fd60a6528a5e5b20990361ac4d274c58266a81e71c24f751612589d",
     "win16_sym_sha256": "9d27f4d0872e483ddbf460bda8a2e34b7180f153c6d7c1a74d692720476c9a7f",
     "resource_fixtures": {
@@ -15,7 +15,24 @@
         "win16": "a83caa6ce08ec0fe8655de28d5e39d39ea9ef10eb91086d0bb314a0d704e0610"
       }
     },
-    "save_schema_sha256": "6f0ba1116e487a5737af23566d29b91221e932ebff0c1a420506edb6543e9638"
+    "save_schema_sha256": "6f0ba1116e487a5737af23566d29b91221e932ebff0c1a420506edb6543e9638",
+    "dos_revision": "c7c0c211a232ae1b8cdd4416e7c52f9dbbeb015d",
+    "version_stamps": {
+      "dos": {
+        "file_offset": "72E32",
+        "text": "Ver 1.00 Fri Dec 06 14:51:14 1991"
+      },
+      "win16": {
+        "file_offset": "216AE",
+        "text": "Ver 1.34 Sep 16 1992 13:01:13"
+      }
+    },
+    "rule_comparison": {
+      "scope": "Static comparison of local operations. The two dates order these binaries only. Consequences and assessments are INFERRED. No cross-edition play, save transfer or network session was run.",
+      "simulation_pairs": 374,
+      "simulation_differences": 10,
+      "other_differences": 21
+    }
   },
   "records": [
     {
@@ -1545,7 +1562,7 @@
       "id": "RandWorld",
       "group": "world",
       "verdict": "shared-phase-order",
-      "summary": "Same S seed, nest terrain and exit initialization, random placement bounds and castes, queen/ant initialization, food and centering. Win16 clears the two HoleMaps in separate loops and inlines the red queen setup. Seed replay still depends on equivalent MakeMap and resources.",
+      "summary": "Both use the same seed handoff, terrain and exit initialization and population phases. Win16 clears the two HoleMaps in separate loops and inlines the red queen setup. Seed replay also depends on resources and the different evaluation orders in InitYelloAnt and AddRandAntLion.",
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
@@ -3230,7 +3247,7 @@
       "id": "load-state",
       "group": "data",
       "verdict": "shared-phase-order",
-      "summary": "Ordinary load does a world reset then copies each serialized range. Both rebuild Life from lists, restore player Life, recount and refresh view state. Win16 calls SetMenuEntries and PauseGame after load; the file does not supply the live RNG states or Life arrays.",
+      "summary": "Both ordinary loads reset the world, read each saved range, rebuild Life from lists, restore player Life, recount and refresh view state. The live RNGs and Life arrays are absent from the file. Both call PauseGame, before reconstruction in DOS and afterwards in Win16. See LoadGame.",
       "dos": [
         {
           "file": "src/ui/save_load.c",
@@ -3252,6 +3269,15 @@
           "anchor": "FullCount();",
           "symbol": "DoLoadInitializations",
           "address": "S09:35F5:0DBB"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 153,
+          "anchor": "if (ok) {",
+          "end_line": 158,
+          "extent_sha256": "58f5472b8ca5833564ca4e55809632a9bbdececdedea22be78f2b480867fb597",
+          "symbol": "LoadGame",
+          "address": "S09:35F5:0000"
         }
       ],
       "win16": [
@@ -4849,18 +4875,143 @@
     },
     {
       "id": "InitYelloAnt",
-      "group": "body-comparison",
-      "verdict": "same-body",
-      "summary": "Use the same starting-player state by scenario.",
+      "group": "world",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "In Full with MeNestStarted zero, each axis uses 32 + second - first in DOS and 32 + first - second in Win16. Both draw S(16) twice for X then S(8) twice for Y, accept MapA[X][Y] < 16 within 100 trials and otherwise use (64,32).",
+      "dos_ref": "InitYelloAnt src/simulation/world_generation.c:543-589",
+      "win_ref": "InitYelloAnt src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c:545-591",
+      "mac": {
+        "refs": [
+          "InitYelloAnt"
+        ],
+        "finding": "CODE 8:3FE0-4006 takes first minus second on each axis, as in Win16."
+      },
+      "inferred": {
+        "consequence": "Equal S states reflect trial positions through (32,32). A different number of rejected tiles can shift later draws.",
+        "assessment": "Win16 has the later stamp. The same C subtraction leaves operand order unspecified, so compiler choice can account for the difference. No correction is apparent."
+      },
+      "draw_order": {
+        "rng_ref": "player-spawn",
+        "s_before": 4097,
+        "s_words": [
+          8194,
+          16388,
+          32776,
+          7141
+        ],
+        "dos": {
+          "bounds": [
+            16,
+            16,
+            8,
+            8
+          ],
+          "operation": "32 + second - first",
+          "candidate": [
+            34,
+            37
+          ]
+        },
+        "win16": {
+          "bounds": [
+            16,
+            16,
+            8,
+            8
+          ],
+          "operation": "32 + first - second",
+          "candidate": [
+            30,
+            27
+          ]
+        }
+      },
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
           "line": 543,
           "anchor": "void far InitYelloAnt(void)",
+          "end_line": 589,
+          "extent_sha256": "71ec10d3a5fb9712577b87b551abc1ed325cdcae089079dacd9482a0e004304f",
           "symbol": "InitYelloAnt",
           "address": "S08:35F5:0A00",
-          "end_line": 589,
-          "extent_sha256": "71ec10d3a5fb9712577b87b551abc1ed325cdcae089079dacd9482a0e004304f"
+          "instructions": [
+            {
+              "at": "0A94",
+              "mnemonic": "lcall",
+              "operands": "0x93, 0x1cc"
+            },
+            {
+              "at": "0A99",
+              "mnemonic": "mov",
+              "operands": "di, ax"
+            },
+            {
+              "at": "0A9B",
+              "mnemonic": "lcall",
+              "operands": "0x93, 0x1cc"
+            },
+            {
+              "at": "0AA0",
+              "mnemonic": "mov",
+              "operands": "cx, di"
+            },
+            {
+              "at": "0AA2",
+              "mnemonic": "mov",
+              "operands": "di, ax"
+            },
+            {
+              "at": "0AA4",
+              "mnemonic": "sub",
+              "operands": "di, cx"
+            },
+            {
+              "at": "0AA6",
+              "mnemonic": "add",
+              "operands": "di, 0x20"
+            },
+            {
+              "at": "0AA9",
+              "mnemonic": "lcall",
+              "operands": "0x93, 0x1ab"
+            },
+            {
+              "at": "0AAE",
+              "mnemonic": "mov",
+              "operands": "word ptr [bp - 0xa], ax"
+            },
+            {
+              "at": "0AB1",
+              "mnemonic": "lcall",
+              "operands": "0x93, 0x1ab"
+            },
+            {
+              "at": "0AB6",
+              "mnemonic": "mov",
+              "operands": "bx, ax"
+            },
+            {
+              "at": "0AB8",
+              "mnemonic": "sub",
+              "operands": "bx, word ptr [bp - 0xa]"
+            },
+            {
+              "at": "0ABB",
+              "mnemonic": "add",
+              "operands": "bx, 0x20"
+            }
+          ]
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 350,
+          "anchor": "if (redSize > 0) PlaceRedQueen();",
+          "end_line": 352,
+          "extent_sha256": "fb4293d04602e15ca40ef92b1922ceef68b9cec2903671fa7a59a5f7f3dd9fc5",
+          "symbol": "RandWorld",
+          "address": "S08:35F5:0050"
         }
       ],
       "win16": [
@@ -4869,16 +5020,122 @@
           "segment": 7,
           "entry": "6492",
           "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
           "source": {
-            "file": "src/recovered/wf_tu_simtwo_5AB0_RandWorld_12-c7664162e4.c",
-            "line": 513,
+            "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "line": 545,
             "anchor": "void far InitYelloAnt(void)",
-            "end_line": 559,
-            "extent_sha256": "65cc84b4ba9e58aa15f618e4d035e1e9e506e6467d683eaa40f097914db47775"
-          }
+            "end_line": 591,
+            "extent_sha256": "71ec10d3a5fb9712577b87b551abc1ed325cdcae089079dacd9482a0e004304f"
+          },
+          "instructions": [
+            {
+              "at": "6509",
+              "mnemonic": "lcall",
+              "operands": "0x6513, 0x160e",
+              "targets": [
+                "_SRand16"
+              ]
+            },
+            {
+              "at": "650E",
+              "mnemonic": "mov",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "6510",
+              "mnemonic": "lcall",
+              "operands": "0x651d, 0x160e",
+              "targets": [
+                "_SRand16"
+              ]
+            },
+            {
+              "at": "6515",
+              "mnemonic": "sub",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "6517",
+              "mnemonic": "add",
+              "operands": "si, 0x20",
+              "targets": []
+            },
+            {
+              "at": "651A",
+              "mnemonic": "lcall",
+              "operands": "0x6527, 0x15ee",
+              "targets": [
+                "_SRand8"
+              ]
+            },
+            {
+              "at": "651F",
+              "mnemonic": "mov",
+              "operands": "bx, ax",
+              "targets": []
+            },
+            {
+              "at": "6521",
+              "mnemonic": "mov",
+              "operands": "word ptr [bp - 0xa], bx",
+              "targets": []
+            },
+            {
+              "at": "6524",
+              "mnemonic": "lcall",
+              "operands": "0x6567, 0x15ee",
+              "targets": [
+                "_SRand8"
+              ]
+            },
+            {
+              "at": "6529",
+              "mnemonic": "mov",
+              "operands": "bx, word ptr [bp - 0xa]",
+              "targets": []
+            },
+            {
+              "at": "652C",
+              "mnemonic": "sub",
+              "operands": "bx, ax",
+              "targets": []
+            },
+            {
+              "at": "652E",
+              "mnemonic": "add",
+              "operands": "bx, 0x20",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_RandWorld",
+          "segment": 7,
+          "entry": "5AB0",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "line": 352,
+            "anchor": "if (redSize > 0) PlaceRedQueen();",
+            "end_line": 354,
+            "extent_sha256": "fb4293d04602e15ca40ef92b1922ceef68b9cec2903671fa7a59a5f7f3dd9fc5"
+          },
+          "instructions": [
+            {
+              "at": "5FA9",
+              "mnemonic": "call",
+              "operands": "0x6492",
+              "targets": [
+                "_InitYelloAnt"
+              ]
+            }
+          ]
         }
-      ],
-      "scope": "Local token stream after numeric macros, DOS call aliases and ABI qualifiers are normalized. Callees, tables, scheduling and arithmetic edge cases remain their own contracts."
+      ]
     },
     {
       "id": "MakeBlkQueen",
@@ -5706,15 +5963,62 @@
     {
       "id": "MakeBark",
       "group": "rng",
-      "verdict": "coupling-retained",
-      "summary": "Both gate bark scheduling on MapMode==0, YardMode<2 and the deadline, then consume SRand1(30) and add 60 Mac ticks. Win16 computes the random term before the clock sample for the new deadline, while DOS samples first.",
+      "verdict": "different-clock",
+      "classification": "DIFFERENT-RULE",
+      "summary": "Both require MapMode == 0, YardMode < 2 and a passed deadline. After the sound request DOS samples MacTickCount before S(30), Win16 after it. Both add 60 to the sum.",
+      "dos_ref": "MakeBark src/simulation/yard.c:1031-1048",
+      "win_ref": "MakeBark src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:1037-1054",
+      "mac": {
+        "refs": [
+          "SimDog"
+        ],
+        "finding": "CODE 12:340E samples TickCount before the S call at 12:3418, as in DOS."
+      },
+      "inferred": {
+        "consequence": "A tick crossing during the draw can shift the next eligible bark and later random consumption.",
+        "assessment": "The same C expression leaves evaluation order open. A compiler choice explains the later Win16 order without assuming a correction."
+      },
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 1046,
-          "anchor": "DogBarkDelay = MacTickCount() + SRand1(30) + 60;",
+          "line": 1031,
+          "anchor": "void far MakeBark(int kind, int level)",
+          "end_line": 1048,
+          "extent_sha256": "17db2e4315819eeea4f579c094f4a201884bd4fad45788ff79a798dc3bf3a7f5",
           "symbol": "MakeBark",
-          "address": "S06:35F5:1B08"
+          "address": "S06:35F5:1B08",
+          "instructions": [
+            {
+              "at": "1B81",
+              "mnemonic": "lcall",
+              "operands": "0xf8, 0x2be"
+            },
+            {
+              "at": "1B86",
+              "mnemonic": "mov",
+              "operands": "cx, 0x1e"
+            },
+            {
+              "at": "1B89",
+              "mnemonic": "push",
+              "operands": "cx"
+            },
+            {
+              "at": "1B8A",
+              "mnemonic": "mov",
+              "operands": "si, ax"
+            },
+            {
+              "at": "1B8C",
+              "mnemonic": "mov",
+              "operands": "di, dx"
+            },
+            {
+              "at": "1B8E",
+              "mnemonic": "lcall",
+              "operands": "0x93, 0x13d"
+            }
+          ]
         }
       ],
       "win16": [
@@ -5723,6 +6027,14 @@
           "segment": 7,
           "entry": "32EA",
           "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "line": 1037,
+            "anchor": "void far MakeBark(int kind, int level)",
+            "end_line": 1054,
+            "extent_sha256": "17db2e4315819eeea4f579c094f4a201884bd4fad45788ff79a798dc3bf3a7f5"
+          },
           "instructions": [
             {
               "at": "3305",
@@ -5756,27 +6068,33 @@
                 "_MacTickCount"
               ]
             }
-          ],
-          "source": {
-            "file": "src/recovered/wf_tu_simtwo_1378_InitSimYard_12_scaffold-851a6419ac.c",
-            "line": 441,
-            "anchor": "DogBarkDelay = SRand1(30) + MacTickCount() + 60;"
-          }
+          ]
         }
       ]
     },
     {
       "id": "StartAttack",
       "group": "colony",
-      "verdict": "different-presentation",
-      "summary": "Both set JustToBeMean to SRand1(100)+30 and play the attack theme. DOS gives one advice string to EditMessage; Win16 gives two different string slots to its message function with the same 120 count.",
+      "verdict": "same-rule",
+      "summary": "Both set JustToBeMean to S(100)+30, request the attack song and pass AdviceStrs[5], 120L and 0 to EditMessage. Win16 pushes the two words of one far pointer at offsets +0x16 and +0x14. If admitted, duration 120 yields deadlines at TickCount() + 180 in both editions.",
       "dos": [
         {
           "file": "src/simulation/strategy.c",
-          "line": 266,
-          "anchor": "EditMessage(AdviceStrs[5], 120L, 0);",
+          "line": 262,
+          "anchor": "void far StartAttack(void)",
+          "end_line": 267,
+          "extent_sha256": "60344a5ed58694f3ab0710a1dbb85996c8de07172cb7c36ca29c905ec2f4f999",
           "symbol": "StartAttack",
           "address": "root:1383:0505"
+        },
+        {
+          "file": "src/ui/ribbon_messages.c",
+          "line": 53,
+          "anchor": "void far EditMessage(char far *message, long duration, int mode)",
+          "end_line": 75,
+          "extent_sha256": "1f24e7bef1b0e26c7665eb597070c5034b234abf87f7cab4efa5b26e869d01af",
+          "symbol": "EditMessage",
+          "address": "root:15D9:009C"
         }
       ],
       "win16": [
@@ -5785,6 +6103,14 @@
           "segment": 7,
           "entry": "050E",
           "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c",
+            "line": 259,
+            "anchor": "void far StartAttack(void)",
+            "end_line": 264,
+            "extent_sha256": "60344a5ed58694f3ab0710a1dbb85996c8de07172cb7c36ca29c905ec2f4f999"
+          },
           "instructions": [
             {
               "at": "0510",
@@ -5803,6 +6129,48 @@
               ]
             },
             {
+              "at": "0530",
+              "mnemonic": "push",
+              "operands": "0",
+              "targets": []
+            },
+            {
+              "at": "0532",
+              "mnemonic": "push",
+              "operands": "0",
+              "targets": []
+            },
+            {
+              "at": "0534",
+              "mnemonic": "push",
+              "operands": "0x78",
+              "targets": []
+            },
+            {
+              "at": "0536",
+              "mnemonic": "mov",
+              "operands": "es, word ptr [0xc4ce]",
+              "targets": []
+            },
+            {
+              "at": "053A",
+              "mnemonic": "les",
+              "operands": "bx, ptr es:[0x7c94]",
+              "targets": []
+            },
+            {
+              "at": "053F",
+              "mnemonic": "push",
+              "operands": "word ptr es:[bx + 0x16]",
+              "targets": []
+            },
+            {
+              "at": "0543",
+              "mnemonic": "push",
+              "operands": "word ptr es:[bx + 0x14]",
+              "targets": []
+            },
+            {
               "at": "0547",
               "mnemonic": "lcall",
               "operands": "0x46c, 0x92c0",
@@ -5810,11 +6178,20 @@
                 "_EditMessage"
               ]
             }
-          ],
+          ]
+        },
+        {
+          "symbol": "_EditMessage",
+          "segment": 1,
+          "entry": "92C0",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
           "source": {
-            "file": "src/recovered/wf_tu_simtwo_0000_GstrB_9_scaffold-1d3fbf27a4.c",
-            "line": 170,
-            "anchor": "EditMessage(AdviceStrs[10],AdviceStrs[11],0x78,0,0);"
+            "file": "src/recovered/EditMessage-8baf42f177.c",
+            "line": 12,
+            "anchor": "void far EditMessage(long message, long duration, int mode)",
+            "end_line": 39,
+            "extent_sha256": "8270682727e7af589de5ff73ff015a95a451ad62af56c78d656a45a29e8aa1d2"
           }
         }
       ]
@@ -5896,21 +6273,46 @@
       "id": "GiveLesson",
       "group": "simulation",
       "verdict": "different",
-      "summary": "DOS lesson 43 requests the help lesson popup and clears LessonTemp. Win16 increments TutLesson in case 43 and falls into the case-44 help-buttons dialog. Lesson 49 in both adds 80 black ants and clears the 2048-byte alarm map; Win16 uses word stores.",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS displays the lesson 43 task and clears LessonTemp. Win16 increments TutLesson and falls through to the lesson 44 dialog. Both retain a lesson 43 completion test on LessonTemp. Both add 80 black ants and clear 2,048 alarm bytes in lesson 49. Win16 uses word stores.",
+      "dos_ref": "GiveLesson src/simulation/tutorial.c:255-281",
+      "win_ref": "GiveLesson src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c:376-401",
+      "mac": {
+        "refs": [
+          "GiveLesson",
+          "LessonDone"
+        ],
+        "finding": "Mac waits for the lesson 43 marker, as in DOS."
+      },
+      "inferred": {
+        "consequence": "Win16 bypasses the wait for the help interaction.",
+        "assessment": "The Win16 skip may reflect the native help interface. The retained completion test is evidence of a local change."
+      },
       "dos": [
         {
           "file": "src/simulation/tutorial.c",
-          "line": 256,
-          "anchor": "PictStrnDialog(PIC_TUTORIAL_HELP, STR_TUTORIAL_OPEN_HELP, 1);",
+          "line": 255,
+          "anchor": "case LESSON_OPEN_HELP:",
+          "end_line": 281,
+          "extent_sha256": "beaeb36f1018f71ff433366189338dd920775b2cad9853979a00cda80e592d17",
           "symbol": "GiveLesson",
           "address": "root:0E2E:0204"
         },
         {
+          "file": "include/yard_ids.h",
+          "line": 275,
+          "anchor": "#define LESSON_OPEN_HELP 43",
+          "end_line": 275,
+          "extent_sha256": "af3f500ac7195122327e7f62190019504bf7b9fa84755a3da93f267380bf0645"
+        },
+        {
           "file": "src/simulation/tutorial.c",
-          "line": 280,
-          "anchor": "PherMapA[row][col] = 0;",
-          "symbol": "GiveLesson",
-          "address": "root:0E2E:0204"
+          "line": 397,
+          "anchor": "case LESSON_RECENTER_ON_ANT: case LESSON_OPEN_HELP: case LESSON_POPULATION_BREAKDOWN: case LESSON_CENTER_ON_YELLOW_ANT: if (LessonTemp != 0)",
+          "end_line": 399,
+          "extent_sha256": "cfaff814b0aa9053e710e89b634e83ce78cf1ad10ab2553d5a25248bac40e090",
+          "symbol": "LessonDone",
+          "address": "root:0E2E:065E"
         }
       ],
       "win16": [
@@ -5919,6 +6321,14 @@
           "segment": 7,
           "entry": "7B4E",
           "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+            "line": 376,
+            "anchor": "case LESSON_OPEN_HELP:",
+            "end_line": 401,
+            "extent_sha256": "475a9acd476618cd6b441e618df551924c8f4adcb67c54c2d724207ba4f36041"
+          },
           "instructions": [
             {
               "at": "7E32",
@@ -5946,17 +6356,28 @@
                 "_PictStrnDialog"
               ]
             }
-          ],
-          "source": {
-            "file": "src/recovered/wf_tu_simtwo_78CA_GiveLesson_1_scaffold-3b94adb426.c",
-            "line": 201,
-            "anchor": "++TutLesson;"
-          }
+          ]
         },
         {
-          "file": "src/recovered/wf_tu_simtwo_78CA_GiveLesson_1_scaffold-3b94adb426.c",
-          "line": 223,
-          "anchor": "for (col = 0; col < 16; ++col)"
+          "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+          "line": 48,
+          "anchor": "#define LESSON_OPEN_HELP 43",
+          "end_line": 48,
+          "extent_sha256": "af3f500ac7195122327e7f62190019504bf7b9fa84755a3da93f267380bf0645"
+        },
+        {
+          "symbol": "_LessonDone",
+          "segment": 7,
+          "entry": "7F02",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+            "line": 545,
+            "anchor": "case LESSON_OPEN_HELP: if (LessonTemp != 0)",
+            "end_line": 548,
+            "extent_sha256": "66336a0bb7c1137bd64dc4af6b84847bcfb4f4ade9cb6160ee94722c88d5049d"
+          }
         }
       ]
     },
@@ -6424,19 +6845,34 @@
       "id": "DoScenario",
       "group": "commands",
       "verdict": "different",
-      "summary": "DOS waits for an object in logical chooser 0x0200 and has a cancel path. Win16 opens the same chooser, captures, checks the dialog event object word at +0x0c, and handles asynchronous Enter (0x0203) and abort (0x0205). Both use a 16-byte dialog event envelope where those offsets were observed.",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS returns a chooser event with high byte 2 or the cancel object. Win16 captures input and treats no event or object 0x200 as a wait. After the abort check (0x205), asynchronous Enter returns 0x203, which NewGame maps to Full. Both inspect the object word at +0x0C in a 16-byte event.",
+      "dos_ref": "DoScenario src/ui/scenario_dialogs.c:191-207",
+      "win_ref": "DoScenario src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c:209-251",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "Win16 can choose Full while waiting even without delivery of a button object.",
+        "assessment": "The extra Win16 check looks like a keyboard shortcut for the native chooser."
+      },
       "dos": [
         {
           "file": "src/ui/scenario_dialogs.c",
-          "line": 198,
-          "anchor": "if (win_GetEvent(&ev) && (ev.code >> 8) == 2) {",
+          "line": 191,
+          "anchor": "int far DoScenario(void)",
+          "end_line": 207,
+          "extent_sha256": "9d30658ed5234b792b0b2bda883edbf138203cc020d06004182f9b68412e492d",
           "symbol": "DoScenario",
           "address": "S14:384C:0491"
         },
         {
           "file": "include/event.h",
-          "line": 19,
-          "anchor": "unsigned code; /* +0C"
+          "line": 12,
+          "anchor": "struct Event {",
+          "end_line": 21,
+          "extent_sha256": "a752797b9c8c46e88e7196c670032ff2b27250e8b0106f8bacf7d1cc22074ed8"
         }
       ],
       "win16": [
@@ -6445,6 +6881,14 @@
           "segment": 1,
           "entry": "5998",
           "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+            "line": 209,
+            "anchor": "int far DoScenario(void)",
+            "end_line": 251,
+            "extent_sha256": "feffe7ac42dc7db9a870c36f549e8ac9c2309b26c887d48114b0461703a47405"
+          },
           "instructions": [
             {
               "at": "59A0",
@@ -6476,22 +6920,28 @@
               "operands": "0, 0x3841",
               "targets": []
             }
-          ],
+          ]
+        },
+        {
+          "symbol": "_NewGame",
+          "segment": 1,
+          "entry": "D6DC",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
           "source": {
-            "file": "src/recovered/wf_DoScenario-496dc7a0ac.c",
-            "line": 18,
-            "anchor": "int object;"
+            "file": "src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c",
+            "line": 164,
+            "anchor": "switch (r) {",
+            "end_line": 177,
+            "extent_sha256": "dbacd47f98b3cd69b77730f1c67771a6d8affa548f3458229093462a5ef91b42"
           }
         },
         {
-          "file": "src/recovered/wf_DoScenario-496dc7a0ac.c",
-          "line": 73,
-          "anchor": "return 0x203;"
-        },
-        {
-          "file": "src/recovered/wf_DoScenario-496dc7a0ac.c",
-          "line": 64,
-          "anchor": "return 0x205;"
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "line": 181,
+          "anchor": "struct DialogEvent {",
+          "end_line": 185,
+          "extent_sha256": "4903ec269c2321fd442b057bdd1642414604514fd97c2970721caca6aa99f3e5"
         }
       ]
     },
@@ -6842,26 +7292,36 @@
       "id": "SimBird",
       "group": "yard",
       "verdict": "different-clock",
-      "summary": "Both retain the view-gated SRand2 sound selection and bird deadlines of 30 and 20 counts. DOS uses main_iteration_count incremented by the outer loop. Win16 uses gameCycles incremented on passes inside MYTIMERFUNC, including passes that do not step the ants. Swapping the schedules changes when the bird gets another spawn check.",
+      "classification": "DIFFERENT-RULE",
+      "summary": "Both set a +30 deadline on exit, then use a strict greater-than test and +20 on an idle retry. DOS reads main_iteration_count from the outer loop. Win16 reads gameCycles from passes inside MYTIMERFUNC. Both counters can advance without an ant step. Both retain the view-gated S(2) sound draw on arrival.",
+      "dos_ref": "SimBird src/simulation/yard.c:810-839",
+      "win_ref": "SimBird src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c:812-841",
+      "mac": {
+        "refs": [
+          "SimBird"
+        ],
+        "finding": "Mac uses Toolbox TickCount + 180 in both branches."
+      },
+      "inferred": {
+        "consequence": "The same number of ant steps can yield different bird opportunities and losses of stored queens.",
+        "assessment": "Win16 keeps the constants but changes the time base along with the host loop. Neither count measures elapsed real time."
+      },
       "dos": [
         {
           "file": "src/simulation/yard.c",
-          "line": 812,
-          "anchor": "BirdDelay = main_iteration_count + 30L;",
-          "symbol": "SimBird",
-          "address": "S06:35F5:11FF"
-        },
-        {
-          "file": "src/simulation/yard.c",
-          "line": 837,
-          "anchor": "BirdDelay = main_iteration_count + 20L;",
+          "line": 810,
+          "anchor": "if (BirdX < 0 || BirdX > 0x1ff || BirdY < 0 || BirdY > 0xff) {",
+          "end_line": 839,
+          "extent_sha256": "6626394cf45f4707731ab76a01061590e6f7ae2bd24539da57fe4f22e6b9a440",
           "symbol": "SimBird",
           "address": "S06:35F5:11FF"
         },
         {
           "file": "src/startup/main.c",
-          "line": 135,
-          "anchor": "main_iteration_count++;",
+          "line": 131,
+          "anchor": "for (;;) {",
+          "end_line": 141,
+          "extent_sha256": "a5b1e0b131275b0896e5c707b7b3a0710756a96624ab2f4f1c378b3f9fa4b128",
           "symbol": "main",
           "address": "root:15F8:0004"
         }
@@ -6871,7 +7331,15 @@
           "symbol": "_SimBird",
           "segment": 7,
           "entry": "28AA",
-          "proof": "DISASSEMBLED",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "line": 812,
+            "anchor": "if (BirdX < 0 || BirdX > 0x1ff || BirdY < 0 || BirdY > 0xff) {",
+            "end_line": 841,
+            "extent_sha256": "1a5218fb2232739278d3bf68481fec3e4e628d2d25e31230e886686cc56bd34d"
+          },
           "instructions": [
             {
               "at": "2A04",
@@ -6947,7 +7415,15 @@
           "symbol": "MYTIMERFUNC",
           "segment": 1,
           "entry": "2440",
-          "proof": "DISASSEMBLED",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "line": 1631,
+            "anchor": "++timerCallCount;",
+            "end_line": 1646,
+            "extent_sha256": "fdaeb4b1dfb9e1a8e46cb9553dd2d811c2d8c102ae76bb64ec61c5a083dcf297"
+          },
           "instructions": [
             {
               "at": "25BA",
@@ -6959,6 +7435,2650 @@
               "at": "25C0",
               "mnemonic": "adc",
               "operands": "word ptr es:[0x9b2e], 0",
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AddRandAntLion",
+      "group": "world",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "Each trial sums two S draws per axis. In draw order the DOS bounds are 65, 64, 33, 32 and Win16 uses 64, 65, 32, 33, including its three inline expansions. Both try up to 200 sites and accept a clear centre as an alternative to a clear 3 by 3 area starting at trial index 100.",
+      "dos_ref": "AddRandAntLion src/simulation/yard_creatures.c:158-172",
+      "win_ref": "AddRandAntLion src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c:158-172",
+      "mac": {
+        "refs": [
+          "AddRandAntLion"
+        ],
+        "finding": "CODE 12:01DA-0204 supplies 64, 65, 32, 33 in Win16 order."
+      },
+      "inferred": {
+        "consequence": "An initial or replacement pit can land elsewhere. Unequal retries also shift the S stream.",
+        "assessment": "The later Win16 code applies different bounds to successive S words. The same C addition permits either operand order, with no evidence of a design change."
+      },
+      "draw_order": {
+        "rng_ref": "antlion-spawn",
+        "s_before": 4097,
+        "s_words": [
+          8194,
+          16388,
+          32776,
+          7141
+        ],
+        "dos": {
+          "bounds": [
+            65,
+            64,
+            33,
+            32
+          ],
+          "operation": "first + second",
+          "candidate": [
+            8,
+            12
+          ]
+        },
+        "win16": {
+          "bounds": [
+            64,
+            65,
+            32,
+            33
+          ],
+          "operation": "first + second",
+          "candidate": [
+            10,
+            21
+          ]
+        }
+      },
+      "dos": [
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 158,
+          "anchor": "void far AddRandAntLion(void)",
+          "end_line": 172,
+          "extent_sha256": "e0a1dbcfbc031bd7bd157a236dae12133c37990d8e74ffe3b325cf6d493fcfb9",
+          "symbol": "AddRandAntLion",
+          "address": "root:0AD9:0286",
+          "instructions": [
+            {
+              "at": "029B",
+              "mnemonic": "mov",
+              "operands": "ax, 0x41"
+            },
+            {
+              "at": "029E",
+              "mnemonic": "push",
+              "operands": "ax"
+            },
+            {
+              "at": "029F",
+              "mnemonic": "lcall",
+              "operands": "0x93, 0x13d"
+            },
+            {
+              "at": "02A4",
+              "mnemonic": "pop",
+              "operands": "bx"
+            },
+            {
+              "at": "02A5",
+              "mnemonic": "mov",
+              "operands": "cx, 0x40"
+            },
+            {
+              "at": "02A8",
+              "mnemonic": "push",
+              "operands": "cx"
+            },
+            {
+              "at": "02A9",
+              "mnemonic": "mov",
+              "operands": "di, ax"
+            },
+            {
+              "at": "02AB",
+              "mnemonic": "lcall",
+              "operands": "0x93, 0x13d"
+            },
+            {
+              "at": "02B0",
+              "mnemonic": "pop",
+              "operands": "bx"
+            },
+            {
+              "at": "02B1",
+              "mnemonic": "add",
+              "operands": "di, ax"
+            },
+            {
+              "at": "02B3",
+              "mnemonic": "mov",
+              "operands": "ax, 0x21"
+            },
+            {
+              "at": "02B6",
+              "mnemonic": "push",
+              "operands": "ax"
+            },
+            {
+              "at": "02B7",
+              "mnemonic": "lcall",
+              "operands": "0x93, 0x13d"
+            },
+            {
+              "at": "02BC",
+              "mnemonic": "pop",
+              "operands": "bx"
+            },
+            {
+              "at": "02BD",
+              "mnemonic": "mov",
+              "operands": "cx, 0x20"
+            },
+            {
+              "at": "02C0",
+              "mnemonic": "push",
+              "operands": "cx"
+            },
+            {
+              "at": "02C1",
+              "mnemonic": "mov",
+              "operands": "word ptr [bp - 4], ax"
+            },
+            {
+              "at": "02C4",
+              "mnemonic": "lcall",
+              "operands": "0x93, 0x13d"
+            },
+            {
+              "at": "02C9",
+              "mnemonic": "pop",
+              "operands": "bx"
+            },
+            {
+              "at": "02CA",
+              "mnemonic": "add",
+              "operands": "ax, word ptr [bp - 4]"
+            }
+          ]
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 149,
+          "anchor": "count = LION_STORAGE_SLOTS;",
+          "end_line": 152,
+          "extent_sha256": "d7a969e7353001ad9e59dfb4b89d94f76b7ca228a70a62c1db13cc3dd7a65223",
+          "symbol": "InitAntLions",
+          "address": "root:0AD9:023E"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 219,
+          "anchor": "if (LionIndex == 0 && InitialLions > 0 && SRand1(0x400) == 0) {",
+          "end_line": 305,
+          "extent_sha256": "a912a5e09145f2af8fbc048d5222b24e1cae9ccb1002f9323e05e8095d32b62b",
+          "symbol": "DoAntLions",
+          "address": "root:0AD9:03D3"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_AddRandAntLion",
+          "segment": 7,
+          "entry": "4222",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "line": 158,
+            "anchor": "void far AddRandAntLion(void)",
+            "end_line": 172,
+            "extent_sha256": "e0a1dbcfbc031bd7bd157a236dae12133c37990d8e74ffe3b325cf6d493fcfb9"
+          },
+          "instructions": [
+            {
+              "at": "422A",
+              "mnemonic": "push",
+              "operands": "0x40",
+              "targets": []
+            },
+            {
+              "at": "422C",
+              "mnemonic": "lcall",
+              "operands": "0x423b, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4231",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "4234",
+              "mnemonic": "mov",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "4236",
+              "mnemonic": "push",
+              "operands": "0x41",
+              "targets": []
+            },
+            {
+              "at": "4238",
+              "mnemonic": "lcall",
+              "operands": "0x4247, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "423D",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "4240",
+              "mnemonic": "add",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "4242",
+              "mnemonic": "push",
+              "operands": "0x20",
+              "targets": []
+            },
+            {
+              "at": "4244",
+              "mnemonic": "lcall",
+              "operands": "0x4254, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4249",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "424C",
+              "mnemonic": "push",
+              "operands": "0x21",
+              "targets": []
+            },
+            {
+              "at": "424E",
+              "mnemonic": "mov",
+              "operands": "word ptr [bp - 0xa], ax",
+              "targets": []
+            },
+            {
+              "at": "4251",
+              "mnemonic": "lcall",
+              "operands": "0x4266, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4256",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "4259",
+              "mnemonic": "add",
+              "operands": "ax, word ptr [bp - 0xa]",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_InitAntLions",
+          "segment": 7,
+          "entry": "40C6",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "line": 149,
+            "anchor": "count = LION_STORAGE_SLOTS;",
+            "end_line": 152,
+            "extent_sha256": "d7a969e7353001ad9e59dfb4b89d94f76b7ca228a70a62c1db13cc3dd7a65223"
+          },
+          "instructions": [
+            {
+              "at": "4100",
+              "mnemonic": "push",
+              "operands": "0x40",
+              "targets": []
+            },
+            {
+              "at": "4102",
+              "mnemonic": "lcall",
+              "operands": "0x4111, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4107",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "410A",
+              "mnemonic": "mov",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "410C",
+              "mnemonic": "push",
+              "operands": "0x41",
+              "targets": []
+            },
+            {
+              "at": "410E",
+              "mnemonic": "lcall",
+              "operands": "0x411d, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4113",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "4116",
+              "mnemonic": "add",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "4118",
+              "mnemonic": "push",
+              "operands": "0x20",
+              "targets": []
+            },
+            {
+              "at": "411A",
+              "mnemonic": "lcall",
+              "operands": "0x412a, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "411F",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "4122",
+              "mnemonic": "push",
+              "operands": "0x21",
+              "targets": []
+            },
+            {
+              "at": "4124",
+              "mnemonic": "mov",
+              "operands": "word ptr [bp - 0x12], ax",
+              "targets": []
+            },
+            {
+              "at": "4127",
+              "mnemonic": "lcall",
+              "operands": "0x413c, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "412C",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "412F",
+              "mnemonic": "add",
+              "operands": "ax, word ptr [bp - 0x12]",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "symbol": "_DoAntLions",
+          "segment": 7,
+          "entry": "43FA",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "line": 218,
+            "anchor": "if (LionIndex == 0 && InitialLions > 0 && SRand1(0x400) == 0) {",
+            "end_line": 304,
+            "extent_sha256": "91c3d7db8bd518f7178defee5e9ddeb0c756f56693b783ae5a9dccbfec8cf42a"
+          },
+          "instructions": [
+            {
+              "at": "4439",
+              "mnemonic": "push",
+              "operands": "0x40",
+              "targets": []
+            },
+            {
+              "at": "443B",
+              "mnemonic": "lcall",
+              "operands": "0x444a, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4440",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "4443",
+              "mnemonic": "mov",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "4445",
+              "mnemonic": "push",
+              "operands": "0x41",
+              "targets": []
+            },
+            {
+              "at": "4447",
+              "mnemonic": "lcall",
+              "operands": "0x4456, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "444C",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "444F",
+              "mnemonic": "add",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "4451",
+              "mnemonic": "push",
+              "operands": "0x20",
+              "targets": []
+            },
+            {
+              "at": "4453",
+              "mnemonic": "lcall",
+              "operands": "0x4463, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4458",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "445B",
+              "mnemonic": "push",
+              "operands": "0x21",
+              "targets": []
+            },
+            {
+              "at": "445D",
+              "mnemonic": "mov",
+              "operands": "word ptr [bp - 0x16], ax",
+              "targets": []
+            },
+            {
+              "at": "4460",
+              "mnemonic": "lcall",
+              "operands": "0x4475, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4980",
+              "mnemonic": "push",
+              "operands": "0x40",
+              "targets": []
+            },
+            {
+              "at": "4982",
+              "mnemonic": "lcall",
+              "operands": "0x4991, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4987",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "498A",
+              "mnemonic": "mov",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "498C",
+              "mnemonic": "push",
+              "operands": "0x41",
+              "targets": []
+            },
+            {
+              "at": "498E",
+              "mnemonic": "lcall",
+              "operands": "0x499d, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4993",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "4996",
+              "mnemonic": "add",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "4998",
+              "mnemonic": "push",
+              "operands": "0x20",
+              "targets": []
+            },
+            {
+              "at": "499A",
+              "mnemonic": "lcall",
+              "operands": "0x49aa, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "499F",
+              "mnemonic": "add",
+              "operands": "sp, 2",
+              "targets": []
+            },
+            {
+              "at": "49A2",
+              "mnemonic": "push",
+              "operands": "0x21",
+              "targets": []
+            },
+            {
+              "at": "49A4",
+              "mnemonic": "mov",
+              "operands": "word ptr [bp - 0x2e], ax",
+              "targets": []
+            },
+            {
+              "at": "49A7",
+              "mnemonic": "lcall",
+              "operands": "0x49bc, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NewGame",
+      "group": "world",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "Fresh generation retains LayDownQueenMode in DOS (initially 0, manual). Win16 sets it to 1 before RandYard and clears CurExpTool on Experimental entry if win_handles[34] exists. Load is a separate branch. Both save the mode at zero-based record 177. In SimColonies, mode 1 increments SwarmDelayB and tests it against S(8)+10 before checking for stored queens or Full mode. On expiry it spends each stored black queen in Reproduce.",
+      "dos_ref": "NewGame src/startup/game_session.c:295-343",
+      "win_ref": "NewGame src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c:145-206",
+      "mac": {
+        "refs": [
+          "RandYard",
+          "SimColonies"
+        ],
+        "finding": "Mac initializes A5-$39AE to 1 like the Win16 selection. CODE 6:1EF4-1F7A shows no direct reset before RandYard, like DOS. This leaves other paths open."
+      },
+      "inferred": {
+        "consequence": "Even with no queens the first colony pass can take an extra S draw in Win16. A later DOS session can inherit automatic dispersal.",
+        "assessment": "Win16 looks like a revised default because it explicitly assigns the saved choice on each fresh scenario. Manual placement can still turn it off."
+      },
+      "data_pair": {
+        "dos": "3D57:02C0",
+        "dos_name": "LayDownQueenMode",
+        "win16": "_LayDownQueenMode",
+        "delta": 0
+      },
+      "dos": [
+        {
+          "file": "src/startup/game_session.c",
+          "line": 295,
+          "anchor": "int far NewGame(int flag)",
+          "end_line": 343,
+          "extent_sha256": "341f739bf03d6290913d83e18f438c0dca4c7c027cfd24c06fbe5702a0c1c765",
+          "symbol": "NewGame",
+          "address": "S15:384C:03C6"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 90,
+          "anchor": "int far LayDownQueenMode =  0 ;",
+          "end_line": 90,
+          "extent_sha256": "5aae33650fe26278da91cd8f9dc513d7f440b8c4e223b06432de629763da4495"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 1102,
+          "anchor": "{ 2, 1, (void far *)&LayDownQueenMode },",
+          "end_line": 1102,
+          "extent_sha256": "fd21069061b295c36ba90115210057578f75dcff6668b5ae322c6fb25de5b2b0"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 1185,
+          "anchor": "if (YardCycle & YARD_COLONY_PERIOD_MASK)",
+          "end_line": 1277,
+          "extent_sha256": "e3564046cfa0084fc4cb8c30a78c68c3e2451947b4fd8b9030f22fe0ffe14516",
+          "symbol": "SimColonies",
+          "address": "S06:35F5:1E54"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 215,
+          "anchor": "SwarmDelayB = 0;           /* SwarmDelayB */",
+          "end_line": 222,
+          "extent_sha256": "8bf13ce86f2aa320d1a24c1f7e436c10d8c8631cbe57df8a3eb9bd77cecdae9d",
+          "symbol": "InitSimYard",
+          "address": "S06:35F5:0000"
+        },
+        {
+          "file": "src/simulation/yard.c",
+          "line": 229,
+          "anchor": "void far DoSimYard(void)",
+          "end_line": 244,
+          "extent_sha256": "43e5c1a72e5e86a10e76d69f9f9bb75a3e53e5c0b015b78c2b669273845733bb",
+          "symbol": "DoSimYard",
+          "address": "S06:35F5:0173"
+        },
+        {
+          "file": "src/ui/view_commands.c",
+          "line": 543,
+          "anchor": "if (QueenStorageB < 1) {",
+          "end_line": 552,
+          "extent_sha256": "17e30216d0bfd56cb870c40fab9c20abae2a542bc7cd4840c9985ef3453758b1",
+          "symbol": "PlaceQueenInYard",
+          "address": "root:015B:094A"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_NewGame",
+          "segment": 1,
+          "entry": "D6DC",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c",
+            "line": 145,
+            "anchor": "int far NewGame(int flag)",
+            "end_line": 206,
+            "extent_sha256": "b0043035f27d89eab60970be9a8f2804a3affaa25eb312471958e9bfc1e1a88f"
+          },
+          "instructions": [
+            {
+              "at": "D814",
+              "mnemonic": "mov",
+              "operands": "word ptr [0xac8c], 0",
+              "targets": [
+                "_QueenStorageB"
+              ]
+            },
+            {
+              "at": "D81A",
+              "mnemonic": "mov",
+              "operands": "ax, 1",
+              "targets": []
+            },
+            {
+              "at": "D81D",
+              "mnemonic": "mov",
+              "operands": "es, word ptr [0xc160]",
+              "targets": []
+            },
+            {
+              "at": "D821",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0x9c70], ax",
+              "targets": []
+            },
+            {
+              "at": "D825",
+              "mnemonic": "mov",
+              "operands": "es, word ptr [0xc162]",
+              "targets": []
+            },
+            {
+              "at": "D829",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0x836e], ax",
+              "targets": []
+            },
+            {
+              "at": "D82D",
+              "mnemonic": "nop",
+              "operands": "",
+              "targets": []
+            },
+            {
+              "at": "D82E",
+              "mnemonic": "push",
+              "operands": "cs",
+              "targets": []
+            },
+            {
+              "at": "D82F",
+              "mnemonic": "call",
+              "operands": "0x94a4",
+              "targets": [
+                "_UpdateLayQueenModeDisplay"
+              ]
+            },
+            {
+              "at": "D832",
+              "mnemonic": "lcall",
+              "operands": "0xd861, 0x6086",
+              "targets": [
+                "_RandYard"
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_SimColonies",
+          "segment": 7,
+          "entry": "35F8",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "line": 1191,
+            "anchor": "if (YardCycle & YARD_COLONY_PERIOD_MASK)",
+            "end_line": 1283,
+            "extent_sha256": "03d1895c289de550cb080fc3e15de4da82400331191da7e4f97abcb1711d8275"
+          }
+        },
+        {
+          "symbol": "_InitSimYard",
+          "segment": 7,
+          "entry": "1378",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "line": 217,
+            "anchor": "SwarmDelayB = 0;           /* SwarmDelayB */",
+            "end_line": 224,
+            "extent_sha256": "8bf13ce86f2aa320d1a24c1f7e436c10d8c8631cbe57df8a3eb9bd77cecdae9d"
+          }
+        },
+        {
+          "symbol": "_DoSimYard",
+          "segment": 7,
+          "entry": "14A8",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "line": 231,
+            "anchor": "void far DoSimYard(void)",
+            "end_line": 246,
+            "extent_sha256": "43e5c1a72e5e86a10e76d69f9f9bb75a3e53e5c0b015b78c2b669273845733bb"
+          }
+        },
+        {
+          "symbol": "_PlaceQueenInYard",
+          "segment": 1,
+          "entry": "AD12",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+            "line": 714,
+            "anchor": "if (QueenStorageB < 1) {",
+            "end_line": 723,
+            "extent_sha256": "17e30216d0bfd56cb870c40fab9c20abae2a542bc7cd4840c9985ef3453758b1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "SpiderScan",
+      "group": "simulation",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "Win16 returns -1 for SMode 5 before both sweeps. DOS enters the scan without this guard. KillSpider sets 5. The player laser branch in MoveSpider excludes pursuit and feeding, leaving state 5 eligible at that test.",
+      "dos_ref": "SpiderScan src/simulation/spider.c:513-546",
+      "win_ref": "SpiderScan src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c:528-570",
+      "mac": {
+        "refs": [
+          "SpiderScan"
+        ],
+        "finding": "The Mac entry at CODE 12:1B6A also proceeds without a dying-state guard."
+      },
+      "inferred": {
+        "consequence": "A delivered DOS scan in the dying state can take up to 128 S(12) radius draws. The first valid target adds an S(4) kill test. Win16 skips those draws.",
+        "assessment": "The later Win16 check looks defensive because it prevents a dying attacker from firing."
+      },
+      "dos": [
+        {
+          "file": "src/simulation/spider.c",
+          "line": 513,
+          "anchor": "int far SpiderScan(void)",
+          "end_line": 546,
+          "extent_sha256": "1f8aa117c13d63c7f9e42df6a08c39a5b785c7939e3ac1a6feb404cf1605e17a",
+          "symbol": "SpiderScan",
+          "address": "root:0CDB:0F90"
+        },
+        {
+          "file": "include/yard_ids.h",
+          "line": 23,
+          "anchor": "#define SPIDER_STATE_DYING 5",
+          "end_line": 23,
+          "extent_sha256": "10f990f295c71f81fd01558f52d06b80d3a6bddebc685914f28d0ea6fb068e3f"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 118,
+          "anchor": "if (MeMode == 1 && SMode != SPIDER_STATE_PURSUE && SMode != SPIDER_STATE_FEED) {",
+          "end_line": 130,
+          "extent_sha256": "612e5dd91f4277e9911d696d53beb659efa4e1e760f2c5b90e0890a5c0be2e21",
+          "symbol": "MoveSpider",
+          "address": "root:0CDB:00B3"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 443,
+          "anchor": "void far KillSpider(void)",
+          "end_line": 448,
+          "extent_sha256": "46157529cdf1d3245caaad6e87326358c97cf54a4f5296f42cb62b238e6b1b7d",
+          "symbol": "KillSpider",
+          "address": "root:0CDB:0DE0"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_SpiderScan",
+          "segment": 5,
+          "entry": "5536",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+            "line": 528,
+            "anchor": "int far SpiderScan(void)",
+            "end_line": 570,
+            "extent_sha256": "a565c5f7bf6408aef1ded3224d5a6ce52c4ec5aec68a966c30a02f5aa7aa8586"
+          },
+          "instructions": [
+            {
+              "at": "5540",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x729e], 5",
+              "targets": []
+            },
+            {
+              "at": "5546",
+              "mnemonic": "jne",
+              "operands": "0x5550",
+              "targets": []
+            },
+            {
+              "at": "5548",
+              "mnemonic": "mov",
+              "operands": "ax, 0xffff",
+              "targets": []
+            },
+            {
+              "at": "554B",
+              "mnemonic": "pop",
+              "operands": "si",
+              "targets": []
+            },
+            {
+              "at": "554C",
+              "mnemonic": "pop",
+              "operands": "di",
+              "targets": []
+            },
+            {
+              "at": "554D",
+              "mnemonic": "leave",
+              "operands": "",
+              "targets": []
+            },
+            {
+              "at": "554E",
+              "mnemonic": "retf",
+              "operands": "",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+          "line": 6,
+          "anchor": "#define SPIDER_STATE_DYING 5",
+          "end_line": 6,
+          "extent_sha256": "10f990f295c71f81fd01558f52d06b80d3a6bddebc685914f28d0ea6fb068e3f"
+        },
+        {
+          "symbol": "_MoveSpider",
+          "segment": 5,
+          "entry": "4704",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+            "line": 135,
+            "anchor": "if (MeMode == 1 && SMode != SPIDER_STATE_PURSUE && SMode != SPIDER_STATE_FEED) {",
+            "end_line": 147,
+            "extent_sha256": "612e5dd91f4277e9911d696d53beb659efa4e1e760f2c5b90e0890a5c0be2e21"
+          }
+        },
+        {
+          "symbol": "_KillSpider",
+          "segment": 5,
+          "entry": "53D4",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+            "line": 458,
+            "anchor": "void far KillSpider(void)",
+            "end_line": 463,
+            "extent_sha256": "46157529cdf1d3245caaad6e87326358c97cf54a4f5296f42cb62b238e6b1b7d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "DoLifeExchange",
+      "group": "simulation",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "When GetLife is nonpositive on plane 1 and GetDis < 0x200, Win16 returns success if already controlling the spider. DOS retries insertion of the old body and resets health on success. A red target needs Shift+Alt in DOS. Castes 0, 10, 11 and above 13 also require fd_3D57_0798 after normalization. Win16 defines OptionDown() as 0, disabling both overrides.",
+      "dos_ref": "DoLifeExchange src/simulation/life_tiles.c:660-816",
+      "win_ref": "DoLifeExchange src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c:686-845",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "Win16 prevents repeated insertion on reselection and rejects restricted exchanges. Ordinary reachability of a nonzero DOS command word is unresolved.",
+        "assessment": "The Win16 early return looks corrective because it makes reselection harmless. Losing the modifier overrides may be a platform change."
+      },
+      "dos": [
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 660,
+          "anchor": "int far DoLifeExchange(int plane, int x, int y)",
+          "end_line": 816,
+          "extent_sha256": "4da4fc49abf9061955481ce6b96f4b588b1f7143ab8f684e86744ddb889377cb",
+          "symbol": "DoLifeExchange",
+          "address": "root:10F7:0CA8"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_DoLifeExchange",
+          "segment": 5,
+          "entry": "6842",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "line": 686,
+            "anchor": "int far DoLifeExchange(int plane, int x, int y)",
+            "end_line": 845,
+            "extent_sha256": "64d7cf10f1ad39d807a62ba328398a1c8cac1509cb5d2452b8f5e5891a9f7125"
+          },
+          "instructions": [
+            {
+              "at": "6914",
+              "mnemonic": "cmp",
+              "operands": "ax, 0x200",
+              "targets": []
+            },
+            {
+              "at": "6917",
+              "mnemonic": "jb",
+              "operands": "0x691c",
+              "targets": []
+            },
+            {
+              "at": "6919",
+              "mnemonic": "jmp",
+              "operands": "0x737f",
+              "targets": []
+            },
+            {
+              "at": "691C",
+              "mnemonic": "mov",
+              "operands": "es, word ptr [0xc48a]",
+              "targets": []
+            },
+            {
+              "at": "6920",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x9fe8], 1",
+              "targets": []
+            },
+            {
+              "at": "6926",
+              "mnemonic": "jne",
+              "operands": "0x692b",
+              "targets": []
+            },
+            {
+              "at": "6928",
+              "mnemonic": "jmp",
+              "operands": "0x756e",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "line": 32,
+          "anchor": "#define VK_SHIFT 0x10",
+          "end_line": 34,
+          "extent_sha256": "f50ac2170a8947b2d52109328215c8462d93be91e8d1c5b5046d9f1a7d83f2a3"
+        }
+      ]
+    },
+    {
+      "id": "DropMyFood",
+      "group": "simulation",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "After a successful food drop the ordinary path clears bit 3 of MeType. DOS skips this change with Shift+Alt. Win16 polls Shift but OptionDown() is constant zero, so it always takes the ordinary path.",
+      "dos_ref": "DropMyFood src/simulation/life_tiles.c:874-890",
+      "win_ref": "DropMyFood src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c:903-919",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "DOS can retain the food for another placement without a new pickup.",
+        "assessment": "Win16 removes a duplication path through the same disabled modifier as DoLifeExchange. Intent is unknown."
+      },
+      "dos": [
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 874,
+          "anchor": "if (done) {",
+          "end_line": 890,
+          "extent_sha256": "3b0270cd997e0f70d0ac7acbbf3d5c0e0f89b8cef327486a23f46428d7907c9d",
+          "symbol": "DropMyFood",
+          "address": "root:10F7:1396"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_DropMyFood",
+          "segment": 5,
+          "entry": "7576",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "line": 903,
+            "anchor": "if (done) {",
+            "end_line": 919,
+            "extent_sha256": "e38d4d37e676e78bee352e84fdf40450865118f2b5b8c664b233ee1940f7af49"
+          }
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "line": 32,
+          "anchor": "#define VK_SHIFT 0x10",
+          "end_line": 34,
+          "extent_sha256": "f50ac2170a8947b2d52109328215c8462d93be91e8d1c5b5046d9f1a7d83f2a3"
+        }
+      ]
+    },
+    {
+      "id": "DropMyRock",
+      "group": "simulation",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "After a successful pebble drop the ordinary path subtracts 0x18 from MeType for 0x28 or 0x48. DOS skips this change with Shift+Alt. Win16 polls Shift but OptionDown() is constant zero, so it always takes the ordinary path.",
+      "dos_ref": "DropMyRock src/simulation/life_tiles.c:969-979",
+      "win_ref": "DropMyRock src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c:1004-1014",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "DOS can retain the pebble for another placement without a new pickup.",
+        "assessment": "Win16 removes a duplication path through the same disabled modifier as DoLifeExchange. Intent is unknown."
+      },
+      "dos": [
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 969,
+          "anchor": "if (done) {",
+          "end_line": 979,
+          "extent_sha256": "0cd4a9fe45dc344ab5b0832d2649f04e6b1a2ca31ad1a2ffb9b74530bbfe3bca",
+          "symbol": "DropMyRock",
+          "address": "root:10F7:1696"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_DropMyRock",
+          "segment": 5,
+          "entry": "7C52",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "line": 1004,
+            "anchor": "if (done) {",
+            "end_line": 1014,
+            "extent_sha256": "4d71de0bdb9fcaef7ed150fb6d26390b46318fc12e4127bc91714d293ad10121"
+          }
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "line": 32,
+          "anchor": "#define VK_SHIFT 0x10",
+          "end_line": 34,
+          "extent_sha256": "f50ac2170a8947b2d52109328215c8462d93be91e8d1c5b5046d9f1a7d83f2a3"
+        }
+      ]
+    },
+    {
+      "id": "DropMyEgg",
+      "group": "simulation",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "After a successful egg drop the ordinary path sets MeType to 0x10 and MeEggCarried to 0xfd after a successful list insertion. DOS skips this change with Shift+Alt. Win16 polls Shift but OptionDown() is constant zero, so it always takes the ordinary path.",
+      "dos_ref": "DropMyEgg src/simulation/life_tiles.c:1023-1035",
+      "win_ref": "DropMyEgg src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c:1058-1070",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "DOS can retain the egg for another placement without a new pickup.",
+        "assessment": "Win16 removes a duplication path through the same disabled modifier as DoLifeExchange. Intent is unknown."
+      },
+      "dos": [
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 1023,
+          "anchor": "if (done)",
+          "end_line": 1035,
+          "extent_sha256": "668bd9c96dddfec01c0670d655c9d79400b3bc3ff466f16a7a1b1387b2515404",
+          "symbol": "DropMyEgg",
+          "address": "root:10F7:18B0"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_DropMyEgg",
+          "segment": 5,
+          "entry": "8188",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "line": 1058,
+            "anchor": "if (done)",
+            "end_line": 1070,
+            "extent_sha256": "e4d9ac5406c05a57c1391d7f87a9cbd0f1072bf8d3076244d7923c5bb3fc0428"
+          }
+        },
+        {
+          "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+          "line": 32,
+          "anchor": "#define VK_SHIFT 0x10",
+          "end_line": 34,
+          "extent_sha256": "f50ac2170a8947b2d52109328215c8462d93be91e8d1c5b5046d9f1a7d83f2a3"
+        }
+      ]
+    },
+    {
+      "id": "YellowCommand",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS rejects MeMode > 1. Win16 also returns immediately when IsGameOver is set.",
+      "dos_ref": "YellowCommand src/ui/yellow_commands.c:1039-1057",
+      "win_ref": "YellowCommand src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c:1170-1188",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "A recruit request delivered in a terminal state with MeMode 0 or 1 can reach Recruit in DOS. Whether the UI delivers it is a separate question.",
+        "assessment": "The Win16 guard looks defensive because it prevents new player actions during outcome handling."
+      },
+      "dos": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 1039,
+          "anchor": "void far YellowCommand(int cmd)",
+          "end_line": 1057,
+          "extent_sha256": "9e219e9197e4149feb480533aaf9b0e12a1cb5f812e2316553e6d59056f7375e",
+          "symbol": "YellowCommand",
+          "address": "S22:39C7:1CD9"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_YellowCommand",
+          "segment": 1,
+          "entry": "87BA",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "line": 1170,
+            "anchor": "void far YellowCommand(int cmd)",
+            "end_line": 1188,
+            "extent_sha256": "d9057853dde17930065d878114883ab31b4dabc6ae4f9ca9331790796fab172b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "YellowDeath",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "Win16 calls StopSimulation and ends an active body-transfer or spider-targeting tool before handling the old body. Each end routine selects the normal tool and restores SaveGamePaused. DOS does no such cleanup at entry.",
+      "dos_ref": "YellowDeath src/ui/yellow_commands.c:526-542",
+      "win_ref": "YellowDeath src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c:607-629",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "If death occurs with one of these tools armed, Win16 cancels it. Reachability with the tool paused is unresolved.",
+        "assessment": "This looks like a Win16 fix for stale tool state because the tool holds the pause setting for the previous body."
+      },
+      "dos": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 526,
+          "anchor": "void far YellowDeath(int cause)",
+          "end_line": 542,
+          "extent_sha256": "c9a6587170fb3f50cbc5ac3ff76c66a052d1f0cfc839abe91225de4605474dde",
+          "symbol": "YellowDeath",
+          "address": "S22:39C7:0D21"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 609,
+          "anchor": "void far EndTargetMode(void)",
+          "end_line": 613,
+          "extent_sha256": "6b12fae937f48d1bd698a16d348cf99ea84c4d10cec4b6a11d194a8b71df38d9",
+          "symbol": "EndTargetMode",
+          "address": "root:10F7:0B8F"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 630,
+          "anchor": "void far EndLifeTransferMode(void)",
+          "end_line": 634,
+          "extent_sha256": "7f8dea711d7b4d6613f9e48b9a3cbf14edc124d9c252cec5efefa0642b9bcb67",
+          "symbol": "EndLifeTransferMode",
+          "address": "root:10F7:0BEF"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_YellowDeath",
+          "segment": 1,
+          "entry": "7746",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "line": 607,
+            "anchor": "void far YellowDeath(int cause)",
+            "end_line": 629,
+            "extent_sha256": "f20218e49f9e39aa790dbb6e621ca7983055bc83d5e7b818f735fa07c5b7ef89"
+          }
+        },
+        {
+          "symbol": "_EndTargetMode",
+          "segment": 5,
+          "entry": "6726",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "line": 635,
+            "anchor": "void far EndTargetMode(void)",
+            "end_line": 639,
+            "extent_sha256": "6b12fae937f48d1bd698a16d348cf99ea84c4d10cec4b6a11d194a8b71df38d9"
+          }
+        },
+        {
+          "symbol": "_EndLifeTransferMode",
+          "segment": 5,
+          "entry": "678E",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "line": 656,
+            "anchor": "void far EndLifeTransferMode(void)",
+            "end_line": 660,
+            "extent_sha256": "7f8dea711d7b4d6613f9e48b9a3cbf14edc124d9c252cec5efefa0642b9bcb67"
+          }
+        }
+      ]
+    },
+    {
+      "id": "EditToolsMenu",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "On conversion from Quick to Experimental through the Edit menu both clear the player marker, set MeMode = 2 and initialize the spider. Win16 also calls InitYelloAnt immediately after ClearMyLife.",
+      "dos_ref": "EditToolsMenu src/ui/editor_menus.c:86-96",
+      "win_ref": "EditToolsMenu src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c:151-162",
+      "mac": {
+        "refs": [
+          "InitYelloAnt"
+        ],
+        "finding": "Mac has an Experimental initializer. This menu transition has not been compared."
+      },
+      "inferred": {
+        "consequence": "Win16 resets health to 100, clears the carried egg and any active alarm, and resets position and goals to surface (64,32) with movement off. DOS can retain old fields.",
+        "assessment": "The Win16 reset makes this menu transition consistent with fresh Experimental entry."
+      },
+      "dos": [
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 86,
+          "anchor": "case GAME_TYPE_QUICK:",
+          "end_line": 96,
+          "extent_sha256": "ebd3d3c597211640afd7b593ebfb52a38a4597a2c5c71a58fee0b90666bc8199",
+          "symbol": "EditToolsMenu",
+          "address": "S05:35F5:0064"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 543,
+          "anchor": "void far InitYelloAnt(void)",
+          "end_line": 589,
+          "extent_sha256": "71ec10d3a5fb9712577b87b551abc1ed325cdcae089079dacd9482a0e004304f",
+          "symbol": "InitYelloAnt",
+          "address": "S08:35F5:0A00"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 320,
+          "anchor": "void far ResetYellowVars(int plane, int x, int y)",
+          "end_line": 336,
+          "extent_sha256": "e5a7b5b7955f57d30f5bbddadb3a5e2e0a261438673cadeda14b44cbe77b64e8",
+          "symbol": "ResetYellowVars",
+          "address": "S22:39C7:07FD"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_EditToolsMenu",
+          "segment": 3,
+          "entry": "67C6",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+            "line": 151,
+            "anchor": "case GAME_TYPE_QUICK:",
+            "end_line": 162,
+            "extent_sha256": "7a7c5d7c8e757496a56deaaa63841e1eddfc5f1533a3da508756d3fbb1e06c12"
+          }
+        },
+        {
+          "symbol": "_InitYelloAnt",
+          "segment": 7,
+          "entry": "6492",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "line": 545,
+            "anchor": "void far InitYelloAnt(void)",
+            "end_line": 591,
+            "extent_sha256": "71ec10d3a5fb9712577b87b551abc1ed325cdcae089079dacd9482a0e004304f"
+          }
+        },
+        {
+          "symbol": "_ResetYellowVars",
+          "segment": 1,
+          "entry": "72BA",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "line": 396,
+            "anchor": "void far ResetYellowVars(int plane, int x, int y)",
+            "end_line": 412,
+            "extent_sha256": "f8b39dfb40fd97daa13dcdd3adc6f441d085aa4e863ecf8e1c8b4bf635f7f3b1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "MapToolsMenu",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "On conversion from Quick to Experimental through the Map menu both clear the player marker, set MeMode = 2 and initialize the spider. Win16 also calls InitYelloAnt immediately after ClearMyLife.",
+      "dos_ref": "MapToolsMenu src/ui/minimap.c:131-142",
+      "win_ref": "MapToolsMenu src/recovered/tu_antedit_DC1E_E100_MapToolsMenu_8_reviewed-ba825acd91.c:125-137",
+      "mac": {
+        "refs": [
+          "InitYelloAnt"
+        ],
+        "finding": "Mac has an Experimental initializer. This menu transition has not been compared."
+      },
+      "inferred": {
+        "consequence": "Win16 resets health to 100, clears the carried egg and any active alarm, and resets position and goals to surface (64,32) with movement off. DOS can retain old fields.",
+        "assessment": "The Win16 reset makes this menu transition consistent with fresh Experimental entry."
+      },
+      "dos": [
+        {
+          "file": "src/ui/minimap.c",
+          "line": 131,
+          "anchor": "case GAME_TYPE_QUICK:",
+          "end_line": 142,
+          "extent_sha256": "46054229de9415db6fc001b676f4ff7bc895c80eacdc2083b5953a9af0113608",
+          "symbol": "MapToolsMenu",
+          "address": "S04:35F5:0000"
+        },
+        {
+          "file": "src/simulation/world_generation.c",
+          "line": 543,
+          "anchor": "void far InitYelloAnt(void)",
+          "end_line": 589,
+          "extent_sha256": "71ec10d3a5fb9712577b87b551abc1ed325cdcae089079dacd9482a0e004304f",
+          "symbol": "InitYelloAnt",
+          "address": "S08:35F5:0A00"
+        },
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 320,
+          "anchor": "void far ResetYellowVars(int plane, int x, int y)",
+          "end_line": 336,
+          "extent_sha256": "e5a7b5b7955f57d30f5bbddadb3a5e2e0a261438673cadeda14b44cbe77b64e8",
+          "symbol": "ResetYellowVars",
+          "address": "S22:39C7:07FD"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_MapToolsMenu",
+          "segment": 3,
+          "entry": "DC1E",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_DC1E_E100_MapToolsMenu_8_reviewed-ba825acd91.c",
+            "line": 125,
+            "anchor": "case GAME_TYPE_QUICK:",
+            "end_line": 137,
+            "extent_sha256": "9b5312265fbbefd0f1050befc4e1d1f9a0bcf8d8051a7f63e72d51f5fe3feb44"
+          }
+        },
+        {
+          "symbol": "_InitYelloAnt",
+          "segment": 7,
+          "entry": "6492",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "line": 545,
+            "anchor": "void far InitYelloAnt(void)",
+            "end_line": 591,
+            "extent_sha256": "71ec10d3a5fb9712577b87b551abc1ed325cdcae089079dacd9482a0e004304f"
+          }
+        },
+        {
+          "symbol": "_ResetYellowVars",
+          "segment": 1,
+          "entry": "72BA",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "line": 396,
+            "anchor": "void far ResetYellowVars(int plane, int x, int y)",
+            "end_line": 412,
+            "extent_sha256": "f8b39dfb40fd97daa13dcdd3adc6f441d085aa4e863ecf8e1c8b4bf635f7f3b1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "processExp",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS encloses the stroke loop in if (MapPlane). Win16 performs the initial tool test and drag loop on plane 0 as well. In both, IsValidLocation uses the surface bounds for plane 0 and GetLife, GetMap and SetMap share surface storage between planes 0 and 1.",
+      "dos_ref": "processExp src/ui/experiment_tools.c:52-94",
+      "win_ref": "processExp src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c:68-109",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "A delivered plane-0 stroke can affect the active patch and consume S draws in Win16. Its coordinates address local tiles, separate from the 12 by 16 colony grid.",
+        "assessment": "Win16 extends the tool loop to a plane already mapped to surface storage. This test alone does not establish delivery through every window."
+      },
+      "dos": [
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 52,
+          "anchor": "void far processExp(int x, int y, int shift)",
+          "end_line": 94,
+          "extent_sha256": "39e3d6aab9901dd249e39e4fb55a6bfb4ad4655b27a6339b735a1a5de6511f9b",
+          "symbol": "processExp",
+          "address": "S22:3BBD:000A"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 137,
+          "anchor": "int far IsValidLocation(int map, int index, int out)",
+          "end_line": 143,
+          "extent_sha256": "92e611e2ce299cff4fa10acb78fc0f6b7ba4382fb3ce71b496ab6df5ba76c45d",
+          "symbol": "IsValidLocation",
+          "address": "root:10F7:000E"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 457,
+          "anchor": "int far GetLife(int plane, int x, int y)",
+          "end_line": 479,
+          "extent_sha256": "4156017af073d6cd1cc1cf5ca981ca07f7a1e468791a1c642caab1da141ad298",
+          "symbol": "GetLife",
+          "address": "root:10F7:07C7"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 483,
+          "anchor": "int far GetMap(int plane, int x, int y)",
+          "end_line": 503,
+          "extent_sha256": "49b8140061c245a6afcde86617150ee745de7427a8af468ac9a2c896dc4d6ff2",
+          "symbol": "GetMap",
+          "address": "root:10F7:0850"
+        },
+        {
+          "file": "src/simulation/life_tiles.c",
+          "line": 507,
+          "anchor": "void far SetMap(int plane, int x, int y, int value)",
+          "end_line": 524,
+          "extent_sha256": "fe313cc24ee8c4b673c7ad28124366bcafd20cfe1d4564170a8184871d1724c1",
+          "symbol": "SetMap",
+          "address": "root:10F7:08CE"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_processExp",
+          "segment": 3,
+          "entry": "7022",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "line": 68,
+            "anchor": "void far processExp(int x, int y, int shift)",
+            "end_line": 109,
+            "extent_sha256": "f738107b36691e64ace73c4af095b3c177e434228eda6986e6b27e9789b323d2"
+          }
+        },
+        {
+          "symbol": "_IsValidLocation",
+          "segment": 5,
+          "entry": "56DA",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "line": 158,
+            "anchor": "int far IsValidLocation(int map, int index, int out)",
+            "end_line": 164,
+            "extent_sha256": "92e611e2ce299cff4fa10acb78fc0f6b7ba4382fb3ce71b496ab6df5ba76c45d"
+          }
+        },
+        {
+          "symbol": "_GetLife",
+          "segment": 5,
+          "entry": "6040",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "line": 478,
+            "anchor": "int far GetLife(int plane, int x, int y)",
+            "end_line": 500,
+            "extent_sha256": "4156017af073d6cd1cc1cf5ca981ca07f7a1e468791a1c642caab1da141ad298"
+          }
+        },
+        {
+          "symbol": "_GetMap",
+          "segment": 5,
+          "entry": "60E2",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "line": 504,
+            "anchor": "int far GetMap(int plane, int x, int y)",
+            "end_line": 524,
+            "extent_sha256": "49b8140061c245a6afcde86617150ee745de7427a8af468ac9a2c896dc4d6ff2"
+          }
+        },
+        {
+          "symbol": "_SetMap",
+          "segment": 5,
+          "entry": "617A",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "line": 528,
+            "anchor": "void far SetMap(int plane, int x, int y, int value)",
+            "end_line": 545,
+            "extent_sha256": "fe313cc24ee8c4b673c7ad28124366bcafd20cfe1d4564170a8184871d1724c1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "DoTool",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS dispatches DropWall on plane 1. Win16 dispatches on planes 0 and 1. DropWall uses Alt for removal in DOS and Ctrl in Win16.",
+      "dos_ref": "DoTool src/ui/experiment_tools.c:115-118",
+      "win_ref": "DoTool src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c:130-133",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "A plane-0 wall stroke can change MapA and consume random draws in Win16.",
+        "assessment": "The added case is consistent with the Win16 processExp extension to surface storage."
+      },
+      "dos": [
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 115,
+          "anchor": "case EXP_TOOL_WALL:",
+          "end_line": 118,
+          "extent_sha256": "ffb2a2edfba65d3c41ca14a782659c13de3301da4ebdd5ae7cc2401814440755",
+          "symbol": "DoTool",
+          "address": "S22:3BBD:01B6"
+        },
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 196,
+          "anchor": "while (IsValidA(x, y)) {",
+          "end_line": 210,
+          "extent_sha256": "7bb1cddf110fab89487c3a3670a30f62e52a61e8725c31e0d386260d1d07f50c",
+          "symbol": "DropWall",
+          "address": "S22:3BBD:02FF"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_DoTool",
+          "segment": 3,
+          "entry": "727E",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "line": 130,
+            "anchor": "case EXP_TOOL_WALL:",
+            "end_line": 133,
+            "extent_sha256": "92e5f262f85adec32640f19c5de4965190ef285c3f6d1518884ce3d36b6dfb92"
+          }
+        },
+        {
+          "symbol": "_DropWall",
+          "segment": 3,
+          "entry": "7450",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "line": 211,
+            "anchor": "while (IsValidA(x, y)) {",
+            "end_line": 225,
+            "extent_sha256": "e0392ddf75b60303792a524359d0ad8ccba2d81b386a37606ff34c9fa5fa69f0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ExpDig",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS admits plane 1 to DigMyNewHole and to surface fill rejection. Win16 adds plane 0 to both branches. The fill toggle uses DOS Alt or Win16 Ctrl.",
+      "dos_ref": "ExpDig src/ui/experiment_tools.c:249-287",
+      "win_ref": "ExpDig src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c:264-304",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "A plane-0 stroke can create an entrance or trigger the surface fill rejection in Win16.",
+        "assessment": "The paired cases make the Win16 plane-0 behavior consistent with the surface."
+      },
+      "dos": [
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 249,
+          "anchor": "fill = ExpSubStates[EXP_TOOL_DIG];",
+          "end_line": 287,
+          "extent_sha256": "2bc616b35f52fecd56b2ecff3bd4735f9320b4203b897242c6c3647ae308198a",
+          "symbol": "ExpDig",
+          "address": "S22:3BBD:045F"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_ExpDig",
+          "segment": 3,
+          "entry": "756E",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "line": 264,
+            "anchor": "fill = ExpSubStates[EXP_TOOL_DIG];",
+            "end_line": 304,
+            "extent_sha256": "3cef568dc61d1d87563d0e61ca2ba6b5c19ac63f4ba686e7212c5c41fd089628"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ExpAddAnt",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "Both draw S(8)+16 and add 0x80 for red before the plane switch. DOS takes the AddAntToAList branch on plane 1. Win16 includes plane 0, with the same clear-tile test.",
+      "dos_ref": "ExpAddAnt src/ui/experiment_tools.c:367-382",
+      "win_ref": "ExpAddAnt src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c:384-400",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "A valid plane-0 stroke can place a surface worker in Win16. A direct call already draws before plane dispatch in both.",
+        "assessment": "Win16 uses the existing surface action for the extra plane admitted by processExp."
+      },
+      "dos": [
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 367,
+          "anchor": "void far ExpAddAnt(int x, int y)",
+          "end_line": 382,
+          "extent_sha256": "0de1c2ffd1e7bf6ff18d5e38d892ea8dd598c17b7cb86e4b2d09382cd8abfc38",
+          "symbol": "ExpAddAnt",
+          "address": "S22:3BBD:0732"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_ExpAddAnt",
+          "segment": 3,
+          "entry": "79FC",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "line": 384,
+            "anchor": "void far ExpAddAnt(int x, int y)",
+            "end_line": 400,
+            "extent_sha256": "b41f429cbf88db953518054d7b237b31ad23ca2026c44a0ffb68cc5fb8592621"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ExpIncSmell",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS requires MapPlane == 1 and Win16 tests MapPlane <= 1. Both use half-resolution coordinates, add 70 or subtract 40, clamp to 0..255 and smooth. Subtraction uses Alt in DOS or Ctrl in Win16.",
+      "dos_ref": "ExpIncSmell src/ui/experiment_tools.c:441-463",
+      "win_ref": "ExpIncSmell src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c:459-481",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "Win16 can edit the surface scent map through a plane-0 stroke.",
+        "assessment": "Win16 extends the same operation across the two surface views."
+      },
+      "dos": [
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 441,
+          "anchor": "void far ExpIncSmell(int x, int y)",
+          "end_line": 463,
+          "extent_sha256": "56ae4615bbcee334b4be19fcd5f466c2efc028a0904c130b6f7da9727df4cb4f",
+          "symbol": "ExpIncSmell",
+          "address": "S22:3BBD:08FA"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_ExpIncSmell",
+          "segment": 3,
+          "entry": "7B9E",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "line": 459,
+            "anchor": "void far ExpIncSmell(int x, int y)",
+            "end_line": 481,
+            "extent_sha256": "f738e02f330b26d67e7fd8030ba42a9f586e399ada6f8a68beea3838b5133ca4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ExpKillAnts",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "The surface branch handles listed ants, the spider and antlions. DOS selects it for plane 1 and Win16 for planes 0 and 1. Both loop eight times even for the fixed tile. Each scatter iteration draws S(9) for X and Y and S(1000) for sound before the plane test.",
+      "dos_ref": "ExpKillAnts src/ui/experiment_tools.c:490-518",
+      "win_ref": "ExpKillAnts src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c:508-537",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "A delivered plane-0 stroke can remove creatures in Win16. A direct scatter call with no matching plane still advances S.",
+        "assessment": "Win16 adds a surface alias consistent with the other plane-0 tools."
+      },
+      "dos": [
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 490,
+          "anchor": "n = ExpSubStates[EXP_TOOL_KILL] == EXP_KILL_SCATTER ? 8 : 1;",
+          "end_line": 518,
+          "extent_sha256": "944e67a6738f1073260a290bd8ec0df2eabff63a4bef1d92610e4067de96fee1",
+          "symbol": "ExpKillAnts",
+          "address": "S22:3BBD:097D"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_ExpKillAnts",
+          "segment": 3,
+          "entry": "7D5C",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "line": 508,
+            "anchor": "n = ExpSubStates[EXP_TOOL_KILL] == EXP_KILL_SCATTER ? 8 : 1;",
+            "end_line": 537,
+            "extent_sha256": "ad5bc7f437d0d943f162752295a7b7b10d86bb8d4c1af7a0d517af333996c51b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "IncFoodHere",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "Win16 adds plane 0 to the surface food base 0x48 and surface count updates. DOS Alt or Win16 Ctrl removes an in-range food tile using S(8) for ground. The decrement block requires a surface plane in both. With FoodA <= 0 the DOS red decrement is behind an impossible plane-2 test. In Win16 that test fails into a FoodR > 0 decrement. Neither decrements either nest count on ordinary nest removal here.",
+      "dos_ref": "IncFoodHere src/ui/experiment_tools.c:557-598",
+      "win_ref": "IncFoodHere src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c:576-617",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "Given plane 1, tile 0x48, removal active, FoodA = 0 and FoodR = 1, DOS leaves FoodR at 1 and Win16 takes it to 0. Frequency of this inconsistent input is unknown.",
+        "assessment": "Win16 plane-0 support fits the tool extension. The fallback looks like a regression because deleting surface food charges the red nest."
+      },
+      "dos": [
+        {
+          "file": "src/ui/experiment_tools.c",
+          "line": 557,
+          "anchor": "int far IncFoodHere(int x, int y)",
+          "end_line": 598,
+          "extent_sha256": "32b2ca51178bdb694c0f6bc1249ba10262471894851143fab13448ce88d32a4e",
+          "symbol": "IncFoodHere",
+          "address": "S22:3BBD:0B96",
+          "instructions": [
+            {
+              "at": "0C00",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[bx], 1"
+            },
+            {
+              "at": "0C04",
+              "mnemonic": "je",
+              "operands": "0xc09"
+            },
+            {
+              "at": "0C06",
+              "mnemonic": "jmp",
+              "operands": "0xc8e"
+            },
+            {
+              "at": "0C09",
+              "mnemonic": "mov",
+              "operands": "es, word ptr [0x8890]"
+            },
+            {
+              "at": "0C0D",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x1040], 0"
+            },
+            {
+              "at": "0C13",
+              "mnemonic": "jle",
+              "operands": "0xc1c"
+            },
+            {
+              "at": "0C15",
+              "mnemonic": "dec",
+              "operands": "word ptr es:[0x1040]"
+            },
+            {
+              "at": "0C1A",
+              "mnemonic": "jmp",
+              "operands": "0xc8e"
+            },
+            {
+              "at": "0C1C",
+              "mnemonic": "mov",
+              "operands": "es, word ptr [bp - 2]"
+            },
+            {
+              "at": "0C1F",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[bx], 2"
+            },
+            {
+              "at": "0C23",
+              "mnemonic": "jne",
+              "operands": "0xc8e"
+            }
+          ]
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_IncFoodHere",
+          "segment": 3,
+          "entry": "7F3A",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "line": 576,
+            "anchor": "int far IncFoodHere(int x, int y)",
+            "end_line": 617,
+            "extent_sha256": "af69e73398e2d80de60da90ce0bae97adc4c117e0ebb4204f7d8ff5de1d533a6"
+          },
+          "instructions": [
+            {
+              "at": "7F92",
+              "mnemonic": "cmp",
+              "operands": "word ptr [0xcc76], 1",
+              "targets": [
+                "_MapPlane"
+              ]
+            },
+            {
+              "at": "7F97",
+              "mnemonic": "je",
+              "operands": "0x7fa6",
+              "targets": []
+            },
+            {
+              "at": "7F99",
+              "mnemonic": "cmp",
+              "operands": "word ptr ss:[0xcc76], 0",
+              "targets": []
+            },
+            {
+              "at": "7F9F",
+              "mnemonic": "je",
+              "operands": "0x7fa6",
+              "targets": []
+            },
+            {
+              "at": "7FA1",
+              "mnemonic": "push",
+              "operands": "ss",
+              "targets": []
+            },
+            {
+              "at": "7FA2",
+              "mnemonic": "pop",
+              "operands": "ds",
+              "targets": []
+            },
+            {
+              "at": "7FA3",
+              "mnemonic": "jmp",
+              "operands": "0x803d",
+              "targets": []
+            },
+            {
+              "at": "7FAB",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x9e84], 0",
+              "targets": []
+            },
+            {
+              "at": "7FB1",
+              "mnemonic": "jle",
+              "operands": "0x7fba",
+              "targets": []
+            },
+            {
+              "at": "7FB3",
+              "mnemonic": "dec",
+              "operands": "word ptr es:[0x9e84]",
+              "targets": []
+            },
+            {
+              "at": "7FB8",
+              "mnemonic": "jmp",
+              "operands": "0x7fa1",
+              "targets": []
+            },
+            {
+              "at": "7FBA",
+              "mnemonic": "cmp",
+              "operands": "word ptr ss:[0xcc76], 2",
+              "targets": []
+            },
+            {
+              "at": "7FC0",
+              "mnemonic": "jne",
+              "operands": "0x7fd6",
+              "targets": []
+            },
+            {
+              "at": "7FDB",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x72de], 0",
+              "targets": []
+            },
+            {
+              "at": "7FE1",
+              "mnemonic": "jle",
+              "operands": "0x7fa1",
+              "targets": []
+            },
+            {
+              "at": "7FE3",
+              "mnemonic": "dec",
+              "operands": "word ptr es:[0x72de]",
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MapAreaEvent",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS forwards events matching 0x4800 to processEdit and remaps the button bits, without centering nest X. Win16 uses Shift. On planes 2 and 3 it subtracts 32 columns and rejects X outside 0..63 before forwarding. Ordinary navigation in both already adjusts a 64-wide map.",
+      "dos_ref": "MapAreaEvent src/ui/minimap.c:190-215",
+      "win_ref": "MapAreaEvent src/recovered/tu_antedit_DC1E_E100_MapToolsMenu_8_reviewed-ba825acd91.c:253-281",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "The same raw nest column can address a different tile or be rejected by Win16.",
+        "assessment": "Win16 looks corrected because its forwarding transform accounts for the centered 64-column nest."
+      },
+      "dos": [
+        {
+          "file": "src/ui/minimap.c",
+          "line": 190,
+          "anchor": "if (!PointInRect((struct Pt far *)&ev->h, &map_viewport_rect))",
+          "end_line": 215,
+          "extent_sha256": "74154264d9a5ea9e6deb4e60ebf510f99cf48cb8c25d602b0519c491b8adf16c",
+          "symbol": "MapAreaEvent",
+          "address": "S04:35F5:025A"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_MapAreaEvent",
+          "segment": 3,
+          "entry": "E100",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_DC1E_E100_MapToolsMenu_8_reviewed-ba825acd91.c",
+            "line": 253,
+            "anchor": "if (!PointInRect((struct Pt far *)&ev->h, &mapTileRect))",
+            "end_line": 281,
+            "extent_sha256": "ea2f9d20edfd2b1c331bea9848353d4a039d35b3223b138c8f1527ac46f30326"
+          }
+        }
+      ]
+    },
+    {
+      "id": "processEdit",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "For a single click with Edit in front, DOS polls up to six ticks for a matching object code with double-click bits and can replace the event. Win16 waits six ticks without polling and uses the delivered bits. Shift in Win16 suppresses held-button AntMenu and MagnifyMenu calls.",
+      "dos_ref": "processEdit src/ui/yellow_commands.c:90-140",
+      "win_ref": "processEdit src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c:163-208",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "The same input sequence can select a target in one edition and open a menu or issue movement in the other.",
+        "assessment": "The Win16 change fits native event delivery. Equal elapsed waits need not mean equal event admission."
+      },
+      "dos": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 90,
+          "anchor": "if ((*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 8) == 1)",
+          "end_line": 140,
+          "extent_sha256": "a9a571867bf37af14c4061ad6f49ed3945995278deb1ff06129ccf4a23904430",
+          "symbol": "processEdit",
+          "address": "S22:39C7:0000"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_processEdit",
+          "segment": 1,
+          "entry": "6A38",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "line": 163,
+            "anchor": "shift = (ePtr->modifiers & EVENT_MOD_DOUBLE_CLICK_MASK) != 0;",
+            "end_line": 208,
+            "extent_sha256": "32714a1717220f8ee9ae8d84136e939b5efae303dfef496801721e0937bbb88b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "MapToYellowAnt",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS Ctrl+Alt calls SubtractFood and Ctrl+Shift+Alt calls KillSomeAnts. Win16 checks only Ctrl and Shift here, selecting AddFood or AddSomeAnts respectively. Without Ctrl both call GotoMyAnt.",
+      "dos_ref": "MapToYellowAnt src/ui/map_window.c:750-771",
+      "win_ref": "MapToYellowAnt src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c:810-825",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "If delivered, the Alt combinations can add instead of remove through the Win16 map button.",
+        "assessment": "Win16 drops two hidden alternatives from the same control. This is a local binding change."
+      },
+      "dos": [
+        {
+          "file": "src/ui/map_window.c",
+          "line": 750,
+          "anchor": "void far MapToYellowAnt(struct Event far *ev)",
+          "end_line": 771,
+          "extent_sha256": "50b7480d0b44e24431b41b137c55cedc8b776af9bf0f4b40a2624cc454b8560b",
+          "symbol": "MapToYellowAnt",
+          "address": "S12:384C:12D3"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_MapToYellowAnt",
+          "segment": 3,
+          "entry": "D40A",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c",
+            "line": 810,
+            "anchor": "void far MapToYellowAnt(struct EditEvent far *ev)",
+            "end_line": 825,
+            "extent_sha256": "c492a06086dd03ed6e57873f2fb087823ff6887b71e44ede96a413d22e00611b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AntMenu",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS Alt changes the spider hunt menu command to laser. Win16 dispatches the mapped spider command without this check. Both turn recruit-ten into recruit-1000 with Shift.",
+      "dos_ref": "AntMenu src/ui/editor_menus.c:268-282",
+      "win_ref": "AntMenu src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c:340-353",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "A DOS menu selection can toggle laser directly. Win16 still has a YellowCommandKey route.",
+        "assessment": "Win16 removes the menu override while retaining the command. This suggests an input change."
+      },
+      "dos": [
+        {
+          "file": "src/ui/editor_menus.c",
+          "line": 268,
+          "anchor": "if (r >= 0) {",
+          "end_line": 282,
+          "extent_sha256": "0a68bee10fe7cd463d5f8afa6297bccc35e83629c61f5c3fa82922a2ccdbe642",
+          "symbol": "AntMenu",
+          "address": "S05:35F5:04D3"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_AntMenu",
+          "segment": 3,
+          "entry": "6D24",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+            "line": 340,
+            "anchor": "if (r >= 0) {",
+            "end_line": 353,
+            "extent_sha256": "bb1a52408f5ba4d2194f89f0e58a92f77cb1cf31e9c0fd52aa0395703c3c58a1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "YellowCommandKey",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "Win16 accepts keypad 0..4, Ctrl+2 for recruit-1000 in the ordinary ant branch and Tab+J for laser in spider mode. DOS uses 0x824 for laser and sends recruit-1000 from a separate Alt scan-code branch in input_translate_special_key.",
+      "dos_ref": "YellowCommandKey src/ui/yellow_commands.c:957-1026",
+      "win_ref": "YellowCommandKey src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c:1076-1157",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "The same recruitment limit and spider action have different keyboard routes. The unstarted queen branch takes priority over Ctrl+2 in Win16.",
+        "assessment": "The extra Win16 routes fit native virtual-key handling."
+      },
+      "dos": [
+        {
+          "file": "src/ui/yellow_commands.c",
+          "line": 957,
+          "anchor": "int far YellowCommandKey(int key)",
+          "end_line": 1026,
+          "extent_sha256": "faa4eee360124bd1c27434542dc374dcb09a546680062b5a106e0bb537af873c",
+          "symbol": "YellowCommandKey",
+          "address": "S22:39C7:1B0B"
+        },
+        {
+          "file": "src/ui/game_events.c",
+          "line": 290,
+          "anchor": "} else if (ev->bios_shift_flags & 8) {",
+          "end_line": 295,
+          "extent_sha256": "cb9df56855e7248122b80e01fd5a8a82d233607857b1f428ce0cde8f8fd3c807",
+          "symbol": "input_translate_special_key",
+          "address": "S19:384C:0383"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_YellowCommandKey",
+          "segment": 1,
+          "entry": "8562",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "line": 1076,
+            "anchor": "int far YellowCommandKey(int key)",
+            "end_line": 1157,
+            "extent_sha256": "a4e6cc2ff7cc022d9e0f5dbc9c9540a0cca92cb9b148120a253e0520d1b71aa4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CheatKeys",
+      "group": "commands",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS complements the incoming key and clears the partial prefix on mismatch. In Win16 DoKeyDown keeps a rolling four-letter buffer, resets on Enter and passes a matching index to CheatKeys. The two switches share cases 0..22. Win16 adds 23 for DDE and 24/25 for NetBIOS server/client. The timer client branch bypasses local stepping.",
+      "dos_ref": "CheatKeys src/ui/cheats.c:57-201",
+      "win_ref": "CheatKeys src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c:69-219",
+      "mac": {
+        "refs": [],
+        "finding": "No corresponding Mac rule checked."
+      },
+      "inferred": {
+        "consequence": "Preceding letters can change recognition. The client flag can replace local simulation with processing an incoming post. No external session was tested.",
+        "assessment": "Win16 appears to add host integration. The branches do not establish end-to-end availability."
+      },
+      "dos": [
+        {
+          "file": "src/ui/cheats.c",
+          "line": 57,
+          "anchor": "void far CheatKeys(int key)",
+          "end_line": 201,
+          "extent_sha256": "b88ffd4f386687ba53077d5a022bb46ab340fd1d7a6a7095530ddd114eee4edd",
+          "symbol": "CheatKeys",
+          "address": "S07:35F5:0000"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_CheatKeys",
+          "segment": 4,
+          "entry": "67DE",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c",
+            "line": 69,
+            "anchor": "void far CheatKeys(int key)",
+            "end_line": 219,
+            "extent_sha256": "e05f2e7b604161839ca67ad22025e0b81302d705cbeb425ef9ca8665216acf2b"
+          }
+        },
+        {
+          "symbol": "_DoKeyDown",
+          "segment": 1,
+          "entry": "0E8C",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "line": 1055,
+            "anchor": "} else if (key == 13) {",
+            "end_line": 1079,
+            "extent_sha256": "aee643165ceaae59038e2f3f65f1b25670d126da2b1e6ecf87bac2e594d3a290"
+          }
+        },
+        {
+          "symbol": "MYTIMERFUNC",
+          "segment": 1,
+          "entry": "2440",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "line": 1633,
+            "anchor": "++gameCycles;",
+            "end_line": 1650,
+            "extent_sha256": "ab07145394d443cf4f8d20558f97ae643076be265f73206327b38e167858dbab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "LoadGame",
+      "group": "data",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS opens the selected file. Win16 first tests the basename against MiscStrs[0] case-insensitively. A match generates a tutorial, initializes simulation variables and reseeds S without reading the payload. On ordinary success DOS calls SetMenuEntries and PauseGame before DoLoadInitializations. Win16 calls both afterwards.",
+      "dos_ref": "LoadGame src/ui/save_load.c:113-162",
+      "win_ref": "LoadGame src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c:1068-1133",
+      "mac": {
+        "refs": [
+          "LoadGame"
+        ],
+        "finding": "Mac restores both random states from its own packed format. No matching Mac basename or pause rule established."
+      },
+      "inferred": {
+        "consequence": "Selecting the special name in Win16 can generate a different world. Both ordinary loads pause, but reconstruction sees a different ordering.",
+        "assessment": "The Win16 basename check is an additional entry route. The changed order alone does not establish a different final ordinary state."
+      },
+      "dos": [
+        {
+          "file": "src/ui/save_load.c",
+          "line": 113,
+          "anchor": "int far LoadGame(void)",
+          "end_line": 162,
+          "extent_sha256": "9f6801797c36e25be8966ee1b7eb3308d1efe2def138e4b4378adad0cabf4830",
+          "symbol": "LoadGame",
+          "address": "S09:35F5:0000"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_LoadGame",
+          "segment": 3,
+          "entry": "9FA0",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "line": 1068,
+            "anchor": "int far LoadGame(void)",
+            "end_line": 1133,
+            "extent_sha256": "4758c4c20f0576943e77be366a3b31b520750af0e8401a1fde0051a564d1a609"
+          }
+        },
+        {
+          "symbol": "_SpecialTutorialInit",
+          "segment": 3,
+          "entry": "9CEA",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "line": 991,
+            "anchor": "int far SpecialTutorialInit(char far *name)",
+            "end_line": 1011,
+            "extent_sha256": "55bcd0a1f09977ea2cd45f86bf0453c142e44184dadc237ad0ff70210deea3a1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "SaveGame",
+      "group": "data",
+      "verdict": "different",
+      "classification": "DIFFERENT-RULE",
+      "summary": "DOS asks before overwriting an existing file here. Win16 checks computed free space before opening the target. For 48,386 bytes the low word of total * 125 is 18,938. Unsigned division by 100 gives 189 and the comparison requires strictly more. Both check writes for -1 only and clear the dirty flag on reported success.",
+      "dos_ref": "SaveGame src/ui/save_load.c:170-229",
+      "win_ref": "SaveGame src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c:1135-1187",
+      "mac": {
+        "refs": [
+          "SaveGame"
+        ],
+        "finding": "Mac has a separate 49,152-byte SAGM format including live RNG state. This PC capacity check has no verified Mac counterpart."
+      },
+      "inferred": {
+        "consequence": "Win16 may refuse early, yet a computed space of 190 passes the test for a 48,386-byte payload. A positive short write can escape detection in either edition.",
+        "assessment": "Win16 adds an apparent safeguard, but a 16-bit intermediate defeats a full-size capacity check."
+      },
+      "free_space": {
+        "multiplier": 125,
+        "low_word": 18938,
+        "divisor": 100,
+        "exclusive_minimum": 189
+      },
+      "dos": [
+        {
+          "file": "src/ui/save_load.c",
+          "line": 170,
+          "anchor": "int far SaveGame(int useLast)",
+          "end_line": 229,
+          "extent_sha256": "6a784198908bcbb5a266d1ca8fdf3f2baa1f9023aab471716e7583ddc7aa0878",
+          "symbol": "SaveGame",
+          "address": "S09:35F5:0188"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "_SaveGame",
+          "segment": 3,
+          "entry": "A23E",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "line": 1135,
+            "anchor": "int far SaveGame(int useLast)",
+            "end_line": 1187,
+            "extent_sha256": "caf7d9e9efd4d8d52b9e60451a8802cb1e61073be95b3fb776b2b6e8643e5b35"
+          },
+          "instructions": [
+            {
+              "at": "A31D",
+              "mnemonic": "imul",
+              "operands": "ax, di, 0x7d",
+              "targets": []
+            },
+            {
+              "at": "A320",
+              "mnemonic": "mov",
+              "operands": "bx, 0x64",
+              "targets": []
+            },
+            {
+              "at": "A323",
+              "mnemonic": "mov",
+              "operands": "si, dx",
+              "targets": []
+            },
+            {
+              "at": "A325",
+              "mnemonic": "sub",
+              "operands": "dx, dx",
+              "targets": []
+            },
+            {
+              "at": "A327",
+              "mnemonic": "div",
+              "operands": "bx",
+              "targets": []
+            },
+            {
+              "at": "A329",
+              "mnemonic": "sub",
+              "operands": "dx, dx",
+              "targets": []
+            },
+            {
+              "at": "A32B",
+              "mnemonic": "cmp",
+              "operands": "si, dx",
+              "targets": []
+            },
+            {
+              "at": "A32D",
+              "mnemonic": "jge",
+              "operands": "0xa332",
+              "targets": []
+            },
+            {
+              "at": "A32F",
+              "mnemonic": "jmp",
+              "operands": "0xa496",
+              "targets": []
+            },
+            {
+              "at": "A332",
+              "mnemonic": "jg",
+              "operands": "0xa33b",
+              "targets": []
+            },
+            {
+              "at": "A334",
+              "mnemonic": "cmp",
+              "operands": "cx, ax",
+              "targets": []
+            },
+            {
+              "at": "A336",
+              "mnemonic": "ja",
+              "operands": "0xa33b",
+              "targets": []
+            },
+            {
+              "at": "A338",
+              "mnemonic": "jmp",
+              "operands": "0xa496",
               "targets": []
             }
           ]

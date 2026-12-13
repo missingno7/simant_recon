@@ -3,6 +3,7 @@
 Each verifier checks its own citations (path, line, anchor text) and coverage; a source
 change that moves or renames a cited line must refresh the registry in the same change.
 """
+from collections import Counter
 import json
 from functools import cache
 import struct
@@ -13,6 +14,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ORACLE = ROOT / 'assets/SIMANT.EXE'
+WIN16 = Path('D:/Prog/simantw_recon')
+
+
+def windows_args(flag='--win-root'):
+    return [flag, WIN16] if (WIN16 / 'src/recovery.json').is_file() else []
 
 
 def run(*args):
@@ -36,7 +42,8 @@ class SemanticEvidence(unittest.TestCase):
 
     @unittest.skipUnless(ORACLE.exists(), 'requires shipped databases and DOS executable')
     def test_content_catalogue(self):
-        result = run(ROOT / 'evidence/semantic/content/verify.py', '--negative-controls', '--original')
+        result = run(ROOT / 'evidence/semantic/content/verify.py', '--negative-controls', '--original',
+                     *windows_args('--win16'))
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
     def test_game_model_registries(self):
@@ -55,7 +62,7 @@ class SemanticEvidence(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
     def test_world_model_registries(self):
-        result = run(ROOT / 'evidence/semantic/world-model/verify.py')
+        result = run(ROOT / 'evidence/semantic/world-model/verify.py', *windows_args())
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
     def test_yard_model_registries(self):
@@ -64,9 +71,47 @@ class SemanticEvidence(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
     def test_windows_differences(self):
-        win16 = Path('D:/Prog/simantw_recon')
-        extra = ['--win16', str(win16)] if (win16 / 'src/recovery.json').is_file() else []
-        result = run(ROOT / 'evidence/semantic/windows/verify.py', *extra)
+        extra = ['--original'] if ORACLE.exists() else []
+        result = run(ROOT / 'evidence/semantic/windows/verify.py', '--negative-controls',
+                     *extra, *windows_args('--win16'))
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
+    def test_edition_guides_match_registries(self):
+        def read(name):
+            return json.loads((ROOT / 'evidence/semantic' / name).read_text(encoding='utf-8'))
+
+        hub = ' '.join((ROOT / 'docs/dos-windows.md').read_text(encoding='utf-8').split())
+        rules = read('windows/differences.json')
+        for stamp in rules['provenance']['version_stamps'].values():
+            self.assertIn(stamp['text'], hub)
+            self.assertIn(stamp['file_offset'], hub)
+        changes = [r for r in rules['records'] if r.get('classification') == 'DIFFERENT-RULE']
+        self.assertIn(f'{len(changes)} local rule differences', hub)
+        for row in changes:
+            self.assertIn(f"`{row['id']}`", hub)
+
+        mac = ' '.join((ROOT / 'docs/mac-comparison.md').read_text(encoding='utf-8').split())
+        counts = Counter(r['verdict'] for r in read('mac/differences.json')['records'])
+        self.assertIn(f"{sum(counts.values())} records comprise {counts['identical']} identical rules, "
+                      f"{counts['different-algorithm']} algorithm differences and "
+                      "three constant differences", mac)
+        self.assertEqual(counts['different-constants'], 3)
+
+        content = read('content/cross-edition.json')
+        topics = content['help']['topics']
+        mapped = sum(t['context'] is not None for t in topics)
+        self.assertIn(f"{len(topics)} titled topics, {mapped} have numeric context", hub)
+        self.assertIn(f"{len(content['tutorial']['lists'])} tutorial lists", hub)
+        card, = (r for r in content['other_differences'] if (r['kind'], r['id']) == (10, 802))
+        self.assertIn(f"Win16 payload ends at {card['win16']['bytes']} bytes", hub)
+        self.assertIn(f"DOS payload is {card['dos']['bytes']} bytes", hub)
+
+    def test_cross_version_timing(self):
+        result = run(ROOT / 'evidence/semantic/scheduling/check_timing.py', *windows_args())
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+
+    def test_boundary_comparisons(self):
+        result = run(ROOT / 'evidence/semantic/unknowns/verify.py', '--cases-only', *windows_args())
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
     @staticmethod
@@ -86,13 +131,11 @@ class SemanticEvidence(unittest.TestCase):
 
     def test_presentation_effects(self):
         self.ensure_graph()
-        result = run(ROOT / 'evidence/semantic/presentation/verify.py')
+        result = run(ROOT / 'evidence/semantic/presentation/verify.py', *windows_args())
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
     def test_mac_comparison(self):
-        win16 = Path('D:/Prog/simantw_recon')
-        extra = ['--win-root', str(win16)] if (win16 / 'src/recovery.json').is_file() else []
-        result = run(ROOT / 'evidence/semantic/mac/verify.py', *extra)
+        result = run(ROOT / 'evidence/semantic/mac/verify.py', *windows_args())
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
     def test_mac_speed_table_matches_dos_delays(self):
@@ -110,7 +153,7 @@ class SemanticEvidence(unittest.TestCase):
                          (1, *(delays[i] for i in range(4))))
 
     def test_adjacency_classification(self):
-        result = run(ROOT / 'evidence/semantic/adjacency/verify.py')
+        result = run(ROOT / 'evidence/semantic/adjacency/verify.py', *windows_args())
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
 

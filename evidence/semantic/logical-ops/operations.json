@@ -1476,7 +1476,9 @@
         "finding": "Retains polling/reissue and skips DOS lesson 43's help action.",
         "effect_record": "tutorial-observations",
         "comparison_records": [
-          "tutorial-file"
+          "tutorial-file",
+          "GiveLesson",
+          "RunTutor"
         ]
       },
       "mac": {
@@ -2522,7 +2524,9 @@
       "win16": {
         "finding": "Win16 suspends and restarts simulation around birth. The reviewed body retains the +300 song wait, 45-unit pause before health reset, +10 and event checks for egg frames, and both queen construction calls.",
         "effect_record": "birth-animation",
-        "comparison_records": [],
+        "comparison_records": [
+          "YellowCommand"
+        ],
         "instructions": [
           {
             "symbol": "_YellowBirth",
@@ -2952,7 +2956,11 @@
         "comparison_records": [
           "pause-and-speed",
           "mouse-activation",
-          "events-and-capture"
+          "events-and-capture",
+          "processEdit",
+          "MapAreaEvent",
+          "AntMenu",
+          "YellowCommand"
         ]
       },
       "mac": {
@@ -3136,7 +3144,8 @@
         "comparison_records": [
           "load-state",
           "file-picker",
-          "save-records"
+          "save-records",
+          "NewGame"
         ]
       },
       "mac": {

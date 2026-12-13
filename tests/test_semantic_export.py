@@ -304,11 +304,37 @@ class SemanticExport(unittest.TestCase):
         self.assertEqual(lookup("TemBModePop", 468), [(None, None)])
         self.assertEqual(lookup("TemRModePop", 452), [("hScrollMax", 0)])
 
-    def test_content_is_the_pinned_catalogue(self):
-        relative = "evidence/semantic/content/catalogue.json"
+    def registry(self, name):
+        relative = f"evidence/semantic/{name}.json"
         self.assertIn(relative, self.index["input_hashes"])
+        return json.loads((ROOT / relative).read_text(encoding="utf-8"))
+
+    def test_cross_edition_evidence_survives_export(self):
+        compared = self.topics["contracts"]["cross_edition"]
+        for edition in ("windows", "mac"):
+            self.assertEqual(compared[edition], self.registry(edition + "/differences"))
+        for key, name in (("world_model", "world-model/state-machines"), ("unknowns", "unknowns/findings")):
+            self.assertEqual(compared[key], self.registry(name)["cross_edition"])
+        adjacency = self.registry("adjacency/classification")
+        self.assertEqual(compared["adjacency"]["scope"], adjacency["cross_edition_scope"])
+        self.assertEqual(compared["adjacency"]["cases"], [
+            dict(row["cross_edition"], id=row["id"], dos=row["effect"], reached_in_play=row["reached_in_play"])
+            for row in adjacency["findings"]])
+        ids = [row["id"] for group in ("adjacency", "world_model", "unknowns")
+               for row in compared[group]["cases"]]
+        self.assertEqual(len(ids), 157)
+        self.assertEqual(len(set(ids)), len(ids))
+        effects = self.registry("presentation/effects")
+        presentation = self.topics["presentation-effects"]["cross_version_registry"]
+        self.assertEqual(presentation["inferred_classes"], effects["inferred_classes"])
+        self.assertEqual(presentation["effects"], effects["effects"] + effects["additional_effects"])
+        self.assertEqual(self.topics["state-machines"]["execution_schedule"]["cross_edition"],
+                         self.registry("scheduling/clocks")["cross_edition"])
+
+    def test_content_is_the_pinned_catalogue(self):
         doc = self.topics["content"]
-        self.assertEqual(doc, json.loads((ROOT / relative).read_text(encoding="utf-8")))
+        self.assertEqual(doc, dict(self.registry("content/catalogue"),
+                                   cross_edition=self.registry("content/cross-edition")))
         items = doc["items"]
         self.assertEqual(items["terrain.house"]["records"][0]["id"], 9)
         self.assertEqual(items["life.surface"]["mapping"]["compact"], 14)

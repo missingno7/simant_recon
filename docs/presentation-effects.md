@@ -1,46 +1,84 @@
-# Presentation effects on DOS simulation
+# Presentation effects across editions
 
-The DOS game shares its simulation RNG with drawing, audio selection and some modal
-animations. Logical view can also alter a transition without drawing anything. The
-registry links each effect to the existing execution-model and RNG records, records
-which SaveRec writes are visible to the graph, and gives the original Windows and
-Macintosh checks where available. [Effect registry](../evidence/semantic/presentation/effects.json) · [Execution model](execution-model.md)
+The [registry](../evidence/semantic/presentation/effects.json) traces how the DOS,
+Win16 and Macintosh editions couple simulation to drawing, sound, clocks and input.
+The registry covers 46 cases. The 27 original families have DOS incidence records.
+The 19 additional cases are static comparisons.
 
-**Stream** means a draw shifts the S LFSR or the R runtime LCG. **Rule** means a
-transition, timing, probability or saved value depends on presentation. A rule can
-affect a serialized display field without changing ant behavior. In the table, a DOS
-replay option always includes the original logical update, clock samples and RNG
-ordering. Each alternative describes an independent design choice.
+These cases can overlap. For example, a single bird feeding affects stock, may
+trigger a sound draw and depends on a host counter. The `effects` list retains the
+scope of the original DOS observations and [operation contracts](../evidence/semantic/logical-ops/operations.json).
+The `additional_effects` list separates paths that were grouped together or outside
+that sample. Missing measurements imply no estimate of frequency.
 
-| Effect | Kind | Dependency | DOS consequence | Cross-version verdict | Alternative and trade-off |
-| --- | --- | --- | --- | --- | --- |
-| Spider palps | Stream | Visible spider, mode, edit regeneration | 27 S draws in 28 test steps with spider in view, zero in the control | Win and Mac retain the same S draw and mode guard | Cosmetic offsets preserve rules and shift the replay |
-| Spider speech | Stream + rule | Visible edit, Silly, pause, mode, TickCount | 2 S draws vs zero in the same test | Draw-admitted timer is architectural. Win and Mac retain generation-time coupling | Visual message clock changes timing and S phase |
-| Ant speech | Stream + rule | Viewport, Silly, scent layer, candidates, pause, TickCount | 12 selection draws in the 196-step queen-focus run | Architectural. Win and Mac retain five channels and ten direct call sites | Independent speech updates preserve ant rules. Visual sequence and S can differ |
-| Balloon composite | Display only | Queue, visible rectangle | At most one drawn. Queue cleared | Mac draws the whole queue before clearing it | Composite a snapshot |
-| Rain positions | Stream | Active rain, graphical yard redraw | 62 draw calls, 1,736 S draws vs zero in 590 treatment steps | Mac draws 30 drops, DOS and Win draw 14 | Independent rain particles preserve water behavior |
-| Swarm offsets and center | Stream + rule | Graphical yard redraw, mode, stock and limits | 162 S draws vs zero. Saved offsets differ at step 61 | Architectural. Mac retains drawing-side writes with different loop limits | Separate visual particles or preserve DOS offsets for save parity |
-| Human speech expiry | Rule | Running, graphical human draw, deadline | Cleared at step 39 after Yard opened. Closed control retained it through step 48 | Architectural. Same pause/expiry coupling in Win and Mac, with a Mac frame exception | Visual clock expiry changes when a stale save flag clears |
-| Ribbons and colony redraw flag | Rule | Ribbon clocks, display update, strategic yard | Ribbons expire. Strategic redraw clears a saved flag | Mac uses a dirty gate. Its ribbon deadline rejects early replacement posts | Keep expiry and dirty handling in presentation. Legacy bytes can differ |
-| Logical view and origins | Rule | View action, focus, plane, scroll, geometry | Saved camera and view change, then redraw or gate future branches | Undetermined for callback effects. Win and Mac retain logical view readers | Explicit view actions preserve controls independently of paint |
-| Tutorial observations | Rule | Focus, camera, selected plane, UI marks, clocks | Advances lessons that can change health, ants or scent | Authored lesson checks. Mac shares verified camera/focus cases. Win skips the lesson-43 action | Record explicit lesson observations. DOS polling needed for exact progression |
-| Terrain asset setup | Rule | Overlay selection, cached selector | Changes movement barrier and terrain rules | Architectural coupling. All three retain resource and barrier selection | Assign terrain as model state and choose resources from it |
-| Cat walking meow | Stream + rule | Walking, logical yard/house | 102 early returns in 6,249 gated rolls across the idle cohorts | Undetermined. Same gate and early return in DOS, Win and Mac | Gate the interruption independently of view, or make meowing cosmetic and retain both downstream checks |
-| Cat spawn clock | Rule | Inactive cat, deadline, speed, pause, modal time | 0–3.91 appearances per 1,000 steps across the idle cohorts | Authored cooldown. Both threshold values and rolls agree across versions | Active time or simulation steps change attempts per second and per step |
-| Bird sound and dog bark | Stream + rule | View, feeding/frame/proximity gates, bark deadline | Open idle runs requested 5.76–9.06 barks per 1,000 steps. The closed gate prevents requests | Authored rate/audibility gates. Mac also matches both bark callers | Separate audio RNG/clock changes S and may change exact requests |
-| Bird recheck clock | Rule | Absolute outer-pass deadline, step, patch, stock | Idle stock stayed zero. The stocked fixture yielded 10.00–11.88 flights per 1,000 steps | Architectural clock choice. Mac TickCount+180 at both sites. DOS/Win count passes with offsets 30/20 | Explicit cooldown preserves a specified rate. DOS loop replay preserves original expiry |
-| Human utterances and mower sound | Stream + rule | Human action/frame, geographical view, mower redraw | Mixed transition and speech rolls. Extra redraws can repeat mower audio | Authored actions. Redraw-based audio is architectural. Mac outdoor branches agree | Keep movement rolls and schedule speech/audio separately |
-| In-step sound rolls | Stream + rule | Rain/terrain, feeding, burp, antlion, Experimental tools | Affects S and burp admission. Some randomized arguments are unused by DOS audio | Architectural argument consumption. Mac retains the spider and rain coins | Move audio-only draws and counters to the audio timeline |
-| Fight animation | Stream + rule | Cause, edit focus, music and clock | Kind 2 retained a changed tile. Positive Life at a diggable origin also excavated | Win and Mac retain the frame-side operations. Frequency depends on cause and terrain | Explicit Life/terrain transaction with passive animation |
-| Insanity animation | Stream + rule | Edit focus, frame deadlines, position/path | Directed paths excavated a queen's tail cells and erased another occupant's Life byte | All three retain both streams and Life calls. Mac uses QuickDraw Random for R | Separate path depiction while preserving any required terrain effects |
-| Yellow birth | Stream + rule | Mode, plane, music/events, frame redraw | Writes egg/Life, health, nest-start and caste/population state | Authored birth and replacement. Win stops simulation and Mac uses different waits | Execute the state transaction independently of animation waits |
-| Modal song and death text | Stream | Cause, event-dialog option, song availability and completion | Selection advances S during blocking modals | Win and Mac retain the death-song, spider-text and first-completion draws | Cosmetic stream preserves the end/death transition |
-| Victory payoff | Stream + rule | Full win, logical view, active weather/swarm and drawing | Forces yard view and can redraw before end dialog | Win and Mac retain the yard transition and redraw. Mac adds a [random tile sweep](cross-version-timing.md) | Passive payoff changes saved view and redraw history |
-| Theme and audio completion | Rule | Nest transition, software ticks, IRQs, song completion | Updates theme deadline/index and can change modal frame counts | Architectural completion coupling. Mac retains song completion in the modal. Win uses native timing | Dedicated audio clock, with logical completions for replay |
-| Input and controls | Rule | Actions, coordinate conversion, holds and pause | Changes goals, allocation, flight/placement, drag phase and step eligibility | Authored controls. Win host timing differs. Mac shares the pause exception. Its gesture gates are partly open | Semantic commands preserve effects with different gesture timing |
-| Outer redraw and clocks | Rule | Speed, pause, focus, redraw phase, IRQ | 1,817 vs 1,770 software ticks in the matched 590-step windows | Architectural. Mac shares Ultra gating. Win uses timer credits | Independent refresh with optional logical DOS redraw events |
-| Score dialog | Rule | User opens score. Score inputs at entry | 0 to 27,578 at step 29. Control stayed at 0 | Architectural UI-owned cache. Mac also saves, restores and resets the stored score | Explicit calculation timing or DOS command-triggered persistence |
-| Result dialog commands | Rule | Explicit New Game, Load or Quit | Calls session operations with their ordinary RNG and SaveRec effects | Authored commands. Win changes dialog/file routing. Mac keeps a scenario-or-exit path | Invoke the same domain actions from semantic commands |
+## Interpretation
+
+**INFERRED.** Each case has one principal `inferred_class`. The numbers describe
+our interpretation of the dependency. They establish neither author intent nor a
+choice for a later implementation. Older `intent` and `alternative` notes concern
+particular rules within the original families.
+
+1. Intentional gameplay mechanic (17)
+2. Simulation operation gated by presentation or host scheduling (3)
+3. Cosmetic operation affecting gameplay through shared random draws (10)
+4. Platform scheduling or implementation artifact (11)
+5. Ambiguous intent or reachability (5)
+
+The independent `kind` tags distinguish shared random draws (`stream`), changes to
+rules, timing or saved state (`rule`) and presentation alone (`presentation`).
+S denotes the shared feedback generator. R denotes the PC runtime generator
+or Macintosh Toolbox Random. S(n) and R(n) denote a draw reduced to 0 through
+n−1. Sound argument draws can occur even when playback is suppressed.
+
+The [RNG census](../evidence/semantic/execution-model/rng.json) contains
+51 direct random call expressions across 7 DOS UI files. Each caller appears
+in at least one family. This counts source expressions, including both S(8)
+calls on the same line in each egg placement cheat. A single execution can
+skip an expression or repeat it many times.
+
+The five ambiguous cases illustrate the limits of the evidence. In
+`cat-view-branch`, a walking cat can return before the sit and chase tests.
+In `yellow-fight-animation` and `yellow-insane-animation`, an animated pose can
+alter occupancy or terrain. The [directed DOS probes](../evidence/semantic/presentation/probe-results.json)
+show those effects under controlled conditions. They do not measure their
+frequency on Win16 or Macintosh.
+
+### Crossing a nest entrance
+
+In `crossing-command`, the displayed plane affects whether the move ends.
+[DOS DoAntMoveY](../src/simulation/yellow_ant.c#L198) and Win16 DoAntMoveY
+at lines 187 and 200 compare the new player plane to `MapPlane` after both
+entry and exit. Consider a move to the exact crossing tile on the old plane.
+
+* If the new plane differs from the display, the routine takes `moved`, sets
+  the result to −1 and reaches the movement reset.
+* If the new plane is already displayed, it takes `done`. With a zero result,
+  the old goal plane prevents ordinary arrival. The function can return before
+  [ResetYellowVars](../src/ui/yellow_commands.c#L320) and the subsequent house
+  hazard check. A goal on another plane already branches to `done`.
+
+**INFERRED.** Leaving `MeMoveMe` set could admit another complete paused step
+through `pause-walk-and-tools`. Gesture reach and occurrence rates for this
+combination remain unmeasured. The corresponding Macintosh movement record
+does not establish this specific display comparison.
+
+### Migration and other command paths
+
+In `migration-helpers`, [StartMigrate and EndMigrate](../src/simulation/yard.c#L1372)
+can transfer half a patch's black population, rounded down, with a destination
+cap of 250. If either coordinate is out of range, Start sets x to −1 before a
+population read that still uses it. The DOS call graph has no resolved call or
+tail call to either helper. The helpers alone
+cannot establish an available player command. The separately traced
+`patch-and-flight` paths spend queen stock and regenerate patches.
+
+Several checks concern the order of writes. In `history-sampling`, the ring
+advances before the open-window check for painting. In `alarm-and-exchange`,
+a failed tail insertion can follow a successful head insertion. In
+`experimental-switch`, Win16 additionally initializes the player when entering
+Experimental. In `laser-and-attack`, Win16 rejects a dying spider at the start
+of SpiderScan. The DOS scan itself lacks that test. Whether its callers reach
+that state is a separate question.
 
 ## Logical updates with a passive renderer
 
@@ -174,7 +212,7 @@ question. The DOS bird reads stock and patch location as part of its own step.
 DOS `DrawSimKid` clears the saved speech flag only during an eligible running draw
 after `MacTickCount()>BoyMsgCnt`. `SendBoyMsg` sets the offset and a 300-Mac-tick
 deadline. The Win16 counterpart keeps draw-time expiry. Macintosh CODE 5:2EC8
-compares Toolbox TickCount and clears the word at 2EDE. Its special frame â‰Ą200
+compares Toolbox TickCount and clears the word at 2EDE. Its special frame >=200
 branch bypasses the expiry block. This can leave an expired message armed until a
 later eligible frame. The controlled DOS save starts with an expired message.
 The treatment clears the flag by the first step after Yard opens. The control
@@ -249,14 +287,14 @@ the spawn test itself has no view gate. [Cat implementation](../src/simulation/y
 ### Bird recheck clock
 
 Bird attacks update stock before an optional S sound coin. The spawn check uses
-the outer-pass deadline, then patch x â‰Ą5, the S coin, and positive swarm stock.
-Mac CODE 12:2DE2â€“2F14 uses absolute TickCount+180 for both deadlines. Win16 retains
+the outer-pass deadline, then patch x >=5, the S coin, and positive swarm stock.
+Mac CODE 12:2DE2–2F14 uses absolute TickCount+180 for both deadlines. Win16 retains
 the DOS literals and reads a timer pass count. [Yard simulation](../src/simulation/yard.c)
 
 ### Bird sound and dog bark
 
 The bird sound coin runs after feeding under the logical view gate. Dog bark
-uses the view and a strict absolute deadline, then stores now+60+SRand1(30). Mac CODE 12:3394â€“342E preserves
+uses the view and a strict absolute deadline, then stores now+60+SRand1(30). Mac CODE 12:3394–342E preserves
 that bark rule. Its audio request uses a Mac resource number. The open DOS lane
 changed the deadline three times, first at step 322. View-independent
 sound can preserve the probability and duration model while changing S order.
@@ -268,7 +306,7 @@ The outdoor human's state-1 rolls of 900 and 600 can advance the actor toward
 mowing or toward leaving and also select speech. The range-200 roll in the
 remaining branch only admits a speech variant. While mowing, a range-100 roll
 admits speech and a distinct range-200 roll can end the action and also speak.
-Mac CODE 12:20A8â€“21C8 has these outdoor branches. Indoor footstep sound has a
+Mac CODE 12:20A8–21C8 has these outdoor branches. Indoor footstep sound has a
 logical-view gate, and the mower requests sound per eligible running draw in
 DOS, Win16 and Mac. [Human state machine](../src/simulation/yard.c)
 
@@ -426,6 +464,21 @@ the seed intervention. The sample does not estimate freely chosen human policies
 or a distribution of starting maps. [Reproduction and event units](../evidence/semantic/presentation/recipes.md#ordinary-play-incidence)
 
 ## Reproduction and limits
+
+From the repository root, run `python evidence/semantic/presentation/verify.py`
+after generating the semantic program. It checks the overview against the
+registry, resolves DOS citations, checks references and traverses the call
+graph. Add `--win-root PATH` for the Win16 reconstruction at
+`references.win16_revision`. That check binds each function to its source
+through `src/recovery.json`, checks line anchors and verifies the existing
+executable and disassembly receipts. Add `--mac-root PATH` for the extracted
+Macintosh resources. The `mac_records` and `mac_effects` links reuse the
+[Macintosh comparison](../evidence/semantic/mac/differences.json) and original
+effect receipts. Open comparisons identify where evidence ends.
+
+Source checks locate the stated operations. Runtime counts below and in the
+incidence section come from the original DOS program. No Win16 or Macintosh
+runtime frequency is inferred from them.
 
 The DOS measurements use the original executable, controlled save inputs and
 named oracle admissions. Block-level counts show the variation within the

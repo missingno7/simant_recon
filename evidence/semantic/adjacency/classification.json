@@ -5,7 +5,7 @@
   "findings": [
     {
       "id": "W01",
-      "title": "### W01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Menu widths reach the drawing delay and icon slot",
+      "title": "### W01 \u2014 Menu widths reach the drawing delay and icon slot",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -29,11 +29,35 @@
         "evidence/canonical/blockers.json"
       ],
       "effect": "The title writer can overwrite drawing-delay and icon bytes only outside the shipped five-title domain.",
-      "reimplementation_need": "Use the shipped five-title domain; replacement-menu corruption is not semantic play."
+      "reimplementation_need": "Use the shipped five-title domain; replacement-menu corruption is not semantic play.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "absent",
+        "windows": "Native command delivery passes wParam to DoMenuEntry without consulting the DOS width array.",
+        "inferred_purpose": "INFERRED. Track the text width of each menu title.",
+        "dos_sources": [
+          {
+            "path": "src/window/menu_helpers.c",
+            "function": "menu_layout_bar",
+            "line": 516,
+            "anchor": "menu_title_char_counts[i] = _fstrlen(*t);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "MAINWNDPROC",
+            "line": 1830,
+            "anchor": "DoMenuEntry(wParam);"
+          }
+        ]
+      }
     },
     {
       "id": "W02",
-      "title": "### W02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Menu positions run into the width view and its neighbours",
+      "title": "### W02 \u2014 Menu positions run into the width view and its neighbours",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -57,11 +81,41 @@
         "evidence/canonical/blockers.json"
       ],
       "effect": "An unchecked position index can alias width, delay and icon words, but no shipped event takes that index.",
-      "reimplementation_need": "Preserve the shipped index behavior; do not treat neighbors as extra position capacity."
+      "reimplementation_need": "Preserve the shipped index behavior; do not treat neighbors as extra position capacity.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "absent",
+        "windows": "Menu entries reach ProcMenu by command ID, bypassing the DOS title positions.",
+        "inferred_purpose": "INFERRED. Locate the title and dispatch its menu.",
+        "dos_sources": [
+          {
+            "path": "src/window/menu_helpers.c",
+            "function": "menu_layout_bar",
+            "line": 529,
+            "anchor": "menu_title_x_pixels[i] = x;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "MAINWNDPROC",
+            "line": 1830,
+            "anchor": "DoMenuEntry(wParam);"
+          },
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "DoMenuEntry",
+            "line": 1212,
+            "anchor": "ProcMenu(&action);"
+          }
+        ]
+      }
     },
     {
       "id": "W03",
-      "title": "### W03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A callback beyond the table becomes a saved rectangle",
+      "title": "### W03 \u2014 A callback beyond the table becomes a saved rectangle",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -85,11 +139,41 @@
         "evidence/canonical/blockers.json"
       ],
       "effect": "Out-of-domain callback stores alias saved rectangles or preceding bytes.",
-      "reimplementation_need": "No extra callback entries are part of shipped play; invalid IDs need no adjacency emulation."
+      "reimplementation_need": "No extra callback entries are part of shipped play; invalid IDs need no adjacency emulation.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "different-layout",
+        "windows": "The same shifted index selects a hook. The next Win16 object after 45 slots is GlobalKey.",
+        "inferred_purpose": "INFERRED. Associate a drawing callback with a window.",
+        "dos_sources": [
+          {
+            "path": "src/window/lifecycle.c",
+            "function": "win_SetWinDrawHook",
+            "line": 406,
+            "anchor": "win_drawHooks[win >> 8] = hook;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_SetWinDrawHook",
+            "line": 735,
+            "anchor": "win_drawHooks[win >> 8] = hook;"
+          }
+        ],
+        "windows_layout": {
+          "base": "win_drawHooks",
+          "byte_offset": 180,
+          "neighbor": "GlobalKey",
+          "neighbor_offset": 0
+        }
+      }
     },
     {
       "id": "W04",
-      "title": "### W04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A saved rectangle beyond the table becomes event state",
+      "title": "### W04 \u2014 A saved rectangle beyond the table becomes event state",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -112,11 +196,47 @@
         "evidence/canonical/blockers.json"
       ],
       "effect": "Rectangle 45 would alias the first event record, but no ordinary caller uses it.",
-      "reimplementation_need": "Keep valid IDs bounded to 0..33 and preserve the actual 45-rectangle initialization."
+      "reimplementation_need": "Keep valid IDs bounded to 0..33 and preserve the actual 45-rectangle initialization.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "different-layout",
+        "windows": "Win16 tests and restores the indexed rectangle. After 45 rectangles comes makea.",
+        "inferred_purpose": "INFERRED. Remember window geometry across loads.",
+        "dos_sources": [
+          {
+            "path": "src/window/locking.c",
+            "function": "win_UnlockWin",
+            "line": 179,
+            "anchor": "win_offsets[n] = *(struct Rect far *)&((struct Obj far *)w->objs[0])->x;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_LoadWindow",
+            "line": 340,
+            "anchor": "*(struct Rect far *)(obj + 8) = win_offsets[win >> 8];"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_LoadAllWindows",
+            "line": 382,
+            "anchor": "for (i = 0; i < 45; i++)"
+          }
+        ],
+        "windows_layout": {
+          "base": "win_offsets",
+          "byte_offset": 360,
+          "neighbor": "makea",
+          "neighbor_offset": 0
+        }
+      }
     },
     {
       "id": "W05",
-      "title": "### W05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Selected palette row 63 reads callback words",
+      "title": "### W05 \u2014 Selected palette row 63 reads callback words",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -140,11 +260,35 @@
         "evidence/canonical/shipped-resource-domain/facts.json"
       ],
       "effect": "Forced selection reads callback words as a palette row; ordinary palette selection does not.",
-      "reimplementation_need": "Implement shipped 16-row palette selection; no callback-as-color behavior is needed."
+      "reimplementation_need": "Implement shipped 16-row palette selection; no callback-as-color behavior is needed.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "different-layout",
+        "windows": "Both index the selected or ordinary palette byte directly. Win16 declares 40 six-byte rows. No corresponding selected resource path is established.",
+        "inferred_purpose": "INFERRED. Select the ink for the current object state.",
+        "dos_sources": [
+          {
+            "path": "src/window/drawing.c",
+            "function": "win_SetColorFromObj",
+            "line": 125,
+            "anchor": "colorEntry = win_colors[obj[0x27]]; /* Known type-dependent palette/bitmap selection; earlier shared tag changes exact code or original declaration context is unresolved. */"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_B300_BC98_gr_JustifyStrInRect_17_reviewed-cd19947714.c",
+            "function": "win_SetColorFromObj",
+            "line": 117,
+            "anchor": "colorEntry = win_colors[obj[0x27]];"
+          }
+        ]
+      }
     },
     {
       "id": "W06",
-      "title": "### W06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Window 34 is read before a missing-resource diagnostic",
+      "title": "### W06 \u2014 Window 34 is read before a missing-resource diagnostic",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -168,11 +312,41 @@
         "evidence/canonical/window-domain/handle-review.md"
       ],
       "effect": "A nonzero following cell would be consumed as a handle before a later diagnostic.",
-      "reimplementation_need": "Retain the valid handle domain; do not infer a 35th handle from neighboring bytes."
+      "reimplementation_need": "Retain the valid handle domain; do not infer a 35th handle from neighboring bytes.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "changed",
+        "windows": "The lock hook is empty. WinAddr returns the window pointer directly.",
+        "inferred_purpose": "INFERRED. Obtain the requested window resource.",
+        "dos_sources": [
+          {
+            "path": "src/window/locking.c",
+            "function": "win_load_and_lock_resource",
+            "line": 78,
+            "anchor": "if (win_handles[n] == 0) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/win_LockWin.c",
+            "function": "win_LockWin",
+            "line": 1,
+            "anchor": "void win_LockWin(void) {}"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_WinAddr",
+            "line": 253,
+            "anchor": "return (char far *)WIN(win);"
+          }
+        ]
+      }
     },
     {
       "id": "W07",
-      "title": "### W07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Loading writes a handle before the locking checks",
+      "title": "### W07 \u2014 Loading writes a handle before the locking checks",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -195,11 +369,35 @@
         "evidence/canonical/window-domain/array-gate-review.md"
       ],
       "effect": "An invalid index stores a handle beyond the reviewed 34-cell footprint before lock validation.",
-      "reimplementation_need": "No ordinary behavior depends on this invalid-index store; validate IDs in a modern implementation."
+      "reimplementation_need": "No ordinary behavior depends on this invalid-index store; validate IDs in a modern implementation.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "different-layout",
+        "windows": "The locked pointer is assigned via WIN(win) before the hook. This is a different storage layout.",
+        "inferred_purpose": "INFERRED. Register a loaded window.",
+        "dos_sources": [
+          {
+            "path": "src/window/lifecycle.c",
+            "function": "win_LoadWindow",
+            "line": 81,
+            "anchor": "win_handles[(char)(win >> 8)] = h;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_LoadWindow",
+            "line": 335,
+            "anchor": "w = (char far *)(WIN(win) = mem_Lock(h));"
+          }
+        ]
+      }
     },
     {
       "id": "W08",
-      "title": "### W08 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A negative cached-window index covers the critical-error selector",
+      "title": "### W08 \u2014 A negative cached-window index covers the critical-error selector",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -222,11 +420,41 @@
         "evidence/canonical/error-continuation/selector-facts.json"
       ],
       "effect": "A returning Punt could let a negative store overwrite the critical-error selector byte.",
-      "reimplementation_need": "Do not emulate negative-index corruption; keep valid cache indices nonnegative."
+      "reimplementation_need": "Do not emulate negative-index corruption; keep valid cache indices nonnegative.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "absent",
+        "windows": "Both Win16 lock hooks are empty. This DOS cache operation has no counterpart there.",
+        "inferred_purpose": "INFERRED. Cache the current window pointer while locked.",
+        "dos_sources": [
+          {
+            "path": "src/window/locking.c",
+            "function": "win_load_and_lock_resource",
+            "line": 105,
+            "anchor": "g_8CF2[n] = w;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/win_LockWin.c",
+            "function": "win_LockWin",
+            "line": 1,
+            "anchor": "void win_LockWin(void) {}"
+          },
+          {
+            "path": "src/recovered/win_UnlockWin.c",
+            "function": "win_UnlockWin",
+            "line": 1,
+            "anchor": "void win_UnlockWin(void) {}"
+          }
+        ]
+      }
     },
     {
       "id": "W09",
-      "title": "### W09 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Starting FileSelect on K: selects past its object-pointer table",
+      "title": "### W09 \u2014 Starting FileSelect on K: selects past its object-pointer table",
       "category": "original_bug",
       "secondary": [
         "presentation"
@@ -255,11 +483,41 @@
       "original_bug_decision": {
         "recommendation": "Do not reproduce the invalid pointer continuation; report the missing object safely.",
         "tradeoff": "A K:-launched run with a returning error will not repeat the original pointer-derived behavior."
+      },
+      "cross_edition": {
+        "reachability": [
+          "host"
+        ],
+        "windows_status": "changed",
+        "windows": "The common dialog or an Open dialog handles selection without the DOS drive object arithmetic.",
+        "inferred_purpose": "INFERRED. Select the current drive in the file chooser.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "FileSelect",
+            "line": 363,
+            "anchor": "win_MakeObjSelected(s_2966 + FILE_DRIVE_LETTER_OBJECT_BIAS);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 916,
+            "anchor": "if (openFile && openFile(&ofn))"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 931,
+            "anchor": "ok = DialogBox(hInst,"
+          }
+        ]
       }
     },
     {
       "id": "W10",
-      "title": "### W10 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Tool proxies use an unchecked object-pointer lookup",
+      "title": "### W10 \u2014 Tool proxies use an unchecked object-pointer lookup",
       "category": "unresolved",
       "secondary": [
         "essential_behavior"
@@ -284,11 +542,41 @@
         "evidence/canonical/window-domain/application-ids.json"
       ],
       "effect": "The out-of-table value is treated as a rectangle pointer and may alter inverted tool selection.",
-      "reimplementation_need": "Need a complete original nominal event-history trace through proxy dispatch and a concrete pointer/observer result before deciding whether ordinary tool behavior depends on it."
+      "reimplementation_need": "Need a complete original nominal event-history trace through proxy dispatch and a concrete pointer/observer result before deciding whether ordinary tool behavior depends on it.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "different-layout",
+        "windows": "The proxy filters -1 and zero low bytes. Inversion still indexes the object list by the low byte.",
+        "inferred_purpose": "INFERRED. Highlight a hovered tool.",
+        "dos_sources": [
+          {
+            "path": "src/window/object_attributes.c",
+            "function": "win_ObjInv",
+            "line": 264,
+            "anchor": "GRectInv(((char far * far *)(w + 0x2c))[obj & OBJ_INDEX_MASK]); /* Known Win.objs and/or Obj layout overlay; earlier shared tag changes exact code or original declaration context is unresolved. */"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "_win_SetProxItem",
+            "line": 910,
+            "anchor": "if (lastProxObj != -1 && (lastProxObj & 0xff))"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_ObjInv",
+            "line": 894,
+            "anchor": "GRectInv(WIN(obj)->objs[obj & 0xff]);"
+          }
+        ]
+      }
     },
     {
       "id": "W11",
-      "title": "### W11 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Open reads parameters its caller may not have supplied",
+      "title": "### W11 \u2014 Open reads parameters its caller may not have supplied",
       "category": "historical_artifact",
       "secondary": [],
       "reached_in_play": {
@@ -312,11 +600,41 @@
         "evidence/canonical/native-window-boundary/win_Open.txt"
       ],
       "effect": "Caller-frame residue enters two window-header words but has no shipped geometry observer.",
-      "reimplementation_need": "Model observer-visible supplied geometry fields; omitted stored words need no fixed semantic value unless another observer is proven."
+      "reimplementation_need": "Model observer-visible supplied geometry fields; omitted stored words need no fixed semantic value unless another observer is proven.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "same",
+        "windows": "Open copies four words following the window ID. NewGame calls it with the ID alone.",
+        "inferred_purpose": "INFERRED. Pass optional window layout parameters.",
+        "dos_sources": [
+          {
+            "path": "src/window/lifecycle.c",
+            "function": "win_Open",
+            "line": 260,
+            "anchor": "((int far *)(w + 0x10))[0] = (&win)[1];"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_Open",
+            "line": 469,
+            "anchor": "window->args[0] = (&win)[1];"
+          },
+          {
+            "path": "src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c",
+            "function": "NewGame",
+            "line": 203,
+            "anchor": "win_Open(0);"
+          }
+        ]
+      }
     },
     {
       "id": "W12",
-      "title": "### W12 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Swap stores four words from its caller's frame",
+      "title": "### W12 \u2014 Swap stores four words from its caller's frame",
       "category": "historical_artifact",
       "secondary": [],
       "reached_in_play": {
@@ -340,16 +658,52 @@
         "evidence/canonical/native-window-boundary/receipt.json"
       ],
       "effect": "win_Swap stores caller return/pointer/frame residue in header slots, but shipped destinations have no parameter-dependent geometry observer.",
-      "reimplementation_need": "Keep only window fields that affect shipped geometry; do not assign meaning or zero semantics to copied residue."
+      "reimplementation_need": "Keep only window fields that affect shipped geometry; do not assign meaning or zero semantics to copied residue.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "same",
+        "windows": "Both swap paths store four extra words even for a two-argument map-to-yard call.",
+        "inferred_purpose": "INFERRED. Carry window geometry and parameters across a view switch.",
+        "dos_sources": [
+          {
+            "path": "src/window/lifecycle.c",
+            "function": "win_Swap",
+            "line": 220,
+            "anchor": "((int far *)(w + 0x10))[0] = p0;"
+          },
+          {
+            "path": "src/ui/view_dialog_helpers.c",
+            "function": "MapToYard",
+            "line": 448,
+            "anchor": "win_Swap(WIN_MAP, WIN_YARD);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_Swap",
+            "line": 719,
+            "anchor": "((int far *)(dest + 0x10))[0] = (&to)[2];"
+          },
+          {
+            "path": "src/recovered/tu_simant_94A4_UpdateLayQueenModeDisplay_14_reviewed-c961b89c68.c",
+            "function": "MapToYard",
+            "line": 161,
+            "anchor": "win_Swap(0x100, 0x1900);"
+          }
+        ]
+      }
     },
     {
       "id": "W13",
-      "title": "### W13 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Proxy-menu forwarding passes missing stack words onward",
+      "title": "### W13 \u2014 Proxy-menu forwarding passes missing stack words onward",
       "category": "historical_artifact",
       "secondary": [],
       "reached_in_play": {
         "status": "yes",
-        "basis": "The shipped AntMenu call forwards omitted caller words and Open reads the resulting frame slots; the observer audit finds no use of them."
+        "basis": "EditScentMenu omits both coordinates. The proxy forwards two caller words to Open. The reviewed observers do not use the omitted values."
       },
       "evidence": [
         {
@@ -367,11 +721,59 @@
         "evidence/canonical/native-window-boundary/win_DoProxMenu.txt"
       ],
       "effect": "Forwarded stack residue changes raw header state without a shipped observer.",
-      "reimplementation_need": "Ignore omitted fields until an observer is found; do not invent optional arguments."
+      "reimplementation_need": "Ignore omitted fields until an observer is found; do not invent optional arguments.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "EditScentMenu supplies two rectangle coordinates in Win16. Both AntMenu implementations pass event coordinates. The Win16 proxy reads both words.",
+        "inferred_purpose": "INFERRED. Anchor the popup at a control or pointer.",
+        "dos_sources": [
+          {
+            "path": "src/ui/editor_menus.c",
+            "function": "EditScentMenu",
+            "line": 39,
+            "anchor": "r = win_DoProxMenu(WIN_SCENT_MENU, ELayerMode + 1);"
+          },
+          {
+            "path": "src/window/object_attributes.c",
+            "function": "win_DoProxMenu",
+            "line": 714,
+            "anchor": "win_Open(win, (&item)[1], (&item)[2]);"
+          },
+          {
+            "path": "src/ui/editor_menus.c",
+            "function": "AntMenu",
+            "line": 263,
+            "anchor": "r = win_DoProxMenu(WIN_ANT_COMMAND_MENU, -1, ev->h, ev->v);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+            "function": "EditScentMenu",
+            "line": 130,
+            "anchor": "r = win_DoProxMenu(WIN_SCENT_MENU, ELayerMode + 1, rect.right + 2, rect.top);"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_DoProxMenu",
+            "line": 947,
+            "anchor": "pt.x = (&item)[1];"
+          },
+          {
+            "path": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+            "function": "AntMenu",
+            "line": 335,
+            "anchor": "r = win_DoProxMenu(WIN_ANT_COMMAND_MENU, -1, ev->h, ev->v);"
+          }
+        ]
+      }
     },
     {
       "id": "W14",
-      "title": "### W14 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 NewGame inherits its window argument in AX",
+      "title": "### W14 \u2014 NewGame inherits its window argument in AX",
       "category": "essential_behavior",
       "secondary": [
         "presentation"
@@ -396,12 +798,48 @@
         "evidence/canonical/native-window-boundary/NewGame.txt",
         "evidence/canonical/window-domain/stack-review.md"
       ],
-      "effect": "NewGame's window helper and zoom receive selector zero, so the operation applies to the root view.",
-      "reimplementation_need": "Pass the proven zero in the corresponding window/view transition."
+      "effect": "The inherited zero selector applies the startup zoom to Edit.",
+      "reimplementation_need": "Pass the proven zero in the corresponding window/view transition.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "The zoom test and zoom call both specify window zero explicitly.",
+        "inferred_purpose": "INFERRED. Zoom the Edit window at game start.",
+        "dos_sources": [
+          {
+            "path": "src/startup/game_session.c",
+            "function": "NewGame",
+            "line": 348,
+            "anchor": "if (r == 0 && !win_is_zoomed())"
+          },
+          {
+            "path": "src/startup/game_session.c",
+            "function": "NewGame",
+            "line": 349,
+            "anchor": "win_toggle_zoom();"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c",
+            "function": "NewGame",
+            "line": 215,
+            "anchor": "if (r == 0 && !win_IsWinZoomed(0))"
+          },
+          {
+            "path": "src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c",
+            "function": "NewGame",
+            "line": 216,
+            "anchor": "win_Zoom(0);"
+          }
+        ]
+      }
     },
     {
       "id": "W15",
-      "title": "### W15 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Zoom has a separate uninitialized rectangle concern",
+      "title": "### W15 \u2014 Zoom has a separate uninitialized rectangle concern",
       "category": "unresolved",
       "secondary": [
         "presentation"
@@ -426,11 +864,41 @@
         "evidence/canonical/viewport-layout/review.md"
       ],
       "effect": "If read before replacement, stack residue can change first-zoom clipping.",
-      "reimplementation_need": "Need an original first-zoom stack-residue and clip-list observer trace to determine whether ordinary output depends on it."
+      "reimplementation_need": "Need an original first-zoom stack-residue and clip-list observer trace to determine whether ordinary output depends on it.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "changed",
+        "windows": "ShowWindow handles maximization without the DOS local clipping rectangle.",
+        "inferred_purpose": "INFERRED. Restore the prior bounds and update the affected display area.",
+        "dos_sources": [
+          {
+            "path": "src/window/move_resize.c",
+            "function": "win_toggle_zoom",
+            "line": 78,
+            "anchor": "saved = w->rect;"
+          },
+          {
+            "path": "src/window/move_resize.c",
+            "function": "win_toggle_zoom",
+            "line": 100,
+            "anchor": "clip_expand_by_rect(&saved);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_Zoom",
+            "line": 221,
+            "anchor": "ShowWindow(win_hwnd[window >> 8], 3);"
+          }
+        ]
+      }
     },
     {
       "id": "W16",
-      "title": "### W16 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Moving a window forward copies an uninitialized stack tail",
+      "title": "### W16 \u2014 Moving a window forward copies an uninitialized stack tail",
       "category": "historical_artifact",
       "secondary": [],
       "reached_in_play": {
@@ -453,11 +921,35 @@
         "evidence/canonical/window-domain/stack-review.md"
       ],
       "effect": "Readers stop at the copied sentinel, so tail residue has no established effect on live window order.",
-      "reimplementation_need": "Represent the stack list only through its sentinel; ignore the copied tail unless a reader beyond it is demonstrated."
+      "reimplementation_need": "Represent the stack list only through its sentinel; ignore the copied tail unless a reader beyond it is demonstrated.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "absent",
+        "windows": "BringWindowToTop delegates ordering to the host without this list copy.",
+        "inferred_purpose": "INFERRED. Raise a window while preserving the other windows' order.",
+        "dos_sources": [
+          {
+            "path": "src/graphics/clip_regions.c",
+            "function": "win_raise_and_reclip",
+            "line": 150,
+            "anchor": "_fmemcpy(clip_window_z_order, buf, sizeof(buf));"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_Open",
+            "line": 504,
+            "anchor": "BringWindowToTop(HWND_OF(win));"
+          }
+        ]
+      }
     },
     {
       "id": "W17",
-      "title": "### W17 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Sending a window back can put the sentinel beyond 32 words",
+      "title": "### W17 \u2014 Sending a window back can put the sentinel beyond 32 words",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -481,11 +973,41 @@
         "evidence/canonical/window-domain/stack_probe.py"
       ],
       "effect": "An invalid history can write the sentinel one word past the 32-word stack.",
-      "reimplementation_need": "Keep valid window-stack operations within reviewed capacity; no ordinary result depends on the invalid state."
+      "reimplementation_need": "Keep valid window-stack operations within reviewed capacity; no ordinary result depends on the invalid state.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "absent",
+        "windows": "Native window ordering replaces the DOS terminated list on these paths.",
+        "inferred_purpose": "INFERRED. Maintain the visible stacking order.",
+        "dos_sources": [
+          {
+            "path": "src/graphics/clip_regions.c",
+            "function": "clip_lower_window",
+            "line": 126,
+            "anchor": "clip_window_z_order[j + 1] = 0x8000;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_Close",
+            "line": 589,
+            "anchor": "BringWindowToTop(top);"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_Open",
+            "line": 504,
+            "anchor": "BringWindowToTop(HWND_OF(win));"
+          }
+        ]
+      }
     },
     {
       "id": "W18",
-      "title": "### W18 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The locked-window diagnostic prints saved SI as its number",
+      "title": "### W18 \u2014 The locked-window diagnostic prints saved SI as its number",
       "category": "original_bug",
       "secondary": [
         "presentation"
@@ -513,11 +1035,35 @@
       "original_bug_decision": {
         "recommendation": "print the actual failing window.",
         "tradeoff": "diagnostic transcripts differ from the original faulty number."
+      },
+      "cross_edition": {
+        "reachability": [
+          "host"
+        ],
+        "windows_status": "changed",
+        "windows": "The check returns zero without scanning or reporting.",
+        "inferred_purpose": "INFERRED. Diagnose unbalanced window locks.",
+        "dos_sources": [
+          {
+            "path": "src/window/locking.c",
+            "function": "win_NoWindowsShouldBeLocked",
+            "line": 27,
+            "anchor": "if (g_8DA6[i])"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/win_NoWindowsShouldBeLocked.c",
+            "function": "win_NoWindowsShouldBeLocked",
+            "line": 3,
+            "anchor": "return 0;"
+          }
+        ]
       }
     },
     {
       "id": "W19",
-      "title": "### W19 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Removing a history graph reads the next variable",
+      "title": "### W19 \u2014 Removing a history graph reads the next variable",
       "category": "historical_artifact",
       "secondary": [],
       "reached_in_play": {
@@ -540,11 +1086,41 @@
         "evidence/canonical/window-domain/local-ids.json"
       ],
       "effect": "Removing the final history graph has no lasting selector effect despite one adjacent word read.",
-      "reimplementation_need": "Preserve the resulting selections and sentinel; no semantic value is needed from the transient word."
+      "reimplementation_need": "Preserve the resulting selections and sentinel; no semantic value is needed from the transient word.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "same",
+        "windows": "Win16 also shifts (4 - i) words from i + 1 and replaces slot 3 with the sentinel.",
+        "inferred_purpose": "INFERRED. Compact the displayed graph selections.",
+        "dos_sources": [
+          {
+            "path": "src/ui/history_window.c",
+            "function": "ToggleHistButton",
+            "line": 91,
+            "anchor": "_fmemmove(&shownGraphs[i], &shownGraphs[i + 1], (4 - i) * 2);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_8A6A_8A76_OpenHistoryWindow_7_reviewed-4f379d7e1f.c",
+            "function": "ToggleHistButton",
+            "line": 91,
+            "anchor": "memmove(&shownGraphs[i], &shownGraphs[i + 1], (4 - i) * 2);"
+          },
+          {
+            "path": "src/recovered/tu_simant_8A6A_8A76_OpenHistoryWindow_7_reviewed-4f379d7e1f.c",
+            "function": "ToggleHistButton",
+            "line": 92,
+            "anchor": "shownGraphs[3] = (int)0x8000;"
+          }
+        ]
+      }
     },
     {
       "id": "W20",
-      "title": "### W20 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Icon drawing requires a pointer cell and a byte payload",
+      "title": "### W20 \u2014 Icon drawing requires a pointer cell and a byte payload",
       "category": "unresolved",
       "secondary": [
         "presentation"
@@ -571,11 +1147,41 @@
         "evidence/canonical/icon-handle-view/vga-facts.json"
       ],
       "effect": "With a populated slot, drawing dereferences a far-pointer cell and reads byte payload at stride n<<5.",
-      "reimplementation_need": "Need the original slot producer, pointer-cell lifetime and supported-mode runtime path before deciding required payload semantics or extent."
+      "reimplementation_need": "Need the original slot producer, pointer-cell lifetime and supported-mode runtime path before deciding required payload semantics or extent.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "absent",
+        "windows": "The native paint route uses a device context. It supplies no evidence for the DOS icon cell or its lifetime.",
+        "inferred_purpose": "INFERRED. Draw the icon for a chosen object.",
+        "dos_sources": [
+          {
+            "path": "src/window/text_bitmap_helpers.c",
+            "function": "gfx_draw_tile_at",
+            "line": 191,
+            "anchor": "gfx_put_picture_hook(x, y, *ui_icon_bitmap_handle + (n << 5), 8, 8);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "PaintStuff",
+            "line": 1013,
+            "anchor": "clipDC = BeginPaint(clipWind, paint);"
+          },
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "PaintStuff",
+            "line": 1022,
+            "anchor": "win_DrawWindow(objectNumber);"
+          }
+        ]
+      }
     },
     {
       "id": "W21",
-      "title": "### W21 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The purge loop's bound comes from a different resource",
+      "title": "### W21 \u2014 The purge loop's bound comes from a different resource",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -599,11 +1205,35 @@
         "evidence/canonical/window-domain/array-gate-review.md"
       ],
       "effect": "A larger replacement count reads past local purge bytes and may drive extra table writes.",
-      "reimplementation_need": "Use the shipped count and do not infer a 45-cell handle table from this loop."
+      "reimplementation_need": "Use the shipped count and do not infer a 45-cell handle table from this loop.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 loops to win_numOfWindows and unhooks each resource without the DOS purge array.",
+        "inferred_purpose": "INFERRED. Load the configured window resources.",
+        "dos_sources": [
+          {
+            "path": "src/window/lifecycle.c",
+            "function": "win_LoadAllWindows",
+            "line": 167,
+            "anchor": "_fmemcpy(purge, q, 0x28);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_LoadAllWindows",
+            "line": 447,
+            "anchor": "for (i = 0; i < win_numOfWindows; i++) {"
+          }
+        ]
+      }
     },
     {
       "id": "W22",
-      "title": "### W22 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Palette copying relies on the resource's count and length",
+      "title": "### W22 \u2014 Palette copying relies on the resource's count and length",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -627,11 +1257,41 @@
         "evidence/canonical/shipped-resource-domain/facts.json"
       ],
       "effect": "Only malformed counts, signed lengths or returning load failures reach following storage.",
-      "reimplementation_need": "Implement the 16-row six-byte palette; malformed replacement-resource overwrite behavior is outside shipped play."
+      "reimplementation_need": "Implement the 16-row six-byte palette; malformed replacement-resource overwrite behavior is outside shipped play.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "same",
+        "windows": "Both compute six bytes per row using a count read from a separate object.",
+        "inferred_purpose": "INFERRED. Copy the window palette.",
+        "dos_sources": [
+          {
+            "path": "src/window/lifecycle.c",
+            "function": "win_LoadAllWindows",
+            "line": 161,
+            "anchor": "_fmemcpy(win_colors, *h, win_numOfColors * 6);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_LoadAllWindows",
+            "line": 432,
+            "anchor": "win_numOfColors = src[1];"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_LoadAllWindows",
+            "line": 442,
+            "anchor": "n = win_numOfColors * 6;"
+          }
+        ]
+      }
     },
     {
       "id": "W23",
-      "title": "### W23 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 An invalid display selector can index back into the hot-box range",
+      "title": "### W23 \u2014 An invalid display selector can index back into the hot-box range",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -654,11 +1314,35 @@
         "docs/dos-closure.md"
       ],
       "effect": "A negative table index can interpret hot-box-shaped bytes as a bitmap selector.",
-      "reimplementation_need": "Validate display modes; no normal mode depends on this alias."
+      "reimplementation_need": "Validate display modes; no normal mode depends on this alias.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 queries device capabilities instead of using the DOS startup table for this selection.",
+        "inferred_purpose": "INFERRED. Choose a display mode.",
+        "dos_sources": [
+          {
+            "path": "src/startup/dos_config.c",
+            "function": "IBMInitStuff",
+            "line": 172,
+            "anchor": "i = g_610C[displayType];"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "WINMAIN",
+            "line": 2417,
+            "anchor": "} else if (GetDeviceCaps(dc, 0x0c) < 8 &&"
+          }
+        ]
+      }
     },
     {
       "id": "C01",
-      "title": "### C01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Window clipping writes past a temporary before reporting overflow",
+      "title": "### C01 \u2014 Window clipping writes past a temporary before reporting overflow",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -687,11 +1371,35 @@
       "original_bug_decision": {
         "recommendation": "check capacity before each write and return the normal overflow error.",
         "tradeoff": "over-capacity geometry no longer corrupts heap neighbors."
+      },
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "absent",
+        "windows": "PaintStuff uses a Windows update region instead of the DOS rectangle list.",
+        "inferred_purpose": "INFERRED. Record the visible parts of windows.",
+        "dos_sources": [
+          {
+            "path": "src/graphics/clip_regions.c",
+            "function": "win_rebuild_visible_clips",
+            "line": 343,
+            "anchor": "end = clip_split_rect_list(&r, list, 0L, tmp);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "PaintStuff",
+            "line": 1011,
+            "anchor": "updateRgn = CreateRectRgn(0, 0, 10, 10);"
+          }
+        ]
       }
     },
     {
       "id": "C02",
-      "title": "### C02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Including a list can generate twice the temporary capacity",
+      "title": "### C02 \u2014 Including a list can generate twice the temporary capacity",
       "category": "unresolved",
       "secondary": [
         "essential_behavior"
@@ -716,11 +1424,41 @@
         "evidence/canonical/clip-generation/facts.json"
       ],
       "effect": "Generation may overrun its 2,048-byte temporary before the output-count check.",
-      "reimplementation_need": "Need an original reachable current-list/geometry trace at the capacity boundary to establish whether ordinary clipping depends on this write envelope."
+      "reimplementation_need": "Need an original reachable current-list/geometry trace at the capacity boundary to establish whether ordinary clipping depends on this write envelope.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "absent",
+        "windows": "The platform acquires and releases a window DC without the DOS temporary list.",
+        "inferred_purpose": "INFERRED. Restrict drawing to the intersection.",
+        "dos_sources": [
+          {
+            "path": "src/graphics/clip_regions.c",
+            "function": "clip_intersect_rect_list",
+            "line": 436,
+            "anchor": "p = clip_split_rect(c, r, p, 0L);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "MSClipStart",
+            "line": 960,
+            "anchor": "clipDC = GetDC(clipWind);"
+          },
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "MSClipEnd",
+            "line": 978,
+            "anchor": "ReleaseDC(clipWind, clipDC);"
+          }
+        ]
+      }
     },
     {
       "id": "C03",
-      "title": "### C03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Excluding a rectangle can overwrite neighbouring heap storage",
+      "title": "### C03 \u2014 Excluding a rectangle can overwrite neighbouring heap storage",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -750,11 +1488,35 @@
       "original_bug_decision": {
         "recommendation": "reject or safely grow the temporary before writes.",
         "tradeoff": "over-capacity synthetic animation follows a safe path rather than mutating heap neighbors."
+      },
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "absent",
+        "windows": "The window paint path queries an update region without this DOS subtraction buffer.",
+        "inferred_purpose": "INFERRED. Exclude covered regions.",
+        "dos_sources": [
+          {
+            "path": "src/graphics/clip_regions.c",
+            "function": "clip_SubExclude",
+            "line": 478,
+            "anchor": "p = clip_split_rect(clip_active_list_offset, r, 0L, p);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "PaintStuff",
+            "line": 1012,
+            "anchor": "GetUpdateRgn(clipWind, updateRgn, 0);"
+          }
+        ]
       }
     },
     {
       "id": "C04",
-      "title": "### C04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The other exclusion producer has a 10,204-byte write envelope",
+      "title": "### C04 \u2014 The other exclusion producer has a 10,204-byte write envelope",
       "category": "unresolved",
       "secondary": [
         "essential_behavior"
@@ -779,11 +1541,35 @@
         "evidence/canonical/clip-generation/facts.json"
       ],
       "effect": "A sufficiently large exclusion generation can reach +10,203 beyond the temporary.",
-      "reimplementation_need": "Need an original ordinary-state trace establishing reachable rectangle counts and heap ownership across the full envelope."
+      "reimplementation_need": "Need an original ordinary-state trace establishing reachable rectangle counts and heap ownership across the full envelope.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "absent",
+        "windows": "The native update region replaces this DOS list expansion.",
+        "inferred_purpose": "INFERRED. Append uncovered portions of a rectangle.",
+        "dos_sources": [
+          {
+            "path": "src/graphics/clip_regions.c",
+            "function": "clip_append_rect_remainders",
+            "line": 524,
+            "anchor": "p = clip_split_rect(r, clip_active_list_offset, 0L, p);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "PaintStuff",
+            "line": 1011,
+            "anchor": "updateRgn = CreateRectRgn(0, 0, 10, 10);"
+          }
+        ]
+      }
     },
     {
       "id": "C05",
-      "title": "### C05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A returning overflow error allows an oversized destination copy",
+      "title": "### C05 \u2014 A returning overflow error allows an oversized destination copy",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -812,11 +1598,41 @@
       "original_bug_decision": {
         "recommendation": "stop the copy when overflow is reported.",
         "tradeoff": "returning-error behavior differs; normal 255-record copies remain identical."
+      },
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "absent",
+        "windows": "The DC and region path has no corresponding copy from the DOS temporary.",
+        "inferred_purpose": "INFERRED. Retain the completed clipping region and terminator.",
+        "dos_sources": [
+          {
+            "path": "src/graphics/clip_regions.c",
+            "function": "clip_SubExclude",
+            "line": 490,
+            "anchor": "_fmemcpy(clip_active_list_offset, mem_Lock(h), (n + 1) << 3);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "MSClipEnd",
+            "line": 978,
+            "anchor": "ReleaseDC(clipWind, clipDC);"
+          },
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "PaintStuff",
+            "line": 1012,
+            "anchor": "GetUpdateRgn(clipWind, updateRgn, 0);"
+          }
+        ]
       }
     },
     {
       "id": "D01",
-      "title": "### D01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Exhaustion copies a database name into record -1",
+      "title": "### D01 \u2014 Exhaustion copies a database name into record -1",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -846,11 +1662,47 @@
       "original_bug_decision": {
         "recommendation": "return a safe open failure without writing record -1.",
         "tradeoff": "diagnostics that continue after exhaustion cannot reproduce original corruption."
+      },
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "changed",
+        "windows": "Both sources call Punt on -1 before the copy. Win16 Punt exits, so the DOS returning-error control cannot establish continuation there.",
+        "inferred_purpose": "INFERRED. Find an unused database record before naming it.",
+        "dos_sources": [
+          {
+            "path": "src/resources/database_files.c",
+            "function": "OpenDB",
+            "line": 61,
+            "anchor": "CopyRootName(openDBData[db].name, name);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_8BF0_OpenDB_6_reviewed-ee4f69354f.c",
+            "function": "OpenDB",
+            "line": 46,
+            "anchor": "if (db == -1) Punt("
+          },
+          {
+            "path": "src/recovered/tu_simtwo_8BF0_OpenDB_6_reviewed-ee4f69354f.c",
+            "function": "OpenDB",
+            "line": 47,
+            "anchor": "CopyRootName(openDBData[db].name, name);"
+          },
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "Punt",
+            "line": 187,
+            "anchor": "exit(1);"
+          }
+        ]
       }
     },
     {
       "id": "D02",
-      "title": "### D02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The fifth front-end handle overwrites another object",
+      "title": "### D02 \u2014 The fifth front-end handle overwrites another object",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -880,11 +1732,53 @@
       "original_bug_decision": {
         "recommendation": "check capacity before storing.",
         "tradeoff": "fifth-open failure continuation differs from the original overwrite."
+      },
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "different-layout",
+        "windows": "The front end also assigns before its sign check. The next object after four words is EditPrevPnt. A failing OpenDB can exit before the assignment.",
+        "inferred_purpose": "INFERRED. Record each database handle.",
+        "dos_sources": [
+          {
+            "path": "src/resources/database_objects.c",
+            "function": "db_SetDataBase",
+            "line": 62,
+            "anchor": "db_handles[db_numOfHandles] = OpenDB(name);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_8176_db_Exists_9_scaffold_pre-8350d1b344.c",
+            "function": "db_SetDataBase",
+            "line": 52,
+            "anchor": "db_handles[db_numOfHandles] = OpenDB(name);"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_8BF0_OpenDB_6_reviewed-ee4f69354f.c",
+            "function": "OpenDB",
+            "line": 46,
+            "anchor": "if (db == -1) Punt("
+          },
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "Punt",
+            "line": 187,
+            "anchor": "exit(1);"
+          }
+        ],
+        "windows_layout": {
+          "base": "db_handles",
+          "byte_offset": 8,
+          "neighbor": "EditPrevPnt",
+          "neighbor_offset": 0
+        }
       }
     },
     {
       "id": "D03",
-      "title": "### D03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Index lookup treats allocation padding or a block header as a row",
+      "title": "### D03 \u2014 Index lookup treats allocation padding or a block header as a row",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -914,11 +1808,35 @@
       "original_bug_decision": {
         "recommendation": "bounds-check candidate<count and report not found.",
         "tradeoff": "corrupt indexes that formerly false-hit are rejected."
+      },
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 checks lastTop <= last before comparing the candidate fields.",
+        "inferred_purpose": "INFERRED. Match an index entry by ID and kind.",
+        "dos_sources": [
+          {
+            "path": "src/resources/database_index.c",
+            "function": "FindIndex",
+            "line": 122,
+            "anchor": "if (db_index_search_entry->id == id && db_index_search_entry->kind == kind)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_9A86_OpenIndex_7_reviewed_2c7daaac4b-e4be168cf0.c",
+            "function": "FindIndex",
+            "line": 145,
+            "anchor": "if (lastTop <= last && lastPos->id == id && lastPos->kind == (unsigned char)kind)"
+          }
+        ]
       }
     },
     {
       "id": "S01",
-      "title": "### S01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Sound selector 9 calls a saved-state pointer as code",
+      "title": "### S01 \u2014 Sound selector 9 calls a saved-state pointer as code",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -941,11 +1859,35 @@
         "evidence/canonical/audio-track-owner/selector-facts.json"
       ],
       "effect": "Selector 9 reads a saved-state pointer as detector callback and would transfer to data.",
-      "reimplementation_need": "Validate sound selectors and model only valid devices; no shipped song depends on /s9."
+      "reimplementation_need": "Validate sound selectors and model only valid devices; no shipped song depends on /s9.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "absent",
+        "windows": "The multimedia probe does not use this DOS command-line dispatch.",
+        "inferred_purpose": "INFERRED. Select a sound driver.",
+        "dos_sources": [
+          {
+            "path": "src/sound/device_channels.c",
+            "function": "snd_initialize_device_channels",
+            "line": 80,
+            "anchor": "if (mode != 7 && !snd_driver_probe_table[mode]())"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "snd_Install",
+            "line": 241,
+            "anchor": "moduleHandle = CheckMMWave();"
+          }
+        ]
+      }
     },
     {
       "id": "S02",
-      "title": "### S02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 An invalid setup selector reaches the cleanup table",
+      "title": "### S02 \u2014 An invalid setup selector reaches the cleanup table",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -969,11 +1911,35 @@
         "evidence/canonical/blockers.json"
       ],
       "effect": "Invalid setup index 9 would read cleanup entry zero as setup callback data.",
-      "reimplementation_need": "No ordinary setup depends on this invalid continuation."
+      "reimplementation_need": "No ordinary setup depends on this invalid continuation.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "absent",
+        "windows": "Win16 tests multimedia support without this DOS setup table.",
+        "inferred_purpose": "INFERRED. Initialize device channels.",
+        "dos_sources": [
+          {
+            "path": "src/sound/device_channels.c",
+            "function": "snd_initialize_device_channels",
+            "line": 90,
+            "anchor": "snd_driver_init_table[mode]();"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "snd_Install",
+            "line": 243,
+            "anchor": "waveInstalled = 1;"
+          }
+        ]
+      }
     },
     {
       "id": "S03",
-      "title": "### S03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 An invalid cleanup selector fetches following data as a callback",
+      "title": "### S03 \u2014 An invalid cleanup selector fetches following data as a callback",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -997,11 +1963,35 @@
         "evidence/canonical/blockers.json"
       ],
       "effect": "Cleanup index 9 fetches following data as a callback pointer.",
-      "reimplementation_need": "Keep cleanup selectors in the valid device domain; do not emulate invalid callback transfer."
+      "reimplementation_need": "Keep cleanup selectors in the valid device domain; do not emulate invalid callback transfer.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "absent",
+        "windows": "Win16 resolves a wave close procedure without the DOS cleanup table.",
+        "inferred_purpose": "INFERRED. Stop the installed sound backend.",
+        "dos_sources": [
+          {
+            "path": "src/sound/device_channels.c",
+            "function": "snd_shutdown_device_channels",
+            "line": 153,
+            "anchor": "snd_driver_stop_table[snd_driver_capabilities[0]]();"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "snd_Deinstall",
+            "line": 283,
+            "anchor": "MMCloseProc close = (MMCloseProc)GetProcAddress(moduleHandle,"
+          }
+        ]
+      }
     },
     {
       "id": "S04",
-      "title": "### S04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Returning from the free-list error permits pointer 39",
+      "title": "### S04 \u2014 Returning from the free-list error permits pointer 39",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -1030,11 +2020,41 @@
       "original_bug_decision": {
         "recommendation": "stop at capacity and return the allocation-list error.",
         "tradeoff": "reentrant error continuation no longer writes following memory."
+      },
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 acquires a sound object and services completion messages using different storage.",
+        "inferred_purpose": "INFERRED. Defer the release of sample storage.",
+        "dos_sources": [
+          {
+            "path": "src/sound/resource_loading.c",
+            "function": "snd_queue_sample_release",
+            "line": 102,
+            "anchor": "snd_sample_release_list[g_181C++] = s;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "myBeginSound",
+            "line": 865,
+            "anchor": "block = db_LoadObject(a, directSound ? 51 : 5, 1);"
+          },
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "myBeginSound",
+            "line": 876,
+            "anchor": "while (PeekMessage(&msg, 0, 0x3bd, 0x3bd, 1)) {"
+          }
+        ]
       }
     },
     {
       "id": "S05",
-      "title": "### S05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Scheduler status and time views are separated by only 18 bytes",
+      "title": "### S05 \u2014 Scheduler status and time views are separated by only 18 bytes",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -1058,11 +2078,41 @@
         "evidence/canonical/audio-track-owner/review.md"
       ],
       "effect": "A larger track count makes status/time views alias each other or the next time long.",
-      "reimplementation_need": "Reproduce shipped track counts; replacement-resource overflow is outside ordinary play."
+      "reimplementation_need": "Reproduce shipped track counts; replacement-resource overflow is outside ordinary play.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 selects a song by descriptor and ID without the DOS per-track status array here.",
+        "inferred_purpose": "INFERRED. Maintain playback state per track.",
+        "dos_sources": [
+          {
+            "path": "src/sound/midi_player.c",
+            "function": "snd_song_initialize_tracks",
+            "line": 244,
+            "anchor": "midi_track_status[i] = SONG(*midi_active_offset_pointer);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "myBeginSong",
+            "line": 555,
+            "anchor": "descriptor = db_LoadObject(song, 18, 1);"
+          },
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "myBeginSong",
+            "line": 561,
+            "anchor": "for (index = 0; songID[index] != -1; ++index)"
+          }
+        ]
+      }
     },
     {
       "id": "S06",
-      "title": "### S06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Track-offset generation can walk into its adjacent pointer state",
+      "title": "### S06 \u2014 Track-offset generation can walk into its adjacent pointer state",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -1086,11 +2136,35 @@
         "evidence/canonical/shipped-resource-domain/review.md"
       ],
       "effect": "Index 18 writes the song segment word and later indices overwrite current-offset pointer state.",
-      "reimplementation_need": "Keep the shipped ten-track bound; no extra offset capacity or corrupting writes are semantic requirements."
+      "reimplementation_need": "Keep the shipped ten-track bound; no extra offset capacity or corrupting writes are semantic requirements.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "changed",
+        "windows": "The Win16 song request locks a descriptor instead of building this DOS offset table.",
+        "inferred_purpose": "INFERRED. Locate individual song tracks.",
+        "dos_sources": [
+          {
+            "path": "src/sound/midi_player.c",
+            "function": "snd_song_index_track_chunks",
+            "line": 184,
+            "anchor": "midi_track_offsets[i] = off + 8;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "myBeginSong",
+            "line": 558,
+            "anchor": "info = mem_Lock(descriptor);"
+          }
+        ]
+      }
     },
     {
       "id": "S07",
-      "title": "### S07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A much larger track count wraps around to the error selector",
+      "title": "### S07 \u2014 A much larger track count wraps around to the error selector",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -1113,11 +2187,35 @@
         "evidence/canonical/error-continuation/selector-facts.json"
       ],
       "effect": "A 16-bit offset wrap at index 32,633 overwrites the error selector byte.",
-      "reimplementation_need": "Reject unreasonable track counts; no ordinary sound result depends on this wrap."
+      "reimplementation_need": "Reject unreasonable track counts; no ordinary sound result depends on this wrap.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "absent",
+        "windows": "The Win16 descriptor path has no DOS track-offset or error-selector layout.",
+        "inferred_purpose": "INFERRED. Index the declared track chunks.",
+        "dos_sources": [
+          {
+            "path": "src/sound/midi_player.c",
+            "function": "snd_song_index_track_chunks",
+            "line": 184,
+            "anchor": "midi_track_offsets[i] = off + 8;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "myBeginSong",
+            "line": 555,
+            "anchor": "descriptor = db_LoadObject(song, 18, 1);"
+          }
+        ]
+      }
     },
     {
       "id": "S08",
-      "title": "### S08 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Sound options are read through the preceding option word",
+      "title": "### S08 \u2014 Sound options are read through the preceding option word",
       "category": "essential_behavior",
       "secondary": [
         "presentation",
@@ -1145,11 +2243,59 @@
         "portable/semantic-spans.json"
       ],
       "effect": "Music and sound enable state is read through the contiguous two-word option view, affecting whether tracks and effects start or finish.",
-      "reimplementation_need": "Preserve the contiguous word view and the two option meanings; serialize their exact owning state as record 100 requires."
+      "reimplementation_need": "Preserve the contiguous word view and the two option meanings; serialize their exact owning state as record 100 requires.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "Playback gates use separate mirrors. Deactivation clears both mirrors and both option words.",
+        "inferred_purpose": "INFERRED. Keep independent music and effect options.",
+        "dos_sources": [
+          {
+            "path": "src/sound/game_interface.c",
+            "function": "myBeginSong",
+            "line": 76,
+            "anchor": "if (snd_interface_initialized && OptionStates[OPTION_MUSIC]) {"
+          },
+          {
+            "path": "src/sound/game_interface.c",
+            "function": "myBeginSound",
+            "line": 96,
+            "anchor": "if (snd_interface_initialized && OptionStates[OPTION_SOUND_EFFECTS])"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "myBeginSong",
+            "line": 552,
+            "anchor": "if (!snd_interface_initialized || !songsOnFlag)"
+          },
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "myBeginSound",
+            "line": 863,
+            "anchor": "if (!snd_interface_initialized || !effectsOnFlag)"
+          },
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "MAINWNDPROC",
+            "line": 2081,
+            "anchor": "songsOnFlag = OptionStates[1] = 0;"
+          },
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "MAINWNDPROC",
+            "line": 2082,
+            "anchor": "effectsOnFlag = OptionStates[2] = 0;"
+          }
+        ]
+      }
     },
     {
       "id": "T01",
-      "title": "### T01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The save alert really reads before the CRT character table",
+      "title": "### T01 \u2014 The save alert really reads before the CRT character table",
       "category": "historical_artifact",
       "secondary": [],
       "reached_in_play": {
@@ -1173,11 +2319,35 @@
         "evidence/canonical/blockers.json"
       ],
       "effect": "The prefix is read during classification but does not change the alert result for negative values.",
-      "reimplementation_need": "Reproduce the observed classification result; no prefix allocation or contents need be modeled here."
+      "reimplementation_need": "Reproduce the observed classification result; no prefix allocation or contents need be modeled here.",
+      "cross_edition": {
+        "reachability": [
+          "host"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 LoadGame uses a message box for the decision.",
+        "inferred_purpose": "INFERRED. Interpret save prompt responses.",
+        "dos_sources": [
+          {
+            "path": "src/window/alerts.c",
+            "function": "ui_show_alert",
+            "line": 180,
+            "anchor": "switch ((_ctype[c + 1] & 2) ? c - 0x20 : c) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "LoadGame",
+            "line": 1082,
+            "anchor": "switch (MessageBox(rootWnd,"
+          }
+        ]
+      }
     },
     {
       "id": "T02",
-      "title": "### T02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The sound command-line digit test can read the same prefix",
+      "title": "### T02 \u2014 The sound command-line digit test can read the same prefix",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -1200,11 +2370,35 @@
         "evidence/canonical/ctype-domain/review.md"
       ],
       "effect": "A negative signed byte can make _isdigit read preceding CRT data and alter the sound selector.",
-      "reimplementation_need": "Reject invalid command-line selector bytes; no normal startup result depends on this input."
+      "reimplementation_need": "Reject invalid command-line selector bytes; no normal startup result depends on this input.",
+      "cross_edition": {
+        "reachability": [
+          "host"
+        ],
+        "windows_status": "absent",
+        "windows": "The Win16 multimedia probe has no DOS command-tail digit selection.",
+        "inferred_purpose": "INFERRED. Select the sound mode from a numeric argument.",
+        "dos_sources": [
+          {
+            "path": "src/startup/dos_config.c",
+            "function": "IBMInitStuff",
+            "line": 126,
+            "anchor": "if (isdigit(v))"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "snd_Install",
+            "line": 241,
+            "anchor": "moduleHandle = CheckMMWave();"
+          }
+        ]
+      }
     },
     {
       "id": "T03",
-      "title": "### T03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Menu character classification has signed-prefix paths",
+      "title": "### T03 \u2014 Menu character classification has signed-prefix paths",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -1227,11 +2421,41 @@
         "evidence/canonical/menu-title-owner/review.md"
       ],
       "effect": "Only a negative unguarded mnemonic reads preceding CRT data and changes case/letter classification.",
-      "reimplementation_need": "Use the guarded ASCII shipped input domain."
+      "reimplementation_need": "Use the guarded ASCII shipped input domain.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "changed",
+        "windows": "The window procedure routes the command ID into the menu handler.",
+        "inferred_purpose": "INFERRED. Match a menu shortcut.",
+        "dos_sources": [
+          {
+            "path": "src/window/menu_tracking.c",
+            "function": "menu_track_popup",
+            "line": 335,
+            "anchor": "if (islower(c))"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "MAINWNDPROC",
+            "line": 1830,
+            "anchor": "DoMenuEntry(wParam);"
+          },
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "DoMenuEntry",
+            "line": 1212,
+            "anchor": "ProcMenu(&action);"
+          }
+        ]
+      }
     },
     {
       "id": "T04",
-      "title": "### T04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Styled-text classification can depend on preceding CRT data",
+      "title": "### T04 \u2014 Styled-text classification can depend on preceding CRT data",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -1255,11 +2479,35 @@
         "evidence/canonical/shipped-resource-domain/review.md"
       ],
       "effect": "Non-ASCII text could read preceding CRT bytes and alter styled-text conversion.",
-      "reimplementation_need": "Render shipped text inputs; custom high-byte text remains outside the demonstrated domain."
+      "reimplementation_need": "Render shipped text inputs; custom high-byte text remains outside the demonstrated domain.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "different-layout",
+        "windows": "Both index the character table with a plain char from buf. The Win16 character domain and neighboring CRT bytes are not established here.",
+        "inferred_purpose": "INFERRED. Normalize a styled text token for lookup.",
+        "dos_sources": [
+          {
+            "path": "src/ui/info_cards.c",
+            "function": "win_PrintStyleTextInRect",
+            "line": 191,
+            "anchor": "if ((_ctype + 1)[buf[idx]] & 2)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_text_52D8_534E_XFlipLong_9_reviewed-fa32453c69.c",
+            "function": "win_PrintStyleTextInRect",
+            "line": 187,
+            "anchor": "if ((_ctype + 1)[buf[idx]] & 2)"
+          }
+        ]
+      }
     },
     {
       "id": "T05",
-      "title": "### T05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Configuration classification would also use the prefix",
+      "title": "### T05 \u2014 Configuration classification would also use the prefix",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -1282,11 +2530,53 @@
         "evidence/canonical/ctype-domain/review.md"
       ],
       "effect": "A negative config byte could classify using the CRT prefix.",
-      "reimplementation_need": "Implement shipped configuration inputs; reject malformed high-byte values rather than emulate CRT adjacency."
+      "reimplementation_need": "Implement shipped configuration inputs; reject malformed high-byte values rather than emulate CRT adjacency.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "different-layout",
+        "windows": "Win16 also calls ReadConfig and classifies plain char values with isspace and isdigit. Profile settings do not replace these reads.",
+        "inferred_purpose": "INFERRED. Parse configuration tokens and a language digit.",
+        "dos_sources": [
+          {
+            "path": "src/startup/dos_config.c",
+            "function": "ReadWord",
+            "line": 202,
+            "anchor": "while (read(fd, &c, 1) && isspace(c))"
+          },
+          {
+            "path": "src/startup/dos_config.c",
+            "function": "ReadConfig",
+            "line": 276,
+            "anchor": "if (isdigit(lang))"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_0000_08F4_SetHelpCursor_7_reviewed-d5c8e6d0fa.c",
+            "function": "ReadWord",
+            "line": 259,
+            "anchor": "while (read(fd, &c, 1) && isspace(c))"
+          },
+          {
+            "path": "src/recovered/tu_gr_0000_08F4_SetHelpCursor_7_reviewed-d5c8e6d0fa.c",
+            "function": "ReadConfig",
+            "line": 327,
+            "anchor": "if (isdigit(lang))"
+          },
+          {
+            "path": "src/recovered/tu_gr_0000_08F4_SetHelpCursor_7_reviewed-d5c8e6d0fa.c",
+            "function": "IBMInitStuff",
+            "line": 139,
+            "anchor": "ReadConfig();"
+          }
+        ]
+      }
     },
     {
       "id": "T06",
-      "title": "### T06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Two keyboard sites are guarded candidates, not observed prefix reads",
+      "title": "### T06 \u2014 Two keyboard sites are guarded candidates, not observed prefix reads",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -1309,11 +2599,41 @@
         "evidence/canonical/ctype-domain/review.md"
       ],
       "effect": "No additional signed-prefix table access occurs on the observed key paths.",
-      "reimplementation_need": "Preserve key guards; no prefix behavior is needed."
+      "reimplementation_need": "Preserve key guards; no prefix behavior is needed.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "changed",
+        "windows": "Message and command dispatch replace these DOS key polling paths.",
+        "inferred_purpose": "INFERRED. Recognize a choice key or menu command.",
+        "dos_sources": [
+          {
+            "path": "src/window/alerts.c",
+            "function": "ui_choice_prompt",
+            "line": 330,
+            "anchor": "if (kbd_poll_bios_key() && (c = kbd_read_key_code()) > 0) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetEvent",
+            "line": 647,
+            "anchor": "if (msg.message == 0x100 && (msg.wParam == 0x20 || msg.wParam == 0x2d))"
+          },
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "MAINWNDPROC",
+            "line": 1830,
+            "anchor": "DoMenuEntry(wParam);"
+          }
+        ]
+      }
     },
     {
       "id": "T07",
-      "title": "### T07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Small-font folding indexes far beyond its 40-byte table",
+      "title": "### T07 \u2014 Small-font folding indexes far beyond its 40-byte table",
       "category": "unresolved",
       "secondary": [
         "presentation"
@@ -1339,11 +2659,35 @@
         "src/graphics/bitmap_text.asm"
       ],
       "effect": "A high-byte character can select following data, including hot-box-shaped bytes, as small-font fold values.",
-      "reimplementation_need": "Need enumerate ordinary small-font strings and keyboard inputs and capture an original glyph/output before deciding whether to reproduce this presentation effect."
+      "reimplementation_need": "Need enumerate ordinary small-font strings and keyboard inputs and capture an original glyph/output before deciding whether to reproduce this presentation effect.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "changed",
+        "windows": "The Win16 text path calls TextOut rather than folding bytes through the DOS table.",
+        "inferred_purpose": "INFERRED. Draw characters supported by the selected font.",
+        "dos_sources": [
+          {
+            "path": "src/graphics/bitmap_text.asm",
+            "function": "_GPutStr",
+            "line": 168,
+            "anchor": "mov al, byte ptr [bx+_text_small_font_fold_table]"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "GPutStr",
+            "line": 149,
+            "anchor": "TextOut(clipDC, x, y, text, strlen(text));"
+          }
+        ]
+      }
     },
     {
       "id": "T08",
-      "title": "### T08 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Zero-height error text traverses all of DGROUP",
+      "title": "### T08 \u2014 Zero-height error text traverses all of DGROUP",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -1372,11 +2716,53 @@
       "original_bug_decision": {
         "recommendation": "stop rendering on zero font height and preserve a safe error exit.",
         "tradeoff": "the memory-corrupting failure path is not reproduced."
+      },
+      "cross_edition": {
+        "reachability": [
+          "host"
+        ],
+        "windows_status": "absent",
+        "windows": "The index diagnostic reaches a message box without the DOS glyph raster loop.",
+        "inferred_purpose": "INFERRED. Report a resource failure on the available display.",
+        "dos_sources": [
+          {
+            "path": "src/graphics/bitmap_text.asm",
+            "function": "_GPutStr",
+            "line": 127,
+            "anchor": "mov cx, word ptr _gfx_font_glyph_stride"
+          },
+          {
+            "path": "src/graphics/bitmap_text.asm",
+            "function": "_GPutStr",
+            "line": 136,
+            "anchor": "loop L0093"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_9A86_OpenIndex_7_reviewed_2c7daaac4b-e4be168cf0.c",
+            "function": "OpenIndex",
+            "line": 57,
+            "anchor": "DosPunt("
+          },
+          {
+            "path": "src/recovered/tu_simtwo_8BF0_OpenDB_6_reviewed-ee4f69354f.c",
+            "function": "DosPunt",
+            "line": 116,
+            "anchor": "Punt("
+          },
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "Punt",
+            "line": 186,
+            "anchor": "MessageBox(rootWnd, buffer,"
+          }
+        ]
       }
     },
     {
       "id": "T09",
-      "title": "### T09 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Frozen Map FF reads relocated dispatch data",
+      "title": "### T09 \u2014 Frozen Map FF reads relocated dispatch data",
       "category": "original_bug",
       "secondary": [
         "presentation"
@@ -1404,11 +2790,35 @@
       "original_bug_decision": {
         "recommendation": "reproduce the recorded band in strict DOS-compatibility mode.",
         "tradeoff": "the compatible renderer retains a visible original defect; a corrected mode may differ visually."
+      },
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 blits a bitmap. This path does not use the DOS relocated dispatch bytes as colors.",
+        "inferred_purpose": "INFERRED. Display the map through the current color conversion.",
+        "dos_sources": [
+          {
+            "path": "src/platform/video/planar_minimap.asm",
+            "function": "_gfx_planar_map128_pack2",
+            "line": 140,
+            "anchor": "xlat byte ptr ss:[bx]"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c",
+            "function": "win_DrawMapWindow",
+            "line": 706,
+            "anchor": "DoFastBitmap(pt.x, pt.y, mapXsize * 128, mapYsize * 64, bits, 0);"
+          }
+        ]
       }
     },
     {
       "id": "E01",
-      "title": "### E01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Four-word enqueue calls inherit Event.v from the stack",
+      "title": "### E01 \u2014 Four-word enqueue calls inherit Event.v from the stack",
       "category": "unresolved",
       "secondary": [],
       "reached_in_play": {
@@ -1443,11 +2853,41 @@
           "translation"
         ],
         "missing_evidence": "A live original input history that places a four-word-posted event in the modal minimap queue while its inherited coordinates pass the actual minimap rectangle. The unused ui_pump_events_periodically entry also has no bound caller SI. Synthetic ambient words do not establish reachability."
+      },
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "The Windows pump gets the cursor position for a captured or top window.",
+        "inferred_purpose": "INFERRED. Convey a vertical coordinate when the event has one.",
+        "dos_sources": [
+          {
+            "path": "src/platform/input_timer.asm",
+            "function": "_input_enqueue_event_args",
+            "line": 857,
+            "anchor": "mov dx, word ptr [bp+0Eh]"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetEvent",
+            "line": 644,
+            "anchor": "while (PeekMessage(&msg, 0, 0, 0, 1) && !event) {"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetEvent",
+            "line": 658,
+            "anchor": "GetCursorPos(&ev->mouse);"
+          }
+        ]
       }
     },
     {
       "id": "E02",
-      "title": "### E02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Keyboard make events retain interrupted registers",
+      "title": "### E02 \u2014 Keyboard make events retain interrupted registers",
       "category": "unresolved",
       "secondary": [],
       "reached_in_play": {
@@ -1480,11 +2920,41 @@
           "translation"
         ],
         "missing_evidence": "Original IRQ09/INT15 entry-to-modal-observer traces with register provenance and valid UI history. Earlier native-input-irq live observations used the reconstructed DOS build; they are not original runtime observer evidence."
+      },
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "Keyboard messages are classified before querying cursor position.",
+        "inferred_purpose": "INFERRED. Deliver a keyboard action.",
+        "dos_sources": [
+          {
+            "path": "src/platform/input_timer.asm",
+            "function": "_kbd_process_scan",
+            "line": 1436,
+            "anchor": "call far ptr _input_enqueue_event"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetEvent",
+            "line": 647,
+            "anchor": "if (msg.message == 0x100 && (msg.wParam == 0x20 || msg.wParam == 0x2d))"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetEvent",
+            "line": 658,
+            "anchor": "GetCursorPos(&ev->mouse);"
+          }
+        ]
       }
     },
     {
       "id": "E03",
-      "title": "### E03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Keyboard command events also retain DX",
+      "title": "### E03 \u2014 Keyboard command events also retain DX",
       "category": "unresolved",
       "secondary": [],
       "reached_in_play": {
@@ -1517,11 +2987,35 @@
           "translation"
         ],
         "missing_evidence": "Original IRQ09/INT15 entry-to-modal-observer traces with register provenance and valid UI history. Earlier native-input-irq live observations used the reconstructed DOS build; they are not original runtime observer evidence."
+      },
+      "cross_edition": {
+        "reachability": [
+          "host"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 forwards wParam to the menu dispatcher.",
+        "inferred_purpose": "INFERRED. Route a keyboard command.",
+        "dos_sources": [
+          {
+            "path": "src/platform/input_timer.asm",
+            "function": "_kbd_process_scan",
+            "line": 1549,
+            "anchor": "call far ptr _input_enqueue_event"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "MAINWNDPROC",
+            "line": 1830,
+            "anchor": "DoMenuEntry(wParam);"
+          }
+        ]
       }
     },
     {
       "id": "E04",
-      "title": "### E04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Enqueue leaves the first event word from the previous slot contents",
+      "title": "### E04 \u2014 Enqueue leaves the first event word from the previous slot contents",
       "category": "unresolved",
       "secondary": [],
       "reached_in_play": {
@@ -1556,11 +3050,47 @@
           "translation"
         ],
         "missing_evidence": "A complete original instruction-level consumer/alias audit, or an original observer trace showing a branch/state change depending on +0. No claim that arbitrary checkpoint readers may discard this raw byte."
+      },
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 clears the event code before assigning a hit result. The event layouts differ.",
+        "inferred_purpose": "INFERRED. Store and deliver an event record.",
+        "dos_sources": [
+          {
+            "path": "src/platform/input_timer.asm",
+            "function": "_input_enqueue_event",
+            "line": 937,
+            "anchor": "mov word ptr [si+6], ax"
+          },
+          {
+            "path": "src/platform/input_timer.asm",
+            "function": "_input_pop_event",
+            "line": 899,
+            "anchor": "mov cx, 8"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetEvent",
+            "line": 654,
+            "anchor": "ev->code = 0;"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetEvent",
+            "line": 661,
+            "anchor": "ev->code = object;"
+          }
+        ]
       }
     },
     {
       "id": "E05",
-      "title": "### E05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Event modifiers deliberately include the neighbouring BIOS byte",
+      "title": "### E05 \u2014 Event modifiers deliberately include the neighbouring BIOS byte",
       "category": "essential_behavior",
       "secondary": [],
       "reached_in_play": {
@@ -1582,11 +3112,35 @@
         "evidence/canonical/native-input-irq/README.md"
       ],
       "effect": "The event modifier word includes both adjacent BIOS flag bytes, preserving keyboard modifier state.",
-      "reimplementation_need": "Read and combine the full 16-bit BIOS flag word for event modifiers."
+      "reimplementation_need": "Read and combine the full 16-bit BIOS flag word for event modifiers.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 queries individual keys in the window procedure instead of reading this BIOS word.",
+        "inferred_purpose": "INFERRED. Convey keyboard modifiers.",
+        "dos_sources": [
+          {
+            "path": "src/platform/input_timer.asm",
+            "function": "_input_enqueue_event",
+            "line": 946,
+            "anchor": "mov ax, word ptr es:[17h]"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "MAINWNDPROC",
+            "line": 1788,
+            "anchor": "while ((GetAsyncKeyState(0x11) & 0x8000) &&"
+          }
+        ]
+      }
     },
     {
       "id": "E06",
-      "title": "### E06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Hot-box dispatch requires five words and consumes callback AX",
+      "title": "### E06 \u2014 Hot-box dispatch requires five words and consumes callback AX",
       "category": "essential_behavior",
       "secondary": [],
       "reached_in_play": {
@@ -1610,11 +3164,41 @@
         "evidence/canonical/menu-title-owner/review.md"
       ],
       "effect": "The callback result controls whether hot-box dispatch consumes or continues the event, with code, extra, mouse and x/y payloads.",
-      "reimplementation_need": "Preserve callback argument order and AX success/handled result in the event contract."
+      "reimplementation_need": "Preserve callback argument order and AX success/handled result in the event contract.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "Native capture and object lookup take the place of the DOS callback path.",
+        "inferred_purpose": "INFERRED. Find the hit target and invoke its handler.",
+        "dos_sources": [
+          {
+            "path": "src/platform/input_timer.asm",
+            "function": "_hotbox_hit_and_callback",
+            "line": 2205,
+            "anchor": "call dword ptr es:[di+8]"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetEvent",
+            "line": 660,
+            "anchor": "object = win_FindObject(win, &ev->mouse);"
+          },
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "MySetCapture",
+            "line": 1232,
+            "anchor": "? SetCapture(window) : GetCapture();"
+          }
+        ]
+      }
     },
     {
       "id": "E07",
-      "title": "### E07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Descriptor append's exceptional epilogue restores flags from DS",
+      "title": "### E07 \u2014 Descriptor append's exceptional epilogue restores flags from DS",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -1643,11 +3227,41 @@
       "original_bug_decision": {
         "recommendation": "report queue capacity safely and do not reproduce the flags-as-INT1 path.",
         "tradeoff": "full-queue debugging behavior differs."
+      },
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "absent",
+        "windows": "The Win16 message pump has no corresponding DOS descriptor stack.",
+        "inferred_purpose": "INFERRED. Register an input region.",
+        "dos_sources": [
+          {
+            "path": "src/platform/input_timer.asm",
+            "function": "_hotbox_append",
+            "line": 1870,
+            "anchor": "cmp bx, word ptr es:[di-2]"
+          },
+          {
+            "path": "src/platform/input_timer.asm",
+            "function": "_hotbox_append",
+            "line": 1887,
+            "anchor": "popf"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetEvent",
+            "line": 644,
+            "anchor": "while (PeekMessage(&msg, 0, 0, 0, 1) && !event) {"
+          }
+        ]
       }
     },
     {
       "id": "E08",
-      "title": "### E08 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Queue lookup has a real success result despite the older declaration",
+      "title": "### E08 \u2014 Queue lookup has a real success result despite the older declaration",
       "category": "essential_behavior",
       "secondary": [],
       "reached_in_play": {
@@ -1670,11 +3284,41 @@
         "evidence/canonical/queue-result-abi/receipt.json"
       ],
       "effect": "A caller must use the output rectangle only when queue lookup reports success.",
-      "reimplementation_need": "Preserve the success result and leave the output rectangle unused on a miss."
+      "reimplementation_need": "Preserve the success result and leave the output rectangle unused on a miss.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "The Windows accessor reads a rectangle directly from the window object.",
+        "inferred_purpose": "INFERRED. Obtain bounds for an existing input region.",
+        "dos_sources": [
+          {
+            "path": "src/platform/input_timer.asm",
+            "function": "_hotbox_get_rect",
+            "line": 2094,
+            "anchor": "mov ax, 1"
+          },
+          {
+            "path": "src/platform/input_timer.asm",
+            "function": "_hotbox_get_rect",
+            "line": 2097,
+            "anchor": "xor ax, ax"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetObjRect",
+            "line": 230,
+            "anchor": "*rect = w->objs[obj & 0xff]->rect;"
+          }
+        ]
+      }
     },
     {
       "id": "E09",
-      "title": "### E09 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The button wrapper returns StillDown's AX",
+      "title": "### E09 \u2014 The button wrapper returns StillDown's AX",
       "category": "essential_behavior",
       "secondary": [],
       "reached_in_play": {
@@ -1697,11 +3341,41 @@
         "evidence/canonical/native-register-returns/README.md"
       ],
       "effect": "The wrapper returns the current button-down state used by its callers.",
-      "reimplementation_need": "Propagate StillDown's result from the wrapper rather than treating it as void."
+      "reimplementation_need": "Propagate StillDown's result from the wrapper rather than treating it as void.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "same",
+        "windows": "The wrapper explicitly returns StillDown. The host supplies the underlying key state.",
+        "inferred_purpose": "INFERRED. Return current button state.",
+        "dos_sources": [
+          {
+            "path": "src/ui/view_dialog_helpers.c",
+            "function": "myButton",
+            "line": 218,
+            "anchor": "StillDown();"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/myButton.c",
+            "function": "myButton",
+            "line": 6,
+            "anchor": "return StillDown();"
+          },
+          {
+            "path": "src/recovered/tu_gr_45FA_514C_ms_CheckKeyState_21_reviewed-84603f39bb.c",
+            "function": "StillDown",
+            "line": 105,
+            "anchor": "if (ms_CheckKeyState(1) || ms_CheckKeyState(0x2d) ||"
+          }
+        ]
+      }
     },
     {
       "id": "F01",
-      "title": "### F01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 FileSelect initially reads an uninitialized caller string",
+      "title": "### F01 \u2014 FileSelect initially reads an uninitialized caller string",
       "category": "historical_artifact",
       "secondary": [],
       "reached_in_play": {
@@ -1724,11 +3398,47 @@
         "evidence/canonical/filename-domain/residue-receipt.json"
       ],
       "effect": "Within the supported domain, prior stack contents change raw temporary text but not observed visible behavior or saved state.",
-      "reimplementation_need": "Keep the length-at-most-46 premise explicit; no stack-residue value is needed for the observed result, and arbitrary longer histories remain outside scope."
+      "reimplementation_need": "Keep the length-at-most-46 premise explicit; no stack-residue value is needed for the observed result, and arbitrary longer histories remain outside scope.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "The common dialog path clears the name. The fallback clears its directory field.",
+        "inferred_purpose": "INFERRED. Provide the initial selection name.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "LoadGame",
+            "line": 130,
+            "anchor": "if (FileSelect(name,"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "FileSelect",
+            "line": 317,
+            "anchor": "if (*name != 0 && file_drive_current_directory(s_2966 - '@', path) != 0) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 903,
+            "anchor": "*name = 0;"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 927,
+            "anchor": "*directory = 0;"
+          }
+        ]
+      }
     },
     {
       "id": "F02",
-      "title": "### F02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Initial concatenation can overwrite FileSelect's local pointer and path",
+      "title": "### F02 \u2014 Initial concatenation can overwrite FileSelect's local pointer and path",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -1758,11 +3468,41 @@
       "original_bug_decision": {
         "recommendation": "use bounded path construction and fail cleanly if it cannot fit.",
         "tradeoff": "long-path corruption no longer matches the original."
+      },
+      "cross_edition": {
+        "reachability": [
+          "host"
+        ],
+        "windows_status": "changed",
+        "windows": "The common dialog receives a filename buffer and a length field. This does not establish a bound for every caller.",
+        "inferred_purpose": "INFERRED. Construct a candidate pathname.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "FileSelect",
+            "line": 320,
+            "anchor": "sprintf(buf, \"%s%s\", path, name);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 909,
+            "anchor": "ofn.file = name;"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 910,
+            "anchor": "ofn.maxFile = 256;"
+          }
+        ]
       }
     },
     {
       "id": "F03",
-      "title": "### F03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Copying the concatenation back can overwrite the caller's control state",
+      "title": "### F03 \u2014 Copying the concatenation back can overwrite the caller's control state",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -1791,11 +3531,47 @@
       "original_bug_decision": {
         "recommendation": "bound the copy to declared name capacity and preserve caller state.",
         "tradeoff": "overlong input is rejected rather than corrupting the caller frame."
+      },
+      "cross_edition": {
+        "reachability": [
+          "host"
+        ],
+        "windows_status": "changed",
+        "windows": "The Win16 open routes use a common dialog or an application dialog, without this DOS initial concatenation.",
+        "inferred_purpose": "INFERRED. Return the selected path to the caller.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "FileSelect",
+            "line": 321,
+            "anchor": "_fstrcpy(name, buf);"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "LoadGame",
+            "line": 118,
+            "anchor": "char name[100];"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 916,
+            "anchor": "if (openFile && openFile(&ofn))"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 931,
+            "anchor": "ok = DialogBox(hInst,"
+          }
+        ]
       }
     },
     {
       "id": "F04",
-      "title": "### F04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A declined overwrite concatenates a path twice",
+      "title": "### F04 \u2014 A declined overwrite concatenates a path twice",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -1824,11 +3600,47 @@
       "original_bug_decision": {
         "recommendation": "retry with the leaf name or canonical path once and check capacity.",
         "tradeoff": "long-path retry behavior differs."
+      },
+      "cross_edition": {
+        "reachability": [
+          "host"
+        ],
+        "windows_status": "changed",
+        "windows": "The common save dialog receives flags 0x802 and the filename, without this DOS retry concatenation.",
+        "inferred_purpose": "INFERRED. Ask whether to overwrite an existing file.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "SaveGame",
+            "line": 196,
+            "anchor": "goto select;"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "FileSelect",
+            "line": 320,
+            "anchor": "sprintf(buf, \"%s%s\", path, name);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 921,
+            "anchor": "ofn.flags = 0x802;"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 923,
+            "anchor": "if (!saveFile || !saveFile(&ofn))"
+          }
+        ]
       }
     },
     {
       "id": "F05",
-      "title": "### F05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A successful directory service can overflow path and then lastDir",
+      "title": "### F05 \u2014 A successful directory service can overflow path and then lastDir",
       "category": "unresolved",
       "secondary": [
         "essential_behavior"
@@ -1854,11 +3666,41 @@
         "evidence/canonical/filename-domain/residue-review.md"
       ],
       "effect": "A sufficiently long successful path can overrun local path and lastDir; the following owner and exact reachable length are unknown.",
-      "reimplementation_need": "Need authoritative DOS path limits and an original FileSelect execution at maximum returned path length before assigning an ordinary bug result."
+      "reimplementation_need": "Need authoritative DOS path limits and an original FileSelect execution at maximum returned path length before assigning an ordinary bug result.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "changed",
+        "windows": "The fallback path uses getcwd with a 256-byte local buffer.",
+        "inferred_purpose": "INFERRED. Obtain the current directory and join the filename.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "FileSelect",
+            "line": 317,
+            "anchor": "if (*name != 0 && file_drive_current_directory(s_2966 - '@', path) != 0) {"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "FileSelect",
+            "line": 319,
+            "anchor": "_fstrcat(path, \"\\\\\");"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 941,
+            "anchor": "getcwd(cwd, 256);"
+          }
+        ]
+      }
     },
     {
       "id": "F06",
-      "title": "### F06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Directory entry 200 puts the list terminator outside its allocation",
+      "title": "### F06 \u2014 Directory entry 200 puts the list terminator outside its allocation",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -1887,11 +3729,47 @@
       "original_bug_decision": {
         "recommendation": "reserve 3,201 bytes for the terminator while retaining all 200 entries.",
         "tradeoff": "internal allocation differs, but valid full directories remain available without corruption."
+      },
+      "cross_edition": {
+        "reachability": [
+          "host"
+        ],
+        "windows_status": "changed",
+        "windows": "Dialog-based selection replaces the DOS fixed-size list on this route.",
+        "inferred_purpose": "INFERRED. Display the directory contents.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "FileSelect",
+            "line": 323,
+            "anchor": "h = Ralloc(0xC80L, 0,"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "FileSelect",
+            "line": 413,
+            "anchor": "*p = 0;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 916,
+            "anchor": "if (openFile && openFile(&ofn))"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "FileSelect",
+            "line": 931,
+            "anchor": "ok = DialogBox(hInst,"
+          }
+        ]
       }
     },
     {
       "id": "F07",
-      "title": "### F07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The last-filename allocation does not recover its historical boundary",
+      "title": "### F07 \u2014 The last-filename allocation does not recover its historical boundary",
       "category": "unresolved",
       "secondary": [],
       "reached_in_play": {
@@ -1914,11 +3792,35 @@
         "evidence/canonical/last-filename/facts.json"
       ],
       "effect": "The working 100-byte filename declaration may include bytes belonging to a neighboring object, although no supported copy crosses them.",
-      "reimplementation_need": "Need original ownership/extent evidence to decide exact capacity; preserve the proven fitting-path result without claiming a 100-byte historical object."
+      "reimplementation_need": "Need original ownership/extent evidence to decide exact capacity; preserve the proven fitting-path result without claiming a 100-byte historical object.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 copies the saved name into a local buffer when reusing it. This supplies no evidence for the DOS allocation size.",
+        "inferred_purpose": "INFERRED. Retain the last selected filename.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "SaveGame",
+            "line": 187,
+            "anchor": "_fstrcpy(save_last_filename, name);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "SaveGame",
+            "line": 1149,
+            "anchor": "strcpy(name, save_last_filename);"
+          }
+        ]
+      }
     },
     {
       "id": "M01",
-      "title": "### M01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Discarded handles share one header/template rather than private metadata",
+      "title": "### M01 \u2014 Discarded handles share one header/template rather than private metadata",
       "category": "essential_behavior",
       "secondary": [],
       "reached_in_play": {
@@ -1942,11 +3844,41 @@
         "evidence/canonical/allocator-fixtures/native-discrepancy-before.json"
       ],
       "effect": "Queries and resize observe shared discarded-handle state rather than private stale metadata.",
-      "reimplementation_need": "Model the shared header alias, size/type values and 32-byte header-to-payload distance; leave age/name/attribute effects open."
+      "reimplementation_need": "Model the shared header alias, size/type values and 32-byte header-to-payload distance; leave age/name/attribute effects open.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "The size accessor reads a field and the freed test checks for null data.",
+        "inferred_purpose": "INFERRED. Represent a handle whose payload was discarded.",
+        "dos_sources": [
+          {
+            "path": "src/memory/ralloc.c",
+            "function": "mem_discard_handle",
+            "line": 975,
+            "anchor": "*h = (char far *)((long)mem_discard_entry_template + 0x20000L);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_gr_5684_59CC_ralloc_CompressMemory_14_reviewed-650495a74f.c",
+            "function": "RallocSize",
+            "line": 166,
+            "anchor": "return p->size;"
+          },
+          {
+            "path": "src/recovered/tu_gr_5684_59CC_ralloc_CompressMemory_14_reviewed-650495a74f.c",
+            "function": "RallocFreed",
+            "line": 181,
+            "anchor": "return p->data == 0;"
+          }
+        ]
+      }
     },
     {
       "id": "M02",
-      "title": "### M02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Failed allocation can return register residue after a returning error",
+      "title": "### M02 \u2014 Failed allocation can return register residue after a returning error",
       "category": "unresolved",
       "secondary": [
         "essential_behavior"
@@ -1971,11 +3903,41 @@
         "evidence/canonical/native-register-returns/census.json"
       ],
       "effect": "Consumers may use register residue as the returned pointer after failed allocation.",
-      "reimplementation_need": "Need a matched original reentrant allocation failure through the consuming caller before assigning a failure value or ordinary behavior."
+      "reimplementation_need": "Need a matched original reentrant allocation failure through the consuming caller before assigning a failure value or ordinary behavior.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 wrappers return malloc or calloc results. There is no matching handle-slot search here.",
+        "inferred_purpose": "INFERRED. Acquire storage for a new allocation.",
+        "dos_sources": [
+          {
+            "path": "src/memory/ralloc.c",
+            "function": "mem_claim_handle_slot",
+            "line": 514,
+            "anchor": "Punt("
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/mem_malloc.c",
+            "function": "mem_malloc",
+            "line": 6,
+            "anchor": "return malloc(size);"
+          },
+          {
+            "path": "src/recovered/MaAlloc-114f1db029.c",
+            "function": "MaAlloc",
+            "line": 5,
+            "anchor": "return calloc(1, bytes);"
+          }
+        ]
+      }
     },
     {
       "id": "M03",
-      "title": "### M03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The second allocation helper has the same unresolved failure-result issue",
+      "title": "### M03 \u2014 The second allocation helper has the same unresolved failure-result issue",
       "category": "unresolved",
       "secondary": [
         "essential_behavior"
@@ -2000,11 +3962,41 @@
         "evidence/canonical/native-register-returns/census.json"
       ],
       "effect": "Its consumers may use a different DX:AX residue after returning Punt.",
-      "reimplementation_need": "Need a separate original failure execution with the M03 caller and pointer observer; do not borrow M02's result."
+      "reimplementation_need": "Need a separate original failure execution with the M03 caller and pointer observer; do not borrow M02's result.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 handle wrappers call GlobalAlloc instead of the DOS free-block search.",
+        "inferred_purpose": "INFERRED. Obtain a suitable memory block.",
+        "dos_sources": [
+          {
+            "path": "src/memory/ralloc.c",
+            "function": "mem_find_free_block",
+            "line": 674,
+            "anchor": "Punt(buffer);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/wf_mem_Alloc-846d970a42.c",
+            "function": "mem_Alloc",
+            "line": 20,
+            "anchor": "handle = GlobalAlloc(flags, bytes);"
+          },
+          {
+            "path": "src/recovered/MaAllocHandle-3fd68d92ef.c",
+            "function": "MaAllocHandle",
+            "line": 6,
+            "anchor": "unsigned handle = GlobalAlloc(0x42, bytes);"
+          }
+        ]
+      }
     },
     {
       "id": "M04",
-      "title": "### M04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Reentering EMS setup returns the incoming AX",
+      "title": "### M04 \u2014 Reentering EMS setup returns the incoming AX",
       "category": "essential_behavior",
       "secondary": [],
       "reached_in_play": {
@@ -2027,11 +4019,35 @@
         "evidence/canonical/native-register-returns/census.json"
       ],
       "effect": "A caller receives incoming AX rather than a newly computed EMS status on reentry.",
-      "reimplementation_need": "Preserve the incoming-register result if supported EMS reentry is implemented; do not assign a universal zero return."
+      "reimplementation_need": "Preserve the incoming-register result if supported EMS reentry is implemented; do not assign a universal zero return.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "absent",
+        "windows": "The Windows allocator uses GlobalAlloc without this DOS EMS setup.",
+        "inferred_purpose": "INFERRED. Initialize the expanded-memory service once.",
+        "dos_sources": [
+          {
+            "path": "src/memory/ems.asm",
+            "function": "_ems_initialize",
+            "line": 529,
+            "anchor": "test ems_active, 0FFh"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/wf_mem_Alloc-846d970a42.c",
+            "function": "mem_Alloc",
+            "line": 20,
+            "anchor": "handle = GlobalAlloc(flags, bytes);"
+          }
+        ]
+      }
     },
     {
       "id": "G01",
-      "title": "### G01 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 An oversized viewport invalidates the spider image header",
+      "title": "### G01 \u2014 An oversized viewport invalidates the spider image header",
       "category": "original_bug",
       "secondary": [
         "presentation"
@@ -2061,11 +4077,41 @@
       "original_bug_decision": {
         "recommendation": "preserve the 30x40 cache boundary and prevent the alias.",
         "tradeoff": "out-of-domain viewport inputs no longer reproduce the original header corruption."
+      },
+      "cross_edition": {
+        "reachability": [
+          "host"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 indexes by editWidth and allocates the Life cache from both viewport dimensions.",
+        "inferred_purpose": "INFERRED. Invalidate the affected Edit view cell.",
+        "dos_sources": [
+          {
+            "path": "src/ui/edit_view.c",
+            "function": "ZapEuMapAt",
+            "line": 80,
+            "anchor": "edit_cached_life_tiles[v][h] = -1;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+            "function": "ZapEuMapAt",
+            "line": 303,
+            "anchor": "lifeCache[v * editWidth + h] = -1;"
+          },
+          {
+            "path": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+            "function": "ClearEditDeltaTables",
+            "line": 514,
+            "anchor": "lifeCache = mem_Lock(lifeHandle = mem_Alloc(((long)editHeight) * editWidth * 2, 1,"
+          }
+        ]
       }
     },
     {
       "id": "G02",
-      "title": "### G02 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Spider image writes depend on resource dimensions and zero initialization",
+      "title": "### G02 \u2014 Spider image writes depend on resource dimensions and zero initialization",
       "category": "irrelevant",
       "secondary": [
         "presentation"
@@ -2092,11 +4138,41 @@
         "src/ui/state/spider_image.c"
       ],
       "effect": "An oversized resource can write at offsets 6276..6278 beyond the supported image owner; first-use zero alignment avoids image access.",
-      "reimplementation_need": "Use the supported header and pixel layout with required zero initialization; do not add semantic pixels for an unshipped synthetic image."
+      "reimplementation_need": "Use the supported header and pixel layout with required zero initialization; do not add semantic pixels for an unshipped synthetic image.",
+      "cross_edition": {
+        "reachability": [
+          "excluded"
+        ],
+        "windows_status": "changed",
+        "windows": "The Win16 mask conversion takes picture dimensions and viewport dimensions.",
+        "inferred_purpose": "INFERRED. Composite the spider against its background.",
+        "dos_sources": [
+          {
+            "path": "src/platform/video/planar_sprites.asm",
+            "function": "_gfx_planar_mask_to_buffer",
+            "line": 70,
+            "anchor": "mov dx, word ptr es:[di+2]"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+            "function": "DrawSpider",
+            "line": 1155,
+            "anchor": "ConvertMaskBitmap2(buf, (Bits)((long)pic + 12), tileHeight * editHeight,"
+          },
+          {
+            "path": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+            "function": "DrawSpider",
+            "line": 1156,
+            "anchor": "tileWidth * editWidth, pic->height, pic->width,"
+          }
+        ]
+      }
     },
     {
       "id": "G03",
-      "title": "### G03 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Monochrome conversion can read a byte after the proposed pattern payload",
+      "title": "### G03 \u2014 Monochrome conversion can read a byte after the proposed pattern payload",
       "category": "unresolved",
       "secondary": [
         "presentation"
@@ -2122,11 +4198,59 @@
         "src/platform/video/mono_minimap.asm"
       ],
       "effect": "A pattern lookup can consume mouse-state byte 55B3:9120 as pattern data and change monochrome pixels.",
-      "reimplementation_need": "Need DOS MONONT resources and an ordinary odd-mode caller/read trace before deciding whether this is supported presentation behavior or a constructed boundary case."
+      "reimplementation_need": "Need DOS MONONT resources and an ordinary odd-mode caller/read trace before deciding whether this is supported presentation behavior or a constructed boundary case.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "different-layout",
+        "windows": "Win16 mode 9 also uses the low three Y bits and a second lane. At input 72 and phase 7 the displacement is 584, the start of MapA in Win16. Ordinary production of that pair is unproven.",
+        "inferred_purpose": "INFERRED. Select a monochrome pattern lane for the output row.",
+        "dos_sources": [
+          {
+            "path": "src/platform/video/mono_minimap.asm",
+            "function": "_WindowsMono_MakeTable2x2a",
+            "line": 155,
+            "anchor": "and bx, 7"
+          },
+          {
+            "path": "src/platform/video/mono_minimap.asm",
+            "function": "_WindowsMono_MakeTable2x2a",
+            "line": 170,
+            "anchor": "mov dl, byte ptr ss:[bx+1]"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_DC1E_E100_MapToolsMenu_8_reviewed-ba825acd91.c",
+            "function": "Mini_MakeTable",
+            "line": 305,
+            "anchor": "WindowsMono_MakeTable2x2a(src, dst, multiplier, y);"
+          },
+          {
+            "path": "src/recovered/asmmod_MonoMap-56cbb9502a.asm",
+            "function": "_WindowsMono_MakeTable2x2a",
+            "line": 135,
+            "anchor": "and bx, 7"
+          },
+          {
+            "path": "src/recovered/asmmod_MonoMap-56cbb9502a.asm",
+            "function": "_WindowsMono_MakeTable2x2a",
+            "line": 148,
+            "anchor": "mov dl, ss:[bx+1]"
+          }
+        ],
+        "windows_layout": {
+          "base": "DMPat",
+          "byte_offset": 584,
+          "neighbor": "MapA",
+          "neighbor_offset": 0
+        }
+      }
     },
     {
       "id": "G04",
-      "title": "### G04 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Tool-menu history index 253 reaches an unrelated saved-state array",
+      "title": "### G04 \u2014 Tool-menu history index 253 reaches an unrelated saved-state array",
       "category": "unresolved",
       "secondary": [
         "essential_behavior"
@@ -2152,11 +4276,47 @@
         "src/ui/experiment_menu.c"
       ],
       "effect": "The history store writes byte 57 of fd_3D57_087A, outside the eight-byte history array and its saved 20-byte subspan.",
-      "reimplementation_need": "Need a complete original menu/event history producing cur=253 and trace its affected state consumers; do not assume the target byte is dead."
+      "reimplementation_need": "Need a complete original menu/event history producing cur=253 and trace its affected state consumers; do not assume the target byte is dead.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "different-layout",
+        "windows": "The Win16 proxy choice also subtracts two from the low byte. Index 253 corresponds to WallTab + 3 in that layout.",
+        "inferred_purpose": "INFERRED. Remember the submenu selection for a tool.",
+        "dos_sources": [
+          {
+            "path": "src/ui/experiment_menu.c",
+            "function": "DoExpMenu",
+            "line": 104,
+            "anchor": "ExpSubStates[cur] = n - 2;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/DoExpMenu-2fb0f20ceb.c",
+            "function": "DoExpMenu",
+            "line": 66,
+            "anchor": "choice = (win_GetProxEvent() & 0xff) - 2;"
+          },
+          {
+            "path": "src/recovered/DoExpMenu-2fb0f20ceb.c",
+            "function": "DoExpMenu",
+            "line": 67,
+            "anchor": "ExpSubStates[choice] = (event.object & 0xff) - 2;"
+          }
+        ],
+        "windows_layout": {
+          "base": "ExpSubStates",
+          "byte_offset": 253,
+          "neighbor": "WallTab",
+          "neighbor_offset": 3
+        }
+      }
     },
     {
       "id": "G05",
-      "title": "### G05 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Invalid YardMode reads diagnostic-string bytes as an object ID",
+      "title": "### G05 \u2014 Invalid YardMode reads diagnostic-string bytes as an object ID",
       "category": "original_bug",
       "secondary": [
         "essential_behavior"
@@ -2186,11 +4346,47 @@
       "original_bug_decision": {
         "recommendation": "validate foreign YardMode values and reject or normalize unsupported modes.",
         "tradeoff": "malformed saves that formerly entered foreign-window behavior will differ."
+      },
+      "cross_edition": {
+        "reachability": [
+          "invalid"
+        ],
+        "windows_status": "different-layout",
+        "windows": "Win16 handles restore separately and indexes ribbonYard or yardButton by YardMode.",
+        "inferred_purpose": "INFERRED. Highlight the requested Yard mode or restore Map.",
+        "dos_sources": [
+          {
+            "path": "src/ui/view_commands.c",
+            "function": "SetYardMode",
+            "line": 227,
+            "anchor": "win_MakeObjSelected(g_1984[YardMode]);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+            "function": "SetYardMode",
+            "line": 263,
+            "anchor": "if (newMode == YARD_VIEW_RESTORE_MAP) {"
+          },
+          {
+            "path": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+            "function": "SetYardMode",
+            "line": 331,
+            "anchor": "win_MakeObjSelected(ribbonYard[YardMode]);"
+          },
+          {
+            "path": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+            "function": "SetYardMode",
+            "line": 333,
+            "anchor": "win_MakeObjSelected(yardButton[YardMode]);"
+          }
+        ]
       }
     },
     {
       "id": "G06",
-      "title": "### G06 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Startup consumes a result absent from the old native definition",
+      "title": "### G06 \u2014 Startup consumes a result absent from the old native definition",
       "category": "essential_behavior",
       "secondary": [],
       "reached_in_play": {
@@ -2214,11 +4410,47 @@
         "evidence/canonical/native-register-returns/regression.json"
       ],
       "effect": "Startup with AX=0 runs InitSimVars, SeedSRand and SeedRRand; omitting the result leaves simulation state uninitialized.",
-      "reimplementation_need": "Preserve the constant-zero return and conditional initialization/seeding sequence."
+      "reimplementation_need": "Preserve the constant-zero return and conditional initialization/seeding sequence.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "BootUpGame explicitly returns zero. Win16 initStuff tests it before initialization and seeding.",
+        "inferred_purpose": "INFERRED. Run simulation initialization and seeding on successful startup.",
+        "dos_sources": [
+          {
+            "path": "src/resources/game_strings.c",
+            "function": "initStuff",
+            "line": 56,
+            "anchor": "if (ui_startup_query_empty_hook() == 0) {"
+          },
+          {
+            "path": "src/resources/game_strings.c",
+            "function": "initStuff",
+            "line": 58,
+            "anchor": "SeedSRand();"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_0000_04DC_initStuff_5_reviewed-201f3c1dc7.c",
+            "function": "initStuff",
+            "line": 58,
+            "anchor": "if (BootUpGame() == 0) {"
+          },
+          {
+            "path": "src/recovered/BootUpGame.c",
+            "function": "BootUpGame",
+            "line": 3,
+            "anchor": "return 0;"
+          }
+        ]
+      }
     },
     {
       "id": "G07",
-      "title": "### G07 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 A simulation wrapper returns the last callee's AX",
+      "title": "### G07 \u2014 A simulation wrapper returns the last callee's AX",
       "category": "essential_behavior",
       "secondary": [],
       "reached_in_play": {
@@ -2241,11 +4473,41 @@
         "evidence/canonical/native-register-returns/census.json"
       ],
       "effect": "The simulation wrapper returns the direction result produced by its final callee, which callers use.",
-      "reimplementation_need": "Propagate the final callee's return value through the wrapper."
+      "reimplementation_need": "Propagate the final callee's return value through the wrapper.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "same",
+        "windows": "Win16 explicitly returns the result of GetMyRandDirs.",
+        "inferred_purpose": "INFERRED. Return the direction chosen for an initial detour.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yellow_ant.c",
+            "function": "GetMyInitialRandDir",
+            "line": 856,
+            "anchor": "GetMyRandDirs(&MeCrazyRot, &MeCrazyDir, plane, x, y, a, b);"
+          },
+          {
+            "path": "src/simulation/yellow_ant.c",
+            "function": "GetMyBestDir",
+            "line": 869,
+            "anchor": "dir = GetMyInitialRandDir(&MeCrazyRot, &MeCrazyDir, plane, x, y, a, b);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+            "function": "GetMyInitialRandDir",
+            "line": 827,
+            "anchor": "return GetMyRandDirs(&MeCrazyRot, &MeCrazyDir, plane, x, y, a, b);"
+          }
+        ]
+      }
     },
     {
       "id": "G08",
-      "title": "### G08 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Option indexing and save I/O cross several separately named objects",
+      "title": "### G08 \u2014 Option indexing and save I/O cross several separately named objects",
       "category": "serialization",
       "secondary": [
         "essential_behavior",
@@ -2272,11 +4534,47 @@
         "portable/semantic-spans.json"
       ],
       "effect": "The 12-byte record 100 preserves six option words across adjacent objects, including music/effect settings used during play.",
-      "reimplementation_need": "Serialize and load the exact 12-byte span and reproduce the contiguous option-word view and its meanings."
+      "reimplementation_need": "Serialize and load the exact 12-byte span and reproduce the contiguous option-word view and its meanings.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "same",
+        "windows": "Both descriptors transfer six two-byte elements from OptionStates.",
+        "inferred_purpose": "INFERRED. Persist the six saved option words.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "save_record_table",
+            "line": 1025,
+            "anchor": "{ 2, 6, (void far *)&OptionStates },"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "SaveGame",
+            "line": 206,
+            "anchor": "for (p = save_record_table; p->count != 0; p++) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "save_record_table",
+            "line": 490,
+            "anchor": "{ 2, 6, (void far *)&OptionStates },"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "SaveGame",
+            "line": 1165,
+            "anchor": "if (_lwrite(fd, p->data, p->count * p->size) == -1) {"
+          }
+        ]
+      }
     },
     {
       "id": "G09",
-      "title": "### G09 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Save record 28 spans two simulation arrays",
+      "title": "### G09 \u2014 Save record 28 spans two simulation arrays",
       "category": "serialization",
       "secondary": [
         "essential_behavior"
@@ -2303,11 +4601,47 @@
         "portable/semantic-spans.json"
       ],
       "effect": "Saving/loading record 28 preserves two adjacent simulation arrays as one 192-byte record.",
-      "reimplementation_need": "Keep record 28's exact 192-byte file span and restore both arrays across their boundary."
+      "reimplementation_need": "Keep record 28's exact 192-byte file span and restore both arrays across their boundary.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "same",
+        "windows": "Both descriptors transfer 192 bytes from YMapPopR.",
+        "inferred_purpose": "INFERRED. Persist the complete red population grid.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "save_record_table",
+            "line": 953,
+            "anchor": "{ 1, 192, (void far *)&YMapPopR },"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "SaveGame",
+            "line": 206,
+            "anchor": "for (p = save_record_table; p->count != 0; p++) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "save_record_table",
+            "line": 418,
+            "anchor": "{ 1, 192, (void far *)&YMapPopR },"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "SaveGame",
+            "line": 1165,
+            "anchor": "if (_lwrite(fd, p->data, p->count * p->size) == -1) {"
+          }
+        ]
+      }
     },
     {
       "id": "G10",
-      "title": "### G10 ? Yard animation index ranges fit the working capacities",
+      "title": "### G10 \u2014 Yard animation index ranges fit the working capacities",
       "category": "irrelevant",
       "secondary": [],
       "reached_in_play": {
@@ -2332,11 +4666,71 @@
         "evidence/semantic/yard-model/boundaries.py"
       ],
       "effect": "No index/length mismatch at the four G10 bases on the reviewed producer paths; no victim value is read.",
-      "reimplementation_need": "Use the recorded capacities and explicit ranges; historical defining TU and original extent remain separate storage debt."
+      "reimplementation_need": "Use the recorded capacities and explicit ranges; historical defining TU and original extent remain separate storage debt.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "same",
+        "windows": "Both have 12 grass slots, 14 rain creation iterations, cleanup through 14 and a swarm cap of 16.",
+        "inferred_purpose": "INFERRED. Maintain separate limits for grass, rain and swarm actors.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard.c",
+            "function": "InitGrassMap",
+            "line": 526,
+            "anchor": "for (i = 3; i < 12; ++i)"
+          },
+          {
+            "path": "src/ui/yard_window.c",
+            "function": "DrawRain",
+            "line": 697,
+            "anchor": "i = 14;"
+          },
+          {
+            "path": "src/ui/yard_window.c",
+            "function": "Draw_SimYard",
+            "line": 641,
+            "anchor": "for (i = 0; i <= 14; i++)"
+          },
+          {
+            "path": "src/ui/yard_window.c",
+            "function": "DrawSwarm",
+            "line": 741,
+            "anchor": "if (i >= 16 || QueenStorageB <= i)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "InitGrassMap",
+            "line": 528,
+            "anchor": "for (i = 3; i < 12; ++i)"
+          },
+          {
+            "path": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+            "function": "DrawRain",
+            "line": 840,
+            "anchor": "i = 14;"
+          },
+          {
+            "path": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+            "function": "Draw_SimYard",
+            "line": 801,
+            "anchor": "for (i = 0; i <= 14; i++)"
+          },
+          {
+            "path": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+            "function": "DrawSwarm",
+            "line": 878,
+            "anchor": "if (i >= 16 || QueenStorageB <= i)"
+          }
+        ]
+      }
     },
     {
       "id": "G11",
-      "title": "### G11 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 The monochrome loader's copy length can reach input/window state",
+      "title": "### G11 \u2014 The monochrome loader's copy length can reach input/window state",
       "category": "unresolved",
       "secondary": [
         "essential_behavior",
@@ -2363,11 +4757,47 @@
         "src/startup/game_session.c"
       ],
       "effect": "A long resource copy can reach mouse state at 9120 and the window-handle base at 9230 after starting at 8ED8.",
-      "reimplementation_need": "Need the DOS resource and ordinary loader count/domain plus an original write trace before deciding which later state is semantically affected."
+      "reimplementation_need": "Need the DOS resource and ordinary loader count/domain plus an original write trace before deciding which later state is semantically affected.",
+      "cross_edition": {
+        "reachability": [
+          "unproven"
+        ],
+        "windows_status": "different-layout",
+        "windows": "Win16 also shifts header byte 1 by three. Its 584-byte DMPat immediately precedes MapA. This does not prove a shared input domain.",
+        "inferred_purpose": "INFERRED. Load the indicated number of eight-byte patterns.",
+        "dos_sources": [
+          {
+            "path": "src/startup/game_session.c",
+            "function": "LoadMonoPats",
+            "line": 65,
+            "anchor": "n = (*h)[1] << 3;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c",
+            "function": "LoadMonoPats",
+            "line": 91,
+            "anchor": "n = ((char far *)src)[1] << 3;"
+          },
+          {
+            "path": "src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c",
+            "function": "LoadMonoPats",
+            "line": 93,
+            "anchor": "dst = DMPat;"
+          }
+        ],
+        "windows_layout": {
+          "base": "DMPat",
+          "byte_offset": 584,
+          "neighbor": "MapA",
+          "neighbor_offset": 0
+        }
+      }
     },
     {
       "id": "G12",
-      "title": "### G12 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 InvertPatch stores the full-scale origin on the words of its two offset variables",
+      "title": "### G12 \u2014 InvertPatch stores the full-scale origin on the words of its two offset variables",
       "category": "historical_artifact",
       "secondary": [],
       "reached_in_play": {
@@ -2389,11 +4819,41 @@
         "src/ui/yard_window.c"
       ],
       "effect": "Initial full-scale origin stores are dead frame writes; whether the original declared more points is unknown.",
-      "reimplementation_need": "Retain the proven final outline and recomputed origin; do not infer a separate semantic origin record from the dead stores."
+      "reimplementation_need": "Retain the proven final outline and recomputed origin; do not infer a separate semantic origin record from the dead stores.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 adds the viewport offsets to local coordinates and writes the four vertices.",
+        "inferred_purpose": "INFERRED. Translate the four outline vertices to screen coordinates.",
+        "dos_sources": [
+          {
+            "path": "src/ui/yard_window.c",
+            "function": "InvertPatch",
+            "line": 842,
+            "anchor": "pts[4].x = x * 28 - y * 10 + map_viewport_rect.left;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+            "function": "InvertPatch",
+            "line": 959,
+            "anchor": "h += mapTileRect.left;"
+          },
+          {
+            "path": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+            "function": "InvertPatch",
+            "line": 962,
+            "anchor": "pts[i].x = patchRgn[i * 2] + h;"
+          }
+        ]
+      }
     },
     {
       "id": "G13",
-      "title": "### G13 \u0102\u02d8\u00e2\u201a\u00ac\u00e2\u20ac\u0165 Yard sprite offsets read across five adjacent position tables",
+      "title": "### G13 \u2014 Yard sprite offsets read across five adjacent position tables",
       "category": "presentation",
       "secondary": [],
       "reached_in_play": {
@@ -2417,7 +4877,49 @@
         "src/ui/yard_window.c"
       ],
       "effect": "Signed position offsets from the contiguous table block shift the drawn human, balloon and dog positions by observed values.",
-      "reimplementation_need": "Preserve the 116-byte order and signed flat-block reads for supported animation frames; this affects presentation, not simulation state."
+      "reimplementation_need": "Preserve the 116-byte order and signed flat-block reads for supported animation frames; this affects presentation, not simulation state.",
+      "cross_edition": {
+        "reachability": [
+          "ordinary"
+        ],
+        "windows_status": "changed",
+        "windows": "Win16 names separate standing, mowing and running tables. No pixel equivalence is inferred.",
+        "inferred_purpose": "INFERRED. Align the human and dog sprites with their animation frames.",
+        "dos_sources": [
+          {
+            "path": "src/ui/yard_window.c",
+            "function": "DrawSimKid",
+            "line": 343,
+            "anchor": "x += kidX[BoyFrame + 4];"
+          },
+          {
+            "path": "src/ui/yard_window.c",
+            "function": "DrawDog",
+            "line": 407,
+            "anchor": "x += kidX[DogFrame - 20];"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+            "function": "DrawSimKid",
+            "line": 514,
+            "anchor": "x += kidStandX[BoyFrame - 20];"
+          },
+          {
+            "path": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+            "function": "DrawSimKid",
+            "line": 517,
+            "anchor": "x += kidMowX[BoyFrame - 100];"
+          },
+          {
+            "path": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+            "function": "DrawDog",
+            "line": 579,
+            "anchor": "x += dogRunX[DogFrame - 100];"
+          }
+        ]
+      }
     }
   ],
   "edge_cases": [
@@ -3644,5 +6146,10 @@
         }
       ]
     }
-  ]
+  ],
+  "cross_edition_scope": {
+    "dos_revision": "c7c0c211",
+    "windows_revision": "d2bf055d",
+    "method": "Static source comparison. Reachability describes the trigger under the conditions in reached_in_play. Observed effects require the cited witnesses. Purpose is inferred."
+  }
 }

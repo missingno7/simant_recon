@@ -724,7 +724,7 @@ def messages(items):
         "SCENARIO_NAMES": ("CurGameType", ["ScoreDialog", "EndGameDialog", "SetEditWinTitle"], constants("GAME_TYPE_")),
         "WINDOW_PROMPTS": ("PROMPT index. YellowDialog adds promptIndex to PROMPT_ANT_KILLED",
                            ["SetDefaultWindPrompt", "ProcYardEvent", "YellowDialog", "ScoreDialog"], constants("PROMPT_")),
-        "ADVICE": ("First applicable warning or attack", ["Feedback", "StartAttack"],
+        "ADVICE": ("Feedback selects the first applicable warning (0..4). StartAttack independently requests index 5 once for Edit and Map, duration 120, mode 0.", ["Feedback", "StartAttack", "EditMessage"],
                    ["critical hunger", "below player threshold", "below colony threshold", "undug", "crowded", "attack"]),
         "HISTORY_GRAPH_LABELS": ("(buttonOffset & 1)*5 + (buttonOffset >> 1)", ["drawHistGraph", "ToggleHistButton"],
                                  dict(primary=graphs[:10], alternate=graphs[10:])),

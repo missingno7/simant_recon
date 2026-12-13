@@ -1,10 +1,11 @@
-"""Verify the shipped content graph. Use --write to rematerialize from derive.py."""
+"""Verify DOS content and static edition comparisons. --write only rebuilds the DOS catalogue."""
 import argparse
 from copy import deepcopy
 import json
 import re
 
 import derive as d
+import cross_edition
 
 CATALOGUE = d.HERE / "catalogue.json"
 
@@ -178,9 +179,9 @@ def check_commands(doc, path):
     print(f"Resolved {count} control and menu links against {path}")
 
 
-def negative_controls(doc, original):
-    def fail_if_accepted(label, corrupt, test):
-        altered = deepcopy(doc)
+def negative_controls(doc, original, comparison):
+    def fail_if_accepted(label, corrupt, test, source=doc):
+        altered = deepcopy(source)
         corrupt(altered)
         try:
             test(altered)
@@ -188,6 +189,22 @@ def negative_controls(doc, original):
             return
         raise ValueError(f"Accepted negative control: {label}")
 
+    for label, corrupt in (
+        ("invented Help context", lambda x: next(t for t in x["help"]["topics"]
+                                                if t["context"] is None).update(context=0xfd49)),
+        ("missing lesson variant", lambda x: x["tutorial"]["lists"].pop(-2)),
+        ("truncated DOS card", lambda x: next(t for t in x["other_differences"]
+                                              if t["id"] == 802)["dos"].update(bytes=44)),
+        ("missing notice", lambda x: x["notice_ids"].pop()),
+        ("wrong attack slot", lambda x: next(r for r in x["records"]
+                                             if r["id"] == "StartAttack")["selector"].update(index=4)),
+        ("bookmark count", lambda x: next(r for r in x["records"]
+                                           if r["id"] == "view.bookmarks").update(slots=8)),
+        ("network command index", lambda x: next(r for r in x["records"]
+                                                 if r["id"] == "cheat.serv").update(case=25)),
+        ("moved source anchor", lambda x: x["records"][0]["dos"][0].update(line=1)),
+    ):
+        fail_if_accepted(label, corrupt, lambda x: cross_edition.check(x, doc), comparison)
     fail_if_accepted("missing reason", lambda x: x["unassigned"][0].update(reason=""), check)
     fail_if_accepted("orphan record", lambda x: x["unassigned"].pop(), check)
     fail_if_accepted("header", lambda x: x["bindings"].pop("WIN_MAP"), check)
@@ -206,6 +223,7 @@ def negative_controls(doc, original):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--win16", type=d.Path, help="Also recheck Win16 sources, SHARED and SIMANT.HLP read-only")
     parser.add_argument("--commands", type=d.Path, help="Check links against a separate commands catalogue")
     parser.add_argument("--negative-controls", action="store_true")
     parser.add_argument("--write", action="store_true")
@@ -220,12 +238,16 @@ def main():
     if args.commands or commands.exists():
         check_commands(doc, commands)
     require(doc == expected, "Stale content catalogue, review changes and regenerate with --write")
+    comparison = json.loads(cross_edition.REGISTRY.read_bytes())
+    cross_edition.check(comparison, doc, args.win16)
+    print("Cross-edition content: 339 Help titles, 57 tutorial lists, 36 notices. "
+          + ("Win16 sources and assets checked." if args.win16 else "Win16 checks available with --win16."))
     original = args.original or not args.static_only
     if original:
         import dos_content
         print("DOS selectors", dos_content.check(doc))
     if args.negative_controls:
-        negative_controls(doc, original)
+        negative_controls(doc, original, comparison)
         print("Negative controls rejected")
     if args.write:
         CATALOGUE.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")

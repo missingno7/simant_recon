@@ -1,0 +1,5769 @@
+{
+  "schema": "simant-dos-win16-content-v1",
+  "provenance": {
+    "dos": {
+      "SIMANT.EXE": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
+      "SHARED.DAT": "aa0d2342510f99abf57a685ea93178d9dd8d2d5be1e65b556c9b27f974012750",
+      "SHARED.NDX": "e172f030c11f417af4b5be34dacbda9a63f157820827b40d62c08ca2c6ea7477",
+      "HCEGANT.DAT": "9c98c0f110e901a2c2db65944e4ebdf6b26392181e9415a34eb7b29617eaa899",
+      "HCEGANT.NDX": "077d8aecdad5e816f0828204f7ca500a68b3a4a3288740ac75e73e44eaa8efc4"
+    },
+    "win16": {
+      "SIMANTW.EXE": "538fed3f0fd60a6528a5e5b20990361ac4d274c58266a81e71c24f751612589d",
+      "SHARED.DAT": "c375389f95d4089dae029d9becaa5e8d668488521c1ec0879f04c3b990e1f8c9",
+      "SHARED.NDX": "a83caa6ce08ec0fe8655de28d5e39d39ea9ef10eb91086d0bb314a0d704e0610",
+      "SIMANT.HLP": "0c4e04f1898dfe060806c1c8117e9e124c63e8fb5fff977b6162be8d4b915ad3"
+    },
+    "win16_revision": "d2bf055d8893538687cb6585260b0dcecb36d9d9"
+  },
+  "scope": {
+    "method": "Static source and original resource comparison. No runtime observations of Windows controls, actual rendering, viewer navigation, profile persistence or external services. DOS catalogue selector checks run separately.",
+    "resources": "Compare complete decompressed payloads, including terminators and padding. Sizes are bytes. Digests are SHA-256. Lists are kind 4. DOS uses SHARED plus six HCEGANT lesson lists. Win16 uses SHARED. Equal payloads do not establish equal delivery.",
+    "help": "SIMANT.HLP title order. The numeric id is the hexadecimal identifier in the title. Only CTXOMAP supplies a context by TOPIC offset. Missing mappings have null context. Each topic counts its type-1 body records. The size and digest cover their concatenated expanded text, CP1252 converted to UTF-8 including NULs. Empty type-2 headers have no title. A mapping does not prove a game route.",
+    "sources": "Paths belong to the named edition. Win16 citations use the selected targets and resource script in src/recovery.json. Lines and array indices are one-based and zero-based respectively. Source hashes cover inclusive line ranges joined with LF, without a final newline."
+  },
+  "records": [
+    {
+      "id": "lesson-material",
+      "evidence": "STATIC",
+      "summary": "The tutorial uses 57 kind-4 lists for 56 numbered lessons. Fourteen payloads differ. LessonDone for 54 selects the outcome of 55 via LessonTemp. Plane 3 sets zero for 11108, plane 2 sets one for 11110. Both outcomes are two-entry lists and agree across editions.",
+      "dos": [
+        {
+          "function": "GiveLesson",
+          "file": "src/simulation/tutorial.c",
+          "line": 116,
+          "anchor": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_WELCOME, 1);",
+          "end_line": 305,
+          "extent_sha256": "b977b8c752b0466d9bb0b1abdb7ee84554e9ba2faf3bda33c5196c49e1380ba1"
+        },
+        {
+          "function": "LessonDone",
+          "file": "src/simulation/tutorial.c",
+          "line": 440,
+          "anchor": "case LESSON_FIND_RED_NEST: if (MePlane == 3) {",
+          "end_line": 449,
+          "extent_sha256": "f03a0d14d050930194d9b735784857b820b9106d1809f2fa4f0c04e134b81125"
+        }
+      ],
+      "win16": [
+        {
+          "function": "GiveLesson",
+          "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+          "line": 237,
+          "anchor": "PictStrnDialog(PIC_NONE, STR_TUTORIAL_WELCOME, 1);",
+          "end_line": 425,
+          "extent_sha256": "2615fafe9e8aa9087a4bcf825cef131edd710426dda6bfa721fe1c7a9c0d0da0"
+        },
+        {
+          "function": "LessonDone",
+          "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+          "line": 568,
+          "anchor": "case LESSON_FIND_RED_NEST: if (MePlane == 3) {",
+          "end_line": 577,
+          "extent_sha256": "f03a0d14d050930194d9b735784857b820b9106d1809f2fa4f0c04e134b81125"
+        }
+      ]
+    },
+    {
+      "id": "lesson.43",
+      "evidence": "STATIC",
+      "summary": "DOS requests 11084, clears LessonTemp and waits for a nonzero marker. Map Help sets the marker. In Win16 GiveLesson increments TutLesson and falls through to the lesson 44 dialog, 11086. LessonDone still contains the lesson 43 marker test.",
+      "dos": [
+        {
+          "function": "GiveLesson",
+          "file": "src/simulation/tutorial.c",
+          "line": 255,
+          "anchor": "case LESSON_OPEN_HELP:",
+          "end_line": 261,
+          "extent_sha256": "419e27bdcf9733273965495eda4905918f3df742cdf2deee65d4172970035a46"
+        },
+        {
+          "function": "LessonDone",
+          "file": "src/simulation/tutorial.c",
+          "line": 397,
+          "anchor": "case LESSON_RECENTER_ON_ANT: case LESSON_OPEN_HELP: case LESSON_POPULATION_BREAKDOWN: case LESSON_CENTER_ON_YELLOW_ANT: if (LessonTemp != 0)",
+          "end_line": 399,
+          "extent_sha256": "cfaff814b0aa9053e710e89b634e83ce78cf1ad10ab2553d5a25248bac40e090"
+        },
+        {
+          "function": "ProcMapEvent",
+          "file": "src/ui/map_window.c",
+          "line": 162,
+          "anchor": "case OBJ_MAP_HELP: LessonTemp = 1; DoWinHelp(OBJ_MAP_HELP_PICTURE); break;"
+        }
+      ],
+      "win16": [
+        {
+          "function": "GiveLesson",
+          "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+          "line": 376,
+          "anchor": "case LESSON_OPEN_HELP:",
+          "end_line": 381,
+          "extent_sha256": "c4a03075fc1a1ae62ee9acd19e3adef6abf1f159b13180aac95b129bebdf129e"
+        },
+        {
+          "function": "LessonDone",
+          "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+          "line": 545,
+          "anchor": "case LESSON_OPEN_HELP: if (LessonTemp != 0)",
+          "end_line": 548,
+          "extent_sha256": "66336a0bb7c1137bd64dc4af6b84847bcfb4f4ade9cb6160ee94722c88d5049d"
+        },
+        {
+          "function": "ProcMapEvent",
+          "file": "src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c",
+          "line": 237,
+          "anchor": "case OBJ_MAP_HELP: LessonTemp = 1; DoWinHelp(OBJ_MAP_HELP_PICTURE); break;"
+        }
+      ]
+    },
+    {
+      "id": "tutorial-file",
+      "evidence": "STATIC",
+      "summary": "Both generators start Quick, add 32 ants per side, count, switch to Full and populate 30 table entries. DOS LoadGame opens the selected file. Win16 compares the basename after the last backslash with MiscStrs[0] case-insensitively and can call GenerateTutorial without a file read. This is separate from the numbered lessons.",
+      "selector": {
+        "kind": 4,
+        "id": 1800,
+        "index": 0,
+        "basename": "Tutorial.Ant"
+      },
+      "dos": [
+        {
+          "function": "GenerateTutorial",
+          "file": "src/simulation/world_generation.c",
+          "line": 447,
+          "anchor": "CurGameType = GAME_TYPE_QUICK;",
+          "end_line": 457,
+          "extent_sha256": "a8f468ce4151d302aa8693bf897eaa7cd50560e869de1d1ca40da636af920cd3"
+        },
+        {
+          "function": "LoadGame",
+          "file": "src/ui/save_load.c",
+          "line": 130,
+          "anchor": "FILE_SELECT_LOAD",
+          "end_line": 141,
+          "extent_sha256": "d1976096a715d8dd85d5201147f53f22a304c8ecd20e1a52437ab6e686529e71"
+        },
+        {
+          "function": "PrepareStrings",
+          "file": "src/resources/game_strings.c",
+          "line": 113,
+          "anchor": "MiscStrs = LoadStringAnt(STR_MISCELLANEOUS);"
+        }
+      ],
+      "win16": [
+        {
+          "function": "GenerateTutorial",
+          "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+          "line": 449,
+          "anchor": "CurGameType = GAME_TYPE_QUICK;",
+          "end_line": 459,
+          "extent_sha256": "a8f468ce4151d302aa8693bf897eaa7cd50560e869de1d1ca40da636af920cd3"
+        },
+        {
+          "function": "LoadGame",
+          "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+          "line": 1093,
+          "anchor": "if (FileSelect(name, 0)) {",
+          "end_line": 1103,
+          "extent_sha256": "6ba7b04d13f2c989442742ed6522fe16b711b1508db47d115d969111ecccb1b9"
+        },
+        {
+          "function": "SpecialTutorialInit",
+          "file": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+          "line": 996,
+          "anchor": "base = strrchr(name, 0x5c);",
+          "end_line": 1010,
+          "extent_sha256": "9c775f83cb83145b1d8895a41e2683771d1e01bf65e8ab847031b6ad69f2b67f"
+        },
+        {
+          "function": "PrepareStrings",
+          "file": "src/recovered/tu_simone_0000_04DC_initStuff_5_reviewed-201f3c1dc7.c",
+          "line": 109,
+          "anchor": "MiscStrs = LoadStringAnt(STR_MISCELLANEOUS);"
+        }
+      ]
+    },
+    {
+      "id": "info.facts_c",
+      "evidence": "STATIC",
+      "summary": "All 53 card layouts and 88 style payloads agree. Of 53 titles only 163 differs. Nine of 94 kind-10 payloads differ, including non-card text. Card 169 selects text 802. Both DisplayCard routines compact early embedded NUL runs and adjust style positions. DOS reuses the chunk cursor off during compaction. Win16 tracks the text offset separately in at. Clipping is untested.",
+      "dos": [
+        {
+          "function": "DisplayCard",
+          "file": "src/ui/info_cards.c",
+          "line": 421,
+          "anchor": "h1 = res_load_with_alloc_type(card, 0x11, 1);",
+          "end_line": 435,
+          "extent_sha256": "d549628e531ae31d134ef8fd1b5470e2373f957e20a7ddb7f10e7e72bbb7c0b1"
+        },
+        {
+          "function": "DisplayCard",
+          "file": "src/ui/info_cards.c",
+          "line": 483,
+          "anchor": "hText = res_load_with_alloc_type(rez, 10, 1);",
+          "end_line": 520,
+          "extent_sha256": "5918b7b7290934e4ad4e0c1179ca3726784f74c312d42a1239e260203d27adc9"
+        }
+      ],
+      "win16": [
+        {
+          "function": "DisplayCard",
+          "file": "src/recovered/tu_text_52D8_534E_XFlipLong_9_reviewed-fa32453c69.c",
+          "line": 407,
+          "anchor": "h1 = db_LoadObject(card, 0x11, 1);",
+          "end_line": 422,
+          "extent_sha256": "346582edb41b1a68b3594145fa077b6a2e5fb6152f002f5bf5a777877efeeb07"
+        },
+        {
+          "function": "DisplayCard",
+          "file": "src/recovered/tu_text_52D8_534E_XFlipLong_9_reviewed-fa32453c69.c",
+          "line": 472,
+          "anchor": "hText = db_LoadObject(rez, 10, 1);",
+          "end_line": 501,
+          "extent_sha256": "6ad340dfff9bbb3eb163734be48e3dcdb1eb32f0f56b7fa2428f1f6336f3666a"
+        }
+      ]
+    },
+    {
+      "id": "notices",
+      "evidence": "STATIC",
+      "summary": "All 36 assigned notice lists in notice_ids agree byte for byte. The unassigned 10044 is outside this count. PictStrnDialog in both editions tests force or the Events switch before loading the list.",
+      "dos": [
+        {
+          "function": "PictStrnDialog",
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 452,
+          "anchor": "if (force || OptionStates[OPTION_EVENTS]) {",
+          "end_line": 461,
+          "extent_sha256": "cca640366bb2e5440501c6a5885526a44c642e908960180cda2865c0616efd08"
+        }
+      ],
+      "win16": [
+        {
+          "function": "PictStrnDialog",
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "line": 485,
+          "anchor": "if (force || OptionStates[OPTION_EVENTS]) {",
+          "end_line": 495,
+          "extent_sha256": "8aa1cf07027f3e9329ff120c2765555950d7d62b1283a89e2da7bf31aef18513"
+        }
+      ]
+    },
+    {
+      "id": "strings",
+      "evidence": "STATIC",
+      "summary": "All 119 kind-4 IDs pair. Beyond the tutorial, only prompts 1010, legacy list 1030 and credits 1700 differ. The seven balloon lists 1200 through 1260 in steps of ten have 95 entries in total. Both credits dialogs request 1700.",
+      "dos": [
+        {
+          "function": "PrepareStrings",
+          "file": "src/resources/game_strings.c",
+          "line": 96,
+          "anchor": "MwinTitle = LoadStringAnt(STR_WINDOW_TITLES);",
+          "end_line": 113,
+          "extent_sha256": "4e9720dff5f26b0bf96dd6914a16ad7c458733d82f7806e05eb0ca5a0b634c68"
+        },
+        {
+          "function": "AboutDialog",
+          "file": "src/ui/intro_credits.c",
+          "line": 168,
+          "anchor": "list = LoadStringAnt(STR_CREDITS);"
+        }
+      ],
+      "win16": [
+        {
+          "function": "PrepareStrings",
+          "file": "src/recovered/tu_simone_0000_04DC_initStuff_5_reviewed-201f3c1dc7.c",
+          "line": 92,
+          "anchor": "MwinTitle = LoadStringAnt(STR_WINDOW_TITLES);",
+          "end_line": 109,
+          "extent_sha256": "4e9720dff5f26b0bf96dd6914a16ad7c458733d82f7806e05eb0ca5a0b634c68"
+        },
+        {
+          "function": "AboutDialog",
+          "file": "src/recovered/tu_simant_CDA8_D3E2_DrawSimPayoff_3_reviewed-6be4381d12.c",
+          "line": 148,
+          "anchor": "list = LoadStringAnt(0x6a4);"
+        }
+      ]
+    },
+    {
+      "id": "StartAttack",
+      "evidence": "STATIC",
+      "summary": "Both editions pass one far pointer, AdviceStrs[5], from the six-entry list 1020 to EditMessage with duration argument 120 and mode 0. This request is suppressed if Messages is off or Edit already has a message. When accepted, the same pointer feeds Edit and Map. Each deadline is TickCount() plus 180, from duration times three divided by two. Feedback separately chooses among indices 0 through 4 after the tutorial poll.",
+      "selector": {
+        "kind": 4,
+        "id": 1020,
+        "index": 5,
+        "duration": 120,
+        "mode": 0
+      },
+      "dos": [
+        {
+          "function": "StartAttack",
+          "file": "src/simulation/strategy.c",
+          "line": 266,
+          "anchor": "EditMessage(AdviceStrs[5], 120L, 0);"
+        },
+        {
+          "function": "EditMessage",
+          "file": "src/ui/ribbon_messages.c",
+          "line": 53,
+          "anchor": "void far EditMessage(char far *message, long duration, int mode)",
+          "end_line": 75,
+          "extent_sha256": "1f24e7bef1b0e26c7665eb597070c5034b234abf87f7cab4efa5b26e869d01af"
+        },
+        {
+          "function": "Feedback",
+          "file": "src/simulation/tutorial.c",
+          "line": 46,
+          "anchor": "if (CurGameType == GAME_TYPE_TUTORIAL)",
+          "end_line": 64,
+          "extent_sha256": "3394d031d7fe6227e1c6f2df97d6237a618c0bd8dfac8cfbee2ad523381e56a1"
+        },
+        {
+          "function": "PrepareStrings",
+          "file": "src/resources/game_strings.c",
+          "line": 99,
+          "anchor": "AdviceStrs = LoadStringAnt(STR_ADVICE);"
+        }
+      ],
+      "win16": [
+        {
+          "function": "StartAttack",
+          "file": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c",
+          "line": 263,
+          "anchor": "EditMessage(AdviceStrs[5], 120L, 0);"
+        },
+        {
+          "function": "EditMessage",
+          "file": "src/recovered/EditMessage-8baf42f177.c",
+          "line": 12,
+          "anchor": "void far EditMessage(long message, long duration, int mode)",
+          "end_line": 38,
+          "extent_sha256": "bac9320ffdbae85aad746ca968853757398464476a8ef6436d8012c64767df41"
+        },
+        {
+          "function": "Feedback",
+          "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+          "line": 167,
+          "anchor": "if (CurGameType == GAME_TYPE_TUTORIAL)",
+          "end_line": 185,
+          "extent_sha256": "83a4ca33c9ae04bb7263e79824dadcf514e1c5fcab27580f754f73dc1f44cc79"
+        },
+        {
+          "function": "PrepareStrings",
+          "file": "src/recovered/tu_simone_0000_04DC_initStuff_5_reviewed-201f3c1dc7.c",
+          "line": 95,
+          "anchor": "AdviceStrs = LoadStringAnt(STR_ADVICE);"
+        }
+      ]
+    },
+    {
+      "id": "help.index",
+      "evidence": "STATIC",
+      "summary": "DOS DoWinHelp draws an in-window object and waits for input, release or closure. Win16 F1 and the Window menu Help entry request the WinHelp index. The Help file contains 58 glossary topics (0x103..0x13c) and 29 strategy topics (0x1d3..0x1ef) alongside the separate Info cards.",
+      "dos": [
+        {
+          "function": "DoWinHelp",
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 241,
+          "anchor": "win_MakeObjVisible(win);",
+          "end_line": 252,
+          "extent_sha256": "a41ca7574b7b913575dd3d59bba75fab36b0f779b8f357cf6d115500deb9acd3"
+        },
+        {
+          "function": "ProcMenu",
+          "file": "src/ui/game_menu.c",
+          "line": 142,
+          "anchor": "case MENU_CMD_INFO:",
+          "end_line": 147,
+          "extent_sha256": "3264b6c11d4075496425d8926fa1fc7ba6ae1e3f8e1b8464906bfc73b06194b4"
+        }
+      ],
+      "win16": [
+        {
+          "function": "HelpKeyDown",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 937,
+          "anchor": "if (key == 0x70) {",
+          "end_line": 948,
+          "extent_sha256": "3d964d299a4bafebbb0a1a74af2a9f933c15472590acb48c5b6c914ae40ae120"
+        },
+        {
+          "function": "ProcMenu",
+          "file": "src/recovered/tu_simant_4C24_SetMenuEntries_5_reviewed-8594d04b1e.c",
+          "line": 139,
+          "anchor": "case 0x16:",
+          "end_line": 147,
+          "extent_sha256": "dc8e71ff711e624205708fc81aebb4c7fa38eecee710c73d0530bebadd338c45"
+        },
+        {
+          "symbol": "helpFileName",
+          "file": "src/recovered/data_24_far_string_ptrs-0c0e994b87.c",
+          "line": 9,
+          "anchor": "char far * __based(__segname(\"SIMANT_DATA_GROUP\")) helpFileName = lpTimerFunc + 235;"
+        },
+        {
+          "function": "SetHelpCursor",
+          "file": "src/recovered/tu_gr_0000_08F4_SetHelpCursor_7_reviewed-d5c8e6d0fa.c",
+          "line": 91,
+          "anchor": "getcwd(helpFile, 0x100);",
+          "end_line": 95,
+          "extent_sha256": "61f9301ef66955fcacbf98b32d558725ef9b8947d203ad11a188b31ca56f4987"
+        }
+      ]
+    },
+    {
+      "id": "help.context",
+      "evidence": "STATIC",
+      "summary": "Win16 Shift+F1, Delete or right-button down toggles bHelp and Escape cancels. DoEvent consumes it before ordinary dispatch. It routes Edit to 4, Map and Yard to 0x102, selected History and ribbon objects directly, 0x220e/0x220f to object minus three, button assignments by lookup and bookmarks to 0xfd48. DoWinHelp itself masks to the high byte. DOS YellowHelp selects ant, spider or founding queen pictures. Win16 selects contexts 0x10100, 0x20100 or 0x30100 respectively.",
+      "dos": [
+        {
+          "function": "DoEvent",
+          "file": "src/ui/game_events.c",
+          "line": 108,
+          "anchor": "switch (ev.code & WIN_ID_MASK) {",
+          "end_line": 129,
+          "extent_sha256": "127408576300203f9c1bb8a42455bae422336690916c982c1cf2c0ee856e1d01"
+        },
+        {
+          "function": "DoWinHelp",
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 243,
+          "anchor": "win_DrawObjectNum(win);",
+          "end_line": 252,
+          "extent_sha256": "178feeb8317ed8cbcb2c6291c384e1ff2309a812a3a875b825ba10f4a4dd1aa8"
+        },
+        {
+          "function": "YellowHelp",
+          "file": "src/ui/yellow_commands.c",
+          "line": 1118,
+          "anchor": "if (MeMode == 0) {",
+          "end_line": 1127,
+          "extent_sha256": "7f402c75349d2c4d23e7b9af86fb8ba1001c8c036d9b5ee2e3d7aa97de51b8ea"
+        }
+      ],
+      "win16": [
+        {
+          "function": "HelpKeyDown",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 937,
+          "anchor": "if (key == 0x70) {",
+          "end_line": 969,
+          "extent_sha256": "e6e86c4ad0d30c50a2febabaed632b26d32b0f75b1e30123fb4f8bbe97b5046a"
+        },
+        {
+          "function": "MAINWNDPROC",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 2143,
+          "anchor": "case 0x00a4:",
+          "end_line": 2150,
+          "extent_sha256": "2167ba5edc2c39ad07441f0ea65e8771a66a9fc81f6871f3b739ea8115d732b2"
+        },
+        {
+          "function": "DoEvent",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 864,
+          "anchor": "if (bHelp) {",
+          "end_line": 931,
+          "extent_sha256": "6e4804ed7fd715d6a42051b5c112ffb64db808a951674b2813ed3e8fcb59916d"
+        },
+        {
+          "function": "DoWinHelp",
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "line": 262,
+          "anchor": "WinHelp(rootWnd, helpFile, 1, (unsigned long)(context & 0xff00));"
+        },
+        {
+          "function": "YellowHelp",
+          "file": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+          "line": 1248,
+          "anchor": "if (MeMode == 0) {",
+          "end_line": 1255,
+          "extent_sha256": "5d1e9a23f3feac343bd83a69c34d017510198a549abde423aa7e1fdd49d411ad"
+        }
+      ]
+    },
+    {
+      "id": "help.options",
+      "evidence": "STATIC",
+      "summary": "Menu 6/0 orders Events then Messages. Both games toggle option words 3 and 4 in that order. Win16 menu help forwards the full command ID. The titles for 0xfd34 and 0xfd35 instead identify Messages and Events, respectively. Configurable buttons 12 and 13 use contexts 0xfd35 and 0xfd34, matching their functions.",
+      "dos": [
+        {
+          "function": "ProcMenu",
+          "file": "src/ui/game_menu.c",
+          "line": 172,
+          "anchor": "OptionStates[item - MENU_CMD_AUTOTRACK] = !OptionStates[item - MENU_CMD_AUTOTRACK];",
+          "end_line": 173,
+          "extent_sha256": "375ef74f3d9dbb1389ed3034f1b43d064bc82700c27d0ad74c8f37aee6c923f3"
+        },
+        {
+          "function": "PictStrnDialog",
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 452,
+          "anchor": "if (force || OptionStates[OPTION_EVENTS]) {"
+        },
+        {
+          "function": "EditMessage",
+          "file": "src/ui/ribbon_messages.c",
+          "line": 55,
+          "anchor": "if (mode == 0 && (OptionStates[OPTION_MESSAGES] == 0 || editMessage != 0L)) {"
+        }
+      ],
+      "win16": [
+        {
+          "function": "DoMenuEntry",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1205,
+          "anchor": "if (bHelp != 0) {",
+          "end_line": 1212,
+          "extent_sha256": "a76c051e8f20f3d82a699d9d113470e1b8027e30d3f327b4a6b2c649e32b61ac"
+        },
+        {
+          "function": "ProcMenuHelp",
+          "file": "src/recovered/tu_simant_4C24_SetMenuEntries_5_reviewed-8594d04b1e.c",
+          "line": 99,
+          "anchor": "WinHelp(rootWnd, helpFile, 1, (unsigned long)(unsigned int)context);"
+        },
+        {
+          "function": "ProcMenu",
+          "file": "src/recovered/tu_simant_4C24_SetMenuEntries_5_reviewed-8594d04b1e.c",
+          "line": 180,
+          "anchor": "OptionStates[item - 0x31] = !OptionStates[item - 0x31];",
+          "end_line": 204,
+          "extent_sha256": "1738b7fce798f1c2343548119af74c693eab64ac182d25b8cad3b4f1059710ba"
+        },
+        {
+          "function": "PictStrnDialog",
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "line": 485,
+          "anchor": "if (force || OptionStates[OPTION_EVENTS]) {"
+        },
+        {
+          "function": "EditMessage",
+          "file": "src/recovered/EditMessage-8baf42f177.c",
+          "line": 14,
+          "anchor": "if (mode == 0 && (OptionStates[4] == 0 || editMessage != 0L)) {"
+        },
+        {
+          "function": "DoUserButton",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 752,
+          "anchor": "case 12:",
+          "end_line": 759,
+          "extent_sha256": "cca203d02e4fa8f1f0c86aca2fd573d96aa08a4cb9d4872201cafa1fa0e86eb9"
+        }
+      ]
+    },
+    {
+      "id": "help.score",
+      "evidence": "STATIC",
+      "summary": "Win16 Help 0x1f5 gives three advisory benchmarks per game type. The result routines in both editions use four different cutoffs after dividing the Full score by five. A loss adds five to the rating index.",
+      "quick": [
+        200000,
+        280000,
+        350000
+      ],
+      "full": [
+        2500000,
+        3500000,
+        4500000
+      ],
+      "cutoffs": [
+        214220,
+        428440,
+        642660,
+        856880
+      ],
+      "dos": [
+        {
+          "function": "EndGameDialog",
+          "file": "src/ui/scenario_dialogs.c",
+          "line": 559,
+          "anchor": "score = CalcScore(scores);",
+          "end_line": 580,
+          "extent_sha256": "23dc2114a4e81b21abc4eae30ab1df5fcdf8908d9ddaacf084115b7d5d60c094"
+        }
+      ],
+      "win16": [
+        {
+          "function": "win_DrawEndGameWindow",
+          "file": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c",
+          "line": 631,
+          "anchor": "score = CalcScore(scores);",
+          "end_line": 651,
+          "extent_sha256": "79e80b3dcca3b30e9376ab2575c52a50a195f2f22b3e55c7c1d1b29f3dacb1eb"
+        }
+      ]
+    },
+    {
+      "id": "view.bookmarks",
+      "evidence": "STATIC",
+      "summary": "DOS Map and Yard dispatch fixed controls. Both Win16 ribbon handlers expose seven shared slots. Ctrl stores MapPlane, MapPnt, MapMode and YardMode and marks both buttons. A normal click rejects an unset slot with sound and a message or switches views, raises Edit and calls GotoMapPoint using the saved origin plus half the current Edit dimensions. NewGame at its window setup, successful menu Load and successful patch transfer clear all slots.",
+      "slots": 7,
+      "unset_plane": -1,
+      "patch_first": 8728,
+      "yard_first": 8979,
+      "dos": [
+        {
+          "function": "ProcMapEvent",
+          "file": "src/ui/map_window.c",
+          "line": 143,
+          "anchor": "switch (ev->code) {",
+          "end_line": 165,
+          "extent_sha256": "5211c73296a58c15fd08c16626e4a4eae8f804bf992baea954173d3a5608802f"
+        },
+        {
+          "function": "ProcYardEvent",
+          "file": "src/ui/yard_window.c",
+          "line": 92,
+          "anchor": "switch (ev->code) {",
+          "end_line": 144,
+          "extent_sha256": "f31e244a071b17801ad77416e7199f7b4de58c936d1cd8af5ef87f3af8fa948b"
+        },
+        {
+          "function": "NewGame",
+          "file": "src/startup/game_session.c",
+          "line": 346,
+          "anchor": "SetDefaultWindows();",
+          "end_line": 353,
+          "extent_sha256": "16912425e531a4d4ced182606d064c1c00504ef9612b17c6a8f90b4b8b7ceca1"
+        },
+        {
+          "function": "XferPatch",
+          "file": "src/ui/view_commands.c",
+          "line": 498,
+          "anchor": "RandWorld(YMapSeeds[y][x], YMapPopB[x][y], YMapPopR[x][y], x, y);",
+          "end_line": 504,
+          "extent_sha256": "2a0fdbf60173e001d38b6d0bc3bff1c99e154faa5806bc50c0d4c7c0621443e4"
+        }
+      ],
+      "win16": [
+        {
+          "function": "ProcMapRibbonEvent",
+          "file": "src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c",
+          "line": 320,
+          "anchor": "case 0x2218:",
+          "end_line": 327,
+          "extent_sha256": "e94ff26988b7a7827f5d93d69c968c0f9effa85ff7da89c4e04a0d588a5601cf"
+        },
+        {
+          "function": "ProcYardRibbonEvent",
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "line": 297,
+          "anchor": "case 0x2313: case 0x2314: case 0x2315: case 0x2316:",
+          "end_line": 299,
+          "extent_sha256": "a7492a378e1595bb4674ffe82472ca8bb8553d7eec1cecbe2c173924a22b4143"
+        },
+        {
+          "function": "DoBookMark",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 779,
+          "anchor": "if (GetAsyncKeyState(0x11) & 0x8000) {",
+          "end_line": 824,
+          "extent_sha256": "db92887aa0bc861c7d2551395de8f689373d9cb678ce699c4b49e4480d4b291f"
+        },
+        {
+          "function": "ClearBookmarks",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 830,
+          "anchor": "for (i = 0; i < 7; i++) {",
+          "end_line": 841,
+          "extent_sha256": "20edd8964231618cf129d4da5416f13da373ce4553a194b2bb9293af18452111"
+        },
+        {
+          "function": "NewGame",
+          "file": "src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c",
+          "line": 223,
+          "anchor": "editForce = 1;",
+          "end_line": 227,
+          "extent_sha256": "fa3fd1df07f500097650c74852035627167a43b2b65af9e84b069f4901613ce2"
+        },
+        {
+          "function": "DoMenuEntry",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1219,
+          "anchor": "if (LoadGame(0, 0) != 0) {",
+          "end_line": 1235,
+          "extent_sha256": "5158bec017954a6812feba9c7408be99027e0620b3a09c40051149e42930beb6"
+        },
+        {
+          "function": "XferPatch",
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "line": 666,
+          "anchor": "RandWorld(YMapSeeds[y][x], YMapPopB[x][y], YMapPopR[x][y], x, y);",
+          "end_line": 669,
+          "extent_sha256": "29190dd635e82c942a0378f3752699d47b9eda16d60cc8ee7c36d399bf4e6a5e"
+        }
+      ]
+    },
+    {
+      "id": "view.user-buttons",
+      "evidence": "STATIC",
+      "summary": "DOS Map and Yard have fixed command cases. Where Win16 supplies the ribbon, Ctrl opens an assignment chooser. A selection with Shift changes the current bar only. Otherwise the corresponding slot on both bars changes. Assignment IDs index the actions and help_contexts arrays. Both bars share the initial defaults.",
+      "slots": 8,
+      "patch_first": 8720,
+      "yard_first": 8971,
+      "defaults": [
+        15,
+        0,
+        1,
+        3,
+        7,
+        6,
+        5,
+        10
+      ],
+      "actions": [
+        "behavior",
+        "caste",
+        "history",
+        "info",
+        "trails",
+        "pause",
+        "speed",
+        "music",
+        "mystery",
+        "effects",
+        "silly",
+        "autotrack",
+        "events",
+        "messages",
+        "save",
+        "player"
+      ],
+      "help_contexts": [
+        575,
+        574,
+        573,
+        572,
+        567,
+        570,
+        569,
+        64818,
+        568,
+        64819,
+        64822,
+        64817,
+        64821,
+        64820,
+        571,
+        64839
+      ],
+      "dos": [
+        {
+          "function": "ProcMapEvent",
+          "file": "src/ui/map_window.c",
+          "line": 155,
+          "anchor": "case OBJ_MAP_BEHAVIOR: OpenModeWindow(); break;",
+          "end_line": 164,
+          "extent_sha256": "e881102cce7f53212891ca8339d32a660141bc85d51591b39bdef4eb3db046c7"
+        },
+        {
+          "function": "ProcYardEvent",
+          "file": "src/ui/yard_window.c",
+          "line": 128,
+          "anchor": "case OBJ_YARD_DROP_QUEEN_MODE:",
+          "end_line": 143,
+          "extent_sha256": "0d0149ef5546af840535be622d03ba834cc51033911508704d3b77ccf4bc9293"
+        }
+      ],
+      "win16": [
+        {
+          "function": "WINMAIN",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 2424,
+          "anchor": "IBMInitStuff(commandLine);",
+          "end_line": 2429,
+          "extent_sha256": "14d89a179f2236dd283f40c4c28ded53fba0e8512796edaff49cf89e403544cd"
+        },
+        {
+          "symbol": "mapUserButton",
+          "file": "src/recovered/data_startup_buttons-8a1256fe06.c",
+          "line": 3,
+          "anchor": "int near mapUserButton[8] = { 15, 0, 1, 3, 7, 6, 5, 10 };",
+          "end_line": 4,
+          "extent_sha256": "e6b350306bdffd8c82640e4a75def62f0eb8b48a1a52b61f10bff279247aac30"
+        },
+        {
+          "function": "ProcMapRibbonEvent",
+          "file": "src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c",
+          "line": 310,
+          "anchor": "case 0x2210:",
+          "end_line": 318,
+          "extent_sha256": "b7288151f7487f463a2cf358d90f8e060f342c54c5ec1b44c675a2d5219cdee6"
+        },
+        {
+          "function": "ProcYardRibbonEvent",
+          "file": "src/recovered/tu_antedit_A4BC_CheckRainArray_25_reviewed-19c39bcdd3.c",
+          "line": 293,
+          "anchor": "case 0x230b: case 0x230c: case 0x230d: case 0x230e:",
+          "end_line": 295,
+          "extent_sha256": "4b5313d0e0266c80bd76f6082b5391aa07e37e503f1372392fb624f91eefb111"
+        },
+        {
+          "function": "DoUserButton",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 642,
+          "anchor": "tableBase = ((unsigned)object >> 8) == 0x22 ? mapUserButton : yardUserButton;",
+          "end_line": 775,
+          "extent_sha256": "2787cf46ecc62c1e33b1a649859597f444c2c01acd1d69f1a37a6553f3b0cd7a"
+        },
+        {
+          "symbol": "userButtonHelpId",
+          "file": "src/recovered/data_23_ant_edit_state-6e2aba5aa8.c",
+          "line": 52,
+          "anchor": "unsigned long __based(__segname(\"SIMANT_DATA_GROUP\")) userButtonHelpId[16] = {",
+          "end_line": 57,
+          "extent_sha256": "3e70efc4eefd3b4e1c0c0df015d1915486f17332ecbe9bf2a1ed32603511373e"
+        }
+      ]
+    },
+    {
+      "id": "view.ribbon-scent",
+      "evidence": "STATIC",
+      "summary": "DOS handles Map scent and Edit selection separately. Win16 Patch ribbon 0x220b..0x220f calls SetMapModeAnt then sets ELayerMode to the corresponding layer only if that mode remains selected. Selecting the same scent again returns to surface and sets ELayerMode to -1. Each case requests an Edit update.",
+      "first": 8715,
+      "map_modes": [
+        4,
+        5,
+        8,
+        6,
+        7
+      ],
+      "edit_layers": [
+        1,
+        2,
+        0,
+        3,
+        4
+      ],
+      "dos": [
+        {
+          "function": "ProcMapEvent",
+          "file": "src/ui/map_window.c",
+          "line": 149,
+          "anchor": "case OBJ_MAP_BLACK_NEST_SCENT: SetMapModeAnt(MAP_MODE_BLACK_NEST_SCENT); win_ToTop(WIN_MAP); break;",
+          "end_line": 153,
+          "extent_sha256": "797588eea5f1b240bf9c3e9dcd2b928202795555af4ce2c223e35854d5b9cfee"
+        },
+        {
+          "function": "ProcEditEvent",
+          "file": "src/ui/edit_view.c",
+          "line": 598,
+          "anchor": "case 16:",
+          "end_line": 600,
+          "extent_sha256": "fd47fcc27bd63157f4c43dda1893627b83ceb31324c709748ad053861af69b4e"
+        },
+        {
+          "function": "SetMapModeAnt",
+          "file": "src/ui/view_commands.c",
+          "line": 137,
+          "anchor": "if (MapMode == mode && mode >= MAP_MODE_BLACK_NEST_SCENT && mode <= MAP_MODE_ALARM_SCENT)",
+          "end_line": 155,
+          "extent_sha256": "3caa042d9367c1459f9190135b5053a404f0ac0c4b5df86b77a86386a92f06a6"
+        }
+      ],
+      "win16": [
+        {
+          "function": "ProcMapRibbonEvent",
+          "file": "src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c",
+          "line": 285,
+          "anchor": "case 0x220b:",
+          "end_line": 309,
+          "extent_sha256": "dd8fca87fd9173d3eecaa7495aa66770ff41e6737ef1df134d4467bf740bfcbb"
+        },
+        {
+          "function": "SetMapModeAnt",
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "line": 184,
+          "anchor": "if (MapMode == mode && mode >= MAP_MODE_BLACK_NEST_SCENT && mode <= MAP_MODE_ALARM_SCENT)",
+          "end_line": 204,
+          "extent_sha256": "754e83c40b7c410e7fe49ba72f4818ef11c2c6c569933bbf53a322ce2aa01774"
+        }
+      ]
+    },
+    {
+      "id": "view.ribbon-speed",
+      "evidence": "STATIC",
+      "summary": "DOS ProcMenu selects individual rates. Win16 keeps those choices and adds assignment 6, which advances GameSpeed, wraps 3 to 0, updates menu state and requests a speed-specific Edit message.",
+      "dos": [
+        {
+          "function": "ProcMenu",
+          "file": "src/ui/game_menu.c",
+          "line": 179,
+          "anchor": "case MENU_CMD_SLOW:",
+          "end_line": 193,
+          "extent_sha256": "7bc36c7022973fed1927bac3400e0fbc0f5e2c84de828ca95c96b4de51f34846"
+        }
+      ],
+      "win16": [
+        {
+          "function": "ProcMenu",
+          "file": "src/recovered/tu_simant_4C24_SetMenuEntries_5_reviewed-8594d04b1e.c",
+          "line": 187,
+          "anchor": "case 0x43:",
+          "end_line": 201,
+          "extent_sha256": "774166d89074f079e53759837817b598950e30cfb907703431a8adbf9fb4a4fa"
+        },
+        {
+          "function": "DoUserButton",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 708,
+          "anchor": "case 6:",
+          "end_line": 727,
+          "extent_sha256": "03176a5b5dc315e2a402a2c7432ce22ad710087e96fc00f17729f998ffff808f"
+        }
+      ]
+    },
+    {
+      "id": "option.profile",
+      "evidence": "STATIC",
+      "summary": "Win16 WINMAIN reads the six SimAnt option keys before the intro using current values as fallbacks. After successful NewGame it reads both button arrays. After the message loop it writes the switches as 0 or 1 and indices as decimal values. Speed and bookmarks are outside these loops. DOS SetMenuEntries reflects option state and the save record stores six words.",
+      "section": "SimAnt",
+      "options": [
+        "autotrack",
+        "music",
+        "effects",
+        "events",
+        "messages",
+        "silly"
+      ],
+      "buttons": [
+        "mapuserbutton%d",
+        "yarduserbutton%d"
+      ],
+      "dos": [
+        {
+          "function": "main",
+          "file": "src/startup/main.c",
+          "line": 117,
+          "anchor": "IBMInitStuff(argc, argv);",
+          "end_line": 130,
+          "extent_sha256": "29777ca3c66659c3af2057a38a6b6149ecd9384cb10c47156fab1fee7c97d2d3"
+        },
+        {
+          "function": "SetMenuEntries",
+          "file": "src/ui/game_menu.c",
+          "line": 29,
+          "anchor": "for (item = MENU_CMD_SLOW; item <= MENU_CMD_ULTRA; item++)",
+          "end_line": 33,
+          "extent_sha256": "7a7ffac49ae6ab07290d1b5767e9163111ce4c4abc119b2e46d6609007df068c"
+        },
+        {
+          "symbol": "save_record_table",
+          "file": "src/ui/save_load.c",
+          "line": 1025,
+          "anchor": "{ 2, 6, (void far *)&OptionStates },"
+        }
+      ],
+      "win16": [
+        {
+          "function": "WINMAIN",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 2447,
+          "anchor": "OptionStates[0] = GetProfileInt(\"SimAnt\", \"autotrack\",",
+          "end_line": 2484,
+          "extent_sha256": "a82a2c76d3e84967d5ad5f67f2f277fdac8484f4cb63eb5385635a5b1664a99c"
+        },
+        {
+          "function": "WINMAIN",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 2507,
+          "anchor": "WriteProfileString(\"SimAnt\", \"autotrack\",",
+          "end_line": 2526,
+          "extent_sha256": "65e3379a00c2863c66d21a8b86f5cf6b00f1cf0176f2d653298bb08eb11bd33d"
+        }
+      ]
+    },
+    {
+      "id": "option.profile.dos",
+      "evidence": "INFERRED",
+      "summary": "INFERRED. No parallel DOS profile store was identified in startup, menu synchronization or quit. This comparison does not rule out persistence through other paths.",
+      "dos": [
+        {
+          "function": "main",
+          "file": "src/startup/main.c",
+          "line": 117,
+          "anchor": "IBMInitStuff(argc, argv);",
+          "end_line": 130,
+          "extent_sha256": "29777ca3c66659c3af2057a38a6b6149ecd9384cb10c47156fab1fee7c97d2d3"
+        },
+        {
+          "function": "SetMenuEntries",
+          "file": "src/ui/game_menu.c",
+          "line": 29,
+          "anchor": "for (item = MENU_CMD_SLOW; item <= MENU_CMD_ULTRA; item++)",
+          "end_line": 33,
+          "extent_sha256": "7a7ffac49ae6ab07290d1b5767e9163111ce4c4abc119b2e46d6609007df068c"
+        },
+        {
+          "function": "MenuQuit",
+          "file": "src/startup/game_session.c",
+          "line": 148,
+          "anchor": "if (gGameNeedsSaving) {",
+          "end_line": 157,
+          "extent_sha256": "15aec70fce00272b2bd9a3c3d04383ef3ed6bc79a2fd7f5c390f227300e75e1f"
+        }
+      ],
+      "win16": [
+        {
+          "function": "WINMAIN",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 2507,
+          "anchor": "WriteProfileString(\"SimAnt\", \"autotrack\",",
+          "end_line": 2526,
+          "extent_sha256": "65e3379a00c2863c66d21a8b86f5cf6b00f1cf0176f2d653298bb08eb11bd33d"
+        }
+      ]
+    },
+    {
+      "id": "view.icon-status",
+      "evidence": "STATIC",
+      "summary": "The DOS main loop steps and redraws game windows. Win16 MYTIMERFUNC separately selects a minimized icon before stepping. Pause takes precedence over game over, which chooses a winner icon. Otherwise the icon suffix comes from SRand1(7).",
+      "dos": [
+        {
+          "function": "main",
+          "file": "src/startup/main.c",
+          "line": 138,
+          "anchor": "if (GamePaused == 0 || (MeMoveMe != 0 && CurGameTool < 10)) {",
+          "end_line": 165,
+          "extent_sha256": "1e1b6e27cda3c4c735e8c6120f0aa12ec53385a61269c1252770f0183ba7fc33"
+        }
+      ],
+      "win16": [
+        {
+          "function": "MYTIMERFUNC",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1597,
+          "anchor": "if (IsIconic(mainRootWnd)) {",
+          "end_line": 1629,
+          "extent_sha256": "f751f15a2982d98e325016facb7e5c8b2c2a95f1e1064e2c425cd37a4c51ecb2"
+        }
+      ]
+    },
+    {
+      "id": "audio.deactivation",
+      "evidence": "STATIC",
+      "summary": "DOS menu controls toggle music and effects. On Win16 deactivation MAINWNDPROC stops music and, if previously active, saves and clears the music and effects options and playback flags. Activation restores the saved values to both pairs.",
+      "dos": [
+        {
+          "function": "ProcMenu",
+          "file": "src/ui/game_menu.c",
+          "line": 169,
+          "anchor": "case MENU_CMD_MUSIC:",
+          "end_line": 174,
+          "extent_sha256": "ffc432126ebeffa4ed6f9498f86d2e5bd8b86bce95e9dc65ac28123f8d75c916"
+        },
+        {
+          "function": "ProcMenu",
+          "file": "src/ui/game_menu.c",
+          "line": 194,
+          "anchor": "default:",
+          "end_line": 197,
+          "extent_sha256": "bd55195323630454a4f894958c8076f2cef15fe7d0c7cdfa05c11a801fb9d833"
+        }
+      ],
+      "win16": [
+        {
+          "function": "MAINWNDPROC",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 2035,
+          "anchor": "case 0x001c:",
+          "end_line": 2047,
+          "extent_sha256": "5f8cf66eb0c56a84429f536bde88e1e2e776b4de99514cf044e76ecc59eebc7a"
+        },
+        {
+          "function": "MAINWNDPROC",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 2077,
+          "anchor": "StopSong();",
+          "end_line": 2086,
+          "extent_sha256": "c401c27f5da0f131905336c726d9228df8ea8fc773c6d8c9de0a6382a628d1c7"
+        }
+      ]
+    },
+    {
+      "id": "session.single-instance",
+      "evidence": "STATIC",
+      "summary": "DOS main enters device and game initialization. Win16 WINMAIN first looks for an AntRoot window and, when found, raises it and returns before initialization.",
+      "dos": [
+        {
+          "function": "main",
+          "file": "src/startup/main.c",
+          "line": 97,
+          "anchor": "g_1CE8 = 1;",
+          "end_line": 124,
+          "extent_sha256": "bae3797007c5d1983dd8ce3da1466c556d11fa022e6e91ea5455aec157624811"
+        }
+      ],
+      "win16": [
+        {
+          "function": "WINMAIN",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 2394,
+          "anchor": "oldWindow = FindWindow(\"AntRoot\", (char far *)0);",
+          "end_line": 2405,
+          "extent_sha256": "5b82a9a87fcea6a268dc55024e7e4a0a12253666e22f46e9e39378231e300925"
+        }
+      ]
+    },
+    {
+      "id": "debug.capture",
+      "evidence": "STATIC",
+      "summary": "The DOS Ctrl diagnostic switch handles memory, heap and version requests. Win16 Ctrl+F maps to 0xfdac. With a top window the handler either reports no capture or queries the capturing window index and prompts. It tests a nonzero MessageBox return before releasing capture and closing that window.",
+      "dos": [
+        {
+          "function": "input_dispatch_game_key",
+          "file": "src/ui/game_events.c",
+          "line": 196,
+          "anchor": "key = kbd_read_key_code();",
+          "end_line": 213,
+          "extent_sha256": "2f5ba639254b349b5422b77336eda8ee833a36b033af19dadae6768fd4429fa3"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "ACCELERATORTABLE",
+          "file": "src/resources/SIMANTW.RC",
+          "line": 116,
+          "anchor": "0x0046, 64940, VIRTKEY, CONTROL"
+        },
+        {
+          "function": "MAINWNDPROC",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1756,
+          "anchor": "case 0x0111:",
+          "end_line": 1762,
+          "extent_sha256": "8589583d7f6731b7e6a15cd7f636129c01107aabc9608ad110803182a5d802bc"
+        },
+        {
+          "function": "MAINWNDPROC",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1816,
+          "anchor": "case 0x00ac:",
+          "end_line": 1826,
+          "extent_sha256": "68f90c12821341b40b083ca526b0fe18e432d3018648706060cbdea56b53b933"
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "evidence": "STATIC",
+      "summary": "DOS Ctrl+A is in the Save As table. Win16 declares Ctrl+A twice for 0xfd06 Save As and 0xfda4 Edit size. The accelerator winner was not tested. Win16 also declares shifted keypad speed and pause entries.",
+      "dos": [
+        {
+          "symbol": "g_2CBE",
+          "file": "src/ui/game_events.c",
+          "line": 38,
+          "anchor": "{ 0x13, EVENT_MENU_SAVE }, { 0x01, EVENT_MENU_SAVE_AS }, { 0x0c, EVENT_MENU_LOAD }, { 0x05, EVENT_MENU_EDIT },"
+        },
+        {
+          "function": "ProcMenu",
+          "file": "src/ui/game_menu.c",
+          "line": 121,
+          "anchor": "case MENU_CMD_LOAD:",
+          "end_line": 125,
+          "extent_sha256": "60c62b52ca252e8f86bdfe162b2ed8f6b23089d7721192bdea9fbd78f43d844d"
+        }
+      ],
+      "win16": [
+        {
+          "symbol": "ACCELERATORTABLE",
+          "file": "src/resources/SIMANTW.RC",
+          "line": 73,
+          "anchor": "0x0041, 64774, VIRTKEY, CONTROL",
+          "end_line": 108,
+          "extent_sha256": "918df6bc6ee8d6216ea77bd9552e0f6472b27ef05ec475d7f7fa0074b17c3c50"
+        },
+        {
+          "function": "MAINWNDPROC",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1774,
+          "anchor": "case 0x00a4:",
+          "end_line": 1777,
+          "extent_sha256": "c257ebcb1a4a8032f9128c0c804d3d11d5371c4a5f931fbcde5ec9a636a34160"
+        },
+        {
+          "function": "DoMenuEntry",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1247,
+          "anchor": "case 6:",
+          "end_line": 1250,
+          "extent_sha256": "55dd770c74a372f34c8cdcbdd5ada79fd190e224163f839c179f267b9e0af20b"
+        }
+      ]
+    },
+    {
+      "id": "codes",
+      "evidence": "STATIC",
+      "summary": "DOS CheatKeys resets a failed prefix. Win16 DoKeyDown keeps a four-letter rolling buffer, uses Shift for case and resets on Enter. The complemented Win16 table shares the first 23 DOS entries and appends three lowercase codes. The following entries describe static branches only. No external service or successful exchange was tested.",
+      "dos": [
+        {
+          "function": "input_dispatch_game_key",
+          "file": "src/ui/game_events.c",
+          "line": 196,
+          "anchor": "key = kbd_read_key_code();",
+          "end_line": 197,
+          "extent_sha256": "e0fd8df4575407f75d68070c7457862fd3ece2eacb134fd86674514c4f972557"
+        },
+        {
+          "function": "CheatKeys",
+          "file": "src/ui/cheats.c",
+          "line": 62,
+          "anchor": "cheat_key_prefix[cheat_key_count] = ~key;",
+          "end_line": 82,
+          "extent_sha256": "2aab7d3928339b97da8edc9f5100a7b4c6134fa24660a07137ff939d97894ea5"
+        },
+        {
+          "symbol": "Cheats",
+          "file": "src/simulation/tables.c",
+          "line": 195,
+          "anchor": "signed char far Cheats[24][4] = {",
+          "end_line": 202,
+          "extent_sha256": "ddbad52ef2249911875bcbf13df9a64c457ca4da0e72916117b567d3b7818877"
+        }
+      ],
+      "win16": [
+        {
+          "function": "DoKeyDown",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1041,
+          "anchor": "if (HelpKeyDown(window, key, keyData))",
+          "end_line": 1078,
+          "extent_sha256": "59b2f5c48ee509e8623cf58fa8cbd2dfd96540488329bd2b3af1bcaf0f971ab5"
+        },
+        {
+          "symbol": "Cheats",
+          "file": "src/recovered/data_07_cheats-8ae4e66bd7.c",
+          "line": 5,
+          "anchor": "unsigned char __based(__segname(\"SIMANT_DATA_GROUP\")) Cheats[108] = {",
+          "end_line": 7,
+          "extent_sha256": "54eef791bb875f602a2bfa4431ee0fa53930c658852bbf67c41c90ca8ddee1ad"
+        },
+        {
+          "function": "CheatKeys",
+          "file": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c",
+          "line": 69,
+          "anchor": "void far CheatKeys(int key)",
+          "end_line": 75,
+          "extent_sha256": "1e0b77bd6939685393b81bda95cff5234a9b87ba09d807a99524b97397ae989e"
+        }
+      ]
+    },
+    {
+      "id": "cheat.data",
+      "evidence": "STATIC",
+      "summary": "For this additional Win16 code, CheatKeys registers the client class once, then calls GtInitiateDDE. A new DDE client sends WM_DDE_INITIATE for WinDB and Topic. CheatKeys sets SimAntDataFlag on success or reports database failure.",
+      "code": "data",
+      "case": 23,
+      "dos": [
+        {
+          "function": "CheatKeys",
+          "file": "src/ui/cheats.c",
+          "line": 192,
+          "anchor": "case 22:",
+          "end_line": 200,
+          "extent_sha256": "4de54ea28012469d28fa3893caad12712e65175b993bf328464541a8a714cb6a"
+        }
+      ],
+      "win16": [
+        {
+          "function": "CheatKeys",
+          "file": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c",
+          "line": 192,
+          "anchor": "case 23:",
+          "end_line": 201,
+          "extent_sha256": "89fcf289a6c159ac65bf0a19e104e7a56d75f824abfab51ee8fc4c8f76116289"
+        },
+        {
+          "function": "GtInitiateDDE",
+          "file": "src/recovered/tu_text_7D3E_GTCLIENTWNDPROC_4_reviewed-6295f780f3.c",
+          "line": 159,
+          "anchor": "if (!client) {",
+          "end_line": 181,
+          "extent_sha256": "9a2e53e3b858fd34be162c6415d2aca628aff700e253a51b69917478ea9a72ab"
+        }
+      ]
+    },
+    {
+      "id": "cheat.serv",
+      "evidence": "STATIC",
+      "summary": "Win16 CheatKeys tests NbCheck and reports failure or sets SimAntServerFlag and calls NbAddName for SERVANT. The local timer path calls NetworkSend after the simulation step when that flag is set. DOS main has no such branch.",
+      "code": "serv",
+      "case": 24,
+      "dos": [
+        {
+          "function": "CheatKeys",
+          "file": "src/ui/cheats.c",
+          "line": 192,
+          "anchor": "case 22:",
+          "end_line": 200,
+          "extent_sha256": "4de54ea28012469d28fa3893caad12712e65175b993bf328464541a8a714cb6a"
+        },
+        {
+          "function": "main",
+          "file": "src/startup/main.c",
+          "line": 138,
+          "anchor": "if (GamePaused == 0 || (MeMoveMe != 0 && CurGameTool < 10)) {",
+          "end_line": 142,
+          "extent_sha256": "6ac9676c0cbd514a1eb64c097c66664e5a819ea9a002a5d837fc64cf8d01332b"
+        }
+      ],
+      "win16": [
+        {
+          "function": "CheatKeys",
+          "file": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c",
+          "line": 202,
+          "anchor": "case 24:",
+          "end_line": 208,
+          "extent_sha256": "82b3f979f9dea178b9e0aaa8309367b285347bf656dda810d2270059fe1cd668"
+        },
+        {
+          "function": "MYTIMERFUNC",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1641,
+          "anchor": "} else if (!GamePaused || (MeMoveMe && CurGameTool < 10)) {",
+          "end_line": 1649,
+          "extent_sha256": "91f392087635e5dbe08b4d45b89061cde0872420054b6777ef85c6c96ba28464"
+        },
+        {
+          "function": "NetworkSend",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1483,
+          "anchor": "retcode = NbCall(\"SERVANT\", \"CLIEANT\", 0x1e, 0x1e);",
+          "end_line": 1530,
+          "extent_sha256": "9790be8c4b0bf72a30a78f0d34311a17747d0d80c1ea17c2e7a733b9b18c68b4"
+        }
+      ]
+    },
+    {
+      "id": "cheat.clie",
+      "evidence": "STATIC",
+      "summary": "Win16 CheatKeys tests NbCheck and reports failure or sets SimAntClientFlag, resets the queue, prepares a buffer, registers CLIEANT and posts a listen. MYTIMERFUNC takes the client branch instead of local DoAntSim and calls ProcessPost for queued work. DOS main has no such branch.",
+      "code": "clie",
+      "case": 25,
+      "dos": [
+        {
+          "function": "CheatKeys",
+          "file": "src/ui/cheats.c",
+          "line": 192,
+          "anchor": "case 22:",
+          "end_line": 200,
+          "extent_sha256": "4de54ea28012469d28fa3893caad12712e65175b993bf328464541a8a714cb6a"
+        },
+        {
+          "function": "main",
+          "file": "src/startup/main.c",
+          "line": 138,
+          "anchor": "if (GamePaused == 0 || (MeMoveMe != 0 && CurGameTool < 10)) {",
+          "end_line": 142,
+          "extent_sha256": "6ac9676c0cbd514a1eb64c097c66664e5a819ea9a002a5d837fc64cf8d01332b"
+        }
+      ],
+      "win16": [
+        {
+          "function": "CheatKeys",
+          "file": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c",
+          "line": 209,
+          "anchor": "case 25:",
+          "end_line": 221,
+          "extent_sha256": "b83b71d4c7e22a27717d0c9ea95e1f0759c543caf80af026dd957bc04e47878a"
+        },
+        {
+          "function": "MYTIMERFUNC",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1634,
+          "anchor": "if (SimAntClientFlag) {",
+          "end_line": 1645,
+          "extent_sha256": "2a25d47018e1098362f3022a5910bd454f163eebb3a926f35344357dbf41951e"
+        },
+        {
+          "function": "ProcessPost",
+          "file": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+          "line": 1391,
+          "anchor": "movedata(ncbSegment[ncbTail], ncbOffset[ncbTail], POST_SEG(work.localNCB),",
+          "end_line": 1451,
+          "extent_sha256": "f56237d6fb7b9e74957a2b047a5043c7cfe65b51f2b684eeb689f25c1c21ec9f"
+        }
+      ]
+    },
+    {
+      "id": "cheat.removals",
+      "evidence": "STATIC",
+      "summary": "In MapToYellowAnt both editions handle Ctrl to add food and Ctrl+Shift to add ants on the side selected by the icon half. DOS also tests Alt for the corresponding removals. Win16 lacks these two direct branches. Both MysteryButton routines retain random removals.",
+      "dos": [
+        {
+          "function": "MapToYellowAnt",
+          "file": "src/ui/map_window.c",
+          "line": 755,
+          "anchor": "if (*(unsigned char far *)BIOS_KEYBOARD_FLAGS_FARPTR & 4) {",
+          "end_line": 770,
+          "extent_sha256": "18344a965e64c292b72589ac9bd35d31c78da62f03065f7ec72a3d24ba272b19"
+        },
+        {
+          "function": "MysteryButton",
+          "file": "src/ui/view_commands.c",
+          "line": 660,
+          "anchor": "switch (RRand(15)) {",
+          "end_line": 684,
+          "extent_sha256": "99725aaae93521ba94a9f8231da051c629fc16ec67f74706e81533c5d26d4a1c"
+        }
+      ],
+      "win16": [
+        {
+          "function": "MapToYellowAnt",
+          "file": "src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c",
+          "line": 815,
+          "anchor": "if (GetAsyncKeyState(0x11) & 0x8000) {",
+          "end_line": 825,
+          "extent_sha256": "44e9d93958b2a0cfaa748bcd68f484b1e4fadd01b6b4600415a87184eb24d8a9"
+        },
+        {
+          "function": "MysteryButton",
+          "file": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c",
+          "line": 839,
+          "anchor": "switch (RRand(15)) {",
+          "end_line": 863,
+          "extent_sha256": "99725aaae93521ba94a9f8231da051c629fc16ec67f74706e81533c5d26d4a1c"
+        }
+      ]
+    }
+  ],
+  "tutorial": {
+    "lists": [
+      {
+        "lesson": 1,
+        "item": "strings.tutorial_welcome",
+        "id": 11000,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 114,
+          "sha256": "e2c03e60ebe4af99b34a746337188a9bc42927ce693aba7a5efa6939a8af7e59",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 114,
+          "sha256": "e2c03e60ebe4af99b34a746337188a9bc42927ce693aba7a5efa6939a8af7e59",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 2,
+        "item": "strings.tutorial_you_are_yellow_ant",
+        "id": 11002,
+        "dos": {
+          "database": "HCEGANT",
+          "bytes": 117,
+          "sha256": "5c15b682d039694636d26592e013ae2da00eb0c155e5cd89a3b4af9e400d20d4",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 117,
+          "sha256": "5c15b682d039694636d26592e013ae2da00eb0c155e5cd89a3b4af9e400d20d4",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 3,
+        "item": "strings.tutorial_try_digging",
+        "id": 11004,
+        "dos": {
+          "database": "HCEGANT",
+          "bytes": 71,
+          "sha256": "301474add87b5ac5d4c2a8ab4c03cfdef6c80f319e560f1ddf79d8a6c8649d84",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 71,
+          "sha256": "b5c077e9e3774a6d09b5a342b5512cdf7924139fb975dfdee76ffd8c03557a61",
+          "strings": 3
+        },
+        "difference": "Dirt colour changes from brown to black."
+      },
+      {
+        "lesson": 4,
+        "item": "strings.tutorial_learned_digging",
+        "id": 11006,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 96,
+          "sha256": "f56179509dff7360dcb7e1674a8af41ccd5055c6d2e4f63c6222cdc1636a2ac8",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 96,
+          "sha256": "f56179509dff7360dcb7e1674a8af41ccd5055c6d2e4f63c6222cdc1636a2ac8",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 5,
+        "item": "strings.tutorial_go_outside",
+        "id": 11008,
+        "dos": {
+          "database": "HCEGANT",
+          "bytes": 129,
+          "sha256": "b9c19ddc7380fd29788069dfe734171f1b4a5c2cab559b9c003b6df07c6924be",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 129,
+          "sha256": "b9c19ddc7380fd29788069dfe734171f1b4a5c2cab559b9c003b6df07c6924be",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 6,
+        "item": "strings.tutorial_surface_view",
+        "id": 11010,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 82,
+          "sha256": "e30708e7073b45fc4b2b5f6d305ab5f3d53b6e58733e4f164974dd979bd55387",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 82,
+          "sha256": "e30708e7073b45fc4b2b5f6d305ab5f3d53b6e58733e4f164974dd979bd55387",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 7,
+        "item": "strings.tutorial_move_on_surface",
+        "id": 11012,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 84,
+          "sha256": "82f3366ffdcc87cf23bf91215f372997c8d894c5f21eea88d70037b6c2aaa587",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 84,
+          "sha256": "82f3366ffdcc87cf23bf91215f372997c8d894c5f21eea88d70037b6c2aaa587",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 8,
+        "item": "strings.tutorial_recenter_on_ant",
+        "id": 11014,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 71,
+          "sha256": "c223db1ae9d35b6ecdc5946fbf8795e49839800aafc02ba94a87b7d612f2fe79",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 71,
+          "sha256": "c223db1ae9d35b6ecdc5946fbf8795e49839800aafc02ba94a87b7d612f2fe79",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 9,
+        "item": "strings.tutorial_scroll_screen",
+        "id": 11016,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 232,
+          "sha256": "0813a2833e81a111bca35450127d0a12ea574247c56bf62d4f62985a37884e94",
+          "strings": 5
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 179,
+          "sha256": "cfbea1bad3b46e98ce163c906d5b26e395d56224f18d07049c615f80a8390b65",
+          "strings": 4
+        },
+        "difference": "DOS describes edge scrolling and Ctrl with arrows. Win16 describes scroll bar arrows and thumb."
+      },
+      {
+        "lesson": 10,
+        "item": "strings.tutorial_open_map",
+        "id": 11018,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 93,
+          "sha256": "bf5d49a45521374ba4f29a807ac0ed8ac51fd5d58da6a093c7008339d6b9ceab",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 93,
+          "sha256": "bf5d49a45521374ba4f29a807ac0ed8ac51fd5d58da6a093c7008339d6b9ceab",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 11,
+        "item": "strings.tutorial_map_overview",
+        "id": 11020,
+        "dos": {
+          "database": "HCEGANT",
+          "bytes": 152,
+          "sha256": "01c983cf02f41b35b25c161e415e512cb10dda6b7c77062c80039cd2e68a00a9",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 152,
+          "sha256": "01c983cf02f41b35b25c161e415e512cb10dda6b7c77062c80039cd2e68a00a9",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 12,
+        "item": "strings.tutorial_return_to_edit",
+        "id": 11022,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 155,
+          "sha256": "c022f1513e98e64b1b8ccf5c4e0457d948c18fcbda1bd42d1527538e62902d35",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 155,
+          "sha256": "c022f1513e98e64b1b8ccf5c4e0457d948c18fcbda1bd42d1527538e62902d35",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 13,
+        "item": "strings.tutorial_reach_food",
+        "id": 11024,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 76,
+          "sha256": "0dfb597d0240ba485fddab59c1f27636c13f3dc42da3f006aba9e7bf140fa3aa",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 76,
+          "sha256": "0dfb597d0240ba485fddab59c1f27636c13f3dc42da3f006aba9e7bf140fa3aa",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 14,
+        "item": "strings.tutorial_eat_food",
+        "id": 11026,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 94,
+          "sha256": "550ed382ef6d551956bf35547c0c600c9b190d7960ba53ee1dde09ff6198e28e",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 94,
+          "sha256": "550ed382ef6d551956bf35547c0c600c9b190d7960ba53ee1dde09ff6198e28e",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 15,
+        "item": "strings.tutorial_health_restored",
+        "id": 11028,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 60,
+          "sha256": "35aea8edc60b5d197cd9c709fdcf3c7045535b3053e5937b248e006a73eec116",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 60,
+          "sha256": "35aea8edc60b5d197cd9c709fdcf3c7045535b3053e5937b248e006a73eec116",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 16,
+        "item": "strings.tutorial_pick_up_food",
+        "id": 11030,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 112,
+          "sha256": "658b731edd4a719f42f9b6e9e3047351ddd395247651d41829bc644097464a0c",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 112,
+          "sha256": "658b731edd4a719f42f9b6e9e3047351ddd395247651d41829bc644097464a0c",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 17,
+        "item": "strings.tutorial_food_health_setpoint",
+        "id": 11032,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 207,
+          "sha256": "64149fceffd5053f682e49de81cd130ba7ac5ea12d14dbe6c538864d9b0c6a25",
+          "strings": 4
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 112,
+          "sha256": "a2bd47f6c59da3480776740c44a4d0b274e1516266d234245a2bd953285177a8",
+          "strings": 2
+        },
+        "difference": "Win16 shortens the explanation of when the ant eats, omitting the graph threshold and manual reference."
+      },
+      {
+        "lesson": 18,
+        "item": "strings.tutorial_return_to_nest",
+        "id": 11034,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 99,
+          "sha256": "258aaf42bafce5bca8435c2d8038b0c271d0e6ba8bc77403d74e397394c2352a",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 99,
+          "sha256": "258aaf42bafce5bca8435c2d8038b0c271d0e6ba8bc77403d74e397394c2352a",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 19,
+        "item": "strings.tutorial_drop_food",
+        "id": 11036,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 71,
+          "sha256": "d25ac4a7ae18707fe596b39d38826c67d5f3497c62522a1f75aa78de5f218f0d",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 71,
+          "sha256": "d25ac4a7ae18707fe596b39d38826c67d5f3497c62522a1f75aa78de5f218f0d",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 20,
+        "item": "strings.tutorial_return_to_surface",
+        "id": 11038,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 66,
+          "sha256": "9b5d3142610ca8e99de6689bd9b8ebc5fc4a877c75005c6d1bb03ff9245bbf4c",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 66,
+          "sha256": "9b5d3142610ca8e99de6689bd9b8ebc5fc4a877c75005c6d1bb03ff9245bbf4c",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 21,
+        "item": "strings.tutorial_pick_up_rock",
+        "id": 11040,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 101,
+          "sha256": "3b73b0c8906aef6e4ab1dcd641a43a8453daa96fd06a74a4b53448912cb98cbe",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 101,
+          "sha256": "3b73b0c8906aef6e4ab1dcd641a43a8453daa96fd06a74a4b53448912cb98cbe",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 22,
+        "item": "strings.tutorial_drop_rock",
+        "id": 11042,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 69,
+          "sha256": "35bf98b1b8e3ebc174f35608cbe08e9eced713368bc0c2d2e999007bd85e17a9",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 69,
+          "sha256": "35bf98b1b8e3ebc174f35608cbe08e9eced713368bc0c2d2e999007bd85e17a9",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 23,
+        "item": "strings.tutorial_pebble_walls",
+        "id": 11044,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 98,
+          "sha256": "be986fa42b58a768d2ad5ba90f7de2d12ff0b6ff3ed84259fdf14a66367ca9f2",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 98,
+          "sha256": "be986fa42b58a768d2ad5ba90f7de2d12ff0b6ff3ed84259fdf14a66367ca9f2",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 24,
+        "item": "strings.tutorial_recruit_ten",
+        "id": 11046,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 92,
+          "sha256": "3baea43f75d89a0027ea4b447f1863a1645f5b125594c60a1e07151b576ec18e",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 92,
+          "sha256": "3baea43f75d89a0027ea4b447f1863a1645f5b125594c60a1e07151b576ec18e",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 25,
+        "item": "strings.tutorial_recruited_ants",
+        "id": 11048,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 70,
+          "sha256": "cea0d2d09f56b6523e1d6041efa4195a3524c96e5abf41b98f042e446c1b2427",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 70,
+          "sha256": "cea0d2d09f56b6523e1d6041efa4195a3524c96e5abf41b98f042e446c1b2427",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 26,
+        "item": "strings.tutorial_followers",
+        "id": 11050,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 75,
+          "sha256": "a20cd86a934d732a40d7c0ed7c52e0b5872d76edef88bf25410ee3a3ae99f156",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 75,
+          "sha256": "a20cd86a934d732a40d7c0ed7c52e0b5872d76edef88bf25410ee3a3ae99f156",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 27,
+        "item": "strings.tutorial_move_with_alarm",
+        "id": 11052,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 71,
+          "sha256": "54855f7daace52f0f73a9023848971a4836414bd982f13414ede769e06642790",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 71,
+          "sha256": "54855f7daace52f0f73a9023848971a4836414bd982f13414ede769e06642790",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 28,
+        "item": "strings.tutorial_alarm_scent",
+        "id": 11054,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 197,
+          "sha256": "2574c2bd64798c9b0b1a4b2cbe18943c25c8051e016a53dee2c5af221ed38cc9",
+          "strings": 4
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 197,
+          "sha256": "2574c2bd64798c9b0b1a4b2cbe18943c25c8051e016a53dee2c5af221ed38cc9",
+          "strings": 4
+        },
+        "difference": null
+      },
+      {
+        "lesson": 29,
+        "item": "strings.tutorial_exchange_intro",
+        "id": 11056,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 82,
+          "sha256": "164d3456a14367ff85fab6c26a58a57a8c8ca9cc0657bcf29e076b48a601c262",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 82,
+          "sha256": "164d3456a14367ff85fab6c26a58a57a8c8ca9cc0657bcf29e076b48a601c262",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 30,
+        "item": "strings.tutorial_select_exchange",
+        "id": 11058,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 105,
+          "sha256": "35e5ecedd816c77175e20d10f39e87dc9f396b5fb18ae5fdf97d13726c077add",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 105,
+          "sha256": "35e5ecedd816c77175e20d10f39e87dc9f396b5fb18ae5fdf97d13726c077add",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 31,
+        "item": "strings.tutorial_now_control_other_ant",
+        "id": 11060,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 102,
+          "sha256": "e0f4f0e368489aaadff2a8e5000a3316607d6d49bf2c2c0dbeeaff9d353aee30",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 102,
+          "sha256": "e0f4f0e368489aaadff2a8e5000a3316607d6d49bf2c2c0dbeeaff9d353aee30",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 32,
+        "item": "strings.tutorial_return_to_map",
+        "id": 11062,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 67,
+          "sha256": "a9fc6ae128441a89503eaac1696e086273f422365fe80cdd535311d54b436b6c",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 67,
+          "sha256": "a9fc6ae128441a89503eaac1696e086273f422365fe80cdd535311d54b436b6c",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 33,
+        "item": "strings.tutorial_open_yard",
+        "id": 11064,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 114,
+          "sha256": "ba0638f6e98b1fd534d8984f63102e14c9b2c967e50906b640bb2a02ee59d26c",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 110,
+          "sha256": "ebc157260d05d7750c2108b136164a56cfd775c49477b13510a6f456a0b6729b",
+          "strings": 3
+        },
+        "difference": "Yard changes from lower left of Map to upper left of screen."
+      },
+      {
+        "lesson": 34,
+        "item": "strings.tutorial_current_patch",
+        "id": 11066,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 91,
+          "sha256": "e5a0854f676cc006fcafe1198b78a2b871ec76c5a40f7152c3fae05575d16c40",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 91,
+          "sha256": "e5a0854f676cc006fcafe1198b78a2b871ec76c5a40f7152c3fae05575d16c40",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 35,
+        "item": "strings.tutorial_yard_reproduction",
+        "id": 11068,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 100,
+          "sha256": "bcb31f6fa2b932095aa36d8b582bb92efd23090aa1c8cf5aea45bd6b9935ff2c",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 100,
+          "sha256": "bcb31f6fa2b932095aa36d8b582bb92efd23090aa1c8cf5aea45bd6b9935ff2c",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 36,
+        "item": "strings.tutorial_open_house",
+        "id": 11070,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 59,
+          "sha256": "a440c38cdc70de0433b74f896ff0542085b71eefa28c68c17aa5ba7404e7e312",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 59,
+          "sha256": "0f06ff1fd3870133ffc619aa9ba0195ba6f734bd59fc020673addb447609240f",
+          "strings": 2
+        },
+        "difference": "House changes from lower left to upper left."
+      },
+      {
+        "lesson": 37,
+        "item": "strings.tutorial_house_objective",
+        "id": 11072,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 135,
+          "sha256": "4cdee60ff990145838dd74e46d0ccf441aae5899fa9fd983bde32043589b45d5",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 135,
+          "sha256": "4cdee60ff990145838dd74e46d0ccf441aae5899fa9fd983bde32043589b45d5",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 38,
+        "item": "strings.tutorial_return_to_patch",
+        "id": 11074,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 106,
+          "sha256": "fd181a2e2c14d8b86173183d524108ed71d987027d13aef43719922c29162760",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 106,
+          "sha256": "5519969ae0fdddf5da84c2b148353bb75a518d2eff4fb7b5c832971c98227703",
+          "strings": 3
+        },
+        "difference": "Patch changes from lower left to upper left."
+      },
+      {
+        "lesson": 39,
+        "item": "strings.tutorial_open_behavior",
+        "id": 11076,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 122,
+          "sha256": "d6b573f31b8f61b4d2ee905fbd480b663e65cead6119d7f7bec840ae15375d37",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 173,
+          "sha256": "1239652d8d15999256e38707038bdb9ac5fece343188248a65f4af00c48d0f36",
+          "strings": 7
+        },
+        "difference": "Win16 relocates Behavior and adds a menu alternative if the button is absent."
+      },
+      {
+        "lesson": 40,
+        "item": "strings.tutorial_behavior_window",
+        "id": 11078,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 102,
+          "sha256": "c17bdc762a24f53f7d43218347af77b9cbd4cb545987d2b2e9815f29aea93a05",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 102,
+          "sha256": "c17bdc762a24f53f7d43218347af77b9cbd4cb545987d2b2e9815f29aea93a05",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 41,
+        "item": "strings.tutorial_drag_behavior_knob",
+        "id": 11080,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 209,
+          "sha256": "2cb69e867d376ae0b09596b996633f99c8658ff4476e8f4539de579b056fc56c",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 209,
+          "sha256": "2cb69e867d376ae0b09596b996633f99c8658ff4476e8f4539de579b056fc56c",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 42,
+        "item": "strings.tutorial_return_to_map_again",
+        "id": 11082,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 101,
+          "sha256": "ed4e7cf84108b813456b6be6cc3e7a9bcfe59112754b3c08c42cb360895f2d67",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 101,
+          "sha256": "ed4e7cf84108b813456b6be6cc3e7a9bcfe59112754b3c08c42cb360895f2d67",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 43,
+        "item": "strings.tutorial_open_help",
+        "id": 11084,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 117,
+          "sha256": "7ef0d4f3c9d645b8ecac6ecd101911df81849321c8e1968184ab6936a98f7696",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "strings": 0
+        },
+        "difference": "DOS describes holding and releasing Help. Win16 ships a zero-entry list and skips the exercise."
+      },
+      {
+        "lesson": 44,
+        "item": "strings.tutorial_help_buttons",
+        "id": 11086,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 165,
+          "sha256": "8bb55a08159c19d508bd01637704962cc6c600f521a01bf4d0666c7e3549a1d3",
+          "strings": 4
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 190,
+          "sha256": "c6190f01bd3d5b5c18163de7b717ed58dc1082fba9d0f4e3e5e70716689c2417",
+          "strings": 5
+        },
+        "difference": "Win16 adds a warning to avoid pressing Help during the instruction."
+      },
+      {
+        "lesson": 45,
+        "item": "strings.tutorial_colony_bars",
+        "id": 11088,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 128,
+          "sha256": "6604bf3d4be52d623a20ab05a2ab20dfb98809834c92997a851473b3bb628219",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 128,
+          "sha256": "5c0435967f3605b76c59174680fb2aff23d72f8695208b341385f8672dae23ce",
+          "strings": 3
+        },
+        "difference": "Colony bars move from lower right to upper right in the instructions."
+      },
+      {
+        "lesson": 46,
+        "item": "strings.tutorial_population_breakdown",
+        "id": 11090,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 103,
+          "sha256": "f78203d22ed452780d580b4998c6832ffcde74316ef09267f1f976d378af3387",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 103,
+          "sha256": "f78203d22ed452780d580b4998c6832ffcde74316ef09267f1f976d378af3387",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 47,
+        "item": "strings.tutorial_open_caste",
+        "id": 11092,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 89,
+          "sha256": "849c8669f2ef08cd272a16ab2e122031dec5cc798da3bb55ebea8c5dabe237ee",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 156,
+          "sha256": "38fddcacafe9fc9ecb3c60165e7ef53688ee691917dd787cf5734ab013ee995d",
+          "strings": 5
+        },
+        "difference": "Win16 relocates Caste and adds a menu alternative if the button is absent."
+      },
+      {
+        "lesson": 48,
+        "item": "strings.tutorial_caste_window",
+        "id": 11094,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 120,
+          "sha256": "5757c6fbeed6fd219b1c9a49f445fc7b634bf221babec485e4f9611dafe6e393",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 120,
+          "sha256": "5757c6fbeed6fd219b1c9a49f445fc7b634bf221babec485e4f9611dafe6e393",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 49,
+        "item": "strings.tutorial_return_to_edit_again",
+        "id": 11096,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 67,
+          "sha256": "bb521dfb076684fe4d5a0a194886bb1c4730678d53e89331d54c0b5cefe7603f",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 67,
+          "sha256": "bb521dfb076684fe4d5a0a194886bb1c4730678d53e89331d54c0b5cefe7603f",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 50,
+        "item": "strings.tutorial_center_on_yellow_ant",
+        "id": 11098,
+        "dos": {
+          "database": "HCEGANT",
+          "bytes": 77,
+          "sha256": "cad1b8a1268dcdf35dbb317a1383f52fc93b7a7fdde7b4328ab5c549b35f5865",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 152,
+          "sha256": "02211d19d3627a72a4da6d2f7efbe4e53c484ea2d2a8e5345a25caf5f7792bd3",
+          "strings": 4
+        },
+        "difference": "Win16 adds an optional ribbon location and scrolling as an alternative to centering."
+      },
+      {
+        "lesson": 51,
+        "item": "strings.tutorial_attack_red_colony",
+        "id": 11100,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 69,
+          "sha256": "dffbd76136d5925e2457e6d2b3fce2a3289167d9f39a1d1941f043b080ded593",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 69,
+          "sha256": "dffbd76136d5925e2457e6d2b3fce2a3289167d9f39a1d1941f043b080ded593",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 52,
+        "item": "strings.tutorial_recruit_fifty",
+        "id": 11102,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 120,
+          "sha256": "fdbd7eb0db582fa9529cc166e3429e661f059849d364b0eaf06bdbe736396862",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 114,
+          "sha256": "83254b9b997046e74244534762a6ce80bc8ac5b14648f22a1bc543dfef46dad9",
+          "strings": 3
+        },
+        "difference": "DOS describes repeating the Recruit 10 menu command. Win16 describes pressing 2 about five times."
+      },
+      {
+        "lesson": 53,
+        "item": "strings.tutorial_ready_to_attack",
+        "id": 11104,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 63,
+          "sha256": "99f3c850a914b713336828c2990ebfed18cf8eeb3f86159ff23586feb6e50493",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 63,
+          "sha256": "99f3c850a914b713336828c2990ebfed18cf8eeb3f86159ff23586feb6e50493",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 54,
+        "item": "strings.tutorial_find_red_nest",
+        "id": 11106,
+        "dos": {
+          "database": "HCEGANT",
+          "bytes": 89,
+          "sha256": "ee267404dd8265e8e85bd780b1bc826ab4cfe19baaa163fa761ebe746c511112",
+          "strings": 3
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 89,
+          "sha256": "ee267404dd8265e8e85bd780b1bc826ab4cfe19baaa163fa761ebe746c511112",
+          "strings": 3
+        },
+        "difference": null
+      },
+      {
+        "lesson": 55,
+        "item": "strings.tutorial_entered_red_nest",
+        "id": 11108,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 93,
+          "sha256": "381e221744f54ce3c3bc34fb125f488ddadf36923fdaf6471b32b53106201598",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 93,
+          "sha256": "381e221744f54ce3c3bc34fb125f488ddadf36923fdaf6471b32b53106201598",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 55,
+        "item": "strings.tutorial_attack_failed",
+        "id": 11110,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 82,
+          "sha256": "f14abbbbeeba75fa63f45b844f89979ab67ffe09509d22acece2f0c5ebd7c1b6",
+          "strings": 2
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 82,
+          "sha256": "f14abbbbeeba75fa63f45b844f89979ab67ffe09509d22acece2f0c5ebd7c1b6",
+          "strings": 2
+        },
+        "difference": null
+      },
+      {
+        "lesson": 56,
+        "item": "strings.tutorial_end",
+        "id": 11112,
+        "dos": {
+          "database": "SHARED",
+          "bytes": 263,
+          "sha256": "251ae25b12b30fae8035cb84f1d361afcf60651b067a8327b912dd4583dbb1bf",
+          "strings": 4
+        },
+        "win16": {
+          "database": "SHARED",
+          "bytes": 321,
+          "sha256": "aa7b9d8932e768ab57911f7b1f5206a35aac64a2d9a482f9a6e81f29726cf53a",
+          "strings": 7
+        },
+        "difference": "Win16 adds the ribbon Help location. Both refer to the strategy guide."
+      }
+    ]
+  },
+  "notice_ids": [
+    10000,
+    10002,
+    10004,
+    10006,
+    10007,
+    10010,
+    10011,
+    10012,
+    10013,
+    10015,
+    10016,
+    10020,
+    10022,
+    10024,
+    10026,
+    10028,
+    10030,
+    10032,
+    10034,
+    10036,
+    10038,
+    10040,
+    10042,
+    10045,
+    10046,
+    10047,
+    10048,
+    10050,
+    10052,
+    10053,
+    10054,
+    10055,
+    10056,
+    10057,
+    10058,
+    10059
+  ],
+  "other_differences": [
+    {
+      "kind": 4,
+      "id": 1010,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 802,
+        "sha256": "f1df3569790522dfabf418c5af51fce7933b0f4050459c0f306954e63870d72d",
+        "strings": 26
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 729,
+        "sha256": "794498f753970942bfac884fc100d17affd013d25a1ebf926de1542b0f13360a",
+        "strings": 27
+      },
+      "difference": "Win16 shortens zero-based prompts 3, 5, 8, 15, 16, 17 and 21 and adds a final empty entry."
+    },
+    {
+      "kind": 4,
+      "id": 1030,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 5243,
+        "sha256": "f25449cd84510336c0d23c09e216863a80278fc23bf74d759e6c4b5e6125573a",
+        "strings": 160
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 21,
+        "sha256": "017baea5241277cb4bab2fbe861ec3a82522d6cc1a5008cc0e6c181878f4475b",
+        "strings": 1
+      },
+      "difference": "DOS legacy tutorial list. Win16 has one unused marker. No traced DOS selector for this list."
+    },
+    {
+      "kind": 4,
+      "id": 1700,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 1096,
+        "sha256": "0c6085241a0a917a62b18d0c5148b290f4fca71c116379acdf509d6c58dfad69",
+        "strings": 64
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 1218,
+        "sha256": "d811235bcd2dfddba949ecd2ca9846ac8bfddb9a9ab1cd43cf1d0d6c2ccc8b7e",
+        "strings": 72
+      },
+      "difference": "Credits expand from 64 entries to 72."
+    },
+    {
+      "kind": 10,
+      "id": 128,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 165,
+        "sha256": "5fbac78fcb2339e22946b4173ef3f27330955c7299a3e2000802218289498785"
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 164,
+        "sha256": "b05811bdc8a7ae4fccafc3ab384eb306a974f293b8a6dbbda06ce2db67973a99"
+      },
+      "difference": "DOS adds one trailing NUL."
+    },
+    {
+      "kind": 10,
+      "id": 129,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 223,
+        "sha256": "688f6f1ca8c73a2a80bf081e66151aba909a1e3cfebffff39f27a3151c7ebfb5"
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 222,
+        "sha256": "f1ea9cbffc6aa887eba6fd4d91b58c1adaccb49cb624e8bf9073c26c064f0793"
+      },
+      "difference": "DOS adds one trailing NUL."
+    },
+    {
+      "kind": 10,
+      "id": 130,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 170,
+        "sha256": "da7923cb9c4c642db04b96295e1738d8d0a7195a42695b069437a4f44533d25a"
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 169,
+        "sha256": "85032ee67a469f2a9c00f4505e8508638b74b945292df03afbe12a36c0166398"
+      },
+      "difference": "DOS adds one trailing NUL."
+    },
+    {
+      "kind": 10,
+      "id": 131,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 41,
+        "sha256": "3cd4c1a37127e8f621ecbc5fe6d1bd848c0de57025e6c41c736c17f61a6ba9fb"
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 40,
+        "sha256": "c6be840109a03a665ac5167fc140deb1712f3f67afc20f011a5fe4236a3427ea"
+      },
+      "difference": "DOS adds one trailing NUL."
+    },
+    {
+      "kind": 10,
+      "id": 132,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 16,
+        "sha256": "83dc80a13bf47c2f7a73260f1ae6d12deeb31b481753c8accdf70e37ddf2647d"
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 13,
+        "sha256": "9fac18eca75cdbc65858c66373bd7489f7476a4fc8f5c43d5f9fec33d09bdd65"
+      },
+      "difference": "DOS also has three trailing control bytes after the terminator."
+    },
+    {
+      "kind": 10,
+      "id": 802,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 692,
+        "sha256": "6a5f134d2d631c0a9410f6e2d5d53a2f2c0f87f346ec328e8d5f4b7ac492ef14"
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 44,
+        "sha256": "6cb778df3f1e2c8b68c5046f40a3c74a18c9e8aa7dfdb558a3642bc50cd14c72"
+      },
+      "difference": "Card 169. Win16 ends after the heading and first NUL at offset 43. DOS continues with controls, then text from offset 47 about abundance, colonies and longevity. The extra 648 bytes include controls and a final terminator."
+    },
+    {
+      "kind": 10,
+      "id": 865,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 526,
+        "sha256": "bf3377169e468809c245e32aa36e4ce0ad49483445b8df59f290ce73aab9bb75"
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 464,
+        "sha256": "7e480f28524a46fc18ef514a45e388577f65710718381af1b2b2a25aa73049d7"
+      },
+      "difference": "Card 174. Win16 omits Tab and Alt-click guidance, substitutes Ctrl+2 for Alt+2 and Shift-click for right-click orders, and documents right-click Help. These are instructions, with no assertion of input reachability."
+    },
+    {
+      "kind": 10,
+      "id": 877,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 555,
+        "sha256": "311f5328fa84e2c9fea24407ebd789e738762ef8f21bb82017f56e070ca82cfb"
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 554,
+        "sha256": "94ccce8c0bab1b46569e20b2432ee2055668a6ea517eb09a52a33bde37a20966"
+      },
+      "difference": "DOS adds one trailing NUL."
+    },
+    {
+      "kind": 10,
+      "id": 967,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 194,
+        "sha256": "0d1077098fe0f1e976a6047424f61195ccccca9831e48a963d0063d2fbbebad3"
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 193,
+        "sha256": "002c38ec1777bb51457105274d256b7bba67cd9ca83d12cb162b3e5b4c99c075"
+      },
+      "difference": "DOS adds a carriage return before the terminator."
+    },
+    {
+      "kind": 19,
+      "id": 163,
+      "dos": {
+        "database": "SHARED",
+        "bytes": 12,
+        "sha256": "f48034ed98887893e1acb5bfcc4fdd8ac4706bff80e611fe3ed39948dde77da7"
+      },
+      "win16": {
+        "database": "SHARED",
+        "bytes": 13,
+        "sha256": "6c03b9e0ccc51ad9d92f7d62d0d166b7779418cea38b46a342f48642e5e58709"
+      },
+      "difference": "Card 163 title. Win16 inserts h after the first p in the term for food exchange. The text body agrees."
+    }
+  ],
+  "help": {
+    "keywords": 128,
+    "keyword_references": 196,
+    "empty_headers": [
+      71039,
+      72184,
+      72897,
+      73506,
+      73539
+    ],
+    "topics": [
+      {
+        "id": 256,
+        "title": "SimAnt",
+        "context": 256,
+        "offset": 12,
+        "records": 1,
+        "bytes": 251,
+        "sha256": "072f6efa35f42367fcf5377baa8e3a500b741d70842cef80fc15282c59d4d552"
+      },
+      {
+        "id": 791,
+        "title": "Glossary",
+        "context": 791,
+        "offset": 290,
+        "records": 2,
+        "bytes": 806,
+        "sha256": "40c95a4ffba55675879ea22430797395d813192ff36378bf1980677f7230a326"
+      },
+      {
+        "id": 259,
+        "title": "Altruism",
+        "context": 259,
+        "offset": 1120,
+        "records": 1,
+        "bytes": 133,
+        "sha256": "e15960e564ec39b8fadd7d0e909a3a0761acebad1fc5fcfaf264c52959b3fd91"
+      },
+      {
+        "id": 260,
+        "title": "Amber",
+        "context": 260,
+        "offset": 1293,
+        "records": 1,
+        "bytes": 189,
+        "sha256": "884b57833d99c314a1dfe4e68e3f624ba356c188ebdb1dcf75c6f344f610cae6"
+      },
+      {
+        "id": 261,
+        "title": "Arthropods",
+        "context": 261,
+        "offset": 1529,
+        "records": 1,
+        "bytes": 284,
+        "sha256": "98557d0cbef35c62376e5bb4e784a7e48b43af3482199a505b730f5137685d06"
+      },
+      {
+        "id": 262,
+        "title": "Associative Learning",
+        "context": 262,
+        "offset": 1834,
+        "records": 1,
+        "bytes": 111,
+        "sha256": "7eb7168cbd650a2358516dc9cca8b2bd3623422321a053eb16745aee948b2197"
+      },
+      {
+        "id": 263,
+        "title": "Biology",
+        "context": 263,
+        "offset": 1977,
+        "records": 1,
+        "bytes": 148,
+        "sha256": "dd93c779a46cea15d338c5862fec59a748a7460aacef42fb7390239df89bbb3f"
+      },
+      {
+        "id": 264,
+        "title": "Biomass",
+        "context": 264,
+        "offset": 2153,
+        "records": 1,
+        "bytes": 110,
+        "sha256": "ff245b60113c40720cd852e31e46f8b15c497402a9ef7150a960d9c4f186efe0"
+      },
+      {
+        "id": 265,
+        "title": "Brood",
+        "context": 265,
+        "offset": 2306,
+        "records": 1,
+        "bytes": 229,
+        "sha256": "5e632620dc0ebbcd8f309c9d4692b421ba609a4153011b5cdbbc22d7e84ba24b"
+      },
+      {
+        "id": 266,
+        "title": "Callows",
+        "context": 266,
+        "offset": 2525,
+        "records": 1,
+        "bytes": 106,
+        "sha256": "532661edf7fb0df7047f0b86b76c7cf5a7a391201a697f980a2045b8d783955f"
+      },
+      {
+        "id": 267,
+        "title": "Caste",
+        "context": 267,
+        "offset": 2685,
+        "records": 1,
+        "bytes": 256,
+        "sha256": "e9b9ec18a26bb3ac36adec067a11eb14d035634f027483295c9fa3744e7e7501"
+      },
+      {
+        "id": 268,
+        "title": "Chitin",
+        "context": 268,
+        "offset": 2939,
+        "records": 1,
+        "bytes": 226,
+        "sha256": "d3a170201baae3d7b93eab9c05d83ba2b3251ace4d89c388d0d3e49267cb5531"
+      },
+      {
+        "id": 269,
+        "title": "Claustral",
+        "context": 269,
+        "offset": 3176,
+        "records": 1,
+        "bytes": 302,
+        "sha256": "dd217dc061d0da7f4a60b53fb9fc8b656d494df266905078d062a63e91413e0d"
+      },
+      {
+        "id": 270,
+        "title": "Cocoon",
+        "context": 270,
+        "offset": 3445,
+        "records": 1,
+        "bytes": 135,
+        "sha256": "b734ce01e31a343e2bfee56dd5f082f961bf701dbe91da6bc2b926b0e3bb1228"
+      },
+      {
+        "id": 271,
+        "title": "Eclose",
+        "context": 271,
+        "offset": 3609,
+        "records": 1,
+        "bytes": 87,
+        "sha256": "b5f2bf5c5d7c00bdb4a17b3fcdb416c1461f48e8d6a6799eec7b926a9db2d3a3"
+      },
+      {
+        "id": 272,
+        "title": "Entomology",
+        "context": 272,
+        "offset": 3755,
+        "records": 1,
+        "bytes": 118,
+        "sha256": "be7764de2db8facd67befb5ce110f937ea9ec51cd3badeedd6936cf4a14add14"
+      },
+      {
+        "id": 273,
+        "title": "Evolution",
+        "context": 273,
+        "offset": 3908,
+        "records": 1,
+        "bytes": 70,
+        "sha256": "b93073e6c3ffccc153ec67ce57ffba051d55e828b44c9128e24a413a48c97cb4"
+      },
+      {
+        "id": 274,
+        "title": "Exocrine Glands",
+        "context": 274,
+        "offset": 4036,
+        "records": 1,
+        "bytes": 149,
+        "sha256": "c7e35a0c9a46538114a52a7ef9edab628fb516648646b1f0bfecbac60f5fe277"
+      },
+      {
+        "id": 275,
+        "title": "Exoskeleton",
+        "context": 275,
+        "offset": 4236,
+        "records": 1,
+        "bytes": 80,
+        "sha256": "607cf3a8a3b9b2112248f4dc666c6b3b90c9a3a73ad33e6583bab6251be90c03"
+      },
+      {
+        "id": 276,
+        "title": "Female-calling Syndrome",
+        "context": 276,
+        "offset": 4370,
+        "records": 1,
+        "bytes": 145,
+        "sha256": "e27e1217e812bf4dce065302cc2681e0109b0fe68411e659883539027f414719"
+      },
+      {
+        "id": 277,
+        "title": "Funiculus",
+        "context": 277,
+        "offset": 4542,
+        "records": 1,
+        "bytes": 69,
+        "sha256": "8dc83e38fb4891069e536a4dd7414e1334379af795ff46926601da6ebf6c0793"
+      },
+      {
+        "id": 278,
+        "title": "Gaster",
+        "context": 278,
+        "offset": 4667,
+        "records": 1,
+        "bytes": 102,
+        "sha256": "09357c77ded23ad07d81774971aa5541b0877f354abe23e278f09bdc93fb268e"
+      },
+      {
+        "id": 279,
+        "title": "Habituation",
+        "context": 279,
+        "offset": 4820,
+        "records": 1,
+        "bytes": 144,
+        "sha256": "d89d7b892ed07f02b46577a892499db9e86542174fee46370b6ab9b45f672178"
+      },
+      {
+        "id": 280,
+        "title": "Homeostasis",
+        "context": 280,
+        "offset": 4998,
+        "records": 1,
+        "bytes": 167,
+        "sha256": "b4cb5e828cc0a21dd4c144566168c899cf7cec49a3500b3a7afd65c9df964c59"
+      },
+      {
+        "id": 281,
+        "title": "Hygroscopic",
+        "context": 281,
+        "offset": 5171,
+        "records": 1,
+        "bytes": 131,
+        "sha256": "243e82189817c076e4614e8990326ec29d8051031582e228424e1eea1ca11308"
+      },
+      {
+        "id": 282,
+        "title": "Imprinting",
+        "context": 282,
+        "offset": 5333,
+        "records": 1,
+        "bytes": 201,
+        "sha256": "e9603247c5fef792bb5f35f3ac4b0678fec0cf442b05d05ccc829533c3fe7446"
+      },
+      {
+        "id": 283,
+        "title": "Initiators",
+        "context": 283,
+        "offset": 5546,
+        "records": 1,
+        "bytes": 73,
+        "sha256": "97c8e9c1ce03188f420a8fbaf47bf78b94bdb1c99c1eacbe16f86c373d1d36ec"
+      },
+      {
+        "id": 284,
+        "title": "Instar",
+        "context": 284,
+        "offset": 5663,
+        "records": 1,
+        "bytes": 145,
+        "sha256": "daa610deae5f4c428027cb2e9d8e4dafb7f95982720d7dcc597cd815926b3357"
+      },
+      {
+        "id": 285,
+        "title": "Instinct",
+        "context": 285,
+        "offset": 5833,
+        "records": 1,
+        "bytes": 110,
+        "sha256": "09e431ac1f6a6b3f62626852baaba24703d3e10110735559e1b5965febbd6c67"
+      },
+      {
+        "id": 286,
+        "title": "Male-aggregation Syndrome",
+        "context": 286,
+        "offset": 6000,
+        "records": 1,
+        "bytes": 143,
+        "sha256": "e373ab6bc494f25bac10d242963aed98fdca265a39a8c4eb3834acc0542f2c13"
+      },
+      {
+        "id": 287,
+        "title": "Microclimate",
+        "context": 287,
+        "offset": 6171,
+        "records": 1,
+        "bytes": 91,
+        "sha256": "c3fc775ab13450ebff19c4e3ccd70e7284b7b9f4fc359559433890c3c2a06356"
+      },
+      {
+        "id": 288,
+        "title": "Minims",
+        "context": 288,
+        "offset": 6323,
+        "records": 1,
+        "bytes": 192,
+        "sha256": "0ef0ab1d01a7f25e3e1c6528d766e9a6f166d3623fe6059f01a45a8fc80d934c"
+      },
+      {
+        "id": 289,
+        "title": "Monogynous",
+        "context": 289,
+        "offset": 6522,
+        "records": 1,
+        "bytes": 255,
+        "sha256": "fec89216de60fc704aea622ec612a2a0d9f18a2ca729d659c70dc2d0f601f018"
+      },
+      {
+        "id": 290,
+        "title": "Myrmecology",
+        "context": 290,
+        "offset": 6732,
+        "records": 1,
+        "bytes": 46,
+        "sha256": "cefba8bf63f63f93e6abfa21f0943f7c886cb0400ffcc7f9779a8d6044d6e72b"
+      },
+      {
+        "id": 291,
+        "title": "Myrmecophiles",
+        "context": 291,
+        "offset": 6837,
+        "records": 1,
+        "bytes": 98,
+        "sha256": "c138a3830e7b902cf5bbfa9035b683ce28b5b9ebd243dd84b87c6ba7e4510ccb"
+      },
+      {
+        "id": 292,
+        "title": "Nanitics",
+        "context": 292,
+        "offset": 6973,
+        "records": 1,
+        "bytes": 200,
+        "sha256": "91109bf047088735316c3f098718cb96b26ad7e5738ceb1dab3e9e224873ffc0"
+      },
+      {
+        "id": 293,
+        "title": "Nuptial Flight",
+        "context": 293,
+        "offset": 7164,
+        "records": 1,
+        "bytes": 69,
+        "sha256": "9a529e2a311c6ac8ac5459bf803fd16c9defd1e1b00f3a262a3000f00918d72e"
+      },
+      {
+        "id": 294,
+        "title": "Operant Conditioning",
+        "context": 294,
+        "offset": 7286,
+        "records": 1,
+        "bytes": 165,
+        "sha256": "34f0d3b7e14ad1ffb1e062833c43eba7e86116ca9f4552bdda649144d5300d1d"
+      },
+      {
+        "id": 295,
+        "title": "Partially Claustral",
+        "context": 295,
+        "offset": 7473,
+        "records": 1,
+        "bytes": 176,
+        "sha256": "d62ca38a7f822839d2e4d5c338bb852f756308a5ff29c0994acb7efee0a4ba8a"
+      },
+      {
+        "id": 296,
+        "title": "Petiole",
+        "context": 296,
+        "offset": 7642,
+        "records": 1,
+        "bytes": 223,
+        "sha256": "709b30e8fd72a30927bda3f1aa8977d6f13103dd649e9619bec95343fae1e7e0"
+      },
+      {
+        "id": 297,
+        "title": "Pheromones",
+        "context": 297,
+        "offset": 7865,
+        "records": 1,
+        "bytes": 394,
+        "sha256": "f14359cac5eabd43ff246eab444cdc99f060747d6e51e8290208febbf5f3e9ad"
+      },
+      {
+        "id": 298,
+        "title": "Polygynous",
+        "context": 298,
+        "offset": 8204,
+        "records": 1,
+        "bytes": 370,
+        "sha256": "5da9d6efc25ded8c90bc4911aad1d621c3d19bc6733ca6e716009fd794f4e8eb"
+      },
+      {
+        "id": 299,
+        "title": "Polymorphic",
+        "context": 299,
+        "offset": 8486,
+        "records": 1,
+        "bytes": 414,
+        "sha256": "811651560048d238faffff6860ceeb021135a4ff1e7c867c70afb761f3680f6c"
+      },
+      {
+        "id": 300,
+        "title": "Primer Effects",
+        "context": 300,
+        "offset": 8826,
+        "records": 1,
+        "bytes": 126,
+        "sha256": "4ef0f6e7d5cda04eaa0c5583abf4bb4ed1ee14e352e48d15c00f9823bfb814a3"
+      },
+      {
+        "id": 301,
+        "title": "Pupate",
+        "context": 301,
+        "offset": 8979,
+        "records": 1,
+        "bytes": 295,
+        "sha256": "298770d84bb2fa2c86daf47c683adfe093f06dd4edc68fafc141dde159341771"
+      },
+      {
+        "id": 302,
+        "title": "Releaser Effects",
+        "context": 302,
+        "offset": 9269,
+        "records": 1,
+        "bytes": 119,
+        "sha256": "52b8450879068906604657f6c594426f89ebc3484464e095716a27c9346796d6"
+      },
+      {
+        "id": 303,
+        "title": "Repletes",
+        "context": 303,
+        "offset": 9410,
+        "records": 1,
+        "bytes": 278,
+        "sha256": "91ed44f9079122e08fac3ce3220175e25578ca076f257f5a95528af5dbb66f9f"
+      },
+      {
+        "id": 304,
+        "title": "Scape",
+        "context": 304,
+        "offset": 9685,
+        "records": 1,
+        "bytes": 65,
+        "sha256": "a0a24418b353a4dda7683f9e02916a4e44b3b1794a16edcd18d8fe6c27c6acdf"
+      },
+      {
+        "id": 305,
+        "title": "Semiochemicals",
+        "context": 305,
+        "offset": 9825,
+        "records": 1,
+        "bytes": 78,
+        "sha256": "68fdf0bf28a3fcebf77d838e87ea3e904f0d38110912e0bc7e20b4ae4ad1ee07"
+      },
+      {
+        "id": 306,
+        "title": "Social Homeostasis",
+        "context": 306,
+        "offset": 9947,
+        "records": 1,
+        "bytes": 229,
+        "sha256": "7839b6848e679ec5257c87302d92460c46b00af6450bdce36ac436a2027c1707"
+      },
+      {
+        "id": 307,
+        "title": "Sociobiology",
+        "context": 307,
+        "offset": 10162,
+        "records": 1,
+        "bytes": 151,
+        "sha256": "55a5ef38aaf6d0b2319a3cac85e4bf8221089fe0c91769b7b8ba6f88044d644b"
+      },
+      {
+        "id": 308,
+        "title": "Sociology",
+        "context": 308,
+        "offset": 10346,
+        "records": 1,
+        "bytes": 225,
+        "sha256": "3b01f292b4ca87dcdfe3d9e1792eef2d7f5380c97cf43a7cb7fe24e506b72b82"
+      },
+      {
+        "id": 309,
+        "title": "Stridulation",
+        "context": 309,
+        "offset": 10566,
+        "records": 1,
+        "bytes": 97,
+        "sha256": "a3503c2ff8ad0ea011132aa1fc384e540112d0a975509b715ff211d5b735ec53"
+      },
+      {
+        "id": 310,
+        "title": "Substrates",
+        "context": 310,
+        "offset": 10712,
+        "records": 1,
+        "bytes": 102,
+        "sha256": "d9b163ddd890e82f4a6d6c1b2ab01cbae3f99c01ad9f82c3dba76091ee9a1c27"
+      },
+      {
+        "id": 311,
+        "title": "Superorganisms",
+        "context": 311,
+        "offset": 10863,
+        "records": 1,
+        "bytes": 414,
+        "sha256": "70518f7c18721bcbda8203bc917b0a959a787fe60171a4175889552b883dc80d"
+      },
+      {
+        "id": 312,
+        "title": "Symbiotic",
+        "context": 312,
+        "offset": 11204,
+        "records": 1,
+        "bytes": 150,
+        "sha256": "8e7c60e76075fcd43bf8429de1304848975027114bc9e8a6b1e7151839386ca8"
+      },
+      {
+        "id": 313,
+        "title": "Taxonomy",
+        "context": 313,
+        "offset": 11384,
+        "records": 1,
+        "bytes": 95,
+        "sha256": "df182af4ae97a46eb609b1f2b03d71bc52edc27ba79a74f9ec27741c68d2107a"
+      },
+      {
+        "id": 314,
+        "title": "Trophallaxis",
+        "context": 314,
+        "offset": 11529,
+        "records": 1,
+        "bytes": 254,
+        "sha256": "27cea3b5c736e6976e21b99e10aa2096ffa50ed64cd695203a206a8969775d99"
+      },
+      {
+        "id": 315,
+        "title": "Trophic Egg",
+        "context": 315,
+        "offset": 11762,
+        "records": 1,
+        "bytes": 110,
+        "sha256": "0b2c213a059319112f3ac0ec185d563147a64fc34d1f03b197b3d6e97481e7d9"
+      },
+      {
+        "id": 316,
+        "title": "Trunk Trails",
+        "context": 316,
+        "offset": 11918,
+        "records": 1,
+        "bytes": 181,
+        "sha256": "287adc9acf3bb398853c31670117306a309370326646587b295b50bf4c987fa7"
+      },
+      {
+        "id": 317,
+        "title": "Windows",
+        "context": 317,
+        "offset": 12100,
+        "records": 1,
+        "bytes": 165,
+        "sha256": "84166a44ce893d50bd84a6b120883d3b1e25d1d819500a793d7369ae2500daf1"
+      },
+      {
+        "id": 318,
+        "title": "Menus",
+        "context": 318,
+        "offset": 12300,
+        "records": 1,
+        "bytes": 76,
+        "sha256": "3421c77bf995fe05cd7aaa1c884fa2550890870390d2bcfc3c47c4c6df2a68be"
+      },
+      {
+        "id": 5376,
+        "title": "History Window",
+        "context": 5376,
+        "offset": 12455,
+        "records": 1,
+        "bytes": 178,
+        "sha256": "e701e83a1b17a9e7a4ee547ab9747c08dab4465eb4ab594c4e573a18f9d15879"
+      },
+      {
+        "id": 5379,
+        "title": "Black Population",
+        "context": 5379,
+        "offset": 12682,
+        "records": 1,
+        "bytes": 173,
+        "sha256": "194567c13137b86e00920830f6d5fd8113bdd42e180dd5342764f6e5fd419746"
+      },
+      {
+        "id": 5380,
+        "title": "Red Population",
+        "context": 5380,
+        "offset": 12837,
+        "records": 1,
+        "bytes": 165,
+        "sha256": "2755673108a3d24d4c6bb4b7f33b15fa04d90e884ae2a81e62144c161d8e0128"
+      },
+      {
+        "id": 5381,
+        "title": "Black Food",
+        "context": 5381,
+        "offset": 12992,
+        "records": 1,
+        "bytes": 177,
+        "sha256": "54b46abff60770257e5298fdb130139e40f080572b11e929557b8a75c7520e56"
+      },
+      {
+        "id": 5382,
+        "title": "Red Food",
+        "context": 5382,
+        "offset": 13157,
+        "records": 1,
+        "bytes": 171,
+        "sha256": "98ca5b64b4baca8df3382e927ff9e7b130b00a157d033b31ec16c58a84d5f048"
+      },
+      {
+        "id": 5383,
+        "title": "Black Health",
+        "context": 5383,
+        "offset": 13322,
+        "records": 1,
+        "bytes": 208,
+        "sha256": "14344c31b07ebe0c635e06ae36794f87deb7126c8c5d28f0e322d9adaca3e9db"
+      },
+      {
+        "id": 5384,
+        "title": "Red Health",
+        "context": 5384,
+        "offset": 13503,
+        "records": 1,
+        "bytes": 202,
+        "sha256": "4ca257defeee9f3a65054d23b4e49f40cafe21b9950e13a32e39402ea1a1425a"
+      },
+      {
+        "id": 5385,
+        "title": "Surface Food Supply",
+        "context": 5385,
+        "offset": 13684,
+        "records": 1,
+        "bytes": 209,
+        "sha256": "56f5e90c8fbc593d7c4aff82bdf3a8c3bdfa4b7120221bbf982bba09e7854914"
+      },
+      {
+        "id": 5386,
+        "title": "Ants Eaten",
+        "context": 5386,
+        "offset": 13853,
+        "records": 1,
+        "bytes": 193,
+        "sha256": "04b2be9aea3a501e355b60289ffc51684cde9a09071f84a9c3b0f5d9c8e8c0d5"
+      },
+      {
+        "id": 5387,
+        "title": "Ants Expired",
+        "context": 5387,
+        "offset": 14032,
+        "records": 1,
+        "bytes": 365,
+        "sha256": "fa6d8bc89ac20520927051b760396a053dc57798ea1d2ef8149990f0aa5f6bc7"
+      },
+      {
+        "id": 5388,
+        "title": "Ants Killed",
+        "context": 5388,
+        "offset": 14348,
+        "records": 1,
+        "bytes": 301,
+        "sha256": "6270a5aa0e4ea68e48ebb869662924da2221acb74a103cbb6c7eb763415306e2"
+      },
+      {
+        "id": 5389,
+        "title": "Help",
+        "context": 5389,
+        "offset": 14615,
+        "records": 1,
+        "bytes": 78,
+        "sha256": "f3c58126ecac8c035ef277776034367d4b78c3151b9f94b6901966f384300192"
+      },
+      {
+        "id": 4,
+        "title": "Edit Window",
+        "context": 4,
+        "offset": 14740,
+        "records": 1,
+        "bytes": 57,
+        "sha256": "6a61e249c2676a352bfc9dc787a97d3fe188c9fff2aaa1d11a766be21eefc125"
+      },
+      {
+        "id": 332,
+        "title": "Things In The Edit Window",
+        "context": 332,
+        "offset": 14852,
+        "records": 1,
+        "bytes": 163,
+        "sha256": "d0364337b72f7148690398a0b9d0b2a5c9862bb5a9f8d16f0abf72eb1663d816"
+      },
+      {
+        "id": 333,
+        "title": "The Yellow Ant",
+        "context": 333,
+        "offset": 15093,
+        "records": 1,
+        "bytes": 136,
+        "sha256": "3e25ddbb4e363bd686a8e491cf444234c7e899bf4204f971fa72c9386c753ef5"
+      },
+      {
+        "id": 334,
+        "title": "Ants",
+        "context": 334,
+        "offset": 15243,
+        "records": 1,
+        "bytes": 648,
+        "sha256": "d1c068c34e9acfec27efd6877ec7aa7600457f5f8d0b869761ce54fde5d861b9"
+      },
+      {
+        "id": 335,
+        "title": "Brood",
+        "context": 335,
+        "offset": 15695,
+        "records": 1,
+        "bytes": 295,
+        "sha256": "231171d6e3ed9135a6e706b7be48bfd7f68ffec2be57588c79d8ce7286311144"
+      },
+      {
+        "id": 336,
+        "title": "Anthills",
+        "context": 336,
+        "offset": 15924,
+        "records": 1,
+        "bytes": 103,
+        "sha256": "32fabc8591a0d52c94655acb123243112c74de993707d942c1df940b5b954887"
+      },
+      {
+        "id": 337,
+        "title": "Food",
+        "context": 337,
+        "offset": 16071,
+        "records": 1,
+        "bytes": 126,
+        "sha256": "866065b2e9971bd9e8d231d385fbbc1d986254d7b9abfad9f94ddb34a3ff0e7a"
+      },
+      {
+        "id": 338,
+        "title": "Sow Bugs",
+        "context": 338,
+        "offset": 16236,
+        "records": 1,
+        "bytes": 215,
+        "sha256": "d0f84798da097e02d489987651c79b7fb53534ade4d35b14e504fe5a4009631a"
+      },
+      {
+        "id": 339,
+        "title": "Caterpillars",
+        "context": 339,
+        "offset": 16467,
+        "records": 1,
+        "bytes": 289,
+        "sha256": "cef5e8f8eed410f130bfbc4f394f9760f153d9dcdb98a6ecf81d331b4c6d9a5a"
+      },
+      {
+        "id": 340,
+        "title": "Spiders",
+        "context": 340,
+        "offset": 16725,
+        "records": 1,
+        "bytes": 283,
+        "sha256": "3c063cf6a1455731da4c1c937a0fe53323cb130995745bd61db7486f69b60726"
+      },
+      {
+        "id": 341,
+        "title": "Ant Lions",
+        "context": 341,
+        "offset": 16978,
+        "records": 1,
+        "bytes": 361,
+        "sha256": "c627f6300f9d85b6586f385760b5bf77aac719e36f3e3fb3c845a715de41d16a"
+      },
+      {
+        "id": 342,
+        "title": "Human Feet",
+        "context": 342,
+        "offset": 17295,
+        "records": 1,
+        "bytes": 268,
+        "sha256": "2e3fe9c35bd6d37e2c900284a192a472a83e2eda415674fa902baac24a2dc99d"
+      },
+      {
+        "id": 343,
+        "title": "Lawn Mowers",
+        "context": 343,
+        "offset": 17513,
+        "records": 1,
+        "bytes": 263,
+        "sha256": "60054c04cfb5fa219cb31dc6e0db84e584f0af394c425165e08d3a7b28f1daca"
+      },
+      {
+        "id": 344,
+        "title": "Rocks",
+        "context": 344,
+        "offset": 17721,
+        "records": 1,
+        "bytes": 114,
+        "sha256": "08ad6dd253e0e6f3f8730d9d81c2a6c715c24ffc61f1e9f57dbb08308bb9e4a5"
+      },
+      {
+        "id": 345,
+        "title": "File Menu",
+        "context": 345,
+        "offset": 17866,
+        "records": 1,
+        "bytes": 62,
+        "sha256": "3ebe93a46733f8b566bfb533a8f4dbe8ad02e2ae887b68ddf766ba1cbab2c296"
+      },
+      {
+        "id": 64769,
+        "title": "About",
+        "context": 64769,
+        "offset": 18030,
+        "records": 1,
+        "bytes": 68,
+        "sha256": "e5136b71c1edb2923dc828112cd6d2547d34147f0ff4af416479c915cbfa721b"
+      },
+      {
+        "id": 64771,
+        "title": "New",
+        "context": 64771,
+        "offset": 18160,
+        "records": 1,
+        "bytes": 111,
+        "sha256": "afb88f4f45c315e551393506b3eb3dfc4d688e5687f5c490c98963f8894ab39e"
+      },
+      {
+        "id": 64772,
+        "title": "Load",
+        "context": 64772,
+        "offset": 18299,
+        "records": 1,
+        "bytes": 55,
+        "sha256": "23f6d8aaf0a1bcff3f4990da76318062dcea5df650d20d4ab331abb476f7eec3"
+      },
+      {
+        "id": 64773,
+        "title": "Save",
+        "context": 64773,
+        "offset": 18444,
+        "records": 1,
+        "bytes": 132,
+        "sha256": "694261285ec9e2f2be9803b2bce2a9a79f3d45ac8f5b140d3712bd934eaab73b"
+      },
+      {
+        "id": 64774,
+        "title": "Save As...",
+        "context": 64774,
+        "offset": 18600,
+        "records": 1,
+        "bytes": 112,
+        "sha256": "bc33401e5bd76b237b0f297f7bc8a7275e7a8240a74ea3133e7176ee2e09e1f7"
+      },
+      {
+        "id": 64776,
+        "title": "Quit",
+        "context": 64776,
+        "offset": 18737,
+        "records": 1,
+        "bytes": 27,
+        "sha256": "74b132a2413a3c28b4af2f3d07ca355b2a61b24ef57788d5d214ec0afb877961"
+      },
+      {
+        "id": 352,
+        "title": "Window Menu",
+        "context": 352,
+        "offset": 18848,
+        "records": 1,
+        "bytes": 74,
+        "sha256": "914b6c7354d5e204ee84afc99ec7a016ab10ccffbb741b2c3c0fd2ac1dbbe553"
+      },
+      {
+        "id": 64785,
+        "title": "Edit",
+        "context": 64785,
+        "offset": 19026,
+        "records": 1,
+        "bytes": 50,
+        "sha256": "337a6b2fb52ea6ceb1fe83e6b664f115e34d942d20a4d3a97598ec1afd85c1a7"
+      },
+      {
+        "id": 64786,
+        "title": "Map",
+        "context": 64786,
+        "offset": 19138,
+        "records": 1,
+        "bytes": 47,
+        "sha256": "11e5f4d66ac98055c9a6efac5bb07b3e411b7793d84dd06434efcc6e96218c8b"
+      },
+      {
+        "id": 64787,
+        "title": "Behavior",
+        "context": 64787,
+        "offset": 19247,
+        "records": 1,
+        "bytes": 70,
+        "sha256": "64f84c53da8c6aee314caed266cafda6d7ef7b67f71d599b842c158cc9732bd9"
+      },
+      {
+        "id": 64788,
+        "title": "Caste",
+        "context": 64788,
+        "offset": 19363,
+        "records": 1,
+        "bytes": 61,
+        "sha256": "6f7c794dcc9e438537827edca1f7ae9c4abda5c32fa1332a7c8163a4dc277f59"
+      },
+      {
+        "id": 64789,
+        "title": "History",
+        "context": 64789,
+        "offset": 19476,
+        "records": 1,
+        "bytes": 65,
+        "sha256": "4872c56279d28cb4ed147c4afe94379674a8823c48eda041a1d8ea40c8680144"
+      },
+      {
+        "id": 64790,
+        "title": "Info",
+        "context": 64790,
+        "offset": 19592,
+        "records": 1,
+        "bytes": 97,
+        "sha256": "660456dca950dea37d2277abc341525a69b8b91df85547c6596fe60d425f4273"
+      },
+      {
+        "id": 64791,
+        "title": "Status",
+        "context": 64791,
+        "offset": 19724,
+        "records": 1,
+        "bytes": 160,
+        "sha256": "3772e4eb997c057c48aae0e1f848c3de28a93a96cf4ebde30048cda80006ad73"
+      },
+      {
+        "id": 360,
+        "title": "View Menu",
+        "context": 360,
+        "offset": 19883,
+        "records": 1,
+        "bytes": 85,
+        "sha256": "5beb43dc6cc89612576625839d5d003f32d0551ec0f3ee43dcdb81f4746d8c87"
+      },
+      {
+        "id": 64801,
+        "title": "Yard",
+        "context": 64801,
+        "offset": 20057,
+        "records": 1,
+        "bytes": 96,
+        "sha256": "9369ac9559e7a269952f22a6f651cdcbf5c2e2982f0aef68a8592e50540d96f6"
+      },
+      {
+        "id": 64802,
+        "title": "House",
+        "context": 64802,
+        "offset": 20201,
+        "records": 1,
+        "bytes": 137,
+        "sha256": "016b8e1d9ad25a478af5b615d0df402af1a64f731cbf107740f35fc2bdb0c14b"
+      },
+      {
+        "id": 64803,
+        "title": "Strategic",
+        "context": 64803,
+        "offset": 20371,
+        "records": 1,
+        "bytes": 111,
+        "sha256": "6d1b89685262578d293f8d350f8c69c7908998f0e83a47c4db778464c5acc91b"
+      },
+      {
+        "id": 64804,
+        "title": "Graphic",
+        "context": 64804,
+        "offset": 20521,
+        "records": 1,
+        "bytes": 105,
+        "sha256": "af0c8561a16d1b0519c507b439ea445363d90f4645f8bf323c02958501a0c8f9"
+      },
+      {
+        "id": 64806,
+        "title": "Surface",
+        "context": 64806,
+        "offset": 20659,
+        "records": 1,
+        "bytes": 103,
+        "sha256": "7fdab550ea4ba94177b21cd825cf081d0ab664e1847339107210649a05b1e6ef"
+      },
+      {
+        "id": 64807,
+        "title": "Black Nest",
+        "context": 64807,
+        "offset": 20807,
+        "records": 1,
+        "bytes": 117,
+        "sha256": "fc4a59960ac7bc4d0fccf67d3ffffeac663bf2c4b9e4f503f2949451246c4182"
+      },
+      {
+        "id": 64808,
+        "title": "Red Nest",
+        "context": 64808,
+        "offset": 20941,
+        "records": 1,
+        "bytes": 111,
+        "sha256": "7dd61f71a92ed3cdbb7e5de3b26756fbc525f7613337e03e4faf97298936f310"
+      },
+      {
+        "id": 368,
+        "title": "Options Menu",
+        "context": 368,
+        "offset": 21075,
+        "records": 1,
+        "bytes": 81,
+        "sha256": "f49b7d777085991b8be58013408d598c90e0ed08c5f146a5737601a348b8193d"
+      },
+      {
+        "id": 64817,
+        "title": "AutoTrack",
+        "context": 64817,
+        "offset": 21242,
+        "records": 1,
+        "bytes": 112,
+        "sha256": "69ea3c811549426cbd85013b34783fed59ef1b9e25b34c4a0713c3bb0a19c303"
+      },
+      {
+        "id": 64818,
+        "title": "Music",
+        "context": 64818,
+        "offset": 21397,
+        "records": 1,
+        "bytes": 133,
+        "sha256": "4bb8f342fdb4a5dee9ef11c27edb6a841cec929fc67ad85bb907d2092df68695"
+      },
+      {
+        "id": 64819,
+        "title": "Sound Effects",
+        "context": 64819,
+        "offset": 21553,
+        "records": 1,
+        "bytes": 324,
+        "sha256": "eee92a2cac722fd4c7d63df3016d65347dc3ebc4dd2ff040985d49bcc6f29221"
+      },
+      {
+        "id": 64821,
+        "title": "Events",
+        "context": 64821,
+        "offset": 21797,
+        "records": 1,
+        "bytes": 131,
+        "sha256": "290afc78a0002464e26bf163150cc35e03d5d9db74a8d941b31143e55d47bd38"
+      },
+      {
+        "id": 64820,
+        "title": "Messages",
+        "context": 64820,
+        "offset": 21948,
+        "records": 1,
+        "bytes": 183,
+        "sha256": "70b92ddd420b7199d9a934447e130304e772be0f2c293c31a2f8077bcd91bd45"
+      },
+      {
+        "id": 64822,
+        "title": "Silly",
+        "context": 64822,
+        "offset": 22123,
+        "records": 1,
+        "bytes": 99,
+        "sha256": "e69c9d0aaa548864270953998f426c6fc881bfdc47558b2ada2adc2ee2162bd8"
+      },
+      {
+        "id": 375,
+        "title": "Speed Menu",
+        "context": 375,
+        "offset": 22264,
+        "records": 1,
+        "bytes": 54,
+        "sha256": "3a65dfef9c5c043c7c340fc75aaddae203cf5066a0227439cf2335f767544734"
+      },
+      {
+        "id": 64833,
+        "title": "Pause",
+        "context": 64833,
+        "offset": 22414,
+        "records": 1,
+        "bytes": 318,
+        "sha256": "b98baa5afce6038f55bdc8ee7d7c2f54775f898b358c485c6d7483faf04bccfc"
+      },
+      {
+        "id": 64835,
+        "title": "Slow",
+        "context": 64835,
+        "offset": 22700,
+        "records": 1,
+        "bytes": 67,
+        "sha256": "d79e2f2be78b008a364ac4e27362da0d7a1cf93211c9753959cc82cd3465afe9"
+      },
+      {
+        "id": 64836,
+        "title": "Normal",
+        "context": 64836,
+        "offset": 22828,
+        "records": 1,
+        "bytes": 91,
+        "sha256": "11024810dbe8a0cc7c165fd9d769d51766367416771e248ff77b3b205c559498"
+      },
+      {
+        "id": 64837,
+        "title": "Fast",
+        "context": 64837,
+        "offset": 22966,
+        "records": 1,
+        "bytes": 123,
+        "sha256": "c59ffbab2539488f5178d5cf5d638a80bb7538f0001771326aa9b77b6bb4b92d"
+      },
+      {
+        "id": 64838,
+        "title": "Ultra",
+        "context": 64838,
+        "offset": 23109,
+        "records": 1,
+        "bytes": 154,
+        "sha256": "8111514c6badbb510d8ecd69eee270de4efa2242fc0171756bc033a7fd7c1e92"
+      },
+      {
+        "id": 512,
+        "title": "Select A Game Window",
+        "context": 512,
+        "offset": 23287,
+        "records": 1,
+        "bytes": 50,
+        "sha256": "9c469242791b9d8345a894eafdebf8b400cf8fbeed31fef27c56fc4fe4bdb872"
+      },
+      {
+        "id": 383,
+        "title": "Buttons",
+        "context": 383,
+        "offset": 23401,
+        "records": 1,
+        "bytes": 89,
+        "sha256": "b1647875161afeee19669eb0a594be66296aeb97e6f809b9b5a9106618732707"
+      },
+      {
+        "id": 384,
+        "title": "General Info",
+        "context": 384,
+        "offset": 23567,
+        "records": 1,
+        "bytes": 325,
+        "sha256": "00be95656eec8bf7fa561b5cbf8e9cd7f27cb53c9fbe45dbfc3761b2fd19cad9"
+      },
+      {
+        "id": 514,
+        "title": "Quick Game",
+        "context": 514,
+        "offset": 23819,
+        "records": 1,
+        "bytes": 178,
+        "sha256": "9c824354b5c005cb67435ec93026f78e14c584a947dba730c4bcef10b219d05b"
+      },
+      {
+        "id": 515,
+        "title": "Full Game",
+        "context": 515,
+        "offset": 23990,
+        "records": 1,
+        "bytes": 201,
+        "sha256": "adad5e84d8e349b52a795e8f0115a4cae02072e687635106bfbedbe33200d913"
+      },
+      {
+        "id": 516,
+        "title": "Experimental",
+        "context": 516,
+        "offset": 24174,
+        "records": 1,
+        "bytes": 204,
+        "sha256": "1b11d3795007092ed69b131f08f0aa53ec2f97e327017d8328f73244d169cb47"
+      },
+      {
+        "id": 519,
+        "title": "Load Game",
+        "context": 519,
+        "offset": 24344,
+        "records": 1,
+        "bytes": 49,
+        "sha256": "141ae9a01417e2e64b34a3615921e28046c4a804253c58772af3e4721ecfce6e"
+      },
+      {
+        "id": 518,
+        "title": "Tutorial Game",
+        "context": 518,
+        "offset": 24462,
+        "records": 1,
+        "bytes": 58,
+        "sha256": "b4fe1c5030f4dfc230a714e9e9081497176340ac465c47adfc72e899bb8c9c2d"
+      },
+      {
+        "id": 517,
+        "title": "Cancel",
+        "context": 517,
+        "offset": 24588,
+        "records": 1,
+        "bytes": 115,
+        "sha256": "b11fe6be3478942b0ec80c595972cc7e7fb06cae94c5bc8d18d8b45c5828086c"
+      },
+      {
+        "id": 391,
+        "title": "In General",
+        "context": 391,
+        "offset": 24738,
+        "records": 1,
+        "bytes": 656,
+        "sha256": "bb173e6cefc949cbc505cbe32f199007551d8c8f583f35588927a27d7796436c"
+      },
+      {
+        "id": 392,
+        "title": "Ribbon Bars",
+        "context": 392,
+        "offset": 25168,
+        "records": 1,
+        "bytes": 53,
+        "sha256": "550feb29a8f36e9340066a99237d1202496dc2727b492f7dac3f6529d419f791"
+      },
+      {
+        "id": 8704,
+        "title": "Patch Ribbon Bar",
+        "context": 8704,
+        "offset": 25291,
+        "records": 1,
+        "bytes": 98,
+        "sha256": "b40bad63f71c340cd11e557be3a2a4e25986463fd7c8f71dbb62f90d21f956a1"
+      },
+      {
+        "id": 8960,
+        "title": "Yard Ribbon Bar",
+        "context": 8960,
+        "offset": 25430,
+        "records": 1,
+        "bytes": 72,
+        "sha256": "fc3e2855e4b8fda8364c55ba5276d85f6682a06a067b12a976ca377b7233e103"
+      },
+      {
+        "id": 395,
+        "title": "The Experimental Tools",
+        "context": 395,
+        "offset": 25557,
+        "records": 1,
+        "bytes": 110,
+        "sha256": "1d988ee2fa9df536ae7ad981331671a0f5f5799c219f403dd0a0af66f121d9a7"
+      },
+      {
+        "id": 396,
+        "title": "Ant Info",
+        "context": 396,
+        "offset": 25733,
+        "records": 1,
+        "bytes": 212,
+        "sha256": "1978775b99a63df53734085cc88aad5099f09e3c9692ccdfc76ec0e410c6c1b1"
+      },
+      {
+        "id": 397,
+        "title": "Barriers",
+        "context": 397,
+        "offset": 25933,
+        "records": 1,
+        "bytes": 288,
+        "sha256": "23cb116174ed7e88ae872c09ed3025090d93bdda657d3c0980110f0abf858428"
+      },
+      {
+        "id": 398,
+        "title": "Dig/Fill",
+        "context": 398,
+        "offset": 26163,
+        "records": 1,
+        "bytes": 376,
+        "sha256": "10df60459278748383033957224f9ab7bcb93152f5b772c381261247d9b0a72f"
+      },
+      {
+        "id": 399,
+        "title": "Add Ants",
+        "context": 399,
+        "offset": 26447,
+        "records": 1,
+        "bytes": 153,
+        "sha256": "85c3e9a4722f1a6472eaa2fd0148b0a03810679c0c885db8d7e61ea379af608e"
+      },
+      {
+        "id": 400,
+        "title": "Add Food",
+        "context": 400,
+        "offset": 26636,
+        "records": 1,
+        "bytes": 128,
+        "sha256": "bf0a7bdae564244540ca6ce0596a4d007f206c9ecfba9ae24cbf0bbc63e39f59"
+      },
+      {
+        "id": 401,
+        "title": "Drop Trails",
+        "context": 401,
+        "offset": 26796,
+        "records": 1,
+        "bytes": 186,
+        "sha256": "a9e2b65895a2d302e8403516d908f540d54906b32131c43a0f6ec245f705ddde"
+      },
+      {
+        "id": 402,
+        "title": "Insecticide",
+        "context": 402,
+        "offset": 26966,
+        "records": 1,
+        "bytes": 137,
+        "sha256": "db86460c004efeeb863750ceb4203e2ccfca1e7df4ca030877a30f71fa127bf6"
+      },
+      {
+        "id": 403,
+        "title": "Types Of Games",
+        "context": 403,
+        "offset": 27120,
+        "records": 1,
+        "bytes": 64,
+        "sha256": "07270de878c66a2c6926e357430a3945f7fad5061f56a3df64174108b425572e"
+      },
+      {
+        "id": 404,
+        "title": "Quick Game",
+        "context": 404,
+        "offset": 27248,
+        "records": 1,
+        "bytes": 578,
+        "sha256": "c9b56bdcf98aeb464595992ba7b99f45310b96bad95d80b35b844fa2ee7d1a24"
+      },
+      {
+        "id": 405,
+        "title": "Full Game",
+        "context": 405,
+        "offset": 27629,
+        "records": 2,
+        "bytes": 1500,
+        "sha256": "503a8a5ebc6c9a76ac50e59fa3d1d009690997051b71ac187bd71d42e9fb2cc4"
+      },
+      {
+        "id": 406,
+        "title": "Experimental Game",
+        "context": 406,
+        "offset": 28557,
+        "records": 1,
+        "bytes": 482,
+        "sha256": "81af003899994da7e8ee79f45ee4175e0691af7f546c3fec20e3d8a93d239c78"
+      },
+      {
+        "id": 407,
+        "title": "Types Of Ants",
+        "context": 407,
+        "offset": 28929,
+        "records": 1,
+        "bytes": 95,
+        "sha256": "3f78155c311b0cb2a0a6559f2e382ef30629820d631f0a7e947af068a87f0e51"
+      },
+      {
+        "id": 408,
+        "title": "Caste And Brood",
+        "context": 408,
+        "offset": 29105,
+        "records": 1,
+        "bytes": 683,
+        "sha256": "6685906f4a7725d2040f78e8fd1f1bde6d9f544b9757740b929ee36366d2af26"
+      },
+      {
+        "id": 409,
+        "title": "Workers",
+        "context": 409,
+        "offset": 29539,
+        "records": 1,
+        "bytes": 448,
+        "sha256": "e63d3fc461bb7ec713ccd0f4c21e7b100c29bac48ac2bd5249ee69880b3de10b"
+      },
+      {
+        "id": 410,
+        "title": "Soldiers",
+        "context": 410,
+        "offset": 29879,
+        "records": 1,
+        "bytes": 597,
+        "sha256": "cab1570e8924b93b290c81fb20c73b3a294187f4cefc03c6401291d09aa61113"
+      },
+      {
+        "id": 411,
+        "title": "Queens",
+        "context": 411,
+        "offset": 30317,
+        "records": 1,
+        "bytes": 437,
+        "sha256": "0fa6e421b506f649697889527738e31323390a9a9943c6d44f4aa69540d52dc5"
+      },
+      {
+        "id": 412,
+        "title": "New Queens",
+        "context": 412,
+        "offset": 30673,
+        "records": 1,
+        "bytes": 439,
+        "sha256": "5c21370feb053d0b10e98f09d4d53fbabbef84f32cdb3651838aeeb1c7e679e1"
+      },
+      {
+        "id": 413,
+        "title": "Males",
+        "context": 413,
+        "offset": 31015,
+        "records": 1,
+        "bytes": 252,
+        "sha256": "45bb759d1af00c553c80359a05db0c2a40b2be7816853f9f00508c0715898625"
+      },
+      {
+        "id": 414,
+        "title": "Brood",
+        "context": 414,
+        "offset": 31250,
+        "records": 1,
+        "bytes": 165,
+        "sha256": "315f8cc8b1394dc7a8c224869a4e6d46592f93f3a2fcf0873906f9a6ccf9ec0c"
+      },
+      {
+        "id": 415,
+        "title": "Foraging",
+        "context": 415,
+        "offset": 31522,
+        "records": 1,
+        "bytes": 449,
+        "sha256": "ba0dad66f25bea811666b16c41eba9d900d40466a9ad59fa5a692f86870a8fc4"
+      },
+      {
+        "id": 416,
+        "title": "Ant Behavior",
+        "context": 416,
+        "offset": 31851,
+        "records": 1,
+        "bytes": 80,
+        "sha256": "521df4db636716fdd8f275ab6ca8a2c550bdae614c59bf264c0d9eab03522db8"
+      },
+      {
+        "id": 417,
+        "title": "Nursing",
+        "context": 417,
+        "offset": 32003,
+        "records": 1,
+        "bytes": 438,
+        "sha256": "03585d0a765a023b4542c89453186ab540bfe79f412d9782b9083ebd40eaff79"
+      },
+      {
+        "id": 418,
+        "title": "Digging",
+        "context": 418,
+        "offset": 32316,
+        "records": 1,
+        "bytes": 502,
+        "sha256": "619248e4cd1a1a2b90e5b469dd4a56d0beefe9fd59233b4e5e05c49097f924e3"
+      },
+      {
+        "id": 419,
+        "title": "Recruited Ants",
+        "context": 419,
+        "offset": 32668,
+        "records": 1,
+        "bytes": 253,
+        "sha256": "67bb01cd3dbaff0258816964d5d81ba7d077cb6496487632c5002b1ff4e61b0c"
+      },
+      {
+        "id": 420,
+        "title": "Alarmed Ants",
+        "context": 420,
+        "offset": 32886,
+        "records": 1,
+        "bytes": 363,
+        "sha256": "1dc08f7cb31ee39548d9aa75602578d0b42c4c27cedb322eae450db44dcc26fe"
+      },
+      {
+        "id": 421,
+        "title": "General Info",
+        "context": 421,
+        "offset": 33148,
+        "records": 1,
+        "bytes": 516,
+        "sha256": "e88a3b780a376e55bca2da2cc688f83c29a7602fe71499fb9600a1a9207d5122"
+      },
+      {
+        "id": 422,
+        "title": "Food And Energy",
+        "context": 422,
+        "offset": 33511,
+        "records": 1,
+        "bytes": 119,
+        "sha256": "65e1fbdb9bbe54312e52f794312dfd31872496e38934083ae087535e9e5d20a7"
+      },
+      {
+        "id": 423,
+        "title": "Stuff You Find",
+        "context": 423,
+        "offset": 33682,
+        "records": 2,
+        "bytes": 1303,
+        "sha256": "6a0fbc2e54c7d4b4b8c65ac20420bf5a1eff09c036eb3b962c17ac5f474660c3"
+      },
+      {
+        "id": 424,
+        "title": "Stuff You Steal",
+        "context": 424,
+        "offset": 34505,
+        "records": 1,
+        "bytes": 159,
+        "sha256": "c42b9666a2dffb60540d6abe312e9e811e0b8615d8700776ade34ad7e6e2edc3"
+      },
+      {
+        "id": 425,
+        "title": "Stuff You Kill",
+        "context": 425,
+        "offset": 34694,
+        "records": 1,
+        "bytes": 185,
+        "sha256": "ea73c81542fef6642078946cce4e53dbd7f45f64cde4b0c6c970798273968c47"
+      },
+      {
+        "id": 426,
+        "title": "Stuff You Get From Other Ants",
+        "context": 426,
+        "offset": 34899,
+        "records": 1,
+        "bytes": 891,
+        "sha256": "11ae434908222ff7dc0df03c978f98e01836e5bcfd471572fa12052d33e44586"
+      },
+      {
+        "id": 427,
+        "title": "Scents And  Chemical Communication",
+        "context": 427,
+        "offset": 35443,
+        "records": 1,
+        "bytes": 114,
+        "sha256": "502720de00a7a91d6abb3319c2e281486d3e19ed147564e13de6f0d9b4e5faf1"
+      },
+      {
+        "id": 428,
+        "title": "General Info",
+        "context": 428,
+        "offset": 35595,
+        "records": 1,
+        "bytes": 580,
+        "sha256": "e9f59a5a9c078f1ff47be84a8ef7a93d0b632b42fd4a93562a5a09ac3d558fe1"
+      },
+      {
+        "id": 429,
+        "title": "Nest Markers",
+        "context": 429,
+        "offset": 36029,
+        "records": 1,
+        "bytes": 297,
+        "sha256": "5b22616f3c9591f6e5eb174544124f476e042cb0aaece46d8c54fca6c320a50b"
+      },
+      {
+        "id": 430,
+        "title": "Trail Markers",
+        "context": 430,
+        "offset": 36266,
+        "records": 1,
+        "bytes": 493,
+        "sha256": "8f065d9bdcb471fd7597ea7e6488d7491123b3e1bfd1a3f50dddff80ea546fba"
+      },
+      {
+        "id": 431,
+        "title": "Alarm Scents",
+        "context": 431,
+        "offset": 36622,
+        "records": 1,
+        "bytes": 386,
+        "sha256": "d4aef2177ed0a7013b8047bab05037cbe45096a33a430509311b7cfa2878d16b"
+      },
+      {
+        "id": 432,
+        "title": "Recruitment",
+        "context": 432,
+        "offset": 36914,
+        "records": 1,
+        "bytes": 521,
+        "sha256": "1ebe7738d3cecd15375b3b239160e6725b1e1f4d99f489896498fbbe13bca6a4"
+      },
+      {
+        "id": 433,
+        "title": "Enemies And Danger",
+        "context": 433,
+        "offset": 37279,
+        "records": 1,
+        "bytes": 90,
+        "sha256": "d958c77e724b798ec28af0355500c851ac5f989479930cbfdd5789ace52b717a"
+      },
+      {
+        "id": 434,
+        "title": "The Red Ants",
+        "context": 434,
+        "offset": 37446,
+        "records": 1,
+        "bytes": 712,
+        "sha256": "0cd5dbfb65cfaf5fc9d84734b9afc75f2c8a4ecac26f863b3dfc039806308efe"
+      },
+      {
+        "id": 435,
+        "title": "Spiders",
+        "context": 435,
+        "offset": 37926,
+        "records": 1,
+        "bytes": 426,
+        "sha256": "542145a9d750d5ddf41a00515a21b4342e045b62003df6c84afc0c5fefc64fcd"
+      },
+      {
+        "id": 436,
+        "title": "Ant Lions",
+        "context": 436,
+        "offset": 38266,
+        "records": 1,
+        "bytes": 374,
+        "sha256": "79a0e13f75f1dd7d38ec0c284be029d702c14b0864c578411c51ea810814b2c1"
+      },
+      {
+        "id": 437,
+        "title": "Humans",
+        "context": 437,
+        "offset": 38567,
+        "records": 2,
+        "bytes": 1063,
+        "sha256": "260115a1cb39bac3777b72e5bf769e2ec68ae7206940aace3cf7279ed85d6f5c"
+      },
+      {
+        "id": 438,
+        "title": "Insecticide",
+        "context": 438,
+        "offset": 39295,
+        "records": 1,
+        "bytes": 283,
+        "sha256": "e2ea87221612c5369a93c7fb75ba33545307a4aa3f16b15691495f225c22d202"
+      },
+      {
+        "id": 439,
+        "title": "Rain",
+        "context": 439,
+        "offset": 39522,
+        "records": 1,
+        "bytes": 182,
+        "sha256": "3facc926feebd63a262a88127953277f75098372dde635adcfb1c33cd1361b1c"
+      },
+      {
+        "id": 440,
+        "title": "The Yellow Ant",
+        "context": 440,
+        "offset": 39714,
+        "records": 1,
+        "bytes": 147,
+        "sha256": "764ed96eaf8f1058ef1be2f58bf92b931ba8c4038232523b4715ec512b3de224"
+      },
+      {
+        "id": 441,
+        "title": "General Info",
+        "context": 441,
+        "offset": 39864,
+        "records": 2,
+        "bytes": 1392,
+        "sha256": "1ffc297ea9ab2b64addb5057ce388c6115c56d97771416332db7687d758ffaa9"
+      },
+      {
+        "id": 442,
+        "title": "Things To Do With The Yellow Ant",
+        "context": 442,
+        "offset": 40724,
+        "records": 1,
+        "bytes": 415,
+        "sha256": "12c52e006c3e7845fc88518ed78525d71f00402d1d0d3282260e6980b488f062"
+      },
+      {
+        "id": 443,
+        "title": "Food, Health, Energy",
+        "context": 443,
+        "offset": 41042,
+        "records": 2,
+        "bytes": 1540,
+        "sha256": "5d27b1b39e9aadf084b1c006ee4a968254dbc059fd187f85fc3de0d88746fc3c"
+      },
+      {
+        "id": 444,
+        "title": "Doing Things With The Yellow Ant",
+        "context": 444,
+        "offset": 42046,
+        "records": 1,
+        "bytes": 203,
+        "sha256": "4fee6c633c1e15ee7e7572d1f26052130563c1a47f03f31831f1c5895f2d5dde"
+      },
+      {
+        "id": 445,
+        "title": "Becoming The Center Of Attention",
+        "context": 445,
+        "offset": 42247,
+        "records": 1,
+        "bytes": 113,
+        "sha256": "018ad806129b36b36377e81c002b7963c2394dec66e3fc8017adb91b6585cd73"
+      },
+      {
+        "id": 446,
+        "title": "Moving",
+        "context": 446,
+        "offset": 42382,
+        "records": 1,
+        "bytes": 514,
+        "sha256": "d33eaaf1802706756ecf0f697a895dd20fd2a3df7e47c15e1edec720835153c2"
+      },
+      {
+        "id": 447,
+        "title": "Digging",
+        "context": 447,
+        "offset": 42773,
+        "records": 1,
+        "bytes": 192,
+        "sha256": "f84b73bcb04f12b3742b69b8eee4fdb673a6a564e0dd0f893d8f884c61c0c917"
+      },
+      {
+        "id": 448,
+        "title": "Picking Up And Putting Down",
+        "context": 448,
+        "offset": 42944,
+        "records": 1,
+        "bytes": 333,
+        "sha256": "24586e9361cc0641893b3c555fbb9b62d943b232a0ed475f74a594cb4801989b"
+      },
+      {
+        "id": 449,
+        "title": "Recruiting/Releasing",
+        "context": 449,
+        "offset": 43216,
+        "records": 1,
+        "bytes": 788,
+        "sha256": "137e9eb1dc55ddb994a99086b88316dc6a3bdfb5bfebe22d56ceecb132845c48"
+      },
+      {
+        "id": 450,
+        "title": "Exchanging",
+        "context": 450,
+        "offset": 43689,
+        "records": 1,
+        "bytes": 487,
+        "sha256": "9d5c6d421e2d00cff888890460ff16ff53a8929764d3182da3c8fe67ad67ea04"
+      },
+      {
+        "id": 451,
+        "title": "Setting The Alarm",
+        "context": 451,
+        "offset": 43999,
+        "records": 1,
+        "bytes": 712,
+        "sha256": "0335f7d55406d84fa3a85bb5cea451760eda79e42f6573e0961e48531610e20b"
+      },
+      {
+        "id": 452,
+        "title": "Getting Help",
+        "context": 452,
+        "offset": 44479,
+        "records": 1,
+        "bytes": 252,
+        "sha256": "6a35d9663b8aad4ad63d920668a98845121d7c1db573f77e879d26d09a98f1f1"
+      },
+      {
+        "id": 453,
+        "title": "Fighting",
+        "context": 453,
+        "offset": 44681,
+        "records": 1,
+        "bytes": 225,
+        "sha256": "56df864e930d145f338602e5e94b72ba64b6478cfad950ca1eb21714db0ed847"
+      },
+      {
+        "id": 454,
+        "title": "Death And Rebirth",
+        "context": 454,
+        "offset": 44873,
+        "records": 1,
+        "bytes": 498,
+        "sha256": "07243bf7fcc45559b9b31396ec405fca475fea1fc55b3a3c8c58f8e965e3d6fe"
+      },
+      {
+        "id": 455,
+        "title": "Queen Info",
+        "context": 455,
+        "offset": 45234,
+        "records": 1,
+        "bytes": 18,
+        "sha256": "25dad7978b73debdec349d47a636b36a4ecabe2efe96b2589c526a187f8edd94"
+      },
+      {
+        "id": 456,
+        "title": "Male Info",
+        "context": 456,
+        "offset": 45340,
+        "records": 1,
+        "bytes": 17,
+        "sha256": "a5a5979b9982bd7e6fb220eaa9c1db58737fadb42d40245f49887da4bed74a9d"
+      },
+      {
+        "id": 457,
+        "title": "New Queen Info",
+        "context": 457,
+        "offset": 45452,
+        "records": 1,
+        "bytes": 22,
+        "sha256": "4936509b9bf30ace761a978cb2547de9bea7a479a1a0eb3e1dae8c0ec5b7fad2"
+      },
+      {
+        "id": 458,
+        "title": "Soldier Info",
+        "context": 458,
+        "offset": 45562,
+        "records": 1,
+        "bytes": 20,
+        "sha256": "938aeb19d13688261e10d1b47459aa5d0b3c61d3569ad3744c9fb1db95797de7"
+      },
+      {
+        "id": 459,
+        "title": "Worker Info",
+        "context": 459,
+        "offset": 45668,
+        "records": 1,
+        "bytes": 19,
+        "sha256": "789f9b8345e244a39b6d3863ff65a3fc427832656e0a7297f5fefdede93fa4e0"
+      },
+      {
+        "id": 460,
+        "title": "New Egg Info",
+        "context": 460,
+        "offset": 45784,
+        "records": 1,
+        "bytes": 20,
+        "sha256": "7fe93f9f419943b2dd0886ec95a25fb33d9618f262a3c1c5f8eba1ced35d94bb"
+      },
+      {
+        "id": 461,
+        "title": "Egg Info",
+        "context": 461,
+        "offset": 45898,
+        "records": 1,
+        "bytes": 16,
+        "sha256": "8312f3e8f0c8b33e39bcacd804b9d00612e3a281202c3fe2d4c4feb815bcbd43"
+      },
+      {
+        "id": 462,
+        "title": "1st Instar Info",
+        "context": 462,
+        "offset": 46008,
+        "records": 1,
+        "bytes": 23,
+        "sha256": "e67ca800bd629719cdafb907337fec285a009bcc8566e993d89e714a508a612f"
+      },
+      {
+        "id": 463,
+        "title": "2nd Instar Info",
+        "context": 463,
+        "offset": 46122,
+        "records": 1,
+        "bytes": 23,
+        "sha256": "c8438c9f16f0a86fc27ba42b9f6b21f93139c97fd266f90199810567132bff00"
+      },
+      {
+        "id": 464,
+        "title": "3rd Instar Info",
+        "context": 464,
+        "offset": 46236,
+        "records": 1,
+        "bytes": 23,
+        "sha256": "f8981eb72ab03c2deab0f958cc45d07a16ff9ab23949423db69869b0a5ea82a6"
+      },
+      {
+        "id": 465,
+        "title": "Pupae Info",
+        "context": 465,
+        "offset": 46350,
+        "records": 1,
+        "bytes": 18,
+        "sha256": "299b6f43c666dcb84d107a5947b357ae06b8f3d8f85ad58e8b41916faf42a0fe"
+      },
+      {
+        "id": 466,
+        "title": "Hatching Pupae Info",
+        "context": 466,
+        "offset": 46460,
+        "records": 1,
+        "bytes": 24,
+        "sha256": "e97a278a2f66388d9c64604b5b7f33b48d1a7bb75e05f1fcbcd9eb81a5d1f098"
+      },
+      {
+        "id": 467,
+        "title": "Strategies",
+        "context": 467,
+        "offset": 46570,
+        "records": 1,
+        "bytes": 74,
+        "sha256": "e7b985e0cd3c385e439ac7002495f24c7a6f12df314e353be173cd909c4fc08e"
+      },
+      {
+        "id": 468,
+        "title": "Quick And Full Game Strategies",
+        "context": 468,
+        "offset": 46686,
+        "records": 1,
+        "bytes": 115,
+        "sha256": "015977053b4ddba0b7bd823995ed8f5148b452ce729b4630bbe0b5d95b76eb4d"
+      },
+      {
+        "id": 469,
+        "title": "Experimental Strategies",
+        "context": 469,
+        "offset": 46816,
+        "records": 1,
+        "bytes": 122,
+        "sha256": "56b2491734371631e0c0e47a9bc6b02daff5c468bf35e5abdc0c73671afea14e"
+      },
+      {
+        "id": 470,
+        "title": "The Object Of The Quick Game",
+        "context": 470,
+        "offset": 46948,
+        "records": 1,
+        "bytes": 175,
+        "sha256": "7f18a4fa30d3503851f83c1ac2369abd2031a74fdbae6d805522b20f93155bc9"
+      },
+      {
+        "id": 471,
+        "title": "The Object Of The Full Game",
+        "context": 471,
+        "offset": 47119,
+        "records": 1,
+        "bytes": 219,
+        "sha256": "8f874e50df992b108285756ab8e16d84601f22d6c79fc0828b9741b1985dc87a"
+      },
+      {
+        "id": 472,
+        "title": "Battles",
+        "context": 472,
+        "offset": 47304,
+        "records": 1,
+        "bytes": 297,
+        "sha256": "58b9232ed8cc7d99afd6267405e8797b31a26a4e549710be6dee3745d4fa233d"
+      },
+      {
+        "id": 473,
+        "title": "Basic Strategies",
+        "context": 473,
+        "offset": 47554,
+        "records": 1,
+        "bytes": 329,
+        "sha256": "fe6017caed5667053067c90ab50b8e775733c089889ea80c8da73c0acd0dfa8e"
+      },
+      {
+        "id": 474,
+        "title": "Food",
+        "context": 474,
+        "offset": 47836,
+        "records": 1,
+        "bytes": 201,
+        "sha256": "611b51c67afa49b19fb7a5b860c9c150e7d749836f799096122f42da690890f6"
+      },
+      {
+        "id": 475,
+        "title": "Quick Game",
+        "context": 475,
+        "offset": 48019,
+        "records": 1,
+        "bytes": 211,
+        "sha256": "6434ada3e76c8c486581ef5d770bd55bad3049c882a10456bfcdf28d150aa9d9"
+      },
+      {
+        "id": 476,
+        "title": "Recruiting For Food",
+        "context": 476,
+        "offset": 48220,
+        "records": 1,
+        "bytes": 113,
+        "sha256": "60dd402fd3702d6511b035541319557fa4801c14e3d63de7d0c2f351be2a6a92"
+      },
+      {
+        "id": 477,
+        "title": "Protecting Food",
+        "context": 477,
+        "offset": 48352,
+        "records": 1,
+        "bytes": 89,
+        "sha256": "65e9fc6ae24ea7f837f8cb1aeba30b4cda2ac3fed9a2e6ec5802b8f022abb741"
+      },
+      {
+        "id": 478,
+        "title": "Food And The Red Ants",
+        "context": 478,
+        "offset": 48483,
+        "records": 1,
+        "bytes": 306,
+        "sha256": "21a6539f83bd99cbc2a2ea5650db8764c6e373ec97117463fc1a38810ac1b859"
+      },
+      {
+        "id": 479,
+        "title": "The Spider And The Red Ants",
+        "context": 479,
+        "offset": 48736,
+        "records": 1,
+        "bytes": 71,
+        "sha256": "5220084b96acb89b2c4c087d14fcd8da97322241edeaae9f603a117e50838947"
+      },
+      {
+        "id": 480,
+        "title": "The Red Ant Nest",
+        "context": 480,
+        "offset": 48849,
+        "records": 1,
+        "bytes": 125,
+        "sha256": "7f52d2fb2700a147af989f1ebfb5e9cfdf681377ef14806ce32478db86578367"
+      },
+      {
+        "id": 481,
+        "title": "Preparing For Battle",
+        "context": 481,
+        "offset": 49003,
+        "records": 1,
+        "bytes": 125,
+        "sha256": "40318f953ff4103aca3bcb3462d6fd4322035274fe4fbb04b8d625bc742ebfb8"
+      },
+      {
+        "id": 482,
+        "title": "The Yellow Ant Type",
+        "context": 482,
+        "offset": 49177,
+        "records": 1,
+        "bytes": 101,
+        "sha256": "0e44f3af59e860cf449c30e4d492383428007e65fba846d41861d8f14981e43a"
+      },
+      {
+        "id": 483,
+        "title": "The Yellow Ant's  Health Warning",
+        "context": 483,
+        "offset": 49315,
+        "records": 1,
+        "bytes": 149,
+        "sha256": "040dcf27f62671d12d29c389cda38360fe0e88aa80a193bd50ac1c3d8d52d408"
+      },
+      {
+        "id": 484,
+        "title": "The Red Terminator",
+        "context": 484,
+        "offset": 49471,
+        "records": 1,
+        "bytes": 221,
+        "sha256": "0f1ad641831bfe5b1f06f9a2a5f4db7016906ba68c537ac860427c8393abf42a"
+      },
+      {
+        "id": 485,
+        "title": "Digging In The Red Nest",
+        "context": 485,
+        "offset": 49662,
+        "records": 1,
+        "bytes": 141,
+        "sha256": "cc2a3a97e2beafda9d51c29781ad72805d9aa2cce0cea40cd413a7a8f4e18ffa"
+      },
+      {
+        "id": 486,
+        "title": "New Colonies",
+        "context": 486,
+        "offset": 49820,
+        "records": 1,
+        "bytes": 399,
+        "sha256": "07aeb4c98e0669bd88922750e6c490c1834f26c0128c67910f59057ded15e9a9"
+      },
+      {
+        "id": 487,
+        "title": "Sacrificing A Colony",
+        "context": 487,
+        "offset": 50111,
+        "records": 1,
+        "bytes": 242,
+        "sha256": "976d8ae1c1e1a95e47c457b7f323f8eb76562cc39d52465c59c68e30a6922dae"
+      },
+      {
+        "id": 488,
+        "title": "The Object Of The Game",
+        "context": 488,
+        "offset": 50333,
+        "records": 1,
+        "bytes": 143,
+        "sha256": "68eb2b6423c404a198d9074a4e363f524f890bae93c2f3d3c7e0029a9f61be7e"
+      },
+      {
+        "id": 489,
+        "title": "Advantages Of Electronic Ants",
+        "context": 489,
+        "offset": 50487,
+        "records": 1,
+        "bytes": 140,
+        "sha256": "fa3cd12b977c79b089c69ffe747f6a96387af1fe22be4a59c64cdb728d73f9e9"
+      },
+      {
+        "id": 490,
+        "title": "Things To Do In Experimental Games",
+        "context": 490,
+        "offset": 50637,
+        "records": 1,
+        "bytes": 138,
+        "sha256": "8c45f5d235cb4bc03cb55dd8e73302ebae0cb3d456c4d562959a8927f2690752"
+      },
+      {
+        "id": 491,
+        "title": "Chemical Testing",
+        "context": 491,
+        "offset": 50787,
+        "records": 1,
+        "bytes": 376,
+        "sha256": "abe67df401783071a3e921ccfa35928879c66289ee6b3cd1f49951baed576070"
+      },
+      {
+        "id": 492,
+        "title": "Running Mazes",
+        "context": 492,
+        "offset": 51085,
+        "records": 1,
+        "bytes": 152,
+        "sha256": "542e1ca3e3b461e3412cec2b0ae9e3a21dd9020fda347f0022518d4e1b9370ca"
+      },
+      {
+        "id": 493,
+        "title": "Gladiator Battles",
+        "context": 493,
+        "offset": 51261,
+        "records": 1,
+        "bytes": 292,
+        "sha256": "96b22698cbd00e8a088085ea3a485e397c6437f19f5c961de3e79e9cde1b7a65"
+      },
+      {
+        "id": 494,
+        "title": "General Yuckiness",
+        "context": 494,
+        "offset": 51536,
+        "records": 1,
+        "bytes": 255,
+        "sha256": "757017b816928499691a89ac68cc0b3a5d5f8721b4b0ef7dad1f609a5bf85822"
+      },
+      {
+        "id": 495,
+        "title": "See Your Name In Ants",
+        "context": 495,
+        "offset": 51789,
+        "records": 1,
+        "bytes": 84,
+        "sha256": "b914c112dae40a4f4bbc40697c81d5ccdbaa066138ec1c57a3d8b65536c63713"
+      },
+      {
+        "id": 6144,
+        "title": "Status Window",
+        "context": 6144,
+        "offset": 51917,
+        "records": 1,
+        "bytes": 85,
+        "sha256": "b62fba6af5036dc0e27f5da452e4ab1dff1e91ab32ee51db81307a482679b7bc"
+      },
+      {
+        "id": 497,
+        "title": "General Info",
+        "context": 497,
+        "offset": 52056,
+        "records": 1,
+        "bytes": 482,
+        "sha256": "1387dfc6a54474845984fe19e057e65c2450b6a5c855aca8213fe7ab4ef02b71"
+      },
+      {
+        "id": 498,
+        "title": "Colony Ratings",
+        "context": 498,
+        "offset": 52393,
+        "records": 1,
+        "bytes": 74,
+        "sha256": "c2e50b843d4b751f63f7ecfea836c159cef7e8471737f70435281c8315f5ba51"
+      },
+      {
+        "id": 499,
+        "title": "Universe Ratings",
+        "context": 499,
+        "offset": 52531,
+        "records": 1,
+        "bytes": 85,
+        "sha256": "de699af2e80ede5bf3fd4ff1b93c5217fcf5105e0388bcfb31d195f246aa6308"
+      },
+      {
+        "id": 1280,
+        "title": "Information Window",
+        "context": 1280,
+        "offset": 52671,
+        "records": 1,
+        "bytes": 108,
+        "sha256": "393e31cbc455cbe589d0982bc662bc9897b66d09d12e1f137f0d5b74f9feaf99"
+      },
+      {
+        "id": 501,
+        "title": "Overall Score",
+        "context": 501,
+        "offset": 52844,
+        "records": 1,
+        "bytes": 396,
+        "sha256": "1863dc8a239431bb7499fcb1178980c86b64cf9e6fab40707bb5ddee7a07ce12"
+      },
+      {
+        "id": 502,
+        "title": "Colony Health",
+        "context": 502,
+        "offset": 53211,
+        "records": 1,
+        "bytes": 90,
+        "sha256": "c160c9557a26cf0f33eb6e2e4b646adbaf7ebf6ab73267647702d109093236e9"
+      },
+      {
+        "id": 503,
+        "title": "Foraging",
+        "context": 503,
+        "offset": 53347,
+        "records": 1,
+        "bytes": 210,
+        "sha256": "0c8704870b3619bb37d377ca13110986c9a2e79c7255ccd147f939c55b352d89"
+      },
+      {
+        "id": 504,
+        "title": "Eggs Hatched",
+        "context": 504,
+        "offset": 53531,
+        "records": 1,
+        "bytes": 180,
+        "sha256": "865f628999e893fa622e801f706a0f811606be6f76bd16c2246befefa3483f89"
+      },
+      {
+        "id": 505,
+        "title": "Fights Won",
+        "context": 505,
+        "offset": 53704,
+        "records": 1,
+        "bytes": 113,
+        "sha256": "df5573cb909a29cf2134156e68884dba3e46ea875d70757b6229bd8c31b76122"
+      },
+      {
+        "id": 506,
+        "title": "Colonies Started",
+        "context": 506,
+        "offset": 53839,
+        "records": 1,
+        "bytes": 148,
+        "sha256": "655fd8602b8789125f786f34637ac91bfd05069236ccd6966ae3bcf111d10810"
+      },
+      {
+        "id": 507,
+        "title": "Colonies Held",
+        "context": 507,
+        "offset": 53987,
+        "records": 1,
+        "bytes": 77,
+        "sha256": "7885ff5fa9769bf7edf8690224d31a7da58d45c679171fbae2e64942720a5c26"
+      },
+      {
+        "id": 508,
+        "title": "Yard Filled",
+        "context": 508,
+        "offset": 54107,
+        "records": 1,
+        "bytes": 101,
+        "sha256": "79a08f78b2bdcf1647beed4c0b5ee97ea17bea92e8959f1582be6e0ded50242d"
+      },
+      {
+        "id": 509,
+        "title": "House Filled",
+        "context": 509,
+        "offset": 54233,
+        "records": 1,
+        "bytes": 104,
+        "sha256": "1227eb81edc7b5e716f00ed3e3224c8f41937392928ccf11b040a5ddab57b4cd"
+      },
+      {
+        "id": 510,
+        "title": "Credits",
+        "context": 510,
+        "offset": 54360,
+        "records": 1,
+        "bytes": 131,
+        "sha256": "7b824bef3994794e99985fedf4c800dccf4c9b343029b59984e7ef6b5bcd3e89"
+      },
+      {
+        "id": 511,
+        "title": "The Program",
+        "context": 511,
+        "offset": 54567,
+        "records": 1,
+        "bytes": 823,
+        "sha256": "8559a8a4638e2ee196f21d1025f1c1c3c6a24cb39be3d0f544cb29a084668bd2"
+      },
+      {
+        "id": 784,
+        "title": "The Package",
+        "context": 784,
+        "offset": 55150,
+        "records": 1,
+        "bytes": 129,
+        "sha256": "becb93257b2f6e4945a4141be697fd1bc9420a2cd998b8731fe88eb250f26b35"
+      },
+      {
+        "id": 513,
+        "title": "The Manual",
+        "context": 513,
+        "offset": 55319,
+        "records": 1,
+        "bytes": 427,
+        "sha256": "e92415feb48e1c268333119a43da2c6cf810181b69bbdcfe899a53069c7c0dac"
+      },
+      {
+        "id": 785,
+        "title": "The Support Team",
+        "context": 785,
+        "offset": 55669,
+        "records": 1,
+        "bytes": 182,
+        "sha256": "aed1d951662edd94df1922cf4f3b519156fd84b5ace80ec4796f0d39f8d8123f"
+      },
+      {
+        "id": 786,
+        "title": "Special Thanks",
+        "context": 786,
+        "offset": 55923,
+        "records": 1,
+        "bytes": 422,
+        "sha256": "09c8ff643a1039e9a72b7040c45a94f95a01823d088d573d22d7e01d3381dbc5"
+      },
+      {
+        "id": 787,
+        "title": "General Info",
+        "context": 787,
+        "offset": 56363,
+        "records": 1,
+        "bytes": 400,
+        "sha256": "d47d3f1784b5a99e18e0a145aebdc32a51b45a3762d6ad9f21fc127c7dffd38d"
+      },
+      {
+        "id": 788,
+        "title": "Information Structure",
+        "context": 788,
+        "offset": 56672,
+        "records": 1,
+        "bytes": 541,
+        "sha256": "f502175ac03033844a66fea4e7e855eb131ad8ff9c4d9e01cd36c27b6bc2af79"
+      },
+      {
+        "id": 790,
+        "title": "Title Bar",
+        "context": 790,
+        "offset": 57092,
+        "records": 1,
+        "bytes": 70,
+        "sha256": "c14bb0e54d48e75df389a289dbec0a4f5979c69683c9a3578a9bfe4f125408ba"
+      },
+      {
+        "id": 789,
+        "title": "Text Box",
+        "context": 789,
+        "offset": 57212,
+        "records": 1,
+        "bytes": 162,
+        "sha256": "5ae93a1205e6ee4914fd538952e5f77c04db99d8eabd67cfeab70828916120e2"
+      },
+      {
+        "id": 520,
+        "title": "Picture",
+        "context": 520,
+        "offset": 57387,
+        "records": 1,
+        "bytes": 315,
+        "sha256": "692c7e2818a8a33f485a0006f3435fd44d365264b4268575812d3d7ad49757f5"
+      },
+      {
+        "id": 521,
+        "title": "Button Bar",
+        "context": 521,
+        "offset": 57634,
+        "records": 1,
+        "bytes": 60,
+        "sha256": "ad2058cc86fdfab800e3e1ae024e101846a0a16c05996cb63f9c1031cc02f800"
+      },
+      {
+        "id": 522,
+        "title": "Back Button",
+        "context": 522,
+        "offset": 57764,
+        "records": 1,
+        "bytes": 76,
+        "sha256": "a83b49513c952cc9a1b3e4a181a50113f3dd29c7d8f01abcdb7f4bcb391d8af1"
+      },
+      {
+        "id": 523,
+        "title": "Previous Button",
+        "context": 523,
+        "offset": 57885,
+        "records": 1,
+        "bytes": 182,
+        "sha256": "0ff906e83f58f4372b7bf08304e2384bd365f2f45d252a0e0a979bfb367447fe"
+      },
+      {
+        "id": 524,
+        "title": "Top Button",
+        "context": 524,
+        "offset": 58069,
+        "records": 1,
+        "bytes": 66,
+        "sha256": "9a1e036a09f9b3456fb92ad5503fa1ddcbf826b3a39a191315ab882468429247"
+      },
+      {
+        "id": 4608,
+        "title": "Behavior Control Window",
+        "context": 4608,
+        "offset": 58195,
+        "records": 1,
+        "bytes": 78,
+        "sha256": "eb3104173dd873d0a0ca2d629768676c5a842ed6ab5a6de71c7f0c81e3dd5276"
+      },
+      {
+        "id": 4864,
+        "title": "Caste Control Window",
+        "context": 4864,
+        "offset": 58322,
+        "records": 1,
+        "bytes": 75,
+        "sha256": "cdfd21c959b19cf5465b585db8347a74e62cbc18cfdcd24ee94e5ccb5fa9b0e2"
+      },
+      {
+        "id": 258,
+        "title": "Map Window",
+        "context": 258,
+        "offset": 58449,
+        "records": 1,
+        "bytes": 57,
+        "sha256": "de1bfa94d5961dddef05241df9647d187d597c4914a97bc9833f2018c1babd58"
+      },
+      {
+        "id": 528,
+        "title": "General Info",
+        "context": 528,
+        "offset": 58575,
+        "records": 1,
+        "bytes": 1041,
+        "sha256": "9849a872fb197f1cb047bd92328cd1ecf8213af9febfedf8d600250615c9ba76"
+      },
+      {
+        "id": 529,
+        "title": "Auto, Manual, And Presets",
+        "context": 529,
+        "offset": 59181,
+        "records": 1,
+        "bytes": 629,
+        "sha256": "444953efd2100a389dc40f4aeddf1c235e9ba1fdb9d1b4ae5e7dff0d1f8fa2d4"
+      },
+      {
+        "id": 530,
+        "title": "Help",
+        "context": 530,
+        "offset": 59563,
+        "records": 1,
+        "bytes": 71,
+        "sha256": "1863d94cc47b21e2b9d828769f5d796fdd44d7d055b126e2955abdc801e6e9e4"
+      },
+      {
+        "id": 531,
+        "title": "General Info",
+        "context": 531,
+        "offset": 59679,
+        "records": 2,
+        "bytes": 1324,
+        "sha256": "1f0281e57ecb3fbddc412eae47986fb75cf40a5ed9c35f96ce1bb7def1232716"
+      },
+      {
+        "id": 532,
+        "title": "Auto, Manual, And Presets",
+        "context": 532,
+        "offset": 60480,
+        "records": 1,
+        "bytes": 625,
+        "sha256": "e79fd99567357cc68376dd4a21a198dc0afc7bf258589f9d414bee38b73a4c64"
+      },
+      {
+        "id": 533,
+        "title": "Help",
+        "context": 533,
+        "offset": 60846,
+        "records": 1,
+        "bytes": 79,
+        "sha256": "2b81e216ff28e244810bf4c7f31b4a4503439a3465c6f4c837a96972d5a8f76a"
+      },
+      {
+        "id": 534,
+        "title": "Introduction",
+        "context": 534,
+        "offset": 60965,
+        "records": 3,
+        "bytes": 686,
+        "sha256": "319bb667f2a571ec2924e54c30af5d77df700f3f39715a0a60e8062451ab7fbe"
+      },
+      {
+        "id": 535,
+        "title": "General Info",
+        "context": 535,
+        "offset": 61511,
+        "records": 1,
+        "bytes": 510,
+        "sha256": "fed6809b56d553caa68dfb6fe6a6d5248123993f5e7bb06913979ff1a384e006"
+      },
+      {
+        "id": 536,
+        "title": "Patch Level",
+        "context": 536,
+        "offset": 61830,
+        "records": 1,
+        "bytes": 50,
+        "sha256": "8651fb349c5f7c06793e089a4f9c337fb3449939440313c49c5c7f7bf36daddc"
+      },
+      {
+        "id": 537,
+        "title": "Yard Level",
+        "context": 537,
+        "offset": 61944,
+        "records": 1,
+        "bytes": 129,
+        "sha256": "ded6a35c0db8e4f86a0aa27ddfba6f3c437bd5e5cb4bf4aebf201b32a6bf0a8c"
+      },
+      {
+        "id": 538,
+        "title": "General Info",
+        "context": 538,
+        "offset": 62118,
+        "records": 1,
+        "bytes": 215,
+        "sha256": "b09bcb3e8f0bb992244676753c8e454fb70cfbc151dff19fea9db4b26c80badc"
+      },
+      {
+        "id": 539,
+        "title": "General Info",
+        "context": 539,
+        "offset": 62312,
+        "records": 1,
+        "bytes": 708,
+        "sha256": "a55438201ad11aa3cea5d05eed1bffc2c0466fcc942f3fa1b3333d95130bfc79"
+      },
+      {
+        "id": 540,
+        "title": "House View",
+        "context": 540,
+        "offset": 62770,
+        "records": 1,
+        "bytes": 538,
+        "sha256": "0664aa23cc7565583b5fcf95f5cc8cdf7970ff3ef6e70ef911834d0930c89eb9"
+      },
+      {
+        "id": 541,
+        "title": "Strategic View",
+        "context": 541,
+        "offset": 63182,
+        "records": 1,
+        "bytes": 284,
+        "sha256": "73e736f6cf08b1190f22feb24fba88a40a2e5725698b3cb39e7980de90ebd48e"
+      },
+      {
+        "id": 542,
+        "title": "Graphics View",
+        "context": 542,
+        "offset": 63425,
+        "records": 1,
+        "bytes": 96,
+        "sha256": "84973075b247be5225e4d86e16b9d96ce1b011382c3da244a0cbce879f73d0e2"
+      },
+      {
+        "id": 543,
+        "title": "Mating And Founding New Colonies",
+        "context": 543,
+        "offset": 63586,
+        "records": 2,
+        "bytes": 1743,
+        "sha256": "995fe62e19f1c8da296c489f32189ea0fabecc7f0458b5ea795b7c05e5938e97"
+      },
+      {
+        "id": 544,
+        "title": "General Info",
+        "context": 544,
+        "offset": 64612,
+        "records": 1,
+        "bytes": 515,
+        "sha256": "3ad747a7d067b6e239d53ec615c2be266e72605707335d115bed9ad464e247a7"
+      },
+      {
+        "id": 8706,
+        "title": "Yard View Button",
+        "context": 8706,
+        "offset": 65166,
+        "records": 1,
+        "bytes": 79,
+        "sha256": "f8e1c21a5c3080bf89cb9044ee834c364f5c72af12259aa3839d86184c750d39"
+      },
+      {
+        "id": 8709,
+        "title": "Surface View Button",
+        "context": 8709,
+        "offset": 65283,
+        "records": 1,
+        "bytes": 83,
+        "sha256": "d0072333e0088a599346d13e109589371cc14440a6eab20c208e336cef6d21ed"
+      },
+      {
+        "id": 8707,
+        "title": "Go To Black Nest Button",
+        "context": 8707,
+        "offset": 65404,
+        "records": 1,
+        "bytes": 96,
+        "sha256": "1b5cac2c3eb0bebb41504f5b7adebe0190675173f1660c0dccb64ebaa0ce1f8e"
+      },
+      {
+        "id": 8708,
+        "title": "Go To Red Nest Button",
+        "context": 8708,
+        "offset": 65548,
+        "records": 1,
+        "bytes": 90,
+        "sha256": "3edad94df3a6059f0b4ef0c3e30aab13aaa78a64acbe4afb6673fbd014b02456"
+      },
+      {
+        "id": 549,
+        "title": "Trail & Scent Buttons",
+        "context": 549,
+        "offset": 65661,
+        "records": 1,
+        "bytes": 92,
+        "sha256": "6aaf9dad97a8d62d64e63809f628ae7e9e7dea0423ff15a03989125411c621cc"
+      },
+      {
+        "id": 8716,
+        "title": "Trail Marker Buttons",
+        "context": 8716,
+        "offset": 65802,
+        "records": 1,
+        "bytes": 143,
+        "sha256": "f18424fabad35428e0accff0827549963c727294e104ce9f488e87bb896f229a"
+      },
+      {
+        "id": 8717,
+        "title": "Alarm Signal Button",
+        "context": 8717,
+        "offset": 65953,
+        "records": 1,
+        "bytes": 212,
+        "sha256": "a18400f88c835310f32cc9c5f6642638d91f4f8e7828e5cd3d0c993948ae9174"
+      },
+      {
+        "id": 8715,
+        "title": "Nest Marker Buttons",
+        "context": 8715,
+        "offset": 66123,
+        "records": 1,
+        "bytes": 105,
+        "sha256": "1ea08cb7c59b747786f40d05348df4a55803592306aa7f33d8faca7e180a3f5b"
+      },
+      {
+        "id": 8710,
+        "title": "Mini-Map",
+        "context": 8710,
+        "offset": 66250,
+        "records": 1,
+        "bytes": 149,
+        "sha256": "e7032e3f2b67a9d5e3c38e9d45565e9945f5869ad80939ddf3a00eea81862370"
+      },
+      {
+        "id": 8711,
+        "title": "Go To Spider Button",
+        "context": 8711,
+        "offset": 66418,
+        "records": 1,
+        "bytes": 84,
+        "sha256": "58c8f9e01f60919cac02c48df2fb0db4e9e354186f44f028137ba59457bc99c2"
+      },
+      {
+        "id": 8712,
+        "title": "Help Button",
+        "context": 8712,
+        "offset": 66547,
+        "records": 1,
+        "bytes": 82,
+        "sha256": "816abba36493a6cff75fd0e5a41dc9437100aa0b8dd064b38196ab7b193a7f03"
+      },
+      {
+        "id": 8713,
+        "title": "Status Window Button",
+        "context": 8713,
+        "offset": 66663,
+        "records": 1,
+        "bytes": 131,
+        "sha256": "5a14e419f8b87c4c560eca93d3a50ddc7179fe043fc2639f577b8cc9e0b2d274"
+      },
+      {
+        "id": 557,
+        "title": "Contact",
+        "context": 557,
+        "offset": 66803,
+        "records": 1,
+        "bytes": 91,
+        "sha256": "57a5f38513b26d3bc8795b01fc31ec0b81f2f16c384b6a89a8de409a4b206015"
+      },
+      {
+        "id": 558,
+        "title": "General Info",
+        "context": 558,
+        "offset": 66983,
+        "records": 1,
+        "bytes": 371,
+        "sha256": "3f01ce2e7f47943af89a06d9bdc7bdd88a533a04cab8070ff5935bc01f429bfe"
+      },
+      {
+        "id": 8962,
+        "title": "Patch Button",
+        "context": 8962,
+        "offset": 67413,
+        "records": 1,
+        "bytes": 74,
+        "sha256": "92a3a8fb96b4f70d16198af283df91d1063a7a0c5ff1f77a3bb4a3f8cc3b0558"
+      },
+      {
+        "id": 8963,
+        "title": "House Button",
+        "context": 8963,
+        "offset": 67534,
+        "records": 1,
+        "bytes": 164,
+        "sha256": "40d0f244f85b3c5b7f390ef5c024932c822630ecba46ba5c741de95411434c06"
+      },
+      {
+        "id": 8964,
+        "title": "Strategic Button",
+        "context": 8964,
+        "offset": 67721,
+        "records": 1,
+        "bytes": 79,
+        "sha256": "13efd163de864d1f62cb3a1b59d9120e5eb39e0ea93b86dd1e4073ba6bb66f37"
+      },
+      {
+        "id": 8965,
+        "title": "Graphic Button",
+        "context": 8965,
+        "offset": 67848,
+        "records": 1,
+        "bytes": 73,
+        "sha256": "b8ae805a9ecdaf0bcd758af30763309ce49cd6ac07209c0967e4def2cef8db4b"
+      },
+      {
+        "id": 563,
+        "title": "Mating Controls",
+        "context": 563,
+        "offset": 67968,
+        "records": 1,
+        "bytes": 113,
+        "sha256": "57137125c441fbfb2706177a9713f12528a1c7999f9a066d762865f24c574127"
+      },
+      {
+        "id": 8968,
+        "title": "Help Button",
+        "context": 8968,
+        "offset": 68093,
+        "records": 1,
+        "bytes": 71,
+        "sha256": "dd73b94e714f2173eca7b9be863ad350a0ad6a0dd6be13fb4d0fa89fedfa4b54"
+      },
+      {
+        "id": 565,
+        "title": "Colony Tally",
+        "context": 565,
+        "offset": 68205,
+        "records": 1,
+        "bytes": 96,
+        "sha256": "d57a3a95076ea644f27c0ac74e19229d2bfd6c5c8f917caea19ca0d0fde69ae5"
+      },
+      {
+        "id": 566,
+        "title": "User Definable Buttons",
+        "context": 566,
+        "offset": 68331,
+        "records": 2,
+        "bytes": 737,
+        "sha256": "7613619ab5428c6bc063ab2cb6aa8e614460d9e98407ba805ddfaaa3c9449040"
+      },
+      {
+        "id": 567,
+        "title": "Trail Button",
+        "context": 567,
+        "offset": 69118,
+        "records": 1,
+        "bytes": 205,
+        "sha256": "9602bfb904cc278e6b65397b0d023c00dabe93bf4b8a750d0c5f17f2ea92b5be"
+      },
+      {
+        "id": 568,
+        "title": "Mystery Button",
+        "context": 568,
+        "offset": 69303,
+        "records": 1,
+        "bytes": 87,
+        "sha256": "4663ad185f766a32921ab9dac980429907261e2fbe983e3ee12ead5f8d8976db"
+      },
+      {
+        "id": 569,
+        "title": "Game Speed  Button",
+        "context": 569,
+        "offset": 69441,
+        "records": 1,
+        "bytes": 77,
+        "sha256": "5c2819ca43b53a2ba79ea349daa3273a048f4796c664f991e369c11c559a4866"
+      },
+      {
+        "id": 570,
+        "title": "Pause Game Button",
+        "context": 570,
+        "offset": 69564,
+        "records": 1,
+        "bytes": 77,
+        "sha256": "c14ec6b31b5c951715d4d3e40a22bb41aff3c9549a7b421560b3e53ff3ee7aa5"
+      },
+      {
+        "id": 571,
+        "title": "Save Game Button",
+        "context": 571,
+        "offset": 69720,
+        "records": 1,
+        "bytes": 62,
+        "sha256": "48d75932e2b45b560cc0936a0afbc3c5cd36ea50e0470fca1a97024d05d26686"
+      },
+      {
+        "id": 572,
+        "title": "Info Window Button",
+        "context": 572,
+        "offset": 69830,
+        "records": 1,
+        "bytes": 85,
+        "sha256": "e89dd76d9668b92c791881dff0f262e9ddde874e28632bf43fb27217b90e9a25"
+      },
+      {
+        "id": 573,
+        "title": "History Window Button",
+        "context": 573,
+        "offset": 69941,
+        "records": 1,
+        "bytes": 94,
+        "sha256": "c4ffda7103f1b0ad22a7a45bce49e7754c4972c5026acf9a9ef2cd26ed584711"
+      },
+      {
+        "id": 574,
+        "title": "Caste Control Window Button",
+        "context": 574,
+        "offset": 70057,
+        "records": 1,
+        "bytes": 112,
+        "sha256": "8169bfcbf8f99d759f885193baed0c39bea02ab3961a44c1490db7372337633c"
+      },
+      {
+        "id": 575,
+        "title": "Behavior Control Window Button",
+        "context": 575,
+        "offset": 70173,
+        "records": 1,
+        "bytes": 121,
+        "sha256": "f19d326dd473fe14eb079e9a689247da2991b9a111e84a839d5c75ea6d55e691"
+      },
+      {
+        "id": 64839,
+        "title": "Goto Yellow Ant Button",
+        "context": 64839,
+        "offset": 70289,
+        "records": 1,
+        "bytes": 127,
+        "sha256": "1c4e52909bc67a373df483578de6f9ed7261ac0a97d2a552eb453f771591f330"
+      },
+      {
+        "id": 64840,
+        "title": "Bookmarks",
+        "context": 64840,
+        "offset": 70423,
+        "records": 1,
+        "bytes": 429,
+        "sha256": "8aa152d5d55f4cb45f9e88bc3ba7150135dcdfd05b0347ff250de50177da5516"
+      },
+      {
+        "id": 64841,
+        "title": "Experimental Button",
+        "context": null,
+        "offset": 70733,
+        "records": 1,
+        "bytes": 145,
+        "sha256": "6edca39e3e24bfb096c6df824e947289c69b90fb7a054dcf3add35d6dc40419c"
+      },
+      {
+        "id": 64842,
+        "title": "Bookmark Buttons",
+        "context": null,
+        "offset": 70893,
+        "records": 1,
+        "bytes": 119,
+        "sha256": "1f3ade62b8d3119a702fe6576e96506e8e337c1f25b3dc34f6a055d7abc3bad1"
+      },
+      {
+        "id": 65792,
+        "title": "The Yellow Ant",
+        "context": 65792,
+        "offset": 71072,
+        "records": 1,
+        "bytes": 118,
+        "sha256": "42a911b12deb54cd26bbfa9334cf83816f1759a496bce5e403016909062ee2d4"
+      },
+      {
+        "id": 65794,
+        "title": "Movement",
+        "context": 65794,
+        "offset": 71295,
+        "records": 1,
+        "bytes": 106,
+        "sha256": "39e17394d70f4363a32b4757e5a71e01576845ac1e4c49b85a6eb60497ae89ba"
+      },
+      {
+        "id": 65795,
+        "title": "Move Objects",
+        "context": 65795,
+        "offset": 71426,
+        "records": 1,
+        "bytes": 98,
+        "sha256": "ce0c0de956070e59508425cb69ec5a31977675c4a8c688d479b063ac63988406"
+      },
+      {
+        "id": 65796,
+        "title": "Recruit 5",
+        "context": 65796,
+        "offset": 71576,
+        "records": 1,
+        "bytes": 56,
+        "sha256": "f058529b6bf8ee2ced0b1c5250444bcb4ab247d7cf5894ecda52a8310ea36b30"
+      },
+      {
+        "id": 65797,
+        "title": "Recruit 10",
+        "context": 65797,
+        "offset": 71707,
+        "records": 1,
+        "bytes": 57,
+        "sha256": "48fef9a3fde0640d232a973d6500b319f7880ec0b0674a9d34c91953c758c8cf"
+      },
+      {
+        "id": 65798,
+        "title": "Release 1/2",
+        "context": 65798,
+        "offset": 71828,
+        "records": 1,
+        "bytes": 70,
+        "sha256": "eb55083fe43de69c58e29333e9900be9e0fb77cf50b0d665cf9e3e025f99bc04"
+      },
+      {
+        "id": 65799,
+        "title": "Release All",
+        "context": 65799,
+        "offset": 71954,
+        "records": 1,
+        "bytes": 67,
+        "sha256": "000eb35a08a5f1f7c15ff9c69454020225574a571fe6e3e3f6e93faaf642aa1d"
+      },
+      {
+        "id": 65800,
+        "title": "Exchange",
+        "context": 65800,
+        "offset": 72071,
+        "records": 1,
+        "bytes": 60,
+        "sha256": "e7590a5debc871233d53c306c0d29f661e5f374a5d294af4dba7c595bfd58d8d"
+      },
+      {
+        "id": 131328,
+        "title": "The Spider",
+        "context": 131328,
+        "offset": 72217,
+        "records": 1,
+        "bytes": 58,
+        "sha256": "946b3f1b923b1d574372e8bb6ac4718a11d2dbde9c9a8a7c4ac23e0db80415e7"
+      },
+      {
+        "id": 131330,
+        "title": "Movement",
+        "context": 131330,
+        "offset": 72400,
+        "records": 1,
+        "bytes": 94,
+        "sha256": "88e459765a8ad1c6056a4a4329daba7ff3a2e1145e06191adbc19ddf43f1fa3a"
+      },
+      {
+        "id": 131331,
+        "title": "Chase",
+        "context": 131331,
+        "offset": 72545,
+        "records": 1,
+        "bytes": 47,
+        "sha256": "a3e24b4be4584422c1bbdf289c4e9396b3f894748c742969c9cffc330288321f"
+      },
+      {
+        "id": 131332,
+        "title": "Hunt",
+        "context": 131332,
+        "offset": 72671,
+        "records": 1,
+        "bytes": 46,
+        "sha256": "4b279b21927dd8812ae969469d325853149d06966d89383d082ae026ed78c7b2"
+      },
+      {
+        "id": 131333,
+        "title": "Exchange",
+        "context": 131333,
+        "offset": 72784,
+        "records": 1,
+        "bytes": 48,
+        "sha256": "88017b0b8a117217ad2135447c7808c401a20fc66041bf902ab4564772a7d5ce"
+      },
+      {
+        "id": 196864,
+        "title": "The New Queen",
+        "context": 196864,
+        "offset": 72930,
+        "records": 1,
+        "bytes": 59,
+        "sha256": "94d04b6c83a6f6d018ce895a035f05bf04bc21783badc4fe865d3496346b43f2"
+      },
+      {
+        "id": 196866,
+        "title": "Movement",
+        "context": 196866,
+        "offset": 73089,
+        "records": 1,
+        "bytes": 102,
+        "sha256": "7a58dd8b05de1a14f9ec2d0afc7b9ad5a1fd09dbe1b578b864b252ea2c6c9a24"
+      },
+      {
+        "id": 196867,
+        "title": "Dig Hole",
+        "context": 196867,
+        "offset": 73221,
+        "records": 1,
+        "bytes": 106,
+        "sha256": "66a4929dcd18f5ec6d597ca54e9780adc2e5e8bdc5f54896c38644cc3335c439"
+      },
+      {
+        "id": 196868,
+        "title": "Start Brood",
+        "context": 196868,
+        "offset": 73372,
+        "records": 1,
+        "bytes": 88,
+        "sha256": "8223e36bf8db2820cfc861074bbfa49e4bb5b53523304f83adfc7462211b0bca"
+      }
+    ]
+  }
+}

@@ -218,7 +218,8 @@ class LiveVerificationTests(unittest.TestCase):
         self.call("oracle", *args, "--out", out / "original")
         self.call("oracle", *args, "--out", out / "canonical",
                   "--build-report", "build/current/dos/build-report.json")
-        self.call("oracle", "compare", out / "original/snapshots.jsonl", out / "canonical/snapshots.jsonl")
+        self.call("oracle", "compare", out / "original/snapshots.jsonl", out / "canonical/snapshots.jsonl",
+                  "--inputs", "controlled_external_inputs")
 
     @unittest.skipUnless(os.environ.get("SIMANT_ORACLE_ROUNDTRIP_CAPTURE"), "opt-in original DOS load check")
     def test_original_load_roundtrip(self):

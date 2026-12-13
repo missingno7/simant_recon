@@ -2476,5 +2476,2919 @@
         "DigOutBNest and DigOutRNest clamp the random walk to rows 1..62. Both GetOut routines pass literal 1. DoDigInB/R reject ny>63 and divert ny<1 to GetOut before trying the dig. These are computed arguments, never loaded, so restored coordinates cannot bypass the tests."
       ]
     }
-  ]
+  ],
+  "cross_edition": {
+    "dos_revision": "c7c0c211",
+    "windows_revision": "d2bf055d",
+    "method": "Static comparison of the cited DOS and Windows reconstructions. No new runtime observations. An edge_registry path points to an existing DOS record with the same id, including its scope and any original witnesses. The comparison covers the stated operation only. Reachability describes the DOS trigger. An unproven history does not exclude it. Purpose is inferred.",
+    "cases": [
+      {
+        "id": "S.zero",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "RandYard computes 192 seeds as (RRand(32767) - 0xc000) & 0x7fff. A zero patch seed fixes the simulation generator at zero. On a yard, InitSow always tries (0,0). Even if the first placement succeeds it writes 114, so both placements cannot finish. A house skips this search.",
+        "windows_status": "same",
+        "windows": "The same seed expression and shift register feed the same two-placement loop when TERRAINset is zero.",
+        "inferred_purpose": "INFERRED. Recreate a patch from its stored seed and place two sow bugs on bare ground.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "RandYard",
+            "line": 421,
+            "anchor": "YMapSeeds[0][i] = (RRand(0x7fff) - 0xc000) & 0x7fff;"
+          },
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "RandWorld",
+            "line": 226,
+            "anchor": "SetSRandSeed(seed);"
+          },
+          {
+            "path": "src/simulation/map_patches.c",
+            "function": "MakeHousePatch",
+            "line": 77,
+            "anchor": "InitPillar();"
+          },
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "InitPillar",
+            "line": 367,
+            "anchor": "if (TERRAINset == 0)"
+          },
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "InitSow",
+            "line": 100,
+            "anchor": "MapA[x][y] = SowTab[SowDir[i]];"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "SowTab",
+            "line": 779,
+            "anchor": "unsigned char far SowTab[8] = {"
+          },
+          {
+            "path": "src/simulation/random.c",
+            "function": "SRand1",
+            "line": 143,
+            "anchor": "xor ax, 1bf5h"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "RandYard",
+            "line": 423,
+            "anchor": "YMapSeeds[0][i] = (RRand(0x7fff) - 0xc000) & 0x7fff;"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "RandWorld",
+            "line": 228,
+            "anchor": "SetSRandSeed(seed);"
+          },
+          {
+            "path": "src/recovered/tu_simone_3100_45AC_MakeMap_23_reviewed-eaae5fd227.c",
+            "function": "MakeHousePatch",
+            "line": 69,
+            "anchor": "InitPillar();"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "InitPillar",
+            "line": 366,
+            "anchor": "if (TERRAINset == 0)"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "InitSow",
+            "line": 100,
+            "anchor": "MapA[x][y] = SowTab[SowDir[i]];"
+          },
+          {
+            "path": "src/recovered/data_23_ant_edit_state-6e2aba5aa8.c",
+            "function": "SowTab",
+            "line": 32
+          },
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "SRand1",
+            "line": 74,
+            "anchor": "xor ax, 1bf5h"
+          }
+        ],
+        "edge_registry": "evidence/semantic/execution-model/rng.json"
+      },
+      {
+        "id": "InitSow.nonzero",
+        "reachability": [
+          "excluded"
+        ],
+        "dos": "On a generated yard, searching indefinitely with a nonzero state is excluded. Failed trials advance two steps around an odd cycle. On the two long cycles at most 205 of 256 candidate cells can be covered. On the seven-state cycle no rock can cover a candidate and four pits plus one sow can cover at most five. Arbitrary supplied maps are outside this bound.",
+        "windows_status": "same",
+        "windows": "The same recurrence, successive X and Y draws, terrain test and bounds on rock and pit stamps apply. A successful placement takes a third draw for the heading.",
+        "inferred_purpose": "INFERRED. Find two bare cells after rocks and pits, before later decoration.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/random.c",
+            "function": "SRand1",
+            "line": 143,
+            "anchor": "xor ax, 1bf5h"
+          },
+          {
+            "path": "src/simulation/map_patches.c",
+            "function": "MakeYardPatch",
+            "line": 459,
+            "anchor": "InitAntLions(SRand4() + 1);"
+          },
+          {
+            "path": "src/simulation/map_patches.c",
+            "function": "AddRocks",
+            "line": 503,
+            "anchor": "n = SRand1(3) + 2;"
+          },
+          {
+            "path": "src/simulation/map_patches.c",
+            "function": "AddRock5",
+            "line": 537,
+            "anchor": "MapA[x + i][y + j] = t;"
+          },
+          {
+            "path": "src/simulation/map_patches.c",
+            "function": "AddRock3",
+            "line": 555,
+            "anchor": "MapA[x + i][y + j] = t;"
+          },
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "AddAntLion",
+            "line": 196,
+            "anchor": "if (LionIndex < LION_TRAVERSAL_LIMIT)"
+          },
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "InitSow",
+            "line": 95,
+            "anchor": "if (MapA[x][y] < 16) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "SRand1",
+            "line": 74,
+            "anchor": "xor ax, 1bf5h"
+          },
+          {
+            "path": "src/recovered/tu_simone_3100_45AC_MakeMap_23_reviewed-eaae5fd227.c",
+            "function": "MakeYardPatch",
+            "line": 442,
+            "anchor": "InitAntLions(SRand4() + 1);"
+          },
+          {
+            "path": "src/recovered/tu_simone_3100_45AC_MakeMap_23_reviewed-eaae5fd227.c",
+            "function": "AddRocks",
+            "line": 485,
+            "anchor": "n = SRand1(3) + 2;"
+          },
+          {
+            "path": "src/recovered/tu_simone_3100_45AC_MakeMap_23_reviewed-eaae5fd227.c",
+            "function": "AddRock5",
+            "line": 518,
+            "anchor": "MapA[x + i][y + j] = t;"
+          },
+          {
+            "path": "src/recovered/tu_simone_3100_45AC_MakeMap_23_reviewed-eaae5fd227.c",
+            "function": "AddRock3",
+            "line": 535,
+            "anchor": "MapA[x + i][y + j] = t;"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "AddAntLion",
+            "line": 196,
+            "anchor": "if (LionIndex < LION_TRAVERSAL_LIMIT)"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "InitSow",
+            "line": 95,
+            "anchor": "if (MapA[x][y] < 16) {"
+          }
+        ]
+      },
+      {
+        "id": "Sow.slot0",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "InitSow writes slots 2 and 1. DoSow iterates from 0 through 2, including a slot this placement loop never initializes.",
+        "windows_status": "same",
+        "windows": "Both the descending two placements and the three-slot update are present.",
+        "inferred_purpose": "INFERRED. Move the sow bugs. The intended origin of slot 0 is unknown.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "InitSow",
+            "line": 95,
+            "anchor": "if (MapA[x][y] < 16) {"
+          },
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "DoSow",
+            "line": 116,
+            "anchor": "for (i = 0; i < 3; i++) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "InitSow",
+            "line": 95,
+            "anchor": "if (MapA[x][y] < 16) {"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "DoSow",
+            "line": 116,
+            "anchor": "for (i = 0; i < 3; i++) {"
+          }
+        ]
+      },
+      {
+        "id": "GetOutB.zero",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "With zero S and a closed top cell, GetOutB decrements positive exit potential, tests for an eastward dig and tries direction 0 from row 1. North reenters the same column. The S.zero record in execution-model/rng.json includes a zero-seeded house and separate bounded retries at column 63, where no eastward dig is possible. A complete play history combining these conditions and the eventual stack state remain unproven.",
+        "windows_status": "same",
+        "windows": "The same guarded decrement, side dig and recursive north step occur under these inputs. No stack-failure result is established.",
+        "inferred_purpose": "INFERRED. Find another way out when the column has no opening.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/black_nest.c",
+            "function": "GetOutB",
+            "line": 1095,
+            "anchor": "TryMoveDirB(x, 1, SRand8());"
+          },
+          {
+            "path": "src/simulation/black_nest.c",
+            "function": "TryMoveDirB",
+            "line": 710,
+            "anchor": "return GetOutB(x);"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "Dx8",
+            "line": 30,
+            "anchor": "signed char far Dx8[8] = {"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "Dy8",
+            "line": 34,
+            "anchor": "signed char far Dy8[8] = {"
+          },
+          {
+            "path": "src/simulation/random.c",
+            "function": "SRand2",
+            "line": 168,
+            "anchor": "SRAND_MASK(SRand2, d2, 1)"
+          },
+          {
+            "path": "src/simulation/random.c",
+            "function": "SRand8",
+            "line": 174,
+            "anchor": "SRAND_MASK(SRand8, d8, 7)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c",
+            "function": "GetOutB",
+            "line": 1105,
+            "anchor": "TryMoveDirB(x, 1, SRand8());"
+          },
+          {
+            "path": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c",
+            "function": "TryMoveDirB",
+            "line": 722,
+            "anchor": "return GetOutB(x);"
+          },
+          {
+            "path": "src/recovered/data_dirs-7514fee909.c",
+            "function": "Dx8",
+            "line": 2
+          },
+          {
+            "path": "src/recovered/data_dirs-7514fee909.c",
+            "function": "Dy8",
+            "line": 3
+          },
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "SRand2",
+            "line": 97,
+            "anchor": "and ax, 1"
+          },
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "SRand8",
+            "line": 133,
+            "anchor": "and ax, 7"
+          }
+        ]
+      },
+      {
+        "id": "GetOutR.zero",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "With zero S and a closed top cell, GetOutR decrements positive exit potential, tests for an eastward dig and tries direction 0 from row 1. North reenters the same column. The S.zero record in execution-model/rng.json includes a zero-seeded house and separate bounded retries at column 63, where no eastward dig is possible. A complete play history combining these conditions and the eventual stack state remain unproven.",
+        "windows_status": "same",
+        "windows": "The same guarded decrement, side dig and recursive north step occur under these inputs. No stack-failure result is established.",
+        "inferred_purpose": "INFERRED. Find another way out when the column has no opening.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "GetOutR",
+            "line": 978,
+            "anchor": "TryMoveDirR(x, 1, SRand8());"
+          },
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "TryMoveDirR",
+            "line": 663,
+            "anchor": "return GetOutR(x);"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "Dx8",
+            "line": 30,
+            "anchor": "signed char far Dx8[8] = {"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "Dy8",
+            "line": 34,
+            "anchor": "signed char far Dy8[8] = {"
+          },
+          {
+            "path": "src/simulation/random.c",
+            "function": "SRand2",
+            "line": 168,
+            "anchor": "SRAND_MASK(SRand2, d2, 1)"
+          },
+          {
+            "path": "src/simulation/random.c",
+            "function": "SRand8",
+            "line": 174,
+            "anchor": "SRAND_MASK(SRand8, d8, 7)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "GetOutR",
+            "line": 993,
+            "anchor": "TryMoveDirR(x, 1, SRand8());"
+          },
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "TryMoveDirR",
+            "line": 680,
+            "anchor": "return GetOutR(x);"
+          },
+          {
+            "path": "src/recovered/data_dirs-7514fee909.c",
+            "function": "Dx8",
+            "line": 2
+          },
+          {
+            "path": "src/recovered/data_dirs-7514fee909.c",
+            "function": "Dy8",
+            "line": 3
+          },
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "SRand2",
+            "line": 97,
+            "anchor": "and ax, 1"
+          },
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "SRand8",
+            "line": 133,
+            "anchor": "and ax, 7"
+          }
+        ]
+      },
+      {
+        "id": "Exit.direction",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "Exit selection returns 1..8 or 0 for none. At row 1 it returns 1 at an opening and otherwise 3 or 7. Entry selection returns 0..7 or -1.",
+        "windows_status": "same",
+        "windows": "Both nests use the same distinct direction encodings and row-1 fallback.",
+        "inferred_purpose": "INFERRED. Guide ants along exit potentials while distinguishing north from failure.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/food_water_counts.c",
+            "function": "GetExitDirB",
+            "line": 566,
+            "anchor": "return SRand2() * 4 + 3;"
+          },
+          {
+            "path": "src/simulation/food_water_counts.c",
+            "function": "GetExitDirR",
+            "line": 601,
+            "anchor": "return SRand2() * 4 + 3;"
+          },
+          {
+            "path": "src/simulation/food_water_counts.c",
+            "function": "GetEnterDirB",
+            "line": 634,
+            "anchor": "best = -1;"
+          },
+          {
+            "path": "src/simulation/food_water_counts.c",
+            "function": "GetEnterDirR",
+            "line": 673,
+            "anchor": "best = -1;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c",
+            "function": "GetExitDirB",
+            "line": 560,
+            "anchor": "return SRand2() * 4 + 3;"
+          },
+          {
+            "path": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c",
+            "function": "GetExitDirR",
+            "line": 595,
+            "anchor": "return SRand2() * 4 + 3;"
+          },
+          {
+            "path": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c",
+            "function": "GetEnterDirB",
+            "line": 628,
+            "anchor": "best = -1;"
+          },
+          {
+            "path": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c",
+            "function": "GetEnterDirR",
+            "line": 667,
+            "anchor": "best = -1;"
+          }
+        ]
+      },
+      {
+        "id": "Exit.decay",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "A blocked dig-out at terrain >= 0x30 decrements the black exit byte even at zero, yielding 255. Red checks for nonzero. Both top-row exit routines check for nonzero.",
+        "windows_status": "same",
+        "windows": "Only the black blocked dig-out lacks the zero guard.",
+        "inferred_purpose": "INFERRED. Reduce the attraction of blocked routes. The reason for the asymmetry is unknown.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/black_nest.c",
+            "function": "DoDigOutB",
+            "line": 1013,
+            "anchor": "ExitMapB[x][y]--;"
+          },
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "DoDigOutR",
+            "line": 924,
+            "anchor": "if (ExitMapR[x][y] != 0)"
+          },
+          {
+            "path": "src/simulation/black_nest.c",
+            "function": "GetOutB",
+            "line": 1095,
+            "anchor": "TryMoveDirB(x, 1, SRand8());"
+          },
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "GetOutR",
+            "line": 978,
+            "anchor": "TryMoveDirR(x, 1, SRand8());"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c",
+            "function": "DoDigOutB",
+            "line": 1023,
+            "anchor": "ExitMapB[x][y]--;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "DoDigOutR",
+            "line": 939,
+            "anchor": "if (ExitMapR[x][y] != 0)"
+          },
+          {
+            "path": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c",
+            "function": "GetOutB",
+            "line": 1105,
+            "anchor": "TryMoveDirB(x, 1, SRand8());"
+          },
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "GetOutR",
+            "line": 993,
+            "anchor": "TryMoveDirR(x, 1, SRand8());"
+          }
+        ]
+      },
+      {
+        "id": "PillDir.invalid",
+        "reachability": [
+          "invalid"
+        ],
+        "dos": "MakeAPill assigns a new direction from S(4). The active DoPillar switches have arms for directions 0..3 only.",
+        "windows_status": "same",
+        "windows": "The assignment and cardinal switches match.",
+        "inferred_purpose": "INFERRED. Track a moving pill bug along one of four headings.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "MakeAPill",
+            "line": 524,
+            "anchor": "switch (PillDir = SRand1(4)) {"
+          },
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "DoPillar",
+            "line": 388,
+            "anchor": "switch (PillDir) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "MakeAPill",
+            "line": 523,
+            "anchor": "switch (PillDir = SRand1(4)) {"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "DoPillar",
+            "line": 387,
+            "anchor": "switch (PillDir) {"
+          }
+        ],
+        "edge_registry": "evidence/semantic/yard-model/state-machines.json"
+      },
+      {
+        "id": "SimKidInside.invalid-node",
+        "reachability": [
+          "invalid"
+        ],
+        "dos": "The indoor route from reset or reentry visits nodes 0..15, 20, 21 and 30..34. Node 38 dispatches outside. Used outChance divisors are 40, 40, 35, 8 and 8. Invalid nodes can bypass frame selection or index invalid chances.",
+        "windows_status": "same",
+        "windows": "The successor tables, indoor dispatch cutoff and five reachable chance divisors agree.",
+        "inferred_purpose": "INFERRED. Select the boy\u2019s next indoor animation, pause or outdoor transition.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard.c",
+            "function": "DoSimYard",
+            "line": 232,
+            "anchor": "if (YardCycle >= YARD_CYCLE_LIMIT)"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "function": "SimKidInside",
+            "line": 700,
+            "anchor": "if (SRand1(outChance[i]) == 0) {"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "function": "nodeNext0",
+            "line": 79,
+            "anchor": "static unsigned char nodeNext0[22] = { 10, 30, 6, 1, 3, 31, 32, 5, 14, 2, 33, 1, 34, 33, 34, 20, 0, 0, 0, 0, 38, 14 };"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "function": "outChance",
+            "line": 85,
+            "anchor": "static unsigned char outChance[10] = { 40, 40, 35, 8, 8, 6, 0, 0, 10, 0 };"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "DoSimYard",
+            "line": 234,
+            "anchor": "if (YardCycle >= YARD_CYCLE_LIMIT)"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "SimKidInside",
+            "line": 702,
+            "anchor": "if (SRand1(outChance[i]) == 0) {"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "nodeNext0",
+            "line": 80,
+            "anchor": "static unsigned char nodeNext0[22] = { 10, 30, 6, 1, 3, 31, 32, 5, 14, 2, 33, 1, 34, 33, 34, 20, 0, 0, 0, 0, 38, 14 };"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "outChance",
+            "line": 86,
+            "anchor": "static unsigned char outChance[10] = { 40, 40, 35, 8, 8, 6, 0, 0, 10, 0 };"
+          }
+        ],
+        "edge_registry": "evidence/semantic/yard-model/state-machines.json"
+      },
+      {
+        "id": "RNG.divisor",
+        "reachability": [
+          "invalid"
+        ],
+        "dos": "SRand1 advances the state before unsigned division by its range. RRand calls rand before taking a remainder. A zero divisor is distinct from a zero generator state with a valid bound.",
+        "windows_status": "same",
+        "windows": "The same division operations lack a zero-range guard.",
+        "inferred_purpose": "INFERRED. Produce a random number below a positive limit.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/random.c",
+            "function": "SRand1",
+            "line": 147,
+            "anchor": "div bx"
+          },
+          {
+            "path": "src/simulation/random.c",
+            "function": "RRand",
+            "line": 121,
+            "anchor": "int far RRand(int limit)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "SRand1",
+            "line": 78,
+            "anchor": "div bx"
+          },
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "RRand",
+            "line": 63,
+            "anchor": "int RRand(int limit) { int v=rand(); if(v<0) v=-v; return v%limit; }"
+          }
+        ]
+      },
+      {
+        "id": "Lion.slot9",
+        "reachability": [
+          "excluded"
+        ],
+        "dos": "InitAntLions caps its argument at ten. AddAntLion stamps and writes the current index before limiting the count to nine. A tenth successful addition can leave an unvisited pit. Yard generation requests only one to four pits.",
+        "windows_status": "same",
+        "windows": "The ten-slot initialization bound, nine-entry traversal bound and order of writes agree.",
+        "inferred_purpose": "INFERRED. Track active pits separately from the available storage. The reason for the spare entry is unknown.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/map_patches.c",
+            "function": "MakeYardPatch",
+            "line": 459,
+            "anchor": "InitAntLions(SRand4() + 1);"
+          },
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "InitAntLions",
+            "line": 148,
+            "anchor": "if (count > LION_STORAGE_SLOTS)"
+          },
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "AddAntLion",
+            "line": 196,
+            "anchor": "if (LionIndex < LION_TRAVERSAL_LIMIT)"
+          },
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "DoAntLions",
+            "line": 249,
+            "anchor": "tile = LifeA[nx][ny = Dy9[dir] + y];"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_3100_45AC_MakeMap_23_reviewed-eaae5fd227.c",
+            "function": "MakeYardPatch",
+            "line": 442,
+            "anchor": "InitAntLions(SRand4() + 1);"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "InitAntLions",
+            "line": 148,
+            "anchor": "if (count > LION_STORAGE_SLOTS)"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "AddAntLion",
+            "line": 196,
+            "anchor": "if (LionIndex < LION_TRAVERSAL_LIMIT)"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "DoAntLions",
+            "line": 249,
+            "anchor": "tile = LifeA[nx][ny = Dy9[dir] + y];"
+          }
+        ]
+      },
+      {
+        "id": "DoAntLions.border",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "After 100 failed attempts a clear center suffices, even at a border. Ambush and crowd checks read LifeA neighbors without clipping. A negative flat offset reaches ExitMapR and the high end reaches LifeB.",
+        "windows_status": "different-layout",
+        "windows": "The relaxed placement and both unchecked probes remain. MapR precedes LifeA, while LifeB still follows it.",
+        "inferred_purpose": "INFERRED. Hunt neighboring occupants and test crowding around a pit.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "AddRandAntLion",
+            "line": 167,
+            "anchor": "if (IsClear3x3(1, x, y) == 1 || (IsClearTile(1, x, y) == 1 && tries >= 100)) {"
+          },
+          {
+            "path": "src/simulation/yard_creatures.c",
+            "function": "DoAntLions",
+            "line": 249,
+            "anchor": "tile = LifeA[nx][ny = Dy9[dir] + y];"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "ExitMapR",
+            "line": 35,
+            "anchor": "unsigned char far ExitMapR[64][64] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "LifeA",
+            "line": 42,
+            "anchor": "unsigned char far LifeA[8192] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "LifeB",
+            "line": 45,
+            "anchor": "unsigned char far LifeB[64][64] = { 0 };"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "AddRandAntLion",
+            "line": 167,
+            "anchor": "if (IsClear3x3(1, x, y) == 1 || (IsClearTile(1, x, y) == 1 && tries >= 100)) {"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "DoAntLions",
+            "line": 249,
+            "anchor": "tile = LifeA[nx][ny = Dy9[dir] + y];"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "MapR",
+            "line": 5,
+            "anchor": "unsigned char near MapR[64][64] = {0};"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "LifeA",
+            "line": 6,
+            "anchor": "unsigned char near LifeA[128][64] = {0};"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "LifeB",
+            "line": 7,
+            "anchor": "unsigned char near LifeB[64][64] = {0};"
+          }
+        ],
+        "edge_registry": "evidence/semantic/yard-model/state-machines.json"
+      },
+      {
+        "id": "StartMigrate.invalid",
+        "reachability": [
+          "excluded"
+        ],
+        "dos": "No DOS game call was found. Out-of-range selection sets X to -1 then still reads YMapPopB[X][Y]. For rows 0..15 the preceding 16 bytes are UnCarryCaste.",
+        "windows_status": "same",
+        "windows": "The X reset, unconditional lookup and preceding 16-byte object agree.",
+        "inferred_purpose": "INFERRED. Start migration only on a populated black patch.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard.c",
+            "function": "StartMigrate",
+            "line": 1378,
+            "anchor": "if (YMapPopB[MigrateX][MigrateY] == 0)"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "UnCarryCaste",
+            "line": 64,
+            "anchor": "signed char far UnCarryCaste[16] = {"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "YMapPopB",
+            "line": 67,
+            "anchor": "unsigned char far YMapPopB[12][16] = { 0 };"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "StartMigrate",
+            "line": 1384,
+            "anchor": "if (YMapPopB[MigrateX][MigrateY] == 0)"
+          },
+          {
+            "path": "src/recovered/data_02_turn_lookup-bf9bc59e68.c",
+            "function": "UnCarryCaste",
+            "line": 10
+          },
+          {
+            "path": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+            "function": "YMapPopB",
+            "line": 7
+          }
+        ],
+        "edge_registry": "evidence/semantic/yard-model/state-machines.json"
+      },
+      {
+        "id": "FootFall.high-row",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "The footprint loop admits both coordinates through 127. Rows 64..127 read the next 64-byte column or, at X=127, LifeB. A player marker invokes YellowDeath(5). Other nonzero bytes prompt a list search at the original coordinates.",
+        "windows_status": "same",
+        "windows": "The bounds, marker branch and LifeA to LifeB adjacency agree. A high row need not contain a lethal marker.",
+        "inferred_purpose": "INFERRED. Apply footfall damage to occupied surface cells.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard.c",
+            "function": "FootFall",
+            "line": 1073,
+            "anchor": "if (i >= 0 && i <= 127 && j >= 0 && j <= 127) {"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "LifeA",
+            "line": 42,
+            "anchor": "unsigned char far LifeA[8192] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "LifeB",
+            "line": 45,
+            "anchor": "unsigned char far LifeB[64][64] = { 0 };"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "FootFall",
+            "line": 1079,
+            "anchor": "if (i >= 0 && i <= 127 && j >= 0 && j <= 127) {"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "LifeA",
+            "line": 6,
+            "anchor": "unsigned char near LifeA[128][64] = {0};"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "LifeB",
+            "line": 7,
+            "anchor": "unsigned char near LifeB[64][64] = {0};"
+          }
+        ],
+        "edge_registry": "evidence/semantic/yard-model/state-machines.json"
+      },
+      {
+        "id": "Spider.foot",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "After scanning occupied cells FootFall separately checks SuserX and SuserY against the rectangle. A hit calls KillSpider and, in spider control, YellowDeath(5).",
+        "windows_status": "same",
+        "windows": "The independent check uses the destination pair, without testing the spider sprite position.",
+        "inferred_purpose": "INFERRED. Include the spider in the footfall hazard.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard.c",
+            "function": "FootFall",
+            "line": 1087,
+            "anchor": "if (SuserX >= x && SuserX < x2 && SuserY >= y && SuserY < y2) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "FootFall",
+            "line": 1093,
+            "anchor": "if (SuserX >= x && SuserX < x2 && SuserY >= y && SuserY < y2) {"
+          }
+        ]
+      },
+      {
+        "id": "Spider.target",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "SFoundAnt returns -2 for none, -1 for the player or a surface slot. Pursuit and feeding compare a slot with the remembered attribute using XOR masked by 0xf0. A different ant with the same high nibble passes that comparison.",
+        "windows_status": "same",
+        "windows": "Target sentinels and masked comparisons agree.",
+        "inferred_purpose": "INFERRED. Check that a tracked slot still resembles the selected prey.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/spider.c",
+            "function": "SFoundAnt",
+            "line": 480,
+            "anchor": "return SPIDER_TARGET_PLAYER;"
+          },
+          {
+            "path": "src/simulation/spider.c",
+            "function": "MoveSpider",
+            "line": 251,
+            "anchor": "if ((AlistT[Starg] ^ StargLife) & SPIDER_PREY_IDENTITY_MASK) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+            "function": "SFoundAnt",
+            "line": 495,
+            "anchor": "return SPIDER_TARGET_PLAYER;"
+          },
+          {
+            "path": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+            "function": "MoveSpider",
+            "line": 268,
+            "anchor": "if ((AlistT[Starg] ^ StargLife) & SPIDER_PREY_IDENTITY_MASK) {"
+          }
+        ]
+      },
+      {
+        "id": "MoveSpider.invalid-house",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "The invalid-position branch clears SpidOn and can call YellowDeath(4) for a controlled spider. A following house terrain check rereads the coordinates. Even if still outside, the read can only clear SpidOn again when the byte exceeds 144.",
+        "windows_status": "same",
+        "windows": "The same follow-up check occurs after the invalidation branch.",
+        "inferred_purpose": "INFERRED. Remove spiders that leave the surface or enter obstructed house terrain.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/spider.c",
+            "function": "MoveSpider",
+            "line": 412,
+            "anchor": "if (TERRAINset && MapA[SpidX >> 4][SpidY >> 4] > 0x90)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+            "function": "MoveSpider",
+            "line": 427,
+            "anchor": "if (TERRAINset && MapA[SpidX >> 4][SpidY >> 4] > 0x90)"
+          }
+        ],
+        "edge_registry": "evidence/semantic/yard-model/state-machines.json"
+      },
+      {
+        "id": "Yard.unsigned",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "Unsigned offsets of 255 fail the west and north bounds. Interior cells count east, south and self twice. Each nonempty black entry adds 3 and each nonempty red entry subtracts 3. SimColonies updates in place.",
+        "windows_status": "same",
+        "windows": "The same six unsigned pairs, bounds and in-place scan give the same contributions.",
+        "inferred_purpose": "INFERRED. Weight local colony growth by nearby populations. The reason for the directional bias is unknown.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard.c",
+            "function": "GetNearbyPatches",
+            "line": 1320,
+            "anchor": "px = PatchX[i] + x;"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "function": "PatchX",
+            "line": 96,
+            "anchor": "static unsigned char PatchX[6] = { 0, 1, 0, 255, 0, 0 };"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "function": "PatchY",
+            "line": 97,
+            "anchor": "static unsigned char PatchY[6] = { 255, 0, 1, 0, 0, 0 };"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "function": "SimColonies",
+            "line": 1215,
+            "anchor": "patches = GetNearbyPatches(x, y);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "GetNearbyPatches",
+            "line": 1326,
+            "anchor": "px = PatchX[i] + x;"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "PatchX",
+            "line": 97,
+            "anchor": "static unsigned char PatchX[6] = { 0, 1, 0, 255, 0, 0 };"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "PatchY",
+            "line": 98,
+            "anchor": "static unsigned char PatchY[6] = { 255, 0, 1, 0, 0, 0 };"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "SimColonies",
+            "line": 1221,
+            "anchor": "patches = GetNearbyPatches(x, y);"
+          }
+        ]
+      },
+      {
+        "id": "Yard.house",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "SimColonies skips the current patch. In Full Game, for other nonempty patches the house counter uses X < 2 or (X == 3 and Y < 5). MakeMap uses 16*X + Y <= 37 for house terrain.",
+        "windows_status": "same",
+        "windows": "The two distinct predicates and current-patch exclusion match.",
+        "inferred_purpose": "INFERRED. Measure occupation for eviction separately from selecting tile layouts.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard.c",
+            "function": "SimColonies",
+            "line": 1213,
+            "anchor": "if (x < 2 || (x == 3 && y < 5))"
+          },
+          {
+            "path": "src/simulation/map_patches.c",
+            "function": "MakeMap",
+            "line": 56,
+            "anchor": "n = (x << 4) + y;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "SimColonies",
+            "line": 1219,
+            "anchor": "if (x < 2 || (x == 3 && y < 5))"
+          },
+          {
+            "path": "src/recovered/tu_simone_3100_45AC_MakeMap_23_reviewed-eaae5fd227.c",
+            "function": "MakeMap",
+            "line": 51,
+            "anchor": "n = (x << 4) + y;"
+          }
+        ]
+      },
+      {
+        "id": "Yard.loop",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "On a red loss in column 11, SimColonies sets the loop row to 8 and writes 20 red population at (S(6)+2,0). The loop increment resumes at row 9, potentially skipping or revisiting cells.",
+        "windows_status": "same",
+        "windows": "The scan variable assignment, random draw and relocation match.",
+        "inferred_purpose": "INFERRED. Reestablish a red colony after a loss at the far edge. The row assignment is unexplained.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard.c",
+            "function": "SimColonies",
+            "line": 1244,
+            "anchor": "y = 8;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "SimColonies",
+            "line": 1250,
+            "anchor": "y = 8;"
+          }
+        ]
+      },
+      {
+        "id": "View.cat",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "The walking cat tests S(64) only when MapMode is 0 and YardMode is below 2. A zero draw requests sound and returns before later behavior checks.",
+        "windows_status": "same",
+        "windows": "The view gate, draw and early return agree.",
+        "inferred_purpose": "INFERRED. Allow an audible interruption to walking when the cat is in view.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard.c",
+            "function": "SimCat",
+            "line": 892,
+            "anchor": "if (MapMode == 0 && YardMode < 2 && SRand64() == 0) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "SimCat",
+            "line": 895,
+            "anchor": "if (MapMode == 0 && YardMode < 2 && SRand64() == 0) {"
+          }
+        ]
+      },
+      {
+        "id": "Cycle.wrap",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "DoAntSim increments Cycle and wraps only above 4096. Both 4096 and 0 pass the low-bit phase tests. YardCycle starts at -1, advances to 0 and wraps at 1024.",
+        "windows_status": "same",
+        "windows": "The local and Yard counters retain their respective wrap conditions.",
+        "inferred_purpose": "INFERRED. Schedule periodic work on the local and yard simulations.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/surface_ants.c",
+            "function": "DoAntSim",
+            "line": 181,
+            "anchor": "if (++Cycle > 0x1000)"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "function": "InitSimYard",
+            "line": 221,
+            "anchor": "YardCycle = -1;"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "function": "DoSimYard",
+            "line": 232,
+            "anchor": "if (YardCycle >= YARD_CYCLE_LIMIT)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "DoAntSim",
+            "line": 199,
+            "anchor": "if (++Cycle > 0x1000)"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "InitSimYard",
+            "line": 223,
+            "anchor": "YardCycle = -1;"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "DoSimYard",
+            "line": 234,
+            "anchor": "if (YardCycle >= YARD_CYCLE_LIMIT)"
+          }
+        ]
+      },
+      {
+        "id": "Life.markers",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "GetLife returns -1 for an invalid location or a stored zero. IsYellowAnt accepts 255 and 254. SetQueenTail maps 255 to 254 one step in direction dir XOR 4.",
+        "windows_status": "same",
+        "windows": "The signed lookup result, head and tail markers and opposite heading agree.",
+        "inferred_purpose": "INFERRED. Identify both occupied cells of a player queen.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "GetLife",
+            "line": 461,
+            "anchor": "result = -1;"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "IsYellowAnt",
+            "line": 149,
+            "anchor": "if (value != 0xff && value != 0xfe) return 0;"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "SetQueenTail",
+            "line": 550,
+            "anchor": "SetLife(plane, x + Dx8[dir ^ 4], y + Dy8[dir ^ 4],"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "GetLife",
+            "line": 482,
+            "anchor": "result = -1;"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "IsYellowAnt",
+            "line": 170,
+            "anchor": "if (value != 0xff && value != 0xfe) return 0;"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "SetQueenTail",
+            "line": 576,
+            "anchor": "SetLife(plane, x + Dx8[dir ^ 4], y + Dy8[dir ^ 4],"
+          }
+        ]
+      },
+      {
+        "id": "Hole.mapping",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "CreateNewHole records surface X at index Y in HoleMapB or HoleMapR. A zero entry is skipped. FillHolesBN clears the black nest scent under a pebble without clearing the mapping.",
+        "windows_status": "same",
+        "windows": "Creation and the blocked black scent update agree.",
+        "inferred_purpose": "INFERRED. Keep a connection between a nest column and a surface cell during temporary obstruction.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/digging.c",
+            "function": "CreateNewHole",
+            "line": 93,
+            "anchor": "HoleMapB[y] = x;"
+          },
+          {
+            "path": "src/simulation/pheromones.c",
+            "function": "FillHolesBN",
+            "line": 35,
+            "anchor": "PherMapBN[HoleMapB[y] >> 1][y >> 1] = 0;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "CreateNewHole",
+            "line": 108,
+            "anchor": "HoleMapB[y] = x;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_91DE_9612_FillHolesBN_15_reviewed-c48224ee63.c",
+            "function": "FillHolesBN",
+            "line": 36,
+            "anchor": "PherMapBN[HoleMapB[y] >> 1][y >> 1] = 0;"
+          }
+        ]
+      },
+      {
+        "id": "Hole.edge",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "DigMyNewHole can return 1 for house terrain below 200 at X=127 or Y=63. CreateNewHole immediately returns without creating a hole there. An ordinary play sequence reaching that combination is unproven.",
+        "windows_status": "same",
+        "windows": "The outer inclusive bounds and the narrower inner bounds agree.",
+        "inferred_purpose": "INFERRED. Report whether digging created an entrance. The two tests disagree at the edge.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/digging.c",
+            "function": "DigMyNewHole",
+            "line": 66,
+            "anchor": "if (x >= 1 && x <= 127 && y >= 1 && y <= 63) {"
+          },
+          {
+            "path": "src/simulation/digging.c",
+            "function": "CreateNewHole",
+            "line": 84,
+            "anchor": "if (x < 1 || x >= 0x7f || y < 1 || y >= 0x3f)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "DigMyNewHole",
+            "line": 81,
+            "anchor": "if (x >= 1 && x <= 127 && y >= 1 && y <= 63) {"
+          },
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "CreateNewHole",
+            "line": 99,
+            "anchor": "if (x < 1 || x >= 0x7f || y < 1 || y >= 0x3f)"
+          }
+        ]
+      },
+      {
+        "id": "Hole.house",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "CreateNewHole writes 0x59 on house terrain. The house branch of IsItHole accepts only 0x80..0x8f. Ordinary exposure to this discrepancy remains unresolved.",
+        "windows_status": "same",
+        "windows": "The same house creation value fails the same recognition test.",
+        "inferred_purpose": "INFERRED. Create and recognize surface entrances. The intended house tile is unknown.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/digging.c",
+            "function": "CreateNewHole",
+            "line": 87,
+            "anchor": "MapA[x][y] = 0x59;"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "function": "IsItHole",
+            "line": 1362,
+            "anchor": "if (tile > 0x8f)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "CreateNewHole",
+            "line": 102,
+            "anchor": "MapA[x][y] = 0x59;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "IsItHole",
+            "line": 1388,
+            "anchor": "if (tile > 0x8f)"
+          }
+        ]
+      },
+      {
+        "id": "Food.4-7",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "On house tiles 4..7 with empty occupancy, ((tile - 8) & 0xfc) + 0x18 gives 276. AddFood stores byte 20 and increments FoodA. IsItFood accepts 24..39 there. Natural production of the input is unproven.",
+        "windows_status": "same",
+        "windows": "The formula, byte store, increment and food test agree.",
+        "inferred_purpose": "INFERRED. Encode food over the house floor. The mismatch for these four tiles is unexplained.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "AddFood",
+            "line": 741,
+            "anchor": "MapA[x][y] = ((angle - 8) & 0xfc) + 0x18;"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "function": "IsItFood",
+            "line": 1376,
+            "anchor": "if (tile < 0x18 || tile > 0x27)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "AddFood",
+            "line": 745,
+            "anchor": "MapA[x][y] = ((angle - 8) & 0xfc) + 0x18;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "IsItFood",
+            "line": 1402,
+            "anchor": "if (tile < 0x18 || tile > 0x27)"
+          }
+        ]
+      },
+      {
+        "id": "Scent.range",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "SetSM and GetSM address a 64 by 32 grid. The editor order is black nest, black trail, red nest, red trail, alarm. Writes cap values above 255. Negative inputs narrow to a byte.",
+        "windows_status": "same",
+        "windows": "The same five layers, location check and upper-only clamp apply.",
+        "inferred_purpose": "INFERRED. Paint and inspect the five surface scent layers.",
+        "dos_sources": [
+          {
+            "path": "src/ui/experiment_tools.c",
+            "function": "IsValidSLoc",
+            "line": 767,
+            "anchor": "if (x >= 0 && x <= 63 && y >= 0 && y <= 31)"
+          },
+          {
+            "path": "src/ui/experiment_tools.c",
+            "function": "SetSM",
+            "line": 816,
+            "anchor": "if (val > 255)"
+          },
+          {
+            "path": "src/ui/experiment_tools.c",
+            "function": "GetSM",
+            "line": 803,
+            "anchor": "v = PherMapA[x][y];"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "function": "IsValidSLoc",
+            "line": 787,
+            "anchor": "if (x >= 0 && x <= 63 && y >= 0 && y <= 31)"
+          },
+          {
+            "path": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "function": "SetSM",
+            "line": 836,
+            "anchor": "if (val > 255)"
+          },
+          {
+            "path": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "function": "GetSM",
+            "line": 823,
+            "anchor": "v = PherMapA[x][y];"
+          }
+        ]
+      },
+      {
+        "id": "GetSM.invalid-scent",
+        "reachability": [
+          "invalid"
+        ],
+        "dos": "GetSM returns -1 for invalid coordinates. With valid coordinates an unsupported layer leaves its result unassigned.",
+        "windows_status": "same",
+        "windows": "There is no default switch arm. The value in the unset local is unknown.",
+        "inferred_purpose": "INFERRED. Return the intensity of a selected editor layer.",
+        "dos_sources": [
+          {
+            "path": "src/ui/experiment_tools.c",
+            "function": "GetSM",
+            "line": 803,
+            "anchor": "v = PherMapA[x][y];"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_7022_processExp_23_reviewed-ae18c2f768.c",
+            "function": "GetSM",
+            "line": 823,
+            "anchor": "v = PherMapA[x][y];"
+          }
+        ],
+        "edge_registry": "evidence/semantic/game-model/state-machines.json"
+      },
+      {
+        "id": "IsItYellow.invalid-plane",
+        "reachability": [
+          "invalid"
+        ],
+        "dos": "For a matching unsupported plane outside spider control, the switch leaves life unassigned before IsYellowAnt. The defined cases cover 0..3.",
+        "windows_status": "same",
+        "windows": "The matching-plane check and missing default agree. No particular uninitialized value follows.",
+        "inferred_purpose": "INFERRED. Test for the controlled occupant on the matching plane.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "IsSamePlane",
+            "line": 1466,
+            "anchor": "if (MePlane == (plane == 0 ? 1 : plane))"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "IsItYellow",
+            "line": 1448,
+            "anchor": "life = LifeR[x][y];"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "IsSamePlane",
+            "line": 1509,
+            "anchor": "if (MePlane == (plane == 0 ? 1 : plane))"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "IsItYellow",
+            "line": 1490,
+            "anchor": "life = LifeR[x][y];"
+          }
+        ],
+        "edge_registry": "evidence/semantic/game-model/state-machines.json"
+      },
+      {
+        "id": "Mode.12",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "ModeTabB has word 12 at index 4 but SetModeProd scans only three entries. No ordinary fixed producer is established. Surface defense uses home scent below 110 to move nestward, otherwise it moves randomly. When the nest switch is reached, residents dig out and invaders raid out.",
+        "windows_status": "same",
+        "windows": "The same unused fifth choice, scent threshold and resident and invader routing appear for both colors.",
+        "inferred_purpose": "INFERRED. Keep defenders near the home nest. A handler alone does not establish a production route.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/strategy.c",
+            "function": "SetModeProd",
+            "line": 223,
+            "anchor": "ModeMe = ModeTabB[best];"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "ModeTabB",
+            "line": 720,
+            "anchor": "unsigned char far ModeTabB[48] = {"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "function": "DoAntSimA",
+            "line": 379,
+            "anchor": "DoDefendNest(Tindex);"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "function": "DoDefendNest",
+            "line": 553,
+            "anchor": "if (scent < 0x6e)"
+          },
+          {
+            "path": "src/simulation/black_nest.c",
+            "function": "DoNestAntB",
+            "line": 144,
+            "anchor": "case ANT_MODE_DEFEND:"
+          },
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "DoNestAntR",
+            "line": 189,
+            "anchor": "case ANT_MODE_DEFEND:"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c",
+            "function": "SetModeProd",
+            "line": 220,
+            "anchor": "ModeMe = ModeTabB[best];"
+          },
+          {
+            "path": "src/recovered/data_22_mode_caste_tables-3eec5f8f33.c",
+            "function": "ModeTabB",
+            "line": 14
+          },
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "DoAntSimA",
+            "line": 397,
+            "anchor": "DoDefendNest(Tindex);"
+          },
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "DoDefendNest",
+            "line": 571,
+            "anchor": "if (scent < 0x6e)"
+          },
+          {
+            "path": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c",
+            "function": "DoNestAntB",
+            "line": 146,
+            "anchor": "case ANT_MODE_DEFEND:"
+          },
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "DoNestAntR",
+            "line": 184,
+            "anchor": "case ANT_MODE_DEFEND:"
+          }
+        ]
+      },
+      {
+        "id": "Mode.18",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "No ordinary fixed producer is established. Surviving surface entries increment the activity counter but have no case for 18. The resident nest default calls DoRandB or DoRandR. The invader switch defaults to RaidOutB or RaidOutR.",
+        "windows_status": "same",
+        "windows": "The dispatch tables and fallbacks also leave 18 without a dedicated handler.",
+        "inferred_purpose": "INFERRED. Generic nest fallback handles unused activities. No particular role for 18 is established.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/surface_ants.c",
+            "function": "DoAntSimA",
+            "line": 340,
+            "anchor": "TemRModePop[mode]++;"
+          },
+          {
+            "path": "src/simulation/black_nest.c",
+            "function": "DoNestAntB",
+            "line": 162,
+            "anchor": "default:"
+          },
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "DoNestAntR",
+            "line": 209,
+            "anchor": "default:"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "DoAntSimA",
+            "line": 358,
+            "anchor": "TemRModePop[mode]++;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c",
+            "function": "DoNestAntB",
+            "line": 164,
+            "anchor": "default:"
+          },
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "DoNestAntR",
+            "line": 217,
+            "anchor": "default:"
+          }
+        ]
+      },
+      {
+        "id": "Strategy.rows",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "GstrB and GstrR return rows 0..5 for attack, default, nest below twice population, nest below population, health below 50 and health below 30 respectively. Strategy-based worker and soldier choices and red hatching each use an eight-entry row and S(8).",
+        "windows_status": "same",
+        "windows": "The same six rows, including repeated entries, occur in both activity tables and the red caste table. Static selection does not give trace coverage of each cell.",
+        "inferred_purpose": "INFERRED. Weight task and caste selection according to colony conditions.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/strategy.c",
+            "function": "GstrB",
+            "line": 137,
+            "anchor": "return STRATEGY_HEALTH_BELOW_30;"
+          },
+          {
+            "path": "src/simulation/strategy.c",
+            "function": "GstrR",
+            "line": 242,
+            "anchor": "return STRATEGY_HEALTH_BELOW_30;"
+          },
+          {
+            "path": "src/simulation/strategy.c",
+            "function": "GetNewModeB",
+            "line": 489,
+            "anchor": "return ModeTabWB[StrategicModeB][SRand8()];"
+          },
+          {
+            "path": "src/simulation/strategy.c",
+            "function": "GetNewModeR",
+            "line": 504,
+            "anchor": "return ModeTabWB[StrategicModeR][SRand8()];"
+          },
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "SimEggR",
+            "line": 475,
+            "anchor": "mode = CasteTabC[((StrategicModeR % 7) << 3) + SRand8()];"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "ModeTabWB",
+            "line": 725,
+            "anchor": "signed char far ModeTabWB[6][8] = {"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "ModeTabSB",
+            "line": 730,
+            "anchor": "signed char far ModeTabSB[6][8] = {"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "CasteTabC",
+            "line": 712,
+            "anchor": "signed char far CasteTabC[48] = {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c",
+            "function": "GstrB",
+            "line": 134,
+            "anchor": "return STRATEGY_HEALTH_BELOW_30;"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c",
+            "function": "GstrR",
+            "line": 239,
+            "anchor": "return STRATEGY_HEALTH_BELOW_30;"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c",
+            "function": "GetNewModeB",
+            "line": 486,
+            "anchor": "return ModeTabWB[StrategicModeB][SRand8()];"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c",
+            "function": "GetNewModeR",
+            "line": 501,
+            "anchor": "return ModeTabWB[StrategicModeR][SRand8()];"
+          },
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "SimEggR",
+            "line": 491,
+            "anchor": "slot = ((StrategicModeR % 7) << 3) + SRand8();"
+          },
+          {
+            "path": "src/recovered/data_22_mode_caste_tables-3eec5f8f33.c",
+            "function": "ModeTabWB",
+            "line": 20
+          },
+          {
+            "path": "src/recovered/data_22_mode_caste_tables-3eec5f8f33.c",
+            "function": "ModeTabSB",
+            "line": 28
+          },
+          {
+            "path": "src/recovered/data_22_mode_caste_tables-3eec5f8f33.c",
+            "function": "CasteTabC",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "id": "Strategy.row6",
+        "reachability": [
+          "invalid"
+        ],
+        "dos": "SimEggR uses 8*(StrategicModeR % 7) + S(8). A supplied strategy of 6 selects bytes 48..55 immediately beyond the six rows of CasteTabC, inside CasteTabB. GstrR produces 0..5.",
+        "windows_status": "same",
+        "windows": "The modulo-seven calculation and following four-word caste table agree.",
+        "inferred_purpose": "INFERRED. Pick a caste at red hatch. No generated seventh row is established.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "SimEggR",
+            "line": 475,
+            "anchor": "mode = CasteTabC[((StrategicModeR % 7) << 3) + SRand8()];"
+          },
+          {
+            "path": "src/simulation/strategy.c",
+            "function": "GstrR",
+            "line": 242,
+            "anchor": "return STRATEGY_HEALTH_BELOW_30;"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "CasteTabC",
+            "line": 712,
+            "anchor": "signed char far CasteTabC[48] = {"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "CasteTabB",
+            "line": 717,
+            "anchor": "unsigned char far CasteTabB[8] = {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "SimEggR",
+            "line": 491,
+            "anchor": "slot = ((StrategicModeR % 7) << 3) + SRand8();"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c",
+            "function": "GstrR",
+            "line": 239,
+            "anchor": "return STRATEGY_HEALTH_BELOW_30;"
+          },
+          {
+            "path": "src/recovered/data_22_mode_caste_tables-3eec5f8f33.c",
+            "function": "CasteTabC",
+            "line": 5
+          },
+          {
+            "path": "src/recovered/data_22_mode_caste_tables-3eec5f8f33.c",
+            "function": "CasteTabB",
+            "line": 13
+          }
+        ]
+      },
+      {
+        "id": "Fuzz.overwrite",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "On the surface GetStrategy draws S(5) twice and clamps both displaced coordinates. It then replaces FuzLocX with MeLocX, leaving the vertical offset in place.",
+        "windows_status": "same",
+        "windows": "Both draws precede the same unconditional horizontal reset.",
+        "inferred_purpose": "INFERRED. Provide an approximate player location. Why only the vertical displacement survives is unknown.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/strategy.c",
+            "function": "GetStrategy",
+            "line": 123,
+            "anchor": "FuzLocX = MeLocX;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c",
+            "function": "GetStrategy",
+            "line": 120,
+            "anchor": "FuzLocX = MeLocX;"
+          }
+        ]
+      },
+      {
+        "id": "Egg.carrier",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "ExitHole can assign status 120 and successful homing moves decrement nonzero status. GetAntIndex supplies that byte to DoLifeExchange as MeEggCarried. DropMyEgg passes it as the full type in mode 8. Values 120, 95 and 87 encode castes 15, 11 and 10. Natural production of the carrier inputs is unproven.",
+        "windows_status": "same",
+        "windows": "The same status initialization, decrement, exchange and mode-8 drop occur.",
+        "inferred_purpose": "INFERRED. Transport the carried egg through a body exchange. The intended relationship between movement status and egg data is unknown.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/ant_lists.c",
+            "function": "ExitHole",
+            "line": 249,
+            "anchor": "AlistS[ListIndexA] = 0x78;"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "function": "DoToNestAnt",
+            "line": 814,
+            "anchor": "AlistS[index]--;"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "GetAntIndex",
+            "line": 166,
+            "anchor": "*direction = AlistS[index];"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "DoLifeExchange",
+            "line": 762,
+            "anchor": "MeEggCarried = direction;"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "DropMyEgg",
+            "line": 1024,
+            "anchor": "done = AddAntToList(plane, nx, ny, MeEggCarried, 8, 0);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_2A16_2B42_CompactListA_17_reviewed-f63d7870fa.c",
+            "function": "ExitHole",
+            "line": 267,
+            "anchor": "AlistS[ListIndexA] = 0x78;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "DoToNestAnt",
+            "line": 833,
+            "anchor": "AlistS[index]--;"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "GetAntIndex",
+            "line": 187,
+            "anchor": "*direction = AlistS[index];"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "DoLifeExchange",
+            "line": 791,
+            "anchor": "MeEggCarried = direction;"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "DropMyEgg",
+            "line": 1059,
+            "anchor": "done = AddAntToList(plane, nx, ny, MeEggCarried, 8, 0);"
+          }
+        ]
+      },
+      {
+        "id": "List.inclusive",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "Load rebuilds all three occupancy grids from the count down through slot 0, including zero types. Lower indices overwrite higher ones at duplicate positions. SetMyLife follows the list passes.",
+        "windows_status": "same",
+        "windows": "The three inclusive descending loops and subsequent player placement agree.",
+        "inferred_purpose": "INFERRED. Restore occupancy from the saved list order and controlled body.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "DoLoadInitializations",
+            "line": 608,
+            "anchor": "for (i = ListIndexA; i >= 0; i--)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "DoLoadInitializations",
+            "line": 1043,
+            "anchor": "for (i = ListIndexA; i >= 0; i--)"
+          }
+        ]
+      },
+      {
+        "id": "List.remove",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "RemoveFromAList clears occupancy, decrements a positive count and then subtracts the supplied index for all five column moves. A stale index can give a negative length. Ordinary production remains unproven.",
+        "windows_status": "same",
+        "windows": "The same unchecked subtraction feeds the five BlockMove calls.",
+        "inferred_purpose": "INFERRED. Close the gap left by a removed surface ant.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/ant_lists.c",
+            "function": "RemoveFromAList",
+            "line": 125,
+            "anchor": "count = ListIndexA - index;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_2A16_2B42_CompactListA_17_reviewed-f63d7870fa.c",
+            "function": "RemoveFromAList",
+            "line": 143,
+            "anchor": "count = ListIndexA - index;"
+          }
+        ]
+      },
+      {
+        "id": "List.nest-tail",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "The five columns per nest save indices 0..499. At count 500 both occupancy rebuild and replacement searches can read slot 500. No ordinary history leaving a nonzero stale nest tail is established.",
+        "windows_status": "same",
+        "windows": "Each column has 502 bytes instead of 501. The 500-element save prefix and inclusive reads remain.",
+        "inferred_purpose": "INFERRED. Recover occupancy and find replacement bodies. The extra slot has no established persistent meaning.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "BlistX",
+            "line": 54,
+            "anchor": "unsigned char far BlistX[501] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "RlistX",
+            "line": 59,
+            "anchor": "unsigned char far RlistX[501] = { 0 };"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "save_record_table",
+            "line": 924,
+            "anchor": "struct SaveRec far save_record_table[308] = {"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "DoLoadInitializations",
+            "line": 610,
+            "anchor": "for (i = ListIndexB; i >= 0; i--)"
+          },
+          {
+            "path": "src/ui/yellow_commands.c",
+            "function": "YellowDeath",
+            "line": 626,
+            "anchor": "i = ListIndexB;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+            "function": "BlistX",
+            "line": 17
+          },
+          {
+            "path": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+            "function": "RlistX",
+            "line": 22
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "save_record_table",
+            "line": 389,
+            "anchor": "static struct SaveRec SIMDATA save_record_table[308] = {"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "DoLoadInitializations",
+            "line": 1045,
+            "anchor": "for (i = ListIndexB; i >= 0; i--)"
+          },
+          {
+            "path": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "function": "YellowDeath",
+            "line": 712,
+            "anchor": "i = ListIndexB;"
+          }
+        ]
+      },
+      {
+        "id": "LoadGame.surface-slot-1000",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "ExitHole can write slot 1000 before the capacity check. ClrArrays, BuildAntListA and the 1000-element save prefix leave this slot outside the normal reset and transfer. An inclusive rebuild at capacity can depend on previous process state.",
+        "windows_status": "same",
+        "windows": "The arrays have 1002 bytes instead of 1001. The precheck write, 1000-element prefix and inclusive rebuild still expose slot 1000.",
+        "inferred_purpose": "INFERRED. Restore the surface population. There is no established reason to import a previous game\u2019s occupant.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/ant_lists.c",
+            "function": "ExitHole",
+            "line": 238,
+            "anchor": "AlistX[ListIndexA] = nx;"
+          },
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "ClrArrays",
+            "line": 897,
+            "anchor": "for (y = 0; y < 1000; y++) {"
+          },
+          {
+            "path": "src/simulation/ant_lists.c",
+            "function": "BuildAntListA",
+            "line": 363,
+            "anchor": "if (ListIndexA < ANT_SURFACE_REBUILD_LIMIT)"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "save_record_table",
+            "line": 924,
+            "anchor": "struct SaveRec far save_record_table[308] = {"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "AlistX",
+            "line": 49,
+            "anchor": "unsigned char far AlistX[1001] = { 0 };"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "DoLoadInitializations",
+            "line": 608,
+            "anchor": "for (i = ListIndexA; i >= 0; i--)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_2A16_2B42_CompactListA_17_reviewed-f63d7870fa.c",
+            "function": "ExitHole",
+            "line": 256,
+            "anchor": "AlistX[ListIndexA] = nx;"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "ClrArrays",
+            "line": 898,
+            "anchor": "for (y = 0; y < 1000; y++) {"
+          },
+          {
+            "path": "src/recovered/tu_simone_2A16_2B42_CompactListA_17_reviewed-f63d7870fa.c",
+            "function": "BuildAntListA",
+            "line": 382,
+            "anchor": "if (ListIndexA < ANT_SURFACE_REBUILD_LIMIT)"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "save_record_table",
+            "line": 389,
+            "anchor": "static struct SaveRec SIMDATA save_record_table[308] = {"
+          },
+          {
+            "path": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+            "function": "AlistX",
+            "line": 12
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "DoLoadInitializations",
+            "line": 1043,
+            "anchor": "for (i = ListIndexA; i >= 0; i--)"
+          }
+        ],
+        "edge_registry": "evidence/semantic/game-model/state-machines.json"
+      },
+      {
+        "id": "DigTileThem.row-zero",
+        "reachability": [
+          "excluded"
+        ],
+        "dos": "DigOutBNest and DigOutRNest clamp to row 1 or above. DoDigInB and DoDigInR divert before row zero and the GetOut calls use row 1. Directly supplying row zero with suitable neighbors can invoke smoothing at row -1.",
+        "windows_status": "same",
+        "windows": "The same caller restrictions coexist with a direct-call branch for row zero.",
+        "inferred_purpose": "INFERRED. Excavate a nest cell and update its neighbors.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/digging.c",
+            "function": "DigTileThemB",
+            "line": 340,
+            "anchor": "SmoothEdgesB(x, y - 1);"
+          },
+          {
+            "path": "src/simulation/digging.c",
+            "function": "DigTileThemR",
+            "line": 378,
+            "anchor": "SmoothEdgesR(x, y - 1);"
+          },
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "DigOutBNest",
+            "line": 484,
+            "anchor": "newY = 1;"
+          },
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "DigOutRNest",
+            "line": 523,
+            "anchor": "newY = 1;"
+          },
+          {
+            "path": "src/simulation/black_nest.c",
+            "function": "DoDigInB",
+            "line": 950,
+            "anchor": "if (ny < 1) {"
+          },
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "DoDigInR",
+            "line": 859,
+            "anchor": "if (ny < 1) {"
+          },
+          {
+            "path": "src/simulation/black_nest.c",
+            "function": "GetOutB",
+            "line": 1095,
+            "anchor": "TryMoveDirB(x, 1, SRand8());"
+          },
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "GetOutR",
+            "line": 978,
+            "anchor": "TryMoveDirR(x, 1, SRand8());"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "DigTileThemB",
+            "line": 357,
+            "anchor": "SmoothEdgesB(x, y - 1);"
+          },
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "DigTileThemR",
+            "line": 395,
+            "anchor": "SmoothEdgesR(x, y - 1);"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "DigOutBNest",
+            "line": 486,
+            "anchor": "newY = 1;"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "DigOutRNest",
+            "line": 525,
+            "anchor": "newY = 1;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c",
+            "function": "DoDigInB",
+            "line": 960,
+            "anchor": "if (ny < 1) {"
+          },
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "DoDigInR",
+            "line": 876,
+            "anchor": "if (ny < 1) {"
+          },
+          {
+            "path": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c",
+            "function": "GetOutB",
+            "line": 1105,
+            "anchor": "TryMoveDirB(x, 1, SRand8());"
+          },
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "GetOutR",
+            "line": 993,
+            "anchor": "TryMoveDirR(x, 1, SRand8());"
+          }
+        ],
+        "edge_registry": "evidence/semantic/world-model/state-machines.json"
+      },
+      {
+        "id": "SmoothEdges.negative-row",
+        "reachability": [
+          "queen-keys"
+        ],
+        "dos": "A queen command on row zero calls DigTileB or DigTileR. Each smooths the row above. The X bounds and upper Y bound allow row -1, which at positive X accesses the preceding column\u2019s last row.",
+        "windows_status": "same",
+        "windows": "Both smoothers lack the lower Y test on this independent queen path.",
+        "inferred_purpose": "INFERRED. Update neighboring dirt after excavation.",
+        "dos_sources": [
+          {
+            "path": "src/ui/cheats.c",
+            "function": "CheatKeys",
+            "line": 118,
+            "anchor": "MakeRedQueen(MeLocX + 2, MeLocY, 2);"
+          },
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "MakeBlkQueen",
+            "line": 632,
+            "anchor": "AddAntToBList(x, y, dir + 0x60, 9, 0);"
+          },
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "MakeRedQueen",
+            "line": 674,
+            "anchor": "AddAntToRList(x, y, dir + 0xE0, 9, 0);"
+          },
+          {
+            "path": "src/simulation/digging.c",
+            "function": "DigTileB",
+            "line": 287,
+            "anchor": "SmoothEdgesB(x, y - 1);"
+          },
+          {
+            "path": "src/simulation/digging.c",
+            "function": "DigTileR",
+            "line": 309,
+            "anchor": "SmoothEdgesR(x, y - 1);"
+          },
+          {
+            "path": "src/simulation/digging.c",
+            "function": "SmoothEdgesB",
+            "line": 394,
+            "anchor": "if (x < 0 || x > 63 || y > 63)"
+          },
+          {
+            "path": "src/simulation/digging.c",
+            "function": "SmoothEdgesR",
+            "line": 452,
+            "anchor": "if (x < 0 || x > 63 || y > 63)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c",
+            "function": "CheatKeys",
+            "line": 110,
+            "anchor": "MakeRedQueen(MeLocX + 2, MeLocY, 2);"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "MakeBlkQueen",
+            "line": 635,
+            "anchor": "AddAntToBList(x, y, dir + 0x60, 9, 0);"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "MakeRedQueen",
+            "line": 678,
+            "anchor": "AddAntToRList(x, y, dir + 0xE0, 9, 0);"
+          },
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "DigTileB",
+            "line": 304,
+            "anchor": "SmoothEdgesB(x, y - 1);"
+          },
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "DigTileR",
+            "line": 326,
+            "anchor": "SmoothEdgesR(x, y - 1);"
+          },
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "SmoothEdgesB",
+            "line": 411,
+            "anchor": "if (x < 0 || x > 63 || y > 63)"
+          },
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "SmoothEdgesR",
+            "line": 469,
+            "anchor": "if (x < 0 || x > 63 || y > 63)"
+          }
+        ],
+        "edge_registry": "evidence/semantic/adjacency/classification.json"
+      },
+      {
+        "id": "FillMapLegs.negative-row",
+        "reachability": [
+          "excluded"
+        ],
+        "dos": "The house calls have a lower edge of 45 or 46. A supplied rectangle ending at row 2 starts the bottom legs at -1. At X=0 the write reaches the last byte of seed 191.",
+        "windows_status": "different-layout",
+        "windows": "The same subtraction reaches the last byte of DMPat immediately before MapA.",
+        "inferred_purpose": "INFERRED. Stamp corner legs on a furniture rectangle.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/map_patches.c",
+            "function": "MakeHousePatch",
+            "line": 107,
+            "anchor": "FillMapLegs(0x18, 0x36, 0x0f, 0x2d, 2);"
+          },
+          {
+            "path": "src/simulation/map_patches.c",
+            "function": "FillMapLegs",
+            "line": 437,
+            "anchor": "FillMap(x1, x1 + 3, y2 - 3, y2, 0xc0);"
+          },
+          {
+            "path": "src/simulation/map_patches.c",
+            "function": "FillMap",
+            "line": 420,
+            "anchor": "MapA[x][y] = tile;"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "YMapSeeds",
+            "line": 20,
+            "anchor": "unsigned char far YMapSeeds[384] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "MapA",
+            "line": 23,
+            "anchor": "unsigned char far MapA[128][64] = { 0 };"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_3100_45AC_MakeMap_23_reviewed-eaae5fd227.c",
+            "function": "MakeHousePatch",
+            "line": 99,
+            "anchor": "FillMapLegs(0x18, 0x36, 0x0f, 0x2d, 2);"
+          },
+          {
+            "path": "src/recovered/tu_simone_3100_45AC_MakeMap_23_reviewed-eaae5fd227.c",
+            "function": "FillMapLegs",
+            "line": 422,
+            "anchor": "FillMap(x1, x1 + 3, y2 - 3, y2, 0xc0);"
+          },
+          {
+            "path": "src/recovered/tu_simone_3100_45AC_MakeMap_23_reviewed-eaae5fd227.c",
+            "function": "FillMap",
+            "line": 405,
+            "anchor": "MapA[x][y] = tile;"
+          },
+          {
+            "path": "src/recovered/data_yard_patterns-16844f3436.c",
+            "function": "DMPat",
+            "line": 3,
+            "anchor": "unsigned char near DMPat[584] = {0};"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "MapA",
+            "line": 3,
+            "anchor": "unsigned char near MapA[128][64] = {0};"
+          }
+        ],
+        "edge_registry": "evidence/semantic/adjacency/classification.json"
+      },
+      {
+        "id": "CheatKeys.queen-right-edge",
+        "reachability": [
+          "queen-keys"
+        ],
+        "dos": "With X >= 62, the head at X+2 exceeds the nest. With X >= 63 the tail at X+1 also exceeds it. Three digs precede independent append checks. At count 499 only the head fits and at 500 neither fits. The queen count still increments. MapR, ExitMapR and LifeR are followed by ExitMapB, LifeA and AlistX respectively.",
+        "windows_status": "different-layout",
+        "windows": "Both colors use the same coordinates and order. The three red grids are instead followed by LifeA, AlistX and CTab. The black grids still precede their red counterparts.",
+        "inferred_purpose": "INFERRED. Dig space for a two-cell queen and add its head and tail.",
+        "dos_sources": [
+          {
+            "path": "src/ui/cheats.c",
+            "function": "CheatKeys",
+            "line": 118,
+            "anchor": "MakeRedQueen(MeLocX + 2, MeLocY, 2);"
+          },
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "MakeBlkQueen",
+            "line": 632,
+            "anchor": "AddAntToBList(x, y, dir + 0x60, 9, 0);"
+          },
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "MakeRedQueen",
+            "line": 674,
+            "anchor": "AddAntToRList(x, y, dir + 0xE0, 9, 0);"
+          },
+          {
+            "path": "src/simulation/ant_lists.c",
+            "function": "AddAntToBList",
+            "line": 298,
+            "anchor": "LifeB[x][y] = type;"
+          },
+          {
+            "path": "src/simulation/ant_lists.c",
+            "function": "AddAntToRList",
+            "line": 316,
+            "anchor": "LifeR[x][y] = type;"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "MapR",
+            "line": 29,
+            "anchor": "unsigned char far MapR[64][64] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "ExitMapR",
+            "line": 35,
+            "anchor": "unsigned char far ExitMapR[64][64] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "LifeR",
+            "line": 48,
+            "anchor": "unsigned char far LifeR[64][64] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "AlistX",
+            "line": 49,
+            "anchor": "unsigned char far AlistX[1001] = { 0 };"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c",
+            "function": "CheatKeys",
+            "line": 110,
+            "anchor": "MakeRedQueen(MeLocX + 2, MeLocY, 2);"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "MakeBlkQueen",
+            "line": 635,
+            "anchor": "AddAntToBList(x, y, dir + 0x60, 9, 0);"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "MakeRedQueen",
+            "line": 678,
+            "anchor": "AddAntToRList(x, y, dir + 0xE0, 9, 0);"
+          },
+          {
+            "path": "src/recovered/tu_simone_2A16_2B42_CompactListA_17_reviewed-f63d7870fa.c",
+            "function": "AddAntToBList",
+            "line": 317,
+            "anchor": "LifeB[x][y] = type;"
+          },
+          {
+            "path": "src/recovered/tu_simone_2A16_2B42_CompactListA_17_reviewed-f63d7870fa.c",
+            "function": "AddAntToRList",
+            "line": 335,
+            "anchor": "LifeR[x][y] = type;"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "MapR",
+            "line": 5,
+            "anchor": "unsigned char near MapR[64][64] = {0};"
+          },
+          {
+            "path": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+            "function": "ExitMapR",
+            "line": 11
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "LifeR",
+            "line": 8,
+            "anchor": "unsigned char near LifeR[64][64] = {0};"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "CTab",
+            "line": 9,
+            "anchor": "unsigned char near CTab[144] = {"
+          },
+          {
+            "path": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+            "function": "AlistX",
+            "line": 12
+          }
+        ],
+        "edge_registry": "evidence/semantic/adjacency/classification.json"
+      },
+      {
+        "id": "DoAntSimA.queen-live-slot",
+        "reachability": [
+          "queen-keys"
+        ],
+        "dos": "A red queen at player (63,12) with space for both entries writes 226 and 234 through LifeR to AlistX[76] and AlistX[12]. A live surface slot can move without clearing its old occupancy. SimQueenR can stamp LifeR again after the surface pass.",
+        "windows_status": "different-layout",
+        "windows": "The LifeR writes at those displacements reach CTab instead. FixExitMapR still reaches AlistX even without room to append. At (65,12) all neighbor columns fail its bounds and the exit write stores zero at AlistX[76].",
+        "inferred_purpose": "INFERRED. Update queen occupancy and the local exit potential. Neither operation has an established role in surface relocation.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "MakeRedQueen",
+            "line": 674,
+            "anchor": "AddAntToRList(x, y, dir + 0xE0, 9, 0);"
+          },
+          {
+            "path": "src/simulation/ant_lists.c",
+            "function": "AddAntToRList",
+            "line": 316,
+            "anchor": "LifeR[x][y] = type;"
+          },
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "SimQueenR",
+            "line": 513,
+            "anchor": "LifeR[x][y] = type;"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "function": "DoAntSim",
+            "line": 181,
+            "anchor": "if (++Cycle > 0x1000)"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "LifeR",
+            "line": 48,
+            "anchor": "unsigned char far LifeR[64][64] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "AlistX",
+            "line": 49,
+            "anchor": "unsigned char far AlistX[1001] = { 0 };"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "MakeRedQueen",
+            "line": 678,
+            "anchor": "AddAntToRList(x, y, dir + 0xE0, 9, 0);"
+          },
+          {
+            "path": "src/recovered/tu_simone_2A16_2B42_CompactListA_17_reviewed-f63d7870fa.c",
+            "function": "AddAntToRList",
+            "line": 335,
+            "anchor": "LifeR[x][y] = type;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "SimQueenR",
+            "line": 530,
+            "anchor": "LifeR[x][y] = type;"
+          },
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "DigTileR",
+            "line": 326,
+            "anchor": "SmoothEdgesR(x, y - 1);"
+          },
+          {
+            "path": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c",
+            "function": "FixExitMapR",
+            "line": 569,
+            "anchor": "ExitMapR[x][y] = 0;"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "LifeR",
+            "line": 8,
+            "anchor": "unsigned char near LifeR[64][64] = {0};"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "CTab",
+            "line": 9,
+            "anchor": "unsigned char near CTab[144] = {"
+          },
+          {
+            "path": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+            "function": "ExitMapR",
+            "line": 11
+          },
+          {
+            "path": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+            "function": "AlistX",
+            "line": 12
+          }
+        ],
+        "edge_registry": "evidence/semantic/adjacency/classification.json"
+      },
+      {
+        "id": "DoAntSimA.high-mode",
+        "reachability": [
+          "queen-keys",
+          "invalid"
+        ],
+        "dos": "Red queen placement from (93,18) or (94,18) can overwrite AlistM[0] with 226 or 234. After mortality the surviving mode indexes a word counter before dispatch. The black targets are SowY+4 and SpidX+2, and the red targets are hScrollMax and SwarmXB.",
+        "windows_status": "different-layout",
+        "windows": "The same supplied indices address RxTab+72 and +88 for black and H_RFood+50 and +66 for red. The DOS production route for those mode values is unproven on Windows.",
+        "inferred_purpose": "INFERRED. Count surviving ants by activity and colony.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/surface_ants.c",
+            "function": "DoAntSimA",
+            "line": 340,
+            "anchor": "TemRModePop[mode]++;"
+          },
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "MakeRedQueen",
+            "line": 674,
+            "anchor": "AddAntToRList(x, y, dir + 0xE0, 9, 0);"
+          },
+          {
+            "path": "src/simulation/ant_lists.c",
+            "function": "AddAntToRList",
+            "line": 316,
+            "anchor": "LifeR[x][y] = type;"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "LifeR",
+            "line": 48,
+            "anchor": "unsigned char far LifeR[64][64] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "AlistM",
+            "line": 51,
+            "anchor": "unsigned char far AlistM[1001] = { 0 };"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "DoAntSimA",
+            "line": 358,
+            "anchor": "TemRModePop[mode]++;"
+          },
+          {
+            "path": "src/recovered/data_pack_mode_state-d6578da4d4.c",
+            "function": "TemBModePop",
+            "line": 12
+          },
+          {
+            "path": "src/recovered/data_pack_census_balloons-7475dd9c3c.c",
+            "function": "TemRModePop",
+            "line": 11
+          },
+          {
+            "path": "src/recovered/data_pack_yard_tables-a0187d8dc7.c",
+            "function": "RxTab",
+            "line": 17
+          },
+          {
+            "path": "src/recovered/data_pack_balloons_simulation-6ce0de9ebc.c",
+            "function": "H_RFood",
+            "line": 41
+          }
+        ],
+        "edge_registry": "evidence/semantic/adjacency/classification.json"
+      },
+      {
+        "id": "DoAntSimA.queen-machine-bytes",
+        "reachability": [
+          "queen-keys"
+        ],
+        "dos": "A displaced ant can drive DecTSmell beyond PherMapRT. Offset 2624 begins the DOS save descriptor table. The existing original witness changed a record size and a relocated segment byte. That witness contains no subsequent save.",
+        "windows_status": "different-layout",
+        "windows": "The same decrement expression uses different neighbors. HoleMapB follows PherMapRT and offset 2624 lands inside GAME_FILE. The DOS descriptor corruption chain has no Windows witness.",
+        "inferred_purpose": "INFERRED. Decay scent at an ant\u2019s position. Descriptor changes have no established simulation purpose.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/red_nest.c",
+            "function": "SimQueenR",
+            "line": 513,
+            "anchor": "LifeR[x][y] = type;"
+          },
+          {
+            "path": "src/simulation/pheromones.c",
+            "function": "DecTSmell",
+            "line": 241,
+            "anchor": "PherMapRT[xh][yh]--;"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "PherMapRT",
+            "line": 87,
+            "anchor": "unsigned char far PherMapRT[0x800] = { 0 };"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "save_record_table",
+            "line": 924,
+            "anchor": "struct SaveRec far save_record_table[308] = {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "SimQueenR",
+            "line": 530,
+            "anchor": "LifeR[x][y] = type;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_91DE_9612_FillHolesBN_15_reviewed-c48224ee63.c",
+            "function": "DecTSmell",
+            "line": 242,
+            "anchor": "PherMapRT[xh][yh]--;"
+          },
+          {
+            "path": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+            "function": "PherMapRT",
+            "line": 33
+          },
+          {
+            "path": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+            "function": "HoleMapB",
+            "line": 34
+          },
+          {
+            "path": "src/recovered/data_06_prompt_strings-dfb0c04ec6.c",
+            "function": "GAME_FILE",
+            "line": 6
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "save_record_table",
+            "line": 389,
+            "anchor": "static struct SaveRec SIMDATA save_record_table[308] = {"
+          }
+        ],
+        "edge_registry": "evidence/semantic/adjacency/classification.json"
+      },
+      {
+        "id": "processEdit.cross-plane-walk",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "A surface click while underground can call IsItYellow with MePlane and surface coordinates. At (66,32) the black nest read reaches LifeR[2][32] and the red nest read reaches AlistX[160]. Values 254 or 255 can divert the walk. The invalid read alone does not establish a naturally occurring marker.",
+        "windows_status": "different-layout",
+        "windows": "The same mixed-plane test reaches LifeR on the black side and HTab[16] after the 144-byte CTab on the red side.",
+        "inferred_purpose": "INFERRED. Recognize a click on the controlled body before processing a walk.",
+        "dos_sources": [
+          {
+            "path": "src/ui/yellow_commands.c",
+            "function": "processEdit",
+            "line": 115,
+            "anchor": "if (IsItYellow(MePlane, x, y) == 1) {"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "IsItYellow",
+            "line": 1448,
+            "anchor": "life = LifeR[x][y];"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "IsYellowAnt",
+            "line": 149,
+            "anchor": "if (value != 0xff && value != 0xfe) return 0;"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "LifeB",
+            "line": 45,
+            "anchor": "unsigned char far LifeB[64][64] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "LifeR",
+            "line": 48,
+            "anchor": "unsigned char far LifeR[64][64] = { 0 };"
+          },
+          {
+            "path": "src/simulation/maps_lists.c",
+            "function": "AlistX",
+            "line": 49,
+            "anchor": "unsigned char far AlistX[1001] = { 0 };"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "function": "processEdit",
+            "line": 180,
+            "anchor": "if (IsItYellow(MePlane, x, y) == 1) {"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "IsItYellow",
+            "line": 1490,
+            "anchor": "life = LifeR[x][y];"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "IsYellowAnt",
+            "line": 170,
+            "anchor": "if (value != 0xff && value != 0xfe) return 0;"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "LifeB",
+            "line": 7,
+            "anchor": "unsigned char near LifeB[64][64] = {0};"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "LifeR",
+            "line": 8,
+            "anchor": "unsigned char near LifeR[64][64] = {0};"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "CTab",
+            "line": 9,
+            "anchor": "unsigned char near CTab[144] = {"
+          },
+          {
+            "path": "src/recovered/data_maps_and_colors-2732f1deff.c",
+            "function": "HTab",
+            "line": 20,
+            "anchor": "unsigned char near HTab[208] = {"
+          }
+        ],
+        "edge_registry": "evidence/semantic/adjacency/classification.json"
+      }
+    ],
+    "sow_search": {
+      "cycles": [
+        1,
+        7,
+        8191,
+        57337
+      ],
+      "candidate_counts": [
+        1,
+        7,
+        256,
+        256
+      ],
+      "short_cycle": [
+        14425,
+        28850,
+        57700,
+        55613,
+        43407,
+        18667,
+        37334
+      ],
+      "short_min_spacing": 11,
+      "long_max_rock5": 3,
+      "long_max_rock3": 2,
+      "long_blocked_upper_bound": 205,
+      "scope": "Exhaustive arithmetic over the 16-bit generator and generated yard geometry. Covers both argument orders for rock placement. Assumes no other terrain writer during the search.",
+      "derivation": "A phase v produces (v % 128, step(v) % 64). Failing moves two phases and each cycle has odd length. The two long cycles have identical candidate sets. A 5 by 5 stamp can cover at most three candidates and a 3 by 3 stamp at most two. Counting every pit cell separately gives 24*3 + 48*2 + 4*9 + 1 = 205, including the first sow. On the short cycle, every possible rock origin misses all seven candidates. Their minimum Chebyshev separation exceeds a pit width."
+    }
+  }
 }

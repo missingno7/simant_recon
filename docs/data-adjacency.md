@@ -60,7 +60,7 @@ At `root:20E8:042D..0445`, `win_Swap` copies `SS:[BP+0C,+0E,+10,+12]` to window 
 
 ### W13 — Proxy-menu forwarding passes missing stack words onward
 
-`win_DoProxMenu` (entry `root:22BF:0BAB`) forwards its `SS:[BP+0A,+0C]` to Open even when the original caller supplied neither. AntMenu's window-6 call is such a case; a two-word forwarding call also leaves Open's final two words as residue. **Layout value:** the forwarding frame is an additional source of stored window parameters; changing it changes raw state. **Evidence:** original instruction/caller analysis in [native-window-boundary/review.md](../evidence/canonical/native-window-boundary/review.md) and [win_DoProxMenu.txt](../evidence/canonical/native-window-boundary/win_DoProxMenu.txt). The reviewed shipped observer audit finds no use of these omitted slots.
+`win_DoProxMenu` (entry `root:22BF:0BAB`) forwards its `SS:[BP+0A,+0C]` to Open even when the original caller supplied neither. `EditScentMenu` supplies only the window and item (src/ui/editor_menus.c:39). All three AntMenu calls pass both event coordinates (261-265). A two-word forward also leaves Open's final two words as residue. **Layout value:** the forwarding frame is an additional source of stored window parameters; changing it changes raw state. **Evidence:** original instruction/caller analysis in [native-window-boundary/review.md](../evidence/canonical/native-window-boundary/review.md) and [win_DoProxMenu.txt](../evidence/canonical/native-window-boundary/win_DoProxMenu.txt). The reviewed shipped observer audit finds no use of these omitted slots.
 
 ### W14 — NewGame inherits its window argument in AX
 
@@ -392,3 +392,35 @@ Those five items total 30 bytes and come from [historical-layout/review.md](../e
 - `filename-domain/residue-review.md` states real-DOS CDS/pathname limits (66/64 characters) and the resulting L=64 descent ceiling. Its retained facts provide the arithmetic and the DOSBox-X contrast, but no primary DOS reference or original real-DOS trace establishing those filesystem limits. The overflowing-buffer arithmetic is independently stated and does not require calling the DOSBox-X long path legal on every DOS version.
 - `native-window-boundary/review.md` says a prior `resource0-profile-v2` investigation documented clip-list dependence on first-zoom saved-rectangle residue. I found no such retained named packet or concrete original residue/observer trace in these folders. W15 therefore remains a stated concern, not a reproduced effect.
 - `ctype-domain/review.md` mentions positive encoded extended keys reaching a table “suffix”. Its retained investigation is specifically about the signed prefix; I could not locate a separate positive-key out-of-table address/result witness there. No confirmed additional suffix adjacency is inferred.
+
+## Edition comparison
+
+The [classification registry](../evidence/semantic/adjacency/classification.json)
+attaches a `cross_edition` comparison to each numbered finding. The 81 Win16
+comparisons cover 9 same operations, 12 with different layouts, 41 changed
+implementations and 19 absent mechanisms. These are **static** comparisons.
+An absent mechanism refers to the corresponding service path. A changed
+implementation can still have other limits. The DOS evidence in each section
+distinguishes captured behavior, controlled calls, arithmetic bounds and
+unresolved histories. None of these establishes a Win16 runtime outcome.
+
+`reachability` classifies the trigger. Ordinary work can exercise a loop
+without ever crossing its bound (G10). Host input, invalid state, special
+queen keys, exclusions from shipped play and unproven paths are separate
+categories. `inferred_purpose` is an interpretation. For example, the
+two versions of the scent menu differ in how they supply coordinates (W13).
+The evidence does not establish that DOS uses the omitted values for placement.
+
+D01 and D02 require special care. The Win16 fatal handler exits. A DOS
+experiment that allows a diagnostic to return cannot establish that the
+next Win16 store executes. Conversely, Win16 still has the character
+classification expressions in T04 and T05 and the indexed monochrome
+lane in G03. The Windows layout places MapA immediately after DMPat.
+A layout calculation does not prove that the input occurs in play.
+
+The [edition comparison](dos-windows.md) links the related simulation
+and state cases in the [world model](../evidence/semantic/world-model/state-machines.json)
+and [unknowns](../evidence/semantic/unknowns/findings.json). Run
+`python evidence/semantic/adjacency/verify.py --win-root PATH` to check
+both sets of source lines and the Win16 layout calculations. Without a
+Windows checkout the verifier checks the DOS lines and comparison structure.

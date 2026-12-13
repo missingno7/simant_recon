@@ -14318,7 +14318,7 @@
       "group": "yard",
       "verdict": "identical",
       "scope": "Population passes and Full Game outcomes",
-      "finding": "Every 32 yard steps, cap the home population after mask 1023, scan x-major in place, keep red relocation at x=11 with y reassigned to 8, run stored-queen delays and keep the x=3, y<5 house edge and eviction above 24.",
+      "finding": "Every 32 yard steps, cap the home population after mask 1023, scan x-major in place, keep red relocation at x=11 with y reassigned to 8, run stored-queen delays and keep the x=3, y<5 house edge and eviction above 24. The black delay increments only with the placement word at one. Then S(8)+10 is tested before the queen store, so the draw occurs even with zero stored queens. Red advances independently. See RandYard for entry settings.",
       "dos": [
         {
           "file": "src/simulation/yard.c",
@@ -14333,7 +14333,15 @@
           "symbol": "_SimColonies",
           "segment": 7,
           "entry": "35F8",
-          "proof": "DISASSEMBLED",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "line": 1186,
+            "end_line": 1316,
+            "anchor": "void far SimColonies(void)",
+            "extent_sha256": "bc25ea59e1b1533fd030de38631f3c58fbba596ed84b3f07bf21aef988ddd153"
+          },
           "instructions": [
             {
               "at": "3603",
@@ -14414,6 +14422,58 @@
               "mnemonic": "add",
               "operands": "word ptr [bp - 0xe], 0x10",
               "targets": []
+            },
+            {
+              "at": "39FE",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x836e], 1",
+              "targets": []
+            },
+            {
+              "at": "3A04",
+              "mnemonic": "je",
+              "operands": "0x3a09",
+              "targets": []
+            },
+            {
+              "at": "3A06",
+              "mnemonic": "jmp",
+              "operands": "0x3ac3",
+              "targets": []
+            },
+            {
+              "at": "3A0D",
+              "mnemonic": "inc",
+              "operands": "word ptr es:[0x99e6]",
+              "targets": []
+            },
+            {
+              "at": "3A12",
+              "mnemonic": "lcall",
+              "operands": "0x3a4d, 0x15ee",
+              "targets": [
+                "_SRand8"
+              ]
+            },
+            {
+              "at": "3A17",
+              "mnemonic": "add",
+              "operands": "ax, 0xa",
+              "targets": []
+            },
+            {
+              "at": "3A1E",
+              "mnemonic": "cmp",
+              "operands": "ax, word ptr es:[0x99e6]",
+              "targets": []
+            },
+            {
+              "at": "3A2F",
+              "mnemonic": "cmp",
+              "operands": "word ptr [0xac8c], 0",
+              "targets": [
+                "_QueenStorageB"
+              ]
             },
             {
               "at": "3BF1",
@@ -14545,9 +14605,72 @@
               "#$c, d5"
             ],
             [
+              "3824",
+              "cmpi.w",
+              "#$1, -$39ae(a5)"
+            ],
+            [
+              "382A",
+              "bne.b",
+              "$385e"
+            ],
+            [
+              "382C",
+              "addq.w",
+              "#$1, -$17e6(a5)"
+            ],
+            [
+              "3830",
+              "jsr",
+              "$1ba(a5)",
+              "2:17A4"
+            ],
+            [
               "3834",
               "addi.w",
               "#$a, d0"
+            ],
+            [
+              "3838",
+              "cmp.w",
+              "-$17e6(a5), d0"
+            ],
+            [
+              "383C",
+              "bge.b",
+              "$385e"
+            ],
+            [
+              "384E",
+              "jsr",
+              "$3a20(pc)",
+              "12:3A20"
+            ],
+            [
+              "3852",
+              "subq.w",
+              "#$1, -$1b94(a5)"
+            ],
+            [
+              "3858",
+              "tst.w",
+              "-$1b94(a5)"
+            ],
+            [
+              "385C",
+              "bgt.b",
+              "$3844"
+            ],
+            [
+              "385E",
+              "addq.w",
+              "#$1, -$17e4(a5)"
+            ],
+            [
+              "3862",
+              "jsr",
+              "$1ba(a5)",
+              "2:17A4"
             ],
             [
               "3866",
@@ -15285,8 +15408,40 @@
           "symbol": "_MoveSpider",
           "segment": 5,
           "entry": "4704",
-          "proof": "DISASSEMBLED",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+            "line": 125,
+            "end_line": 429,
+            "anchor": "void far MoveSpider(void)",
+            "extent_sha256": "5e7fa3aba45b5c3fd15809f81ddfacd573b9834f8759ae5bea40849d272e10d0"
+          },
           "instructions": [
+            {
+              "at": "4737",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[bx], 1",
+              "targets": []
+            },
+            {
+              "at": "4740",
+              "mnemonic": "mov",
+              "operands": "bx, 0x729e",
+              "targets": []
+            },
+            {
+              "at": "474D",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[bx], 2",
+              "targets": []
+            },
+            {
+              "at": "4756",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[bx], 3",
+              "targets": []
+            },
             {
               "at": "476D",
               "mnemonic": "call",
@@ -15294,6 +15449,12 @@
               "targets": [
                 "_SFoundAnt"
               ]
+            },
+            {
+              "at": "47BE",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x7d60], 8",
+              "targets": []
             },
             {
               "at": "47C8",
@@ -15678,9 +15839,19 @@
               "#$1, -$1984(a5)"
             ],
             [
+              "0F4A",
+              "bne.w",
+              "$10d2"
+            ],
+            [
               "0F4E",
               "cmpi.w",
               "#$2, -$30ec(a5)"
+            ],
+            [
+              "0F54",
+              "beq.w",
+              "$10d2"
             ],
             [
               "0F58",
@@ -15688,10 +15859,35 @@
               "#$3, -$30ec(a5)"
             ],
             [
+              "0F5E",
+              "beq.w",
+              "$10d2"
+            ],
+            [
+              "0F62",
+              "cmpi.w",
+              "#$7, -$1990(a5)"
+            ],
+            [
+              "0F68",
+              "bne.b",
+              "$fa0"
+            ],
+            [
               "0F6A",
               "jsr",
               "$1a1a(pc)",
               "12:1A1A"
+            ],
+            [
+              "0FA0",
+              "cmpi.w",
+              "#$8, -$1990(a5)"
+            ],
+            [
+              "0FA6",
+              "bne.b",
+              "$fac"
             ],
             [
               "0FA8",
@@ -16053,14 +16249,14 @@
           ]
         }
       ],
-      "intent": "The state progression and sound-related S draws are shared logical effects, including when no pixels or sound reach the user."
+      "intent": "The early player laser command excludes pursuit and feeding. The callee handles state 5 differently in Win16 (SpiderScan). Ordinary reachability of that combination is untested."
     },
     {
       "id": "DoAntLions",
       "group": "creatures",
       "verdict": "identical",
       "scope": "Wait, active and retraction gates with their local counters",
-      "finding": "S(1024) regeneration when the list is empty and initial count positive. In wait, S(512) admits an eight-heading obstruction search, on the clear-tile path check up to two prey positions. Both enter active with hold 25/50. Seven occupied neighbours kill the lion. Hold countdown and odd S(4) animation precede retraction, then a completion can add a lion when the total has low four bits 15 and the list is below cap 9.",
+      "finding": "S(1024) regeneration when the list is empty and initial count positive. In wait, S(512) admits an eight-heading obstruction search. The clear-tile path checks up to two prey positions. Both paths enter active with hold 25/50. Seven occupied neighbours kill the lion. Hold countdown and odd S(4) animation precede retraction, then a completion can add a lion when the total has low four bits 15 and the list is below cap 9. Placement coordinates are compared separately in AddRandAntLion.",
       "dos": [
         {
           "file": "src/simulation/yard_creatures.c",
@@ -16075,12 +16271,44 @@
           "symbol": "_DoAntLions",
           "segment": 7,
           "entry": "43FA",
-          "proof": "DISASSEMBLED",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "line": 205,
+            "end_line": 312,
+            "anchor": "void far DoAntLions(void)",
+            "extent_sha256": "43aed712e393c4761b1b6cc404a33f7947fc7cadac278acbb87005cbe4335c50"
+          },
           "instructions": [
             {
               "at": "4425",
               "mnemonic": "push",
               "operands": "0x400",
+              "targets": []
+            },
+            {
+              "at": "4439",
+              "mnemonic": "push",
+              "operands": "0x40",
+              "targets": []
+            },
+            {
+              "at": "4445",
+              "mnemonic": "push",
+              "operands": "0x41",
+              "targets": []
+            },
+            {
+              "at": "4451",
+              "mnemonic": "push",
+              "operands": "0x20",
+              "targets": []
+            },
+            {
+              "at": "445B",
+              "mnemonic": "push",
+              "operands": "0x21",
               "targets": []
             },
             {
@@ -16104,6 +16332,30 @@
               "targets": [
                 "_SRand8"
               ]
+            },
+            {
+              "at": "4980",
+              "mnemonic": "push",
+              "operands": "0x40",
+              "targets": []
+            },
+            {
+              "at": "498C",
+              "mnemonic": "push",
+              "operands": "0x41",
+              "targets": []
+            },
+            {
+              "at": "4998",
+              "mnemonic": "push",
+              "operands": "0x20",
+              "targets": []
+            },
+            {
+              "at": "49A2",
+              "mnemonic": "push",
+              "operands": "0x21",
+              "targets": []
             }
           ]
         }
@@ -17130,7 +17382,15 @@
           "symbol": "_SimBird",
           "segment": 7,
           "entry": "28AA",
-          "proof": "DISASSEMBLED",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "line": 788,
+            "end_line": 850,
+            "anchor": "void far SimBird(void)",
+            "extent_sha256": "7f114d477bf6b8d06faa3b5df9bee9eda5ede0994c6e56a288a17d4c8b97ae71"
+          },
           "instructions": [
             {
               "at": "2A04",
@@ -17631,7 +17891,7 @@
       "group": "creatures",
       "verdict": "different-algorithm",
       "scope": "Dog movement and view-gated bark requests",
-      "finding": "The movement and frame tables, follow rules, jitter, coordinate clamps and S(6)/S(4) bark admission agree. Mac routes all four bark kinds to distinct sound IDs. DOS and Win16 fold kinds 0 and 2 into one sound request. The view and tick gate retains the fresh tick sample plus S(30)+60 delay.",
+      "finding": "The movement and frame tables, follow rules, jitter, coordinate clamps and S(6)/S(4) bark admission agree. Mac routes all four bark kinds to distinct sound IDs. DOS and Win16 fold kinds 0 and 2 into one sound request. After the view and deadline tests, MakeBark sets the next deadline to a fresh clock sample + S(30) + 60. Mac and DOS sample before S(30), Win16 after it, including in the inlined paths.",
       "dos": [
         {
           "file": "src/simulation/yard.c",
@@ -17642,10 +17902,10 @@
         },
         {
           "file": "src/simulation/yard.c",
-          "line": 1046,
-          "end_line": 1046,
-          "anchor": "DogBarkDelay = MacTickCount() + SRand1(30) + 60;",
-          "extent_sha256": "f4f114b687b7f05ec71a87fc449292644bbecb4074de0fc9bf5a6416e7d8abe5"
+          "line": 1031,
+          "end_line": 1048,
+          "anchor": "void far MakeBark(int kind, int level)",
+          "extent_sha256": "17db2e4315819eeea4f579c094f4a201884bd4fad45788ff79a798dc3bf3a7f5"
         },
         {
           "file": "src/simulation/yard.c",
@@ -17660,7 +17920,15 @@
           "symbol": "_SimDog",
           "segment": 7,
           "entry": "2DBC",
-          "proof": "DISASSEMBLED",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "line": 957,
+            "end_line": 997,
+            "anchor": "void far SimDog(void)",
+            "extent_sha256": "e686193f71f9be1d356ca2100e2f51f06b8c77cb80386c9cabdf3a0668387ead"
+          },
           "instructions": [
             {
               "at": "2E20",
@@ -17785,6 +18053,14 @@
           "segment": 7,
           "entry": "32EA",
           "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "line": 1037,
+            "end_line": 1054,
+            "anchor": "void far MakeBark(int kind, int level)",
+            "extent_sha256": "17db2e4315819eeea4f579c094f4a201884bd4fad45788ff79a798dc3bf3a7f5"
+          },
           "instructions": [
             {
               "at": "3305",
@@ -17803,6 +18079,12 @@
               ]
             },
             {
+              "at": "3355",
+              "mnemonic": "push",
+              "operands": "0x1e",
+              "targets": []
+            },
+            {
               "at": "3357",
               "mnemonic": "lcall",
               "operands": "0x322d, 0x158a",
@@ -17817,6 +18099,18 @@
               "targets": [
                 "_MacTickCount"
               ]
+            },
+            {
+              "at": "3369",
+              "mnemonic": "add",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "336D",
+              "mnemonic": "add",
+              "operands": "si, 0x3c",
+              "targets": []
             }
           ]
         },
@@ -18035,10 +18329,30 @@
               "0xa9, 0x75"
             ],
             [
+              "3410",
+              "move.l",
+              "(a7)+, -$4(a6)"
+            ],
+            [
+              "3414",
+              "move.w",
+              "#$1e, -(a7)"
+            ],
+            [
               "3418",
               "jsr",
               "$17a(a5)",
               "2:1758"
+            ],
+            [
+              "341C",
+              "movea.l",
+              "-$4(a6), a0"
+            ],
+            [
+              "3420",
+              "lea.l",
+              "$3c(a0, d0.w), a0"
             ],
             [
               "3424",
@@ -18048,7 +18362,7 @@
           ]
         }
       ],
-      "intent": "Movement, bark admission and RNG timing are shared. Distinct bark resources do not establish a different movement rule."
+      "intent": "A clock boundary between the two operations could shift the next deadline. No such crossing was measured."
     },
     {
       "id": "SimKidInside",
@@ -20733,8 +21047,8 @@
       "id": "RandYard",
       "group": "generation",
       "verdict": "different-algorithm",
-      "scope": "Initial patch selection and R-stream dependency",
-      "finding": "All start at patch (11,8), generate 192 seeds with the same modular 0x7fff offset expression and pass zero black/one red in Full or one each otherwise. Mac seeds can differ at equal nominal startup time because slot 0162 uses Toolbox Random.",
+      "scope": "NewGame entry, initial patch selection and R-stream dependency",
+      "finding": "All start at patch (11,8), generate 192 seeds with (R(32767) + 16384) & 32767 and pass zero black/one red in Full or one each otherwise. Mac seeds can differ at equal nominal startup time because slot 0162 uses Toolbox Random. Before RandYard, Win16 NewGame explicitly sets automatic black queen placement to one. Neither DOS NewGame nor Mac CODE 6:1EF4 directly assigns that setting before the call. DOS initializes the word to zero. Mac expanded globals give one at A5-$39AE, saved and restored at packed offset 2406. These initial values do not determine every later scenario entry.",
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
@@ -20742,6 +21056,20 @@
           "end_line": 438,
           "anchor": "void far RandYard(void)",
           "extent_sha256": "8679f7c4b339f1963c172ecb1b865c5ca10513a20b8ac89435d359ae77c5f613"
+        },
+        {
+          "file": "src/startup/game_session.c",
+          "line": 295,
+          "end_line": 333,
+          "anchor": "int far NewGame(int flag)",
+          "extent_sha256": "2287108d944b1b03f3c31cda54c22174ca8bb5f39fb6694897d21daaeb417b95"
+        },
+        {
+          "file": "src/simulation/tables.c",
+          "line": 90,
+          "end_line": 90,
+          "anchor": "int far LayDownQueenMode =  0 ;",
+          "extent_sha256": "5aae33650fe26278da91cd8f9dc513d7f440b8c4e223b06432de629763da4495"
         }
       ],
       "win16": [
@@ -20751,10 +21079,89 @@
           "entry": "6086",
           "proof": "BYTE_MATCHED_RECONSTRUCTION",
           "source": {
-            "file": "src/recovered/wf_tu_simtwo_5AB0_RandWorld_12-c7664162e4.c",
-            "line": 399,
-            "anchor": "*seed = (RRand(0x7fff) - 0xc000) & 0x7fff;"
-          }
+            "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "line": 386,
+            "end_line": 440,
+            "anchor": "void far RandYard(void)",
+            "extent_sha256": "8679f7c4b339f1963c172ecb1b865c5ca10513a20b8ac89435d359ae77c5f613"
+          },
+          "admission": "src/recovery.json",
+          "instructions": [
+            {
+              "at": "6189",
+              "mnemonic": "push",
+              "operands": "0x7fff",
+              "targets": []
+            },
+            {
+              "at": "618C",
+              "mnemonic": "lcall",
+              "operands": "0x5e37, 0x156e",
+              "targets": [
+                "_RRand"
+              ]
+            },
+            {
+              "at": "620B",
+              "mnemonic": "call",
+              "operands": "0x5ab0",
+              "targets": [
+                "_RandWorld"
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_NewGame",
+          "segment": 1,
+          "entry": "D6DC",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c",
+            "line": 145,
+            "end_line": 229,
+            "anchor": "int far NewGame(int flag)",
+            "extent_sha256": "6f6718dd326dc4e5e919dccaca60cbb352b2f07fe0d00198e973e0d1e855cca2"
+          },
+          "instructions": [
+            {
+              "at": "D814",
+              "mnemonic": "mov",
+              "operands": "word ptr [0xac8c], 0",
+              "targets": [
+                "_QueenStorageB"
+              ]
+            },
+            {
+              "at": "D81A",
+              "mnemonic": "mov",
+              "operands": "ax, 1",
+              "targets": []
+            },
+            {
+              "at": "D829",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0x836e], ax",
+              "targets": []
+            },
+            {
+              "at": "D82F",
+              "mnemonic": "call",
+              "operands": "0x94a4",
+              "targets": [
+                "_UpdateLayQueenModeDisplay"
+              ]
+            },
+            {
+              "at": "D832",
+              "mnemonic": "lcall",
+              "operands": "0xd861, 0x6086",
+              "targets": [
+                "_RandYard"
+              ]
+            }
+          ]
         }
       ],
       "mac": [
@@ -20836,6 +21243,89 @@
               "8:3684"
             ]
           ]
+        },
+        {
+          "code": 6,
+          "entry": "1EF4",
+          "instructions": [
+            [
+              "1EF4",
+              "link.w",
+              "a6, #$fffc"
+            ],
+            [
+              "1F18",
+              "jsr",
+              "$682(a5)",
+              "7:24C0"
+            ],
+            [
+              "1F40",
+              "cmpi.w",
+              "#$4, d7"
+            ],
+            [
+              "1F48",
+              "move.w",
+              "d7, -$374e(a5)"
+            ],
+            [
+              "1F6A",
+              "jsr",
+              "$64a(a5)",
+              "7:39F6"
+            ],
+            [
+              "1F70",
+              "jsr",
+              "$1fb6(pc)",
+              "6:1FB6"
+            ],
+            [
+              "1F74",
+              "move.b",
+              "#$1, -$1c76(a5)"
+            ],
+            [
+              "1F7A",
+              "jsr",
+              "$782(a5)",
+              "8:3C26"
+            ],
+            [
+              "1FB4",
+              "rts",
+              ""
+            ]
+          ],
+          "globals": [
+            {
+              "a5": -14766,
+              "word": 1
+            }
+          ]
+        },
+        {
+          "code": 8,
+          "entry": "0590",
+          "instructions": [
+            [
+              "0A72",
+              "move.w",
+              "-$39ae(a5), -$6a0(a5)"
+            ]
+          ]
+        },
+        {
+          "code": 8,
+          "entry": "136A",
+          "instructions": [
+            [
+              "184C",
+              "move.w",
+              "-$6a0(a5), -$39ae(a5)"
+            ]
+          ]
         }
       ]
     },
@@ -20861,10 +21351,13 @@
           "entry": "5AB0",
           "proof": "BYTE_MATCHED_RECONSTRUCTION",
           "source": {
-            "file": "src/recovered/wf_tu_simtwo_5AB0_RandWorld_12-c7664162e4.c",
-            "line": 153,
-            "anchor": "SetSRandSeed(seed, 0);"
+            "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "line": 224,
+            "end_line": 381,
+            "anchor": "void far RandWorld(unsigned seed, int blackSize, int redSize, int mapWidth, int mapKind)",
+            "extent_sha256": "54744b688e075fecf8cdf1d348c75ab855ac99d6538940eb73fe2b059bfd3707"
           },
+          "admission": "src/recovery.json",
           "instructions": [
             {
               "at": "5ABE",
@@ -21623,7 +22116,7 @@
           ]
         }
       ],
-      "intent": "World setup has the same orchestration, with actual starting patches sensitive to the seed source and builder differences."
+      "intent": "The common call order does not imply matching candidates. See InitYelloAnt and AddRandAntLion for differences even at equal local S state."
     },
     {
       "id": "MakeMap",
@@ -22427,9 +22920,9 @@
     {
       "id": "InitYelloAnt",
       "group": "generation",
-      "verdict": "identical",
+      "verdict": "different-algorithm",
       "scope": "Starting player state and mode-specific position policy",
-      "finding": "Clears carried egg and alarm state, sets health to 100 and chooses rebirth in black, surface queen in unstarted Full, or experiment coordinates. The Full search takes up to 100 trials with the two paired S differences and tile <0x10, and falls back to (64,32). Non-experiment installs facing 2 and Life marker 0xff before reset.",
+      "finding": "In Full Game before the black nest starts, each trial takes two S(16) draws for X and two S(8) draws for Y. Mac and Win16 compute 32 + first - second on each axis. DOS computes 32 + second - first (execution-model/rng.json, player-spawn). All test tile < 16 for up to 100 trials with fallback (64,32). The builds agree on clearing the carried egg and active alarm, setting health to 100, black-nest rebirth when applicable and the Experimental position. Outside Experimental, all set facing 2 and Life marker 0xff before reset.",
       "dos": [
         {
           "file": "src/simulation/world_generation.c",
@@ -22446,12 +22939,13 @@
           "entry": "6492",
           "proof": "BYTE_MATCHED_RECONSTRUCTION",
           "source": {
-            "file": "src/recovered/wf_tu_simtwo_5AB0_RandWorld_12-c7664162e4.c",
-            "line": 513,
+            "file": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "line": 545,
+            "end_line": 591,
             "anchor": "void far InitYelloAnt(void)",
-            "end_line": 559,
-            "extent_sha256": "65cc84b4ba9e58aa15f618e4d035e1e9e506e6467d683eaa40f097914db47775"
+            "extent_sha256": "71ec10d3a5fb9712577b87b551abc1ed325cdcae089079dacd9482a0e004304f"
           },
+          "admission": "src/recovery.json",
           "instructions": [
             {
               "at": "64C4",
@@ -22470,12 +22964,30 @@
               ]
             },
             {
+              "at": "650E",
+              "mnemonic": "mov",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
               "at": "6510",
               "mnemonic": "lcall",
               "operands": "0x651d, 0x160e",
               "targets": [
                 "_SRand16"
               ]
+            },
+            {
+              "at": "6515",
+              "mnemonic": "sub",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
+              "at": "6517",
+              "mnemonic": "add",
+              "operands": "si, 0x20",
+              "targets": []
             },
             {
               "at": "651A",
@@ -22486,12 +22998,42 @@
               ]
             },
             {
+              "at": "651F",
+              "mnemonic": "mov",
+              "operands": "bx, ax",
+              "targets": []
+            },
+            {
+              "at": "6521",
+              "mnemonic": "mov",
+              "operands": "word ptr [bp - 0xa], bx",
+              "targets": []
+            },
+            {
               "at": "6524",
               "mnemonic": "lcall",
               "operands": "0x6567, 0x15ee",
               "targets": [
                 "_SRand8"
               ]
+            },
+            {
+              "at": "6529",
+              "mnemonic": "mov",
+              "operands": "bx, word ptr [bp - 0xa]",
+              "targets": []
+            },
+            {
+              "at": "652C",
+              "mnemonic": "sub",
+              "operands": "bx, ax",
+              "targets": []
+            },
+            {
+              "at": "652E",
+              "mnemonic": "add",
+              "operands": "bx, 0x20",
+              "targets": []
             },
             {
               "at": "6564",
@@ -22554,10 +23096,25 @@
               "-$39a6(a5)"
             ],
             [
+              "3FD8",
+              "moveq",
+              "#$40, d7"
+            ],
+            [
+              "3FDA",
+              "moveq",
+              "#$20, d6"
+            ],
+            [
               "3FE0",
               "jsr",
               "$18a(a5)",
               "2:17BC"
+            ],
+            [
+              "3FE4",
+              "move.w",
+              "d0, -$2(a6)"
             ],
             [
               "3FE8",
@@ -22566,10 +23123,30 @@
               "2:17BC"
             ],
             [
+              "3FEC",
+              "moveq",
+              "#$20, d4"
+            ],
+            [
+              "3FEE",
+              "add.w",
+              "-$2(a6), d4"
+            ],
+            [
+              "3FF2",
+              "sub.w",
+              "d0, d4"
+            ],
+            [
               "3FF4",
               "jsr",
               "$1ba(a5)",
               "2:17A4"
+            ],
+            [
+              "3FF8",
+              "move.w",
+              "d0, -$2(a6)"
             ],
             [
               "3FFC",
@@ -22578,14 +23155,64 @@
               "2:17A4"
             ],
             [
+              "4000",
+              "moveq",
+              "#$20, d3"
+            ],
+            [
+              "4002",
+              "add.w",
+              "-$2(a6), d3"
+            ],
+            [
+              "4006",
+              "sub.w",
+              "d0, d3"
+            ],
+            [
+              "400A",
+              "move.l",
+              "d4, d0"
+            ],
+            [
+              "400E",
+              "lsl.l",
+              "#$2, d0"
+            ],
+            [
+              "4012",
+              "movea.l",
+              "-$3072(a0), a0"
+            ],
+            [
               "4016",
               "cmpi.b",
               "#$10, (a0, d3.w)"
             ],
             [
+              "401C",
+              "bcc.b",
+              "$4024"
+            ],
+            [
+              "401E",
+              "move.w",
+              "d4, d7"
+            ],
+            [
+              "4020",
+              "move.w",
+              "d3, d6"
+            ],
+            [
               "4026",
               "cmpi.w",
               "#$64, d5"
+            ],
+            [
+              "402A",
+              "blt.b",
+              "$3fe0"
             ],
             [
               "403E",
@@ -22623,7 +23250,7 @@
           ]
         }
       ],
-      "intent": "Equivalent game mode, terrain and initial S state produce the same starting-player decision."
+      "intent": "Different candidates can change terrain admission and the number of draws. The matching C expressions do not specify operand evaluation order."
     },
     {
       "id": "GenerateTutorial",
@@ -22864,6 +23491,14 @@
           "segment": 7,
           "entry": "7B4E",
           "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "source": {
+            "file": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+            "line": 231,
+            "end_line": 428,
+            "anchor": "void far GiveLesson(int lesson)",
+            "extent_sha256": "b0e91d51a6ebbd0ebc862fd97ad57a9660aa9ffed91c1f131d147461263f7b31"
+          },
+          "admission": "src/recovery.json",
           "instructions": [
             {
               "at": "7E32",
@@ -22891,12 +23526,7 @@
                 "_PictStrnDialog"
               ]
             }
-          ],
-          "source": {
-            "file": "src/recovered/wf_tu_simtwo_78CA_GiveLesson_1_scaffold-3b94adb426.c",
-            "line": 201,
-            "anchor": "++TutLesson;"
-          }
+          ]
         }
       ],
       "mac": [
@@ -22967,9 +23597,26 @@
               "d0, -$3732(a5)"
             ],
             [
+              "130A",
+              "jsr",
+              "$63a(a5)",
+              "7:3A7E"
+            ],
+            [
               "130E",
               "clr.w",
               "-$3732(a5)"
+            ],
+            [
+              "1314",
+              "bra.w",
+              "$144a"
+            ],
+            [
+              "1322",
+              "jsr",
+              "$63a(a5)",
+              "7:3A7E"
             ],
             [
               "138C",
@@ -27664,9 +28311,9 @@
     {
       "id": "AddRandAntLion",
       "group": "creatures",
-      "verdict": "identical",
+      "verdict": "different-algorithm",
       "scope": "Spawn draws and attempt bounds",
-      "finding": "Uses paired S draws of ranges 64/65 and 32/33, a 200-attempt loop, and a single-tile fallback starting at attempt 100.",
+      "finding": "Sum the first two bounded S draws for X and the next two for Y. In draw order the bounds are 64,65,32,33 on Mac and Win16, 65,64,33,32 on DOS (execution-model/rng.json, antlion-spawn). All allow 200 attempts and accept a clear single tile as an alternative to a clear 3x3 from attempt index 100. Mac calls this helper at initialization and both later placement sites. Win16 uses the same bounds as Mac at all three inline sites (see also DoAntLions).",
       "dos": [
         {
           "file": "src/simulation/yard_creatures.c",
@@ -27674,6 +28321,13 @@
           "end_line": 172,
           "anchor": "void far AddRandAntLion(void)",
           "extent_sha256": "e0a1dbcfbc031bd7bd157a236dae12133c37990d8e74ffe3b325cf6d493fcfb9"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 142,
+          "end_line": 153,
+          "anchor": "void far InitAntLions(int count)",
+          "extent_sha256": "b26e8b0f589e58efeb4579c1f2a8f5eae7d6c65f02fe4892367dae96dede61ee"
         }
       ],
       "win16": [
@@ -27682,11 +28336,33 @@
           "segment": 7,
           "entry": "4222",
           "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "line": 158,
+            "end_line": 172,
+            "anchor": "void far AddRandAntLion(void)",
+            "extent_sha256": "e0a1dbcfbc031bd7bd157a236dae12133c37990d8e74ffe3b325cf6d493fcfb9"
+          },
           "instructions": [
             {
               "at": "422A",
               "mnemonic": "push",
               "operands": "0x40",
+              "targets": []
+            },
+            {
+              "at": "422C",
+              "mnemonic": "lcall",
+              "operands": "0x423b, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4234",
+              "mnemonic": "mov",
+              "operands": "si, ax",
               "targets": []
             },
             {
@@ -27696,15 +28372,57 @@
               "targets": []
             },
             {
+              "at": "4238",
+              "mnemonic": "lcall",
+              "operands": "0x4247, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4240",
+              "mnemonic": "add",
+              "operands": "si, ax",
+              "targets": []
+            },
+            {
               "at": "4242",
               "mnemonic": "push",
               "operands": "0x20",
               "targets": []
             },
             {
+              "at": "4244",
+              "mnemonic": "lcall",
+              "operands": "0x4254, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
               "at": "424C",
               "mnemonic": "push",
               "operands": "0x21",
+              "targets": []
+            },
+            {
+              "at": "424E",
+              "mnemonic": "mov",
+              "operands": "word ptr [bp - 0xa], ax",
+              "targets": []
+            },
+            {
+              "at": "4251",
+              "mnemonic": "lcall",
+              "operands": "0x4266, 0x158a",
+              "targets": [
+                "_SRand1"
+              ]
+            },
+            {
+              "at": "4259",
+              "mnemonic": "add",
+              "operands": "ax, word ptr [bp - 0xa]",
               "targets": []
             },
             {
@@ -27728,6 +28446,46 @@
               ]
             }
           ]
+        },
+        {
+          "symbol": "_InitAntLions",
+          "segment": 7,
+          "entry": "40C6",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "line": 142,
+            "end_line": 153,
+            "anchor": "void far InitAntLions(int count)",
+            "extent_sha256": "b26e8b0f589e58efeb4579c1f2a8f5eae7d6c65f02fe4892367dae96dede61ee"
+          },
+          "instructions": [
+            {
+              "at": "4100",
+              "mnemonic": "push",
+              "operands": "0x40",
+              "targets": []
+            },
+            {
+              "at": "410C",
+              "mnemonic": "push",
+              "operands": "0x41",
+              "targets": []
+            },
+            {
+              "at": "4118",
+              "mnemonic": "push",
+              "operands": "0x20",
+              "targets": []
+            },
+            {
+              "at": "4122",
+              "mnemonic": "push",
+              "operands": "0x21",
+              "targets": []
+            }
+          ]
         }
       ],
       "mac": [
@@ -27747,6 +28505,11 @@
               "2:1758"
             ],
             [
+              "01E2",
+              "move.w",
+              "d0, -$2(a6)"
+            ],
+            [
               "01E6",
               "move.w",
               "#$41, (a7)"
@@ -27756,6 +28519,16 @@
               "jsr",
               "$17a(a5)",
               "2:1758"
+            ],
+            [
+              "01EE",
+              "add.w",
+              "-$2(a6), d0"
+            ],
+            [
+              "01F2",
+              "move.w",
+              "d0, d6"
             ],
             [
               "01F4",
@@ -27769,6 +28542,11 @@
               "2:1758"
             ],
             [
+              "01FC",
+              "move.w",
+              "d0, -$2(a6)"
+            ],
+            [
               "0200",
               "move.w",
               "#$21, (a7)"
@@ -27780,10 +28558,25 @@
               "2:1758"
             ],
             [
+              "0208",
+              "add.w",
+              "-$2(a6), d0"
+            ],
+            [
+              "020C",
+              "move.w",
+              "d0, d5"
+            ],
+            [
               "0216",
               "jsr",
               "$85a(a5)",
               "10:2A58"
+            ],
+            [
+              "021E",
+              "bne.b",
+              "$238"
             ],
             [
               "0228",
@@ -27792,9 +28585,19 @@
               "10:2AC6"
             ],
             [
+              "0230",
+              "beq.b",
+              "$244"
+            ],
+            [
               "0232",
               "cmpi.w",
               "#$64, d7"
+            ],
+            [
+              "0236",
+              "blt.b",
+              "$244"
             ],
             [
               "023C",
@@ -27806,6 +28609,33 @@
               "0246",
               "cmpi.w",
               "#$c8, d7"
+            ],
+            [
+              "024A",
+              "blt.b",
+              "$1da"
+            ]
+          ]
+        },
+        {
+          "code": 12,
+          "entry": "0198",
+          "instructions": [
+            [
+              "01B8",
+              "jsr",
+              "$1ce(pc)",
+              "12:01CE"
+            ],
+            [
+              "01BE",
+              "cmp.w",
+              "d6, d7"
+            ],
+            [
+              "01C0",
+              "bgt.b",
+              "$1b8"
             ]
           ]
         }
@@ -28012,9 +28842,9 @@
     {
       "id": "SpiderScan",
       "group": "creatures",
-      "verdict": "identical",
-      "scope": "Laser target trials and kill admission",
-      "finding": "Two angle sweeps draw S(12)+1 as radius. On the first eligible ant, the laser is triggered and nonzero S(4) clears its slot and leaves a corpse. Mac has a separate local kill increment; its separate local kill increment has no influence on the returned target index.",
+      "verdict": "different-algorithm",
+      "scope": "Laser scan entry, target trials and kill admission",
+      "finding": "Win16 checks SMode == 5 (dying) and returns -1 before the first random draw. DOS and Mac enter the sweeps without that guard. Each of up to two sweeps tests 64 angles at radius S(12)+1. The first eligible target triggers the laser. A nonzero S(4) clears its slot and leaves a corpse. The independent kill count does not change the returned target index.",
       "dos": [
         {
           "file": "src/simulation/spider.c",
@@ -28022,6 +28852,13 @@
           "end_line": 546,
           "anchor": "int far SpiderScan(void)",
           "extent_sha256": "1f8aa117c13d63c7f9e42df6a08c39a5b785c7939e3ac1a6feb404cf1605e17a"
+        },
+        {
+          "file": "src/simulation/spider.c",
+          "line": 443,
+          "end_line": 448,
+          "anchor": "void far KillSpider(void)",
+          "extent_sha256": "46157529cdf1d3245caaad6e87326358c97cf54a4f5296f42cb62b238e6b1b7d"
         }
       ],
       "win16": [
@@ -28029,13 +28866,53 @@
           "symbol": "_SpiderScan",
           "segment": 5,
           "entry": "5536",
-          "proof": "DISASSEMBLED",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+            "line": 528,
+            "end_line": 570,
+            "anchor": "int far SpiderScan(void)",
+            "extent_sha256": "a565c5f7bf6408aef1ded3224d5a6ce52c4ec5aec68a966c30a02f5aa7aa8586"
+          },
           "instructions": [
             {
               "at": "553C",
               "mnemonic": "mov",
               "operands": "es, word ptr [0xc448]",
               "targets": []
+            },
+            {
+              "at": "5540",
+              "mnemonic": "cmp",
+              "operands": "word ptr es:[0x729e], 5",
+              "targets": []
+            },
+            {
+              "at": "5546",
+              "mnemonic": "jne",
+              "operands": "0x5550",
+              "targets": []
+            },
+            {
+              "at": "5548",
+              "mnemonic": "mov",
+              "operands": "ax, 0xffff",
+              "targets": []
+            },
+            {
+              "at": "554E",
+              "mnemonic": "retf",
+              "operands": "",
+              "targets": []
+            },
+            {
+              "at": "5550",
+              "mnemonic": "mov",
+              "operands": "bx, word ptr [0xac80]",
+              "targets": [
+                "_SpidDir"
+              ]
             },
             {
               "at": "557F",
@@ -28060,6 +28937,34 @@
               ]
             }
           ]
+        },
+        {
+          "symbol": "_KillSpider",
+          "segment": 5,
+          "entry": "53D4",
+          "proof": "BYTE_MATCHED_RECONSTRUCTION",
+          "admission": "src/recovery.json",
+          "source": {
+            "file": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+            "line": 458,
+            "end_line": 463,
+            "anchor": "void far KillSpider(void)",
+            "extent_sha256": "46157529cdf1d3245caaad6e87326358c97cf54a4f5296f42cb62b238e6b1b7d"
+          },
+          "instructions": [
+            {
+              "at": "53D8",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0x729e], 5",
+              "targets": []
+            },
+            {
+              "at": "53E3",
+              "mnemonic": "mov",
+              "operands": "word ptr es:[0x72e0], 0x1f4",
+              "targets": []
+            }
+          ]
         }
       ],
       "mac": [
@@ -28068,9 +28973,124 @@
           "entry": "1B6A",
           "instructions": [
             [
+              "1B6A",
+              "link.w",
+              "a6, #$fff4"
+            ],
+            [
+              "1B6E",
+              "movem.l",
+              "d3-d7/a4, -(a7)"
+            ],
+            [
+              "1B72",
+              "moveq",
+              "#$fe, d7"
+            ],
+            [
+              "1B74",
+              "add.w",
+              "-$30e8(a5), d7"
+            ],
+            [
+              "1B78",
+              "andi.w",
+              "#$7, d7"
+            ],
+            [
+              "1B7C",
+              "lsl.w",
+              "#$5, d7"
+            ],
+            [
+              "1B7E",
+              "move.w",
+              "-$30f4(a5), d0"
+            ],
+            [
+              "1B82",
+              "asr.w",
+              "#$4, d0"
+            ],
+            [
+              "1B84",
+              "move.w",
+              "d0, -$a(a6)"
+            ],
+            [
+              "1B88",
+              "move.w",
+              "-$30f2(a5), d1"
+            ],
+            [
+              "1B8C",
+              "asr.w",
+              "#$4, d1"
+            ],
+            [
+              "1B8E",
+              "move.w",
+              "d1, -$8(a6)"
+            ],
+            [
+              "1B92",
+              "moveq",
+              "#$ff, d6"
+            ],
+            [
               "1B94",
               "clr.w",
               "-$2(a6)"
+            ],
+            [
+              "1B98",
+              "clr.w",
+              "-$c(a6)"
+            ],
+            [
+              "1B9C",
+              "moveq",
+              "#$e0, d2"
+            ],
+            [
+              "1B9E",
+              "add.w",
+              "d7, d2"
+            ],
+            [
+              "1BA0",
+              "move.w",
+              "d2, -$4(a6)"
+            ],
+            [
+              "1BA4",
+              "moveq",
+              "#$20, d0"
+            ],
+            [
+              "1BA6",
+              "add.w",
+              "d7, d0"
+            ],
+            [
+              "1BA8",
+              "move.w",
+              "d0, -$6(a6)"
+            ],
+            [
+              "1BAC",
+              "bra.w",
+              "$1cb4"
+            ],
+            [
+              "1BB0",
+              "move.w",
+              "-$4(a6), d7"
+            ],
+            [
+              "1BB4",
+              "bra.w",
+              "$1ca8"
             ],
             [
               "1BB8",
@@ -28082,6 +29102,11 @@
               "jsr",
               "$17a(a5)",
               "2:1758"
+            ],
+            [
+              "1BC0",
+              "addq.w",
+              "#$1, d0"
             ],
             [
               "1C12",
@@ -28123,14 +29148,55 @@
               "#$1, -$2(a6)"
             ],
             [
+              "1CA8",
+              "cmp.w",
+              "-$6(a6), d7"
+            ],
+            [
+              "1CAC",
+              "blt.w",
+              "$1bb8"
+            ],
+            [
               "1CB4",
               "cmpi.w",
               "#$2, -$c(a6)"
             ],
             [
+              "1CBA",
+              "blt.w",
+              "$1bb0"
+            ],
+            [
+              "1CBE",
+              "move.w",
+              "d6, d0"
+            ],
+            [
               "1CC6",
               "rts",
               ""
+            ]
+          ]
+        },
+        {
+          "code": 12,
+          "entry": "1A08",
+          "instructions": [
+            [
+              "1A08",
+              "move.w",
+              "#$5, -$30ec(a5)"
+            ],
+            [
+              "1A0E",
+              "move.w",
+              "#$1f4, -$30da(a5)"
+            ],
+            [
+              "1A14",
+              "clr.w",
+              "-$30e6(a5)"
             ]
           ]
         }

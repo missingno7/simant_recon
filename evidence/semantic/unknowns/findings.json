@@ -628,5 +628,1210 @@
       ]
     }
   ],
-  "reproduce_static": "python evidence/semantic/unknowns/verify.py --static-only"
+  "reproduce_static": "python evidence/semantic/unknowns/verify.py --static-only",
+  "cross_edition": {
+    "dos_revision": "c7c0c211",
+    "windows_revision": "d2bf055d",
+    "method": "Static comparison of the cited DOS and Windows reconstructions. No new runtime observations. An edge_registry path points to an existing DOS record with the same id, including its scope and any original witnesses. The comparison covers the stated operation only. Reachability describes the DOS trigger. An unproven history does not exclude it. Purpose is inferred.",
+    "cases": [
+      {
+        "id": "YellowDeath.SpecialXfer",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "In Full Game with no replacement and ColonyTotalBlack >= 2, SpecialXfer clears the current black population and waits for an in-range patch containing a black colony. Its event loop finishes only after XferPatch.",
+        "windows_status": "same",
+        "windows": "The same forced relocation and population check use Windows event capture and different screen coordinates.",
+        "inferred_purpose": "INFERRED. Let the player continue in a surviving colony.",
+        "dos_sources": [
+          {
+            "path": "src/ui/yellow_commands.c",
+            "function": "YellowDeath",
+            "line": 685,
+            "anchor": "if (ColonyTotalBlack < 2) {"
+          },
+          {
+            "path": "src/ui/yellow_commands.c",
+            "function": "SpecialXfer",
+            "line": 767,
+            "anchor": "if (YMapPopB[x][y]) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "function": "YellowDeath",
+            "line": 772,
+            "anchor": "if (ColonyTotalBlack < 2) {"
+          },
+          {
+            "path": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "function": "SpecialXfer",
+            "line": 851,
+            "anchor": "if (YMapPopB[x][y]) {"
+          }
+        ],
+        "edge_registry": "evidence/semantic/logical-ops/operations.json"
+      },
+      {
+        "id": "YellowDeath.experimental-empty",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "The replacement search checks black nest eggs, then black adults in black nest, surface and red nest order. With none found, Experimental alone falls through to adult placement with an unset life local. The existing DOS witness gets type 40 from return IP 0x0d2c masked by 0xf8.",
+        "windows_status": "same",
+        "windows": "The missing Experimental return and unset life are shared. RestartSimulation is called on failure and again after placement. No particular Windows type value is established.",
+        "inferred_purpose": "INFERRED. Transfer control to a replacement on death. No fallback body for an empty experiment is established.",
+        "dos_sources": [
+          {
+            "path": "src/ui/yellow_commands.c",
+            "function": "YellowDeath",
+            "line": 702,
+            "anchor": "SetMyLife(MePlane, RebornX, RebornY, life & 0xf8, MeDir,"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "function": "YellowDeath",
+            "line": 789,
+            "anchor": "SetMyLife(MePlane, RebornX, RebornY, life & 0xf8, MeDir,"
+          }
+        ],
+        "edge_registry": "evidence/semantic/game-model/state-machines.json"
+      },
+      {
+        "id": "MagnifyMenu.yard-plane",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "A held inspection can pass Yard plane 0. MagnifyMenu reads LifeA and rejects empty cells. For occupied cells it selects activity only on planes 1..3, then indexes ModeStr with an unset k.",
+        "windows_status": "same",
+        "windows": "MagnifyMenu passes the plane to the examine window. Its draw routine has the same missing case 0. Neither source defines an activity for this lookup.",
+        "inferred_purpose": "INFERRED. Show the occupant\u2019s caste, load and activity.",
+        "dos_sources": [
+          {
+            "path": "src/ui/yellow_commands.c",
+            "function": "processEdit",
+            "line": 123,
+            "anchor": "if (myButton() == 1 && MagnifyMenu(x, y, MapPlane) >= 0)"
+          },
+          {
+            "path": "src/ui/editor_menus.c",
+            "function": "MagnifyMenu",
+            "line": 220,
+            "anchor": "win_PrintfAtObj(OBJ_MAGNIFY_ACTIVITY, ModeStr[k]);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "function": "processEdit",
+            "line": 188,
+            "anchor": "if (myButton() == 1 && !(GetAsyncKeyState(VK_SHIFT) & 0x8000) && MagnifyMenu(x, y, MapPlane) >= 0)"
+          },
+          {
+            "path": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+            "function": "MagnifyMenu",
+            "line": 286,
+            "anchor": "magnifyPlane = plane;"
+          },
+          {
+            "path": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+            "function": "win_DrawExamineWindow",
+            "line": 242,
+            "anchor": "win_PrintfAtObj(OBJ_MAGNIFY_ACTIVITY, ModeStr[k]);"
+          }
+        ],
+        "edge_registry": "evidence/semantic/game-model/state-machines.json"
+      },
+      {
+        "id": "EatMyFood.invalid-kind",
+        "reachability": [
+          "invalid"
+        ],
+        "dos": "The reviewed callers and producers supply 0, 1 or 3. Kind 2 has its own branch. Unsupported kinds bypass the switch but still enter the non-2 health path and set player health to 100.",
+        "windows_status": "same",
+        "windows": "The four cases and subsequent non-2 test agree.",
+        "inferred_purpose": "INFERRED. Apply health and feedback appropriate to the food action.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "EatMyFood",
+            "line": 1197,
+            "anchor": "if (kind != 2) {"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "PickupMyFood",
+            "line": 1274,
+            "anchor": "MeFoodInType = 0;"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "PickupMyEgg",
+            "line": 1228,
+            "anchor": "MeFoodInType = 3;"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "TryMyDropOrLift",
+            "line": 1512,
+            "anchor": "EatMyFood(MeFoodInType);"
+          },
+          {
+            "path": "src/simulation/yellow_ant.c",
+            "function": "DoAntMoveY",
+            "line": 263,
+            "anchor": "EatMyFood(1);"
+          },
+          {
+            "path": "src/ui/yellow_commands.c",
+            "function": "DoTroph",
+            "line": 917,
+            "anchor": "EatMyFood(1);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "EatMyFood",
+            "line": 1232,
+            "anchor": "if (kind != 2) {"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "PickupMyFood",
+            "line": 1309,
+            "anchor": "MeFoodInType = 0;"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "PickupMyEgg",
+            "line": 1264,
+            "anchor": "MeFoodInType = 3;"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "TryMyDropOrLift",
+            "line": 1555,
+            "anchor": "EatMyFood(MeFoodInType);"
+          },
+          {
+            "path": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+            "function": "DoAntMoveY",
+            "line": 245,
+            "anchor": "EatMyFood(1);"
+          },
+          {
+            "path": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "function": "DoTroph",
+            "line": 1036,
+            "anchor": "EatMyFood(1);"
+          }
+        ],
+        "edge_registry": "evidence/semantic/game-model/state-machines.json"
+      },
+      {
+        "id": "YellowDialog.eating",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "With event pictures enabled, EatMyFood(1) opens the animation dialog. Two myDelay(45) calls bracket the overlay sequence. The final wait requires no queued events and a BIOS key indication. The dialog has no direct random draw.",
+        "windows_status": "changed",
+        "windows": "Both delay calls remain. The final wait tests the event queue without the extra BIOS predicate. The Windows path performs capture restoration and a window update.",
+        "inferred_purpose": "INFERRED. Show the eating feedback before returning to play.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "EatMyFood",
+            "line": 1197,
+            "anchor": "if (kind != 2) {"
+          },
+          {
+            "path": "src/ui/yellow_commands.c",
+            "function": "YellowDialog",
+            "line": 888,
+            "anchor": "if (!win_Events() && kbd_poll_bios_key()) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "EatMyFood",
+            "line": 1232,
+            "anchor": "if (kind != 2) {"
+          },
+          {
+            "path": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "function": "YellowDialog",
+            "line": 1001,
+            "anchor": "if (!win_Events()) {"
+          }
+        ],
+        "edge_registry": "evidence/semantic/logical-ops/operations.json"
+      },
+      {
+        "id": "Lesson.57",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "LessonDone returns true for the last lesson, 56. RunTutor can therefore increment TutLesson to 57. GiveLesson has no case 57 and LessonDone falls through to zero there.",
+        "windows_status": "same",
+        "windows": "The same last lesson, increment and unhandled successor occur.",
+        "inferred_purpose": "INFERRED. Finish the teaching sequence without adding another lesson.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/tutorial.c",
+            "function": "RunTutor",
+            "line": 90,
+            "anchor": "TutLesson++;"
+          },
+          {
+            "path": "src/simulation/tutorial.c",
+            "function": "GiveLesson",
+            "line": 304,
+            "anchor": "case LESSON_END:"
+          },
+          {
+            "path": "src/simulation/tutorial.c",
+            "function": "LessonDone",
+            "line": 450,
+            "anchor": "case LESSON_END: return 1;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+            "function": "RunTutor",
+            "line": 211,
+            "anchor": "TutLesson++;"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+            "function": "GiveLesson",
+            "line": 424,
+            "anchor": "case LESSON_END:"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_78CA_Feedback_4_reviewed-a709811957.c",
+            "function": "LessonDone",
+            "line": 578,
+            "anchor": "case LESSON_END: return 1;"
+          }
+        ]
+      },
+      {
+        "id": "History.ring",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "HistUpdate records samples before checking whether the history window is open. HistCnt saturates at 63 while HistStart wraps modulo 64.",
+        "windows_status": "same",
+        "windows": "Both the sample counter and ring cursor are updated before the window check.",
+        "inferred_purpose": "INFERRED. Maintain rolling statistics independently of graph visibility.",
+        "dos_sources": [
+          {
+            "path": "src/ui/history_window.c",
+            "function": "HistUpdate",
+            "line": 336,
+            "anchor": "if (HistCnt < 0x3f)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_8A6A_8A76_OpenHistoryWindow_7_reviewed-4f379d7e1f.c",
+            "function": "HistUpdate",
+            "line": 333,
+            "anchor": "if (HistCnt < 0x3f)"
+          }
+        ]
+      },
+      {
+        "id": "History.expiry",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "Surface mortality tests the appropriate colony health but increments BAntsExpired for either color. HistUpdate copies that counter to H_ADead.",
+        "windows_status": "same",
+        "windows": "The same unconditional charge and sample are present.",
+        "inferred_purpose": "INFERRED. Track expirations for history. The reason for charging red deaths to black is unknown.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/surface_ants.c",
+            "function": "DoAntSimA",
+            "line": 331,
+            "anchor": "BAntsExpired++;"
+          },
+          {
+            "path": "src/ui/history_window.c",
+            "function": "HistUpdate",
+            "line": 333,
+            "anchor": "H_ADead[HistStart] = (int)BAntsExpired;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "DoAntSimA",
+            "line": 349,
+            "anchor": "BAntsExpired++;"
+          },
+          {
+            "path": "src/recovered/tu_simant_8A6A_8A76_OpenHistoryWindow_7_reviewed-4f379d7e1f.c",
+            "function": "HistUpdate",
+            "line": 330,
+            "anchor": "H_ADead[HistStart] = (int)BAntsExpired;"
+          }
+        ]
+      },
+      {
+        "id": "History.invalid",
+        "reachability": [
+          "invalid"
+        ],
+        "dos": "The ten offered series permute to 0..9. Invalid graph 11 maps to 10. The alternate pointer read then starts at HistGraphColors, immediately after the ten alternate pointers.",
+        "windows_status": "same",
+        "windows": "The same permutation and adjacency apply. AltHistGraphs starts at 8:869a and HistGraphColors at 8:86c2, exactly ten far pointers later. The leading color words in both editions are 15 and 8.",
+        "inferred_purpose": "INFERRED. Pair the selected graph with a comparison series.",
+        "dos_sources": [
+          {
+            "path": "src/ui/history_window.c",
+            "function": "ProcHistoryEvent",
+            "line": 66,
+            "anchor": "if (ev->code >= OBJ_HISTORY_FIRST_GRAPH_BUTTON && ev->code <= OBJ_HISTORY_LAST_GRAPH_BUTTON)"
+          },
+          {
+            "path": "src/ui/history_window.c",
+            "function": "drawHistGraph",
+            "line": 251,
+            "anchor": "graph = (graph & 1) * 5 + (graph >> 1);"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "HistGraphs",
+            "line": 298,
+            "anchor": "void far * far HistGraphs[20] = {"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "HistGraphColors",
+            "line": 301,
+            "anchor": "unsigned char far HistGraphColors[72] = {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_8A6A_8A76_OpenHistoryWindow_7_reviewed-4f379d7e1f.c",
+            "function": "ProcHistoryEvent",
+            "line": 66,
+            "anchor": "if (ev->code >= OBJ_HISTORY_FIRST_GRAPH_BUTTON && ev->code <= OBJ_HISTORY_LAST_GRAPH_BUTTON)"
+          },
+          {
+            "path": "src/recovered/tu_simant_8A6A_8A76_OpenHistoryWindow_7_reviewed-4f379d7e1f.c",
+            "function": "drawHistGraph",
+            "line": 250,
+            "anchor": "graph = (graph & 1) * 5 + (graph >> 1);"
+          },
+          {
+            "path": "src/recovered/data_04_history_ptrs-83b63522c0.c",
+            "function": "AltHistGraphs",
+            "line": 18
+          },
+          {
+            "path": "src/recovered/data_10_history_tiles-5d5806a52a.c",
+            "function": "HistGraphColors",
+            "line": 6
+          }
+        ]
+      },
+      {
+        "id": "Exp.gate",
+        "reachability": [
+          "excluded"
+        ],
+        "dos": "Reaching the eight-byte gate at 3D57:0798 from ExpSubStates requires cur = -30..-23. Initial openSub = -1 fails the signed high-byte comparison with an unsigned low byte. Opening needs cur = 0..6 and later input-derived choices cannot fall below -2.",
+        "windows_status": "changed",
+        "windows": "The history write derives its index directly from the low byte of win_GetProxEvent minus two. This too cannot produce -30..-23. It is not a general bounds check.",
+        "inferred_purpose": "INFERRED. Remember the last submenu item for the selected tool.",
+        "dos_sources": [
+          {
+            "path": "src/ui/experiment_menu.c",
+            "function": "DoExpMenu",
+            "line": 104,
+            "anchor": "ExpSubStates[cur] = n - 2;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/DoExpMenu-2fb0f20ceb.c",
+            "function": "DoExpMenu",
+            "line": 67,
+            "anchor": "ExpSubStates[choice] = (event.object & 0xff) - 2;"
+          }
+        ]
+      },
+      {
+        "id": "Tool.return",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "In the Experimental tool menu -1 cancels, 0..6 are tool choices and 7 returns to Quick Game. The return branch still reaches SetExpTool(item), which assigns CurExpTool.",
+        "windows_status": "changed",
+        "windows": "MapToolsMenu retains the cancel and return actions and SetExpTool call. DoExpMenu uses native capture and different submenu handling.",
+        "inferred_purpose": "INFERRED. Select a tool or resume ordinary ant control.",
+        "dos_sources": [
+          {
+            "path": "src/ui/experiment_menu.c",
+            "function": "DoExpMenu",
+            "line": 104,
+            "anchor": "ExpSubStates[cur] = n - 2;"
+          },
+          {
+            "path": "src/ui/editor_menus.c",
+            "function": "EditToolsMenu",
+            "line": 104,
+            "anchor": "if (item == EXP_TOOL_RETURN_TO_ANT) {"
+          },
+          {
+            "path": "src/ui/editor_menus.c",
+            "function": "SetExpTool",
+            "line": 291,
+            "anchor": "CurExpTool = tool;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/DoExpMenu-2fb0f20ceb.c",
+            "function": "DoExpMenu",
+            "line": 67,
+            "anchor": "ExpSubStates[choice] = (event.object & 0xff) - 2;"
+          },
+          {
+            "path": "src/recovered/tu_antedit_DC1E_E100_MapToolsMenu_8_reviewed-ba825acd91.c",
+            "function": "MapToolsMenu",
+            "line": 147,
+            "anchor": "if (item == EXP_TOOL_RETURN_TO_ANT) {"
+          },
+          {
+            "path": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c",
+            "function": "SetExpTool",
+            "line": 358,
+            "anchor": "CurExpTool = tool;"
+          }
+        ]
+      },
+      {
+        "id": "Choice.cancel",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "The proximity menu initializes its result to -1. In the save prompt before loading, 2 cancels and 1 requests a save. Failed saves repeat the prompt.",
+        "windows_status": "changed",
+        "windows": "The proximity menu still uses -1. The native load prompt uses 2 for cancel and 6 for save, repeating on failed save.",
+        "inferred_purpose": "INFERRED. Distinguish a dismissed menu from an explicit decision about unsaved progress.",
+        "dos_sources": [
+          {
+            "path": "src/window/object_attributes.c",
+            "function": "win_DoProxMenu",
+            "line": 713,
+            "anchor": "result = -1;"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "LoadGame",
+            "line": 126,
+            "anchor": "if (r == SAVE_PROMPT_CANCEL)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_DoProxMenu",
+            "line": 946,
+            "anchor": "result = -1;"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "LoadGame",
+            "line": 1085,
+            "anchor": "case 6:"
+          }
+        ]
+      },
+      {
+        "id": "Save.short",
+        "reachability": [
+          "invalid"
+        ],
+        "dos": "Before reading ordinary records DoPreLoadInits calls RandYard. Reads go directly into live state. A short read can leave a partially replaced game and sets CurGameType to -1.",
+        "windows_status": "same",
+        "windows": "The ordinary file path also resets first, then reads directly into live records and sets -1 on short read. The separate tutorial initialization path is outside this comparison.",
+        "inferred_purpose": "INFERRED. Restore a complete game and signal a failed load.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "LoadGame",
+            "line": 144,
+            "anchor": "CurGameType = GAME_TYPE_INVALID;"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "DoPreLoadInits",
+            "line": 579,
+            "anchor": "RandYard();"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "LoadGame",
+            "line": 1114,
+            "anchor": "CurGameType = -1;"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "DoPreLoadInits",
+            "line": 1019,
+            "anchor": "RandYard();"
+          }
+        ]
+      },
+      {
+        "id": "Save.fields",
+        "reachability": [
+          "invalid"
+        ],
+        "dos": "DoLoadInitializations indexes the three occupancy grids directly with restored counts and coordinates. Malformed entries can exceed the arrays. SetQueenTail also indexes direction tables with dir XOR 4.",
+        "windows_status": "same",
+        "windows": "The same direct indexing occurs. An arbitrary damaged file has no single established outcome.",
+        "inferred_purpose": "INFERRED. Reconstruct derived occupancy and the second cell of a controlled queen.",
+        "dos_sources": [
+          {
+            "path": "src/ui/save_load.c",
+            "function": "LoadGame",
+            "line": 142,
+            "anchor": "if ((r = read(fd, p->data, n = p->count * p->size)) != n) {"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "function": "DoLoadInitializations",
+            "line": 609,
+            "anchor": "LifeA[AlistX[i]][AlistY[i]] = AlistT[i];"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "function": "SetQueenTail",
+            "line": 550,
+            "anchor": "SetLife(plane, x + Dx8[dir ^ 4], y + Dy8[dir ^ 4],"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "LoadGame",
+            "line": 1112,
+            "anchor": "if ((r = _lread(fd, p->data, n = p->count * p->size)) != n) {"
+          },
+          {
+            "path": "src/recovered/tu_antedit_8E56_9248_UpdateListBox_12_reviewed_zi-ef278c58a0.c",
+            "function": "DoLoadInitializations",
+            "line": 1044,
+            "anchor": "LifeA[AlistX[i]][AlistY[i]] = AlistT[i];"
+          },
+          {
+            "path": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c",
+            "function": "SetQueenTail",
+            "line": 576,
+            "anchor": "SetLife(plane, x + Dx8[dir ^ 4], y + Dy8[dir ^ 4],"
+          }
+        ]
+      },
+      {
+        "id": "Pause.movement",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "The main loop allows a full DoAntSim while paused when MeMoveMe is nonzero and CurGameTool < 10.",
+        "windows_status": "same",
+        "windows": "The non-client timer path has the same exception. Its speed and reentry checks still apply.",
+        "inferred_purpose": "INFERRED. Allow an accepted walk to progress during pause.",
+        "dos_sources": [
+          {
+            "path": "src/startup/main.c",
+            "function": "main",
+            "line": 138,
+            "anchor": "if (GamePaused == 0 || (MeMoveMe != 0 && CurGameTool < 10)) {"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "function": "DoAntSim",
+            "line": 181,
+            "anchor": "if (++Cycle > 0x1000)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "MYTIMERFUNC",
+            "line": 1641,
+            "anchor": "} else if (!GamePaused || (MeMoveMe && CurGameTool < 10)) {"
+          },
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "DoAntSim",
+            "line": 199,
+            "anchor": "if (++Cycle > 0x1000)"
+          }
+        ]
+      },
+      {
+        "id": "main.yard-stamp",
+        "reachability": [
+          "ordinary"
+        ],
+        "dos": "The first admitted open-Yard check reads an uninitialized automatic long. WaitedEnough tests clock reversal or a 72-tick interval. Modes 0..2 call UpdateYard even if early. Mode 3 can refresh only the message area then.",
+        "windows_status": "changed",
+        "windows": "The timestamp is static and starts at zero. An early check for modes >= 2 takes the Yard data and message path. Foreground and pending flags can further restrict full updates.",
+        "inferred_purpose": "INFERRED. Throttle full Yard redraws while allowing message refresh.",
+        "dos_sources": [
+          {
+            "path": "src/startup/main.c",
+            "function": "main",
+            "line": 157,
+            "anchor": "if (WaitedEnough(&stamp, 0x48) || YardMode <= 2)"
+          },
+          {
+            "path": "src/window/alerts.c",
+            "function": "WaitedEnough",
+            "line": 405,
+            "anchor": "if (TickCount() < *timer || *timer + delay <= TickCount())"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "UpdateWindows",
+            "line": 1556,
+            "anchor": "if (!WaitedEnough(&updateStamp, 0x48) && YardMode >= 2) {"
+          },
+          {
+            "path": "src/recovered/tu_simant_0000_01B6_StopSimulation_33_reviewed-71a96e7664.c",
+            "function": "updateStamp",
+            "line": 1534,
+            "anchor": "static long near updateStamp = 0;"
+          },
+          {
+            "path": "src/recovered/tu_gr_45FA_514C_ms_CheckKeyState_21_reviewed-84603f39bb.c",
+            "function": "WaitedEnough",
+            "line": 119,
+            "anchor": "if (TickCount() < *timer)"
+          }
+        ],
+        "edge_registry": "evidence/semantic/presentation/effects.json"
+      },
+      {
+        "id": "DrawBalloons.hidden-prefix",
+        "reachability": [
+          "excluded"
+        ],
+        "dos": "A supplied hidden queue prefix can advance i past zero before the first visible entry stores hs[i] in a one-element temporary. The ordinary synchronous pass admits visible entries only.",
+        "windows_status": "same",
+        "windows": "The same single-handle temporary is indexed by the queue index after the visibility check. No Windows play history with a hidden prefix is established.",
+        "inferred_purpose": "INFERRED. Draw at most one visible message balloon.",
+        "dos_sources": [
+          {
+            "path": "src/ui/edit_view.c",
+            "function": "AddMsgBalloon",
+            "line": 1981,
+            "anchor": "if (!BalloonIsVisible(plane, tx, ty))"
+          },
+          {
+            "path": "src/ui/edit_view.c",
+            "function": "DrawBalloons",
+            "line": 2214,
+            "anchor": "hs[i] = h = MakeBalloon(CurBalloonMsgs[i], 0);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+            "function": "AddMsgBalloon",
+            "line": 1645,
+            "anchor": "if (!BalloonIsVisible(plane, tx, ty))"
+          },
+          {
+            "path": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+            "function": "DrawBalloons",
+            "line": 1801,
+            "anchor": "hs[i] = h = MakeBalloon(CurBalloonMsgs[i], 0);"
+          }
+        ],
+        "edge_registry": "evidence/semantic/logical-ops/operations.json"
+      },
+      {
+        "id": "Balloon.div",
+        "reachability": [
+          "excluded"
+        ],
+        "dos": "LoadTiles assigns renderer kinds 1..3. In DrawBalloons, kinds 1 and 2 select divisor 2 and kind 3 selects 8. A supplied unsupported kind leaves div unset for the visible-balloon path.",
+        "windows_status": "changed",
+        "windows": "Display-specific mask copying replaces the DOS skip calculation.",
+        "inferred_purpose": "INFERRED. Composite a balloon using the active display format.",
+        "dos_sources": [
+          {
+            "path": "src/ui/edit_view.c",
+            "function": "LoadTiles",
+            "line": 308,
+            "anchor": "edit_tile_renderer_kind = 3;"
+          },
+          {
+            "path": "src/ui/edit_view.c",
+            "function": "DrawBalloons",
+            "line": 2232,
+            "anchor": "skip = tileHeight / div * ((int far *)bufp)[0] - wt * bpp;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+            "function": "DrawBalloons",
+            "line": 1809,
+            "anchor": "if (!(displayType & 1)) {"
+          }
+        ]
+      },
+      {
+        "id": "Render.range",
+        "reachability": [
+          "invalid"
+        ],
+        "dos": "DrawSpider indexes eight body offsets by heading and four dying body offsets by animation phase. A malformed heading or phase can index beyond the corresponding X table.",
+        "windows_status": "same",
+        "windows": "The same byte indices address the same eight and four X offsets. This comparison does not predict every invalid frame or adjacent read.",
+        "inferred_purpose": "INFERRED. Position the spider body for each heading or dying frame.",
+        "dos_sources": [
+          {
+            "path": "src/ui/edit_view.c",
+            "function": "DrawSpider",
+            "line": 1365,
+            "anchor": "lx = BodX[SpidDir] + 0x30;"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "BodX",
+            "line": 358,
+            "anchor": "signed char far BodX[8] = {"
+          },
+          {
+            "path": "src/simulation/tables.c",
+            "function": "DBodX",
+            "line": 372,
+            "anchor": "signed char far DBodX[4] = {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c",
+            "function": "DrawSpider",
+            "line": 1144,
+            "anchor": "lx = BodX[SpidDir];"
+          },
+          {
+            "path": "src/recovered/data_13_body_offsets-75ba8e62a6.c",
+            "function": "BodX",
+            "line": 2
+          },
+          {
+            "path": "src/recovered/data_13_body_offsets-75ba8e62a6.c",
+            "function": "DBodX",
+            "line": 8
+          }
+        ]
+      },
+      {
+        "id": "g_1832",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "This array holds eight viewport step functions in clockwise order from north. No direct indexed consumer was found by source-name search. Indirect use remains unresolved.",
+        "windows_status": "same",
+        "windows": "StepDirFuncArray contains the same ordered functions. The routines update MapPnt. A direct use of the table name was likewise not found outside the definition.",
+        "inferred_purpose": "INFERRED. Dispatch scrolling by compass direction.",
+        "dos_sources": [
+          {
+            "path": "src/ui/map_scrolling.c",
+            "function": "g_1832",
+            "line": 314,
+            "anchor": "int (far *g_1832[8])(int step) = {"
+          },
+          {
+            "path": "src/ui/map_scrolling.c",
+            "function": "goStepUp",
+            "line": 105,
+            "anchor": "int far goStepUp(int n)"
+          },
+          {
+            "path": "src/ui/map_scrolling.c",
+            "function": "goStepNE",
+            "line": 129,
+            "anchor": "int far goStepNE(int step)"
+          },
+          {
+            "path": "src/ui/map_scrolling.c",
+            "function": "goStepNW",
+            "line": 216,
+            "anchor": "int far goStepNW(int step)"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/data_step_direction_functions-be2a73ac1c.c",
+            "function": "StepDirFuncArray",
+            "line": 11
+          },
+          {
+            "path": "src/recovered/wf_tu_simtwo_6EFE-d6ff84e46b.c",
+            "function": "goStepUp",
+            "line": 116,
+            "anchor": "int far goStepUp(int step)"
+          },
+          {
+            "path": "src/recovered/wf_tu_simtwo_6EFE-d6ff84e46b.c",
+            "function": "goStepNE",
+            "line": 144,
+            "anchor": "int far goStepNE(int step)"
+          },
+          {
+            "path": "src/recovered/wf_tu_simtwo_6EFE-d6ff84e46b.c",
+            "function": "goStepNW",
+            "line": 258,
+            "anchor": "int far goStepNW(int step)"
+          }
+        ]
+      },
+      {
+        "id": "GlobalKey",
+        "reachability": [
+          "unproven"
+        ],
+        "dos": "With rain off on non-house terrain, 0xa8 bypasses the R(32) and R(128) checks. At the cat deadline 0x8d allows activation after the S(16) test. No ordinary DOS producer of either value is established.",
+        "windows_status": "same",
+        "windows": "The same tests and draw ordering occur. These comparisons alone do not prove a keyboard route.",
+        "inferred_purpose": "INFERRED. Provide overrides for weather and cat activation.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/yard.c",
+            "function": "SimRain",
+            "line": 267,
+            "anchor": "if (GlobalKey != 0xa8) {"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "function": "SimCat",
+            "line": 929,
+            "anchor": "if (SRand16() == 0 || GlobalKey == 0x8d) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "SimRain",
+            "line": 269,
+            "anchor": "if (GlobalKey != 0xa8) {"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "SimCat",
+            "line": 935,
+            "anchor": "if (SRand16() == 0 || GlobalKey == 0x8d) {"
+          }
+        ]
+      },
+      {
+        "id": "Clock.far-read",
+        "reachability": [
+          "excluded"
+        ],
+        "dos": "GetRRandSeed reads 046c:0000 rather than the timer address 0000:046c. No direct game caller was found. SeedRRand instead uses TickCount.",
+        "windows_status": "same",
+        "windows": "GetRRandSeed has the same far constant. The selector\u2019s runtime meaning is unresolved. SeedRRand reads TickCount.",
+        "inferred_purpose": "INFERRED. Obtain a seed value. The unused address has no demonstrated startup role.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/random.c",
+            "function": "GetRRandSeed",
+            "line": 94,
+            "anchor": "return *(unsigned long far *)0x046C0000L;"
+          },
+          {
+            "path": "src/simulation/random.c",
+            "function": "SeedRRand",
+            "line": 113,
+            "anchor": "count = SRand128();"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/GetRRandSeed.c",
+            "function": "GetRRandSeed",
+            "line": 4,
+            "anchor": "return *(unsigned long far *)0x046c0000L;"
+          },
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "SeedRRand",
+            "line": 55,
+            "anchor": "count = SRand128();"
+          }
+        ]
+      },
+      {
+        "id": "Seed.profile",
+        "reachability": [
+          "host"
+        ],
+        "dos": "A low TickCount word of 0x3751 yields zero after XOR in SeedSRand. SeedRRand takes a simulation draw for the warm-up count and a second clock sample for srand. RandWorld later installs the selected patch seed.",
+        "windows_status": "same",
+        "windows": "SeedRRand inlines the same XOR and warm-up. Neither initialization path imposes a nonzero replay precondition.",
+        "inferred_purpose": "INFERRED. Vary startup seeds and the number of discarded runtime draws.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/random.c",
+            "function": "SeedSRand",
+            "line": 101,
+            "anchor": "simulation_lfsr_state = (unsigned int)TickCount() ^ 0x3751;"
+          },
+          {
+            "path": "src/simulation/random.c",
+            "function": "SeedRRand",
+            "line": 113,
+            "anchor": "count = SRand128();"
+          },
+          {
+            "path": "src/simulation/world_generation.c",
+            "function": "RandWorld",
+            "line": 226,
+            "anchor": "SetSRandSeed(seed);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "SeedSRand",
+            "line": 46,
+            "anchor": "seed = (unsigned int)TickCount() ^ 0x3751;"
+          },
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "SeedRRand",
+            "line": 55,
+            "anchor": "count = SRand128();"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "RandWorld",
+            "line": 228,
+            "anchor": "SetSRandSeed(seed);"
+          }
+        ]
+      },
+      {
+        "id": "Host.observations",
+        "reachability": [
+          "host"
+        ],
+        "dos": "Event availability, elapsed ticks, keyboard state and dismissal affect waits and command handling. For example, DialogAbortOrCont tests a wait, then checks the BIOS key and can return its code.",
+        "windows_status": "changed",
+        "windows": "The corresponding wait uses WaitedEnough and asynchronous space-key state. Windows event delivery differs from the DOS queue.",
+        "inferred_purpose": "INFERRED. Advance or dismiss a wait according to elapsed time and input.",
+        "dos_sources": [
+          {
+            "path": "src/window/events.c",
+            "function": "win_GetEvent",
+            "line": 231,
+            "anchor": "int _fastcall win_GetEvent(struct Event far *ev)"
+          },
+          {
+            "path": "src/window/alerts.c",
+            "function": "WaitedEnough",
+            "line": 405,
+            "anchor": "if (TickCount() < *timer || *timer + delay <= TickCount())"
+          },
+          {
+            "path": "src/ui/view_dialog_helpers.c",
+            "function": "DialogAbortOrCont",
+            "line": 547,
+            "anchor": "} else if (kbd_poll_bios_key()) {"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetEvent",
+            "line": 638,
+            "anchor": "int far win_GetEvent(struct Event far *ev)"
+          },
+          {
+            "path": "src/recovered/tu_gr_45FA_514C_ms_CheckKeyState_21_reviewed-84603f39bb.c",
+            "function": "WaitedEnough",
+            "line": 119,
+            "anchor": "if (TickCount() < *timer)"
+          },
+          {
+            "path": "src/recovered/tu_simant_94A4_UpdateLayQueenModeDisplay_14_reviewed-c961b89c68.c",
+            "function": "DialogAbortOrCont",
+            "line": 273,
+            "anchor": "result = GetAsyncKeyState(0x20) & 0x8000;"
+          }
+        ]
+      },
+      {
+        "id": "Host.incomplete",
+        "reachability": [
+          "host"
+        ],
+        "dos": "SpecialXfer continues waiting when win_GetEvent reports no event. mySongIsDone can consult the sound service. Neither observation describes an exhausted replay fixture.",
+        "windows_status": "changed",
+        "windows": "The transfer loop still waits for input. The music-completion check calls the Windows sound service.",
+        "inferred_purpose": "INFERRED. Wait for actual input or service completion. An incomplete external trace has no historical game result.",
+        "dos_sources": [
+          {
+            "path": "src/ui/yellow_commands.c",
+            "function": "SpecialXfer",
+            "line": 767,
+            "anchor": "if (YMapPopB[x][y]) {"
+          },
+          {
+            "path": "src/window/events.c",
+            "function": "win_GetEvent",
+            "line": 231,
+            "anchor": "int _fastcall win_GetEvent(struct Event far *ev)"
+          },
+          {
+            "path": "src/sound/game_interface.c",
+            "function": "mySongIsDone",
+            "line": 124,
+            "anchor": "return snd_service_and_test_stopped();"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "function": "SpecialXfer",
+            "line": 851,
+            "anchor": "if (YMapPopB[x][y]) {"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_GetEvent",
+            "line": 638,
+            "anchor": "int far win_GetEvent(struct Event far *ev)"
+          },
+          {
+            "path": "src/recovered/tu_gr_768C_7712_UncompressDACInstrument_29_reviewed-295b248505.c",
+            "function": "mySongIsDone",
+            "line": 1023,
+            "anchor": "return snd_IsSongDone();"
+          }
+        ]
+      },
+      {
+        "id": "Input.invalid",
+        "reachability": [
+          "host"
+        ],
+        "dos": "win_DoProxMenu ignores events outside the active menu range. Closing without an accepted item leaves -1. This is a concrete input filter, without a general contract for arbitrary external commands.",
+        "windows_status": "changed",
+        "windows": "The range test remains, with native capture and release around the menu.",
+        "inferred_purpose": "INFERRED. Restrict selection to the open menu.",
+        "dos_sources": [
+          {
+            "path": "src/window/object_attributes.c",
+            "function": "win_DoProxMenu",
+            "line": 713,
+            "anchor": "result = -1;"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c",
+            "function": "win_DoProxMenu",
+            "line": 946,
+            "anchor": "result = -1;"
+          }
+        ]
+      },
+      {
+        "id": "Assets.missing",
+        "reachability": [
+          "host"
+        ],
+        "dos": "LoadMonoPats calls Punt on missing patterns or an unexpected first header. On the first fatal path Punt calls app_cleanup_and_exit, which ends with exit(0).",
+        "windows_status": "changed",
+        "windows": "The first handle is locked before checking it. When Punt is reached it stops the timer, displays a diagnostic and calls exit(1). No returning failure path is established there.",
+        "inferred_purpose": "INFERRED. Stop loading after a required monochrome pattern fails validation.",
+        "dos_sources": [
+          {
+            "path": "src/startup/game_session.c",
+            "function": "LoadMonoPats",
+            "line": 59,
+            "anchor": "h = db_LoadObject(0x271a, 0x16);"
+          },
+          {
+            "path": "src/window/alerts.c",
+            "function": "Punt",
+            "line": 51,
+            "anchor": "app_cleanup_and_exit(text, 1);"
+          },
+          {
+            "path": "src/startup/game_session.c",
+            "function": "app_cleanup_and_exit",
+            "line": 133,
+            "anchor": "exit(0);"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c",
+            "function": "LoadMonoPats",
+            "line": 86,
+            "anchor": "h = db_LoadObject(0x271a, 0x16, 0);"
+          },
+          {
+            "path": "src/recovered/tu_gr_150E_457A_WindowsMemCpy_45_reviewed-f268c33ad1.c",
+            "function": "Punt",
+            "line": 187,
+            "anchor": "exit(1);"
+          }
+        ]
+      },
+      {
+        "id": "Integer.invalid",
+        "reachability": [
+          "excluded"
+        ],
+        "dos": "SRand1 clears DX before dividing DX:AX by an unsigned word. For any nonzero divisor the quotient fits 16 bits, including the maximum 65535 / 1. This operation cannot establish a general integer-overflow failure.",
+        "windows_status": "same",
+        "windows": "The same zero extension and word division give the same bound. Invalid shifts and indices require their own callers and operands.",
+        "inferred_purpose": "INFERRED. Reduce a draw to a caller-supplied positive range.",
+        "dos_sources": [
+          {
+            "path": "src/simulation/random.c",
+            "function": "SRand1",
+            "line": 147,
+            "anchor": "div bx"
+          }
+        ],
+        "windows_sources": [
+          {
+            "path": "src/recovered/tu_simone_1506_SetSRandSeed_15_scaffold-4cd5cefe73.c",
+            "function": "SRand1",
+            "line": 78,
+            "anchor": "div bx"
+          }
+        ]
+      }
+    ]
+  }
 }

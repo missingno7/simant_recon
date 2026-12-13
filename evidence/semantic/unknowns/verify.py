@@ -1,10 +1,34 @@
 """Semantic registry checks and bounded original-only probes; no candidate game runs."""
-import json, sys, re, subprocess
+import argparse, json, sys, re, subprocess
 from pathlib import Path
 from types import SimpleNamespace
 ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+from evidence.semantic.unknowns.cases import check_registry
 OUT=ROOT/'build/current/semantic/unknowns'
-OUT.mkdir(parents=True,exist_ok=True)
+
+def verify_cases(windows_root):
+    registry = json.loads(Path(__file__).with_name('findings.json').read_text(encoding='utf-8'))
+    targets = check_registry(registry['cross_edition'], 28, 7, windows_root)
+    symbols = json.loads((ROOT/'layout/symbols.json').read_text(encoding='utf-8'))['data']
+    # Offered graph numbers are a permutation. A supplied 11 crosses the
+    # alternate pointer table at the same relative location in both editions.
+    def series(n):
+        return (n & 1) * 5 + (n >> 1)
+    assert sorted(map(series, range(10))) == list(range(10))
+    assert symbols['AltHistGraphs']['seg'] == symbols['HistGraphColors']['seg']
+    assert symbols['AltHistGraphs']['off'] + series(11)*4 == symbols['HistGraphColors']['off']
+    tables = [(ROOT/'src/ui/map_scrolling.c', 'g_1832')]
+    if targets is not None:
+        alt, colors = targets['_AltHistGraphs'], targets['_HistGraphColors']
+        assert alt['segment'] == colors['segment'] == 8
+        assert alt['offset'] + series(11)*4 == colors['offset'] == 0x86c2
+        tables.append((windows_root/targets['_StepDirFuncArray']['source'], 'StepDirFuncArray'))
+    for path, name in tables:
+        table = path.read_text(encoding='latin1').split(name+'[8]', 1)[1].split('}', 1)[0]
+        assert re.findall(r'goStep\w+', table) == [
+            'goStepUp','goStepNE','goStepRight','goStepSE',
+            'goStepDown','goStepSW','goStepLeft','goStepNW']
 
 def verify_static():
     """Rebuild the semantic graph and check registered residual-global claims only."""
@@ -114,7 +138,17 @@ def verify_static():
            'arithmetic_gate_alias_candidates':len(report['gate']['indexed_alias_candidates']),
            'modeLevels':report['modeLevels_address']})
 
-if '--static-only' in sys.argv:
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--win-root', type=Path, help='Also check sources in this simantw_recon checkout')
+mode=parser.add_mutually_exclusive_group()
+mode.add_argument('--cases-only', action='store_true', help='Only check static edition comparisons')
+mode.add_argument('--static-only', action='store_true', help='Check comparisons and rebuild the DOS graph')
+args=parser.parse_args()
+verify_cases(args.win_root)
+if args.cases_only:
+    raise SystemExit(0)
+OUT.mkdir(parents=True,exist_ok=True)
+if args.static_only:
     verify_static()
     raise SystemExit(0)
 

@@ -225,7 +225,10 @@ class MacintoshEvidence:
                         f"Mac case target changed at {code}:{base:04X}[{index}]")
         for table in citation.get("globals", []):
             start = len(self.globals) + table["a5"]
-            expected = bytes.fromhex(table["hex"]) if "hex" in table else bytes(table["bytes"])
+            if "word" in table:
+                expected = struct.pack(">H", table["word"])
+            else:
+                expected = bytes.fromhex(table["hex"]) if "hex" in table else bytes(table["bytes"])
             require(0 <= start <= start + len(expected) <= len(self.globals)
                     and self.globals[start:start + len(expected)] == expected,
                     f"Mac global bytes changed at A5{table['a5']:+#x}")

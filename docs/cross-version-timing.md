@@ -11,8 +11,15 @@ The evidence keys below refer to [W, Windows](../evidence/semantic/windows/diffe
 [M, three editions](../evidence/semantic/mac/differences.json),
 [P, presentation](../evidence/semantic/presentation/effects.json) and
 [A, DOS audio](../evidence/semantic/audio/model.json). Their citations bind the
-images, instructions and source. Win16 checkout inspected at `588602f0`.
+images, instructions and source. The earlier disassembly review used
+Win16 checkout `588602f0`. The source comparison below uses `d2bf055d`.
 Scope is local play, away from clock wrap unless stated.
+
+The [clock registry](../evidence/semantic/scheduling/clocks.json) adds a
+**VERIFIED, static** PC comparison under `cross_edition.records`. Its source
+ranges cite DOS `c7c0c211` and Win16 `d2bf055d` by function or data symbol.
+Each record links back to a DOS clock group. The [runtime comparisons](scheduling.md)
+exercise selected DOS schedules. They provide no Win16 timings.
 
 ## Pacing
 
@@ -89,13 +96,52 @@ possible divergence. An individual focus change might have no visible effect.
 Independent redraws, repairs and in-step calls remain possible. W `icon-rng`,
 `redraw-cadence`, `edit-buffer`, M `SRand1`.
 
-## What this means for the reference schedule
+## Which clock admits the work?
 
-**INFERRED.** Keep D7/D9/D10's single sound-off DOS timeline. Execute the
-DOS logical draws, clock checks, modal branches and state writes once in
-their DOS order, independently of paint, focus, audio output and device
-callbacks. Preserve the selected profile's music option separately from
-driver mode zero. They can produce different fight frame counts.
+**VERIFIED** on both PCs. In the registry, P counts passes, T is
+`TickCount`, M is `MacTickCount` (three times T at 32 bits), and L(n)
+denotes `myDelay(n)`. The Macintosh edition uses Toolbox ticks.
+Advancing a clock and testing a deadline are separate operations.
+
+* **Pass and step gates** (`samples`, `pacing`, `yard-refresh`, `bird`, `cat`,
+  `dog`, `speech`). An inactive bird tests P > BirdDelay **inside** a step.
+  It rearms at P + 20 before checking the patch and swarms. Departure sets
+  P + 30. The inactive cat tests M > CatDelay, rearms at M + 200 before the
+  roll and uses M + 600 on escape. Bark uses a strict M deadline and a
+  view gate. Human speech lasts until an eligible unpaused draw past
+  M + 300. Pausing can age these deadlines without executing those tests.
+* **Local and yard phases** (`step`, `history`, `colonies`, `flights`,
+  `brood`, `player`, `ant-fights`). Cycle reaches 4096 before wrapping
+  to 0. Both values admit feeding, census and history. YardCycle starts
+  at −1 and advances modulo 1024, so the first yard step admits colonies.
+  RandWorld resets Cycle independently of RandYard's GameTime reset.
+* **Eligible visits** (`human`, `rain`, `spider`, `antlion`). House terrain
+  skips the rain countdown. The spider checks feeding multiples of ten
+  after decrement, including zero, and finishes on a later visit. An
+  antlion's 25 or 50 hold counts decrement only at frame 4 or above.
+  An odd remainder can set frame 3 and delay the next decrement.
+* **Tutorial and load** (`tutorial`, `load`, `seeding`). Feedback can run
+  at a step's end and through FullCount, including during load. TutorCnt
+  polls at both 1024 and 0. A reminder needs more than 15 polls and
+  M > TimeTemp, even when the lesson stored a dug-tile count there.
+  Both ordinary loaders read the bird, cat, bark and speech deadlines
+  as stored. DOS pauses before rebuilding Life and recounting, Win16
+  afterward. The separate Win16 tutorial basename path generates a
+  tutorial and reseeds S before returning through the pause path.
+* **Input and redraw** (`edit-input`, `held`, `theme`, `messages`,
+  `balloons`). A single click in front Edit can wait six T. DOS can
+  substitute a matching double click during this interval. Win16 waits
+  using the classification it already received. The theme threshold is
+  inclusive. Speech bubble and ribbon expiration tests are strict.
+
+**INFERRED** for uninterrupted [logical-v2](scheduling.md) passes with
+no intervening waits, commands or wrap. Normal's +7 M takes three T
+(9 M). The first test strictly past +200 M is 23 passes later. Slow
+takes 10 passes and Fast takes 67. A skipped Ultra pass can advance P
+without advancing T. These are sample counts for that profile.
+
+## Random draws at presentation boundaries
+
 **VERIFIED.** DOS starts with music, effects and Events enabled and
 Silly disabled (A `saved`). With those options, driver mode zero reports
 immediate completion while the music-enabled fight exit still applies
@@ -205,6 +251,17 @@ A bare dialog pump gives no such guarantee (W1:0000–0050,2670–268D,
 6175–61F0,73A9–773F,774E–7EAF, W6:02E4, W `stop-restart`,
 `ANSWERS.md` §5). Ordinary pause still has the walking exception.
 
+**VERIFIED** PC wait units (`dialogs`, `intro`, `credits`, `payoff`, `result`,
+`combat`, `birth`, `predators`, `yellow-panels`, `completion`). The table's
+PC delays L(n) test floor(n/3) T and allow early exit. L(1) has a zero
+threshold even inside a loop with a positive deadline. Dialog seconds
+are 18 T. DOS uses shared dialog state and Win16 uses stacked slots.
+In both scenario choosers empty polls restart the 5400 T timer before
+testing abort. The payoff loop has both a 180 T dialog timer and a
+600 M deadline. Win16 pops the slot before L(300). In YellowDialog, a
+54 T follow-up wait requires no pending event, and on DOS also a pending
+BIOS key. The egg and predator frame intervals below are M.
+
 | VERIFIED wait | DOS and Win16 | Macintosh |
 |---|---|---|
 | Result | Optional loss/win song, then poll even on dismissal iteration. First done permits the one theme draw. DOS sets 100 seconds. Windows tests window/event 0401. Neither waits for the theme to finish (`ui/scenario_dialogs.c:545–594`, W1:660E–6720). | Same first-done latch inside event loop before exit test M7:2306–2342,23D0–2492. |
@@ -213,51 +270,6 @@ A bare dialog pump gives no such guarantee (W1:0000–0050,2670–268D,
 | Birth | Mode 1 queen-to-worker only requests 20000, waits for done, +300 software ticks or event, then after egg frames waits for done again without timeout. Mode 0 after death skips both. Both modes delay 45 after egg sound and redraw six egg states with +10/event waits. Final effect poll immediate (M `birth-waits`, A `birth`, W1:742A–7700). | Same mode split, +300 Toolbox ticks, no initial event escape or 45 delay, six +10 waits without event break, then second song wait for mode 1. Final effect poll can block M10:527A–54AA. |
 | Pictures | Picture text 15 seconds or dismissal, intro 40, spider +8 frames with 8-second timer. Lion effect query immediate then +30 frames to +300/input. Dialog seconds are 18 software ticks each (A `panels`, `ui/scenario_dialogs.c:478–533,619–642`, W1:63EF–648D,D409–D4F8,6794–6855,8112–820D,9C42–9C56). | Picture text passes −1 or 6 to the event wait, negative disables timeout (M7:3A7E–3D9A, M2:0C96–0D90). Intro can exit on song done M3:18AA–1956. Spider +8 to +400/input, effect done allows replay. Lion spins on effect before +30/+300 animation (M12:1D6A–1E4A, M10:5CF6–5DB8). |
 | Exchange and eating | Effect waits immediate, other delays remain (`simulation/life_tiles.c:647,1190`, W5:6801–6815,8D6A–8D7F, A `panels`). | Effect polls repeat with delay until done M10:3214–3224,4246–4256. |
-
-## Windows help and the Guide
-
-**VERIFIED.** Right-down in client or nonclient area toggles bHelp and
-switches between help and class cursors, without sending a right-down
-game command (W1:2940–2945,2A24–2A37,330E–3335). Shift+F1 and Delete
-also toggle. Escape cancels. Plain F1 asks WinHelp for its index
-(W1:0DE6–0E8B). Hit testing admits window backgrounds in help mode
-(W1:1478–1492). `DoEvent` clears the flag and routes the hit before
-normal dispatch. `DoMenuEntry` instead consumes it with the menu ID
-(W1:0BC2–0DE5,187C–1897,4FA6–4FBF).
-
-**VERIFIED** context routing, hex IDs (W1:0BD6–0D3F, ordinary handlers
-0D42–0DDE). Edit maps to 4, Map and Yard to 102. Info, Mode and Caste use
-0500, 1200 and 1300. History and the two ribbons default to their window
-IDs. History 1503–150D and selected ribbon objects pass specific IDs.
-220E–220F subtract three. Configurable 2210–2217 and 230B–2312 index
-the Map/Yard assignments and then the DWORD help table (W10:0012,0022,
-W8:8AE6). 2218–221E and 2313–2319 share FD48. Unsupported classes can
-consume the request without opening help. Ordinary help buttons use a
-separate `DoWinHelp` masking the low byte (W1:5AAC–5AC9).
-
-**VERIFIED.** W2:0688–0719 and 0000–00C8 build the path from the current
-directory and filename pointer W8:8B3A → W10:012B, `simant.hlp`. In the
-shipped `assets/SIMANT.HLP` (SHA-256
-`0c4e04f1898dfe060806c1c8117e9e124c63e8fb5fff977b6162be8d4b915ad3`),
-all 337 context records resolve to titles with matching embedded IDs.
-Join the little-endian DWORD ID/offset pairs after the count at file
-28C70 (`|CTXOMAP`) to the offset/string entries in `|TTLBTREE` at 2B262
-(38-byte header, 2048-byte pages, leaves 0,1,3–9, eight-byte leaf header).
-
-* **VERIFIED** Map and Yard both request the Map article. History can
-  explain each side's population, food and health, surface supply and
-  mortality counters (title entries 2F495,2BD13–2BE56). Edit has a
-  single window context (2BE6B).
-* **VERIFIED** The ribbons cover view changes, nest and spider shortcuts,
-  trail and alarm markers, status, strategy, charts, assigned actions and
-  bookmarks (2FAAC–2FEDD). Yellow command zero separately selects yellow
-  ant, spider or new queen help (10100, 20100, 30100 at W1:880E–8846,
-  8A2C–8A64, titles 2FF3C–300EF). Menu contexts include the four speed
-  settings (2D2D6–2D317).
-
-**INFERRED.** A Guide can resolve the selected command, panel, player
-role or assigned button without executing it. The file's topic count
-does not establish that every article is reachable by right-click.
 
 ## Shared rules and platform differences
 
@@ -273,6 +285,11 @@ They do not establish original intent.
 | IRQ chaining, message service, channel arbitration, effect waits, host help | Platform-specific | A `clock-feedback`, M `song-service`, `birth-waits`, W `DoWinHelp` |
 
 ### Recheck
+
+`python -B evidence/semantic/scheduling/check_timing.py` checks the PC
+registry against local source, scheduling profiles and this page offline.
+Add `--win-root PATH` to check the Win16 target selection and source ranges.
+These are static consistency checks. They do not execute either game.
 
 Use a scratch extraction containing the CODE and global files and imported
 MPW boundaries, as described in the Win16 project's `docs/mac-reference.md`.

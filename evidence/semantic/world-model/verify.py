@@ -6,7 +6,10 @@ promote --verify-only receipts are the historical compiler check.
 """
 from __future__ import annotations
 
+import argparse
+from collections import Counter
 import hashlib
+from itertools import combinations
 import json
 import re
 import sys
@@ -15,7 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT))
 import csrc
+from evidence.semantic.unknowns.cases import check_registry
 
 
 def uncomment(s):
@@ -241,11 +246,131 @@ def check_edge_cases():
     print('PASS: QEEN writes both high surface modes, both colony counters')
 
 
+def check_sow_search(scope, windows_root):
+    """Finite search over generator phases and footprints, without running a game."""
+    spec = scope['sow_search']
+    row = next(r for r in scope['cases'] if r['id'] == 'InitSow.nonzero')
+    # Check the premise of the bound in each available source tree.
+    for root, field in [(ROOT, 'dos_sources'), (windows_root, 'windows_sources')]:
+        if root is None:
+            continue
+        bodies = {}
+        for ref in row[field]:
+            text = (root/ref['path']).read_text(encoding='latin1')
+            name = ref['function']
+            body = re.search(r'\b' + name + r'\([^;{}]*\)\s*\{(.*?)^}', uncomment(text), re.M | re.S)
+            assert body, ref
+            bodies[name] = body[1]
+        assert re.search(r'shl ax, 1\s+jnc \w+\s+xor ax, 1bf5h', bodies['SRand1'])
+        assert re.search(r'i = 2;\s+while \(i\) \{\s+x = SRand1\(128\);\s+y = SRand1\(64\);'
+                         r'\s+if \(MapA\[x\]\[y\] < 16\)', bodies['InitSow'])
+        assert re.search(r'MapA\[row\]\[col\] = SRand16\(\);\s+AddRocks\(\);'
+                         r'\s+InitAntLions\(SRand4\(\) \+ 1\);\s+InitPillar\(\);', bodies['MakeYardPatch'])
+        rocks = bodies['AddRocks']
+        assert 'n = SRand1(3) + 2;' in rocks and 'i < n;' in rocks and 'i < n * 2;' in rocks
+        for width in (3, 5):
+            name = f'AddRock{width}'
+            assert rocks.count(f'{name}(SRand1({127-width:#x}), SRand1({63-width:#x}),') == 6
+            assert f'i < {width};' in bodies[name] and f'j < {width};' in bodies[name]
+        assert 'lx = x + Dx8[i]' in bodies['AddAntLion'] and 'ly = y + Dy8[i]' in bodies['AddAntLion']
+
+    def step(v):
+        return ((v << 1) & 0xffff) ^ (0x1bf5 if v & 0x8000 else 0)
+
+    cycles, seen = [], set()
+    for start in range(65536):
+        if start in seen:
+            continue
+        cycle, v = [], start
+        while v not in seen:
+            cycle.append(v)
+            seen.add(v)
+            v = step(v)
+        assert v == start and len(cycle) % 2 == 1  # failures advance two phases
+        cycles.append(cycle)
+    cycles.sort(key=len)
+    assert list(map(len, cycles)) == spec['cycles']
+    candidates = [{(v % 128, step(v) % 64) for v in cycle} for cycle in cycles]
+    assert list(map(len, candidates)) == spec['candidate_counts']
+    zero, short, long_a, long_b = candidates
+    assert zero == {(0, 0)} and long_a == long_b
+
+    # Each candidate contributes once to every covering square's top-left corner.
+    # Including corners outside the map can only overestimate possible blockage.
+    def max_cover(width):
+        counts = Counter((x-i, y-j) for x, y in long_a
+                         for i in range(width) for j in range(width))
+        return max(counts.values())
+
+    assert max_cover(5) == spec['long_max_rock5'] and max_cover(3) == spec['long_max_rock3']
+    blocked = 24 * max_cover(5) + 48 * max_cover(3) + 4 * 9 + 1
+    assert blocked == spec['long_blocked_upper_bound'] < len(long_a)
+    assert cycles[1] == spec['short_cycle']
+    spacing = min(max(abs(x-i), abs(y-j)) for (x,y),(i,j) in combinations(short, 2))
+    assert spacing == spec['short_min_spacing'] >= 3 and 4 + 1 < len(short)
+    for v in cycles[1]:
+        for a,b in [(v,step(v)), (step(v),v)]:
+            for width in (3, 5):
+                left, top = a % (127-width), b % (63-width)
+                assert not any(0 <= x-left < width and 0 <= y-top < width for x,y in short)
+    print('PASS: all 65536 generator states, nonzero generated-yard sow placement bound')
+
+
+def check_layout(targets):
+    """Compare the actual target addresses, independently of any execution history."""
+    dos = json.loads((ROOT/'layout/symbols.json').read_text(encoding='utf-8'))['data']
+
+    def address(name):
+        return 16*dos[name]['seg'] + dos[name]['off']
+
+    assert address('PherMapRT') + 2624 == address('save_record_table')
+    assert address('LifeR') + 95*64 + 18 == address('AlistM')
+    assert address('LifeR') + 66*64 + 32 == address('AlistX') + 160
+    assert address('ExitMapR') + 4096 == address('LifeA')
+    assert address('LifeA') + 8192 == address('LifeB')
+    assert address('MapA') - 1 == address('YMapSeeds') + 383
+    assert address('TemBModePop') + 2*226 == address('SowY') + 4
+    assert address('TemBModePop') + 2*234 == address('SpidX') + 2
+    assert address('TemRModePop') + 2*226 == address('hScrollMax')
+    assert address('TemRModePop') + 2*234 == address('SwarmXB')
+    if targets is None:
+        return
+
+    def alias(base, offset, other, displacement=0):
+        a, b = targets['_'+base], targets['_'+other]
+        assert a['segment'] == b['segment'] and 0 <= displacement < b['size'], (base, other)
+        assert a['offset'] + offset == b['offset'] + displacement, (base, other)
+
+    for base, other in [('MapB','MapR'), ('MapR','LifeA'), ('ExitMapB','ExitMapR'),
+                        ('ExitMapR','AlistX'), ('LifeA','LifeB'), ('LifeB','LifeR'),
+                        ('LifeR','CTab'), ('PherMapRT','HoleMapB'), ('DMPat','MapA'),
+                        ('UnCarryCaste','YMapPopB'), ('CasteTabC','CasteTabB')]:
+        alias(base, targets['_'+base]['size'], other)
+    alias('LifeR', 66*64 + 32, 'HTab', 16)
+    alias('ExitMapR', 65*64 + 12, 'AlistX', 76)
+    alias('PherMapRT', 2624, 'GAME_FILE', 232)
+    for mode in (226, 234):
+        alias('TemBModePop', mode*2, 'RxTab', 72 + 2*(mode-226))
+        alias('TemRModePop', mode*2, 'H_RFood', 50 + 2*(mode-226))
+
+
 def main():
-    if "--original" in sys.argv:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--win-root', type=Path, help='Also check sources in this simantw_recon checkout')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--original', action='store_true', help='Also replay the original DOS edge probes')
+    mode.add_argument('--cases-only', action='store_true', help='Only check static edition comparisons')
+    args = parser.parse_args()
+    machines = json.loads((HERE / 'state-machines.json').read_text())
+    scope = machines['cross_edition']
+    targets = check_registry(scope, 48, 18, args.win_root)
+    check_sow_search(scope, args.win_root)
+    check_layout(targets)
+    if args.cases_only:
+        return
+    if args.original:
         check_edge_cases()
     fields = json.loads((HERE / 'fields.json').read_text())
-    machines = json.loads((HERE / 'state-machines.json').read_text())
     assert len({r['id'] for r in fields['records']}) == len(fields['records'])
     globals_ = [r for r in fields['records'] if r['kind'] == 'global']
     current = census({r['id'] for r in globals_})

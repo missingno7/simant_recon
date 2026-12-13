@@ -372,7 +372,9 @@
     },
     "stateMachines": {
       "type": "object", "required": ["schema", "machines", "execution_schedule"],
-      "properties": {"schema": {"const": "simant-semantic-export-state-machines-v1"}, "machines": {"type": "array", "items": {"type": "object", "required": ["registry", "machine"]}}, "execution_schedule": {"type": "object"}},
+      "properties": {"schema": {"const": "simant-semantic-export-state-machines-v1"}, "machines": {"type": "array", "items": {"type": "object", "required": ["registry", "machine"]}},
+        "execution_schedule": {"type": "object", "required": ["cross_edition"],
+          "properties": {"cross_edition": {"type": "object", "required": ["units", "records", "revisions", "scope"]}}}},
       "additionalProperties": false
     },
     "rngConsumers": {
@@ -382,7 +384,14 @@
     },
     "presentationEffects": {
       "type": "object", "required": ["schema", "execution_model", "cross_version_registry"],
-      "properties": {"schema": {"const": "simant-semantic-export-presentation-v1"}, "execution_model": {"type": "object", "required": ["registry", "effects"]}, "cross_version_registry": {"type": "object", "required": ["registry", "effects"]}},
+      "properties": {"schema": {"const": "simant-semantic-export-presentation-v1"}, "execution_model": {"type": "object", "required": ["registry", "effects"]},
+        "cross_version_registry": {"type": "object", "required": ["registry", "effects", "inferred_classes"],
+          "properties": {
+            "inferred_classes": {"type": "object", "required": ["1", "2", "3", "4", "5"]},
+            "effects": {"type": "array", "items": {"type": "object",
+              "required": ["id", "dos", "win16", "mac_summary", "inferred_class"],
+              "properties": {"inferred_class": {"type": "integer", "minimum": 1, "maximum": 5}}}}
+          }}},
       "additionalProperties": false
     },
     "saveRecord": {
@@ -412,9 +421,17 @@
       "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}
     },
     "content": {
-      "type": "object", "required": ["schema", "vocabulary", "tables", "items", "bindings", "unassigned", "lookupScope"],
+      "type": "object", "required": ["schema", "vocabulary", "tables", "items", "bindings", "unassigned", "lookupScope", "cross_edition"],
       "properties": {
         "schema": {"const": "simant-semantic-export-content-v1"},
+        "cross_edition": {"type": "object", "required": ["schema", "provenance", "records", "tutorial", "help"],
+          "properties": {
+            "schema": {"const": "simant-dos-win16-content-v1"},
+            "help": {"type": "object", "required": ["topics"], "properties": {
+              "topics": {"type": "array", "items": {"type": "object",
+                "required": ["id", "context", "title", "offset", "bytes", "sha256"]}}
+            }}
+          }},
         "vocabulary": {"type": "string"},
         "tables": {"type": "object", "additionalProperties": {"type": "object", "required": ["path", "line", "width", "shape", "indices"]}},
         "items": {
@@ -435,10 +452,26 @@
       },
       "additionalProperties": false
     },
+    "comparedCases": {
+      "type": "object", "required": ["cases"],
+      "properties": {"cases": {"type": "array", "items": {
+        "type": "object", "required": ["id", "dos", "windows", "windows_status", "reachability", "inferred_purpose", "dos_sources", "windows_sources"]
+      }}}
+    },
     "contracts": {
-      "type": "object", "required": ["schema", "artifacts", "edge_cases"],
+      "type": "object", "required": ["schema", "artifacts", "edge_cases", "cross_edition"],
       "properties": {
         "schema": {"const": "simant-semantic-export-contracts-v1"},
+        "cross_edition": {
+          "type": "object", "required": ["windows", "mac", "adjacency", "world_model", "unknowns"],
+          "properties": {
+            "windows": {"type": "object", "required": ["records", "provenance"]},
+            "mac": {"type": "object", "required": ["records", "provenance"]},
+            "adjacency": {"$ref": "#/$defs/comparedCases"},
+            "world_model": {"$ref": "#/$defs/comparedCases"},
+            "unknowns": {"$ref": "#/$defs/comparedCases"}
+          }
+        },
         "artifacts": {"type": "array", "items": {"type": "object", "required": ["kind", "path", "status"]}},
         "edge_cases": {"type": "array", "items": {"$ref": "#/$defs/edge_case"}}
       },
