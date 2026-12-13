@@ -1188,7 +1188,7 @@
     {
       "meaning": "surface list packed type/direction byte; zero marks removed slot. The colony bit is independent of the containing nest.",
       "units": "byte code",
-      "valid_range": "0..255; live eggs use age1..7 (plus red0x80); adult bit layout below",
+      "valid_range": "VERIFIED. Byte 0..255. Egg recognition uses low seven bits 1..7. M=8 can carry other T values after exchange and drop.",
       "sentinels": {
         "0": "removed slot"
       },
@@ -1976,7 +1976,7 @@
     {
       "meaning": "surface list behaviour mode, indexed by the same slot as T/X/Y/S; dispatch is plane- and colony-dependent.",
       "units": "byte code",
-      "valid_range": "0..19 table domain;18 has no established producer; surface17 has no case",
+      "valid_range": "VERIFIED. Byte on import. Tally 0..19. Ordinary origins exclude 12 and 18. See raw-mode-dispatch.producer_contract for QEEN and transfer guards.",
       "sentinels": {},
       "initialization_and_lifetime": "Initialized to zero in maps_lists.c. AddAntToAList writes all five fields then increments count. Compaction copies live records and leaves tail residue; SaveRec saves 1000 of 1001 storage slots. ClrArrays clears T/M/S through saved extent, not X/Y or extra slot. Load restores saved bytes and reconstructs Life maps; no stable identity survives compaction.",
       "citations": [
@@ -3649,7 +3649,7 @@
     {
       "meaning": "black nest list packed type/direction byte; zero marks removed slot. The colony bit is independent of the containing nest.",
       "units": "byte code",
-      "valid_range": "0..255; live eggs use age1..7 (plus red0x80); adult bit layout below",
+      "valid_range": "VERIFIED. Byte 0..255. Egg recognition uses low seven bits 1..7. M=8 can carry other T values after exchange and drop.",
       "sentinels": {
         "0": "removed slot"
       },
@@ -4245,7 +4245,7 @@
     {
       "meaning": "black nest list behaviour mode, indexed by the same slot as T/X/Y/S; dispatch is plane- and colony-dependent.",
       "units": "byte code",
-      "valid_range": "0..19 table domain;18 has no established producer; surface17 has no case",
+      "valid_range": "VERIFIED. Byte on import. Tally 0..19. Ordinary origins exclude 12 and 18. See raw-mode-dispatch.producer_contract for QEEN and transfer guards.",
       "sentinels": {},
       "initialization_and_lifetime": "Initialized to zero in maps_lists.c. AddAntToBList writes all five fields then increments count. Compaction copies live records and leaves tail residue; SaveRec saves 500 of 501 storage slots. ClrArrays clears T/M/S through saved extent, not X/Y or extra slot. Load restores saved bytes and reconstructs Life maps; no stable identity survives compaction.",
       "citations": [
@@ -5668,7 +5668,7 @@
     {
       "meaning": "red nest list packed type/direction byte; zero marks removed slot. The colony bit is independent of the containing nest.",
       "units": "byte code",
-      "valid_range": "0..255; live eggs use age1..7 (plus red0x80); adult bit layout below",
+      "valid_range": "VERIFIED. Byte 0..255. Egg recognition uses low seven bits 1..7. M=8 can carry other T values after exchange and drop.",
       "sentinels": {
         "0": "removed slot"
       },
@@ -6232,7 +6232,7 @@
     {
       "meaning": "red nest list behaviour mode, indexed by the same slot as T/X/Y/S; dispatch is plane- and colony-dependent.",
       "units": "byte code",
-      "valid_range": "0..19 table domain;18 has no established producer; surface17 has no case",
+      "valid_range": "VERIFIED. Byte on import. Tally 0..19. Ordinary origins exclude 12 and 18. See raw-mode-dispatch.producer_contract for QEEN and transfer guards.",
       "sentinels": {},
       "initialization_and_lifetime": "Initialized to zero in maps_lists.c. AddAntToRList writes all five fields then increments count. Compaction copies live records and leaves tail residue; SaveRec saves 500 of 501 storage slots. ClrArrays clears T/M/S through saved extent, not X/Y or extra slot. Load restores saved bytes and reconstructs Life maps; no stable identity survives compaction.",
       "citations": [
@@ -13790,9 +13790,9 @@
     {
       "meaning": "Player caste bits only (packed type&0x78), separate from MeDir/MeColor. SetMyLife writes yellow marker into Life map instead of ordinary packed type.",
       "units": "caste code shifted3",
-      "valid_range": "multiples of8,0..0x78; established ordinary forms0,8,0x10,0x18,0x20,0x28,0x30,0x38,0x40,0x48,0x60",
+      "valid_range": "multiples of8,0..0x78; forms include 0,8,0x10,0x18,0x20,0x28,0x30,0x38,0x40,0x48,0x50,0x58,0x60",
       "sentinels": {},
-      "initialization_and_lifetime": "SetMyLife assigns it, carrying changes it, birth/death/exchange update it. Saved.",
+      "initialization_and_lifetime": "VERIFIED. SetMyLife, carrying, birth, death and exchange update this saved word. YellowDeath replacement admits black 10/11 but excludes 15. Direct exchange with any of the three requires Alt+Shift and the extra flag.",
       "citations": [
         {
           "path": "src/simulation/life_tiles.c",
@@ -13801,7 +13801,7 @@
         }
       ],
       "unknowns": [
-        "Unused caste10/11/15 player forms have no established normal lifecycle."
+        "The intended player roles of 10, 11 and 15 remain unknown."
       ],
       "kind": "global",
       "name": "MeType",
@@ -16022,7 +16022,7 @@
       "units": "packed T snapshot",
       "valid_range": "0..255",
       "sentinels": {},
-      "initialization_and_lifetime": "VERIFIED: a black player selects command 4 for a black carrier. Starvation can clear BlistT without shrinking ListIndexB before DoAntMoveY. If still adjacent on the same plane and GetDir returns 2..8, command 4 can write T=1..7 into the cleared slot and Life, preserving the old M and S. This conditional store is not evidence of a birth.",
+      "initialization_and_lifetime": "VERIFIED: see lifecycle.json references.feed for ordinary exit and starvation paths. A black player selects command 4 for a black carrier. Clearing BlistT leaves the index valid. Facing east from that tombstone writes 2 into T and Life with the old M,S. This is a direction store, not an egg birth.",
       "citations": [
         {"path": "src/ui/yellow_commands.c", "line": 126, "text": "(life & 0x7f) >= 8 && !IsYellowAnt(life)"},
         {"path": "src/ui/yellow_commands.c", "line": 127, "text": "MeTargIndex = FindAntIndex(MapPlane, x, y, life)"},
@@ -16032,6 +16032,11 @@
         {"path": "src/simulation/surface_ants.c", "line": 212, "text": "DoAntMoveY();"},
         {"path": "src/simulation/black_nest.c", "line": 103, "text": "SRand32() > HealthB"},
         {"path": "src/simulation/black_nest.c", "line": 104, "text": "BlistT[Tindex] = 0;"},
+        {"path": "src/simulation/life_tiles.c", "line": 775, "text": "AddAntToList(MePlane, MeLocX, MeLocY, newLife, t, egg)"},
+        {"path": "src/simulation/black_nest.c", "line": 318, "text": "TryMoveDirB(x, y, attr & ANT_DIRECTION_MASK)"},
+        {"path": "src/simulation/black_nest.c", "line": 710, "text": "return GetOutB(x);"},
+        {"path": "src/simulation/black_nest.c", "line": 1074, "text": "BlistT[Tindex] = 0;"},
+        {"path": "src/simulation/black_nest.c", "line": 1077, "text": "ExitHole(HoleMapB[x], x,"},
         {"path": "src/simulation/life_tiles.c", "line": 168, "text": "if (index < 0 || index >= ListIndexB)"},
         {"path": "src/simulation/life_tiles.c", "line": 172, "text": "*attribute = BlistT[index];"},
         {"path": "src/simulation/life_tiles.c", "line": 184, "text": "return 1;"},
@@ -16043,7 +16048,7 @@
         {"path": "src/simulation/yellow_ant.c", "line": 259, "text": "SetAntIndex(MePlane, MeTargIndex, tx, ty, tattr, tstate, tdir);"},
         {"path": "src/simulation/yellow_ant.c", "line": 260, "text": "SetLife(MePlane, tx, ty, tattr);"}
       ],
-      "unknowns": ["INFERRED: a stale carrier order can produce a historical defect. Ordinary joint reach of the selection, death, adjacency and rewrite is unknown. A matching slot need not be the same individual."],
+      "unknowns": [],
       "kind": "global",
       "name": "MeTargLife",
       "name_policy": "Existing canonical spelling; this packet claims no new recovered names.",
@@ -20200,7 +20205,7 @@
         {"path": "src/simulation/black_nest.c", "line": 436, "text": "attr++;"},
         {"path": "src/simulation/black_nest.c", "line": 437, "text": "if ((attr & 0xf) == 8) {"}
       ],
-      "unknowns": ["INFERRED: phase leakage is a historical defect. Intent and an ordinary exchange through drop from this observed carrier remain unverified. See state/verify.py --suite for the precondition only."],
+      "unknowns": ["Intent is unknown. Ordinary exchange and drop guards are verified in raw-mode-dispatch.producer_contract. Replacement can retain this word without taking the new body’s S."],
       "kind": "global",
       "name": "MeEggCarried",
       "name_policy": "Existing canonical spelling; this packet claims no new recovered names.",
@@ -23557,7 +23562,7 @@
       "kind": "packed_field",
       "name": "ant.S.surface_scent",
       "mask": 255,
-      "meaning": "Surface food pickup initializes200. Successful moves in selected modes decrement and deposit trail; ExitHole may initialize120 for opposite-side exit.",
+      "meaning": "Surface food pickup initializes200. Successful moves in selected modes decrement and deposit trail; ExitHole can seed 120 on the home side (black x<64, red x>64).",
       "citations": [
         {
           "path": "src/simulation/surface_ants.c",
@@ -23850,9 +23855,14 @@
       "domain": "ant_caste",
       "name": "caste_10",
       "value": 10,
-      "meaning": "DOS label Replete; no established ordinary producer",
-      "produced_consumed": "CountAnts groups documented in CastePop records; CasteModeTabB and UnCarryCaste have all16 entries.",
+      "meaning": "VERIFIED. DOS label Replete. Ordinary carrier exchange and drop after 33..40 successful scent decrements from 120 produces this caste in mode 8.",
+      "produced_consumed": "VERIFIED. See raw-mode-dispatch.producer_contract. Raw census only, combat level 0 and fixed mode 0. The dropped slot dispatches by M and colony.",
       "citations": [
+        {
+          "path": "src/simulation/life_tiles.c",
+          "line": 1024,
+          "text": "done = AddAntToList(plane, nx, ny, MeEggCarried, 8, 0);"
+        },
         {
           "path": "src/simulation/tables.c",
           "line": 735,
@@ -23869,18 +23879,21 @@
           "text": "#define STR_CASTE_NAMES 0x44d"
         }
       ],
-      "unknowns": [
-        "Ordinary producer not established."
-      ]
+      "unknowns": []
     },
     {
       "kind": "enum_value",
       "domain": "ant_caste",
       "name": "caste_11",
       "value": 11,
-      "meaning": "DOS label ?; no established ordinary producer",
-      "produced_consumed": "CountAnts groups documented in CastePop records; CasteModeTabB and UnCarryCaste have all16 entries.",
+      "meaning": "VERIFIED. DOS label is a question mark. Ordinary carrier exchange and drop after 25..32 successful scent decrements from 120 produces this caste in mode 8.",
+      "produced_consumed": "VERIFIED. See raw-mode-dispatch.producer_contract. Raw census only, combat level 0 and fixed mode 0. The dropped slot dispatches by M and colony.",
       "citations": [
+        {
+          "path": "src/simulation/life_tiles.c",
+          "line": 1024,
+          "text": "done = AddAntToList(plane, nx, ny, MeEggCarried, 8, 0);"
+        },
         {
           "path": "src/simulation/tables.c",
           "line": 735,
@@ -23897,9 +23910,7 @@
           "text": "#define STR_CASTE_NAMES 0x44d"
         }
       ],
-      "unknowns": [
-        "Ordinary producer not established."
-      ]
+      "unknowns": []
     },
     {
       "kind": "enum_value",
@@ -23984,9 +23995,14 @@
       "domain": "ant_caste",
       "name": "caste_15",
       "value": 15,
-      "meaning": "no established ordinary ant;0xfe/0xff are yellow map markers",
-      "produced_consumed": "CountAnts groups documented in CastePop records; CasteModeTabB and UnCarryCaste have all16 entries.",
+      "meaning": "VERIFIED. Raw carrier drop can produce 0x78. Life 0xfe/0xff are player markers.",
+      "produced_consumed": "VERIFIED. See raw-mode-dispatch.producer_contract. Raw census only, combat level 0 and fixed mode 0. The dropped slot dispatches by M and colony.",
       "citations": [
+        {
+          "path": "src/simulation/life_tiles.c",
+          "line": 1024,
+          "text": "done = AddAntToList(plane, nx, ny, MeEggCarried, 8, 0);"
+        },
         {
           "path": "src/simulation/tables.c",
           "line": 735,
@@ -24003,9 +24019,7 @@
           "text": "#define STR_CASTE_NAMES 0x44d"
         }
       ],
-      "unknowns": [
-        "Ordinary producer not established."
-      ]
+      "unknowns": []
     },
     {
       "kind": "enum_value",
@@ -24192,7 +24206,7 @@
       "domain": "ant_mode",
       "name": "ANT_MODE_DEFEND",
       "value": 12,
-      "meaning": "Surface DoDefendNest; underground resident dispatches DoDigOutB/R.",
+      "meaning": "VERIFIED. Import or constructed state only. Surface defends by scent below 110 versus at least 110. Residents dig out. Tally summary bucket 4.",
       "citations": [
         {
           "path": "src/simulation/surface_ants.c",
@@ -24267,7 +24281,7 @@
       "domain": "ant_mode",
       "name": "ANT_MODE_DROWN",
       "value": 17,
-      "meaning": "DrownBList/RList writes17 only for nonzero caste1..11 on the flooded row.",
+      "meaning": "VERIFIED. Ordinary rising water marks both colonies of castes 1..11 in B/R. Residents drown, invaders can carry 17 out to A where it has no case.",
       "citations": [
         {
           "path": "src/simulation/ant_lists.c",
@@ -24297,7 +24311,7 @@
       "domain": "ant_mode",
       "name": "mode_18_unknown",
       "value": 18,
-      "meaning": "Within20-slot tally domain but no established normal producer or surface case; underground resident default random path.",
+      "meaning": "VERIFIED. Import or constructed state only. Tallied without a summary bucket or surface case. Residents use default random movement.",
       "citations": [
         {
           "path": "src/simulation/state/mode_counts.c",

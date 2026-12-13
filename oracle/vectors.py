@@ -20,7 +20,8 @@ def cases():
                    directed.dig_cases, directed.strategy_cases, directed.spider_cases,
                    directed.yard_cases, directed.creature_cases, branches.platform,
                    branches.spider, branches.nest, branches.surface, branches.strategy,
-                   branches.yard, branches.player, branches.deaths, branches.hazards):
+                   branches.yard, branches.player, branches.deaths, branches.hazards,
+                   branches.red_initiator):
         yield from family()
 
 

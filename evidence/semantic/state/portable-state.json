@@ -167,10 +167,146 @@
       "id": "death-continuation",
       "class": "pending",
       "fields": "YellowDeath return site and live caller locals across a successful SpecialXfer",
-      "contract": "VERIFIED: 12 source calls in eight callers cover causes 0..10. FootFall uses cause 5 twice. The first resumes the inner j scan with i,j,x,y,x2,y2 and still tests the spider target against the footprint. The second exits FootFall. DoAntLions resumes with i and writes hold, mode, frame and centre tile before testing the next i against the current LionIndex. MoveSpider cause 1 retains local x,y but reads the current SpidDir, MeSMode and regenerated terrain for the feeding step, including possible S(4). Cause 3 returns immediately and 4 still checks house terrain. The remaining direct sites return from YellowFight, MowerFall, DoAntSimY, SimKidInside or DoAntMoveY. The enclosing step continues. After a transfer in DoAntLions or MoveSpider, the later pillar gate reads the current Cycle. INFERRED: cause alone cannot specify a suspended operation. Retain the caller path and live cursors and read globals at their actual use. Conditional control flow only, not a witness of relocation through every site.",
+      "contract": "VERIFIED: All 12 sites feed one conditional wait in SpecialXfer. Each site has a Full-compatible trigger. Only the surviving list bytes and cached colony count decide entry after death processing. The return point depends on the enclosing calls. DOS lines use src/simulation unless prefixed ui/ under src. S(n) is SRand1, Sn a mask and R(n) RRand. VERIFIED describes guarded source paths, not a NewGame replay of every combination. INFERRED labels the native contract.",
+      "scope": "VERIFIED: Guard and continuation closure for the direct DoAntSim call graph on valid storage. The Full triggers below are conditional on the common gate. The supplied full-relocation steps 44-45 use the stock cheat (ui/cheats.c:141-145) and show lion slot 1 changing from (56,29) to (43,19), hold 50, tile 57, spider phase 1 and worker health 99. UNKNOWN: complete unassisted histories for each conjunction and programmer intent. Constructed examples prove local branches only.",
+      "edge": "YellowDeath.SpecialXfer",
+      "returns": "VERIFIED: 52 direct source paths from DoAntSim (state/verify.py check_death_sites, counting switch call lines separately). Follow the same return edges even without transfer. In that case use the surviving world and live Cycle, controls and list bytes. Egg and adult replacement reset movement (ui/yellow_commands.c:402-450,696-709). Loss alone does not abort the step. Another test can kill again, for example FootFall followed by spray or mower, or combat followed by an outlet. In MoveSpider:342 a surviving MeSMode>=7 instead sets 11 then decrements to 10, drawing S2 and on nonzero S256 (spider.c:343-356). The site descriptions specialize values to successful relocation. next names the first remaining scheduled call after local and parent suffixes, including a gate even when false.",
+      "decision": {
+        "VERIFIED": "ui/yellow_commands.c:535-695. Already tried cargo release for a loaded body, applied cause effects (including S(5) for 0,1,2,5..9), cleared matching player markers in mode 0, released recruits and stopped alarm. Use the resulting T bytes. Descend from ListIndex through zero INCLUSIVE, B 1..7 first, then B,A,R 8..103. Any hit consumes the slot and excludes the wait, including a queen head or residual byte at count. A/R eggs, tails, fight markers and red slots alone do not prevent it. On miss Tutorial/Quick lose, Experimental falls through, Full loses below two and otherwise calls SpecialXfer regardless of cause, plane, control, IsGameOver or BpopT.",
+        "producers": "VERIFIED: Full starts with blackSize=0 and the unlisted founder (world_generation.c:384-426,553-577). A later queen can starve (black_nest.c:484-490), workers expire and surface slots can be eaten. CompactListA/B/R leave the tail (ant_lists.c:40-113). ColonyTotalBlack is cached, ordinarily from SimColonies every 32 YardCycle ticks, counting local BpopT>0 and nonzero remote patches BEFORE their growth or loss (yard.c:1185-1232). Reproduction and placement seed remote colonies (yard.c:1258-1267,1339-1364, ui/view_commands.c:617-625). Human hits precede this step's colony check, all other sites follow it. A count of two neither requires two remote colonies nor validates the chosen patch. No timeout or alternative if none qualifies.",
+        "wait": "VERIFIED: ui/yellow_commands.c:737-782. Clear old YMapPopB once, enter strategic selection, wait at 749-751. Idle or out-of-range or empty (including origin) retries. No direct S/R. Accept only 0<=x<12, 0<=y<16 and nonzero black, set YMapPnt, XferPatch once, clear prompt and return at 693. These guards imply distinct coordinates and pass all ui/view_commands.c:475-486 checks. See YellowDeath.SpecialXfer for DOS view effects and zero-seed limits.",
+        "commit": "VERIFIED: ui/view_commands.c:487-504, world_generation.c:226-368,543-588,594-675, food_water_counts.c:108-174, ui/history_window.c:149-181. Install active patch, set JustXfered, clear both queen stores and swarm counts, set MeNestStarted. Reseed S from [y][x], keep R. Generate terrain, Life, scents, entrances, creatures, lists, food and health. New black queen pair and controlled B worker at Reborn, health 100, move and command zero. Red pair only for positive red strength, otherwise HealthR becomes zero after generation. Cycle=0, clear history and casualty counters, census consumes JustXfered. Keep GameTime, YardCycle, IsGameOver, Tindex, both Tem mode arrays, FlyAway timers and strategy unless a later phase changes them.",
+        "INFERRED": "Suspend only at that wait. Persist one decision ID, admitted step/time and unspent credit, cause, site and enclosing variant (including indoor/outdoor for either FootFall and dispatch plus wrapper for combat), live operands, full post-clear world including old patch, both RNGs, ordered pending inputs/events and identity generations. Record the death and lost origin before counters reset. Freeze progression and reject stale/invalid replies without repeating effects. Consume a valid answer atomically with transfer and suffix, issue fresh local IDs, emit one regeneration, complete the same step once. A later independent death uses its own decision ID. Never replay admission, animation, cargo, combat, counters, scans or earlier draws. Historical SaveRec has no such suspended stack."
+      },
+      "sites": {
+        "FootFall:1082": {
+          "cause": 5, "live": ["i", "j", "x", "y", "x2", "y2"], "next": "SimBird",
+          "VERIFIED": "yard.c:1059-1092. LifeA byte 254/255 in the local rectangle (life_tiles.c:147-150,539-579). Resume at j++ then next i with j=y, unchanged exclusive ends. Probe the NEW grid. Reverse live A match on nonplayer calls DeadAntHere then clears T. DeadAntHere clears Life and advances the corpse ring, with conditional yard S16 then S4 or house S(2) (ant_lists.c:136-147, surface_ants.c:1242-1277). Still test Suser=(64,64) against the original rectangle, even across row 63. Hit starts dying, new MeMode=0 prevents 1090. Then take the saved human return.",
+          "INFERRED": "Clip Life probes to 128x64. DOS accepts j through 127 and may alias another cell. Keep the untrimmed rectangle for the independent target test."
+        },
+        "FootFall:1090": {
+          "cause": 5, "live": [], "next": "SimBird",
+          "VERIFIED": "yard.c:1087-1092. After both loops, Suser inside the footprint and MeMode=1. The spider order destination suffices even away from the animal (ui/yellow_commands.c:268-275). KillSpider already ran. Return directly to the saved human suffix, no second rectangle, kill or draw."
+        },
+        "MowerFall:1119": {
+          "cause": 6, "live": [], "next": "SimBird",
+          "VERIFIED": "yard.c:295-351,429-452,1103-1120. Local outdoor mowing follows FootFall. Non-tutorial, MeMode<=1, plane 1 and nonzero S4 after all reverse list and spider trials. Those trials can themselves eliminate the last surface replacement. i is exhausted. Return through SimKidOutside with no remote mowing, further local kill or draw."
+        },
+        "SimKidInside:767": {
+          "cause": 9, "live": [], "next": "SimBird",
+          "VERIFIED": "yard.c:562-569,705-768. ForSaleState!=1 and matching human patch except IDs 0,1,16,32. Full, plane 1 and S4 zero after foot and all spray trials. No MeMode or BoyHere test. All x,i,frame work is over. Return to DoSimYard with no further spray or draw."
+        },
+        "DoAntLions:257": {
+          "cause": 2, "live": ["i"], "next": "MoveSpider",
+          "VERIFIED": "yard_creatures.c:219-274,315-320. Waiting unblocked pit probes centre then one random neighbour. Yellow marker moves the body to centre before death. Skip ordinary prey removal and its S8. Write S=50,M=1,T=1 at OLD i, SetMap(1,current X[i],current Y[i],0x39), no draw. InitAntLions resets length, populates only successful placements (142-197, map_patches.c:76,459). If i is outside the new length, including every house transfer, its old coordinates survive. SetMap checks coordinates, never LionIndex (life_tiles.c:507-524). Increment i and run only remaining pits against live LionIndex, no restart or respawn gate.",
+          "INFERRED": "Keep all ten slots. Validate original i against old traversal, not new length. Apply the bounded write and terrain stamp even for an inactive slot. Attribute an active state change to the new lion only. Never transfer prey or create a lion for residual coordinates."
+        },
+        "MoveSpider:198": {
+          "cause": 3, "live": [], "next": "DoPillar",
+          "VERIFIED": "spider.c:115-202,418-448. Controlled, on, pursuing or feeding at entry, updated Scycle2 divisible by four, >8 nonzero cells in the clipped 4x4. Red occupancy alone suffices. KillSpider and MeMode=0 precede death. Immediate return skips movement, bounds and house tests. No draw or further spider write."
+        },
+        "MoveSpider:342": {
+          "cause": 1, "live": ["x", "y"], "next": "DoPillar",
+          "VERIFIED": "spider.c:116-117,249-286,313-356,405-413,461-498,550-560. SFoundAnt supplies -1 for the surface player. Pursuit at Manhattan distance <2 enters feeding immediately. A negative target other than -2 in eat takes the player path. MoveMyLife already ran. InitSpider (36-55) resets direction and command to zero. Write SCorpseBase=0, Starg=-2, EatCnt=50. Use old tile x,y with NEW Seat[0]=(0,-1) (tables.c:342-347). Only on yard with MapA[x&127][(y-1)&63]<24 draw S4 and stamp 16+draw. Decrement to 49, no S2/S256 or burp. Keep new idle mode. Test current bounds then house terrain at (64,32), disabling if >144.",
+          "INFERRED": "Keep the wrapped tile side effect and countdown on the new world. Do not assign the kill or feeding activity to the new spider."
+        },
+        "MoveSpider:409": {
+          "cause": 4, "live": [], "next": "DoPillar",
+          "VERIFIED": "spider.c:118-159,177-205,282-312,373-388,405-413. Only a controlled spider reaching the common invalid-position exit. Free steering returns earlier. Pursuit can turn outwards or be diverted to evade. With y pixel 8, heading north, matched prey two tiles east, RevSpider=0 and no diversion, GetDir returns 3 and TurnTab[0][2]=1 so 5*SpY[1]=-15 crosses the top (food_water_counts.c:497-523, tables.c:49-54,336-341). SpidOn and MeMode already cleared. After transfer only the house >144 test at the reset centre remains, no draw.",
+          "INFERRED": "Bounds-check any terrain probe on non-transfer returns too. Do not reuse the off-map position."
+        },
+        "YellowFight:527": {
+          "cause": 0, "live": [], "next": "combat",
+          "VERIFIED": "yellow_ant.c:489-529, surface_ants.c:1171-1214. GetWinner(MeType,T) must differ from MeType. With Invincible off R(10)>=threshold can select any distinct opponent (thresholds 1..9). Invincible returns the first when its high bit is clear. Opponent Life restored, surface corpse already processed. No pointer, type or victim index used again by YellowFight. A surviving scanned black opponent 8..103 guarantees replacement, as does a B egg. Red opponents do not. Resume by enclosing dispatch below."
+        },
+        "DoAntSimY:328": {
+          "cause": 7, "live": [], "next": "TallyModePop",
+          "VERIFIED": "yellow_ant.c:293-333, food_water_counts.c:203-209,283-306. Body mode, nonpositive health and incremented countdown >=100. Nest tile sampled >=0x4e (rising water writes this or higher). Return after this charge, no further restamp or draw. A B egg appended earlier here blocks transfer (food_water_counts.c:474-480)."
+        },
+        "DoAntSimY:330": {
+          "cause": 8, "live": [], "next": "TallyModePop",
+          "VERIFIED": "yellow_ant.c:191-195,293-333, life_tiles.c:1152-1168. Same countdown, surface or nest sample below 0x4e. Movement and 64-cycle decay can exhaust health. Positive SetMyHealth resets the countdown. Surface short-circuit needs no mapval. Return without running the health phase again."
+        },
+        "DoAntMoveY:269": {
+          "cause": 10, "live": [], "next": "Feedback",
+          "VERIFIED": "yellow_ant.c:120-129,238-271,675-707. MeMoveMe with nonzero completion result, including failure, after ResetYellowVars. House surface tile 0x76 or 0x78. Generated outlets (map_patches.c:86-88,184,211,238-239,301-357) are within the house movement threshold (life_tiles.c:1327-1335). No test on a still-running move. Return directly, no reset, tile test or draw left."
+        }
+      },
+      "foot_returns": {
+        "SimKidInside:751": "VERIFIED: yard.c:23-27,79-81,562-569,722-767. Example node 0 sample 1 gives patch (0,2). After either foot call, sound then start x=0 on the new patch without rechecking location. Repeat 8*(BpopT+RpopT) using regenerated census. Draw S128 then S64 per trial. Nonzero Life updates Tindex by reverse live lookup. A hit runs DeadAntHere with the same corpse draws as the footprint then zeros Life and T. Matching current spider tile calls KillSpider even without Life. MePlane=2 skips the final S4 and cause 9.",
+        "SimKidOutside:450": "VERIFIED: yard.c:79-86,234-237,295-351,429-466,1103-1120. Node 20 can enter 38. BoyHere 1 can choose 2 then start mowing. Remain in the local branch after either foot call. If still mowing scan NEW A descending, S4 per live slot, nonzero clears T and Life. Then S4 if SpidOn, nonzero kills spider. No corpse. MePlane=2 skips player S4. Do not reselect inside/outside or reduce remote population."
+      },
+      "spider_control": {
+        "VERIFIED": "ui/yellow_commands.c:143-145,166-171,263-301,1041-1069, life_tiles.c:678-714, spider.c:118-159,249-346. Exchange at an empty surface point near the spider first appends the vacated body. While an eligible copy survives the inclusive scan, control deaths cannot relocate. It can be targeted as ordinary prey, consumed by a matching pursuit or lost to mowing. Explicit prey selects mode 2, capture sets 3. No black minimum for pursuit or the crowd scan. Thus controlled triggers need no invented spider mode. Only -1 is the ordinary negative prey and -2 means none.",
+        "INFERRED": "Keep -1 and -2 distinct. More negative targets require import or constructed state among the reviewed writers (ui/save_load.c:1185). Reject those. An ordinary pursuit and post-exchange depletion are compatible."
+      },
+      "combat": {
+        "DoAntSimA": {
+          "calls": ["DoRandAntA:623", "DoRandAntAA:686", "DoToNestAnt:824", "DoToAlarm:890", "DoForageAnt:1037", "DoRecruitAnt:1102", "DoAttackAnt:1331", "DoRedInitiator:112"],
+          "live": ["Tindex", "return_variant"], "next": "DoAntSimB",
+          "VERIFIED": "surface_ants.c:335-398 and cited calls. Destination marker and opposite colour, except red_initiator.c:80-118 tests marker alone. Red foragers are generated (world_generation.c:294-313, ant_lists.c:347-368). Each direct handler exits. DoDefendNest:545-557 also exits, ordinary M12 producer UNKNOWN. For either helper at 686 or 824 retain the enclosing variant below. Resume A at 317, predecrementing the old cursor.",
+          "variants": {
+            "DoRepoLoit:478,480": "VERIFIED: surface_ants.c:475-488. After either helper read current AlistT[index] high bit, use corresponding FlyAwayR/B. Above 100 set AlistM[Tindex]=15. No new draw.",
+            "DoRepoExit:502,504": "VERIFIED: surface_ants.c:493-512. Same slot and colour selection. Zero timer skips. One writes M=16 immediately. Otherwise draw S(timer) once and write 16 only on zero. Scent and direction are dead. Modes 14 and 15 have ordinary producers (strategy.c:501-507, tables.c:735-737, strategy.c:231-232, surface_ants.c:475-488)."
+          }
+        },
+        "DoAntSimB": {
+          "calls": ["DoNestAntB:175", "CheckNestFightB:375"],
+          "live": ["Tindex", "return_variant"], "next": "DoAntSimR",
+          "VERIFIED": "black_nest.c:46-54,99-176,367-377. Red invader T<=239 on black player marker directly fights and returns. Red entrants can share a tile after player movement/restamp (surface_ants.c:1305-1307,1125-1145, yellow_ant.c:174,296). Resident path requires MeColor!=0 (DOS Shift+Alt exchange, life_tiles.c:748-756,785-809). CheckNestFightB returns 1 and callers exit at 271,316,332,901,970,1028. An ordinary B resident with T=1..103 itself precludes a wait. Tail/fight T=104..127 escapes the scan but normal queen/fight modes bypass this check. A constructed tail in random mode can differ. No ordinary relocation via that exception established. Resume B at 47.",
+          "variants": {
+            "DoNestAntB:151": "VERIFIED: black_nest.c:150-154. Only this DoRandB return tests FlyAwayB>100 and writes BlistM[Tindex]=15. No draw. A normal reproductive is itself a replacement."
+          }
+        },
+        "DoAntSimR": {
+          "calls": ["CheckNestFightR:428"],
+          "live": ["Tindex", "return_variant"], "next": "DoAntSimY",
+          "VERIFIED": "red_nest.c:121-129,149-215,410-431. Resident red against black marker at same cell or movement destination. Black invader dispatch bypasses this check. Check returns 1. Rest, random, food, dig-in and dig-out return at 337,377,821,876,938, skipping retries, destination and feeding writes. Resume R at 122.",
+          "variants": {
+            "DoNestAntR:196": "VERIFIED: red_nest.c:195-199. Only this DoRandR return tests FlyAwayR>100 and writes RlistM[Tindex]=15. No draw."
+          }
+        },
+        "DoAntMoveY": {
+          "calls": ["DoAntMoveY:253"],
+          "live": [], "next": "Feedback",
+          "VERIFIED": "ui/yellow_commands.c:125-139, yellow_ant.c:124-145,238-269. Command 3 from opposing target, in-count slot and matching high nibble, e.g. same-plane adjacent red. Already set MeStartedFight=1. Clear it at 254, skip command 4, ResetYellowVars with current plane and location (ui/yellow_commands.c:320-336). New plane 2 excludes the outlet test. No second fight, target write or draw. This is the step's movement call, never a synchronous order callback."
+        }
+      },
+      "cursor": {
+        "VERIFIED": "surface_ants.c:316-398, black_nest.c:46-54, red_nest.c:121-129. Tindex=k is already decremented and the current mode counted. Wrapper index=k. Only the variants above act before the next test. Dispatch identity comes from the original call, even if DoRandB/R changed M before fighting (black_nest.c:312-320, red_nest.c:373-381). After the variant visit k-1..0, never reload length or process k twice. A later list starts at its then-current count. RandWorld calls BuildAntListA and ClearListB/R, not RandYard's ClrArrays (world_generation.c:339-352,388,866-910). A overwrites a prefix, nest lengths reset then queen pairs append (ant_lists.c:285-317,347-379). Thus k above new count can run residual old slots on new terrain, even when R count is zero. k below new count skips the upper new slots. Example k=4 with new length 2 visits residual 3,2 then fresh 1,0. A live residual forager can stamp Life, erase an unrelated cell and change scent without increasing length (surface_ants.c:1019-1033).",
+        "INFERRED": "Retain capacity arrays including residual X/Y/T/M/S and both partial Tem tallies. Validate old cursors against physical storage and their originating phase. Keep bounded slot writes, conditional draws, new-grid effects, appends, shifts and tally order, including beyond the new count. Never index a shorter entity vector, clamp iteration to new count or resurrect an old ID. A changed counted slot belongs to its current owner. Residue alone is no entity, use a fresh identity on genuine materialization. Reject invalid counts, coordinates, modes or impossible stack tags on import. Do not emulate stray memory access. No intent inferred."
+      },
+      "suffix": {
+        "order": ["SimBird", "SimCat", "SimDog", "SimRain", "SimColonies", "DoWater", "DoAntLions", "MoveSpider", "DoPillar", "GetStrategy", "ClrModePop", "DoAntSimA", "DoAntSimB", "DoAntSimR", "DoAntSimY", "TallyModePop", "DoAntMoveY", "Feedback", "EndGameDialog"],
+        "VERIFIED": "Start at next after completing the indicated local return. Use current globals and normal branch guards at every remaining call (yard.c:229-244, surface_ants.c:179-217). No second increment, FeedAnts or DoSmells. Later work sees regenerated state, even in the same outer loop. These are ordered draw gates, not a fixed draw count. Follow the normal handler RNG records for each slot.",
+        "yard": "VERIFIED: yard.c:786-847,863-935,951-1047,263-283,1180-1309,1339-1364. Bird advances or retries (x>=5 tests S2 before empty swarm prevents S64). Cat movement S16 and possible sit S16 or retry S16. Strategic view suppresses feeding audio S2, meow S64 and bark S(30) in DOS. Dog only before sale, conditional S(3), S(10), S2, S(6), S4. Outside house, inactive rain checks R(32) then R(128) unless debug bypass, starts with S(150) then 100 R(128),R(64) pairs. Active rain counts down. Due colonies maintain swarm, write new local census to yard, process remote growth, losses, S(10) reproduction and possible red S(6), then automatic black and red delay S8 and dispersal (six S per Reproduce), notices and outcomes.",
+        "creatures": "VERIFIED: food_water_counts.c:196-279, yard_creatures.c:219-312, spider.c:36-55,115-223,389-413. Outdoor water on rain takes S(50), S(10), possible flood, S(14) on expired tiles and R pairs for new drops. Clearing takes S(14) per rain tile, reset water table 64 skips drain. Lions from start or remaining i+1 test current bound. Fresh waiting pits check obstacle S(512) then possible S8 or S(8) per empty probe, S8 on ordinary prey before removal and counters. Entry-only empty respawn may take S(1024). A still-pending MoveSpider increments reset phase to 1, idle S(150), scan then on miss S(30) and possible S(8). A foot/spray/mower kill instead leaves dying countdown 500, decrement then S(1000) and possible S(3). Cycle zero skips DoPillar including sow draws.",
+        "strategy": "VERIFIED: strategy.c:101-128,229-267, surface_ants.c:254-266. Reset chase, no surface S(5) pair for B worker. Select strategies, possible red flight timer and attack, conditional S32 then S128 and S(100) on start. Set production, clear temporary tallies and decrement nonzero flight timers only if this phase remains.",
+        "lists": "VERIFIED: surface_ants.c:311-398,955-1057, black_nest.c:92-205,478-525, red_nest.c:141-257,491-535. A takes S256 even for holes and S32 on zero for live T, can expire and stamp corpses, tallies survivors and dispatches. Generated A starts forage (hole transfer first, otherwise S32 rest gate). B/R skip empty, tally live, residents take S256 then S32 on zero outside mode 9. Execute actual handlers including movement, Life, food, scent, transfer and combat R(10) unless invincible. At Cycle zero a visited intact queen tail can roll S128, append egg and debit feeding before head S64 movement gate. Appends do not restart traversal.",
+        "finish": "VERIFIED: yellow_ant.c:120-121,293-333, surface_ants.c:210-216,270-286, red_initiator.c:23-43, tutorial.c:44-65. Pending Y restamps the worker even over an egg, charges the cycle-zero health point unless NeverHungry, no queen roll. Pending tally reduces accumulated counts (possibly mixed old/new) and if red M19 absent attempts last red A conversion at BpopT>=30, no draw. Reset move normally returns immediately. Full feedback checks advice, no tutor or direct draw. If over enter result, then set save-needed. No implicit recount.",
+        "INFERRED": "Use D12-D15 for the product timeline (including no animation draws, unconditional walking meow opportunity, deterministic bark gate and safe borders). Stopping at transfer or restarting a full step changes both world and RNG."
+      },
       "reads": [
         ["src/ui/yellow_commands.c", 691, "SpecialXfer();"],
         ["src/ui/yellow_commands.c", 693, "return;"],
+        ["src/ui/yellow_commands.c", 626, "i = ListIndexB;"],
+        ["src/ui/yellow_commands.c", 629, "t != 0 && t < 8"],
+        ["src/ui/yellow_commands.c", 641, "t > 7 && t < 0x68"],
+        ["src/ui/yellow_commands.c", 655, "t > 7 && t < 0x68"],
+        ["src/ui/yellow_commands.c", 669, "t > 7 && t < 0x68"],
+        ["src/ui/yellow_commands.c", 685, "ColonyTotalBlack < 2"],
+        ["src/ui/yellow_commands.c", 749, "while (!done)"],
+        ["src/ui/view_commands.c", 497, "MeNestStarted = 1;"],
+        ["src/simulation/world_generation.c", 226, "SetSRandSeed(seed);"],
+        ["src/simulation/world_generation.c", 339, "BuildAntListA();"],
+        ["src/simulation/world_generation.c", 340, "ClearListB();"],
+        ["src/simulation/world_generation.c", 341, "ClearListR();"],
+        ["src/simulation/world_generation.c", 557, "SetMyLife(2, RebornX, RebornY, 0x10, 2, 0xff);"],
+        ["src/simulation/yard.c", 451, "if (BoyIsMowing != 0)"],
+        ["src/simulation/yard.c", 753, "x < (BpopT + RpopT) << 3"],
+        ["src/simulation/yard.c", 754, "i = SRand128();"],
+        ["src/simulation/yard.c", 755, "frame = SRand64();"],
+        ["src/simulation/yard.c", 766, "MePlane == 1 && SRand4() == 0"],
         ["src/simulation/yard.c", 767, "YellowDeath(9);"],
         ["src/simulation/yard.c", 1071, "for (i = x; i < x2; i++)"],
         ["src/simulation/yard.c", 1072, "for (j = y; j < y2; j++)"],
@@ -193,12 +329,30 @@
         ["src/simulation/spider.c", 349, "SeatY[SpidDir] + y"],
         ["src/simulation/spider.c", 350, "!TERRAINset && MapA[d][r] < 0x18"],
         ["src/simulation/spider.c", 351, "SRand4() + SCorpseBase + 0x10"],
+        ["src/simulation/spider.c", 44, "SpidDir = 0;"],
+        ["src/simulation/spider.c", 52, "MeSMode = SMode = SPIDER_STATE_IDLE;"],
+        ["src/simulation/spider.c", 353, "EatCnt--;"],
         ["src/simulation/spider.c", 409, "YellowDeath(4);"],
         ["src/simulation/spider.c", 412, "if (TERRAINset && MapA[SpidX >> 4][SpidY >> 4] > 0x90)"],
         ["src/simulation/yellow_ant.c", 269, "YellowDeath(10);"],
         ["src/simulation/yellow_ant.c", 328, "YellowDeath(7);"],
         ["src/simulation/yellow_ant.c", 330, "YellowDeath(8);"],
         ["src/simulation/yellow_ant.c", 527, "YellowDeath(0);"],
+        ["src/simulation/yellow_ant.c", 254, "MeStartedFight = 0;"],
+        ["src/simulation/yellow_ant.c", 265, "ResetYellowVars(MePlane, MeLocX, MeLocY);"],
+        ["src/simulation/surface_ants.c", 318, "Tindex--;"],
+        ["src/simulation/surface_ants.c", 481, "AlistT[index] & ANT_COLONY_RED_BIT"],
+        ["src/simulation/surface_ants.c", 483, "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"],
+        ["src/simulation/surface_ants.c", 486, "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"],
+        ["src/simulation/surface_ants.c", 505, "AlistT[index] & ANT_COLONY_RED_BIT"],
+        ["src/simulation/surface_ants.c", 506, "FlyAwayR == 1 || SRand1(FlyAwayR) == 0"],
+        ["src/simulation/surface_ants.c", 507, "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_FLY;"],
+        ["src/simulation/surface_ants.c", 509, "FlyAwayB == 1 || SRand1(FlyAwayB) == 0"],
+        ["src/simulation/surface_ants.c", 510, "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_FLY;"],
+        ["src/simulation/black_nest.c", 48, "--Tindex;"],
+        ["src/simulation/black_nest.c", 153, "BlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"],
+        ["src/simulation/red_nest.c", 123, "--Tindex;"],
+        ["src/simulation/red_nest.c", 198, "RlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"],
         ["src/simulation/surface_ants.c", 201, "DoAntLions();"],
         ["src/simulation/surface_ants.c", 202, "MoveSpider();"],
         ["src/simulation/surface_ants.c", 203, "if (Cycle & 1)"],

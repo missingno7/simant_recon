@@ -132,7 +132,7 @@
           "from": "hole exit",
           "to": "success/failure",
           "when": "ExitHole finds first of8 valid adjacent tiles with MapA<0x50; it does not test LifeA occupancy",
-          "effects": "If no tile return0. Otherwise write slot[count] before capacity check; preserve S only for mode6; else0, optionally120 on opposite-side exits except modes3/7. If full compact; if still full return1 without increment. Does not write LifeA.",
+          "effects": "If no tile return0. Otherwise write slot[count] before capacity check; preserve S only for mode6; else0, optionally120 on home-side exits (black x<64 or red x>64) except modes3/7. If full compact; if still full return1 without increment. Does not write LifeA.",
           "citations": [
             {
               "path": "src/simulation/ant_lists.c",
@@ -192,10 +192,348 @@
         19
       ],
       "scope": "DoAntSimA and DoNestAntB/R dispatch",
+      "producer_contract": {
+        "status": "VERIFIED",
+        "scope": "DOS source operations on valid coordinates, list bounds and table indices, plus the direct QEEN spill. Outputs below are conditional on the site guards in global_graph.transitions and transfer_calls. They are not independent random choices or a claim that every Cartesian product is attainable.",
+        "literal_mode_stores": {
+          "A": [
+            0,
+            2,
+            3,
+            6,
+            10,
+            11,
+            13,
+            15,
+            16,
+            19
+          ],
+          "B": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            10,
+            15,
+            17
+          ],
+          "R": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            7,
+            10,
+            15,
+            17
+          ]
+        },
+        "mode_selection": {
+          "worker": [
+            1,
+            2,
+            4,
+            7,
+            13
+          ],
+          "soldier": [
+            1,
+            2,
+            4,
+            7
+          ],
+          "manual_black": [
+            2,
+            4,
+            1
+          ],
+          "rule": "GetStrategy precedes A/B/R and replaces both strategy rows (0..5), MakeMe and ModeMe. Use global_graph.selection_tables at the supplied caste, sometimes the pre-change caste. Only black 2/6 with ModeAuto != 1 use ModeMe. SetModeProd scans three words, excluding ModeTabB[4]=12. Red resident fight completion uses nestFightMode instead. No M arithmetic or S to M conversion.",
+          "arguments": "AddAntToList forwards exchange 0/9 or drop 8. Direct A batches use 2/4, Experimental A/B/R use 2 or invader 7, nest queens/tails 9, eggs 8, R link to B 3. Other supplied modes copy M (entry, exit, target rewrite), clear to zero or belong to uncalled ForceModeA/B. MeMode is separate."
+        },
+        "ordinary_modes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          13,
+          14,
+          15,
+          16,
+          17,
+          19
+        ],
+        "mode_scope": "Union of ordinary writer outputs across lists. A copy is conditional on a source slot, not a new origin. 12 and 18 require import or constructed state. No stock command selects them. 20..255 exceed the tally. Only the two direct special stamps below are established high origins without import.",
+        "flood": {
+          "mode": 17,
+          "castes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "guard": "DoSimYard runs SimRain before DoWater. Yard, rain off, R(32)=R(128)=0 starts rain for 150+S(150) steps. GlobalKey 0xa8 bypasses the R tests. RainOn, TERRAINset zero, S(10)=0 and WaterTable>4 decrement the table. Both lists mark live occupants of that exact row before terrain changes. No colony or prior mode test.",
+          "effect": "Residents turn and risk death until terrain <20 restores a selected mode. Invaders follow the collision and raid paths, so an unopposed RaidOut can carry 17 through GetOut and ExitHole to A. Surface has no case."
+        },
+        "carrier": {
+          "status": "VERIFIED under the following ordinary guards",
+          "route": [
+            "Quick worker, health >=10, pick up a listed egg (e.g. black queen tail lays 1 on an interior tile on Cycle&15==0 and S(128)<=HealthB). Walk north to B row 1 below a linked open hole. With room, X and click another listed black worker. The released body is T=8 M=0 S=egg.",
+            "Survive, S(32)!=0, no combat. DoRandB tries north. GetOutB passes the old M and a fresh facing. For black origin x<64 and room in A, ExitHole replaces S by 120 and does not stamp Life. A already ran.",
+            "Keep M=0, avoid holes and interruption. A successful DoRandAntA move into an empty tile stamps Life and decrements nonzero S. Caste 1 cannot take the worker/soldier forage branch. For zero decrements turn at a barrier or same-colony occupant to stamp Life first.",
+            "While Life matches that slot, X and click the carrier. With room for the previous body, exchange copies full S and discards target M. Double-click an adjacent clear tile with MeType=8. Command 1 and successful placement append T=low byte of MeEggCarried, M=8, S=0. The object can be carried to another plane before dropping. In DOS Alt+Shift retains it on success."
+          ],
+          "moves_from_120_inclusive": {
+            "10": [
+              33,
+              40
+            ],
+            "11": [
+              25,
+              32
+            ],
+            "15": [
+              0,
+              0
+            ]
+          },
+          "death": "YellowDeath tries to drop before replacement. If no B egg wins and the first eligible 8..103 body (B,A,R, inclusive bounds) is caste 1, MeType becomes 8 without copying S. A retained 0xfd reset payload then drops as red caste 15. Black 10/11 can themselves be replacements, 15 fails that test.",
+          "prior_control": {
+            "controlled_setup": "The original-executable probe seeds ListIndexB=1, BlistT=0x08 (caste 1), BlistM=1, BlistS=5, a black nest exit and player state, then calls DoNestingB(12,1,8,1). It stubs GetEnterDirB to -1 and SRand8 to 0, then calls DoToNestAnt with GetNestDir returning 2 for 0, 25 or 33 successful surface steps. It directly calls DoLifeExchange and DropMyEgg after that. This is a bounded function probe with manually seeded state; it does not replay NewGame, ordinary input, the edit-tool gate or natural movement.",
+            "result": "Probe output on locked SIMANT.EXE: 0 successful steps S=0x78 -> T=0x78, caste 15; 25 steps S=0x5f -> T=0x5f, caste 11; 33 steps S=0x57 -> T=0x57, caste 10."
+          }
+        },
+        "caste_readers": "10/11/15 count in the raw census only, combat level 0, fixed caste mode 0. M8 in A refreshes Life until S(200)=0. Resident M8 ages the whole byte on the cycle gate, testing low nibble 8 after increment. In R black 15 and in B red 15 invoke fight restoration from S regardless of M. No distinct adult task follows from the labels.",
+        "special": {
+          "command": "QEEN",
+          "surface_modes": [
+            226,
+            234
+          ],
+          "guard": "For each accepted R append at (x,y)=(MeLocX+2 or +1,MeLocY), k=64*x+y-6098. For 0..1000 stamp AlistM[k]. At k=1001..2001 stamp AlistT[k-1001]. Only live slots below the bound dispatch. See adjacency/classification.json DoAntSimA.high-mode."
+        },
+        "import": "A/B/R raw T,M,S bytes 0..255, lengths 1000/500/500. T zero skips dispatch. Preserve 12/18 as imported states with the dispatch rules below. High M indexes beyond the 20-word tally even for invaders. Arbitrary corruption after an invalid access remains unknown.",
+        "D15": "INFERRED recommendation. Keep payload and mode independently and preserve slot iteration order. Reject invalid placement and quarantine unsafe imports before any indexing. No gameplay role is inferred for an out-of-range tally.",
+        "citations": [
+          {
+            "path": "src/simulation/world_generation.c",
+            "line": 321,
+            "text": "if (CurGameType != GAME_TYPE_FULL || blackSize >= 1) MakeNewHoleB(0x20);"
+          },
+          {
+            "path": "src/simulation/world_generation.c",
+            "line": 557,
+            "text": "SetMyLife(2, RebornX, RebornY, 0x10, 2, 0xff);"
+          },
+          {
+            "path": "src/simulation/black_nest.c",
+            "line": 314,
+            "text": "if (SRand32() == 0)"
+          },
+          {
+            "path": "src/simulation/black_nest.c",
+            "line": 318,
+            "text": "if (TryMoveDirB(x, y, attr & ANT_DIRECTION_MASK) != 0)"
+          },
+          {
+            "path": "src/simulation/black_nest.c",
+            "line": 519,
+            "text": "PlaceEggB(nx, ny, 1);"
+          },
+          {
+            "path": "src/simulation/black_nest.c",
+            "line": 710,
+            "text": "return GetOutB(x);"
+          },
+          {
+            "path": "src/simulation/black_nest.c",
+            "line": 1077,
+            "text": "if (ExitHole(HoleMapB[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK),"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "line": 166,
+            "text": "*direction = AlistS[index];"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "line": 746,
+            "text": "egg = MeEggCarried;"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "line": 775,
+            "text": "if (!AddAntToList(MePlane, MeLocX, MeLocY, newLife, t, egg))"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "line": 762,
+            "text": "MeEggCarried = direction;"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "line": 1024,
+            "text": "done = AddAntToList(plane, nx, ny, MeEggCarried, 8, 0);"
+          },
+          {
+            "path": "src/simulation/life_tiles.c",
+            "line": 1225,
+            "text": "MeEggCarried = egg;"
+          },
+          {
+            "path": "src/ui/yellow_commands.c",
+            "line": 167,
+            "text": "ExchangeLives(MapPlane == MAP_PLANE_YARD ? 1 : MapPlane, x, y);"
+          },
+          {
+            "path": "src/ui/yellow_commands.c",
+            "line": 992,
+            "text": "YellowCommand(YELLOW_CMD_EXCHANGE_BODY);"
+          },
+          {
+            "path": "src/ui/yellow_commands.c",
+            "line": 702,
+            "text": "SetMyLife(MePlane, RebornX, RebornY, life & 0xf8, MeDir,"
+          },
+          {
+            "path": "src/simulation/yellow_ant.c",
+            "line": 158,
+            "text": "if ((result = TryMyDropOrLift(MePlane, x, y)) != 0) {"
+          },
+          {
+            "path": "src/simulation/yellow_ant.c",
+            "line": 174,
+            "text": "MoveMyLife(MePlane, x, y, MeType, d);"
+          },
+          {
+            "path": "src/simulation/ant_lists.c",
+            "line": 196,
+            "text": "BlistM[i] = ANT_MODE_DROWN;"
+          },
+          {
+            "path": "src/simulation/ant_lists.c",
+            "line": 217,
+            "text": "RlistM[i] = ANT_MODE_DROWN;"
+          },
+          {
+            "path": "src/simulation/ant_lists.c",
+            "line": 252,
+            "text": "AlistS[ListIndexA] = 0x78;"
+          },
+          {
+            "path": "src/simulation/ant_lists.c",
+            "line": 316,
+            "text": "LifeR[x][y] = type;"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "line": 200,
+            "text": "DoWater();"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "line": 205,
+            "text": "GetStrategy();"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "line": 553,
+            "text": "if (scent < 0x6e)"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "line": 610,
+            "text": "AlistS[index]--;"
+          },
+          {
+            "path": "src/simulation/surface_ants.c",
+            "line": 617,
+            "text": "if (SRand8() == 0 && (caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER))"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "line": 268,
+            "text": "if (RRand(32) != 0)"
+          },
+          {
+            "path": "src/simulation/yard.c",
+            "line": 270,
+            "text": "if (RRand(128) != 0)"
+          },
+          {
+            "path": "src/simulation/food_water_counts.c",
+            "line": 207,
+            "text": "if (SRand1(10) == 0 && WaterTable > 4) {"
+          },
+          {
+            "path": "src/simulation/food_water_counts.c",
+            "line": 289,
+            "text": "DrownBList(y);"
+          },
+          {
+            "path": "src/simulation/strategy.c",
+            "line": 124,
+            "text": "StrategicModeB = GstrB();"
+          },
+          {
+            "path": "src/simulation/strategy.c",
+            "line": 217,
+            "text": "for (i = 0; i < 3; i++) {"
+          },
+          {
+            "path": "src/simulation/strategy.c",
+            "line": 223,
+            "text": "ModeMe = ModeTabB[best];"
+          },
+          {
+            "path": "src/simulation/strategy.c",
+            "line": 495,
+            "text": "return ModeMe;"
+          },
+          {
+            "path": "src/simulation/strategy.c",
+            "line": 507,
+            "text": "return CasteModeTabB[caste];"
+          },
+          {
+            "path": "src/ui/cheats.c",
+            "line": 118,
+            "text": "MakeRedQueen(MeLocX + 2, MeLocY, 2);"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "line": 142,
+            "text": "if ((r = read(fd, p->data, n = p->count * p->size)) != n) {"
+          },
+          {
+            "path": "src/ui/save_load.c",
+            "line": 612,
+            "text": "for (i = ListIndexR; i >= 0; i--)"
+          }
+        ]
+      },
       "closure": "all local branches reviewed in named scope",
       "notes": [
         "Same raw mode has different behaviour on surface, resident nest and invaded nest.",
-        "Mode18 has no established producer. Surface has no case17/18/default, but still tallies and subjects entries to starvation.",
+        "VERIFIED. Modes 12 and 18 are import-only within the defined writer domain. Surface has no case for 17, 18 or higher than 19.",
         "Resident red case6 exits nest; resident black case6 follows recruit path. This asymmetry is retained."
       ],
       "transitions": [],
@@ -1123,18 +1461,23 @@
         "food1",
         "player2"
       ],
-      "scope": "MakeRedInitiator, DoRedInitiator, GetNewRedTask, TallyModePop",
-      "closure": "all local branches reviewed in named scope",
+      "scope": "MakeRedInitiator, DoRedInitiator, GetNewRedTask, GetRedBestDirs and the mode 19 dispatch and tally in DoAntSimA and TallyModePop",
+      "closure": "VERIFIED local transitions. Original vectors in oracle/vector_branches.py red_initiator, checked by tests/test_function_vectors.py test_red_initiator. Presentation calls are recorded at entry.",
       "notes": [
-        "Creation filters only type>0x7f, not caste or mode; the last red slot can be an egg/queen/fight.",
-        "RedInitOn is a latch; absence detection uses TemRModePop19 instead."
+        "VERIFIED DOS order (surface_ants.c:195-213,254-286,316-343,393-395). GetStrategy precedes clearing the temporary counts. Run surface backwards, then both nests, then player simulation. Tally before player movement. ModePopB[5] during task selection is the previous summary of black M6 visits across lists (black_nest.c:102,168 and red_nest.c:151,215). Only TemRModePop[19]<1 triggers selection of a leader. RedInitOn records the last attempt (src/program.json:22644-22654, ui/save_load.c:1228).",
+        "VERIFIED census (food_water_counts.c:108-174). BpopT sums black caste groups 1 through 5 across lists and includes an active black player, excluding eggs and fight markers. Use that stored total even if stale. Red worker and soldier groups include loaded variants. A conversion does not recount, kill, return a load, change the just-computed summaries or issue a notice. A subsequent census sees the new type.",
+        "VERIFIED ordinary producers include red workers and soldiers (world_generation.c:802-828), food carriers whose pickup already decremented positive FoodA (surface_ants.c:1002-1008, food_water_counts.c:337-354), dropped red eggs (life_tiles.c:390-397,1023-1029,1108-1118,1216-1226) and red fight markers with a saved winner (surface_ants.c:1157-1167,1226-1233). The search has no caste, mode, Life or position test. Even a supplied queen segment qualifies. MakeRedQueen puts its pair underground (world_generation.c:666-677).",
+        "INFERRED identity policy as in lifecycle.json MakeRedInitiator:23-43. Preserve the selected slot's entity through conversion and stable compaction (ant_lists.c:43-63). Discard the prior task, carried item or saved fight payload. DOS stores no independent leader ID or recoverable link to the overwritten role.",
+        "VERIFIED ordinary list/Life disagreement can survive a black collision. DOS saves list columns, destination, location, plane and task. Loading rebuilds Life from the lists in descending inclusive order, overlays the player and recounts (ui/save_load.c:588-616,930-934,1166-1173). The old Life byte is lost there. Preserve the two layers separately for exact continuation.",
+        "VERIFIED constructed/imported states. Make writes only red M19 and DoRedInitiator never enters a nest. A supplied black M19 still dispatches but increments the black tally. A red nest-list M19 can count without running this handler. RedTask writers store only 0, 1 or 2 (red_initiator.c:37,101,139,160). Other loaded words take the same switch path as 1. No per-leader task storage exists.",
+        "VERIFIED Win16 support at d2bf055d in src/recovered. tu_simant1_967C_96D4_MakeRedInitiator_4_reviewed-14ab7e00f9.c:17-198 agrees on the four routines, tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c:295-303,334-360,411-413 on tally and dispatch, tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c:101-125,425-468 on targeting and recruitment. DOS lines below are in src/simulation unless qualified."
       ],
       "transitions": [
         {
           "from": "absent",
           "to": "choose0",
-          "when": "TallyModePop sees TemRModePop[19]<1, then MakeRedInitiator finds BpopT>=30 and a backwards-scanned surface T>0x7f",
-          "effects": "Convert first matching slot to T0xb0 (red soldier facingN),M19,S0; RedTask0,RedInitOn1. If no candidate RedInitOn0.",
+          "when": "VERIFIED TemRModePop[19]<1. Make clears RedInitOn first. Only if BpopT>=30, scan ListIndexA-1 down to 0 for the first unsigned T>127.",
+          "effects": "VERIFIED failure leaves only RedInitOn cleared. Success overwrites T=0xb0 (north-facing red soldier), M=19, S=0, RedTask=0 and RedInitOn=1 in that order. Keep X/Y, list length, Life, destination, leader coordinates and recruits. No draw or movement until dispatch. RedInitOn is the word at NextFeed+2, independent of the low food threshold (surface_ants.c:299-304).",
           "citations": [
             {
               "path": "src/simulation/red_initiator.c",
@@ -1152,8 +1495,8 @@
         {
           "from": "choose0",
           "to": "player2",
-          "when": "GetNewRedTask first UnRecruitRed; MePlane1 AND SRand1(32)+64<MeLocX AND SRand1(10)<ModePopB[5]",
-          "effects": "Set RedTask2; RecruitRed(ModePopB5); return before food-target calculation.",
+          "when": "VERIFIED task 0 first releases all red surface M6 to M0, preserving S. Short-circuit in order on MePlane==1, 64+SRand1(32)<MeLocX, SRand1(10)<ModePopB[5]. X<=64 cannot reach the second draw. X>=96 always reaches it on the surface. Zero recruits cannot pass, 10 or more always pass after the draw.",
+          "effects": "VERIFIED set task 2, request ModePopB[5] recruits and return without writing either destination word. This dispatch steps toward the old destination, even if it is (0,0). There is no fallthrough to case 2. The attack song and advice belong to GstrR/StartAttack (strategy.c:229-267), independent of this decision.",
           "citations": [
             {
               "path": "src/simulation/red_initiator.c",
@@ -1171,21 +1514,44 @@
         {
           "from": "choose0",
           "to": "food1",
-          "when": "Player-pursuit compound guard fails",
-          "effects": "Target LastFoodDrop; if x>30 subtract5 else if y<20 add5 else if y>40 subtract5. Recruit quarter of red workers+soldiers if sum<20 else eighth; task1.",
+          "when": "VERIFIED after the same release, any pursuit guard fails. No additional selection draw. AddFood writes the two LastFoodDrop words before attempting placement (world_generation.c:712-735).",
+          "effects": "VERIFIED copy Y then X. If X>30 subtract 5 from X alone. Otherwise add 5 to Y below 20 or subtract 5 above 40. Keep Y in [20,40] unchanged. For n=CastePopR[1]+CastePopR[2] request n>>2 when n<20, else n>>3 (19 gives 4, 20 gives 2). Then set task 1. Use this goal immediately and retain it across later drops.",
           "citations": [
             {
               "path": "src/simulation/red_initiator.c",
               "line": 145,
               "text": "RedDestY = LastFoodDrop[1];"
+            },
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 156,
+              "text": "if (redPopulation < 0x14)"
+            }
+          ]
+        },
+        {
+          "from": "choose0",
+          "to": "food1/player2",
+          "when": "VERIFIED either recruitment request, after UnRecruitRed. Both passes scan surface slots backwards.",
+          "effects": "VERIFIED stop at quota or exhaustion. Only red caste codes 2 or 6 with M neither 19 nor 6 qualify. Set M6 and S0, keeping type, Life and counts. Released ants can be selected again. No draws. Lower slots can act in the new mode this pass. After hole, alarm and edge checks, RedPlane 1 recruits use the last published origin even after leader death. They turn toward it for squared distance > (ModePopR[5]>>1), else toward SRand1(8) (surface_ants.c:1071-1084, strategy.c:706-726).",
+          "citations": [
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 428,
+              "text": "void far RecruitRed(int count)"
+            },
+            {
+              "path": "src/simulation/strategy.c",
+              "line": 459,
+              "text": "void far UnRecruitRed(void)"
             }
           ]
         },
         {
           "from": "player2",
           "to": "player2",
-          "when": "DoRedInitiator while MePlane1",
-          "effects": "Overwrite destination with FuzLocX/Y; while player underground keep previous destination.",
+          "when": "VERIFIED task already 2 on entry. Every dispatch first publishes current X/Y and RedPlane=1 (red_initiator.c:80-87). These stay at the origin after a step.",
+          "effects": "VERIFIED only on MePlane==1 replace both destination words with FuzLocX/Y. Otherwise pursue the previous point. Earlier GetStrategy on the surface draws SRand1(5) for X then Y, offsets each by draw-2 and clamps, then overwrites X with MeLocX (strategy.c:105-123). The discarded X draw still advances S. No new jitter or recruitment draw here.",
           "citations": [
             {
               "path": "src/simulation/red_initiator.c",
@@ -1202,14 +1568,81 @@
         },
         {
           "from": "food1/player2",
+          "to": "food1/player2",
+          "when": "VERIFIED after the switch call GetRedBestDirs(1,x,y,a,b). Compare squared distances narrowed to signed DOS words (food_water_counts.c:527-530). Return -1 for initial distance <=0. In bounds the maximum is 127^2+63^2=20098, so this means arrival. A constructed target (220,20) from (20,20) narrows 40000 to -25536 (imported-distance-wrap).",
+          "effects": "VERIFIED scan N clockwise through NW (tables.c:30-36). Test TileCanBeMovedOn with the goal as from-coordinates and digging off. Surface requires x=0..127, y=0..63, MapA<=83 in yard or <=144 in house. Only strict improvements lower a shared threshold. Occupied or tile>=16 updates fallback, empty tile<16 updates best. Return best if ever set, else fallback or -2. An earlier clear step beats a nearer fallback, but a fallback can bar a later clear tie or worse step. No draw or write (life_tiles.c:308-329,457-478,1321-1335).",
+          "citations": [
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 171,
+              "text": "int far GetRedBestDirs(int plane, int x, int y, int a, int b)"
+            },
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 196,
+              "text": "threshold = dis;"
+            }
+          ]
+        },
+        {
+          "from": "food1/player2",
           "to": "choose0",
-          "when": "GetRedBestDirs<0 AND SRand1(10)==0",
-          "effects": "Set task0 and rewrite current Life from T. Nonnegative direction: move if empty, fight player if yellow, random-turn if red, otherwise no move/update branch for black nonyellow.",
+          "when": "VERIFIED either negative result consumes one SRand1(10) after any selection draws. Only zero resets RedTask, including on the very dispatch that chose it.",
+          "effects": "VERIFIED always refresh Life at the origin from T. A nonzero draw keeps the task. Arrival never removes M19 or releases followers. A reset waits until the next dispatch to choose again.",
           "citations": [
             {
               "path": "src/simulation/red_initiator.c",
               "line": 99,
               "text": "if (dir < 0) {"
+            }
+          ]
+        },
+        {
+          "from": "food1/player2",
+          "to": "food1/player2",
+          "when": "VERIFIED nonnegative direction. Read the actual destination LifeA byte. No retry draw.",
+          "effects": "VERIFIED zero writes (T&0xf8)|dir to destination Life and T, clears old Life and advances X/Y. Even a food or hole tile causes no pickup, delivery, nest entry or notice (surface_ants.c:1348-1377). Test player 0xff/0xfe before the high bit (life_tiles.c:147-151,548-562). Other bytes >127 take one SRand8, replace facing with TurnTab[oldDir][draw] and restamp origin (surface_ants.c:1282-1285). Bytes 1..127 do nothing, even leaving stale Life. No direct R draw.",
+          "citations": [
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 106,
+              "text": "if ((life = LifeA[nx][ny]) == 0) {"
+            }
+          ]
+        },
+        {
+          "from": "food1/player2",
+          "to": "absent or unchanged",
+          "when": "VERIFIED player head or tail invokes YellowFight(1,i) regardless of MeColor. Clear matching origin Life, resolve GetWinner(MeType,T) using RRand(10) against combatOdds unless Invincible==1 (no R, charge RAntsKilled). Then animate at the player head. DOS kind 0 draws six SRand2/SRand8 pairs for sound and facing between redraws (yellow_ant.c:361-406). Vectors record AnimYellowFight as an external call and exclude its internal draws.",
+          "effects": "VERIFIED for ordinary black player vs red leader, an R result below threshold increments RedLost and RAntsKilled, otherwise BlackLost and BAntsKilled. Player victory restores player occupancy, processes the leader corpse and zeros T. Otherwise restore leader Life, process the player corpse and call YellowDeath(0) (yellow_ant.c:509-528). In yard, SRand16 restores an old corpse tile 16..23, then SRand4 stamps a corpse if the new tile is below 24. In house only a new tile below 4 draws SRand1(2) (surface_ants.c:1181-1214,1248-1277). Player death tries cargo release first, so carried food can increment FoodA (life_tiles.c:874-887,1285-1292). Then SRand1(5) selects the song even with events off. Events on shows enemy attack, or attack failed for a supplied MeStartedFight flag. Only the player's own attack brackets that flag (yellow_ant.c:251-254, ui/yellow_commands.c:535-554). Continue normal death handling.",
+          "citations": [
+            {
+              "path": "src/simulation/red_initiator.c",
+              "line": 112,
+              "text": "YellowFight(1, i);"
+            },
+            {
+              "path": "src/simulation/yellow_ant.c",
+              "line": 510,
+              "text": "type = GetWinner(MeType, pl[index]);"
+            }
+          ]
+        },
+        {
+          "from": "choose0/food1/player2",
+          "to": "absent",
+          "when": "VERIFIED lose the role when removed or overwritten, including replacement by a fight marker (surface_ants.c:1157-1167). No duration or BpopT recheck for an incumbent.",
+          "effects": "VERIFIED surface SRand256 per slot, then SRand32 only on zero with live T. Above HealthR, place corpse, zero T and increment BAntsExpired before counting. A surviving red M19 increments TemRModePop[19] before running. Loss before counting permits same-step conversion. Loss after counting suppresses it until a later tally misses M19. No automatic task, latch, coordinate or recruit cleanup on loss.",
+          "citations": [
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 340,
+              "text": "TemRModePop[mode]++;"
+            },
+            {
+              "path": "src/simulation/surface_ants.c",
+              "line": 284,
+              "text": "if (TemRModePop[19] < 1)"
             }
           ]
         }
@@ -2189,7 +2622,7 @@
       "text": "RlistM[y] = v;"
     }
   ],
-  "remaining_transition_review": "Global graph below. Replay reachability and undefined-memory fault paths are qualified in its open questions.",
+  "remaining_transition_review": "See raw-mode-dispatch.producer_contract for the guarded writer domains and global_graph.open_questions for the corruption boundary.",
   "global_graph": {
     "schema": "simant-dos-ant-global-graph-v1",
     "oracle_sha256": "aa0596c6766322a8229ee3c36e57048c92adc82d50fbe2ef37afb8b85fcf4f11",
@@ -2473,7 +2906,7 @@
       [
         "Nest handlers",
         "GetOutB/GetOutR \u0102\u02d8\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 ExitHole",
-        "TryMoveDir, DoDigIn, DoDigOut and black DoFoodIn can reach top with candidate y<1. The row-zero tile must equal 0x18. Temporarily clear nest T, create missing hole, append in first valid MapA<0x50 neighbour. Preserve M and upper T, choose SRand8 direction. On exit failure restore original T and force M0 with S unchanged. A full surface may write slot 1000 and report success despite no iterated slot."
+        "TryMoveDir, DoDigIn, DoDigOut and DoFoodInB/R can reach top with candidate y<1. The row-zero tile must equal 0x18. Temporarily clear nest T, create missing hole, append in first valid MapA<0x50 neighbour. Preserve M and upper T, choose SRand8 direction. On exit failure restore original T and force M0 with S unchanged. A full surface may write slot 1000 and report success despite no iterated slot."
       ],
       [
         "Red resident DoDigInR",
@@ -2523,12 +2956,12 @@
       [
         "CheatKeys / YellowBirth / queen simulation",
         "MakeBlkQueen/MakeRedQueen; PlaceEggB/R; MakeNewTailB/R",
-        "Queen pair creation, post-fight head restoration, adult placement and hatching are separate producers. PlaceEggB/R require valid bounds and unoccupied Life; the coordinates, caste/age byte, M8,S0 are passed to AddAntToB/RList. Caller sometimes increments egg counters independent of placement."
+        "Queen pair creation, post-fight head restoration, adult placement and hatching are separate producers. PlaceEggB/R require capacity and interior coordinates and overwrite Life even if occupied; the coordinates, caste/age byte, M8,S0 are passed to AddAntToB/RList. Caller sometimes increments egg counters independent of placement."
       ],
       [
         "Editor/debug tools",
         "ExpAddAnt; ExpDig; ExpKillAnts; AddSomeAnts; KillSomeAnts",
-        "Editor add produces caster 2 plus random direction and selected colony, M2 for surface or same-colony nest, M7 for foreign nest. Digging and killing remove matching list occupants. Population buttons run batch surface additions/deletions under their specific command guards."
+        "Editor add produces caste 2 plus random direction and selected colony, M2 for surface or same-colony nest, M7 for foreign nest. Digging and killing remove matching list occupants. Population buttons run batch surface additions/deletions under their specific command guards."
       ]
     ],
     "scratch_lifetimes": [
@@ -2564,19 +2997,6 @@
       }
     ],
     "open_questions": [
-      {
-        "values": "castes 10, 11 and 15",
-        "status": "controlled original producer proven; ordinary-play reachability open",
-        "finding": "A black caste-1 egg carrier leaving its nest can carry the byte 120 in S. DoLifeExchange copies all eight S bits into MeEggCarried for caste 1; DropMyEgg passes that byte as T with mode 8. Therefore S=0x50..0x57 produces caste 10, 0x58..0x5f caste 11, and 0x78..0x7f caste 15. The source-defined editor exchange and egg-drop command routes exist, but this does not prove a natural ordinary-play setup reaches those S values.",
-        "controlled_setup": "The original-executable probe seeds ListIndexB=1, BlistT=0x08 (caste 1), BlistM=1, BlistS=5, a black nest exit and player state, then calls DoNestingB(12,1,8,1). It stubs GetEnterDirB to -1 and SRand8 to 0, then calls DoToNestAnt with GetNestDir returning 2 for 0, 25 or 33 successful surface steps. It directly calls DoLifeExchange and DropMyEgg after that. This is a bounded function probe with manually seeded state; it does not replay NewGame, ordinary input, the edit-tool gate or natural movement.",
-        "evidence": "Probe output on locked SIMANT.EXE: 0 successful steps S=0x78 -> T=0x78, caste 15; 25 steps S=0x5f -> T=0x5f, caste 11; 33 steps S=0x57 -> T=0x57, caste 10. The normal source call routes are processEdit -> ExchangeLives -> DoLifeExchange and YellowCommand -> TryMyDropOrLift -> DropMyObject -> DropMyEgg. Whether the setup is reached in ordinary play remains untested."
-      },
-      {
-        "values": "mode 18",
-        "status": "no ordinary source producer found; imported or externally supplied values remain possible",
-        "finding": "The source-scanned mode assignment sites and the reviewed strategy/caste tables contain no fixed mode-18 producer. GetNewModeB table outputs are 0..14; dynamic SetAntIndex and list-copy paths preserve an existing mode. ForceModeA/B can accept mode 18 as an argument, but neither has a classified incoming call path. LoadGame can import arbitrary M bytes. No ordinary source route to mode 18 is established.",
-        "evidence": "DoAntSimA tallies mode 18 then has no matching case. A same-colony B/R resident reaches the switch default after the starvation gate and calls DoRandB/DoRandR; invading-colony dispatch follows its raid rules. The source scan verifies every current mode-field assignment site, and the original context graph has no incoming edge to ForceModeA/B."
-      },
       {
         "values": "malformed input and unchecked storage",
         "status": "open only for arbitrary corrupted or external state",
@@ -2809,11 +3229,11 @@
       },
       {
         "caste": 10,
-        "meaning": "DOS label Replete; no established ordinary producer"
+        "meaning": "VERIFIED. DOS label Replete. Ordinary carrier exchange and drop after 33..40 successful scent decrements from 120 produces this caste in mode 8."
       },
       {
         "caste": 11,
-        "meaning": "DOS label ?; no established ordinary producer"
+        "meaning": "VERIFIED. DOS label is a question mark. Ordinary carrier exchange and drop after 25..32 successful scent decrements from 120 produces this caste in mode 8."
       },
       {
         "caste": 12,
@@ -2829,7 +3249,7 @@
       },
       {
         "caste": 15,
-        "meaning": "no established ordinary ant;0xfe/0xff are yellow map markers"
+        "meaning": "VERIFIED. Raw carrier drop can produce 0x78. Life 0xfe/0xff are player markers."
       }
     ],
     "load_transition": {
@@ -9580,7 +10000,7 @@
             "caste <= ANT_CASTE_EGG || caste >= ANT_CASTE_QUEEN_HEAD"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 17."
       },
       {
         "site": {
@@ -9616,7 +10036,7 @@
             "caste <= ANT_CASTE_EGG || caste >= ANT_CASTE_QUEEN_HEAD"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 17."
       },
       {
         "site": {
@@ -9637,7 +10057,7 @@
             "i == 8"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "T keeps colony and caste and replaces the low bits with S(8)."
       },
       {
         "site": {
@@ -9658,7 +10078,7 @@
             "i == 8"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Copy nest M without filtering by colony, caste or mode."
       },
       {
         "site": {
@@ -9839,7 +10259,7 @@
             "ListIndexA >= ANT_SURFACE_LIMIT"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "M is the supplied mode byte. See producer_contract.mode_selection.arguments and the guarded transfer calls."
       },
       {
         "site": {
@@ -9860,7 +10280,7 @@
             "ListIndexA >= ANT_SURFACE_LIMIT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "T is the low byte of type from the guarded transfer call. No caste or egg validation."
       },
       {
         "site": {
@@ -9923,7 +10343,7 @@
             "ListIndexB >= ANT_NEST_LIMIT"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "M is the supplied mode byte. See producer_contract.mode_selection.arguments and the guarded transfer calls."
       },
       {
         "site": {
@@ -9944,7 +10364,7 @@
             "ListIndexB >= ANT_NEST_LIMIT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "T is the low byte of type from the guarded transfer call. No caste or egg validation."
       },
       {
         "site": {
@@ -10007,7 +10427,7 @@
             "ListIndexR >= ANT_NEST_LIMIT"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "M is the supplied mode byte. See producer_contract.mode_selection.arguments and the guarded transfer calls."
       },
       {
         "site": {
@@ -10028,7 +10448,7 @@
             "ListIndexR >= ANT_NEST_LIMIT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "T is the low byte of type from the guarded transfer call. No caste or egg validation."
       },
       {
         "site": {
@@ -10116,7 +10536,7 @@
             "ant && IsYellowAnt(ant) != 1"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 2."
       },
       {
         "site": {
@@ -10147,7 +10567,7 @@
             "ant && IsYellowAnt(ant) != 1"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "T is nonzero non-marker Life. RandWorld supplies castes 2,4,6,8 of either colony."
       },
       {
         "site": {
@@ -10309,7 +10729,7 @@
             "FlyAwayB > 100"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 15."
       },
       {
         "site": {
@@ -10350,7 +10770,7 @@
             "caste < 8"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 3."
       },
       {
         "site": {
@@ -10391,7 +10811,7 @@
             "caste < 8"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Set bit 3 of the raider. Caste c becomes c|1 even for non-workers. Colony and facing survive."
       },
       {
         "site": {
@@ -10555,7 +10975,7 @@
             "caste < 8"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Fight marker 0x70 or 0xf0 takes winner colony. S holds the packed winner."
       },
       {
         "site": {
@@ -10596,7 +11016,7 @@
             "caste < 8"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 10."
       },
       {
         "site": {
@@ -10617,7 +11037,7 @@
             "MapB[x][y] >= 0x10 && MapB[x][y] <= 0x13"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 3."
       },
       {
         "site": {
@@ -10638,7 +11058,7 @@
             "MapB[x][y] >= 0x10 && MapB[x][y] <= 0x13"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Set bit 3 of the raider. Caste c becomes c|1 even for non-workers. Colony and facing survive."
       },
       {
         "site": {
@@ -10669,7 +11089,7 @@
             "TryMoveDirB(x, y, dir) != 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 1."
       },
       {
         "site": {
@@ -10695,7 +11115,7 @@
             "SRand1(20) == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -10716,7 +11136,7 @@
             "MapB[x][y] < 0x14"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -10737,7 +11157,7 @@
             "MapB[x][y] < 0x14"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep colony and caste, turn by S(3)-1 modulo 8."
       },
       {
         "site": {
@@ -10763,7 +11183,7 @@
             "SRand1(100) == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Copy the just-cleared Life byte, making T zero."
       },
       {
         "site": {
@@ -10784,7 +11204,7 @@
             "SRand32() == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -10799,7 +11219,7 @@
           "expression": "BlistT [ Tindex ] = ( BlistT [ Tindex ] & ANT_TYPE_WITHOUT_DIRECTION_MASK ) + SRand1 ( 7 )"
         },
         "guard": [],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace facing by 0..6 even on a foreign fight shortcut."
       },
       {
         "site": {
@@ -10820,7 +11240,7 @@
             "SRand16() == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Restore T verbatim from S, including zero. Foreign fight shortcuts need no prior winner."
       },
       {
         "site": {
@@ -10846,7 +11266,7 @@
             "BlistT[Tindex] & ANT_COLONY_RED_BIT"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 7."
       },
       {
         "site": {
@@ -10872,7 +11292,7 @@
             "BlistT[Tindex] & ANT_COLONY_RED_BIT"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -10924,7 +11344,7 @@
             "ant > 0x87 && ant < 0xe8 && (index = FindInBList(x, y, ant)) >= 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Fight marker 0x70 or 0xf0 takes winner colony. S holds the packed winner."
       },
       {
         "site": {
@@ -10950,7 +11370,7 @@
             "ant > 0x87 && ant < 0xe8 && (index = FindInBList(x, y, ant)) >= 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 10."
       },
       {
         "site": {
@@ -10971,7 +11391,7 @@
             "BlistT[Tindex] & 8"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Clear bit 3 of any odd caste even on failed placement. Caste c becomes c-1."
       },
       {
         "site": {
@@ -11007,7 +11427,7 @@
             "mode == 2"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 1."
       },
       {
         "site": {
@@ -11043,7 +11463,7 @@
             "mode == 2"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -11058,7 +11478,7 @@
           "expression": "BlistT [ Tindex ] = attr"
         },
         "guard": [],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep T off-cycle. Otherwise increment the full byte. On low nibble 8 replace by colony base + 8*c + 2 for c in {2,4,6,8} or zero on failed manual admission."
       },
       {
         "site": {
@@ -11202,7 +11622,7 @@
             "index >= 0 && BlistT[index] != 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Move matched tail to old head tile with caste 13 and new heading, preserving nest colour."
       },
       {
         "site": {
@@ -11263,7 +11683,7 @@
             "MapB[dx][dy] >= 0x1c"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -11337,7 +11757,7 @@
             "cell == 0 || cell > 8"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Caste 1 to 2, preserving colony and heading even if egg placement fails."
       },
       {
         "site": {
@@ -11417,7 +11837,7 @@
             "cell == 0 || cell > 8"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -11541,7 +11961,7 @@
             "(index = FindInBList(x, y, cell)) >= 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Caste 2 to 1, preserving colony and heading. The matched egg becomes a tombstone."
       },
       {
         "site": {
@@ -11636,7 +12056,7 @@
             "SRand16() == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -11665,7 +12085,7 @@
             "SRand8() == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -11686,7 +12106,7 @@
             "(dir = GetEnterDirB(x, y, attr & ANT_DIRECTION_MASK)) >= 0 && SRand16() != 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -11727,7 +12147,7 @@
             "(LifeB[nx][ny] & ANT_COLONY_RED_BIT) && (!IsYellowAnt(LifeB[nx][ny]) || MeColor != 0) && CheckNestFightB(nx, ny, newattr)"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -11748,7 +12168,7 @@
             "(dir = GetEnterDirB(x, y, attr & ANT_DIRECTION_MASK)) >= 0 && SRand16() != 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -11769,7 +12189,7 @@
             "caste != ANT_CASTE_WORKER && caste != ANT_CASTE_SOLDIER"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -11790,7 +12210,7 @@
             "caste != ANT_CASTE_WORKER && caste != ANT_CASTE_SOLDIER"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -11816,7 +12236,7 @@
             "y == 0x3f"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -11867,7 +12287,7 @@
             "DigTileThemB(nx, ny)"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Excavation changes caste 2 or 6 to 5 or 9. Colony and facing survive."
       },
       {
         "site": {
@@ -11918,7 +12338,7 @@
             "DigTileThemB(nx, ny)"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 5."
       },
       {
         "site": {
@@ -11969,7 +12389,7 @@
             "DigTileThemB(nx, ny)"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -12020,7 +12440,7 @@
             "(LifeB[nx][ny] & ANT_COLONY_RED_BIT) && (!IsYellowAnt(LifeB[nx][ny]) || MeColor != 0) && CheckNestFightB(nx, ny, newattr)"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -12035,7 +12455,7 @@
           "expression": "BlistT [ Tindex ] = LifeB [ x ] [ y ] = newattr"
         },
         "guard": [],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -12071,7 +12491,7 @@
             "caste == ANT_CASTE_WORKER_WITH_DIRT || caste == ANT_CASTE_SOLDIER_WITH_DIRT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Discard dirt, changing caste 5 or 9 to 2 or 6. Colony and facing survive."
       },
       {
         "site": {
@@ -12107,7 +12527,7 @@
             "caste == ANT_CASTE_WORKER_WITH_DIRT || caste == ANT_CASTE_SOLDIER_WITH_DIRT"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 4."
       },
       {
         "site": {
@@ -12143,7 +12563,7 @@
             "caste == ANT_CASTE_WORKER || caste == ANT_CASTE_SOLDIER"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 4."
       },
       {
         "site": {
@@ -12184,7 +12604,7 @@
             "(LifeB[nx][ny] & ANT_COLONY_RED_BIT) && (!IsYellowAnt(LifeB[nx][ny]) || MeColor != 0) && CheckNestFightB(nx, ny, newattr)"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -12220,7 +12640,7 @@
             "ExitHole(HoleMapB[x], x, SRand8() + (dir & ANT_TYPE_WITHOUT_DIRECTION_MASK), BlistM[Tindex], BlistS[Tindex])"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Restore original T after failed exit."
       },
       {
         "site": {
@@ -12241,7 +12661,7 @@
             "ExitHole(HoleMapB[x], x, SRand8() + (dir & ANT_TYPE_WITHOUT_DIRECTION_MASK), BlistM[Tindex], BlistS[Tindex])"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 0."
       },
       {
         "site": {
@@ -12288,7 +12708,7 @@
             "ExitHole(HoleMapB[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK), BlistM[Tindex], BlistS[Tindex]) != 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Restore original T after failed exit."
       },
       {
         "site": {
@@ -12314,7 +12734,7 @@
             "ExitHole(HoleMapB[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK), BlistM[Tindex], BlistS[Tindex]) != 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 0."
       },
       {
         "site": {
@@ -12340,7 +12760,7 @@
             "index < 0 || index >= ListIndexA"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Clear T or paste target (T & 0xf8) | facing, even if the validated slot changed identity."
       },
       {
         "site": {
@@ -12366,7 +12786,7 @@
             "index < 0 || index >= ListIndexA"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Clear M or paste target M from GetAntIndex."
       },
       {
         "site": {
@@ -12423,7 +12843,7 @@
             "index < 0 || index >= ListIndexB"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Clear T or paste target (T & 0xf8) | facing, even if the validated slot changed identity."
       },
       {
         "site": {
@@ -12454,7 +12874,7 @@
             "index < 0 || index >= ListIndexB"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Clear M or paste target M from GetAntIndex."
       },
       {
         "site": {
@@ -12516,7 +12936,7 @@
             "index < 0 || index >= ListIndexR"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Clear T or paste target (T & 0xf8) | facing, even if the validated slot changed identity."
       },
       {
         "site": {
@@ -12547,7 +12967,7 @@
             "index < 0 || index >= ListIndexR"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Clear M or paste target M from GetAntIndex."
       },
       {
         "site": {
@@ -13069,7 +13489,7 @@
             "AlistT[index] > 0x7f"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Replace any selected red T with red soldier 0xb0."
       },
       {
         "site": {
@@ -13100,7 +13520,7 @@
             "AlistT[index] > 0x7f"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 19."
       },
       {
         "site": {
@@ -13157,7 +13577,7 @@
             "(life = LifeA[nx][ny]) == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -13193,7 +13613,7 @@
             "life > 0x7f"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -13258,7 +13678,7 @@
             "FlyAwayR > 100"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 15."
       },
       {
         "site": {
@@ -13325,7 +13745,7 @@
             "caste < 0x88"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 3."
       },
       {
         "site": {
@@ -13366,7 +13786,7 @@
             "caste < 0x88"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Set bit 3 of the raider. Caste c becomes c|1 even for non-workers. Colony and facing survive."
       },
       {
         "site": {
@@ -13530,7 +13950,7 @@
             "caste < 0x88"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Fight marker 0x70 or 0xf0 takes winner colony. S holds the packed winner."
       },
       {
         "site": {
@@ -13571,7 +13991,7 @@
             "caste < 0x88"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 10."
       },
       {
         "site": {
@@ -13592,7 +14012,7 @@
             "MapR[x][y] >= 0x10 && MapR[x][y] <= 0x13"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 3."
       },
       {
         "site": {
@@ -13613,7 +14033,7 @@
             "MapR[x][y] >= 0x10 && MapR[x][y] <= 0x13"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Set bit 3 of the raider. Caste c becomes c|1 even for non-workers. Colony and facing survive."
       },
       {
         "site": {
@@ -13644,7 +14064,7 @@
             "TryMoveDirR(x, y, dir)"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 1."
       },
       {
         "site": {
@@ -13665,7 +14085,7 @@
             "MapR[x][y] >= 0x10 && MapR[x][y] <= 0x13"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 3."
       },
       {
         "site": {
@@ -13686,7 +14106,7 @@
             "MapR[x][y] >= 0x10 && MapR[x][y] <= 0x13"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Set bit 3 of the raider. Caste c becomes c|1 even for non-workers. Colony and facing survive."
       },
       {
         "site": {
@@ -13707,7 +14127,7 @@
             "MapR[x][y] >= 0x10 && MapR[x][y] <= 0x13"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -13733,7 +14153,7 @@
             "SRand1(20) == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -13754,7 +14174,7 @@
             "MapR[x][y] < 0x14"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -13775,7 +14195,7 @@
             "MapR[x][y] < 0x14"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep colony and caste, turn by S(3)-1 modulo 8."
       },
       {
         "site": {
@@ -13822,7 +14242,7 @@
             "SRand32() == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -13837,7 +14257,7 @@
           "expression": "RlistT [ Tindex ] = ( RlistT [ Tindex ] & ANT_TYPE_WITHOUT_DIRECTION_MASK ) + SRand1 ( 7 )"
         },
         "guard": [],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace facing by 0..6 even on a foreign fight shortcut."
       },
       {
         "site": {
@@ -13858,7 +14278,7 @@
             "SRand16() == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Restore T verbatim from S, including zero. Foreign fight shortcuts need no prior winner."
       },
       {
         "site": {
@@ -13884,7 +14304,7 @@
             "!(RlistT[Tindex] & ANT_COLONY_RED_BIT)"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 7."
       },
       {
         "site": {
@@ -13910,7 +14330,7 @@
             "!(RlistT[Tindex] & ANT_COLONY_RED_BIT)"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Select by restored red caste from nestFightMode, yielding 0,1,2,3,5,9 or 10."
       },
       {
         "site": {
@@ -13962,7 +14382,7 @@
             "index >= 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Fight marker 0x70 or 0xf0 takes winner colony. S holds the packed winner."
       },
       {
         "site": {
@@ -13988,7 +14408,7 @@
             "index >= 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 10."
       },
       {
         "site": {
@@ -14009,7 +14429,7 @@
             "RlistT[Tindex] & 8"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Clear bit 3 of any odd caste even on failed placement. Caste c becomes c-1."
       },
       {
         "site": {
@@ -14035,7 +14455,7 @@
             "(attr & 0xf) == 8"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -14050,7 +14470,7 @@
           "expression": "RlistT [ Tindex ] = attr"
         },
         "guard": [],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep T off-cycle. Otherwise increment the full byte. On low nibble 8 replace by colony base + 8*c + 2 for c in {2,4,6,8}."
       },
       {
         "site": {
@@ -14194,7 +14614,7 @@
             "index >= 0 && RlistT[index] != 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Move matched tail to old head tile with caste 13 and new heading, preserving nest colour."
       },
       {
         "site": {
@@ -14255,7 +14675,7 @@
             "MapR[dx][dy] >= 0x1c"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -14281,7 +14701,7 @@
             "SRand4() == 0 && MapR[x][y] < 0x10"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Caste 1 to 2, preserving colony and heading even if egg placement fails."
       },
       {
         "site": {
@@ -14333,7 +14753,7 @@
             "SRand4() == 0 && MapR[x][y] < 0x10"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -14415,7 +14835,7 @@
             "(index = FindInRList(x, y, ant)) >= 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Caste 2 to 1, preserving colony and heading. The matched egg becomes a tombstone."
       },
       {
         "site": {
@@ -14456,7 +14876,7 @@
             "SRand1(100) > HealthR"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -14482,7 +14902,7 @@
             "caste == ANT_CASTE_WORKER"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -14503,7 +14923,7 @@
             "dir < 0 || SRand16() == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -14524,7 +14944,7 @@
             "dir < 0 || SRand16() == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -14565,7 +14985,7 @@
             "CheckNestFightR(nx, ny, newattr)"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -14586,7 +15006,7 @@
             "caste != ANT_CASTE_WORKER && caste != ANT_CASTE_SOLDIER"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -14607,7 +15027,7 @@
             "caste != ANT_CASTE_WORKER && caste != ANT_CASTE_SOLDIER"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -14633,7 +15053,7 @@
             "y == 0x3f"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -14684,7 +15104,7 @@
             "DigTileThemR(nx, ny)"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Excavation changes caste 2 or 6 to 5 or 9. Colony and facing survive."
       },
       {
         "site": {
@@ -14735,7 +15155,7 @@
             "DigTileThemR(nx, ny)"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 5."
       },
       {
         "site": {
@@ -14786,7 +15206,7 @@
             "DigTileThemR(nx, ny)"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 0."
       },
       {
         "site": {
@@ -14837,7 +15257,7 @@
             "CheckNestFightR(nx, ny, newattr)"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -14908,7 +15328,7 @@
           "expression": "RlistT [ Tindex ] = newattr"
         },
         "guard": [],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -14944,7 +15364,7 @@
             "caste == ANT_CASTE_WORKER_WITH_DIRT || caste == ANT_CASTE_SOLDIER_WITH_DIRT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Discard dirt, changing caste 5 or 9 to 2 or 6. Colony and facing survive."
       },
       {
         "site": {
@@ -14980,7 +15400,7 @@
             "caste == ANT_CASTE_WORKER_WITH_DIRT || caste == ANT_CASTE_SOLDIER_WITH_DIRT"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 4."
       },
       {
         "site": {
@@ -15016,7 +15436,7 @@
             "caste == ANT_CASTE_WORKER || caste == ANT_CASTE_SOLDIER"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 4."
       },
       {
         "site": {
@@ -15057,7 +15477,7 @@
             "CheckNestFightR(nx, ny, newattr)"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -15104,7 +15524,7 @@
             "ExitHole(HoleMapR[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK), RlistM[Tindex], RlistS[Tindex]) != 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Restore original T after failed exit."
       },
       {
         "site": {
@@ -15130,7 +15550,7 @@
             "ExitHole(HoleMapR[x], x, SRand8() + (raw & ANT_TYPE_WITHOUT_DIRECTION_MASK), RlistM[Tindex], RlistS[Tindex]) != 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 0."
       },
       {
         "site": {
@@ -15331,7 +15751,7 @@
             ]
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Uncalled. Apply the indicated byte delta by supplied caste, mapping matching cargo types back to 2 or 6."
       },
       {
         "site": {
@@ -15355,7 +15775,7 @@
             ]
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Uncalled. Narrow the supplied mode to a byte."
       },
       {
         "site": {
@@ -15404,7 +15824,7 @@
             ]
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Uncalled. Apply the indicated byte delta by supplied caste, mapping matching cargo types back to 2 or 6."
       },
       {
         "site": {
@@ -15431,7 +15851,7 @@
             ]
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Uncalled. Narrow the supplied mode to a byte."
       },
       {
         "site": {
@@ -15483,7 +15903,7 @@
             ]
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Uncalled. Apply the indicated byte delta by supplied caste, mapping matching cargo types back to 2 or 6."
       },
       {
         "site": {
@@ -15508,7 +15928,7 @@
             ]
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Uncalled. Narrow the supplied mode to a byte."
       },
       {
         "site": {
@@ -15578,7 +15998,7 @@
             ]
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Uncalled. Apply the indicated byte delta by supplied caste, mapping matching cargo types back to 2 or 6."
       },
       {
         "site": {
@@ -15602,7 +16022,7 @@
             ]
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Uncalled. Narrow the supplied mode to a byte."
       },
       {
         "site": {
@@ -15651,7 +16071,7 @@
             ]
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Uncalled. Apply the indicated byte delta by supplied caste, mapping matching cargo types back to 2 or 6."
       },
       {
         "site": {
@@ -15678,7 +16098,7 @@
             ]
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Uncalled. Narrow the supplied mode to a byte."
       },
       {
         "site": {
@@ -15730,7 +16150,7 @@
             ]
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Uncalled. Apply the indicated byte delta by supplied caste, mapping matching cargo types back to 2 or 6."
       },
       {
         "site": {
@@ -15755,7 +16175,7 @@
             ]
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Uncalled. Narrow the supplied mode to a byte."
       },
       {
         "site": {
@@ -15842,7 +16262,7 @@
             "AlistM[i] != 6"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 6."
       },
       {
         "site": {
@@ -15924,7 +16344,7 @@
             "BlistM[i] != 6"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 6."
       },
       {
         "site": {
@@ -15996,7 +16416,7 @@
             "type != 0 && !(type & 0x80) && AlistM[i] == 6"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 0."
       },
       {
         "site": {
@@ -16027,7 +16447,7 @@
             "type != 0 && !(type & 0x80) && BlistM[i] == 6"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 0."
       },
       {
         "site": {
@@ -16058,7 +16478,7 @@
             "type != 0 && !(type & 0x80) && RlistM[i] == 6"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 7."
       },
       {
         "site": {
@@ -16099,7 +16519,7 @@
             "cur != 0x13 && cur != 6"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 6."
       },
       {
         "site": {
@@ -16166,7 +16586,7 @@
             "type != 0 && type > 0x7f && AlistM[i] == 6"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 0."
       },
       {
         "site": {
@@ -16275,7 +16695,7 @@
             "SRand4() == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 2."
       },
       {
         "site": {
@@ -16301,7 +16721,7 @@
             "FlyAwayR > 100"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 15."
       },
       {
         "site": {
@@ -16327,7 +16747,7 @@
             "FlyAwayB > 100"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 15."
       },
       {
         "site": {
@@ -16353,7 +16773,7 @@
             "FlyAwayR != 0 && (FlyAwayR == 1 || SRand1(FlyAwayR) == 0)"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 16."
       },
       {
         "site": {
@@ -16379,7 +16799,7 @@
             "FlyAwayB != 0 && (FlyAwayB == 1 || SRand1(FlyAwayB) == 0)"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 16."
       },
       {
         "site": {
@@ -16436,7 +16856,7 @@
             "caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Set bit 3 on caste 2 or 6, producing 3 or 7 with the chosen facing."
       },
       {
         "site": {
@@ -16467,7 +16887,7 @@
             "caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 3."
       },
       {
         "site": {
@@ -16529,7 +16949,7 @@
             "tile > Barrier"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -16560,7 +16980,7 @@
             "tile == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -16632,7 +17052,7 @@
             "SRand8() == 0 && (caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER)"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 2."
       },
       {
         "site": {
@@ -16678,7 +17098,7 @@
             "MeWantFood == 1"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -16719,7 +17139,7 @@
             "(MeColor ^ attribute) & ANT_COLONY_RED_BIT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -16760,7 +17180,7 @@
             "((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -16801,7 +17221,7 @@
             "((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -16827,7 +17247,7 @@
             "MapA[nx][ny] > Barrier"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -16858,7 +17278,7 @@
             "tile == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -16899,7 +17319,7 @@
             "(MeColor ^ attribute) & ANT_COLONY_RED_BIT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -16940,7 +17360,7 @@
             "((attribute ^ tile) & ANT_COLONY_RED_BIT) == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -16961,7 +17381,7 @@
             "digmode != 5 && digmode != 9"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -17008,7 +17428,7 @@
             "SRand8() == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Discard dirt, changing caste 5 or 9 to 2 or 6. Colony and facing survive."
       },
       {
         "site": {
@@ -17034,7 +17454,7 @@
             "SRand8() == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -17091,7 +17511,7 @@
             "MapA[nx][ny] > Barrier"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17127,7 +17547,7 @@
             "LifeA[nx][ny] == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17163,7 +17583,7 @@
             "LifeA[nx][ny] == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17235,7 +17655,7 @@
             "caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Set bit 3 on caste 2 or 6, producing 3 or 7 with the chosen facing."
       },
       {
         "site": {
@@ -17266,7 +17686,7 @@
             "caste == ANT_CASTE_SOLDIER || caste == ANT_CASTE_WORKER"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 3."
       },
       {
         "site": {
@@ -17328,7 +17748,7 @@
             "tile > Barrier"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17359,7 +17779,7 @@
             "tile == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17441,7 +17861,7 @@
             "MeWantFood == 1"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17482,7 +17902,7 @@
             "(MeColor ^ attribute) & ANT_COLONY_RED_BIT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17523,7 +17943,7 @@
             "((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17549,7 +17969,7 @@
             "PherMapA[x >> 1][y >> 1] == 0 && SRand4() == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -17580,7 +18000,7 @@
             "MapA[nx][ny] > Barrier"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17616,7 +18036,7 @@
             "tile == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17662,7 +18082,7 @@
             "(MeColor ^ attribute) & ANT_COLONY_RED_BIT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17708,7 +18128,7 @@
             "((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17734,7 +18154,7 @@
             "MapA[nx][ny] > Barrier"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17760,7 +18180,7 @@
             "MapA[nx][ny] > Barrier"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -17817,7 +18237,7 @@
             "SRand32() == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 13."
       },
       {
         "site": {
@@ -17848,7 +18268,7 @@
             "PherMapA[x >> 1][y >> 1] != 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 11."
       },
       {
         "site": {
@@ -17884,7 +18304,7 @@
             "caste != ANT_CASTE_SOLDIER && caste != ANT_CASTE_WORKER"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -17966,7 +18386,7 @@
             "SRand8()"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 0."
       },
       {
         "site": {
@@ -18012,7 +18432,7 @@
             "SRand8()"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -18099,7 +18519,7 @@
             "IsItFood(tile) == 1"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Set bit 3 on caste 2 or 6, producing 3 or 7 with the chosen facing."
       },
       {
         "site": {
@@ -18145,7 +18565,7 @@
             "IsItFood(tile) == 1"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 3."
       },
       {
         "site": {
@@ -18242,7 +18662,7 @@
             "tile > Barrier"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -18298,7 +18718,7 @@
             "SRand16() == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -18410,7 +18830,7 @@
             "tile == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -18542,7 +18962,7 @@
             "MeWantFood == 1"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -18608,7 +19028,7 @@
             "(MeColor ^ attribute) & ANT_COLONY_RED_BIT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -18674,7 +19094,7 @@
             "((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -18700,7 +19120,7 @@
             "MapA[nx][ny] > Barrier"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -18731,7 +19151,7 @@
             "tile == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -18777,7 +19197,7 @@
             "MeWantFood"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -18818,7 +19238,7 @@
             "(MeColor ^ attribute) & ANT_COLONY_RED_BIT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -18859,7 +19279,7 @@
             "((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace heading (0..7)."
       },
       {
         "site": {
@@ -18916,7 +19336,7 @@
             "loser >= 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Fight marker 0x70 or 0xf0 takes winner colony. S holds the packed winner."
       },
       {
         "site": {
@@ -18937,7 +19357,7 @@
             "loser >= 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Store mode 10."
       },
       {
         "site": {
@@ -18973,7 +19393,7 @@
           "expression": "AlistT [ index ] = ( AlistT [ index ] & ANT_TYPE_WITHOUT_DIRECTION_MASK ) + SRand1 ( 7 )"
         },
         "guard": [],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep upper five bits and replace facing by 0..6."
       },
       {
         "site": {
@@ -18994,7 +19414,7 @@
             "SRand16() == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Restore T verbatim from S, including zero."
       },
       {
         "site": {
@@ -19015,7 +19435,7 @@
             "SRand16() == 0"
           ]
         ],
-        "change": "Replace M with the RHS byte. T and S survive unless accompanying stores change them."
+        "change": "Use the supplied caste and the corresponding selection_tables row. See producer_contract.mode_selection."
       },
       {
         "site": {
@@ -19062,7 +19482,7 @@
             "MapA[nx][ny] > Barrier"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep colony, turn and map carried 1/3/5 to 2 or 7/9 to 6. Other castes survive. Hole entry and combat bypass this store."
       },
       {
         "site": {
@@ -19093,7 +19513,7 @@
             "tile == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep colony, turn and map carried 1/3/5 to 2 or 7/9 to 6. Other castes survive. Hole entry and combat bypass this store."
       },
       {
         "site": {
@@ -19134,7 +19554,7 @@
             "(MeColor ^ attribute) & ANT_COLONY_RED_BIT"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep colony, turn and map carried 1/3/5 to 2 or 7/9 to 6. Other castes survive. Hole entry and combat bypass this store."
       },
       {
         "site": {
@@ -19175,7 +19595,7 @@
             "((tile ^ attribute) & ANT_COLONY_RED_BIT) == 0"
           ]
         ],
-        "change": "Store/update T. T=0 is a tombstone, otherwise caste=(T&0x78)>>3 and colony=T>>7."
+        "change": "Keep colony, turn and map carried 1/3/5 to 2 or 7/9 to 6. Other castes survive. Hole entry and combat bypass this store."
       },
       {
         "site": {
@@ -21527,6 +21947,7 @@
           ],
           "expression": "AddAntToBList ( life , column , type + 8 , 9 , 0 )"
         },
+        "output": "Recovered head + 8. Tail keeps winner colony and direction (0x68..6f or 0xe8..ef), M9.",
         "guard": []
       },
       {
@@ -22271,6 +22692,7 @@
           ],
           "expression": "AddAntToBList ( x , y , life , 8 , 0 )"
         },
+        "output": "M8 with 1 from queen, S&7 from nurse or 1..6 from eggs.",
         "guard": [
           [
             442,
@@ -22291,6 +22713,7 @@
           ],
           "expression": "AddAntToRList ( x , y , life , 8 , 0 )"
         },
+        "output": "M8 with 0x81 from queen, 1 from controlled queen, 0x82 from nurse or 0x81..86 from EGGS.",
         "guard": [
           [
             451,
@@ -22311,6 +22734,7 @@
           ],
           "expression": "AddAntToAList ( x , y , type , a , b )"
         },
+        "output": "Forward type and mode bytes unchanged from DoLifeExchange or DropMyEgg.",
         "guard": [
           [
             314,
@@ -22336,6 +22760,7 @@
           ],
           "expression": "AddAntToBList ( x , y , type , a , b )"
         },
+        "output": "Forward type and mode bytes unchanged from DoLifeExchange or DropMyEgg.",
         "guard": [
           [
             314,
@@ -22366,6 +22791,7 @@
           ],
           "expression": "AddAntToRList ( x , y , type , a , b )"
         },
+        "output": "Forward type and mode bytes unchanged from DoLifeExchange or DropMyEgg.",
         "guard": [
           [
             314,
@@ -22424,6 +22850,7 @@
           ],
           "expression": "AddAntToList ( MePlane , MeLocX , MeLocY , life , t , egg )"
         },
+        "output": "Repack player caste with MeDir, stripping 5/9 to 2/6. M0 except exact MeType 0x60 gives M9 head and tail (+8). Spider release uses MeColor, body exchange uses target colony.",
         "guard": [
           [
             607,
@@ -22454,6 +22881,7 @@
           ],
           "expression": "AddAntToList ( MePlane , MeLocX + Dx8 [ MeDir ^ 4 ] , MeLocY + Dy8 [ MeDir ^ 4 ] , life + 8 , t , 0 )"
         },
+        "output": "Repack player caste with MeDir, stripping 5/9 to 2/6. M0 except exact MeType 0x60 gives M9 head and tail (+8). Spider release uses MeColor, body exchange uses target colony.",
         "guard": [
           [
             607,
@@ -22684,6 +23112,7 @@
           ],
           "expression": "AddAntToList ( MePlane , MeLocX , MeLocY , newLife , t , egg )"
         },
+        "output": "Repack player caste with MeDir, stripping 5/9 to 2/6. M0 except exact MeType 0x60 gives M9 head and tail (+8). Spider release uses MeColor, body exchange uses target colony.",
         "guard": [
           [
             607,
@@ -22729,6 +23158,7 @@
           ],
           "expression": "AddAntToList ( MePlane , MeLocX + Dx8 [ MeDir ^ 4 ] , MeLocY + Dy8 [ MeDir ^ 4 ] , newLife + 8 , t , 0 )"
         },
+        "output": "Repack player caste with MeDir, stripping 5/9 to 2/6. M0 except exact MeType 0x60 gives M9 head and tail (+8). Spider release uses MeColor, body exchange uses target colony.",
         "guard": [
           [
             607,
@@ -22969,6 +23399,7 @@
           ],
           "expression": "AddAntToList ( plane , nx , ny , MeEggCarried , 8 , 0 )"
         },
+        "output": "All eight payload bits become T, even zero or a non-egg. M8, S0. See producer_contract.carrier.",
         "guard": [
           [
             911,
@@ -24641,6 +25072,7 @@
           ],
           "expression": "AddAntToRList ( life , column , type + 8 , 9 , 0 )"
         },
+        "output": "Recovered head + 8. Tail keeps winner colony and direction (0x68..6f or 0xe8..ef), M9.",
         "guard": []
       },
       {
@@ -25085,6 +25517,7 @@
           ],
           "expression": "AddAntToBList ( nx , ny , newattr = 0x30 > ( newattr & 0x7f ) ? SRand8 ( ) + 0x90 : SRand8 ( ) + 0xb0 , 3 , 0 )"
         },
+        "output": "After clearing R, create red worker 0x90..97 if low seven bits <48, otherwise red soldier 0xb0..b7. M3, S0. Full B loses the ant.",
         "guard": [
           [
             764,
@@ -27555,6 +27988,7 @@
           ],
           "expression": "AddAntToBList ( y , 1 , ( AlistT [ index ] & ANT_TYPE_WITHOUT_DIRECTION_MASK ) + 4 , AlistM [ index ] , AlistS [ index ] )"
         },
+        "output": "Keep colony, caste, M and S. Replace direction by 4.",
         "guard": [
           [
             1061,
@@ -27605,6 +28039,7 @@
           ],
           "expression": "AddAntToRList ( y , 1 , ( AlistT [ index ] & ANT_TYPE_WITHOUT_DIRECTION_MASK ) + 4 , AlistM [ index ] , AlistS [ index ] )"
         },
+        "output": "Keep colony, caste, M and S. Replace direction by 4.",
         "guard": [
           [
             1061,
@@ -28117,6 +28552,7 @@
           ],
           "expression": "AddAntToBList ( x , y , dir + 0x60 , 9 , 0 )"
         },
+        "output": "M9, T=0x60 or 0x68 plus direction. World generation and qeen use 2. YellowBirth mode 1 uses MeDir (ui/yellow_commands.c:453-454,1077-1081).",
         "guard": []
       },
       {
@@ -28131,6 +28567,7 @@
           ],
           "expression": "AddAntToBList ( x + Dx8 [ d ] , y + Dy8 [ d ] , dir + 0x68 , 9 , 0 )"
         },
+        "output": "M9, T=0x60 or 0x68 plus direction. World generation and qeen use 2. YellowBirth mode 1 uses MeDir (ui/yellow_commands.c:453-454,1077-1081).",
         "guard": []
       },
       {
@@ -28159,6 +28596,7 @@
           ],
           "expression": "AddAntToRList ( x , y , dir + 0xE0 , 9 , 0 )"
         },
+        "output": "M9, T=0xe0 or 0xe8 plus direction 2 in world generation and QEEN. YellowBirth:457 would pass MeDir but the mode 1 command requires plane 2. See producer_contract.special.",
         "guard": []
       },
       {
@@ -28173,6 +28611,7 @@
           ],
           "expression": "AddAntToRList ( x + Dx8 [ d ] , y + Dy8 [ d ] , dir + 0xE8 , 9 , 0 )"
         },
+        "output": "M9, T=0xe0 or 0xe8 plus direction 2 in world generation and QEEN. YellowBirth:457 would pass MeDir but the mode 1 command requires plane 2. See producer_contract.special.",
         "guard": []
       },
       {
@@ -28187,6 +28626,7 @@
           ],
           "expression": "AddAntToAList ( x , y , type , kind , 0 )"
         },
+        "output": "Black 6/M2 if S(10)<4, otherwise 2/M4. Add S(8) facing.",
         "guard": [
           [
             725,
@@ -28217,6 +28657,7 @@
           ],
           "expression": "AddAntToAList ( x , y , type , kind , 0 )"
         },
+        "output": "Red 6/M2 if S(10)<4, otherwise 2/M4. Add S(8) facing.",
         "guard": [
           [
             761,
@@ -29852,6 +30293,7 @@
           ],
           "expression": "AddAntToAList ( x , y , amt , 2 , 0 )"
         },
+        "output": "Worker 0x10..17 or red 0x90..97. M2 except foreign nest M7.",
         "guard": [
           [
             339,
@@ -29880,6 +30322,7 @@
           ],
           "expression": "AddAntToBList ( x , y , amt , 7 , 0 )"
         },
+        "output": "Worker 0x10..17 or red 0x90..97. M2 except foreign nest M7.",
         "guard": [
           [
             339,
@@ -29919,6 +30362,7 @@
           ],
           "expression": "AddAntToBList ( x , y , amt , 2 , 0 )"
         },
+        "output": "Worker 0x10..17 or red 0x90..97. M2 except foreign nest M7.",
         "guard": [
           [
             339,
@@ -29958,6 +30402,7 @@
           ],
           "expression": "AddAntToRList ( x , y , amt , 2 , 0 )"
         },
+        "output": "Worker 0x10..17 or red 0x90..97. M2 except foreign nest M7.",
         "guard": [
           [
             339,
@@ -29997,6 +30442,7 @@
           ],
           "expression": "AddAntToRList ( x , y , amt , 7 , 0 )"
         },
+        "output": "Worker 0x10..17 or red 0x90..97. M2 except foreign nest M7.",
         "guard": [
           [
             339,

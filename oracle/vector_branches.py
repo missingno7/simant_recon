@@ -319,6 +319,114 @@ def surface():
                                    "ListIndexA": 0, "ListIndexB": 0, "ListIndexR": 0})
 
 
+def red_initiator():
+    # RedInitOn is the high word of NextFeed. Give both words independent values.
+    select = {"BpopT": 30, "ListIndexA": 4, "AlistT": [0x90, 0x9a, 0, 0x12],
+              "AlistM": [4, 3, 0, 2], "AlistS": [1, 200, 0, 0],
+              ("AlistX", 1): 20, ("AlistY", 1): 20, ("LifeA", SITE): 0x9a,
+              "RedTask": 2, "NextFeed": [40, 0, 1, 0]}
+    for label, changes in (
+        ("below-thirty", {"BpopT": 29}),
+        ("no-red", {"AlistT": [0x12, 0, 0x30, 0]}),
+        ("last-red-carrier", {("NextFeed", 2): 0}),
+        ("slot-zero", {"ListIndexA": 1}),
+        ("egg", {("AlistT", 1): 0x83, ("AlistM", 1): 8, ("LifeA", SITE): 0x83}),
+        ("queen-tail-slot", {("AlistT", 1): 0xea, ("AlistM", 1): 9, ("LifeA", SITE): 0xea}),
+        ("fight-survivor", {("AlistT", 1): 0xf0, ("AlistM", 1): 10,
+                            ("AlistS", 1): 0x92, ("LifeA", SITE): 0xf0}),
+    ):
+        yield Spec("MakeRedInitiator", changes={**select, **changes}, label=label)
+    for count in (0, 1):
+        yield Spec("TallyModePop", changes={**select, "TemRModePop": [0] * 19 + [count],
+                   "TemBModePop": [0] * 6 + [5] + [0] * 13}, label=f"already-counted-{count}")
+
+    # Release both former recruits, then fill from the end past a carrier,
+    # initiator, black recruit and tombstone. LastFoodDrop is two LE words.
+    roster = {"ListIndexA": 9, "AlistT": [0x90, 0xb2, 0x92, 0xb4, 0x94, 0x9a, 0xb0, 0x12, 0],
+              "AlistM": [6, 2, 4, 6, 2, 3, 19, 6, 0], "AlistS": [9, 8, 7, 6, 5, 200, 0, 4, 0],
+              "RedTask": 0, "RedDestX": 17, "RedDestY": 18}
+    # S=1 gives 2 then 4. Each equality fails its strict pursuit gate.
+    for label, plane, x, recruits, fx, fy, adults, seed in (
+        ("underground", 2, 90, 10, 31, 19, 19, 1),
+        ("x-equal", 1, 66, 10, 30, 19, 20, 1),
+        ("recruits-equal", 1, 67, 4, 30, 41, 3, 1),
+        ("lower-edge", 1, 67, 0, 30, 20, 4, 1),
+        ("upper-edge", 1, 64, 0, 30, 40, 8, 1),
+        ("pursuit", 1, 67, 5, 30, 40, 8, 1),
+        ("one-recruit", 1, 75, 1, 30, 40, 8, 5),
+        ("short-roster", 1, 96, 10, 30, 40, 8, 1),
+    ):
+        yield Spec("GetNewRedTask", changes={**roster, "MePlane": plane, "MeLocX": x,
+                   ("ModePopB", 5): recruits, "LastFoodDrop": [fx, 0, fy, 0],
+                   ("CastePopR", 1): [adults - 2, 2]}, seed=(seed, 1), label=label)
+
+    # Fix all eight neighbours. For a goal one step east only E improves.
+    east = SITE + 64
+    ground = {"TERRAINset": 0, "LifeA": bytes(8192), "MapA": bytes(8192)}
+    for label, x, y, changes in (
+        ("at-goal", 20, 20, {}),
+        ("blocked", 21, 20, {("MapA", east): 84}),
+        ("yard-limit", 21, 20, {("MapA", east): 83}),
+        ("house-limit", 21, 20, {"TERRAINset": 1, ("MapA", east): 144}),
+        ("house-wall", 21, 20, {"TERRAINset": 1, ("MapA", east): 145}),
+        ("occupied", 21, 20, {("LifeA", east): 0x12}),
+        ("clear-beats-nearer", 22, 20, {("LifeA", east): 0x12}),
+        ("fallback-bars-worse", 22, 20, {("MapA", east - 1): 16, ("LifeA", east): 0x12}),
+        ("first-equal", 22, 20, {("MapA", east): 84}),
+        ("clear-improves", 22, 20, {("MapA", east): 15}),
+        ("imported-distance-wrap", 220, 20, {}),
+    ):
+        yield Spec("GetRedBestDirs", (1, 20, 20, x, y), {**ground, **changes}, label=label)
+
+    leader = {**ground, **ant("A", 0xb0, 19), "AlistS": 0, ("LifeA", SITE): 0x9a,
+              "RedPlane": 0, "RedLocX": 0, "RedLocY": 0, "RedDestX": 21, "RedDestY": 20,
+              "RedTask": 1, "MePlane": 1, "MeLocX": 67, "MeLocY": 21,
+              "FuzLocX": 67, "FuzLocY": 22, ("ModePopB", 5): 5}
+    for label, seed, changes in (
+        ("new-pursuit-old-goal", 1, {"RedTask": 0}),
+        ("new-pursuit-immediate-retry", 5, {"RedTask": 0, "MeLocX": 75, "RedDestX": 20}),
+        ("new-food-step", 1, {"RedTask": 0, "MePlane": 2, "LastFoodDrop": [20, 0, 16, 0],
+                              ("CastePopR", 1): [0, 1]}),
+        ("refresh-pursuit", 1, {"RedTask": 2}),
+        ("retain-underground", 1, {"RedTask": 2, "MePlane": 2}),
+        ("at-goal-retry", 5, {"RedDestX": 20}),
+        ("blocked-keep", 1, {("MapA", east): 84}),
+        ("cross-food", 1, {("MapA", east): 0x48, "FoodA": 1}),
+        ("cross-hole", 1, {("MapA", east): 0x50}),
+        ("red-turn", 1, {"AlistT": 0xb4, ("LifeA", SITE): 0xb4, ("LifeA", east): 0x92}),
+        ("black-stall", 1, {("LifeA", east): 0x12}),
+        ("imported-task", 1, {"RedTask": 3}),
+    ):
+        yield Spec("DoRedInitiator", (0,), {**leader, **changes}, seed=(seed, 1), label=label)
+
+    # Aim at head or queen tail. Animation is an external effect here.
+    fight = {**leader, ("LifeA", SITE): 0xb0, ("LifeA", east): 0xff, "AlistT": [0xb0, 0],
+             "MeLocX": 21, "MeLocY": 20, "MeColor": 0, "MeType": 16, "MeMode": 0,
+             "MeDir": 2, "MeCmd": 0, "MeStartedFight": 0, "MeDropAlarm": 0,
+             "Invincible": 0, "DdPtr": 0, ("DeadX", 1): 10, ("DeadY", 1): 10,
+             "RedLost": 0, "BlackLost": 0, "BAntsKilled": 0, "RAntsKilled": 0,
+             "ListIndexB": 0, "ListIndexR": 0, "BlistT": 0, "RlistT": 0,
+             "CurGameType": 1, "IsGameOver": 0, "PictureDialogsEnabled": 1}
+    for label, r, changes in (
+        ("player-wins", 1, {}),
+        ("queen-tail", 1, {"MeLocX": 22, "MeType": 0x60, ("LifeA", east): 0xfe,
+                           ("LifeA", east + 64): 0xff, "Invincible": 1}),
+        ("enemy-notice", 3, {}),
+        ("imported-attack-flag", 3, {"MeStartedFight": 1}),
+        ("events-off", 3, {"PictureDialogsEnabled": 0}),
+        ("player-drops-food", 3, {"MeType": 0x18, "FoodA": 0}),
+        ("house-corpse", 1, {"TERRAINset": 1}),
+        ("restore-old-corpse", 1, {("MapA", 650): 0x10, ("MapA", SITE): 0x48}),
+    ):
+        yield Spec("DoRedInitiator", (0,), {**fight, **changes}, seed=(1, r), label=label,
+                   inputs={"bios_keyboard_flags": 0})
+    for label, s in (("lost-before-tally", 0x4000), ("lost-after-tally", 1)):
+        yield Spec("DoAntSimA", changes={**fight, "HealthR": 0, "BAntsExpired": 0,
+                   ("TemRModePop", 19): 0}, seed=(s, 1), label=label)
+    yield Spec("DoAntSimA", changes={**leader, "AlistT": 0x10, ("LifeA", SITE): 0x10,
+               ("TemBModePop", 19): 0, ("TemRModePop", 19): 0}, seed=(1, 1), label="imported-black-19")
+
+
 def strategy():
     # Cross the health, nest-size, numerical advantage and attack thresholds.
     for side, other, queen in (("B", "R", "RedQueens"), ("R", "B", "BlkQueens")):

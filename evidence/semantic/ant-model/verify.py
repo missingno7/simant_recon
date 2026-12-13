@@ -364,7 +364,7 @@ def graph_body_hash(function, raw):
 
 
 def check_target_bytes():
-    """Finite byte-domain proof only. The slot must still be in bounds."""
+    """Source guards and their finite domains. No simulation or trajectory assumptions."""
     def body(file, name):
         return next(f['code'] for f in functions(ROOT / 'src' / file) if f['function'] == name)
 
@@ -388,6 +388,236 @@ def check_target_bytes():
     assert accepted[0x88] == set(range(0x80, 0x90))
     assert accepted[0x10] == set(range(0x10, 0x20))
 
+    def ordered(code, *sites):
+        pos = 0
+        for site in sites:
+            pos = code.index(site, pos) + len(site)
+
+    find = body('simulation/life_tiles.c', 'FindAntIndex')
+    ordered(find, 'i = count - 1; i >= 0; i--', 'lifeArr[i] == matchLife',
+            'columnArr[i] == matchColumn', 'attrArr[i] == attribute', 'break;', 'return i;')
+    ordered(admission, 'MeTargIndex = FindAntIndex(MapPlane, x, y, life)) < 0', 'return;',
+            'MeCmd = ((MeColor ^ life) & 0x80) ? 3 : 4;', 'MeTargLife = life;', 'MeMoveMe = 1;')
+    ordered(move, 'MeMoveMe == 0', 'MeCmd >= 3', 'GetAntIndex(MeTargLifePlane, MeTargIndex',
+            '((MeTargLife ^ tattr) & 0xf0) != 0', 'result = -2;', 'goto done;',
+            'MePlane == MeTargLifePlane', 'dx <= 1', 'dy <= 1', 'goto moved;',
+            'MeTargLifeX = tx;', 'MeTargLifeY = ty;', 'if (result == -2)',
+            'YellowFight(MeTargLifePlane, MeTargIndex);', 'MeCmd == 4',
+            'd = GetDir(tx, ty, MeLocX, MeLocY) - 1;',
+            'd >= 0 && (tattr & 0x70) != 0x60',
+            'tattr = (tattr & ANT_TYPE_WITHOUT_DIRECTION_MASK) | d;',
+            'SetAntIndex(MePlane, MeTargIndex, tx, ty, tattr, tstate, tdir);',
+            'SetLife(MePlane, tx, ty, tattr);', '}', 'EatMyFood(1);')
+    fight = body('simulation/yellow_ant.c', 'YellowFight')
+    ordered(fight, 'pl[index] = 0;', 'MeCmd == 3', 'MePlane == MeTargLifePlane',
+            'MeTargIndex == index', 'ResetYellowVars(')
+    assert not re.search(r'\bMeTargLife\b', fight)
+
+    spider = body('simulation/spider.c', 'MoveSpider')
+    assert 'ListIndexA' not in spider
+    ordered(spider, 'case SPIDER_STATE_PURSUE:', 'Starg >= 0',
+            'if ((AlistT[Starg] ^ StargLife) & SPIDER_PREY_IDENTITY_MASK)',
+            'Starg = SPIDER_TARGET_NONE;', 'MePlane > 1', 'd > 64 && MeMode != 1',
+            'd < 2', 'goto eat;', 'case SPIDER_STATE_FEED:', 'eat:',
+            'Starg != SPIDER_TARGET_NONE', 'Starg >= 0',
+            'if (!(((unsigned char)StargLife ^ AlistT[Starg]) & SPIDER_PREY_IDENTITY_MASK))',
+            'LifeA[AlistX[Starg]][AlistY[Starg]] = 0;', 'AlistT[Starg] = 0;',
+            'YellowDeath(1);', 'Starg = SPIDER_TARGET_NONE;', 'EatCnt =')
+    mask = int(spelled_value('SPIDER_PREY_IDENTITY_MASK'))
+    assert mask == 0xf0
+    assert [t for t in range(1, 256) if not t & mask] == list(range(1, 16))
+
+    # Stable pack of [hole, selected, successor]. Without the successor
+    # the excluded copy at 1 remains readable to the spider only.
+    pack = body('simulation/ant_lists.c', 'CompactListA')
+    ordered(pack, 'if (AlistT[i])', 'j = shift + i;', 'AlistT[j] = AlistT[i];',
+            'shift--;', 'ListIndexA += shift;')
+    assert pack.count('AlistT[') == 3
+    for successor in range(256):
+        slots = [0, 0x12, successor]
+        live = list(filter(bool, slots))
+        slots[:len(live)] = live
+        assert slots[0] == 0x12
+        player = 1 < len(live) and slots[1] in accepted[0x12]
+        prey = not ((slots[1] ^ 0x12) & mask)
+        assert player == (0x10 <= successor <= 0x1f)
+        assert prey == (player or successor == 0)
+
+    # Adjacent carrier from references.feed. Verify both clearing paths
+    # leave the source slot in bounds with coordinates and scratch intact.
+    exchange = body('simulation/life_tiles.c', 'DoLifeExchange')
+    listed = exchange[exchange.index('index = FindAntIndex'):]
+    assert 'ResetYellowVars' not in listed
+    ordered(listed, 'egg = MeEggCarried;', 'newLife = (u << 3) | MeDir | (life & 0x80);',
+            't = (MeType == 0x60) ? 9 : 0;', 'SetAntIndex(plane, index, 0, 0, 0, 0, 0);',
+            'AddAntToList(MePlane, MeLocX, MeLocY, newLife, t, egg)')
+    nest = body('simulation/black_nest.c', 'DoNestAntB')
+    ordered(nest, 'SRand256() == 0 && t != 9 && SRand32() > HealthB',
+            'BlistT[Tindex] = 0;', 'LifeB[x][y] = 0;', 'return;', 'case ANT_MODE_RANDOM:',
+            'DoRandB(x, y, attr, caste);')
+    ordered(body('simulation/black_nest.c', 'DoRandB'), 'CheckNestFightB(x, y, attr)',
+            'TryMoveDirB(x, y, attr & ANT_DIRECTION_MASK)')
+    ordered(body('simulation/black_nest.c', 'TryMoveDirB'), 'if (dy < 1)', 'return GetOutB(x);')
+    exit_b = body('simulation/black_nest.c', 'GetOutB')
+    ordered(exit_b, 'MapB[x][0] == 0x18', 'BlistT[Tindex] = 0;', 'ExitHole(',
+            'LifeB[x][1] = 0;', 'return 1;', 'BlistT[Tindex] = raw;')
+    for code in (nest[:nest.index('switch (t)')], exit_b[:exit_b.index('return 1;')]):
+        assert not re.search(r'ListIndexB|Blist[XYMS]\[Tindex\]\s*=(?!=)', code)
+    # The two starvation draws are correlated. Enumerate the attainable
+    # second rolls given a first zero, including the nonzero seed witness.
+    rng = (ROOT / 'src/simulation/random.c').read_text()
+    ordered(rng, '#define SRAND_MASK', 'shl ax, 1', 'jnc label', 'xor ax, 1bf5h',
+            'and ax, mask', 'SRAND_MASK(SRand32, d32, 1fh)', 'SRAND_MASK(SRand256, d256, 0ffh)')
+
+    def step(s):
+        return ((s << 1) & 0xffff) ^ (0x1bf5 if s & 0x8000 else 0)
+
+    assert {step(s) & 31 for s in range(0, 65536, 256)} == {0, 21}
+    assert step(0x4000) == 0x8000 and step(0x8000) == 0x1bf5
+    facing = int(spelled_value('ANT_TYPE_WITHOUT_DIRECTION_MASK'))
+    assert facing == 0xf8
+    ordered(body('simulation/food_water_counts.c', 'GetDir'), 'if (dx > 0)',
+            'if (dy == 0)', 'return 3;')
+    # East-facing rewrite distinguishes an absent carrier, a substituted
+    # egg and a still-loaded worker. Only the last retains bit 3.
+    assert [(t & facing) | (3 - 1) for t in (0, 7, 8) if t in accepted[8]] == [2, 2, 10]
+    ordered(body('simulation/surface_ants.c', 'DoAntSim'), 'DoSmells();', 'DoAntLions();',
+            'MoveSpider();', 'DoAntSimA();', 'DoAntSimB();', 'DoAntSimR();',
+            'DoAntSimY();', 'TallyModePop();', 'DoAntMoveY();')
+
+
+def check_producers(states):
+    """Prove the bounded M image from the reviewed stores, arguments and DOS tables.
+
+    Copies do not enlarge the image. SaveRec and out-of-bounds aliases are
+    separate inputs. No assumptions about independent RNG draws are needed.
+    """
+    graph = states['global_graph']
+    machine = next(m for m in states['machines'] if m['name'] == 'raw-mode-dispatch')
+    contract = machine['producer_contract']
+    tables = graph['selection_tables']
+    selection = contract['mode_selection']
+    sim = ROOT / 'src/simulation'
+
+    def array(name, file='tables'):
+        source = blank_comments((sim / (file + '.c')).read_text())
+        data = re.search(r'\b' + name + r'(?:\[\d+\])+\s*=\s*\{([^}]+)\}', source)
+        return [int(v, 0) for v in data[1].split(',') if v.strip()]
+
+    strategy = {f['function']: f['code'] for f in functions(sim / 'strategy.c')}
+    for name in ('GstrB', 'GstrR'):
+        rows = re.findall(r'return\s+(\w+);', strategy[name])
+        assert {int(spelled_value(row)) for row in rows} == set(range(6))
+    for colony in 'BR':
+        returns = re.findall(r'return\s+([^;]+);', strategy['GetNewMode' + colony])
+        assert returns == [f'ModeTabWB[StrategicMode{colony}][SRand8()]',
+                           f'ModeTabSB[StrategicMode{colony}][SRand8()]',
+                           'CasteModeTabB[caste]'] + (
+                               ['ModeMe', 'CasteModeTabB[caste]'] if colony == 'B' else [])
+    assert 'for (i = 0; i < 3; i++)' in strategy['SetModeProd'].split('best = 0;')[1]
+    manual = array('ModeTabB')
+    words = [lo + 256 * hi for lo, hi in zip(manual[::2], manual[1::2])]
+    assert words[:3] == selection['manual_black'] == tables['ModeTabB_int_view_first_three']
+    assert words[4] == 12 and 12 not in words[:3]
+    selected = set(words[:3])
+    for key, name in [('worker', 'ModeTabWB'), ('soldier', 'ModeTabSB')]:
+        values = array(name)
+        assert len(values) == 48 and values == sum(tables[name], [])
+        assert sorted(set(values)) == selection[key]
+        selected.update(values)
+    fixed = array('CasteModeTabB')
+    fight = array('nestFightMode', 'red_nest')
+    assert fixed == tables['CasteModeTabB'] and fight == tables['nestFightMode_R_resident_winner']
+    selected.update(fixed + fight)
+    assert array('CasteTabB') == [x for c in tables['CasteTabB_int_view'] for x in (c, 0)]
+    assert set(array('CasteTabC')) == set(tables['CasteTabB_int_view']) == {2, 4, 6, 8}
+    carry = array('IsCarryCaste')
+    assert carry[1::2] == [0] * 16
+    assert [i for i, flag in enumerate(carry[::2]) if flag] == [1, 3, 5, 7, 9]
+    assert array('UnCarryCaste') == tables['UnCarryCaste']
+
+    literals = {plane: set() for plane in 'ABR'}
+    for row in graph['transitions']:
+        site = row['site']
+        if not (set(site['targets']) & (MODE_STORAGE - {'MeMode'})):
+            continue
+        if site['kind'] in ('initializer', 'bulk_copy'):
+            continue
+        name = site['function']
+        plane = site['targets'][0][0]
+        rhs = site['expression'].split(' = ')[1].replace(' ', '')
+        value = spelled_value(rhs)
+        if value.isdigit():
+            literals[plane].add(int(value))
+        elif rhs.startswith(('GetNewMode(', 'GetNewModeB(', 'GetNewModeR(', 'nestFightMode[')):
+            continue
+        elif rhs == 'mode':
+            assert name in ('ExitHole', 'AddAntToAList', 'AddAntToBList', 'AddAntToRList',
+                            'ForceModeA', 'ForceModeB')
+        else:
+            assert (name, rhs) in [('CompactList' + plane, plane + 'listM[i]'),
+                                   ('SetAntIndex', '(unsignedchar)state'), ('ClrArrays', 'v')], site
+    assert {k: sorted(v) for k, v in literals.items()} == contract['literal_mode_stores']
+    # All append/set helpers take M as the penultimate argument. Check
+    # nonliteral arguments as well, including the forwarded wrapper argument.
+    forwarded = {'AddAntToList': 'a', 'DoLifeExchange': 't', 'DoAntMoveY': 'tstate',
+                 'AddBlackAnts': 'kind', 'AddRedAnts': 'kind', 'GoInNest': 'AlistM[index]',
+                 'GetOutB': 'BlistM[Tindex]', 'GetOutR': 'RlistM[Tindex]',
+                 'LeaveNestB': 'BlistM[Tindex]'}
+    supplied = set()
+    for row in graph['transfer_calls']:
+        site = row['site']
+        if site['targets'][0] in ('AddAntToList', 'AddAntToAList', 'AddAntToBList',
+                                  'AddAntToRList', 'SetAntIndex', 'ExitHole'):
+            if site['targets'][0].startswith('AddAntTo'):
+                assert row['output'], site
+            mode = site['expression'].replace(' ', '').rsplit(',', 2)[1]
+            if mode.isdigit():
+                supplied.add(int(mode))
+            else:
+                assert forwarded[site['function']] == mode, site
+    assert supplied == {0, 2, 3, 7, 8, 9}
+    # Reviewed t = 0/9 and kind = 2/4, covered by the body hashes above.
+    origins = selected.union(supplied, {0, 9, 2, 4}, *literals.values())
+    assert sorted(origins) == contract['ordinary_modes']
+    assert set(range(20)) - origins == {12, 18} and max(origins) < 20
+
+    # Finite byte transforms, conditional on the guarded paths in the contract.
+    def caste(t):
+        return (t & 0x78) >> 3
+
+    flood = contract['flood']
+    assert flood['mode'] == int(spelled_value('ANT_MODE_DROWN')) == 17
+    assert [c for c in range(16) if int(spelled_value('ANT_CASTE_EGG')) < c
+            < int(spelled_value('ANT_CASTE_QUEEN_HEAD'))] == flood['castes']
+    assert [t for t in range(256) if t and caste(t) in flood['castes']] == (
+        list(range(8, 96)) + list(range(136, 224)))
+    ranges = contract['carrier']['moves_from_120_inclusive']
+    assert set(ranges) == {'10', '11', '15'}
+    combat = array('combatLevel', 'surface_ants')
+    for key, (first, last) in ranges.items():
+        c = int(key)
+        assert [n for n in range(121) if caste(120 - n) == c] == list(range(first, last + 1))
+        assert fixed[c] == fight[c] == combat[c] == 0
+    assert caste(0xfd) == 15 and (0xfd & 0x80)
+    assert {caste(t) for t in range(8, 0x68)} & {10, 11, 15} == {10, 11}
+    # Check that the exchange's misleadingly named 'direction' output is S,
+    # and that a valid list slot alone cannot satisfy the Life lookup.
+    life = {f['function']: f['code'] for f in functions(sim / 'life_tiles.c')}
+    assert re.findall(r'\*direction = (\w+)\[index\];', life['GetAntIndex']) == [
+        'AlistS', 'BlistS', 'RlistS']
+    assert life['DoLifeExchange'].count('MeEggCarried = direction;') == 2
+    assert 'life = GetLife(plane, x, y);' in life['DoLifeExchange']
+    assert 'AddAntToList(plane, nx, ny, MeEggCarried, 8, 0)' in life['DropMyEgg']
+    # LifeR, then X and Y, each including the extra slot. Check both
+    # special-command witnesses for slot zero independently of replay.
+    maps = blank_comments((sim / 'maps_lists.c').read_text())
+    layout = re.findall(r'unsigned char far (\w+)((?:\[\d+\])+)', maps)
+    start = layout.index(('LifeR', '[64][64]'))
+    assert layout[start + 1:start + 5] == [('Alist' + f, '[1001]') for f in 'XYMT']
+    assert 64 * 95 + 18 == 64 * 64 + 2 * 1001
+    assert contract['special']['surface_modes'] == [0xe0 + 2, 0xe8 + 2]
+
 
 def main():
     fields=json.loads((HERE/'fields.json').read_text())
@@ -402,8 +632,13 @@ def main():
         code=blank_comments((ROOT/f'src/simulation/state/{stem}.c').read_text())
         definitions=set(re.findall(r'(?m)^\w[\w \t*]*\bfar\s+(\w+)\s*(?:\[|;)',code))
         assert definitions <= named, 'owned storage omitted: '+str(definitions-named)
-    actual=xrefs([r['name'] for r in globals_])
+    actual=xrefs({r['name'] for r in globals_} | {'Starg', 'StargLife', 'RedInitOn'})
     saves=save_records()
+    assert 'Tindex' not in saves
+    for name in ('Starg', 'StargLife'):
+        assert saves[name]['bytes'] == 2
+        assert {u['function'] for u in actual[name] if 'read' in u['access']} == {'MoveSpider'}
+    assert {u['function'] for u in actual['RedInitOn']} == {'MakeRedInitiator'}
     for row in globals_:
         assert row['references']==actual[row['name']], 'reference coverage drift: '+row['name']
         assert row['save_record']==saves.get(row['name']), 'SaveRec drift: '+row['name']
@@ -425,6 +660,7 @@ def main():
     castes={r['value'] for r in fields['records'] if r.get('domain')=='ant_caste'}
     writes, calls, mode_writes, caste_writes, unrooted = check_global_graph(
         states['global_graph'], modes, castes)
+    check_producers(states)
     for file, function in [('surface_ants','DoAntSimA'),('black_nest','DoNestAntB'),('red_nest','DoNestAntR')]:
         fun=next(f for f in functions(ROOT/f'src/simulation/{file}.c') if f['function']==function)
         for value in dispatch_values(fun['code']):

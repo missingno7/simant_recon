@@ -639,9 +639,9 @@
         "reachability": [
           "ordinary"
         ],
-        "dos": "In Full Game with no replacement and ColonyTotalBlack >= 2, SpecialXfer clears the current black population and waits for an in-range patch containing a black colony. Its event loop finishes only after XferPatch.",
+        "dos": "VERIFIED. Full, inclusive replacement miss and cached ColonyTotalBlack >= 2. Clear the origin once and wait for an in-range black colony. XferPatch returns into the interrupted step. Conditional return paths closed in state/portable-state.json object death-continuation (export contracts artifact of the same name). Ordinary describes the rule, not every combination of callers and inputs.",
         "windows_status": "same",
-        "windows": "The same forced relocation and population check use Windows event capture and different screen coordinates.",
+        "windows": "VERIFIED. Same forced choice and return structure. Windows uses event capture and different screen coordinates, ends armed tools and restarts simulation before the choice. The two foot returns, lion slot stamp, spider feeding suffix, reproductive writes and player attack cleanup also agree.",
         "inferred_purpose": "INFERRED. Let the player continue in a surviving colony.",
         "dos_sources": [
           {
@@ -669,6 +669,84 @@
             "function": "SpecialXfer",
             "line": 851,
             "anchor": "if (YMapPopB[x][y]) {"
+          },
+          {
+            "path": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "function": "YellowDeath",
+            "line": 618,
+            "anchor": "EndLifeTransferMode();"
+          },
+          {
+            "path": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c",
+            "function": "YellowDeath",
+            "line": 766,
+            "anchor": "RestartSimulation();"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "FootFall",
+            "line": 1088,
+            "anchor": "YellowDeath(5);"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c",
+            "function": "FootFall",
+            "line": 1096,
+            "anchor": "YellowDeath(5);"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_3EF8_4CDC_InitSow_19_reviewed-dfb65a614b.c",
+            "function": "DoAntLions",
+            "line": 271,
+            "anchor": "SetAntLion(i);"
+          },
+          {
+            "path": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c",
+            "function": "MoveSpider",
+            "line": 361,
+            "anchor": "EatCnt = MeSMode >= SPIDER_COMMAND_LONG_HUNT ? 11 : 50;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "DoRepoExit",
+            "line": 525,
+            "anchor": "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_FLY;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "DoRepoLoit",
+            "line": 501,
+            "anchor": "AlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c",
+            "function": "DoAntMoveY",
+            "line": 236,
+            "anchor": "MeStartedFight = 0;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c",
+            "function": "DoNestAntR",
+            "line": 208,
+            "anchor": "RlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c",
+            "function": "DoNestAntB",
+            "line": 155,
+            "anchor": "BlistM[Tindex] = ANT_MODE_REPRODUCTIVE_EXIT;"
+          },
+          {
+            "path": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c",
+            "function": "DoAntSim",
+            "line": 225,
+            "anchor": "DoAntSimA();"
+          },
+          {
+            "path": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c",
+            "function": "RandWorld",
+            "line": 367,
+            "anchor": "Cycle = 0;"
           }
         ],
         "edge_registry": "evidence/semantic/logical-ops/operations.json"

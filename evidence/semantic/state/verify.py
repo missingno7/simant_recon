@@ -8,7 +8,7 @@ the generated class, reader and omission joins without any captured bytes.
 import argparse
 import ast
 import hashlib
-from collections import Counter
+from collections import Counter, defaultdict
 from functools import cache
 import json
 from pathlib import Path
@@ -63,15 +63,121 @@ def contracts(registry):
 
 
 def check_death_sites(registry, graph):
-    """Keep distinct source continuations even when MSC merges the far calls."""
+    """Walk every source return path, including calls merged by MSC.
+
+    Check coverage and resume order, not feasibility of each path in a new game.
+    """
     contract = next(item for item in registry["objects"] if item["id"] == "death-continuation")
     cited = {(path, line) for path, line, text in contract["reads"] if text.startswith("YellowDeath(")}
     functions = {row["id"]: row for row in graph["functions"]}
-    death = next(key for key, row in functions.items() if row["name"] == "YellowDeath")
-    callers = [edge for edge in graph["edges"] if edge["target"] == death and edge["kind"] == "call"]
-    sites = {(functions[edge["source"]]["source"], line)
-             for edge in callers for line in edge["evidence"]["source"]}
-    require(len(callers) == 8 and len(cited) == 12 and sites == cited, "YellowDeath continuations")
+    incoming = defaultdict(list)
+    outgoing = defaultdict(list)
+    callees = defaultdict(set)
+    writers = defaultdict(set)
+    for edge in graph["edges"]:
+        if edge["kind"] == "call":
+            caller = functions[edge["source"]]["name"]
+            target = functions[edge["target"]]["name"]
+            callees[caller].add(target)
+            for line in edge["evidence"].get("source", []):
+                incoming[target].append((caller, line))
+                outgoing[caller].append((line, target))
+        elif edge["kind"] == "write":
+            writers[edge["target"]].add(functions[edge["source"]]["name"])
+
+    # A reset of any of these in a transfer descendant changes which slots
+    # run, how the partial tally combines or which draw comes next.
+    reached = set()
+    pending = {"SpecialXfer"}
+    while pending:
+        name = pending.pop()
+        reached.add(name)
+        pending.update(callees[name] - reached)
+    for field in ("Tindex", "TemBModePop", "TemRModePop", "FlyAwayB", "FlyAwayR",
+                  "GameTime", "YardCycle", "BoyIsMowing", "MeStartedFight"):
+        require(writers[field] and not writers[field] & reached, "Transfer clobber: " + field)
+    for field, owner in (("Cycle", "RandWorld"), ("SpidDir", "InitSpider"), ("MeSMode", "InitSpider")):
+        require(writers[field] & reached == {owner}, "Unexpected transfer writer: " + field)
+
+    def paths(target, stack=()):
+        if target == "DoAntSim":
+            yield stack
+            return
+        require(incoming[target] and all(name != target for name, _ in stack[1:]),
+                f"Unexpected death root or cycle at {target}")
+        for frame in incoming[target]:
+            yield from paths(frame[0], (frame,) + stack)
+
+    def calls_after(name, line):
+        return [callee for site, callee in sorted(outgoing[name]) if site > line]
+
+    yard = calls_after("DoSimYard", 237)
+    order = contract["suffix"]["order"]
+    require(order == yard + calls_after("DoAntSim", 199), "Death suffix order")
+    require(incoming["SpecialXfer"] == [("YellowDeath", 691)], "Unexpected choice entry")
+    death_sites = contract["sites"]
+    files = {f["name"]: f["source"] for f in functions.values()}
+    actual = incoming["YellowDeath"]
+    require(len({name for name, _ in actual}) == 8 and len(actual) == 12
+            and {(files[name], line) for name, line in actual} == cited
+            and {f"{name}:{line}" for name, line in actual} == set(death_sites),
+            "YellowDeath continuations")
+    for name, line in actual:
+        site = death_sites[f"{name}:{line}"]
+        require(f'YellowDeath({site["cause"]});' in lines(files[name])[line-1]
+                and site["VERIFIED"], f"Death cause at {name}:{line}")
+
+    # Each choice must unwind to the next call, never restart an active list.
+    fight = defaultdict(set)
+    feet = set()
+    stacks = list(paths("YellowDeath"))
+    require(len(stacks) == 52, "Review changed DoAntSim to YellowDeath paths")
+    for stack in stacks:
+        caller, line = stack[-1]
+        site = death_sites[f"{caller}:{line}"]
+        phase = dict(outgoing["DoAntSim"])[stack[0][1]]
+        if caller == "FootFall":
+            name, number = stack[-2]
+            feet.add(f"{name}:{number}")
+        if caller == "YellowFight":
+            require(site["next"] == "combat", "Missing combat dispatch")
+            name, number = stack[-2]
+            fight[phase].add(f"{name}:{number}")
+            site = contract["combat"][phase]
+        following = yard if phase == "DoSimYard" else calls_after("DoAntSim", stack[0][1])
+        require(site["next"] == following[0], f"Wrong return phase for {stack}")
+        if phase in ("DoAntSimA", "DoAntSimB", "DoAntSimR"):
+            live = ["Tindex", "return_variant"]
+        elif caller == "DoAntLions":
+            live = ["i"]
+        elif caller == "FootFall" and line == 1082:
+            live = ["i", "j", "x", "y", "x2", "y2"]
+        elif caller == "MoveSpider" and line == 342:
+            live = ["x", "y"]
+        else:
+            live = []
+        require(site["live"] == live, f"Wrong suspended operands for {stack}")
+    require(feet == set(contract["foot_returns"]), "FootFall parents")
+    require(fight == {name: set(row["calls"]) for name, row in contract["combat"].items()},
+            "YellowFight parents")
+
+    # The loiter cases in both nests share DoRand with other modes. Identify
+    # them by the dispatch site, not by reading M after the fight.
+    for phase in ("DoAntSimA", "DoAntSimB", "DoAntSimR"):
+        variants = contract["combat"][phase]["variants"]
+        actual = set()
+        for tag in variants:
+            caller, numbers = tag.split(":")
+            actual.update((caller, int(n)) for n in numbers.split(","))
+        if phase == "DoAntSimA":
+            expected = {(caller, n) for caller in ("DoRepoLoit", "DoRepoExit")
+                        for n, callee in outgoing[caller] if callee in ("DoRandAntAA", "DoToNestAnt")}
+        else:
+            caller = "DoNestAnt" + phase[-1]
+            expected = {(caller, n) for n, callee in outgoing[caller]
+                        if callee == "DoRand" + phase[-1]
+                        and "FlyAway" in lines(files[caller])[n]}
+        require(actual == expected and expected, "Missing reproductive return in " + phase)
 
 
 def check_absences(registry, rows, saved):
@@ -328,6 +434,22 @@ def check_witnesses(suite):
                 and yard["black_populations"][8][6] == 7 and frame["game"]["patch_transfer"] == 0
                 and frame["clocks"]["cycle"] == cycle and frame["clocks"]["game_time"] == step,
                 "Transfer latch at step " + str(step))
+    before, after = relocation[44], relocation[45]
+    old = before["creatures"]["ant_lions"]
+    new = after["creatures"]["ant_lions"]
+    require((old["limit"], old["x"][1], old["y"][1], old["mode"][1]) == (2, 56, 29, 0)
+            and before["world"]["life"]["surface"][56][29] == 255
+            and (new["limit"], new["x"][1], new["y"][1]) == (4, 43, 19)
+            and (new["scratch"][1], new["mode"][1], new["phase"][1]) == (50, 1, 1)
+            and after["world"]["terrain"]["surface"][43][19] == 0x39,
+            "DoAntLions must stamp the regenerated slot at the old index")
+    player = after["player"]
+    egg = after["ants"]["black_nest"][2]
+    require(after["creatures"]["spider"]["scan_phase"] == 1
+            and (player["plane"], player["health"]) == (2, 99)
+            and (egg["x"], egg["y"], egg["egg_age"]) == (player["x"], player["y"], 1)
+            and after["world"]["life"]["black_nest"][player["x"]][player["y"]] == 255,
+            "Pending spider, queen and player work on the cycle-zero patch")
     frames = original_frames(suite, "brood-carry", {91, 92, 93, 95, 96, 97, 137})
     for plane, step, x, y, color in (("red_nest", 92, 40, 11, "red"),
                                       ("black_nest", 96, 35, 9, "black")):

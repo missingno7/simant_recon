@@ -1375,6 +1375,9 @@ def contracts_topic(data):
     add("cross_version_comparison", "evidence/semantic/windows/differences.json")
     add("mac_comparison", "evidence/semantic/mac/differences.json")
     add("unknowns", "evidence/semantic/unknowns/findings.json")
+    add("death-continuation", portable_state.REGISTRY.relative_to(ROOT).as_posix(),
+        next(row for row in read_json(portable_state.REGISTRY)["objects"]
+             if row["id"] == "death-continuation"))
     add("adjacency_classification", "evidence/semantic/adjacency/classification.json")
     add("declaration_behaviour", "evidence/semantic/declarations/behaviour.json")
     edges = [{"registry": path, **row} for path in EDGE_REGISTRIES

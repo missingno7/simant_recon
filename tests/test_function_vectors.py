@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from function_vector_consumer import audit_draws, check
+from function_vector_consumer import audit_draws, check, unpack
 from oracle import vectors
 from oracle.vector_blocks import Coverage
 from oracle.vector_cases import Spec, random_cases
@@ -211,6 +211,103 @@ class Original(unittest.TestCase):
         for bits in range(1, 9):
             name = f"SRand{1 << bits}"
             self.assertEqual(len(env.coverage.hits[name]), len(env.coverage.graphs[name][1]))
+
+    @unittest.skipUnless(os.environ.get("SIMANT_VECTOR_CAPTURE"), "set SIMANT_VECTOR_CAPTURE for live state")
+    def test_red_initiator(self):
+        env = self.environment(EXPORT, Path(os.environ["SIMANT_VECTOR_CAPTURE"]), 1)
+        cases = {}
+        direct = {name: set() for name in ("MakeRedInitiator", "GetNewRedTask", "GetRedBestDirs",
+                                          "DoRedInitiator")}
+        for spec in vectors.branches.red_initiator():
+            case = env.run(spec)
+            self.assertTrue(case["portable"], spec.label)
+            audit_draws(spec.name, case)
+            self.assertNotIn(spec.label, cases)
+            cases[spec.label] = case
+            if spec.name in direct:
+                direct[spec.name].update(case["blocks"][spec.name])
+        for name, hits in direct.items():
+            self.assertEqual(hits, set(range(len(env.coverage.graphs[name][1]))), name)
+
+        def writes(label):
+            case = cases[label]
+            return {(name, i): v for (name, i, _), v in
+                    unpack(case["post"] + case["unchanged_writes"]).items()}
+
+        def draws(label):
+            return [(d["primitive"], d.get("range"), d["result"]) for d in cases[label]["draws"]]
+
+        # Include unchanged stores. Even a redundant Life or counter write matters.
+        for label in ("below-thirty", "no-red"):
+            self.assertEqual(writes(label), {("NextFeed", 2): 0, ("NextFeed", 3): 0})
+        for label in ("last-red-carrier", "fight-survivor", "egg", "queen-tail-slot", "slot-zero"):
+            i = int(label != "slot-zero")
+            self.assertEqual(writes(label), {("AlistT", i): 0xb0, ("AlistM", i): 19, ("AlistS", i): 0,
+                                             ("NextFeed", 2): 1, ("NextFeed", 3): 0, ("RedTask", 0): 0})
+            self.assertEqual(draws(label), [])
+            self.assertEqual(cases[label]["effects"], [])
+        self.assertIn("MakeRedInitiator", cases["already-counted-0"]["executed"])
+        self.assertNotIn("MakeRedInitiator", cases["already-counted-1"]["executed"])
+        self.assertNotIn(("TemRModePop", 19), writes("lost-before-tally"))
+        self.assertEqual(writes("lost-before-tally")["BAntsExpired", 0], 1)
+        self.assertEqual(writes("lost-after-tally")["TemRModePop", 19], 1)
+        self.assertEqual(writes("lost-after-tally")["AlistT", 0], 0)
+        self.assertIn("DoRedInitiator", cases["imported-black-19"]["executed"])
+        self.assertEqual(writes("imported-black-19")["TemBModePop", 19], 1)
+        self.assertNotIn(("TemRModePop", 19), writes("imported-black-19"))
+
+        gates = [("SRand1", 32, 2), ("SRand1", 10, 4)]
+        for label, x, y, count, rolls in (("underground", 26, 19, 4, 0), ("x-equal", 30, 24, 2, 1),
+                                          ("recruits-equal", 30, 36, 0, 2), ("lower-edge", 30, 20, 1, 2),
+                                          ("upper-edge", 30, 40, 2, 1)):
+            w = writes(label)
+            self.assertEqual(draws(label), gates[:rolls])
+            self.assertEqual((w["RedTask", 0], w["RedDestX", 0], w["RedDestY", 0]), (1, x, y))
+            self.assertEqual(w["AlistM", 0], 0)
+            self.assertEqual({i for name, i in w if name == "AlistS"}, set(range(5 - count, 5)))
+        for label, count in (("one-recruit", 1), ("pursuit", 5), ("short-roster", 5)):
+            w = writes(label)
+            self.assertEqual(w["RedTask", 0], 2)
+            self.assertFalse(any(name.startswith("RedDest") for name, _ in w))
+            self.assertEqual({i for name, i in w if name == "AlistM" and w[name, i] == 6},
+                             set(range(5 - count, 5)))
+        for label, direction in (("at-goal", -1), ("imported-distance-wrap", -1), ("blocked", -2),
+                                 ("yard-limit", 2), ("house-limit", 2), ("house-wall", -2),
+                                 ("occupied", 2), ("clear-beats-nearer", 1), ("fallback-bars-worse", 2),
+                                 ("first-equal", 1), ("clear-improves", 2)):
+            self.assertEqual(cases[label]["return"], direction, label)
+            self.assertFalse(writes(label) or draws(label))
+
+        self.assertEqual(draws("new-pursuit-old-goal"), gates)
+        self.assertEqual(draws("new-pursuit-immediate-retry"),
+                         [("SRand1", 32, 10), ("SRand1", 10, 0), ("SRand1", 10, 0)])
+        self.assertEqual(writes("new-pursuit-immediate-retry")["RedTask", 0], 0)
+        for label, dx, dy, direction in (("new-pursuit-old-goal", 1, 0, 2), ("refresh-pursuit", 1, 1, 3),
+                                         ("retain-underground", 1, 0, 2), ("new-food-step", 0, 1, 4),
+                                         ("cross-food", 1, 0, 2), ("cross-hole", 1, 0, 2),
+                                         ("imported-task", 1, 0, 2)):
+            w = writes(label)
+            self.assertEqual((w["RedLocX", 0], w["RedLocY", 0], w["RedPlane", 0]), (20, 20, 1))
+            self.assertEqual((w["AlistX", 0], w["AlistY", 0]), (20 + dx, 20 + dy))
+            self.assertEqual(w["LifeA", 1300], 0)
+            self.assertEqual(w["LifeA", 1300 + dx * 64 + dy], 0xb0 | direction)
+            self.assertFalse({"MapA", "FoodA", "AlistM"} & {name for name, _ in w})
+        self.assertEqual(writes("at-goal-retry")["RedTask", 0], 0)
+        self.assertNotIn(("RedTask", 0), writes("blocked-keep"))
+        self.assertEqual(writes("blocked-keep")["LifeA", 1300], 0xb0)
+        self.assertEqual(draws("red-turn"), [("SRand8", None, 2)])
+        self.assertEqual(writes("red-turn")["LifeA", 1300], 0xb3)
+        self.assertEqual(writes("black-stall"), {("RedLocX", 0): 20, ("RedLocY", 0): 20, ("RedPlane", 0): 1})
+
+        self.assertEqual(writes("player-wins")["RedLost", 0], 1)
+        self.assertEqual(draws("queen-tail"), [("SRand4", None, 2)])
+        self.assertEqual(writes("queen-tail")["RAntsKilled", 0], 1)
+        self.assertEqual(writes("player-drops-food")["FoodA", 0], 1)
+        for label, notice in (("enemy-notice", 0x2730), ("events-off", None), ("imported-attack-flag", 0x272e)):
+            self.assertEqual(draws(label), [("RRand", 10, 8), ("SRand4", None, 2), ("SRand1", 5, 4)])
+            self.assertEqual(writes(label)["LifeA", 1300], 0xb0)
+            self.assertEqual([e["arguments"] for e in cases[label]["effects"] if e["callee"] == "PictStrnDialog"],
+                             [[0x23c4, notice, 1]] if notice else [])
 
     @unittest.skipUnless(os.environ.get("SIMANT_VECTOR_CAPTURE"), "set SIMANT_VECTOR_CAPTURE for live state")
     def test_controlled_platform_values(self):
