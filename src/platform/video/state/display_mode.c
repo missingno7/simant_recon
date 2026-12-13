@@ -14,4 +14,4 @@
 /*
  * Display-driver mode used to choose raster and tile formats.
  */
-char near gfx_display_mode = -1;
+char near displayType = -1;

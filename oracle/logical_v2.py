@@ -58,7 +58,7 @@ def cheat_rows():
     catalogue = json.loads((ROOT / "evidence/semantic/commands/catalogue.json").read_text())
     return {entry["id"].removeprefix("cheat."): int(match[1])
             for entry in catalogue["commands"] if entry["id"].startswith("cheat.")
-            if (match := re.search(r"cheat_code_table row (\d+);", entry["availability"]["rule"]))}
+            if (match := re.search(r"Cheats row (\d+);", entry["availability"]["rule"]))}
 
 
 def code(cmd, constants):
@@ -325,7 +325,7 @@ def bind(scenario, memory, base, image, build_report, cited_sites=()):
                 "BlackWon", "IsGameOver", "HouseColonies", "ForSaleState", "ColonyTotalRed",
                 "YMapPopB", "LayDownQueenMode", "modeVerts", "modeLevels",
                 "casteLevels", "ExpSubStates", "MeWarnHealth", "BlkWarnHealth", "cheat_key_count",
-                "cheat_code_table", "Starg", "StargLife", "SMode", "MeSMode", "SuserX", "SuserY"):
+                "Cheats", "Starg", "StargLife", "SMode", "MeSMode", "SuserX", "SuserY"):
         if key not in extra:
             extra[key] = base + addresses[key]
     rows = ["LOGICAL " + " ".join(map(str, scenario["seeds"]["startup_ticks"]))]

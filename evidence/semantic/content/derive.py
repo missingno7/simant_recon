@@ -674,7 +674,7 @@ def pictures(items):
     items["yard.strategic_background"] = dict(role="Wide colour strategic and graphic views, stacked strips",
         records=[key(H, 2, i, frame=i-7020) for i in range(7020, 7023)],
         consumers=refs(("win_DrawYardWindow", "0x1b6c")))
-    items["startup.splash"] = dict(role="Pre-menu startup picture", mapping=dict(byMode="g_610C[gfx_display_mode]",
+    items["startup.splash"] = dict(role="Pre-menu startup picture", mapping=dict(byMode="g_610C[displayType]",
         absentModes=[2, 3, 4, 5, 7]), records=[key(H, 2, 28000, mode=0), key(H, 2, 28003, mode=8)],
         consumers=refs(("IBMInitStuff", "g_610C")))
 

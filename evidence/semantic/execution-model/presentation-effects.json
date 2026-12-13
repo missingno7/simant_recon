@@ -331,12 +331,12 @@
         {
           "file": "src/ui/edit_view.c",
           "line": 1066,
-          "anchor": "if (TickCount() > edit_message_deadline)"
+          "anchor": "if (TickCount() > editMessageRemoveTime)"
         },
         {
           "file": "src/ui/edit_view.c",
           "line": 1111,
-          "anchor": "edit_message_dirty = 0;"
+          "anchor": "editForce = 0;"
         },
         {
           "file": "src/ui/ribbon_messages.c",
@@ -346,12 +346,12 @@
         {
           "file": "src/ui/map_window.c",
           "line": 583,
-          "anchor": "if (TickCount() > map_message_deadline)"
+          "anchor": "if (TickCount() > mapMessageRemoveTime)"
         },
         {
           "file": "src/ui/yard_window.c",
           "line": 188,
-          "anchor": "if (TickCount() > map_message_deadline)"
+          "anchor": "if (TickCount() > mapMessageRemoveTime)"
         },
         {
           "file": "src/ui/yard_window.c",
@@ -617,7 +617,7 @@
     },
     {
       "id": "in-step-sound-rng",
-      "summary": "DoWater draws S for rain sound once per eligible raining update. MoveSpider has a feeding-sound coin and randomized argument plus periodic burp coin, advancing S and SpidBurpCnt. DoAntLions draws SRand8 for a call into empty DOS snd_antlion_effect_noop. Experiment wall/kill effects evaluate randomized sound argument even though the DOS myBeginSound body queues only the sound id.",
+      "summary": "DoWater draws S for rain sound once per eligible raining update. MoveSpider has a feeding-sound coin and randomized argument plus periodic burp coin, advancing S and SpidBurpCnt. DoAntLions draws SRand8 for a call into empty DOS myBeginSoundSection. Experiment wall/kill effects evaluate randomized sound argument even though the DOS myBeginSound body queues only the sound id.",
       "dependencies": "Simulation branch or explicit Experimental command. The spider burp coin additionally depends on OptionStates[5]. No actual audio completion or pixel draw needed for these draws.",
       "ordinary_play": "Rain/spider/antlion in ordinary gameplay. Wall and kill sound argument draws in Experimental actions.",
       "disposition": "owner decision",
@@ -646,7 +646,7 @@
         {
           "file": "src/sound/game_interface.c",
           "line": 138,
-          "anchor": "void far snd_antlion_effect_noop(void)"
+          "anchor": "void far myBeginSoundSection(void)"
         },
         {
           "file": "src/sound/game_interface.c",
@@ -955,7 +955,7 @@
     },
     {
       "id": "ribbon-aliases",
-      "summary": "edit viewport uses editMessage/edit_message_deadline/edit_message_dirty locals for DGROUP:19C6/19CA/19CE, also referenced as editMessage/edit_message_deadline/edit_message_dirty through far selectors. They represent one DOS ribbon.",
+      "summary": "edit viewport uses editMessage/editMessageRemoveTime/editForce locals for DGROUP:19C6/19CA/19CE, also referenced as editMessage/editMessageRemoveTime/editForce through far selectors. They represent one DOS ribbon.",
       "citations": [
         {
           "file": "src/ui/edit_view.c",
@@ -965,12 +965,12 @@
         {
           "file": "src/ui/edit_view.c",
           "line": 51,
-          "anchor": "long edit_message_deadline = 0;"
+          "anchor": "long editMessageRemoveTime = 0;"
         },
         {
           "file": "src/ui/ribbon_messages.c",
           "line": 60,
-          "anchor": "edit_message_deadline = TickCount() +"
+          "anchor": "editMessageRemoveTime = TickCount() +"
         }
       ]
     }

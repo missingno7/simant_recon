@@ -58,7 +58,7 @@ def check(doc):
 
             callbacks = {"res_load_firm_object": b.Callback(2, load),
                          "db_UnhookObject": b.Callback(2, lambda vm, args: None)}
-            setup = [byte("gfx_display_mode", 2), (ds + 0x19d0, b.words(0)),
+            setup = [byte("displayType", 2), (ds + 0x19d0, b.words(0)),
                      (ds + 0x1a2e, b.words(-1))]
             for handle in ("edit_terrain_tiles_handle", "edit_life_tiles_handle", "edit_life_alt_tiles_handle"):
                 setup.append((address(handle), b.words(0, 0)))
@@ -88,7 +88,7 @@ def check(doc):
         ("mem_Unlock", 2, None), ("ems_save_handle_map", 1, None), ("ems_restore_handle_map", 1, None),
         ("ems_map_multiple_pages", 4, None), ("_fmemcpy", 5, None), ("db_PurgeObject", 2, None))}
     for mode in (0, 8):
-        loader.run(b.Case("stage EMS", writes=writes + [byte("gfx_display_mode", mode)],
+        loader.run(b.Case("stage EMS", writes=writes + [byte("displayType", mode)],
                           callbacks=callbacks, return_kind="void"))
         for fn, expected in (
             ("res_load_with_alloc_type", [[items["life." + family]["mapping"]["emsBase"] + i, 9, 1]
@@ -123,8 +123,8 @@ def check(doc):
                         tile = (scent >> 4) + ground["bias"]
                 label = f"DoCalcTile {plane=} {terrain=} {life=} {layer=} {scent=}"
                 vm.run(b.Case(label, args=[0, 0], writes=writes, return_kind="void"))
-                equal(label, (vm.read(address("edit_current_terrain_tile"), 1)[0],
-                              vm.word(address("edit_current_life_tile"))), (tile, raw))
+                equal(label, (vm.read(address("grndTile"), 1)[0],
+                              vm.word(address("lifeTile"))), (tile, raw))
                 calls += 1
 
             for value in range(256):
@@ -163,9 +163,9 @@ def check(doc):
                     else f"gfx_{driver}_{operation}_life_tile")
             callbacks = {name: b.Callback((4 if ems else 5) + (0 if "compose" in entry else 2),
                                           lambda vm, args: seen.append(tuple(args)))}
-            setup = [word("edit_tile_renderer_kind", kind), byte("gfx_display_mode", mode),
+            setup = [word("edit_tile_renderer_kind", kind), byte("displayType", mode),
                      (address("edit_terrain_tiles_handle"), b.words(8, 0x8100)),
-                     byte("edit_current_terrain_tile", 0), (ds + 0x19d0, b.words(int(ems))),
+                     byte("grndTile", 0), (ds + 0x19d0, b.words(int(ems))),
                      (address("ems_page_frame_pointer"), b.words(0, 0x8400)),
                      (address("edit_life_tiles_handle"), b.words(0, 0x8100)),
                      (address("edit_life_alt_tiles_handle"), b.words(4, 0x8100)),
@@ -175,9 +175,9 @@ def check(doc):
                 seen.clear()
                 label = f"{entry} {raw=} {driver}"
                 vm.run(b.Case(label, args=[] if "compose" in entry else [0, 0], callbacks=callbacks,
-                              writes=setup + [word("edit_current_life_tile", raw),
-                                              byte("edit_current_terrain_tile", raw & 255)], return_kind="void"))
-                equal(label, vm.word(address("edit_current_life_tile")), n)
+                              writes=setup + [word("lifeTile", raw),
+                                              byte("grndTile", raw & 255)], return_kind="void"))
+                equal(label, vm.word(address("lifeTile")), n)
                 tile = raw & 255
                 seg = 0x8300 if family == "surface" else 0x8200
                 planar = ((((tile & 63) - 128) << 7) & 65535, tile >> 6)
@@ -203,7 +203,7 @@ def check(doc):
                                       ("B", "CTabR", "BLACK_NEST"), ("R", "CTabR", "RED_NEST"),
                                       (None, None, "ALARM_SCENT")):
             view = map_data["modes"]["MAP_MODE_" + selector]
-            writes = [byte("gfx_display_mode", mode), word("MapMode", view),
+            writes = [byte("displayType", mode), word("MapMode", view),
                       (ds + 0x2992, b.words(view, 0))]
             args = []
             if suffix:
@@ -344,7 +344,7 @@ def check_sprites(doc, b, machine, word, address, ds):
         vm = machine(entry)
         callbacks = {"win_DrawBitMap": b.Callback(0, lambda vm, args: draws.append(args[0]), register_args=("bx",))}
         for width in (320, 640):
-            setup = [word("gfx_screen_width_pixels", width), (address("map_generated_buffer_handle"), bytes(4))]
+            setup = [word("gfx_screen_width_pixels", width), (address("lastMapMapBuf"), bytes(4))]
             for i in range(24 if entry == "DrawMapFoot" else 8):
                 draws.clear()
                 if entry == "DrawMapFoot":

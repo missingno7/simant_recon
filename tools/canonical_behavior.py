@@ -127,7 +127,7 @@ def domains(count, seed, full):
 
 MUTATIONS = {
     'DoCalcTile': ('if (v > 0x10)', 'if (v >= 0x10)'),
-    'edit_redraw_changed_tile': ('if (edit_current_life_tile)\n            edit_draw_life_and_ground_tile', 'if (!edit_current_life_tile)\n            edit_draw_life_and_ground_tile'),
+    'edit_redraw_changed_tile': ('if (lifeTile)\n            edit_draw_life_and_ground_tile', 'if (!lifeTile)\n            edit_draw_life_and_ground_tile'),
     'DrawBalloons': ('wpix = tileWidth * wt;', 'wpix = tileWidth * wt + 1;'),
     'SpiderScan': ('DeadAntHere(x, y, life & 0x80);', '/* negative control: omit corpse */;'),
     'LessonDone': ('case 3:\n        if (TilesDugB > TimeTemp && MeMoveMe == 0)',

@@ -174,7 +174,7 @@ void far processEdit(struct Event far *ePtr)
 }
 
 extern void far myBeginSound(int a, int b, int c);
-extern char near gfx_display_mode;
+extern char near displayType;
 extern void far clip_Push(void);
 extern int _fastcall win_IsWinOpen(int win);
 extern void far clip_SetWin(int win);
@@ -188,7 +188,7 @@ extern void far clip_SubInclude(struct Rect far *rect);
 extern int far mapXsize;
 extern struct Rect far map_viewport_rect;
 extern int far mapYsize;
-extern int far map_yard_redraw_pending;
+extern int far mapForce;
 extern void far clip_Pop(void);
 
 /*
@@ -206,7 +206,7 @@ void far DoLaserFire(int x1, int y1, int x2, int y2)
 
     myBeginSound(SND_LASER, 0x8265, 0x3f);
     if (MapPlane == MAP_PLANE_SURFACE) {
-        if (gfx_display_mode == 2) {
+        if (displayType == 2) {
             x2 = (3 * x2) / 4;
             y2 = (3 * y2) / 4;
             x1 = (3 * x1) / 4;
@@ -241,7 +241,7 @@ void far DoLaserFire(int x1, int y1, int x2, int y2)
             gfx_draw_line_hook(ex, ey, sx, sy, ConvColor(3));
             gfx_draw_line_hook(ex + 1, ey + 1, sx + 1, sy + 1, ConvColor(3));
             gfx_fill_rect_hook(sx, sy, sx + 2, sy + 2, ConvColor(1) | 0x20);
-            map_yard_redraw_pending = 1;
+            mapForce = 1;
         }
         clip_Pop();
     }

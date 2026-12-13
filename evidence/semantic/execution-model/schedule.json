@@ -468,7 +468,7 @@
     },
     {
       "id": "redraw-yard-edit",
-      "summary": "Open yard follows map. WaitedEnough(stamp,72) is evaluated before the mode test. Modes 0/1/2 always take UpdateYard. Mode 3 takes the full draw on interval success and otherwise refreshes the message area. Open edit then updates view and calls empty edit_post_update_noop.",
+      "summary": "Open yard follows map. WaitedEnough(stamp,72) is evaluated before the mode test. Modes 0/1/2 always take UpdateYard. Mode 3 takes the full draw on interval success and otherwise refreshes the message area. Open edit then updates view and calls empty DrawEdit.",
       "citations": [
         {
           "file": "src/startup/main.c",
@@ -488,7 +488,7 @@
         {
           "file": "src/ui/edit_view.c",
           "line": 768,
-          "anchor": "void far edit_post_update_noop(void)"
+          "anchor": "void far DrawEdit(void)"
         }
       ]
     },
@@ -1959,8 +1959,8 @@
     },
     {
       "variables": [
-        "edit_message_deadline",
-        "map_message_deadline"
+        "editMessageRemoveTime",
+        "mapMessageRemoveTime"
       ],
       "unit": "absolute software ticks",
       "advance_or_owner": "EditMessage computes TickCount+(duration*3)/2 separately for each ribbon or LONG_MAX if duration<0. Edit viewport, map_render_immediate and yard_update_message clear on strict >, setting dirty state for redraw.",
@@ -1968,27 +1968,27 @@
         {
           "file": "src/ui/ribbon_messages.c",
           "line": 60,
-          "anchor": "edit_message_deadline = TickCount() +"
+          "anchor": "editMessageRemoveTime = TickCount() +"
         },
         {
           "file": "src/ui/ribbon_messages.c",
           "line": 68,
-          "anchor": "map_message_deadline = TickCount() +"
+          "anchor": "mapMessageRemoveTime = TickCount() +"
         },
         {
           "file": "src/ui/edit_view.c",
           "line": 1066,
-          "anchor": "if (TickCount() > edit_message_deadline)"
+          "anchor": "if (TickCount() > editMessageRemoveTime)"
         },
         {
           "file": "src/ui/yard_window.c",
           "line": 188,
-          "anchor": "if (TickCount() > map_message_deadline)"
+          "anchor": "if (TickCount() > mapMessageRemoveTime)"
         },
         {
           "file": "src/ui/map_window.c",
           "line": 583,
-          "anchor": "if (TickCount() > map_message_deadline)"
+          "anchor": "if (TickCount() > mapMessageRemoveTime)"
         }
       ]
     },

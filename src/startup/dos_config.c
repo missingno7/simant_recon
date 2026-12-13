@@ -16,7 +16,7 @@ static int g_610C[9] = { 0x6d60, 0, 0x6d61, 0x6d62, 0x6d61, 0x6d62, 0, 0x6d62, 0
 void far ReadConfig(void);
 extern void far mem_debug_option_noop();
 extern char near mouse_force_mickey_mode;
-extern char near gfx_display_mode;
+extern char near displayType;
 extern char far * far startup_bad_switch_message;
 extern int far printf(char far *fmt, ...);
 extern void far exit(int code);
@@ -91,31 +91,31 @@ void far IBMInitStuff(int argc, char far * far *argv)
         case 'd':
             switch (v) {
             case '2':
-                gfx_display_mode = 6;
+                displayType = 6;
                 break;
             case '?':
-                gfx_display_mode = -1;
+                displayType = -1;
                 break;
             case 'E':
-                gfx_display_mode = 0;
+                displayType = 0;
                 break;
             case 'H':
-                gfx_display_mode = 3;
+                displayType = 3;
                 break;
             case 'M':
-                gfx_display_mode = 5;
+                displayType = 5;
                 break;
             case 'T':
-                gfx_display_mode = 2;
+                displayType = 2;
                 break;
             case 'V':
-                gfx_display_mode = 8;
+                displayType = 8;
                 break;
             case 'e':
-                gfx_display_mode = 4;
+                displayType = 4;
                 break;
             case 'm':
-                gfx_display_mode = 7;
+                displayType = 7;
                 break;
             default:
                 printf(startup_bad_switch_message);
@@ -147,15 +147,15 @@ void far IBMInitStuff(int argc, char far * far *argv)
         db_SetDataBase("language");
     }
     db_SetDataBase("shared");
-    switch (gfx_display_mode) {
+    switch (displayType) {
     case 2:
     case 4:
         db_SetDataBase("lrshare");
     }
     gfx_select_driver_resources(startup_config_strings);
-    if (gfx_display_mode == 0)
+    if (displayType == 0)
         win_SetPalette(1);
-    else if (gfx_display_mode == 8) {
+    else if (displayType == 8) {
         win_SetPalette(0);
         gfx_set_border_colour(15);
     }
@@ -169,7 +169,7 @@ void far IBMInitStuff(int argc, char far * far *argv)
         win_set_desktop_colours(7, 7);
     }
     (*gfx_fill_rect_hook)(0, 0, gfx_screen_width_pixels, gfx_screen_height_pixels, ConvColor(15));
-    i = g_610C[gfx_display_mode];
+    i = g_610C[displayType];
     gr_BitMapSize(&size, i);
     win_DrawBitMap((gfx_screen_width_pixels - size.x) / 2, (gfx_screen_height_pixels - size.y) / 2, i);
     mem_discard_soft_blocks();
@@ -243,28 +243,28 @@ void far ReadConfig(void)
         close(fd);
         switch (mode) {
         case '?':
-            gfx_display_mode = -1;
+            displayType = -1;
             break;
         case 'E':
-            gfx_display_mode = 0;
+            displayType = 0;
             break;
         case 'H':
-            gfx_display_mode = 3;
+            displayType = 3;
             break;
         case 'M':
-            gfx_display_mode = 5;
+            displayType = 5;
             break;
         case 'T':
-            gfx_display_mode = 2;
+            displayType = 2;
             break;
         case 'V':
-            gfx_display_mode = 8;
+            displayType = 8;
             break;
         case 'e':
-            gfx_display_mode = 4;
+            displayType = 4;
             break;
         case 'm':
-            gfx_display_mode = 7;
+            displayType = 7;
             break;
         default:
             msg = "Bad 'Display Mode' in configuration file";

@@ -1329,7 +1329,7 @@
           "line": 922,
           "spelling": "MapA",
           "role": "read",
-          "anchor": "edit_current_terrain_tile = MapA[mx][my];"
+          "anchor": "grndTile = MapA[mx][my];"
         },
         {
           "path": "src/ui/experiment_tools.c",
@@ -2226,7 +2226,7 @@
           "line": 939,
           "spelling": "MapB",
           "role": "read",
-          "anchor": "edit_current_terrain_tile = MapB[mx][my] - 0x70;"
+          "anchor": "grndTile = MapB[mx][my] - 0x70;"
         },
         {
           "path": "src/ui/experiment_tools.c",
@@ -2949,7 +2949,7 @@
           "line": 960,
           "spelling": "MapR",
           "role": "read",
-          "anchor": "edit_current_terrain_tile = MapR[mx][my] - 0x70;"
+          "anchor": "grndTile = MapR[mx][my] - 0x70;"
         },
         {
           "path": "src/ui/experiment_tools.c",
@@ -12126,7 +12126,7 @@
           "anchors": [
             "CTab["
           ],
-          "normalized_tokens_sha256": "65cc142ddfa7f98b91562996c8d9f02a9d4da5a21f9564c24603157a09872429"
+          "normalized_tokens_sha256": "302c911157bb17657c5529cd8e32b4e60ea268a5720a7351a122e77d0f68fd26"
         }
       ],
       "unknowns": [
@@ -12195,7 +12195,7 @@
           "anchors": [
             "HTab["
           ],
-          "normalized_tokens_sha256": "65cc142ddfa7f98b91562996c8d9f02a9d4da5a21f9564c24603157a09872429"
+          "normalized_tokens_sha256": "302c911157bb17657c5529cd8e32b4e60ea268a5720a7351a122e77d0f68fd26"
         }
       ],
       "unknowns": [
@@ -12264,7 +12264,7 @@
           "anchors": [
             "CTabR["
           ],
-          "normalized_tokens_sha256": "b6d92951efe4365b850627f1cab5e289304d85a72c9b9af8323be43dec9f676a"
+          "normalized_tokens_sha256": "2c7e197af53270153957ff4aa08531803a6021b4972619668f5c665d40d29919"
         }
       ],
       "unknowns": [
@@ -12333,7 +12333,7 @@
           "anchors": [
             "bw_CTab["
           ],
-          "normalized_tokens_sha256": "65cc142ddfa7f98b91562996c8d9f02a9d4da5a21f9564c24603157a09872429"
+          "normalized_tokens_sha256": "302c911157bb17657c5529cd8e32b4e60ea268a5720a7351a122e77d0f68fd26"
         }
       ],
       "unknowns": [
@@ -12402,7 +12402,7 @@
           "anchors": [
             "bw_HTab["
           ],
-          "normalized_tokens_sha256": "65cc142ddfa7f98b91562996c8d9f02a9d4da5a21f9564c24603157a09872429"
+          "normalized_tokens_sha256": "302c911157bb17657c5529cd8e32b4e60ea268a5720a7351a122e77d0f68fd26"
         }
       ],
       "unknowns": [
@@ -12471,7 +12471,7 @@
           "anchors": [
             "bw_CTabR["
           ],
-          "normalized_tokens_sha256": "b6d92951efe4365b850627f1cab5e289304d85a72c9b9af8323be43dec9f676a"
+          "normalized_tokens_sha256": "2c7e197af53270153957ff4aa08531803a6021b4972619668f5c665d40d29919"
         }
       ],
       "unknowns": [
@@ -12540,7 +12540,7 @@
           "anchors": [
             "LTab["
           ],
-          "normalized_tokens_sha256": "65cc142ddfa7f98b91562996c8d9f02a9d4da5a21f9564c24603157a09872429"
+          "normalized_tokens_sha256": "302c911157bb17657c5529cd8e32b4e60ea268a5720a7351a122e77d0f68fd26"
         }
       ],
       "unknowns": [
@@ -12617,7 +12617,7 @@
           "anchors": [
             "bw_LTab["
           ],
-          "normalized_tokens_sha256": "65cc142ddfa7f98b91562996c8d9f02a9d4da5a21f9564c24603157a09872429"
+          "normalized_tokens_sha256": "302c911157bb17657c5529cd8e32b4e60ea268a5720a7351a122e77d0f68fd26"
         }
       ],
       "unknowns": [
@@ -12686,7 +12686,7 @@
           "anchors": [
             "TERRAINset = set;"
           ],
-          "normalized_tokens_sha256": "b0f5cab2d751317cad5bb6f01d94d4c9e1e22ae461a137717bc7736e3f4de087"
+          "normalized_tokens_sha256": "68bb10168d41b19f1cdcf5a3fcde58c280a7696858cb90806a4a15890090295c"
         },
         {
           "path": "src/ui/edit_view.c",

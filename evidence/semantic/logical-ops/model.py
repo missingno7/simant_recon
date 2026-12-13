@@ -326,18 +326,18 @@ def yard_redraw(out, rng, clock, args):
         s["newMapForce"] = 0
         yard_ribbon(out, rng, clock, [])
         yard_update(out, rng, clock, (s["YardMode"], 1))
-        s["map_yard_redraw_pending"] = s["newMapForce"]
+        s["mapForce"] = s["newMapForce"]
 
 
 def ribbon_message(out, rng, clock, args):
     s = out.state
     text, duration, mode = args
     if mode == 0 and (not s["OptionStates"][4] or s["editMessage"]):
-        if text or s["edit_message_deadline"] != 0x7FFFFFFF:
+        if text or s["editMessageRemoveTime"] != 0x7FFFFFFF:
             return
     for field, deadline, dirty in (
-        ("editMessage", "edit_message_deadline", "edit_message_dirty"),
-        ("mapMessage", "map_message_deadline", "map_yard_redraw_pending"),
+        ("editMessage", "editMessageRemoveTime", "editForce"),
+        ("mapMessage", "mapMessageRemoveTime", "mapForce"),
     ):
         s[deadline] = clock("soft") + duration * 3 // 2 if duration >= 0 else 0x7FFFFFFF
         if s[field] != text:
@@ -346,8 +346,8 @@ def ribbon_message(out, rng, clock, args):
 
 def yard_ribbon(out, rng, clock, args):
     s = out.state
-    if s["mapMessage"] and clock("soft") > s["map_message_deadline"]:
-        s.update(mapMessage=0, map_yard_redraw_pending=1)
+    if s["mapMessage"] and clock("soft") > s["mapMessageRemoveTime"]:
+        s.update(mapMessage=0, mapForce=1)
 
 
 def map_ribbon(out, rng, clock, args):
@@ -356,16 +356,16 @@ def map_ribbon(out, rng, clock, args):
         out.events.append(("map-to-yard",))
         return
     s["newMapForce"] = 0
-    if s["mapMessage"] and clock("soft") > s["map_message_deadline"]:
+    if s["mapMessage"] and clock("soft") > s["mapMessageRemoveTime"]:
         s["mapMessage"] = 0
-    s["map_yard_redraw_pending"] = 0
+    s["mapForce"] = 0
 
 
 def edit_ribbon(out, rng, clock, args):
     s = out.state
-    if s["editMessage"] and clock("soft") > s["edit_message_deadline"]:
+    if s["editMessage"] and clock("soft") > s["editMessageRemoveTime"]:
         s["editMessage"] = 0
-    s["edit_message_dirty"] = 0
+    s["editForce"] = 0
 
 
 def theme(out, rng, clock, args):
@@ -541,7 +541,7 @@ def admit_spider(out, rng, clock, args):
     x, y = s["MapPnt"]
     width, height = s["tileWidth"], s["tileHeight"]
     sx, sy = s["SpidX"], s["SpidY"]
-    if s["gfx_display_mode"] == 2:
+    if s["displayType"] == 2:
         sx, sy = truncdiv(sx * 3, 4), truncdiv(sy * 3, 4)
     if (x * width <= sx <= (x + s["edit_view_columns_tiles"]) * width
             and y * height <= sy <= (y + s["edit_view_rows_tiles"]) * height):

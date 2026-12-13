@@ -165,7 +165,7 @@ def main():
     # frame and the state come from the same deterministic run).
     zoom = camera(probes['zoom'])
     overview = gdb_run(build, executable, out, 'gdb-overview', 'modern-zoom.txt',
-                       ["*(short(*)[4])&map_viewport_rect", 'mapXsize', 'mapYsize', 'map_side_margin_pixels',
+                       ["*(short(*)[4])&map_viewport_rect", 'mapXsize', 'mapYsize', 'just',
                         "'native_windows.c'::n.windows[1].view.left",
                         "'native_windows.c'::n.windows[1].view.top_y",
                         "'native_windows.c'::n.windows[1].strip",

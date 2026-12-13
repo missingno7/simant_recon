@@ -47,7 +47,7 @@ static SimGraphicsStatus draw_planar4(SimGraphicsDriver *graphics,
     /* The admitted S00 planar source supports replace plus the three DOS
      * logic operations selected by f_1B4E's driver-entry callbacks. */
     operation = (uint8_t)gfx_raster_operation;
-    if ((((uint8_t)gfx_display_mode) & 1u) != 0 ||
+    if ((((uint8_t)displayType) & 1u) != 0 ||
         (operation != 0 && operation != 0x08u && operation != 0x10u &&
          operation != 0x18u))
         return SIM_GRAPHICS_UNSUPPORTED_MODE;

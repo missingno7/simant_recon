@@ -41,11 +41,11 @@
       "QueenBalloonIndex", "RFightBalloonIndex", "RMapPnt", "RestBalloonIndex", "YMapPnt", "YardMode",
       "YellowEatPnt", "casteSet", "casteVerts", "caste_knob_center", "editTileRect",
       "edit_object15_rect", "egg_message_index", "hScrollMax", "knobSize", "mapCursorRect", "mapMem",
-      "mapXsize", "mapYsize", "map_side_margin_pixels", "map_viewport_rect", "midi_channel_instruments",
+      "mapXsize", "mapYsize", "just", "map_viewport_rect", "midi_channel_instruments",
       "midi_channel_priorities", "midi_current_track", "midi_header_division", "midi_last_event_ticks",
       "midi_loaded_song_number", "midi_note_transpose", "midi_playback_state", "midi_tick_delay_scale",
       "midi_track_count", "midi_track_event_ticks", "midi_track_offsets", "midi_track_status",
-      "midi_volume_scale", "miniMapCursorRect", "miniMapRect", "minimap_side_margin_pixels",
+      "midi_volume_scale", "miniMapCursorRect", "miniMapRect", "miniJust",
       "minimap_x_scale", "minimap_y_scale", "modeSet", "modeVerts", "mode_knob_center", "multiplier",
       "snd_interface_initialized", "snd_requested_driver_mode", "snd_voice_slots",
       "spider_message_variant", "spider_redraw_tile_top", "triHeight", "triWidth", "triWidthL",
@@ -54,13 +54,13 @@
     "schedule": [
       "BFightBalloonTicks", "BirdDelay", "BoyMsgCnt", "CatDelay", "DogBarkDelay", "EggBalloonTicks",
       "LastThemeTime", "QueenBalloonTicks", "RFightBalloonTicks", "RestBalloonTicks", "SaveGamePaused",
-      "SpidBalloonTicks", "dialog_wait_delay", "edit_message_deadline", "map_message_deadline",
+      "SpidBalloonTicks", "dialog_wait_delay", "editMessageRemoveTime", "mapMessageRemoveTime",
       "midi_service_active", "midi_service_countdown"
     ],
     "pending": [
       "ClearRainFlag", "ColonyUpdateFlag", "WantBFightBalloon", "WantEggBalloon", "WantQueenBalloon",
-      "WantRFightBalloon", "WantRestBalloon", "WantSpiderBalloon", "edit_message_dirty",
-      "map_yard_redraw_pending", "newMapForce", "ui_pending_menu_item"
+      "WantRFightBalloon", "WantRestBalloon", "WantSpiderBalloon", "editForce",
+      "mapForce", "newMapForce", "ui_pending_menu_item"
     ],
     "input": [
       "ExpLastPnt", "ExpSubStates", "GlobalKey", "cheat_key_count", "cheat_key_prefix",
@@ -306,8 +306,8 @@
       "fields": "edit and map deadlines, BoyMsgCnt, spider, queen, egg, rest and fight timers",
       "contract": "Poll only when admitted by the corresponding view and pause gates. Speech can clear a saved flag or consume S.",
       "reads": [
-        ["src/ui/edit_view.c", 1066, "TickCount() > edit_message_deadline"],
-        ["src/ui/map_window.c", 583, "TickCount() > map_message_deadline"],
+        ["src/ui/edit_view.c", 1066, "TickCount() > editMessageRemoveTime"],
+        ["src/ui/map_window.c", 583, "TickCount() > mapMessageRemoveTime"],
         ["src/ui/yard_window.c", 359, "MacTickCount() > BoyMsgCnt"],
         ["src/ui/edit_view.c", 1378, "SpidBalloonTicks < TickCount()"],
         ["src/ui/edit_view.c", 2095, "QueenBalloonTicks < TickCount()"],
@@ -424,9 +424,9 @@
       "fields": "terrain and life tile uploads, edit tile comparison arrays, minimap generated buffers and scanline, fonts, packed image scratch, cursor save-under",
       "contract": "Rebuild by resource identity and invalidation. Tile equality suppresses redraw, so a fresh renderer must preserve the logical admissions independently of its pixels.",
       "reads": [
-        ["src/ui/edit_view.c", 1011, "edit_cached_life_tiles[0][i] != edit_current_life_tile"],
+        ["src/ui/edit_view.c", 1011, "edit_cached_life_tiles[0][i] != lifeTile"],
         ["src/ui/edit_view.c", 428, "*edit_terrain_tiles_handle +"],
-        ["src/ui/map_window.c", 347, "mem_Lock(map_generated_buffer_handle)"],
+        ["src/ui/map_window.c", 347, "mem_Lock(lastMapMapBuf)"],
         ["src/graphics/screen_rects.c", 359, "buf = (int far *)mem_Lock(h)"],
         ["src/graphics/balloons.c", 83, "font_StringWidth(lines[i], curFontPtr)"]
       ]
@@ -639,7 +639,7 @@
         ["src/memory/ralloc.c", 606, "end = emsOnly ? mem_ems_boundary_segment : s_8C70"],
         ["src/memory/ralloc.c", 63, "h = s_2F46 - i - 1"],
         ["src/memory/ralloc.c", 1205, "if (HDR(h)->lock > 100)"],
-        ["src/resources/object_cache.c", 268, "age = mem_handle_age_delta(hp->h)"]
+        ["src/resources/object_cache.c", 268, "age = RallocAge(hp->h)"]
       ]
     },
     {

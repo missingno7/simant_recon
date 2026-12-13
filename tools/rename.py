@@ -490,6 +490,53 @@ def json_bytes(value, indent=2):
     return (json.dumps(value, indent=indent) + '\n').encode('utf8')
 
 
+def carry_classification_reviews(raw, edits, mapping, objmap):
+    """Replay the approved substitutions on pinned originals. Never infer a rename
+    from a diff or advance a review on the strength of matching machine code."""
+    doc = json.loads(raw)
+    if doc.get('schema') != 'simant-semantic-overrides-v1':
+        raise RenameError('unrecognized classification overrides')
+    refused = set()
+    carried = 0
+    references_changed = False
+    hashes = {}
+    for path, (before, after) in edits.items():
+        asm = Path(path).suffix.lower() in ('.asm', '.inc')
+        names = {**mapping, **objmap} if asm else mapping
+        expected = replace_tokens(before.decode('latin1'), names, 'asm' if asm else 'c')
+        if expected.encode('latin1') != after:
+            refused.add(path)
+        hashes[path] = canonical.sha(before), canonical.sha(after)
+    for section in ('functions', 'data'):
+        for row in doc[section].values():
+            # The rationale cites identifiers in the current source. Apply the
+            # same reference rules as for comments, leaving prose intact.
+            if row.get('reason'):
+                reason = comment(row['reason'], mapping)
+                references_changed |= reason != row['reason']
+                row['reason'] = reason
+            pin = row.get('review_source')
+            if not pin or pin['path'] not in edits:
+                continue
+            path = pin['path']
+            prior, current = hashes[path]
+            if pin['sha256'] != prior:
+                refused.add(path)
+            if prior != current:
+                pin['sha256'] = current
+                carried += 1
+    if refused:
+        raise RenameError('classification files requiring manual review: ' + ', '.join(sorted(refused)))
+    # Function keys are stable DOS addresses. Data keys follow the primary name.
+    data = {mapping.get(key, key): row for key, row in doc['data'].items()}
+    if len(data) != len(doc['data']):
+        raise RenameError('classification data rename collides with an existing review')
+    if not carried and not references_changed and data == doc['data']:
+        return raw, 0
+    doc['data'] = data
+    return json_bytes(doc), carried
+
+
 class RenameError(ValueError):
     pass
 
@@ -1278,6 +1325,16 @@ class Session:
             changes[items[key]['source']] = raw
             if self.items[key]['source'] != items[key]['source']:
                 changes[self.items[key]['source']] = None
+        if mapping and not paths:
+            rel = 'evidence/semantic/classification-overrides.json'
+            original = self.read(rel, optional=True)
+            if original is not None:
+                edits = {path: (self.sources[path][0], raw) for path, raw in changes.items()
+                         if path in self.sources and self.sources[path][0] != raw}
+                updated, count = carry_classification_reviews(original, edits, mapping, self.object_mapping(mapping))
+                if updated != original:
+                    changes[rel] = updated
+                    print(f'  Classification reviews carried: {count}', flush=True)
         receipts = {}
         def review(rel):
             if rel not in receipts:

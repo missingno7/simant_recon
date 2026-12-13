@@ -18,7 +18,7 @@ extern void (far * near gfx_draw_line_raw_hook)(int, int, int, int, int);
 extern int far gfx_clip_right_pixels;
 extern int far gfx_clip_left_pixels;
 extern void (far * near gfx_put_image_raw_hook)(int, int, char far *, int, int);
-extern char near gfx_display_mode;
+extern char near displayType;
 extern void (far * near gfx_put_picture_raw_hook)(int, int, char far *, int, int);
 
 /*
@@ -303,7 +303,7 @@ void far clip_blit_planar(char far *port, int x, int y, char far *bits, int widt
     struct Rect pieces[10];
 
     rowbytes = (width + 7) / 8;
-    if ((gfx_display_mode & 1) == 0)
+    if ((displayType & 1) == 0)
         rowbytes <<= 2;
     r.left = x;
     r.right = x + width;

@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "evidence/semantic/audio/model.json"
 INTERFACE = {
     "myBeginSong", "myBeginSound", "myBeginSoundReverse", "mySoundIsDone", "mySongIsDone",
-    "snd_cheat_request_noop", "snd_yellow_ant_hook_noop", "snd_antlion_effect_noop",
-    "snd_init_driver_once", "snd_start_effect_one_if_music", "snd_log_music_init", "snd_log_beep",
+    "myBeginSoundList", "myServiceSong", "myBeginSoundSection",
+    "snd_Install", "snd_start_effect_one_if_music", "MusicInit", "snd_log_beep",
     "StopSong", "snd_service_pending", "snd_shutdown_device_channels", "TryAntTheme", "MakeBark",
 }
 PATTERN = re.compile(r"\b(?:" + "|".join(sorted(INTERFACE)) + r")\b")

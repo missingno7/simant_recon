@@ -178,7 +178,7 @@ def yard(run):
         {**stubs("ConvColor"), "GRectFill": b.Callback(3, rectangle)})
     require(bars[-1] == (378, 40), bars)
     # Drive the actual fourth key of cheat 19 using the oracle's own table.
-    code = m.read(addr("cheat_code_table") + 19 * 4, 4)
+    code = m.read(addr("Cheats") + 19 * 4, 4)
     m, _ = run("CheatKeys", {"cheat_key_prefix": code[:3], "cheat_key_count": 3,
                              "YMapPopR": board, "YMapPopB": bytes(192), "simulation_lfsr_state": 1},
                [~code[3] & 255], stubs("WinPrintf myBeginSound UpdateEverything"))
@@ -313,7 +313,7 @@ def options(run):
                 if slot == 1:
                     ticks = iter(range(0, 2000, 10))
                     _, out = run("AnimYellowFight", {"OptionStates": state}, [1, 32, 32, 0, 16, 1], {
-                        **stubs("SetMyLife DoEditUpdateDraw snd_yellow_ant_hook_noop mySongIsDone "
+                        **stubs("SetMyLife DoEditUpdateDraw myServiceSong mySongIsDone "
                                 "MoveMyLife ClearMyLife"),
                         "win_IsWinInFront": b.Callback(0, lambda m, a: 1),
                         "MacTickCount": b.Callback(0, lambda m, a: (next(ticks), 0))})

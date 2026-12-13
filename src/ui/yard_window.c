@@ -172,8 +172,8 @@ void far EraseYardCursor(void)
 
 extern long far mapMessage;
 extern long far TickCount(void);
-extern long far map_message_deadline;
-extern int far map_yard_redraw_pending;
+extern long far mapMessageRemoveTime;
+extern int far mapForce;
 extern void _fastcall win_SetColorNum(int color);
 extern struct Rect far map_viewport_rect;
 extern void far ui_draw_centered_clipped_text(long msg, struct Rect far *rect, int y);
@@ -185,9 +185,9 @@ extern void far ui_draw_centered_clipped_text(long msg, struct Rect far *rect, i
 void far yard_update_message(void)
 {
     if (mapMessage) {
-        if (TickCount() > map_message_deadline) {
+        if (TickCount() > mapMessageRemoveTime) {
             if (mapMessage)
-                map_yard_redraw_pending = 1;
+                mapForce = 1;
             mapMessage = 0;
         } else {
             win_SetColorNum(3);
@@ -217,7 +217,7 @@ void far yard_draw_content_totals(void)
 }
 
 extern int near gfx_screen_width_pixels;
-extern char near gfx_display_mode;
+extern char near displayType;
 extern void _fastcall win_DrawObjectNum(int objNum);
 extern void _fastcall win_GetObjRect(int obj, struct Rect far *rect);
 extern int _fastcall win_DrawBitMap(int x, int y, int id);
@@ -238,8 +238,8 @@ void far win_DrawYardWindow(int flags)
     if (flags & 1) {
         EraseYardCursor();
         if (YardMode > YARD_VIEW_HOUSE) {
-            if (YardMode > YARD_VIEW_STRATEGIC || map_yard_redraw_pending || !(flags & 4) || YardMode != g_2A54) {
-                if (gfx_screen_width_pixels != 320 && !(gfx_display_mode & 1)) {
+            if (YardMode > YARD_VIEW_STRATEGIC || mapForce || !(flags & 4) || YardMode != g_2A54) {
+                if (gfx_screen_width_pixels != 320 && !(displayType & 1)) {
                     yard_update_message();
                     win_DrawObjectNum(OBJ_YARD_MESSAGE);
                     win_GetObjRect(OBJ_YARD_MESSAGE, &r);
@@ -252,7 +252,7 @@ void far win_DrawYardWindow(int flags)
                     }
                     win_DrawObjectNum(OBJ_YARD_MESSAGE_HORIZONTAL_FRAME);
                 } else
-                    win_DrawBitMap(map_viewport_rect.left - ((gfx_display_mode & 1) != 0), map_viewport_rect.top, PIC_YARD_DRAW_BACKGROUND);
+                    win_DrawBitMap(map_viewport_rect.left - ((displayType & 1) != 0), map_viewport_rect.top, PIC_YARD_DRAW_BACKGROUND);
             }
         }
         g_2A54 = YardMode;
@@ -260,7 +260,7 @@ void far win_DrawYardWindow(int flags)
     if (flags & 2) {
         newMapForce = 0;
         yard_draw_content_totals();
-        map_yard_redraw_pending = newMapForce;
+        mapForce = newMapForce;
         DrawYardCursor();
     }
 }
@@ -275,14 +275,14 @@ extern void far clip_Off(void);
  */
 void far yard_refresh_message_area(void)
 {
-    if (win_IsWinOpen(WIN_YARD) && map_yard_redraw_pending) {
+    if (win_IsWinOpen(WIN_YARD) && mapForce) {
         clip_SetWin(WIN_YARD);
         EraseYardCursor();
         yard_update_message();
         win_DrawObjectNum(OBJ_YARD_MESSAGE);
         DrawYardCursor();
         clip_Off();
-        map_yard_redraw_pending = 0;
+        mapForce = 0;
     }
 }
 

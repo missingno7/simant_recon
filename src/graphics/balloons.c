@@ -37,7 +37,7 @@ extern char far * far font_MakeImage(char far *s, int x, void far *font);
 extern void far MoveTextToBalloon(char far *image, char far *dest, int x, int y);
 extern Handle far mem_Unlock(Handle h);
 extern void far free(void far * p);
-extern char near gfx_display_mode;
+extern char near displayType;
 Handle far ConvertMonoMaskToTandy(Handle h);
 Handle far ConvertMonoMaskToColor(Handle h);
 extern void far exchange(char far *dest, char far *src, int n);
@@ -118,9 +118,9 @@ Handle far MakeBalloon(char far *text, int tail)
     mem_Unlock(h);
     free(buf);
     rowBytes = ((struct Pic far *)p)->width / 8;
-    if (gfx_display_mode == 2)
+    if (displayType == 2)
         return ConvertMonoMaskToTandy(h);
-    if (!(gfx_display_mode & 1))
+    if (!(displayType & 1))
         return ConvertMonoMaskToColor(h);
     q = p + 12;
     for (i = 0; i < height; i++) {

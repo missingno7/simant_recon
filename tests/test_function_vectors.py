@@ -192,8 +192,9 @@ class Original(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from oracle.vector_machine import Environment
-        if not (EXPORT / "index.json").exists():
-            subprocess.run([sys.executable, "tools/export.py", "--no-verify-fixups"], cwd=ROOT, check=True)
+        # A previous checkout can leave an index with valid old hashes. Build
+        # current inputs before vector_layout checks its registry bindings.
+        subprocess.run([sys.executable, "tools/export.py", "--no-verify-fixups"], cwd=ROOT, check=True)
         cls.environment = Environment
 
     def test_original_rng(self):

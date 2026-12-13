@@ -13,7 +13,7 @@
 
 #include "pt.h"
 
-extern char near gfx_display_mode;
+extern char near displayType;
 extern void (far * near gfx_set_attributes_hook)(int a, int b, int c);
 extern void (far * near gfx_invert_rect_hook)(int left, int top, int right, int bottom);
 extern void (far * near gfx_fill_rect_hook)(int x0, int y0, int x1, int y1, int color);
@@ -45,7 +45,7 @@ void far TrapFill(struct Pt far *q, int fore, int back)
     sr = ((long)(x1 - p[2].x) << 16) / dy;
     fl = (long)x0 << 16;
     fr = (long)x1 << 16;
-    if (gfx_display_mode & 1)
+    if (displayType & 1)
         fore = back;
     (*gfx_set_attributes_hook)(fore, back, fore);
     for (; top < bottom; top++) {

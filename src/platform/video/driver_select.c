@@ -42,7 +42,7 @@ char *gfx_resource_prefixes[9] = {
 extern void far gfx_reset_driver_callbacks(void);
 extern int far gfx_probe_display_adapters(void);
 extern int far gfx_bios_has_tandy_signature(void);
-extern char near gfx_display_mode;
+extern char near displayType;
 extern int far printf(char far *format, ...);
 extern void far exit(int code);
 extern int far sprintf(char far *buf, char far *format, ...);
@@ -148,31 +148,31 @@ void far gfx_select_driver_resources(char far *dbname)
             break;
         }
     }
-    if (gfx_display_mode == -1) {
+    if (displayType == -1) {
         if (mode == -1) {
             printf(msg);
             exit(4);
         }
-        gfx_display_mode = mode;
+        displayType = mode;
     }
     if (gfx_force_mono_modes) {
-        switch (gfx_display_mode) {
+        switch (displayType) {
         case 0:
-            gfx_display_mode = 5;
+            displayType = 5;
             break;
         case 1:
-            gfx_display_mode = 1;
+            displayType = 1;
             break;
         case 6:
         case 8:
-            gfx_display_mode = 7;
+            displayType = 7;
             break;
         }
     }
-    sprintf(path, "%s%s", gfx_resource_prefixes[gfx_display_mode], dbname);
+    sprintf(path, "%s%s", gfx_resource_prefixes[displayType], dbname);
     db_SetDataBase(path);
     mouse_load_builtin_cursor_pairs();
-    switch (gfx_display_mode) {
+    switch (displayType) {
     case 0:
         gfx_planar_init_640x350();
         gfx_planar640_font_noop();
@@ -181,7 +181,7 @@ void far gfx_select_driver_resources(char far *dbname)
     case 1:
         if (gfx_force_mono_modes) {
             gfx_mono_init_banked_640x400();
-            gfx_display_mode = 5;
+            displayType = 5;
         }
         gfx_load_fonts_mono_350_400();
         gfx_mono350_setup_noop();
@@ -229,13 +229,13 @@ void far gfx_select_driver_resources(char far *dbname)
     gfx_screen_clip_list.right = gfx_screen_width_pixels;
     gfx_screen_clip_list.bottom = gfx_screen_height_pixels;
     gfx_driver_initialized = 1;
-    if (gfx_display_mode & 1) {
+    if (displayType & 1) {
         gfx_mono_buffer_noop();
         gfx_buffer_intersection_hook = gfx_mono_buffer_intersection;
         gfx_mask_to_buffer_hook = gfx_mono_mask_bitmap_to_buffer;
         gfx_copy_to_buffer_hook = gfx_mono_copy_bitmap_to_buffer;
         gfx_scratch_to_buffer_hook = gfx_mono_scratch_to_buffer;
-    } else if (gfx_display_mode == 2) {
+    } else if (displayType == 2) {
         gfx_tandy_buffer_noop();
         gfx_buffer_intersection_hook = gfx_tandy_buffer_intersection;
         gfx_mask_to_buffer_hook = gfx_tandy_mask_to_buffer;

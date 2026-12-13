@@ -46,7 +46,7 @@ extern int far MeType;
 extern void far MoveMyLife(int plane, int x, int y, int type, int dir);
 extern void far YellowDeath(int code);
 extern int far SRand8(void);
-extern void far snd_antlion_effect_noop(int, int, int, int, long, int);
+extern void far myBeginSoundSection(int, int, int, int, long, int);
 extern int far FindInAList(int x, int y);
 extern void far RemoveFromAList(int index);
 extern long far BAntsEaten;
@@ -236,7 +236,7 @@ void far DoAntLions(void)
                             break;
                         }
                     }
-                    snd_antlion_effect_noop(0x26, 0, 0, 0, 6000L, 10);
+                    myBeginSoundSection(0x26, 0, 0, 0, 6000L, 10);
                     LionListS[i] = LION_OBSTACLE_HOLD;
                     LionListM[i] = LION_STATE_ACTIVE;
                     LionListT[i] = 1;
@@ -257,7 +257,7 @@ void far DoAntLions(void)
                     YellowDeath(2);
                 } else {
                     if (SRand8() == 0)
-                        snd_antlion_effect_noop(0x26, 0, 0, 0, 6000L, 10);
+                        myBeginSoundSection(0x26, 0, 0, 0, 6000L, 10);
                     j = FindInAList(nx, ny);
                     if (j >= 0)
                         RemoveFromAList(j);

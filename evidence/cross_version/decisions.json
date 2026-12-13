@@ -10591,6 +10591,1823 @@
     "behaviour: both test the minimap cursor state; if it is shown they erase it (inverted outline, state 0), otherwise they draw it (rectangle from the map position, inverted outline, state 1); Win16 inlines the two bodies, DOS calls EraseMiniMapCursor and DrawMiniMapCursor"
    ],
    "reviewer": "supervisor 2026-11-13; function found by worker rtl-linker (s04-gap)"
+  },
+  "root:00DF:0089": {
+   "win16": "_MusicInit",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Unique MUSIC INIT! diagnostic passed to WinPrintf with no other work.",
+    "In the sound interface immediately before the beep hook in both builds, ahead of myBeginSong and myBeginSound."
+   ],
+   "win16_address": "2:827C",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "root:00DF:00E0": {
+   "win16": "_myBeginSoundList",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "CheatKeys case 4 passes 0 between SetSimCursor(6) and SetSimCursor(0).",
+    "MysteryButton independently passes 0 and 1, the latter between the two picture-string dialogs. Both definitions are empty."
+   ],
+   "win16_address": "2:8292",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "root:00DF:015C": {
+   "win16": "_myServiceSong",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "AnimYellowFight calls the no-argument hook in its animation loop.",
+    "AnimYellowInsane independently makes the same loop call. Both sound units place it after mySongIsDone and before myBeginSoundSection. DOS is empty, Windows may peek a message."
+   ],
+   "win16_address": "2:A216",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "root:00DF:0164": {
+   "win16": "_myBeginSoundSection",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "DoAntLions calls it after the rock relocation search and again under SRand8 before FindInAList.",
+    "The distinctive six arguments (0x26,0,0,0,6000L,10) agree at both sites. It follows myServiceSong in sound code. The empty body alone is insufficient."
+   ],
+   "win16_address": "2:A264",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "root:171C:14BE": {
+   "win16": "_RallocAge",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Both have the RallocFree, age, RallocFreshen, RallocSetType, RallocType, RallocSize sequence.",
+    "The same field refreshed by RallocFreshen is differenced against the current age source. DOS uses record minus counter, Win16 uses ticks minus record with narrowing. Name only."
+   ],
+   "win16_address": "2:596C",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:3D57:0798": {
+   "win16": "_CommandKey",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "AddSomeAnts compares the word with 1 to choose 1000-count versus 32.",
+    "TryMyDropOrLift uses it as the alternative to the MeType 0x40 pre-nest gate after a failed pickup.",
+    "DoLifeExchange combines its truth with the two modifier checks. First word only, no input producer inferred."
+   ],
+   "win16_address": "8:85E2",
+   "reviewer": "win-exact against 697f48fc",
+   "scope": "Leading word only. No claim for offsets +2..7, a producer or input binding."
+  },
+  "data:3D57:067E": {
+   "win16": "_Cheats",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "First 92 encoded bytes identical (data-alignment/matches.json at 3D57:067E).",
+    "Both recognizers scan four-byte rows against complemented input with a zero leading byte ending the scan. Keep DOS capacity."
+   ],
+   "win16_address": "8:83BC",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:50F6:3852": {
+   "win16": "_miniJust",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Mini_DrawMapI clears it then assigns miniXSize << 5 at nest width 64.",
+    "DrawMiniMapCursor adds it after multiplying the x coordinate. The older automatic x-scale pairing fails this distinction."
+   ],
+   "win16_address": "9:A0B0",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:50F6:38C0": {
+   "win16": "_just",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Full map rendering clears it with newMapForce and uses mapXsize << 5 for nests.",
+    "DrawMapCursor adds it only to the left edge after the viewport offset."
+   ],
+   "win16_address": "9:9BC6",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:50F6:10E2": {
+   "win16": "_lastMapMapBuf",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "InitMapFunctions allocates 0x2000 with the tag Generated buffer window.",
+    "DrawMapSpider locks it and writes 0xff at multiplier strides over five candidate rows beginning at y-2. Handle width is platform specific."
+   ],
+   "win16_address": "9:72CA",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:50F6:385A": {
+   "win16": "_mapMapBuf",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Mini_DrawMapI allocates 0x2000 tagged Generated map window.",
+    "The map generators lock it as destination and copy from lastMapMapBuf on reuse. It supplies the minimap source table. Keep DOS handle type."
+   ],
+   "win16_address": "9:A0DE",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:50F6:385E": {
+   "win16": "_mapOutBuf",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "The map allocates 0x400 tagged Map window image, distinct from both 0x2000 handles.",
+    "Mini_DrawMapI locks it second after mapMapBuf and releases it first. Handle width and actual line use differ."
+   ],
+   "win16_address": "9:7D32",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:55B3:29A2": {
+   "win16": "_mapForce",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Map renderer ORs it with row comparison and copies newMapForce into it.",
+    "The independent yard draw path also carries newMapForce into this flag."
+   ],
+   "win16_address": "10:19A6",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:55B3:94E4": {
+   "win16": "_grndTile",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "DoCalcTile clears a byte, fills it from the scent or ground map, and subtracts 0x70 on nest ground.",
+    "The redraw helper compares it against the ground cache and stores it back separately from the Life word."
+   ],
+   "win16_address": "10:CE96",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:55B3:9126": {
+   "win16": "_lifeTile",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "DoCalcTile clears a word and distinguishes 0xfe and 0xff occupants.",
+    "Redraw compares this word to the Life cache independently of ground, choosing composition only when nonzero."
+   ],
+   "win16_address": "10:CE7A",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:55B3:19CA": {
+   "win16": "_editMessageRemoveTime",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "EditMessage checks this edit deadline against LONG_MAX in the mode-zero admission guard, then computes TickCount plus three halves of duration or LONG_MAX.",
+    "Both edit modules initialize it at zero alongside editMessage and editForce, distinct from the map module timer."
+   ],
+   "win16_address": "10:144A",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:55B3:299E": {
+   "win16": "_mapMessageRemoveTime",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "EditMessage writes a second deadline after updating the edit pointer, with negative duration selecting LONG_MAX.",
+    "Yard rendering compares TickCount to this timer to expire mapMessage. It follows mapMessage in the map module."
+   ],
+   "win16_address": "10:19A2",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:55B3:19CE": {
+   "win16": "_editForce",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Edit unit initializes this flag to 1 after the message deadline.",
+    "RedrawTile checks it alongside Life and ground cache differences. DOS limits this override to row zero. The update clears it."
+   ],
+   "win16_address": "10:144E",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:55B3:5A97": {
+   "win16": "_displayType",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "OpenMiniMapWin uses bit zero to select both scale factors 2 versus 1.",
+    "DrawBalloons and DrawSpider use monochrome versus color drawing paths. Mini_MakeTable dispatches by display kind. Device values differ."
+   ],
+   "win16_address": "10:CC7E",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "root:0250:0ED2": {
+   "win16": "_DrawEdit",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Both paths in ReDrawMapEdit pair UpdateEdit and this hook, opposite MakeDMap(1) then DrawMap, under identical window and flags & 3 gates.",
+    "FinishHorzStep independently calls the pair after choosing A/B/RMapPnt.x from EditColumns/2 plus MapPnt.x. FinishDiagStep and FinishVertStep also agree.",
+    "Immediately before win_DrawEditWindow in both edit units. The empty body is not counted."
+   ],
+   "win16_address": "3:14EE",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "root:00DF:0004": {
+   "win16": "_snd_Install",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "DOS main and the Win16 startup path in M0 both invoke the no-argument routine immediately after db_SetDataBase with the literal sound.",
+    "Both skip the entire driver-selection path on the initialized word, perform platform-specific driver selection and set that word to 1 at the tail. Both precede MusicInit in the sound unit."
+   ],
+   "win16_address": "2:793A",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "data:55B3:2338": {
+   "win16": "_mmapCursorState",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "DrawMiniMapCursor writes 1 after the matching outline inversion.",
+    "EraseMiniMapCursor separately inverts the retained rectangle and clears this word."
+   ],
+   "scope": "File static. No new public registration.",
+   "win16_address": "10:1A34",
+   "reviewer": "win-exact against 697f48fc"
+  },
+  "S08:35F5:0ED5": {
+   "win16": "_AddFood",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/world_generation.c and the Windows body include SRand1, SRand128, SRand64, SRand8, SRand256, fracCOS, fracSIN.",
+    "Both function bodies reference the recovered state LastFoodDrop, FoodA.",
+    "Same relative position within each reconstructed code group, fracCOS then AddFood then AddBlackAnts."
+   ],
+   "win16_address": "7:6A58",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c"
+  },
+  "S05:35F5:04D3": {
+   "win16": "_AntMenu",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Both bodies use the ANTMENU literal.",
+    "Shared independently named callees in src/ui/editor_menus.c and the Windows body include win_DoProxMenu, YellowCommand.",
+    "Both function bodies reference the recovered state MeNestStarted, MapPnt, MeMode.",
+    "Same relative position within each reconstructed code group, MagnifyMenu then AntMenu then SetExpTool."
+   ],
+   "win16_address": "3:6D24",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c"
+  },
+  "S07:35F5:0000": {
+   "win16": "_CheatKeys",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Matching CHEAT %d diagnostic.",
+    "Shared independently named callees in src/ui/cheats.c and the Windows body include UpdateEverything, SetSimCursor, MakeRedQueen, PlaceEggB, SRand8, RRand, PlaceEggR, InvalQueenStorageDisp.",
+    "Both function bodies reference the recovered state QueenStorageR, AlwaysHealthy, QueenStorageB, Invincible, RevSpider, YMapPopB, BColoniesStarted, YMapPopR."
+   ],
+   "win16_address": "4:67DE",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_text_67DE_CheatKeys_1_reviewed-7515a7019d.c"
+  },
+  "root:1629:0531": {
+   "win16": "_ConvertMonoMaskToColor",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared clrbln allocation tag and width / 8 times height times five plus 12 allocation formula.",
+    "Shared independently named callees in src/graphics/balloons.c and the Windows body include mem_Lock, invert, mem_Unlock, mem_Free.",
+    "Same relative position within each reconstructed code group, ConvertMonoMaskToTandy then ConvertMonoMaskToColor."
+   ],
+   "win16_address": "2:5F0E",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_gr_59E4_5F0E_MakeBalloon_3_reviewed-43bd9cfb66.c"
+  },
+  "root:0894:2021": {
+   "win16": "_DeadAntHere",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/surface_ants.c and the Windows body include SRand16, SRand4, SRand1.",
+    "Both function bodies reference the recovered state DdPtr, DeadX, DeadY.",
+    "Same relative position within each reconstructed code group, DoFightA then DeadAntHere then RandTurn."
+   ],
+   "win16_address": "6:28C0",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c"
+  },
+  "S08:35F5:0846": {
+   "win16": "_DigOutBNest",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "First dig at (32,1) with DigTileB. Turns add SRand1(5) minus 3 and mask with 7.",
+    "Same relative position within each reconstructed code group, GenerateTutorial then DigOutBNest then PlaceRedQueen."
+   ],
+   "win16_address": "7:62DE",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c"
+  },
+  "S08:35F5:0923": {
+   "win16": "_DigOutRNest",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "First dig at (32,1) with DigTileR. Turns add SRand1(5) minus 3 and mask with 7.",
+    "Shared independently named callees in src/simulation/world_generation.c and the Windows body include DigTileR, SRand1.",
+    "Same relative position within each reconstructed code group, GenerateTutorial then DigOutRNest then PlaceRedQueen."
+   ],
+   "win16_address": "7:63B8",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c"
+  },
+  "root:14EE:0519": {
+   "win16": "_DigTileB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/digging.c and the Windows body include SRand8, SRand1, DigTileR, SmoothEdgesB, FixExitMapB.",
+    "Both function bodies reference the recovered state TileTotXB, TileTotYB, TilesDugB, TileMassXB, TileMassYB.",
+    "Same relative position within each reconstructed code group, HoleBorder then DigTileB then DigTileR."
+   ],
+   "win16_address": "5:1FE4",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c"
+  },
+  "root:14EE:0743": {
+   "win16": "_DigTileThemB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/digging.c and the Windows body include SRand8, SmoothEdgesB, FixExitMapB.",
+    "Both function bodies reference the recovered state TileTotXB, TileTotYB, TilesDugB, TileMassXB, TileMassYB.",
+    "Same relative position within each reconstructed code group, DigTileR then DigTileThemB then SmoothEdgesB."
+   ],
+   "win16_address": "5:22D4",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c"
+  },
+  "root:14EE:089E": {
+   "win16": "_DigTileThemR",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/digging.c and the Windows body include SRand8, SmoothEdgesR, FixExitMapR.",
+    "Both function bodies reference the recovered state TileTotXR, TileTotYR, TilesDugR, TileMassXR, TileMassYR.",
+    "Same relative position within each reconstructed code group, DigTileR then DigTileThemR then SmoothEdgesB."
+   ],
+   "win16_address": "5:241C",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c"
+  },
+  "S23:39C7:0668": {
+   "win16": "_DisplayCard",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Matching Card Resource not found and Unknown Resource diagnostics.",
+    "Shared independently named callees in src/ui/info_cards.c and the Windows body include mem_Lock, win_SetObjFormatStr, mem_Unlock, clip_SetWin, clip_SubInclude, win_SetColorFromObjNum, FlipWords, win_DrawBitMap.",
+    "Same relative position within each reconstructed code group, win_GetStyleTextHeight then DisplayCard then OpenInfoWindow."
+   ],
+   "win16_address": "4:5A1C",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_text_52D8_534E_XFlipLong_9_reviewed-fa32453c69.c"
+  },
+  "S25:3BA4:0008": {
+   "win16": "_DoAntMoveY",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/yellow_ant.c and the Windows body include GetAntIndex, ABS, DoEditUpdateDraw, TryMyDropOrLift, GetMyDir, MoveMyLife, JamScentBT, JamScentRT.",
+    "Both function bodies reference the recovered state MeMoveMe, MeCmd, MeTargLifePlane, MeTargIndex, MeTargLife, MeTargLifeX, MeGoalX, MeTargLifeY.",
+    "Same relative position within each reconstructed code group, DoAntMoveY then AnimYellowFight."
+   ],
+   "win16_address": "6:75F4",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c"
+  },
+  "S25:3BA4:07CE": {
+   "win16": "_DoAntSimY",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/yellow_ant.c and the Windows body include InNestBounds, SRand128, PlaceEggB, DecEatB, PlaceEggR, DecEatR, YellowDeath.",
+    "Both function bodies reference the recovered state MeMode, MeHealthCntDwn.",
+    "Same relative position within each reconstructed code group, DoAntSimY then AnimYellowFight."
+   ],
+   "win16_address": "6:7CF6",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c"
+  },
+  "S25:39C7:17B7": {
+   "win16": "_DoDigInB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/black_nest.c and the Windows body include GetEnterDirB, SRand8, GetOutB, CheckNestFightB, SRand64, TryEatFoodB, SRand4, FixExitMapB.",
+    "Both function bodies reference the recovered state BlistM, BlistT, BlistX, BlistY.",
+    "Same relative position within each reconstructed code group, DecEatB then DoDigInB then LeaveNestB."
+   ],
+   "win16_address": "6:4BD0",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c"
+  },
+  "root:0F3F:15FC": {
+   "win16": "_DoDigInR",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/red_nest.c and the Windows body include GetNewModeR, GetEnterDirR, SRand8, CheckNestFightR, SRand64, TryEatFoodR, SRand4, FixExitMapR.",
+    "Both function bodies reference the recovered state RlistM, RlistT, RlistX, RlistY.",
+    "Same relative position within each reconstructed code group, DoFoodInR then DoDigInR then DoDigOutR."
+   ],
+   "win16_address": "6:6F0C",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c"
+  },
+  "S25:39C7:19CC": {
+   "win16": "_DoDigOutB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/black_nest.c and the Windows body include GetExitDirB, RandTurn, GetOutB, CheckNestFightB, SRand64, TryEatFoodB.",
+    "Both function bodies reference the recovered state BlistT, BlistM, BlistX, BlistY.",
+    "Same relative position within each reconstructed code group, DecEatB then DoDigOutB then LeaveNestB."
+   ],
+   "win16_address": "6:4EB0",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c"
+  },
+  "S25:39C7:15FC": {
+   "win16": "_DoFoodInB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/black_nest.c and the Windows body include GetEnterDirB, SRand16, GetOutB, CheckNestFightB, DropFoodB, SRand1, EatFoodB.",
+    "Both function bodies reference the recovered state BlistT, BlistX, BlistY, BlistM.",
+    "Same relative position within each reconstructed code group, DecEatB then DoFoodInB then LeaveNestB."
+   ],
+   "win16_address": "6:492A",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c"
+  },
+  "root:0894:16A5": {
+   "win16": "_DoForageAnt",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/surface_ants.c and the Windows body include IsItHole, GoInNest, SRand32, GetNewMode, SRand8, DecTSmell, IsItFood, PickupFoodA.",
+    "Both function bodies reference the recovered state AlistX, AlistY, AlistT, AlistM, PherMapA, AlistS, MeWantFood.",
+    "Same relative position within each reconstructed code group, DoReturnFoodAnt then DoForageAnt then DoRecruitAnt."
+   ],
+   "win16_address": "6:1E42",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant1_0000_DoAntSim_31_reviewed-3c4edd62b0.c"
+  },
+  "S25:39C7:118E": {
+   "win16": "_DoNestingB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/black_nest.c and the Windows body include GetEnterDirB, PlaceEggB, GetExitDirB, SRand8, FindInBList, SRand1, TryEatFoodB, SRand16.",
+    "Both function bodies reference the recovered state BlistS, BlistT, BlistM.",
+    "Same relative position within each reconstructed code group, TryMoveDirB then DoNestingB then TryEatFoodB."
+   ],
+   "win16_address": "6:44A8",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant1_2D4E_DoAntSimB_30_reviewed-3bc4426762.c"
+  },
+  "root:0250:18E7": {
+   "win16": "_DrawSpider",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/ui/edit_view.c and the Windows body include DrawLegs, DrawPalps, TickCount, SRand64, SRand2, AddMsgBalloon, SRand32.",
+    "Both function bodies reference the recovered state MapPnt, tileWidth, tileHeight, SpidX, SpidY, editTileRect, SMode, DBodX.",
+    "Same relative position within each reconstructed code group, PreDrawSpider then DrawSpider then ed_MoveTo."
+   ],
+   "win16_address": "3:1D6A",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_antedit_0000_00F4_ZapEuMapAt_42_reviewed-ae16a4a5e8.c"
+  },
+  "S05:35F5:0064": {
+   "win16": "_EditToolsMenu",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Matching ITEM=%x, startTool=%x diagnostic.",
+    "Shared independently named callees in src/ui/editor_menus.c and the Windows body include win_DoProxMenu, SetExpTool, ClearMyLife, InitSpider, SetEditWinTitle, DoExpMenu, myBeginSong, clip_Push.",
+    "Both function bodies reference the recovered state CurGameType, CurExpTool, MeMode.",
+    "Same relative position within each reconstructed code group, EditScentMenu then EditToolsMenu then MagnifyMenu."
+   ],
+   "win16_address": "3:67C6",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_antedit_675E_6EC8_EditScentMenu_9_reviewed-637977d4f8.c"
+  },
+  "S25:3BA4:114E": {
+   "win16": "_ExitNest",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/yellow_ant.c and the Windows body include TryAntTheme, GetMyDir, SRand8, IsNotObstacle.",
+    "Both function bodies reference the recovered state MeGoalPlane, MeGoalX, MeGoalY, absSearchDirs.",
+    "Same relative position within each reconstructed code group, EnterNest then ExitNest then GetMyDis."
+   ],
+   "win16_address": "6:84A4",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant1_75F4_DoAntMoveY_15_reviewed-19cb2a9016.c"
+  },
+  "S06:35F5:1BB3": {
+   "win16": "_FootFall",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/yard.c and the Windows body include FindInAList, YellowDeath, KillSpider.",
+    "Both function bodies reference the recovered state BoyDir, AlistT, SuserX, SuserY, MeMode.",
+    "Same relative position within each reconstructed code group, MakeBark then FootFall then MowerFall."
+   ],
+   "win16_address": "7:3386",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c"
+  },
+  "root:1CE2:05FB": {
+   "win16": "_GPutPacked",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared PutPackedBuf and GPutPacked strings.",
+    "Shared independently named callees in src/graphics/screen_rects.c and the Windows body include UnpackInit, Unpack, mem_Alloc, mem_malloc, mem_Lock, mem_Unlock, mem_Free.",
+    "Same relative position within each reconstructed code group, GRectFillOutline then GPutPacked then GMixedFill."
+   ],
+   "win16_address": "2:10A2",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_gr_0B18_13EA_GBoxFillOutline_16_reviewed-d4c57b0c14.c"
+  },
+  "root:0BE8:0B21": {
+   "win16": "_GetDir",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Identical dx,dy sign tree with return order 0,1,5,2,3,4,6,7,8.",
+    "Same relative position within each reconstructed code group, PlaceEggR then GetDir then GetDis."
+   ],
+   "win16_address": "5:10CC",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c"
+  },
+  "root:1383:0A95": {
+   "win16": "_GetForageDir",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/strategy.c and the Windows body include SRand1, SRand8.",
+    "Both function bodies reference the recovered state PherMapRT, PherMapBT.",
+    "Same relative position within each reconstructed code group, GetNewModeR then GetForageDir then GetNestDir."
+   ],
+   "win16_address": "7:0AB0",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c"
+  },
+  "root:10F7:0850": {
+   "win16": "_GetMap",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Invalid location returns -1. Planes 0/1 read MapA, 2 reads MapB and 3 reads MapR at [x][y].",
+    "Same relative position within each reconstructed code group, GetLife then GetMap then SetMap."
+   ],
+   "win16_address": "5:60E2",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c"
+  },
+  "root:1383:099B": {
+   "win16": "_GetNewModeB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Automatic caste 2/6 selects the WB/SB strategy row and draws SRand8, manual uses ModeMe for those castes.",
+    "Both function bodies reference the recovered state ModeAuto.",
+    "Same relative position within each reconstructed code group, GetNewMode then GetNewModeB then GetNewModeR."
+   ],
+   "win16_address": "7:09D0",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_0000_12EC_GetStrategy_22_reviewed-f096b4deea.c"
+  },
+  "root:0F3F:1A37": {
+   "win16": "_GetOutR",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/red_nest.c and the Windows body include ExitHole, SRand8, SRand2, TryMoveDirR.",
+    "Both function bodies reference the recovered state RlistT, RlistM, RlistS.",
+    "Same relative position within each reconstructed code group, DoDigOutR then GetOutR."
+   ],
+   "win16_address": "6:74BA",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant1_5344_DoAntSimR_28_reviewed-ecfa5820f4.c"
+  },
+  "S20:39F1:000A": {
+   "win16": "_IBMInitStuff",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared MSMOUSE string and Cannot load menu diagnostic.",
+    "Shared independently named callees in src/startup/dos_config.c and the Windows body include ReadConfig, RallocMemoryFree, db_SetDataBase, win_SetPalette, ConvColor, gr_BitMapSize, win_DrawBitMap, TickCount.",
+    "Same relative position within each reconstructed code group, IBMInitStuff then ReadWord."
+   ],
+   "win16_address": "2:0220",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_gr_0000_08F4_SetHelpCursor_7_reviewed-d5c8e6d0fa.c"
+  },
+  "S08:35F5:0A00": {
+   "win16": "_InitYelloAnt",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/world_generation.c and the Windows body include SRand16, SRand8, ResetYellowVars.",
+    "Both function bodies reference the recovered state MeEggCarried, MeDropAlarm, ELayerMode, CurGameType, MeMode, MeNestStarted, RebornX, RebornY.",
+    "Same relative position within each reconstructed code group, GenerateTutorial then InitYelloAnt then PlaceRedQueen."
+   ],
+   "win16_address": "7:6492",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c"
+  },
+  "root:0BE8:0BEE": {
+   "win16": "_IsItDirt",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Boolean comparison with the closed interval 0x20 through 0x2e.",
+    "Same relative position within each reconstructed code group, InNestBounds then IsItDirt then GetExitDirB."
+   ],
+   "win16_address": "5:1182",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_04DE_1414_CountAnts_24_reviewed-041ca982de.c"
+  },
+  "root:10F7:003A": {
+   "win16": "_IsYellowAnt",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Boolean test accepting exactly 0xff and 0xfe.",
+    "Same relative position within each reconstructed code group, IsValidLocation then IsYellowAnt then GetAntIndex."
+   ],
+   "win16_address": "5:5720",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c"
+  },
+  "S15:384C:0017": {
+   "win16": "_LoadMonoPats",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared monochrome pattern load error and resource pair 0x2710/0x16.",
+    "Shared independently named callees in src/startup/game_session.c and the Windows body include db_LoadObject, Punt.",
+    "Same relative position within each reconstructed code group, LoadMonoPats then SetDefaultWindows."
+   ],
+   "win16_address": "1:D504",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant_D504_D6DC_LoadMonoPats_5_reviewed-4cc35af2e1.c"
+  },
+  "S08:35F5:0C4C": {
+   "win16": "_MakeBlkQueen",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Digs along dir XOR 4 then adds a 0x60/0x68 pair with mode 9 to the black list.",
+    "Both function bodies reference the recovered state BlkQueens.",
+    "Same relative position within each reconstructed code group, GenerateTutorial then MakeBlkQueen then PlaceRedQueen."
+   ],
+   "win16_address": "7:671A",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c"
+  },
+  "root:14EE:01D0": {
+   "win16": "_MakeNewHoleB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/digging.c and the Windows body include SRand1, CanBeHouseHole, IsClear3x3, HoleBorder.",
+    "Both function bodies reference the recovered state LastNewHoleB, LastNewExitB.",
+    "Same relative position within each reconstructed code group, DigMyTile then MakeNewHoleB then CanBeHouseHole."
+   ],
+   "win16_address": "5:1B06",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c"
+  },
+  "root:14EE:0367": {
+   "win16": "_MakeNewHoleR",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/digging.c and the Windows body include SRand1, CanBeHouseHole, IsClear3x3, HoleBorder, DigTileR.",
+    "Both function bodies reference the recovered state LastNewHoleR, LastNewExitR.",
+    "Same relative position within each reconstructed code group, CanBeHouseHole then MakeNewHoleR then HoleBorder."
+   ],
+   "win16_address": "5:1D02",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_16AE_29DA_DigMyNewHole_17_reviewed-11cd30be3c.c"
+  },
+  "S04:35F5:04DE": {
+   "win16": "_Mini_DrawMapI",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Matching Generated map window and Map window image allocation labels.",
+    "Shared independently named callees in src/ui/minimap.c and the Windows body include mem_Alloc, ConvColor, mem_Lock, Mini_MakeTable, mem_Unlock, mem_Free.",
+    "Both function bodies reference the recovered state miniMapRect, multiplier, mapMem."
+   ],
+   "win16_address": "3:D474",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_antedit_C19A_C19C_DeinitMapFunctions_16_reviewed-378031bedf.c"
+  },
+  "root:015B:0D0C": {
+   "win16": "_MysteryButton",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/ui/view_commands.c and the Windows body include RRand, AddSomeAnts, KillSomeAnts, myBeginSoundReverse, SubtractFood.",
+    "Both function bodies reference the recovered state AlwaysHealthy, Invincible, RevSpider, MeSMode.",
+    "Same relative position within each reconstructed code group, PlaceQueenInYard then MysteryButton."
+   ],
+   "win16_address": "1:B0BC",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant_9D04_AddSomeAnts_18_reviewed-0f4bc5969e.c"
+  },
+  "S14:384C:0B6A": {
+   "win16": "_PictStrnDialog",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/ui/scenario_dialogs.c and the Windows body include LoadStringAnt, PictureDialog.",
+    "Both function bodies reference the recovered state OptionStates.",
+    "Same relative position within each reconstructed code group, SetDefaultWindPrompt then PictStrnDialog then PictureDialog."
+   ],
+   "win16_address": "1:615A",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant_5530_6954_CalcScore_14_reviewed-2798c6006c.c"
+  },
+  "S08:35F5:0B8C": {
+   "win16": "_PlaceBlackQueen",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/world_generation.c and the Windows body include SRand4, SRand2, SRand1.",
+    "Both function bodies reference the recovered state LastBlackEgg, RebornX, RebornY.",
+    "Same relative position within each reconstructed code group, GenerateTutorial then PlaceBlackQueen then PlaceRedQueen."
+   ],
+   "win16_address": "7:65CE",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_5A70_6DEC_InitSimVars_18_reviewed-c2bd51109b.c"
+  },
+  "root:10F7:1DD3": {
+   "win16": "_SetMyHealth",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Health clamping at 0 and 100 plus NeverHungry handling.",
+    "Both function bodies reference the recovered state NeverHungry, MeHealthCntDwn, MeWarnHealth, MeWantFood.",
+    "Same relative position within each reconstructed code group, FindLifeAt then SetMyHealth then EatMyFood."
+   ],
+   "win16_address": "5:8C70",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c"
+  },
+  "root:10F7:0A44": {
+   "win16": "_SetMyLife",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/life_tiles.c and the Windows body include IsValidLocation, SetLife, SetQueenTail.",
+    "Same relative position within each reconstructed code group, SetQueenTail then SetMyLife then MoveMyLife."
+   ],
+   "win16_address": "5:6536",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_56DA_9C26_IsValidLocation_57_reviewed-950a6fd041.c"
+  },
+  "S16:384C:0472": {
+   "win16": "_ShowIntro",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/ui/intro_credits.c and the Windows body include win_Open, myBeginSong, DialogWaitInit, mem_Alloc, mem_Lock, mem_Unlock, win_IsWinOpen, DialogAbortOrCont.",
+    "Same relative position within each reconstructed code group, AboutDialog then ShowIntro."
+   ],
+   "win16_address": "1:D3E2",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant_CDA8_D3E2_DrawSimPayoff_3_reviewed-6be4381d12.c"
+  },
+  "S06:35F5:0A90": {
+   "win16": "_SimKidInside",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/yard.c and the Windows body include SRand1, SendBoyMsg, SRand128, SRand64, FindInAList, KillSpider, SRand4, YellowDeath.",
+    "Both function bodies reference the recovered state ForSaleState, NodeNum, NodeCnt, BoyHere, BoyDir, BoyX, BoyY, BoyFrame.",
+    "Same relative position within each reconstructed code group, InitGrassMap then SimKidInside then SimBird."
+   ],
+   "win16_address": "7:20B6",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_1378_3E6C_InitSimYard_24_reviewed-f1bd96d36a.c"
+  },
+  "root:0CDB:0F90": {
+   "win16": "_SpiderScan",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared independently named callees in src/simulation/spider.c and the Windows body include SRand1, fracCOS, fracSIN, FindAntIndex, DoLaserFire, SRand4.",
+    "Both function bodies reference the recovered state SpidDir, SpidX, SpidY, AlistT.",
+    "Same relative position within each reconstructed code group, SFoundAnt then SpiderScan."
+   ],
+   "win16_address": "5:5536",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_4668_56BA_InitSpider_7_reviewed-edafecbe4d.c"
+  },
+  "root:1C62:06DC": {
+   "win16": "_WaitedEnough",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "TickCount going backward or reaching *timer+delay triggers a fresh TickCount write.",
+    "Yard update guard with delay 0x48 in DOS main and Windows UpdateWindows."
+   ],
+   "win16_address": "2:47B8",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_gr_45FA_514C_ms_CheckKeyState_21_reviewed-84603f39bb.c"
+  },
+  "root:1A53:01FF": {
+   "win16": "_db_PurgeObject",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Shared purge-with-closed-database diagnostic.",
+    "Shared independently named callees in src/resources/database_objects.c and the Windows body include Punt, ch_LookUpId.",
+    "Same relative position within each reconstructed code group, db_LoadObject then db_PurgeObject then db_PurgeHandle."
+   ],
+   "win16_address": "7:834E",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_8176_db_Exists_9_scaffold_pre-8350d1b344.c"
+  },
+  "root:24AB:047D": {
+   "win16": "_font_InitFonts",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "The text pixel buffer is installed as the image field of out_buffer.",
+    "Ordered font_ReadFont calls for font1 through font4 in both, followed by two extra slots in Win16.",
+    "Both function bodies reference the recovered state out_buffer."
+   ],
+   "win16_address": "2:616C",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/wf_tu_gr_611C_font_InitFonts_2_scaffold-1c4a9db378.c"
+  },
+  "root:2662:0B63": {
+   "win16": "_hanim_MakeAnimSet",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Matching animHandle and animobjs allocation tags.",
+    "Shared independently named callees in src/graphics/anim.c and the Windows body include mem_Alloc, mem_Lock, mem_Unlock.",
+    "Same relative position within each reconstructed code group, hanim_SetObjectPos then hanim_MakeAnimSet then hanim_RemoveAnimSet."
+   ],
+   "win16_address": "2:6E3A",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_gr_63BC_7536_hanim_PrintSet_14_reviewed-e432277331.c"
+  },
+  "root:075B:0000": {
+   "win16": "_initStuff",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Matching Cannot GetResource (HEX, %d), ResErr %d diagnostic and MemDeath tag.",
+    "Shared independently named callees in src/resources/game_strings.c and the Windows body include db_LoadObject, FlipHandleWords, OverlayOutsideTiles, InitSimVars, SeedSRand, SeedRRand, SetSimCursor.",
+    "Same relative position within each reconstructed code group, initStuff then LoadStringAnt."
+   ],
+   "win16_address": "5:0000",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simone_0000_04DC_initStuff_5_reviewed-201f3c1dc7.c"
+  },
+  "S22:39C7:0000": {
+   "win16": "_processEdit",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Matching ePtr->mouse_flags=%x diagnostic.",
+    "Shared independently named callees in src/ui/yellow_commands.c and the Windows body include win_IsWinInFront, TickCount, processExp, IsItYellow, myButton, GetLife, CenterAnt, MagnifyMenu.",
+    "Both function bodies reference the recovered state editTileRect, tileWidth, MapPnt, tileHeight, CurGameType, YellowDied, CurGameTool, MeMode.",
+    "Same relative position within each reconstructed code group, processEdit then DoLaserFire."
+   ],
+   "win16_address": "1:6A38",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simant_6A38_processEdit_15_reviewed-f35146b476.c"
+  },
+  "root:2505:0288": {
+   "win16": "_win_GetObjRect",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "Object index masked to the low byte. Windows also adjusts for its ribbon.",
+    "Shared independently named callees in src/window/object_geometry.c and the Windows body include win_LockWin, win_UnlockWin.",
+    "Same relative position within each reconstructed code group, win_GetObjRect then win_ObjAddr."
+   ],
+   "win16_address": "7:C2D2",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/tu_simtwo_C0B2_E322_MyGetTopWindow_41_reviewed-a21449d7db.c"
+  },
+  "data:50F6:0360": {
+   "win16": "_AdviceStrs",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "stores the result of LoadStringAnt with resource 1020 (4 DOS / 4 Win16 bytes).",
+    "same reference position in PrepareStrings, Feedback and 1 more function pairs.",
+    "3 shared users among 3 DOS and 5 Win16 function pairs."
+   ],
+   "win16_address": "9:7C94",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_census_balloons-7475dd9c3c.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0360 tier A"
+  },
+  "data:50F6:0A08": {
+   "win16": "_AntsEatenByLions",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 101 of 307, same element size and count.",
+    "used by the same 2 function pairs."
+   ],
+   "win16_address": "9:9C6E",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_05_pack_simulation_state-77b0820717.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0A08 tier A"
+  },
+  "data:50F6:0F20": {
+   "win16": "_BAntsEaten",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 30 of 307, same element size and count.",
+    "same reference position in YellowDeath, ClearHistory and 3 more function pairs.",
+    "used by the same 5 function pairs."
+   ],
+   "win16_address": "9:76A0",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_render_state-3ea18e1e4a.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0F20 tier A"
+  },
+  "data:50F6:0480": {
+   "win16": "_Barrier",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 104 of 307, same element size and count.",
+    "same reference position in OverlayOutsideTiles, OverlayInsideTiles and 8 more function pairs.",
+    "used by the same 12 function pairs."
+   ],
+   "win16_address": "9:7604",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_render_state-3ea18e1e4a.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0480 tier A"
+  },
+  "data:3D57:0BFE": {
+   "win16": "_CasteModeTabB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "same reference position in GetNewModeB, GetNewModeR.",
+    "16 initial bytes agree exactly.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:8A46",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_22_mode_caste_tables-3eec5f8f33.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0BFE tier A"
+  },
+  "data:3D57:0B66": {
+   "win16": "_CasteTabB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "8 initial bytes agree exactly.",
+    "consistent spacing across 25 layout anchors."
+   ],
+   "win16_address": "8:89AE",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_22_mode_caste_tables-3eec5f8f33.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0B66 tier A"
+  },
+  "data:50F6:0248": {
+   "win16": "_ChaseSpid",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 133 of 307, same element size and count.",
+    "same reference position in GetStrategy, GetDefendDir.",
+    "used by the same 2 function pairs."
+   ],
+   "win16_address": "9:72EC",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_history_db-b952653523.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0248 tier A"
+  },
+  "data:3D57:07A0": {
+   "win16": "_CurGndTileID",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "same reference position in DoLoadInitializations, MakeYardPatch.",
+    "spacing to mapped neighboring objects agrees.",
+    "used by the same 3 function pairs."
+   ],
+   "win16_address": "8:85EA",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_08a_controls-4d265af87b.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:07A0 tier A"
+  },
+  "data:50F6:0F08": {
+   "win16": "_Cycle",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 142 of 307, same element size and count.",
+    "same reference position in RandWorld, SimEggB and 6 more function pairs.",
+    "used by the same 8 function pairs."
+   ],
+   "win16_address": "9:75FC",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_render_state-3ea18e1e4a.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0F08 tier A"
+  },
+  "data:50F6:0F3A": {
+   "win16": "_DROPdir",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "FloorTiles clears this direction field.",
+    "CarpetFloorL sets this field to 1."
+   ],
+   "win16_address": "9:9C66",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_05_pack_simulation_state-77b0820717.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0F3A tier A"
+  },
+  "data:3D57:0000": {
+   "win16": "_Dx8",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "8 initial bytes agree exactly.",
+    "consistent spacing across 8 layout anchors."
+   ],
+   "win16_address": "8:0000",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_dirs-7514fee909.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0000 tier A"
+  },
+  "data:3D57:0008": {
+   "win16": "_Dy8",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "same reference position in CheatKeys, DigOutBNest and 52 more function pairs.",
+    "8 initial bytes agree exactly.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:0008",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_dirs-7514fee909.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0008 tier A"
+  },
+  "data:3E1D:4180": {
+   "win16": "_ExitMapB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 3 of 307, same element size and count.",
+    "same reference position in RandWorld, ClrArrays and 6 more function pairs.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:03A4",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3E1D:4180 tier A"
+  },
+  "data:3E1D:5180": {
+   "win16": "_ExitMapR",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 4 of 307, same element size and count.",
+    "same reference position in RandWorld, ClrArrays and 6 more function pairs.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:13A4",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3E1D:5180 tier A"
+  },
+  "data:50F6:1050": {
+   "win16": "_FoodB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 158 of 307, same element size and count.",
+    "same reference position in IncFoodHere, HistUpdate and 5 more function pairs.",
+    "10 shared users among 10 DOS and 15 Win16 function pairs."
+   ],
+   "win16_address": "9:9EA4",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_population_history-a7cfb61035.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:1050 tier A"
+  },
+  "data:50F6:1060": {
+   "win16": "_FoodR",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 159 of 307, same element size and count.",
+    "same reference position in RandWorld, IncFoodHere and 8 more function pairs.",
+    "10 shared users among 10 DOS and 16 Win16 function pairs."
+   ],
+   "win16_address": "9:72DE",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_history_db-b952653523.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:1060 tier A"
+  },
+  "data:50F6:022A": {
+   "win16": "_FuzLocX",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 163 of 307, same element size and count.",
+    "same reference position in GetStrategy, GetDefendDir.",
+    "used by the same 3 function pairs."
+   ],
+   "win16_address": "9:9FE4",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_edit_mode_tables-21cfa16e56.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:022A tier A"
+  },
+  "data:50F6:0238": {
+   "win16": "_FuzLocY",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 164 of 307, same element size and count.",
+    "same reference position in GetStrategy, GetDefendDir.",
+    "used by the same 3 function pairs."
+   ],
+   "win16_address": "9:9FEA",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_edit_mode_tables-21cfa16e56.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0238 tier A"
+  },
+  "data:50F6:10BE": {
+   "win16": "_HealthB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 167 of 307, same element size and count.",
+    "same reference position in CheatKeys, RandWorld and 13 more function pairs.",
+    "20 shared users among 20 DOS and 22 Win16 function pairs."
+   ],
+   "win16_address": "10:AC86",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_game_state-dd0aa89231.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:10BE tier A"
+  },
+  "data:50F6:01FE": {
+   "win16": "_HealthR",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 168 of 307, same element size and count.",
+    "same reference position in CheatKeys, RandWorld and 16 more function pairs.",
+    "18 shared users among 18 DOS and 19 Win16 function pairs."
+   ],
+   "win16_address": "10:AC88",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_game_state-dd0aa89231.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:01FE tier A"
+  },
+  "data:3D57:0224": {
+   "win16": "_HoleMapB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 25 of 307, same element size and count.",
+    "same reference position in DigOutBNest, LeaveNestB and 5 more function pairs.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:82D2",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0224 tier A"
+  },
+  "data:3D57:0264": {
+   "win16": "_HoleMapR",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 26 of 307, same element size and count.",
+    "same reference position in DigOutRNest, ExitNest and 3 more function pairs.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:8312",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_03_colony_maps-81a5d5d631.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0264 tier A"
+  },
+  "data:3D57:07DA": {
+   "win16": "_IdealCaste",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 91 of 307, same element size and count.",
+    "same reference position in SetCasteProd.",
+    "8 initial bytes agree exactly."
+   ],
+   "win16_address": "8:8622",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_09_levels-584833a4ad.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:07DA tier A"
+  },
+  "data:50F6:08EA": {
+   "win16": "_InitialLions",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 172 of 307, same element size and count.",
+    "used by the same 2 function pairs."
+   ],
+   "win16_address": "9:9E8C",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_battle_history-960ca36062.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:08EA tier A"
+  },
+  "data:3E1D:6180": {
+   "win16": "_LifeA",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "same reference position in MagnifyMenu, FootFall and 32 more function pairs.",
+    "spacing to mapped neighboring objects agrees.",
+    "43 shared users among 44 DOS and 52 Win16 function pairs."
+   ],
+   "win16_address": "10:68E8",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_maps_and_colors-2732f1deff.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3E1D:6180 tier A"
+  },
+  "data:3E1D:8180": {
+   "win16": "_LifeB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "same reference position in MagnifyMenu, RandWorld and 22 more function pairs.",
+    "spacing to mapped neighboring objects agrees.",
+    "28 shared users among 30 DOS and 36 Win16 function pairs."
+   ],
+   "win16_address": "10:88E8",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_maps_and_colors-2732f1deff.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3E1D:8180 tier A"
+  },
+  "data:3E1D:9180": {
+   "win16": "_LifeR",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "same reference position in MagnifyMenu, RandWorld and 23 more function pairs.",
+    "spacing to mapped neighboring objects agrees.",
+    "30 shared users among 32 DOS and 35 Win16 function pairs."
+   ],
+   "win16_address": "10:98E8",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_maps_and_colors-2732f1deff.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3E1D:9180 tier A"
+  },
+  "data:3D57:0C4A": {
+   "win16": "_LionIndex",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 179 of 307, same element size and count.",
+    "same reference position in InitAntLions, AddAntLion and 3 more function pairs.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:8A88",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_23_ant_edit_state-6e2aba5aa8.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0C4A tier A"
+  },
+  "data:50F6:0ABA": {
+   "win16": "_LionListM",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 67 of 307, same element size and count.",
+    "same reference position in AddAntLion, KillAntLion.",
+    "2 shared users among 2 DOS and 4 Win16 function pairs."
+   ],
+   "win16_address": "9:7A68",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_yard_tables-a0187d8dc7.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0ABA tier A"
+  },
+  "data:50F6:0ACC": {
+   "win16": "_LionListS",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 68 of 307, same element size and count.",
+    "same reference position in AddAntLion, KillAntLion.",
+    "3 shared users among 3 DOS and 4 Win16 function pairs."
+   ],
+   "win16_address": "9:7D34",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_balloons_simulation-6ce0de9ebc.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0ACC tier A"
+  },
+  "data:50F6:0ADE": {
+   "win16": "_LionListT",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 69 of 307, same element size and count.",
+    "same reference position in AddAntLion, SetAntLion and 1 more function pairs.",
+    "4 shared users among 4 DOS and 5 Win16 function pairs."
+   ],
+   "win16_address": "9:7D4E",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_balloons_simulation-6ce0de9ebc.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0ADE tier A"
+  },
+  "data:50F6:0A92": {
+   "win16": "_LionListX",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 70 of 307, same element size and count.",
+    "same reference position in AddAntLion, SetAntLion and 2 more function pairs.",
+    "5 shared users among 5 DOS and 6 Win16 function pairs."
+   ],
+   "win16_address": "9:809C",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_window_tables-bbaafa7fd3.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0A92 tier A"
+  },
+  "data:50F6:0AA8": {
+   "win16": "_LionListY",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 71 of 307, same element size and count.",
+    "same reference position in AddAntLion, SetAntLion and 2 more function pairs.",
+    "5 shared users among 5 DOS and 6 Win16 function pairs."
+   ],
+   "win16_address": "9:80BC",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_fight_geometry-3c3ef08a9f.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0AA8 tier A"
+  },
+  "data:50F6:0D6A": {
+   "win16": "_ListIndexA",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 180 of 307, same element size and count.",
+    "same reference position in MowerFall, AddBlackAnts and 24 more function pairs.",
+    "27 shared users among 27 DOS and 31 Win16 function pairs."
+   ],
+   "win16_address": "9:80F0",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_fight_geometry-3c3ef08a9f.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0D6A tier A"
+  },
+  "data:3E1D:0180": {
+   "win16": "_MapA",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 0 of 307, same element size and count.",
+    "same reference position in RandWorld, InitYelloAnt and 34 more function pairs.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "10:28E8",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_maps_and_colors-2732f1deff.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3E1D:0180 tier A"
+  },
+  "data:3E1D:2180": {
+   "win16": "_MapB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 1 of 307, same element size and count.",
+    "same reference position in RandWorld, ClrArrays and 18 more function pairs.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "10:48E8",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_maps_and_colors-2732f1deff.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3E1D:2180 tier A"
+  },
+  "data:3E1D:3180": {
+   "win16": "_MapR",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 2 of 307, same element size and count.",
+    "same reference position in RandWorld, ClrArrays and 20 more function pairs.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "10:58E8",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_maps_and_colors-2732f1deff.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3E1D:3180 tier A"
+  },
+  "data:50F6:0F78": {
+   "win16": "_MeHealth",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 200 of 307, same element size and count.",
+    "same reference position in CalcScore, DoAntMoveY and 5 more function pairs.",
+    "9 shared users among 9 DOS and 13 Win16 function pairs."
+   ],
+   "win16_address": "10:AC8A",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_game_state-dd0aa89231.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0F78 tier A"
+  },
+  "data:3D57:0C10": {
+   "win16": "_ModeMe",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 221 of 307, same element size and count.",
+    "same reference position in SetModeProd, GetNewModeB.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:8A58",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_23_ant_edit_state-6e2aba5aa8.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0C10 tier A"
+  },
+  "data:3D57:0B6E": {
+   "win16": "_ModeTabB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "12 initial bytes agree exactly.",
+    "consistent spacing across 25 layout anchors."
+   ],
+   "win16_address": "8:89B6",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_22_mode_caste_tables-3eec5f8f33.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0B6E tier A"
+  },
+  "data:3D57:0BCE": {
+   "win16": "_ModeTabSB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "same reference position in GetNewModeB, GetNewModeR.",
+    "48 initial bytes agree exactly.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:8A16",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_22_mode_caste_tables-3eec5f8f33.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0BCE tier A"
+  },
+  "data:3D57:0B9E": {
+   "win16": "_ModeTabWB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "same reference position in GetNewModeB, GetNewModeR.",
+    "48 initial bytes agree exactly.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:89E6",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_22_mode_caste_tables-3eec5f8f33.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0B9E tier A"
+  },
+  "data:50F6:0C3C": {
+   "win16": "_PillDir",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 228 of 307, same element size and count.",
+    "same reference position in InitPillar, DoPillar and 4 more function pairs.",
+    "used by the same 6 function pairs."
+   ],
+   "win16_address": "9:9B1E",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_mower_lifecycle-6a77fe6ca3.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0C3C tier A"
+  },
+  "data:50F6:0D9C": {
+   "win16": "_PillarMap",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 94 of 307, same element size and count.",
+    "same reference position in InitPillar, StorePillarMap and 1 more function pairs.",
+    "3 shared users among 3 DOS and 6 Win16 function pairs."
+   ],
+   "win16_address": "9:7C0E",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_census_balloons-7475dd9c3c.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0D9C tier A"
+  },
+  "data:50F6:0C36": {
+   "win16": "_PillarSeg",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 229 of 307, same element size and count.",
+    "same reference position in InitPillar, DoPillar.",
+    "used by the same 2 function pairs."
+   ],
+   "win16_address": "9:78D4",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_interface_colors-7108406eb4.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0C36 tier A"
+  },
+  "data:3D57:0C4C": {
+   "win16": "_PillarState",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 230 of 307, same element size and count.",
+    "same reference position in InitPillar, DoPillar.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:8A8A",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_23_ant_edit_state-6e2aba5aa8.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0C4C tier A"
+  },
+  "data:3D57:0C4E": {
+   "win16": "_PillarX",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 231 of 307, same element size and count.",
+    "same reference position in InitPillar, DoPillar and 3 more function pairs.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:8A8C",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_23_ant_edit_state-6e2aba5aa8.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0C4E tier A"
+  },
+  "data:3D57:0C50": {
+   "win16": "_PillarY",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 232 of 307, same element size and count.",
+    "same reference position in InitPillar, DoPillar and 3 more function pairs.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:8A8E",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_23_ant_edit_state-6e2aba5aa8.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0C50 tier A"
+  },
+  "data:50F6:0F80": {
+   "win16": "_RAntsEaten",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 39 of 307, same element size and count.",
+    "same reference position in ClearHistory, DoAntLions and 1 more function pairs.",
+    "used by the same 3 function pairs."
+   ],
+   "win16_address": "9:7D5C",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_balloons_simulation-6ce0de9ebc.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0F80 tier A"
+  },
+  "data:3D57:0958": {
+   "win16": "_RT3",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "54 initial bytes agree exactly.",
+    "consistent spacing across 25 layout anchors."
+   ],
+   "win16_address": "8:87A0",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_10_history_tiles-5d5806a52a.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0958 tier A"
+  },
+  "data:3D57:08C2": {
+   "win16": "_RT5",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "150 initial bytes agree exactly.",
+    "consistent spacing across 25 layout anchors."
+   ],
+   "win16_address": "8:870A",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_10_history_tiles-5d5806a52a.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:08C2 tier A"
+  },
+  "data:50F6:0490": {
+   "win16": "_RedLocX",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 243 of 307, same element size and count.",
+    "same reference position in DoRedInitiator, GetRedDefendDir.",
+    "used by the same 2 function pairs."
+   ],
+   "win16_address": "9:80A6",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_fight_geometry-3c3ef08a9f.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0490 tier A"
+  },
+  "data:50F6:0494": {
+   "win16": "_RedLocY",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 244 of 307, same element size and count.",
+    "same reference position in DoRedInitiator, GetRedDefendDir.",
+    "used by the same 2 function pairs."
+   ],
+   "win16_address": "9:80AC",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_fight_geometry-3c3ef08a9f.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0494 tier A"
+  },
+  "data:50F6:0498": {
+   "win16": "_RedPlane",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 246 of 307, same element size and count.",
+    "same reference position in DoRedInitiator, GetRedDefendDir.",
+    "used by the same 2 function pairs."
+   ],
+   "win16_address": "9:7606",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_render_state-3ea18e1e4a.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0498 tier A"
+  },
+  "data:50F6:0F1A": {
+   "win16": "_SowDir",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 95 of 307, same element size and count.",
+    "same reference position in InitSow, DoSow.",
+    "2 shared users among 2 DOS and 3 Win16 function pairs."
+   ],
+   "win16_address": "9:9C2A",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_05_pack_simulation_state-77b0820717.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0F1A tier A"
+  },
+  "data:50F6:0F28": {
+   "win16": "_SowSave",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 96 of 307, same element size and count.",
+    "same reference position in InitSow, DoSow.",
+    "2 shared users among 2 DOS and 3 Win16 function pairs."
+   ],
+   "win16_address": "9:78CC",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_interface_colors-7108406eb4.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0F28 tier A"
+  },
+  "data:3D57:0C52": {
+   "win16": "_SowTab",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "same reference position in InitSow, DoSow.",
+    "spacing to mapped neighboring objects agrees.",
+    "2 shared users among 2 DOS and 3 Win16 function pairs."
+   ],
+   "win16_address": "8:8A90",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_23_ant_edit_state-6e2aba5aa8.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0C52 tier A"
+  },
+  "data:50F6:0EAE": {
+   "win16": "_SowX",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 97 of 307, same element size and count.",
+    "same reference position in InitSow, DoSow.",
+    "2 shared users among 2 DOS and 3 Win16 function pairs."
+   ],
+   "win16_address": "9:9BC8",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_05_pack_simulation_state-77b0820717.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0EAE tier A"
+  },
+  "data:50F6:0F00": {
+   "win16": "_SowY",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 98 of 307, same element size and count.",
+    "same reference position in InitSow, DoSow.",
+    "2 shared users among 2 DOS and 3 Win16 function pairs."
+   ],
+   "win16_address": "9:9BDA",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_05_pack_simulation_state-77b0820717.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0F00 tier A"
+  },
+  "data:50F6:1094": {
+   "win16": "_StrategicModeB",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 262 of 307, same element size and count.",
+    "same reference position in GetStrategy, GetNewModeB.",
+    "used by the same 2 function pairs."
+   ],
+   "win16_address": "9:9B8A",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_05_pack_simulation_state-77b0820717.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:1094 tier A"
+  },
+  "data:50F6:0F24": {
+   "win16": "_TERRAINset",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "save record index 272 of 307, same element size and count.",
+    "same reference position in SimRain, RandWorld and 23 more function pairs.",
+    "25 shared users among 25 DOS and 38 Win16 function pairs."
+   ],
+   "win16_address": "9:9B6E",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_05_pack_simulation_state-77b0820717.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0F24 tier A"
+  },
+  "data:50F6:0F18": {
+   "win16": "_Tindex",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "stores the result of FindInAList (2 DOS / 2 Win16 bytes).",
+    "passed as the first argument to DoAttackAnt in DoAntSimA.",
+    "same reference position in DoAntSimB, DoNestAntB and 39 more function pairs."
+   ],
+   "win16_address": "9:9B6A",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_05_pack_simulation_state-77b0820717.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:0F18 tier A"
+  },
+  "data:3D57:0024": {
+   "win16": "_TurnTab",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "same reference position in DoDigOutAntA, RandTurn and 4 more function pairs.",
+    "64 initial bytes agree exactly.",
+    "spacing to mapped neighboring objects agrees."
+   ],
+   "win16_address": "8:0024",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_01_turn-15adea85e3.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 3D57:0024 tier A"
+  },
+  "data:50F6:3B50": {
+   "win16": "_db_handles",
+   "confidence": "CONFIRMED",
+   "reviewed": "2026-12-13",
+   "evidence": [
+    "db_SetDataBase stores the result of OpenDB at db_numOfHandles before incrementing it.",
+    "db_CloseDataBase passes the indexed element to CloseDB."
+   ],
+   "win16_address": "9:7AD6",
+   "reviewer": "win-exact against 697f48fc",
+   "win_source": "src/recovered/data_pack_yard_tables-a0187d8dc7.c",
+   "alignment": "evidence/cross_version/data-alignment/matches.json 50F6:3B50 tier B"
   }
  }
 }

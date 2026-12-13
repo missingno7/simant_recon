@@ -56,7 +56,7 @@ extern void (far * near gfx_capture_rect_hook)(int, int, int, int, char far *);
 extern void (far * far gfx_buffer_intersection_hook)(struct Rect far *, char far *, struct Rect far *, char far *);
 extern Handle far mem_Realloc(Handle, long, int);
 extern void far gr_BitMapSize(struct Size far *, int);
-extern char near gfx_display_mode;
+extern char near displayType;
 extern struct AnimObj far * far anim_last_added_object;
 extern Handle far mem_Alloc(long, int, char far *);
 extern void far * far _fmemmove(void far *, void far *, unsigned);
@@ -261,9 +261,9 @@ int far hanim_AddAnimObject(Handle h, int x, int y, int pic, int pri)
     obj->rect.right = right;
     obj->rect.top = y;
     obj->rect.bottom = y + size.h;
-    if (gfx_display_mode & 1)
+    if (displayType & 1)
         obj->size = (right - x) / 8 * size.h + 4;
-    else if (gfx_display_mode == 2)
+    else if (displayType == 2)
         obj->size = (right - x) / 2 * size.h + 4;
     else
         obj->size = ((right - x) / 8 * size.h + 1) * 4;
@@ -469,7 +469,7 @@ Handle far hanim_MakeAnimSet(void)
     struct AnimSet far *set;
 
     if (!s_688A) {
-        if (gfx_display_mode == 2) {
+        if (displayType == 2) {
             g_67D8 = 3;
             g_67DA = ~1;
             g_67DC = 1;
@@ -520,7 +520,7 @@ void far hanim_RenderAnimSet(Handle h)
     int n;
     int i;
 
-    if (gfx_display_mode & 1)
+    if (displayType & 1)
         mem_Free(mem_Alloc(6000, 1, "to flush"));
     set = anim_lock_render_buffers(h);
     n = set->count;
@@ -546,7 +546,7 @@ void far hanim_RenderAnimSet(Handle h)
             anim_compose_object_range(objs, 0, i - 1, 1, &obj->rect, obj->bufp + obj->size);
         pich = res_load_with_alloc_type(obj->pic, 2, 1);
         pic = (int far *)mem_Lock(pich);
-        if (*pic != 3 && gfx_display_mode != 2) {
+        if (*pic != 3 && displayType != 2) {
             if (*pic == 0)
                 (*gfx_copy_to_buffer_hook)((char far *)pic + 8, obj->bufp + obj->size, obj->x & g_67DC, 0);
             else

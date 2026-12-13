@@ -24,7 +24,7 @@
     "NextFeed": [null, "Food and water thresholds and inactive or unresolved words. The base registry has no active time reader for BoyWait or EditMsgDelay."],
     "LastThemeTime": ["logical_presentation_time", "TryAntTheme reads a software-tick threshold on a nest transition; song index cycles 0..2. A long pause can age the deadline. The timestamp is reset rather than recovered from a save."],
     "SpidBalloonTicks": ["logical_presentation_time", "Draw readers observe signed absolute TickCount deadlines, visibility, eligibility and pause where coded. Strict expiry leads to further clock reads and S draws in the applicable path."],
-    "edit_message_deadline": ["logical_presentation_time", "Edit, map and yard message draw paths compare TickCount strictly greater. LONG_MAX is the stored indefinite sentinel and equality does not expire it."],
+    "editMessageRemoveTime": ["logical_presentation_time", "Edit, map and yard message draw paths compare TickCount strictly greater. LONG_MAX is the stored indefinite sentinel and equality does not expire it."],
     "g_8BA4": ["logical_presentation_time", "Dialog dismissal and periodic helpers observe elapsed software ticks. WaitedEnough treats a backwards sample as due and re-stamps by a fresh read."],
     "click_stamp": ["logical_presentation_time", "Window event and tracking code use a ten-tick double-click threshold and observed tick changes. Event timing changes what command is admitted, including while paused."],
     "timer_wait_double_ticks.t": ["logical_presentation_time", "Slider/menu tracking waits for two observed changes per unit. A jump across several ticks still yields only one observed change in that poll."],

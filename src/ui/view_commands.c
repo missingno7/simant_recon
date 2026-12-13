@@ -240,7 +240,7 @@ extern void far InvalEuMap(int left, int top, int right, int bottom);
 extern int far hScrollMax;
 extern void far CenterEdit(int x, int y);
 extern void far UpdateEdit(void);
-extern void far edit_post_update_noop(void);
+extern void far DrawEdit(void);
 extern Point far CurYardPnt;
 extern Point far YMapPnt;
 extern void far clip_Off(void);
@@ -266,7 +266,7 @@ void far SetMapPlaneLocation(int plane, int x, int y)
     if (MapPlane != MAP_PLANE_YARD) {
         CenterEdit(x, y);
         UpdateEdit();
-        edit_post_update_noop();
+        DrawEdit();
     } else {
         YMapPnt = CurYardPnt;
     }
@@ -640,7 +640,7 @@ out:
 extern int far RRand(int limit);
 extern void far AddFood(int count, int sound);
 extern void far myBeginSoundReverse(int a, int b, int c);
-extern void far snd_cheat_request_noop(int a);
+extern void far myBeginSoundList(int a);
 extern void far MakeNewHoleR(int x);
 extern void far MakeNewHoleB(int x);
 extern int far AlwaysHealthy;
@@ -683,7 +683,7 @@ void far MysteryButton(void)
         SubtractFood();
         break;
     case 7:
-        snd_cheat_request_noop(0);
+        myBeginSoundList(0);
         break;
     case 8:
         for (i = 0; i < 0x20; i++)
@@ -709,7 +709,7 @@ void far MysteryButton(void)
         break;
     case 13:
         PictStrnDialog(PIC_NONE, STR_GLEN_CAMPBELL_RIDDLE, 0);
-        snd_cheat_request_noop(1);
+        myBeginSoundList(1);
         PictStrnDialog(PIC_NONE, STR_ELVIS_MINUS_TWO, 0);
         break;
     case 14:

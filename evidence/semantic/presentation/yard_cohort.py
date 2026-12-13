@@ -133,8 +133,8 @@ def trace_run(job):
         # 2 enables drawing but bypasses only the == 1 candidate reset in
         # DoAntSim. The four fabricated candidates keep each timer eligible.
         words = {"SillySoundsOptionStorage": 2, "BoyMessOn": 1, "BoyMsgCnt": 0,
-                 "BoyMsgOffset": 0, "editMessage": 1, "edit_message_deadline": 0,
-                 "mapMessage": 1, "map_message_deadline": 0, "SpidBalloonTicks": 0}
+                 "BoyMsgOffset": 0, "editMessage": 1, "editMessageRemoveTime": 0,
+                 "mapMessage": 1, "mapMessageRemoveTime": 0, "SpidBalloonTicks": 0}
         for channel in ("Fight", "Egg", "Queen", "Rest"):
             words.update({channel + "BalloonCnt": 1, "Cur" + channel + "Pnt": 20,
                           "Cur" + channel + "Plane": 1})
@@ -142,8 +142,8 @@ def trace_run(job):
             rows.append(f"WORD {addrs[name]:X} {value:X}")
             if name.startswith("Cur") and name.endswith("Pnt"):
                 rows.append(f"WORD {addrs[name] + 2:X} 14")
-            elif name in ("BoyMsgCnt", "editMessage", "mapMessage", "edit_message_deadline",
-                          "map_message_deadline", "SpidBalloonTicks"):
+            elif name in ("BoyMsgCnt", "editMessage", "mapMessage", "editMessageRemoveTime",
+                          "mapMessageRemoveTime", "SpidBalloonTicks"):
                 rows.append(f"WORD {addrs[name] + 2:X} 0")
     rows += [f"COMMAND {i} {when.kind} {when.value} {when.occurrence}"
              for i, when in conditions.items()]

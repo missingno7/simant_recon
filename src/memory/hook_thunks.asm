@@ -20,7 +20,7 @@
 extrn   _Ralloc:far
                 extrn   _RallocFree:far
                 extrn   _RallocFreshen:far
-                extrn   _mem_handle_age_delta:far
+                extrn   _RallocAge:far
                 extrn   _RallocSize:far
                 extrn   _RallocFreed:far
                 extrn   _RallocMemoryFree:far
@@ -53,7 +53,7 @@ _mem_hook_rallocfree:  jmp     _RallocFree
 _mem_hook_rallocfreshen:  jmp     _RallocFreshen
 ; Far-jumps to the allocator block-age query through the resource database hook table. The
 ; recorded static call path contains no S/R draw or SaveRec write.
-_mem_hook_age_delta:  jmp     _mem_handle_age_delta
+_mem_hook_age_delta:  jmp     _RallocAge
 ; Far-jumps to RallocSize through the resource database allocator hook table. The recorded static
 ; call path contains no S/R draw or SaveRec write.
 _mem_hook_rallocsize:  jmp     _RallocSize

@@ -107,13 +107,13 @@ def turns():
     visits.clear()
     vm.run(b.Case('red view', [10, 10]), preserve=True, original_entry=b.symbol('DoCalcTile'))
     check(('MapR', 2641), ('LifeR', 2641))
-    assert vm.word(addr('edit_current_life_tile')) == 0x200+22
+    assert vm.word(addr('lifeTile')) == 0x200+22
     view = [(addr('MapPnt'), b.words(15, 25)), *stores(MapPlane=1, ELayerMode=-1)]
     step(22, 226, 2, 51, extra=view)
     visits.clear()
     vm.run(b.Case('surface view', [10, 10]), preserve=True, original_entry=b.symbol('DoCalcTile'))
     check(('MapA', 1635), ('LifeA', 1635))
-    assert vm.word(addr('edit_current_life_tile')) == 0x100+52
+    assert vm.word(addr('lifeTile')) == 0x100+52
     step(234, 26, 2, 17, extra=[(addr('MapR')+2713, bytes([73]))])
     assert (addr('MapR')+2713, 72) in visits
     visits.clear()

@@ -22,7 +22,7 @@ typedef char far * far *Handle;
 void far *curFontPtr = 0;
 
 extern struct Bitmap far * far font_MakeImage(char far *s, int x, void far *font);
-extern char near gfx_display_mode;
+extern char near displayType;
 extern Handle far Ralloc(long size, int flags, char far *name);
 extern char far * far mem_Lock(Handle h);
 extern struct Bitmap far out_buffer;
@@ -48,8 +48,8 @@ Handle far font_make_display_bitmap(char far *text)
     char far *dst;
 
     font_MakeImage(text, 0, curFontPtr);
-    if ((gfx_display_mode & 1) == 0) {
-        if (gfx_display_mode == 2) {
+    if ((displayType & 1) == 0) {
+        if (displayType == 2) {
             h = Ralloc((long)((out_buffer.width + 1) / 2 * out_buffer.height + 12), 1, "fontBuf");
             p = mem_Lock(h);
             ConvertMonoToTandy(p + 12, out_buffer.bits, out_buffer.width, out_buffer.height);
@@ -82,7 +82,7 @@ Handle far font_make_display_bitmap(char far *text)
         _fmemcpy(p + 12, out_buffer.bits, size);
     }
     *(int far *)p = 0;
-    p[2] = (gfx_display_mode & 1) ? 1 : 4;
+    p[2] = (displayType & 1) ? 1 : 4;
     ((struct Pic far *)p)->width = out_buffer.width;
     ((struct Pic far *)p)->height = out_buffer.height;
     mem_Unlock(h);

@@ -4,6 +4,7 @@ Each verifier checks its own citations (path, line, anchor text) and coverage; a
 change that moves or renames a cited line must refresh the registry in the same change.
 """
 import json
+from functools import cache
 import struct
 import subprocess
 import sys
@@ -68,11 +69,14 @@ class SemanticEvidence(unittest.TestCase):
         result = run(ROOT / 'evidence/semantic/windows/verify.py', *extra)
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
-    def ensure_graph(self):
-        # The verifier reads the generated program graph; build it when a fresh checkout lacks it.
-        if not (ROOT / 'build/current/semantic/program.json').is_file():
-            built = run(ROOT / 'tools/semantic.py', '--jobs', '4')
-            self.assertEqual(built.returncode, 0, built.stdout[-3000:] + built.stderr[-3000:])
+    @staticmethod
+    @cache
+    def ensure_graph():
+        # Both verifiers join this graph to the current declarations. A graph
+        # left by an earlier checkout can still name retired globals.
+        built = run(ROOT / 'tools/semantic.py', '--jobs', '4')
+        if built.returncode:
+            raise AssertionError(built.stdout[-3000:] + built.stderr[-3000:])
 
     @unittest.skipUnless(ORACLE.exists(), "requires original DOS operand bindings")
     def test_portable_state(self):

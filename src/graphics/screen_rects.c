@@ -306,7 +306,7 @@ struct PackHdr {
 
 extern void far UnpackInit(char far *packed, int length);
 extern unsigned int far Unpack(char far *dest, unsigned int length);
-extern char near gfx_display_mode;
+extern char near displayType;
 extern void (far * near gfx_put_picture_hook)();
 extern void (far * near gfx_put_image_hook)();
 extern int (far * near gfx_image_size_hook)(int, int, int, int);
@@ -340,17 +340,17 @@ void far GPutPacked(int x, int y, char far *pic)
     hdr.height &= ~7;
     row = 0;
     if (hdr.depth != 4 && hdr.depth != 8) {
-        blit = (gfx_display_mode & 1) ? gfx_put_picture_hook : gfx_put_image_hook;
+        blit = (displayType & 1) ? gfx_put_picture_hook : gfx_put_image_hook;
         size = gfx_image_size_hook;
     } else {
-        if (gfx_display_mode & 1)
+        if (displayType & 1)
             Punt("Color picture in mono file");
         blit = gfx_put_picture_hook;
         size = gfx_picture_size_hook;
     }
     len = size(0, 0, hdr.width, 1) - 4;
     if (hdr.type == 3) {
-        if (gfx_display_mode != 2)
+        if (displayType != 2)
             len = len / (unsigned char)hdr.depth * ((unsigned char)hdr.depth + 1);
         right = (hdr.width + x + 15) & ~7;
         saveLen = size(x, 0, right, 1) - 4;
@@ -400,7 +400,7 @@ extern void (far * near gfx_set_attributes_hook)(int fore, int back, int pattern
  */
 void far GMixedFill(struct Rect far *r, int fore, int back)
 {
-    if (gfx_display_mode & 1) {
+    if (displayType & 1) {
         if ((fore ^ back) & 0xf0) {
             gfx_set_attributes_hook(fore, back, 0x20);
             GRectChecker(r);
@@ -433,7 +433,7 @@ void far GRectPartialMixedOutline(struct Rect far *r, int width, char sides, int
 {
     if (width == 0)
         return;
-    if (back == fore || (gfx_display_mode & 1)) {
+    if (back == fore || (displayType & 1)) {
         GRectPartialOutline(r, width, sides, fore);
         return;
     }

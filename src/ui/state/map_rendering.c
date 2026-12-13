@@ -6,17 +6,17 @@
  * Windows: unknown; no historical storage-TU pairing is claimed.
  *
  * Descriptive symbol notes from DOS (names are ours):
- * map_generated_buffer_handle: DOS InitMapFunctions allocates 2000h bytes tagged Generated
+ * lastMapMapBuf: DOS InitMapFunctions allocates 2000h bytes tagged Generated
  *   buffer window; map drawing locks/copies that buffer and compares/updates its map values.
  *   Movable handle, allocated at map initialization.
- * minimap_side_margin_pixels: DOS Mini_DrawMapI sets 0 or minimap_x_scale<<5, adds it to
+ * miniJust: DOS Mini_DrawMapI sets 0 or minimap_x_scale<<5, adds it to
  *   map/cursor left edge and uses it to fill equal side margins. Screen pixels.
  */
 
 #include "rect.h"
 
 /* Handle to the 0x2000-byte generated-window image buffer. */
-char far * far * far map_generated_buffer_handle;
+char far * far * far lastMapMapBuf;
 /* Minimap viewport screen-pixel rectangle refreshed by Mini_DrawMapI
  * from OBJ_MINIMAP_VIEWPORT. Drawing, hit testing and mouse-to-tile
  * conversion in OpenMiniMapWin share these bounds.
@@ -28,7 +28,7 @@ struct Rect far miniMapRect;
  */
 struct Rect far miniMapCursorRect;
 /* Minimap horizontal margin: zero or minimap_x_scale times 32. */
-int far minimap_side_margin_pixels;
+int far miniJust;
 /* Map-image row width in bytes/cells: drawing sets 128 for the surface
  * or 64 for nest data. It is the row stride and selects the narrow versus
  * wide conversion callback; shared with minimap drawing and input conversion.
@@ -57,7 +57,7 @@ void (far * far map_narrow_row_converter)();
 /*
  * Horizontal pixel margin added to main-map drawing and cursor positions.
  */
-int far map_side_margin_pixels;
+int far just;
 /* Last main-map viewport outline in screen pixels, computed by
  * DrawMapCursor from MapPnt, editor tile counts and map cell sizes,
  * then inverted on screen; retained for EraseMapCursor.

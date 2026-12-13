@@ -47,8 +47,8 @@ extern void far res_install_cache_hook(void);
 extern void far bios_probe_reset_disks(void);
 extern void far IBMInitStuff(int argc, char far * far *argv);
 extern int far db_SetDataBase(char far * name);
-extern void far snd_init_driver_once(void);
-extern char near gfx_display_mode;
+extern void far snd_Install(void);
+extern char near displayType;
 extern void far LoadMonoPats(void);
 extern void far ShowIntro(void);
 extern void far CustomerIDDialog(void);
@@ -77,7 +77,7 @@ extern int far YardMode;
 extern void far yard_refresh_message_area(void);
 extern void far UpdateYard(void);
 extern void far UpdateEdit(void);
-extern void far edit_post_update_noop(void);
+extern void far DrawEdit(void);
 extern void far ui_pump_events_edge_scroll(void);
 
 /*
@@ -116,8 +116,8 @@ void main(int argc, char far * far *argv)
     bios_probe_reset_disks();
     IBMInitStuff(argc, argv);
     db_SetDataBase("sound");
-    snd_init_driver_once();
-    if (gfx_display_mode & 1)
+    snd_Install();
+    if (displayType & 1)
         LoadMonoPats();
     ShowIntro();
     CustomerIDDialog();
@@ -161,7 +161,7 @@ void main(int argc, char far * far *argv)
             }
             if (win_IsWinOpen(WIN_EDIT)) {
                 UpdateEdit();
-                edit_post_update_noop();
+                DrawEdit();
             }
             last = frames;
             do

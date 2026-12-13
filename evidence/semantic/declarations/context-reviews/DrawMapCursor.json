@@ -3,7 +3,7 @@
   "function": "DrawMapCursor",
   "module": "S12:384C",
   "status": "BEHAVIOR_EXACT_CONFIRMED",
-  "definition_sha256": "70e54ca3514dd931cf3d286c693be875308f4bcfb3e46c84ffef0515962e93cc",
+  "definition_sha256": "1aedfa5036c725a9d92493140467e6bd3d39190a0f9f1ab84427590106b2126a",
   "supersedes": {
     "program_sha256": "6c8dd65b0e04e79c3ba1731fde34af330f87d77e925748281ab322ff64cc62ba",
     "source_sha256": "e81e921c9fad5eb75d1f8b697afa44533a728f342370ee13c416cfc4e418bb96",
@@ -30,5 +30,141 @@
     "sha256": "9b0932f84b630208ef64403ffb3e186956ae99a8bc0fe94e5119769d9db096d2",
     "module": "S12:384C",
     "candidate": "build/workers/integrate-4/drafts/combined/src/ui/map_window.c"
-  }
+  },
+  "renamed": [
+    {
+      "operations": [
+        {
+          "old": "snd_log_music_init",
+          "new": "MusicInit",
+          "kind": "recovered",
+          "why": "Win16 _MusicInit (2:827C), DOS root:00DF:0089. Unique MUSIC INIT! diagnostic passed to WinPrintf with no other work. In the sound interface immediately before the beep hook in both builds, ahead of myBeginSong and myBeginSound."
+        },
+        {
+          "old": "snd_cheat_request_noop",
+          "new": "myBeginSoundList",
+          "kind": "recovered",
+          "why": "Win16 _myBeginSoundList (2:8292), DOS root:00DF:00E0. CheatKeys case 4 passes 0 between SetSimCursor(6) and SetSimCursor(0). MysteryButton independently passes 0 and 1, the latter between the two picture-string dialogs. Both definitions are empty."
+        },
+        {
+          "old": "snd_yellow_ant_hook_noop",
+          "new": "myServiceSong",
+          "kind": "recovered",
+          "why": "Win16 _myServiceSong (2:A216), DOS root:00DF:015C. AnimYellowFight calls the no-argument hook in its animation loop. AnimYellowInsane independently makes the same loop call. Both sound units place it after mySongIsDone and before myBeginSoundSection. DOS is empty, Windows may peek a message."
+        },
+        {
+          "old": "snd_antlion_effect_noop",
+          "new": "myBeginSoundSection",
+          "kind": "recovered",
+          "why": "Win16 _myBeginSoundSection (2:A264), DOS root:00DF:0164. DoAntLions calls it after the rock relocation search and again under SRand8 before FindInAList. The distinctive six arguments (0x26,0,0,0,6000L,10) agree at both sites. It follows myServiceSong in sound code. The empty body alone is insufficient."
+        },
+        {
+          "old": "mem_handle_age_delta",
+          "new": "RallocAge",
+          "kind": "recovered",
+          "why": "Win16 _RallocAge (2:596C), DOS root:171C:14BE. Both have the RallocFree, age, RallocFreshen, RallocSetType, RallocType, RallocSize sequence. The same field refreshed by RallocFreshen is differenced against the current age source. DOS uses record minus counter, Win16 uses ticks minus record with narrowing. Name only."
+        },
+        {
+          "new": "CommandKey",
+          "kind": "recovered",
+          "why": "Win16 _CommandKey (8:85E2), DOS data:3D57:0798. AddSomeAnts compares the word with 1 to choose 1000-count versus 32. TryMyDropOrLift uses it as the alternative to the MeType 0x40 pre-nest gate after a failed pickup. DoLifeExchange combines its truth with the two modifier checks. First word only, no input producer inferred.",
+          "address": "3D57:0798",
+          "field_of": "fd_3D57_0798",
+          "size": 2
+        },
+        {
+          "old": "cheat_code_table",
+          "new": "Cheats",
+          "kind": "recovered",
+          "why": "Win16 _Cheats (8:83BC), DOS data:3D57:067E. First 92 encoded bytes identical (data-alignment/matches.json at 3D57:067E). Both recognizers scan four-byte rows against complemented input with a zero leading byte ending the scan. Keep DOS capacity."
+        },
+        {
+          "old": "minimap_side_margin_pixels",
+          "new": "miniJust",
+          "kind": "recovered",
+          "why": "Win16 _miniJust (9:A0B0), DOS data:50F6:3852. Mini_DrawMapI clears it then assigns miniXSize << 5 at nest width 64. DrawMiniMapCursor adds it after multiplying the x coordinate. The older automatic x-scale pairing fails this distinction."
+        },
+        {
+          "old": "map_side_margin_pixels",
+          "new": "just",
+          "kind": "recovered",
+          "why": "Win16 _just (9:9BC6), DOS data:50F6:38C0. Full map rendering clears it with newMapForce and uses mapXsize << 5 for nests. DrawMapCursor adds it only to the left edge after the viewport offset."
+        },
+        {
+          "old": "map_generated_buffer_handle",
+          "new": "lastMapMapBuf",
+          "kind": "recovered",
+          "why": "Win16 _lastMapMapBuf (9:72CA), DOS data:50F6:10E2. InitMapFunctions allocates 0x2000 with the tag Generated buffer window. DrawMapSpider locks it and writes 0xff at multiplier strides over five candidate rows beginning at y-2. Handle width is platform specific."
+        },
+        {
+          "old": "map_generated_image_handle",
+          "new": "mapMapBuf",
+          "kind": "recovered",
+          "why": "Win16 _mapMapBuf (9:A0DE), DOS data:50F6:385A. Mini_DrawMapI allocates 0x2000 tagged Generated map window. The map generators lock it as destination and copy from lastMapMapBuf on reuse. It supplies the minimap source table. Keep DOS handle type."
+        },
+        {
+          "old": "map_scanline_image_handle",
+          "new": "mapOutBuf",
+          "kind": "recovered",
+          "why": "Win16 _mapOutBuf (9:7D32), DOS data:50F6:385E. The map allocates 0x400 tagged Map window image, distinct from both 0x2000 handles. Mini_DrawMapI locks it second after mapMapBuf and releases it first. Handle width and actual line use differ."
+        },
+        {
+          "old": "map_yard_redraw_pending",
+          "new": "mapForce",
+          "kind": "recovered",
+          "why": "Win16 _mapForce (10:19A6), DOS data:55B3:29A2. Map renderer ORs it with row comparison and copies newMapForce into it. The independent yard draw path also carries newMapForce into this flag."
+        },
+        {
+          "old": "edit_current_terrain_tile",
+          "new": "grndTile",
+          "kind": "recovered",
+          "why": "Win16 _grndTile (10:CE96), DOS data:55B3:94E4. DoCalcTile clears a byte, fills it from the scent or ground map, and subtracts 0x70 on nest ground. The redraw helper compares it against the ground cache and stores it back separately from the Life word."
+        },
+        {
+          "old": "edit_current_life_tile",
+          "new": "lifeTile",
+          "kind": "recovered",
+          "why": "Win16 _lifeTile (10:CE7A), DOS data:55B3:9126. DoCalcTile clears a word and distinguishes 0xfe and 0xff occupants. Redraw compares this word to the Life cache independently of ground, choosing composition only when nonzero."
+        },
+        {
+          "old": "edit_message_deadline",
+          "new": "editMessageRemoveTime",
+          "kind": "recovered",
+          "why": "Win16 _editMessageRemoveTime (10:144A), DOS data:55B3:19CA. EditMessage checks this edit deadline against LONG_MAX in the mode-zero admission guard, then computes TickCount plus three halves of duration or LONG_MAX. Both edit modules initialize it at zero alongside editMessage and editForce, distinct from the map module timer."
+        },
+        {
+          "old": "map_message_deadline",
+          "new": "mapMessageRemoveTime",
+          "kind": "recovered",
+          "why": "Win16 _mapMessageRemoveTime (10:19A2), DOS data:55B3:299E. EditMessage writes a second deadline after updating the edit pointer, with negative duration selecting LONG_MAX. Yard rendering compares TickCount to this timer to expire mapMessage. It follows mapMessage in the map module."
+        },
+        {
+          "old": "edit_message_dirty",
+          "new": "editForce",
+          "kind": "recovered",
+          "why": "Win16 _editForce (10:144E), DOS data:55B3:19CE. Edit unit initializes this flag to 1 after the message deadline. RedrawTile checks it alongside Life and ground cache differences. DOS limits this override to row zero. The update clears it."
+        },
+        {
+          "old": "gfx_display_mode",
+          "new": "displayType",
+          "kind": "recovered",
+          "why": "Win16 _displayType (10:CC7E), DOS data:55B3:5A97. OpenMiniMapWin uses bit zero to select both scale factors 2 versus 1. DrawBalloons and DrawSpider use monochrome versus color drawing paths. Mini_MakeTable dispatches by display kind. Device values differ."
+        },
+        {
+          "old": "edit_post_update_noop",
+          "new": "DrawEdit",
+          "kind": "recovered",
+          "why": "Win16 _DrawEdit (3:14EE), DOS root:0250:0ED2. Both paths in ReDrawMapEdit pair UpdateEdit and this hook, opposite MakeDMap(1) then DrawMap, under identical window and flags & 3 gates. FinishHorzStep independently calls the pair after choosing A/B/RMapPnt.x from EditColumns/2 plus MapPnt.x. FinishDiagStep and FinishVertStep also agree. Immediately before win_DrawEditWindow in both edit units. The empty body is not counted."
+        },
+        {
+          "old": "snd_init_driver_once",
+          "new": "snd_Install",
+          "kind": "recovered",
+          "why": "Win16 _snd_Install (2:793A), DOS root:00DF:0004. DOS main and the Win16 startup path in M0 both invoke the no-argument routine immediately after db_SetDataBase with the literal sound. Both skip the entire driver-selection path on the initialized word, perform platform-specific driver selection and set that word to 1 at the tail. Both precede MusicInit in the sound unit."
+        }
+      ],
+      "note": "Lexical identifier rename; semantic review unchanged.",
+      "prior_receipt_sha256": "8994892f5665f6bdaa3aa3fe502dbf267730e721de09c2fdf635de2cd829c999"
+    }
+  ]
 }

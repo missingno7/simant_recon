@@ -162,7 +162,7 @@ extern char far * far res_load_with_alloc_type(int object, int kind, int type);
 extern char far * far mem_Lock(Handle h);
 extern int near gfx_screen_width_pixels;
 extern void far font_SetFont(int font);
-extern char near gfx_display_mode;
+extern char near displayType;
 extern void _fastcall win_GetObjRect(int obj, struct Rect far *rect);
 extern void (far * near gfx_set_attributes_hook)(int a, int b, int c);
 extern void far GRectOutline(struct Rect far *rect, int width);
@@ -220,7 +220,7 @@ int far ui_prompt_save_discard_cancel(int which)
     h = res_load_with_alloc_type((0x41 - which) * 2, 10, 1);
     text = mem_Lock(h);
     font_SetFont(gfx_screen_width_pixels == 0x140 ? 2 : 4);
-    if (gfx_display_mode & 1) {
+    if (displayType & 1) {
         win_GetObjRect(0x2100, &r);
         (*gfx_set_attributes_hook)(0, 0, 0);
         GRectOutline(&r, 2);

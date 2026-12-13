@@ -983,8 +983,8 @@
       "path": "src/simulation/yard_creatures.c",
       "function": "DoAntLions",
       "line": 239,
-      "anchor": "snd_antlion_effect_noop(0x26, 0, 0, 0, 6000L, 10)",
-      "api": "snd_antlion_effect_noop",
+      "anchor": "myBeginSoundSection(0x26, 0, 0, 0, 6000L, 10)",
+      "api": "myBeginSoundSection",
       "args": [
         "0x26",
         "0",
@@ -1006,8 +1006,8 @@
       "path": "src/simulation/yard_creatures.c",
       "function": "DoAntLions",
       "line": 260,
-      "anchor": "snd_antlion_effect_noop(0x26, 0, 0, 0, 6000L, 10)",
-      "api": "snd_antlion_effect_noop",
+      "anchor": "myBeginSoundSection(0x26, 0, 0, 0, 6000L, 10)",
+      "api": "myBeginSoundSection",
       "args": [
         "0x26",
         "0",
@@ -1075,8 +1075,8 @@
       "path": "src/simulation/yellow_ant.c",
       "function": "AnimYellowFight",
       "line": 385,
-      "anchor": "snd_yellow_ant_hook_noop()",
-      "api": "snd_yellow_ant_hook_noop",
+      "anchor": "myServiceSong()",
+      "api": "myServiceSong",
       "args": [],
       "phase": "drawing",
       "trigger": "Per timed fight iteration before completion test. Empty hook.",
@@ -1147,8 +1147,8 @@
       "path": "src/simulation/yellow_ant.c",
       "function": "AnimYellowInsane",
       "line": 449,
-      "anchor": "snd_yellow_ant_hook_noop()",
-      "api": "snd_yellow_ant_hook_noop",
+      "anchor": "myServiceSong()",
+      "api": "myServiceSong",
       "args": [],
       "phase": "drawing",
       "trigger": "Per timed insanity frame. Empty hook.",
@@ -1276,8 +1276,8 @@
       "path": "src/startup/main.c",
       "function": "main",
       "line": 119,
-      "anchor": "snd_init_driver_once()",
-      "api": "snd_init_driver_once",
+      "anchor": "snd_Install()",
+      "api": "snd_Install",
       "args": [],
       "phase": "lifecycle",
       "trigger": "After registering SOUND database, before intro.",
@@ -1361,8 +1361,8 @@
       "path": "src/ui/cheats.c",
       "function": "CheatKeys",
       "line": 102,
-      "anchor": "snd_cheat_request_noop(0)",
-      "api": "snd_cheat_request_noop",
+      "anchor": "myBeginSoundList(0)",
+      "api": "myBeginSoundList",
       "args": [
         "0"
       ],
@@ -2522,8 +2522,8 @@
       "path": "src/ui/view_commands.c",
       "function": "MysteryButton",
       "line": 686,
-      "anchor": "snd_cheat_request_noop(0)",
-      "api": "snd_cheat_request_noop",
+      "anchor": "myBeginSoundList(0)",
+      "api": "myBeginSoundList",
       "args": [
         "0"
       ],
@@ -2579,8 +2579,8 @@
       "path": "src/ui/view_commands.c",
       "function": "MysteryButton",
       "line": 712,
-      "anchor": "snd_cheat_request_noop(1)",
-      "api": "snd_cheat_request_noop",
+      "anchor": "myBeginSoundList(1)",
+      "api": "myBeginSoundList",
       "args": [
         "1"
       ],
@@ -3705,7 +3705,7 @@
       "citations": [
         {
           "path": "src/sound/game_interface.c",
-          "function": "snd_init_driver_once",
+          "function": "snd_Install",
           "line": 40,
           "anchor": "else if (snd_requested_driver_mode == 0)"
         },
@@ -3808,7 +3808,7 @@
     {
       "id": "effects",
       "classification": "logical presentation behaviour",
-      "behavior": "myBeginSound and Reverse require initialization and option 2 (effects). Reverse forwards unchanged. Only the first argument indexes a configured note. The other words cannot affect level, pitch or priority. Text errors request effect 1 under initialization and option 1 (music), even with effects off. Backspace at zero can fall through to a second warning. The three noop APIs have no effect. snd_log_beep and snd_log_music_init print diagnostics and have no request callers.",
+      "behavior": "myBeginSound and Reverse require initialization and option 2 (effects). Reverse forwards unchanged. Only the first argument indexes a configured note. The other words cannot affect level, pitch or priority. Text errors request effect 1 under initialization and option 1 (music), even with effects off. Backspace at zero can fall through to a second warning. The three noop APIs have no effect. snd_log_beep and MusicInit print diagnostics and have no request callers.",
       "citations": [
         {
           "path": "src/sound/game_interface.c",
@@ -3842,21 +3842,21 @@
         },
         {
           "path": "src/sound/game_interface.c",
-          "function": "snd_cheat_request_noop",
+          "function": "myBeginSoundList",
           "line": 85,
-          "anchor": "void far snd_cheat_request_noop(void)"
+          "anchor": "void far myBeginSoundList(void)"
         },
         {
           "path": "src/sound/game_interface.c",
-          "function": "snd_yellow_ant_hook_noop",
+          "function": "myServiceSong",
           "line": 131,
-          "anchor": "void far snd_yellow_ant_hook_noop(void)"
+          "anchor": "void far myServiceSong(void)"
         },
         {
           "path": "src/sound/game_interface.c",
-          "function": "snd_antlion_effect_noop",
+          "function": "myBeginSoundSection",
           "line": 138,
-          "anchor": "void far snd_antlion_effect_noop(void)"
+          "anchor": "void far myBeginSoundSection(void)"
         },
         {
           "path": "src/sound/game_interface.c",
@@ -3866,7 +3866,7 @@
         },
         {
           "path": "src/sound/game_interface.c",
-          "function": "snd_log_music_init",
+          "function": "MusicInit",
           "line": 56,
           "anchor": "WinPrintf(\"MUSIC INIT!\");"
         }
@@ -4546,7 +4546,7 @@
           "path": "src/simulation/yard_creatures.c",
           "function": "DoAntLions",
           "line": 239,
-          "anchor": "snd_antlion_effect_noop(0x26, 0, 0, 0, 6000L, 10);"
+          "anchor": "myBeginSoundSection(0x26, 0, 0, 0, 6000L, 10);"
         },
         {
           "path": "src/simulation/spider.c",

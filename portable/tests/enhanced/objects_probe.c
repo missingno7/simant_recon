@@ -162,7 +162,7 @@ int16_t __wrap_win_LoadAllWindows(void)
     check(runtime != NULL, "open source dump");
     int16_t result = __real_win_LoadAllWindows();
     check(result == 1, "source load-all return");
-    fprintf(runtime, "M %d %d %d %d\n", gfx_display_mode, win_numOfWindows,
+    fprintf(runtime, "M %d %d %d %d\n", displayType, win_numOfWindows,
             win_numOfColors, win_numOfGroups);
     for (int i = 0; i < win_numOfColors; ++i) {
         fprintf(runtime, "C %d", i);

@@ -33,7 +33,7 @@ extern char far * far _fstrncpy(char far *dst, char far *src, unsigned int n);
 
 extern int near _foreColor;
 extern char near gfx_fill_pattern;
-extern char near gfx_display_mode;
+extern char near displayType;
 extern unsigned int (far * near gfx_picture_size_hook)(int x0, int y0, int x1, int y1);
 extern void (far * near gfx_capture_rect_hook)(int x0, int y0, int x1, int y1, char far *buffer);
 
@@ -71,7 +71,7 @@ int _fastcall win_DrawBitMap(int x, int y, int id)
                 GPutPic(x, y, (char far *)pic + 8);
         }
         else if (pic->type == 3) {
-            if (gfx_display_mode == 2) {
+            if (displayType == 2) {
                 x1 = ((x & ~1) + pic->width + 3) & ~1;
                 y1 = pic->height + y;
                 h = malloc((*gfx_picture_size_hook)(x & ~1, y, x1, y1));
@@ -87,7 +87,7 @@ int _fastcall win_DrawBitMap(int x, int y, int id)
                 h[n] = 0xf3;
                 (*gfx_capture_rect_hook)(x & ~7, y, x1, y1, h);
                 WinPrintf("\nGPutPic size AA %d, %d, tag=%x", *(int far *)h, *(int far *)h + 2, (unsigned char)h[n]);
-                if (gfx_display_mode & 1)
+                if (displayType & 1)
                     gfx_mono_mask_bitmap_to_buffer((char far *)pic + 8, h, x & 7, 0);
                 else
                     gfx_planar_mask_to_buffer((char far *)pic + 8, h, x & 7, 0);

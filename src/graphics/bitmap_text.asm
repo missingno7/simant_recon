@@ -15,7 +15,7 @@ _DATA	segment word public 'DATA'
 	extrn	_gfx_font_glyph_stride:byte
 	extrn	_gfx_font_height_pixels:byte
 	extrn	_fontWidth:byte
-	extrn	_gfx_display_mode:byte
+	extrn	_displayType:byte
 	public	_text_bitmap_width, _text_bitmap_height, _text_bitmap_pixels
 ; bitmap_text stores the generated string width here and passes this address
 ; as the scratch bitmap; the following word is height. DOS: root:1FBD:0000
@@ -61,7 +61,7 @@ _GPutStr	proc	far
 	mov bp, sp
 	push si
 	push di
-	cmp byte ptr _gfx_display_mode, 6
+	cmp byte ptr _displayType, 6
 	je L000E
 	jne L0025
 L000E:

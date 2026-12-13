@@ -24,7 +24,7 @@ LONG = {
     "CatDelay", "BirdDelay", "main_iteration_count", "DogBarkDelay", "BoyMsgCnt",
     "SpidBalloonTicks", "BFightBalloonTicks", "RFightBalloonTicks", "EggBalloonTicks",
     "QueenBalloonTicks", "RestBalloonTicks", "CurBalloonMsgs", "editMessage", "mapMessage",
-    "edit_message_deadline", "map_message_deadline", "LastThemeTime", "OverallScore",
+    "editMessageRemoveTime", "mapMessageRemoveTime", "LastThemeTime", "OverallScore",
     "GameTime", "TotalEggsLaidB", "TotalEggsDiedB", "yardAnimHandle", "yardBalloon",
     "gfx_set_attributes_hook", "gfx_scratch_to_buffer_hook", "gfx_mask_to_buffer_hook",
     "gfx_buffer_intersection_hook", "edit_terrain_tiles_handle",
@@ -33,7 +33,7 @@ LONG = {
     "BAntsEaten", "BAntsExpired", "BAntsKilled", "RAntsEaten", "RAntsExpired", "RAntsKilled",
 }
 BYTE = {
-    "SwarmXB", "SwarmYB", "SwarmXR", "SwarmYR", "YMapPopB", "gfx_display_mode",
+    "SwarmXB", "SwarmYB", "SwarmXR", "SwarmYR", "YMapPopB", "displayType",
     "MapA", "MapB", "LifeA", "LifeB", "ExitMapB", "BlistX", "BlistY", "BlistT", "BlistM", "BlistS",
     "RxTab", "RyTab", "ExpSubStates", "DeadX", "DeadY",
     "LionListX", "LionListY", "LionListM", "LionListS", "LionListT", "AlistT", "RlistT", "YMapPopR",
@@ -43,7 +43,7 @@ BYTE = {
 NEAR = {"terrain_cache": 0x1A2E, "r": 0x7BBE}
 TABLES = {"BFightMsgs", "RFightMsgs", "EggMsgs", "QueenMsgs", "RestMsgs", "SpiderMsgs"}
 WORK_SEG = 0x8100
-STUB = "snd_yellow_ant_hook_noop"
+STUB = "myServiceSong"
 
 
 @lru_cache(maxsize=None)
@@ -162,7 +162,7 @@ def vm_environment(case, state):
             boundary("win_IsWinOpen", value=int(case.external["yard_open"]), registers=("ax",))
             silent(clip_SetWin=1, clip_Off=0, win_ObjFormatPrint=2)
     if case.services in ("composite", "spider", "palps", "edit-ribbon"):
-        setup.update(edit_tile_renderer_kind=1, spider_redraw_tile_left=500, gfx_display_mode=0)
+        setup.update(edit_tile_renderer_kind=1, spider_redraw_tile_left=500, displayType=0)
         silent(font_SetFont=1, edit_set_viewport_clip=0, edit_prepare_life_tiles=1,
                edit_restore_tile_ems_map=0, DoCalcTile=2, edit_compose_life_tile=0, edit_copy_ground_tile=0)
         # Use the same inert far-call boundary for indirect pixel services.
@@ -178,7 +178,7 @@ def vm_environment(case, state):
         boundary("ed_LineTo", 2, event="palp-end")
     if case.services == "spider":
         setup.update(spider_redraw_tile_left=5, spider_redraw_tile_top=5,
-                     spider_composite_bitmap=[112, 112], edit_current_life_tile=0)
+                     spider_composite_bitmap=[112, 112], lifeTile=0)
         silent(gfx_buffer_line_target=3, anim_bitmap_to_buffer=5, DrawLegs=4)
     if case.services == "composite":
         bitmap = encode([0, 0, 0, 0, 8, 8], 2)
@@ -187,13 +187,13 @@ def vm_environment(case, state):
         boundary("mem_Lock", 2, (0x2100, WORK_SEG))
         boundary("mem_Alloc", 5, (0, 0))
         silent(WinPrintf=2, mem_Unlock=2, mem_Free=2, _fmemset=4)
-        setup.update(edit_current_life_tile=0)
+        setup.update(lifeTile=0)
     if case.services == "edit-ribbon":
         # Empty tile viewport, no spider/candidates. Expiry and cleanup run.
         setup.update(edit_view_rows_tiles=0, edit_view_columns_tiles=0, SillySoundsOptionStorage=0)
         silent(clip_Push=0, clip_Pop=0, PreDrawSpider=0)
     if case.services == "terrain":
-        setup.update(gfx_display_mode=1, edit_terrain_tiles_handle=0)
+        setup.update(displayType=1, edit_terrain_tiles_handle=0)
         silent(mem_Free=2, db_UnhookObject=2)
         boundary("res_load_firm_object", 2, (0, 0), event="tiles")
     if case.services == "score":
@@ -285,7 +285,7 @@ def vm_environment(case, state):
     if case.services in ("scroll", "yard-plane") or case.external.get("change_plane"):
         boundary("UpdateEdit", event="edit-update")
     if case.services == "yard-plane" or case.external.get("change_plane"):
-        silent(clip_Off=0, edit_post_update_noop=0, CenterEdit=2, InvalEuMap=4)
+        silent(clip_Off=0, DrawEdit=0, CenterEdit=2, InvalEuMap=4)
     if case.services in ("payoff", "spider-popup"):
         silent(win_Open=1, DialogWaitInit=1)
         def rectangle(vm, args):
@@ -354,7 +354,7 @@ def vm_environment(case, state):
         boundary("AnimYellowInsane", 6, event="insanity")
         boundary("AnimYellowFight", 6, event="fight")
     if case.services == "lion":
-        boundary("snd_antlion_effect_noop", 7, event="lion-hook")
+        boundary("myBeginSoundSection", 7, event="lion-hook")
     if case.services == "scheduler":
         elapsed = 0
 
@@ -378,12 +378,12 @@ def vm_environment(case, state):
         boundary("win_IsWinInFront", value=int(case.external.get("front", False)), registers=("ax",))
         # Startup services are outside the measured interval. The real main
         # prologue supplies its frame and stack depth before the first pass.
-        setup.update(gfx_display_mode=0)
+        setup.update(displayType=0)
         boundary("_open", 3, 5)
         boundary("NewGame", 1, 0)
         silent(_close=1, _signal=3, res_install_cache_hook=0, bios_probe_reset_disks=0,
-               IBMInitStuff=3, db_SetDataBase=2, snd_init_driver_once=0, ShowIntro=0,
-               CustomerIDDialog=0, win_NoWindowsShouldBeLocked=0, edit_post_update_noop=0)
+               IBMInitStuff=3, db_SetDataBase=2, snd_Install=0, ShowIntro=0,
+               CustomerIDDialog=0, win_NoWindowsShouldBeLocked=0, DrawEdit=0)
         for name, event, arity in (
             ("snd_service_pending", "service-sound", 0), ("DrawMap", "map-draw", 0),
             ("MakeDMap", "map-regenerate", 1), ("UpdateYard", "yard-update", 0),
@@ -684,7 +684,7 @@ def special_xfer():
                       QueenStorageB=1, QueenStorageR=2, SwarmCntB=3, SwarmCntR=4,
                       TERRAINset=1, gfx_screen_width_pixels=width, MapPlane=2, MapMode=2,
                       simulation_lfsr_state=1)
-        writes = [(address("gfx_display_mode"), bytes([1]))] + [(address(n), b.words(v)) for n, v in fields.items()]
+        writes = [(address("displayType"), bytes([1]))] + [(address(n), b.words(v)) for n, v in fields.items()]
         writes += [(address("CurYardPnt"), b.words(1, 1)), (address("YMapPopB")+17, b"\x01"),
                    (address("YMapPopB")+2, b"\x01"), (address("YMapSeeds")+48, b.words(seed)),
                    (address("map_viewport_rect"), b.words(0, 0, 320, 200)),

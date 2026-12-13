@@ -25,7 +25,7 @@ class PresentationResidue(unittest.TestCase):
         header='#include <stdint.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <string.h>\n'
         providers=r'''
 static unsigned char fill;
-char gfx_display_mode;
+char displayType;
 struct AnimObj *anim_last_added_object;
 char *mem_Lock(Handle h){return *h;}
 Handle mem_Unlock(Handle h){return h;}

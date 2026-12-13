@@ -24,5 +24,26 @@ def configuration_receipt(raw):
     return dict(contract='shipped-sound-off-v1',selection='SIMANT.CFG Sound Mode: 0',
         original_sha256=hashlib.sha256(raw).hexdigest(),selected_sha256=hashlib.sha256(selected).hexdigest(),
         arguments=[],script_changes=[],
-        source_evidence=['src/startup/dos_config.c:ReadConfig','src/sound/game_interface.c:snd_init_driver_once',
+        source_evidence=['src/startup/dos_config.c:ReadConfig','src/sound/game_interface.c:snd_Install',
                          'src/sound/game_interface.c:mySongIsDone'])
+
+
+def matches_configuration(recorded, current, code):
+    """Keep immutable receipts valid across recorded function renames only."""
+    if recorded == current:
+        return True
+    if not isinstance(recorded, dict):
+        return False
+    sources = recorded.get('source_evidence')
+    if not isinstance(sources, list) or len(sources) != len(current['source_evidence']):
+        return False
+    if recorded != dict(current, source_evidence=sources):
+        return False
+    for previous, now in zip(sources, current['source_evidence']):
+        if previous == now:
+            continue
+        path, name = now.rsplit(':', 1)
+        history = code.get(name, {}).get('history', [])
+        if previous not in {path + ':' + row['was'] for row in history}:
+            return False
+    return True

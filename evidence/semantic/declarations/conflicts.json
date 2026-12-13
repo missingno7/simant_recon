@@ -1,7 +1,7 @@
 {
   "schema": "simant-declaration-conflicts-v1",
   "inventory": "evidence/semantic/declarations/inventory.json",
-  "inventory_sha256": "1ede9c7df64d7132daf90f0953f9216ae7ed47296e8216f2a5733fb030d6bb2b",
+  "inventory_sha256": "24e93489a95d7d45d1f8d8480ef59b4d60cf3453c894e1db68e3756af17463bf",
   "policy": {
     "a": "Documented address-only serialization view or an isolated strict regression; proof_kind distinguishes them.",
     "b": "Fresh whole-program strict verification, equal live contribution and reparsed compatible target types.",
@@ -4731,6 +4731,27 @@
         },
         {
           "declaration": "D01973",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        }
+      ]
+    },
+    {
+      "symbol": "Cheats",
+      "reference": "D02308",
+      "reference_policy": "one canonical definition",
+      "declarations": [
+        "D02308",
+        "D03795"
+      ],
+      "assessments": [
+        {
+          "declaration": "D02308",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        },
+        {
+          "declaration": "D03795",
           "classification": "compatible",
           "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
         }
@@ -9549,20 +9570,21 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "IsItYellow: FAIL [\"length 205 != target 203\", \"bytes differ (first at +0x1c, 109 differing)\"]",
-            "DoLifeExchange: FAIL [\"length 1781 != target 1774\", \"bytes differ (first at +0x25, 1636 differing)\", \"relocation set differs (7 vs 7)\"]"
+            "IsItYellow: FAIL length 205 != target 203; bytes differ (first at +0x1c, 109 differing)",
+            "DoLifeExchange: FAIL length 1781 != target 1774; bytes differ (first at +0x25, 1636 differing); relocation set differs (7 vs 7)",
+            "extent: FAIL segment length 10428 != extent 10419; claims are not one object placement at the extent start: FindEggAt at object offset 1C7D, extent needs 1C76; FindLifeAt at object offset 1D2A, extent needs 1D23; IsItDigable at object offset 24E7, extent needs 24E0; IsLiftable at object offset 2669, extent needs 2660; extent relocation set differs (143 vs 143), cross-function relocation order SET_MISMATCH (extent relocation set differs (143 vs 143))"
           ],
           "probe_edits": [
             {
-              "start": 3627,
-              "end": 3636,
+              "start": 3877,
+              "end": 3886,
               "old": "unsigned ",
               "new": ""
             }
           ],
           "probe_module": "root:10F7",
-          "probe": "build/workers/integrate-4/drafts/negative-D01316/src/simulation/life_tiles.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D01316/src/simulation/life_tiles.json"
+          "probe": "build/workers/win-exact/negative/D01316/src/simulation/life_tiles.c",
+          "verify_log": "build/workers/win-exact/negative/D01316/src/simulation/life_tiles.txt"
         },
         {
           "declaration": "D01731",
@@ -9578,19 +9600,20 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "SFoundAnt: FAIL [\"bytes differ (first at +0x38, 184 differing)\", \"relocation set differs (7 vs 7)\"]"
+            "SFoundAnt: FAIL bytes differ (first at +0x38, 184 differing); relocation set differs (7 vs 7)",
+            "extent: FAIL whole object segment at the extent start: bytes differ (first at +0xe41, 184 differing); relocation set differs (62 vs 62); extent relocation set differs (62 vs 62), cross-function relocation order SET_MISMATCH (extent relocation set differs (62 vs 62))"
           ],
           "probe_edits": [
             {
-              "start": 1570,
-              "end": 1579,
+              "start": 1745,
+              "end": 1754,
               "old": " unsigned",
               "new": ""
             }
           ],
           "probe_module": "root:0CDB",
-          "probe": "build/workers/integrate-4/drafts/negative-D01731/src/simulation/spider.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D01731/src/simulation/spider.json"
+          "probe": "build/workers/win-exact/negative/D01731/src/simulation/spider.c",
+          "verify_log": "build/workers/win-exact/negative/D01731/src/simulation/spider.txt"
         },
         {
           "declaration": "D02851",
@@ -9606,19 +9629,20 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "SimCat: FAIL [\"length 829 != target 823\", \"bytes differ (first at +0x21, 354 differing)\", \"relocation set differs (10 vs 10)\"]"
+            "SimCat: FAIL length 829 != target 823; bytes differ (first at +0x21, 354 differing); relocation set differs (10 vs 10)",
+            "extent: FAIL segment length 9589 != extent 9583; claims are not one object placement at the extent start: FollowBoyDir at object offset 1A15, extent needs 1A0F; FollowCatDir at object offset 1AC5, extent needs 1ABF; MakeBark at object offset 1B0E, extent needs 1B08; FootFall at object offset 1BB9, extent needs 1BB3; extent relocation set differs (119 vs 119), cross-function relocation order SET_MISMATCH (extent relocation set differs (119 vs 119))"
           ],
           "probe_edits": [
             {
-              "start": 27591,
-              "end": 27600,
+              "start": 29521,
+              "end": 29530,
               "old": " unsigned",
               "new": ""
             }
           ],
           "probe_module": "S06:35F5",
-          "probe": "build/workers/integrate-4/drafts/negative-D02851/src/simulation/yard.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D02851/src/simulation/yard.json"
+          "probe": "build/workers/win-exact/negative/D02851/src/simulation/yard.c",
+          "verify_log": "build/workers/win-exact/negative/D02851/src/simulation/yard.txt"
         }
       ],
       "DOS_finding": "DOS callee computes signed 32-bit squared distance after 16-bit coordinate subtraction; callers consume AX alone, signed DX:AX, or unsigned DX:AX. These are different narrowing/comparison domains.",
@@ -9667,25 +9691,26 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "IsPointInIsoTri: FAIL [\"bytes differ (first at +0x59, 8 differing)\"]"
+            "IsPointInIsoTri: FAIL bytes differ (first at +0x59, 8 differing)",
+            "extent: FAIL whole object segment at the extent start: bytes differ (first at +0x618, 8 differing), cross-function relocation order GROUPED"
           ],
           "probe_edits": [
             {
-              "start": 3594,
-              "end": 3594,
+              "start": 4485,
+              "end": 4485,
               "old": "",
               "new": "oin"
             },
             {
-              "start": 3601,
-              "end": 3601,
+              "start": 4492,
+              "end": 4492,
               "old": "",
               "new": " "
             }
           ],
           "probe_module": "root:0798",
-          "probe": "build/workers/integrate-4/drafts/negative-D03874/src/ui/colony_controls.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D03874/src/ui/colony_controls.json"
+          "probe": "build/workers/win-exact/negative/D03874/src/ui/colony_controls.c",
+          "verify_log": "build/workers/win-exact/negative/D03874/src/ui/colony_controls.txt"
         },
         {
           "declaration": "D04351",
@@ -9714,7 +9739,8 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "IncFoodHere: FAIL [\"bytes differ (first at +0x4c, 4 differing)\"]"
+            "IncFoodHere: FAIL bytes differ (first at +0x4c, 4 differing)",
+            "extent: FAIL whole object segment at the extent start: bytes differ (first at +0xbd8, 4 differing), cross-function relocation order GROUPED"
           ],
           "probe_edits": [
             {
@@ -9725,8 +9751,8 @@
             }
           ],
           "probe_module": "S22:3BBD",
-          "probe": "build/workers/integrate-4/drafts/negative-D04375/src/ui/experiment_tools.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D04375/src/ui/experiment_tools.json"
+          "probe": "build/workers/win-exact/negative/D04375/src/ui/experiment_tools.c",
+          "verify_log": "build/workers/win-exact/negative/D04375/src/ui/experiment_tools.txt"
         },
         {
           "declaration": "D05008",
@@ -9742,27 +9768,28 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "OpenMiniMapWin: FAIL [\"bytes differ (first at +0xbe, 4 differing)\"]",
-            "Mini_DrawMapI: FAIL [\"length 644 != target 641\", \"bytes differ (first at +0x13d, 314 differing)\", \"relocation set differs (21 vs 21)\"]",
-            "DrawMiniMapCursor: FAIL [\"bytes differ (first at +0x4b, 4 differing)\"]"
+            "OpenMiniMapWin: FAIL bytes differ (first at +0xbe, 4 differing)",
+            "Mini_DrawMapI: FAIL length 644 != target 641; bytes differ (first at +0x13d, 314 differing); relocation set differs (21 vs 21)",
+            "DrawMiniMapCursor: FAIL bytes differ (first at +0x4b, 4 differing)",
+            "extent: FAIL segment length 2459 != extent 2456; claims are not one object placement at the extent start: OpenMiniMapWin at object offset 0762, extent needs 075F; EraseMiniMapCursor at object offset 0961, extent needs 095E; DrawMiniMapCursor at object offset 08CB, extent needs 08C8; ToggleMiniMapCursor at object offset 0983, extent needs 0980; extent relocation set differs (96 vs 96), cross-function relocation order SET_MISMATCH (extent relocation set differs (96 vs 96))"
           ],
           "probe_edits": [
             {
-              "start": 2523,
-              "end": 2523,
+              "start": 2526,
+              "end": 2526,
               "old": "",
               "new": "oin"
             },
             {
-              "start": 2530,
-              "end": 2530,
+              "start": 2533,
+              "end": 2533,
               "old": "",
               "new": " "
             }
           ],
           "probe_module": "S04:35F5",
-          "probe": "build/workers/integrate-4/drafts/negative-D05008/src/ui/minimap.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D05008/src/ui/minimap.json"
+          "probe": "build/workers/win-exact/negative/D05008/src/ui/minimap.c",
+          "verify_log": "build/workers/win-exact/negative/D05008/src/ui/minimap.txt"
         },
         {
           "declaration": "D06483",
@@ -9804,25 +9831,26 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "win_track_resize: FAIL [\"length 589 != target 587\", \"bytes differ (first at +0x19, 317 differing)\", \"relocation set differs (24 vs 24)\"]"
+            "win_track_resize: FAIL length 589 != target 587; bytes differ (first at +0x19, 317 differing); relocation set differs (24 vs 24)",
+            "extent: FAIL segment length 2238 != extent 2236; extent relocation set differs (79 vs 79), cross-function relocation order SET_MISMATCH (extent relocation set differs (79 vs 79))"
           ],
           "probe_edits": [
             {
-              "start": 6081,
-              "end": 6081,
+              "start": 6298,
+              "end": 6298,
               "old": "",
               "new": "oin"
             },
             {
-              "start": 6088,
-              "end": 6088,
+              "start": 6305,
+              "end": 6305,
               "old": "",
               "new": " "
             }
           ],
           "probe_module": "S26:39C7",
-          "probe": "build/workers/integrate-4/drafts/negative-D06847/src/window/move_resize.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D06847/src/window/move_resize.json"
+          "probe": "build/workers/win-exact/negative/D06847/src/window/move_resize.c",
+          "verify_log": "build/workers/win-exact/negative/D06847/src/window/move_resize.txt"
         }
       ]
     },
@@ -20822,21 +20850,22 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "OpenMiniMapWin: FAIL [\"bytes differ (first at +0xbe, 4 differing)\"]",
-            "Mini_DrawMapI: FAIL [\"length 644 != target 641\", \"bytes differ (first at +0x13d, 314 differing)\", \"relocation set differs (21 vs 21)\"]",
-            "DrawMiniMapCursor: FAIL [\"bytes differ (first at +0x4b, 4 differing)\"]"
+            "OpenMiniMapWin: FAIL bytes differ (first at +0xbe, 4 differing)",
+            "Mini_DrawMapI: FAIL length 644 != target 641; bytes differ (first at +0x13d, 314 differing); relocation set differs (21 vs 21)",
+            "DrawMiniMapCursor: FAIL bytes differ (first at +0x4b, 4 differing)",
+            "extent: FAIL segment length 2459 != extent 2456; claims are not one object placement at the extent start: OpenMiniMapWin at object offset 0762, extent needs 075F; EraseMiniMapCursor at object offset 0961, extent needs 095E; DrawMiniMapCursor at object offset 08CB, extent needs 08C8; ToggleMiniMapCursor at object offset 0983, extent needs 0980; extent relocation set differs (96 vs 96), cross-function relocation order SET_MISMATCH (extent relocation set differs (96 vs 96))"
           ],
           "probe_edits": [
             {
-              "start": 2018,
-              "end": 2018,
+              "start": 2021,
+              "end": 2021,
               "old": "",
               "new": "oin"
             }
           ],
           "probe_module": "S04:35F5",
-          "probe": "build/workers/integrate-4/drafts/negative-D04994/src/ui/minimap.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D04994/src/ui/minimap.json"
+          "probe": "build/workers/win-exact/negative/D04994/src/ui/minimap.c",
+          "verify_log": "build/workers/win-exact/negative/D04994/src/ui/minimap.txt"
         },
         {
           "declaration": "D06800",
@@ -23911,19 +23940,20 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "RandWorld: FAIL [\"length 1350 != target 1355\", \"bytes differ (first at +0xd, 1319 differing)\", \"relocation set differs (37 vs 37)\"]"
+            "RandWorld: FAIL length 1350 != target 1355; bytes differ (first at +0xd, 1319 differing); relocation set differs (37 vs 37)",
+            "extent: FAIL segment length 5048 != extent 5053; claims are not one object placement at the extent start: RandYard at object offset 0596, extent needs 059B; GenerateTutorial at object offset 07BD, extent needs 07C2; DigOutBNest at object offset 0841, extent needs 0846; DigOutRNest at object offset 091E, extent needs 0923; extent relocation set differs (113 vs 113), cross-function relocation order SET_MISMATCH (extent relocation set differs (113 vs 113))"
           ],
           "probe_edits": [
             {
-              "start": 2978,
-              "end": 2991,
+              "start": 3196,
+              "end": 3209,
               "old": "unsigned long",
               "new": "int"
             }
           ],
           "probe_module": "S08:35F5",
-          "probe": "build/workers/integrate-4/drafts/negative-D02539/src/simulation/world_generation.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D02539/src/simulation/world_generation.json"
+          "probe": "build/workers/win-exact/negative/D02539/src/simulation/world_generation.c",
+          "verify_log": "build/workers/win-exact/negative/D02539/src/simulation/world_generation.txt"
         }
       ]
     },
@@ -29692,7 +29722,8 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "ConvertMonoMaskToColor: FAIL [\"bytes differ (first at +0x192, 3 differing)\"]"
+            "ConvertMonoMaskToColor: FAIL bytes differ (first at +0x192, 3 differing)",
+            "extent: FAIL whole object segment at the extent start: bytes differ (first at +0x6b7, 3 differing), cross-function relocation order GROUPED"
           ],
           "probe_edits": [
             {
@@ -29703,8 +29734,8 @@
             }
           ],
           "probe_module": "root:1629",
-          "probe": "build/workers/integrate-4/drafts/negative-D00068/src/graphics/balloons.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D00068/src/graphics/balloons.json"
+          "probe": "build/workers/win-exact/negative/D00068/src/graphics/balloons.c",
+          "verify_log": "build/workers/win-exact/negative/D00068/src/graphics/balloons.txt"
         },
         {
           "declaration": "D00185",
@@ -31408,27 +31439,6 @@
       ]
     },
     {
-      "symbol": "cheat_code_table",
-      "reference": "D02308",
-      "reference_policy": "one canonical definition",
-      "declarations": [
-        "D02308",
-        "D03795"
-      ],
-      "assessments": [
-        {
-          "declaration": "D02308",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        },
-        {
-          "declaration": "D03795",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        }
-      ]
-    },
-    {
       "symbol": "cheat_key_count",
       "reference": "D02309",
       "reference_policy": "one canonical definition",
@@ -32207,21 +32217,22 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "gfx_load_fonts_hercules: FAIL [\"length 93 != target 97\", \"bytes differ (first at +0x14, 67 differing)\", \"relocation set differs (4 vs 4)\"]",
-            "gfx_load_fonts_mono_480: FAIL [\"length 93 != target 97\", \"bytes differ (first at +0x14, 67 differing)\", \"relocation set differs (4 vs 4)\"]",
-            "gfx_load_fonts_mono_350_400: FAIL [\"length 93 != target 97\", \"bytes differ (first at +0x14, 67 differing)\", \"relocation set differs (4 vs 4)\"]"
+            "gfx_load_fonts_hercules: FAIL length 93 != target 97; bytes differ (first at +0x14, 67 differing); relocation set differs (4 vs 4)",
+            "gfx_load_fonts_mono_480: FAIL length 93 != target 97; bytes differ (first at +0x14, 67 differing); relocation set differs (4 vs 4)",
+            "gfx_load_fonts_mono_350_400: FAIL length 93 != target 97; bytes differ (first at +0x14, 67 differing); relocation set differs (4 vs 4)",
+            "extent: FAIL segment length 669 != extent 681; claims are not one object placement at the extent start: gfx_load_fonts_tandy at object offset 0065, extent needs 0069; gfx_load_fonts_mono_480 at object offset 00FB, extent needs 00FF; gfx_load_fonts_mono_350_400 at object offset 0158, extent needs 0160; gfx_load_font_planar_320 at object offset 01B5, extent needs 01C1; extent relocation set differs (27 vs 27), cross-function relocation order SET_MISMATCH (extent relocation set differs (27 vs 27))"
           ],
           "probe_edits": [
             {
-              "start": 2093,
-              "end": 2099,
+              "start": 3092,
+              "end": 3098,
               "old": "* far ",
               "new": ""
             }
           ],
           "probe_module": "S20:39C7",
-          "probe": "build/workers/integrate-4/drafts/negative-D00603/src/platform/video/font_setup.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D00603/src/platform/video/font_setup.json"
+          "probe": "build/workers/win-exact/negative/D00603/src/platform/video/font_setup.c",
+          "verify_log": "build/workers/win-exact/negative/D00603/src/platform/video/font_setup.txt"
         },
         {
           "declaration": "D00505",
@@ -32578,6 +32589,48 @@
       ]
     },
     {
+      "symbol": "editForce",
+      "reference": "D03934",
+      "reference_policy": "one canonical definition",
+      "declarations": [
+        "D05074",
+        "D03934"
+      ],
+      "assessments": [
+        {
+          "declaration": "D05074",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        },
+        {
+          "declaration": "D03934",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        }
+      ]
+    },
+    {
+      "symbol": "editMessageRemoveTime",
+      "reference": "D03933",
+      "reference_policy": "one canonical definition",
+      "declarations": [
+        "D05072",
+        "D03933"
+      ],
+      "assessments": [
+        {
+          "declaration": "D05072",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        },
+        {
+          "declaration": "D03933",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        }
+      ]
+    },
+    {
       "symbol": "editTileRect",
       "reference": "D05696",
       "reference_policy": "one canonical definition",
@@ -32864,48 +32917,6 @@
           ],
           "reason": "Incompatible C access, representation or ABI views; the DOS access types are retained, without inferring a unique historical source type or an allocation extent.",
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty."
-        }
-      ]
-    },
-    {
-      "symbol": "edit_message_deadline",
-      "reference": "D03933",
-      "reference_policy": "one canonical definition",
-      "declarations": [
-        "D05072",
-        "D03933"
-      ],
-      "assessments": [
-        {
-          "declaration": "D05072",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        },
-        {
-          "declaration": "D03933",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        }
-      ]
-    },
-    {
-      "symbol": "edit_message_dirty",
-      "reference": "D03934",
-      "reference_policy": "one canonical definition",
-      "declarations": [
-        "D05074",
-        "D03934"
-      ],
-      "assessments": [
-        {
-          "declaration": "D05074",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        },
-        {
-          "declaration": "D03934",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
         }
       ]
     },
@@ -33529,7 +33540,8 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "ConvertMonoMaskToColor: FAIL [\"bytes differ (first at +0x192, 3 differing)\"]"
+            "ConvertMonoMaskToColor: FAIL bytes differ (first at +0x192, 3 differing)",
+            "extent: FAIL whole object segment at the extent start: bytes differ (first at +0x6b7, 3 differing), cross-function relocation order GROUPED"
           ],
           "probe_edits": [
             {
@@ -33546,8 +33558,8 @@
             }
           ],
           "probe_module": "root:1629",
-          "probe": "build/workers/integrate-4/drafts/negative-D00074/src/graphics/balloons.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D00074/src/graphics/balloons.json"
+          "probe": "build/workers/win-exact/negative/D00074/src/graphics/balloons.c",
+          "verify_log": "build/workers/win-exact/negative/D00074/src/graphics/balloons.txt"
         },
         {
           "declaration": "D00228",
@@ -35370,8 +35382,9 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "hanim_AddAnimObject: FAIL [\"bytes differ (first at +0xc8, 2 differing)\"]",
-            "hanim_SetObjectPos: FAIL [\"bytes differ (first at +0xe8, 2 differing)\"]"
+            "hanim_AddAnimObject: FAIL bytes differ (first at +0xc8, 2 differing)",
+            "hanim_SetObjectPos: FAIL bytes differ (first at +0xe8, 2 differing)",
+            "extent: FAIL whole object segment at the extent start: bytes differ (first at +0x408, 4 differing), cross-function relocation order GROUPED"
           ],
           "probe_edits": [
             {
@@ -35388,8 +35401,8 @@
             }
           ],
           "probe_module": "root:2662",
-          "probe": "build/workers/integrate-4/drafts/negative-D00011/src/graphics/anim.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D00011/src/graphics/anim.json"
+          "probe": "build/workers/win-exact/negative/D00011/src/graphics/anim.c",
+          "verify_log": "build/workers/win-exact/negative/D00011/src/graphics/anim.txt"
         },
         {
           "declaration": "D06734",
@@ -35456,31 +35469,32 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "PictureDialog: FAIL [\"length 480 != target 479\", \"bytes differ (first at +0x55, 370 differing)\", \"relocation set differs (19 vs 19)\"]"
+            "PictureDialog: FAIL length 480 != target 479; bytes differ (first at +0x55, 370 differing); relocation set differs (19 vs 19)",
+            "extent: FAIL segment length 4654 != extent 4653; claims are not one object placement at the extent start: EndGameDialog at object offset 0DE6, extent needs 0DE5; CustomerIDDialog at object offset 10E6, extent needs 10E5; SpiderDialog at object offset 0FA3, extent needs 0FA2; extent relocation set differs (180 vs 180), cross-function relocation order SET_MISMATCH (extent relocation set differs (180 vs 180))"
           ],
           "probe_edits": [
             {
-              "start": 13375,
-              "end": 13379,
+              "start": 14391,
+              "end": 14395,
               "old": "void",
               "new": "int"
             },
             {
-              "start": 13406,
-              "end": 13406,
+              "start": 14422,
+              "end": 14422,
               "old": "",
               "new": "oin"
             },
             {
-              "start": 13413,
-              "end": 13413,
+              "start": 14429,
+              "end": 14429,
               "old": "",
               "new": " "
             }
           ],
           "probe_module": "S14:384C",
-          "probe": "build/workers/integrate-4/drafts/negative-D05552/src/ui/scenario_dialogs.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D05552/src/ui/scenario_dialogs.json"
+          "probe": "build/workers/win-exact/negative/D05552/src/ui/scenario_dialogs.c",
+          "verify_log": "build/workers/win-exact/negative/D05552/src/ui/scenario_dialogs.txt"
         },
         {
           "declaration": "D06006",
@@ -35537,25 +35551,26 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "win_set_obj_absolute_rect: FAIL [\"length 280 != target 286\", \"bytes differ (first at +0x77, 145 differing)\", \"relocation set differs (6 vs 6)\"]"
+            "win_set_obj_absolute_rect: FAIL length 280 != target 286; bytes differ (first at +0x77, 145 differing); relocation set differs (6 vs 6)",
+            "extent: FAIL segment length 2646 != extent 2652; claims are not one object placement at the extent start: win_close_auto_dismiss at object offset 0A1B, extent needs 0A21; extent relocation set differs (98 vs 98), cross-function relocation order SET_MISMATCH (extent relocation set differs (98 vs 98))"
           ],
           "probe_edits": [
             {
-              "start": 4617,
-              "end": 4621,
+              "start": 5564,
+              "end": 5568,
               "old": "void",
               "new": "int"
             },
             {
-              "start": 4648,
-              "end": 4655,
+              "start": 5595,
+              "end": 5602,
               "old": "t far *",
               "new": "oint far * "
             }
           ],
           "probe_module": "root:20E8",
-          "probe": "build/workers/integrate-4/drafts/negative-D06519/src/window/lifecycle.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D06519/src/window/lifecycle.json"
+          "probe": "build/workers/win-exact/negative/D06519/src/window/lifecycle.c",
+          "verify_log": "build/workers/win-exact/negative/D06519/src/window/lifecycle.txt"
         },
         {
           "declaration": "D07008",
@@ -35822,6 +35837,96 @@
       ]
     },
     {
+      "symbol": "mapForce",
+      "reference": "D04826",
+      "reference_policy": "one canonical definition",
+      "declarations": [
+        "D05077",
+        "D05861",
+        "D05990",
+        "D06152",
+        "D04826"
+      ],
+      "assessments": [
+        {
+          "declaration": "D05077",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        },
+        {
+          "declaration": "D05861",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        },
+        {
+          "declaration": "D05990",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        },
+        {
+          "declaration": "D06152",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        },
+        {
+          "declaration": "D04826",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        }
+      ]
+    },
+    {
+      "symbol": "mapMapBuf",
+      "reference": "D05662",
+      "reference_policy": "one canonical definition",
+      "declarations": [
+        "D04881",
+        "D05662",
+        "D05022"
+      ],
+      "assessments": [
+        {
+          "declaration": "D04881",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        },
+        {
+          "declaration": "D05662",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        },
+        {
+          "declaration": "D05022",
+          "classification": "c",
+          "differences": [
+            {
+              "path": "type.to.kind",
+              "reference": "pointer",
+              "other": "scalar"
+            },
+            {
+              "path": "type.to.name",
+              "reference": null,
+              "other": "char"
+            },
+            {
+              "path": "type.to.to",
+              "reference": {
+                "kind": "scalar",
+                "name": "char",
+                "qualifiers": [
+                  "far"
+                ]
+              },
+              "other": null
+            }
+          ],
+          "reason": "Incompatible C access, representation or ABI views; the DOS access types are retained, without inferring a unique historical source type or an allocation extent.",
+          "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty."
+        }
+      ]
+    },
+    {
       "symbol": "mapMem",
       "reference": "D04822",
       "reference_policy": "one canonical definition",
@@ -35901,58 +36006,7 @@
       ]
     },
     {
-      "symbol": "map_generated_image_handle",
-      "reference": "D05662",
-      "reference_policy": "one canonical definition",
-      "declarations": [
-        "D04881",
-        "D05662",
-        "D05022"
-      ],
-      "assessments": [
-        {
-          "declaration": "D04881",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        },
-        {
-          "declaration": "D05662",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        },
-        {
-          "declaration": "D05022",
-          "classification": "c",
-          "differences": [
-            {
-              "path": "type.to.kind",
-              "reference": "pointer",
-              "other": "scalar"
-            },
-            {
-              "path": "type.to.name",
-              "reference": null,
-              "other": "char"
-            },
-            {
-              "path": "type.to.to",
-              "reference": {
-                "kind": "scalar",
-                "name": "char",
-                "qualifiers": [
-                  "far"
-                ]
-              },
-              "other": null
-            }
-          ],
-          "reason": "Incompatible C access, representation or ABI views; the DOS access types are retained, without inferring a unique historical source type or an allocation extent.",
-          "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty."
-        }
-      ]
-    },
-    {
-      "symbol": "map_message_deadline",
+      "symbol": "mapMessageRemoveTime",
       "reference": "D04825",
       "reference_policy": "one canonical definition",
       "declarations": [
@@ -35979,7 +36033,7 @@
       ]
     },
     {
-      "symbol": "map_scanline_image_handle",
+      "symbol": "mapOutBuf",
       "reference": "D05663",
       "reference_policy": "one canonical definition",
       "declarations": [
@@ -36168,45 +36222,6 @@
           ],
           "reason": "Incompatible C access, representation or ABI views; the DOS access types are retained, without inferring a unique historical source type or an allocation extent.",
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty."
-        }
-      ]
-    },
-    {
-      "symbol": "map_yard_redraw_pending",
-      "reference": "D04826",
-      "reference_policy": "one canonical definition",
-      "declarations": [
-        "D05077",
-        "D05861",
-        "D05990",
-        "D06152",
-        "D04826"
-      ],
-      "assessments": [
-        {
-          "declaration": "D05077",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        },
-        {
-          "declaration": "D05861",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        },
-        {
-          "declaration": "D05990",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        },
-        {
-          "declaration": "D06152",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        },
-        {
-          "declaration": "D04826",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
         }
       ]
     },
@@ -37941,6 +37956,78 @@
       ]
     },
     {
+      "symbol": "myBeginSoundList",
+      "reference": "D03250",
+      "reference_policy": "one canonical definition",
+      "declarations": [
+        "D03250",
+        "D03815",
+        "D05837"
+      ],
+      "assessments": [
+        {
+          "declaration": "D03250",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        },
+        {
+          "declaration": "D03815",
+          "classification": "c",
+          "differences": [
+            {
+              "path": "type.parameters.length",
+              "reference": 0,
+              "other": 1
+            }
+          ],
+          "reason": "Incompatible C access, representation or ABI views; the DOS access types are retained, without inferring a unique historical source type or an allocation extent.",
+          "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty."
+        },
+        {
+          "declaration": "D05837",
+          "classification": "c",
+          "differences": [
+            {
+              "path": "type.parameters.length",
+              "reference": 0,
+              "other": 1
+            }
+          ],
+          "reason": "Incompatible C access, representation or ABI views; the DOS access types are retained, without inferring a unique historical source type or an allocation extent.",
+          "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty."
+        }
+      ]
+    },
+    {
+      "symbol": "myBeginSoundSection",
+      "reference": "D03258",
+      "reference_policy": "one canonical definition",
+      "declarations": [
+        "D03258",
+        "D02932"
+      ],
+      "assessments": [
+        {
+          "declaration": "D03258",
+          "classification": "compatible",
+          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
+        },
+        {
+          "declaration": "D02932",
+          "classification": "c",
+          "differences": [
+            {
+              "path": "type.parameters.length",
+              "reference": 0,
+              "other": 6
+            }
+          ],
+          "reason": "Incompatible C access, representation or ABI views; the DOS access types are retained, without inferring a unique historical source type or an allocation extent.",
+          "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty."
+        }
+      ]
+    },
+    {
       "symbol": "myButton",
       "reference": "D05893",
       "reference_policy": "one canonical definition",
@@ -38015,26 +38102,27 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "ExchangeLives: FAIL [\"length 148 != target 151\", \"bytes differ (first at +0x26, 66 differing)\", \"relocation set differs (7 vs 7)\"]",
-            "EatMyFood: FAIL [\"length 362 != target 366\", \"bytes differ (first at +0x1a, 241 differing)\", \"relocation set differs (9 vs 9)\"]"
+            "ExchangeLives: FAIL length 148 != target 151; bytes differ (first at +0x26, 66 differing); relocation set differs (7 vs 7)",
+            "EatMyFood: FAIL length 362 != target 366; bytes differ (first at +0x1a, 241 differing); relocation set differs (9 vs 9)",
+            "extent: FAIL segment length 10412 != extent 10419; claims are not one object placement at the extent start: FindEggAt at object offset 1C73, extent needs 1C76; FindLifeAt at object offset 1D20, extent needs 1D23; IsItDigable at object offset 24D9, extent needs 24E0; IsLiftable at object offset 2659, extent needs 2660; extent relocation set differs (143 vs 143), cross-function relocation order SET_MISMATCH (extent relocation set differs (143 vs 143))"
           ],
           "probe_edits": [
             {
-              "start": 4246,
-              "end": 4249,
+              "start": 4496,
+              "end": 4499,
               "old": "lon",
               "new": "unsi"
             },
             {
-              "start": 4250,
-              "end": 4250,
+              "start": 4500,
+              "end": 4500,
               "old": "",
               "new": "ned"
             }
           ],
           "probe_module": "root:10F7",
-          "probe": "build/workers/integrate-4/drafts/negative-D01335/src/simulation/life_tiles.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D01335/src/simulation/life_tiles.json"
+          "probe": "build/workers/win-exact/negative/D01335/src/simulation/life_tiles.c",
+          "verify_log": "build/workers/win-exact/negative/D01335/src/simulation/life_tiles.txt"
         },
         {
           "declaration": "D03064",
@@ -38050,26 +38138,27 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "AnimYellowFight: FAIL [\"length 613 != target 616\", \"bytes differ (first at +0xe1, 345 differing)\", \"relocation set differs (19 vs 19)\"]",
-            "AnimYellowInsane: FAIL [\"length 503 != target 506\", \"bytes differ (first at +0xa4, 284 differing)\", \"relocation set differs (20 vs 20)\"]"
+            "AnimYellowFight: FAIL length 613 != target 616; bytes differ (first at +0xe1, 345 differing); relocation set differs (19 vs 19)",
+            "AnimYellowInsane: FAIL length 503 != target 506; bytes differ (first at +0xa4, 284 differing); relocation set differs (20 vs 20)",
+            "extent: FAIL segment length 6932 != extent 6938; claims are not one object placement at the extent start: AnimYellowInsane at object offset 0BF6, extent needs 0BF9; YellowFight at object offset 0DED, extent needs 0DF3; GetMyBestDirs at object offset 1573, extent needs 1579; CheckMyBestDirs at object offset 187C, extent needs 1882; extent relocation set differs (158 vs 158), cross-function relocation order SET_MISMATCH (extent relocation set differs (158 vs 158))"
           ],
           "probe_edits": [
             {
-              "start": 11011,
-              "end": 11014,
+              "start": 11318,
+              "end": 11321,
               "old": "lon",
               "new": "unsi"
             },
             {
-              "start": 11015,
-              "end": 11015,
+              "start": 11322,
+              "end": 11322,
               "old": "",
               "new": "ned"
             }
           ],
           "probe_module": "S25:3BA4",
-          "probe": "build/workers/integrate-4/drafts/negative-D03064/src/simulation/yellow_ant.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D03064/src/simulation/yellow_ant.json"
+          "probe": "build/workers/win-exact/negative/D03064/src/simulation/yellow_ant.c",
+          "verify_log": "build/workers/win-exact/negative/D03064/src/simulation/yellow_ant.txt"
         },
         {
           "declaration": "D04727",
@@ -38113,25 +38202,26 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "SpiderDialog: FAIL [\"length 320 != target 323\", \"bytes differ (first at +0x72, 96 differing)\", \"relocation set differs (21 vs 21)\"]"
+            "SpiderDialog: FAIL length 320 != target 323; bytes differ (first at +0x72, 96 differing); relocation set differs (21 vs 21)",
+            "extent: FAIL segment length 4650 != extent 4653; claims are not one object placement at the extent start: CustomerIDDialog at object offset 10E2, extent needs 10E5; extent relocation set differs (180 vs 180), cross-function relocation order SET_MISMATCH (extent relocation set differs (180 vs 180))"
           ],
           "probe_edits": [
             {
-              "start": 17200,
-              "end": 17203,
+              "start": 18542,
+              "end": 18545,
               "old": "lon",
               "new": "unsi"
             },
             {
-              "start": 17204,
-              "end": 17204,
+              "start": 18546,
+              "end": 18546,
               "old": "",
               "new": "ned"
             }
           ],
           "probe_module": "S14:384C",
-          "probe": "build/workers/integrate-4/drafts/negative-D05572/src/ui/scenario_dialogs.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D05572/src/ui/scenario_dialogs.json"
+          "probe": "build/workers/win-exact/negative/D05572/src/ui/scenario_dialogs.c",
+          "verify_log": "build/workers/win-exact/negative/D05572/src/ui/scenario_dialogs.txt"
         },
         {
           "declaration": "D05832",
@@ -38147,25 +38237,26 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "PlaceQueenInYard: FAIL [\"length 959 != target 962\", \"bytes differ (first at +0x5f, 57 differing)\", \"relocation set differs (19 vs 19)\"]"
+            "PlaceQueenInYard: FAIL length 959 != target 962; bytes differ (first at +0x5f, 57 differing); relocation set differs (19 vs 19)",
+            "extent: FAIL segment length 3710 != extent 3713; claims are not one object placement at the extent start: MysteryButton at object offset 0CFB, extent needs 0CFE; extent relocation set differs (116 vs 116), cross-function relocation order SET_MISMATCH (extent relocation set differs (116 vs 116))"
           ],
           "probe_edits": [
             {
-              "start": 13117,
-              "end": 13120,
+              "start": 15094,
+              "end": 15097,
               "old": "lon",
               "new": "unsi"
             },
             {
-              "start": 13121,
-              "end": 13121,
+              "start": 15098,
+              "end": 15098,
               "old": "",
               "new": "ned"
             }
           ],
           "probe_module": "root:015B",
-          "probe": "build/workers/integrate-4/drafts/negative-D05832/src/ui/view_commands.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D05832/src/ui/view_commands.json"
+          "probe": "build/workers/win-exact/negative/D05832/src/ui/view_commands.c",
+          "verify_log": "build/workers/win-exact/negative/D05832/src/ui/view_commands.txt"
         },
         {
           "declaration": "D06187",
@@ -38181,26 +38272,27 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "YellowBirth: FAIL [\"length 1042 != target 1057\", \"bytes differ (first at +0xee, 673 differing)\", \"relocation set differs (38 vs 38)\"]",
-            "YellowDialog: FAIL [\"length 337 != target 344\", \"bytes differ (first at +0x1a, 173 differing)\", \"relocation set differs (20 vs 20)\"]"
+            "YellowBirth: FAIL length 1042 != target 1057; bytes differ (first at +0xee, 673 differing); relocation set differs (38 vs 38)",
+            "YellowDialog: FAIL length 337 != target 344; bytes differ (first at +0x1a, 173 differing); relocation set differs (20 vs 20)",
+            "extent: FAIL segment length 8020 != extent 8042; claims are not one object placement at the extent start: YellowDeath at object offset 0D12, extent needs 0D21; SpecialXfer at object offset 151D, extent needs 152C; LionDialog at object offset 1718, extent needs 1727; YellowDialog at object offset 187E, extent needs 188D; extent relocation set differs (264 vs 264), cross-function relocation order SET_MISMATCH (extent relocation set differs (264 vs 264))"
           ],
           "probe_edits": [
             {
-              "start": 11274,
-              "end": 11277,
+              "start": 12102,
+              "end": 12105,
               "old": "lon",
               "new": "unsi"
             },
             {
-              "start": 11278,
-              "end": 11278,
+              "start": 12106,
+              "end": 12106,
               "old": "",
               "new": "ned"
             }
           ],
           "probe_module": "S22:39C7",
-          "probe": "build/workers/integrate-4/drafts/negative-D06187/src/ui/yellow_commands.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D06187/src/ui/yellow_commands.json"
+          "probe": "build/workers/win-exact/negative/D06187/src/ui/yellow_commands.c",
+          "verify_log": "build/workers/win-exact/negative/D06187/src/ui/yellow_commands.txt"
         },
         {
           "declaration": "D05890",
@@ -38857,78 +38949,6 @@
           "declaration": "D03558",
           "classification": "compatible",
           "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        }
-      ]
-    },
-    {
-      "symbol": "snd_antlion_effect_noop",
-      "reference": "D03258",
-      "reference_policy": "one canonical definition",
-      "declarations": [
-        "D03258",
-        "D02932"
-      ],
-      "assessments": [
-        {
-          "declaration": "D03258",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        },
-        {
-          "declaration": "D02932",
-          "classification": "c",
-          "differences": [
-            {
-              "path": "type.parameters.length",
-              "reference": 0,
-              "other": 6
-            }
-          ],
-          "reason": "Incompatible C access, representation or ABI views; the DOS access types are retained, without inferring a unique historical source type or an allocation extent.",
-          "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty."
-        }
-      ]
-    },
-    {
-      "symbol": "snd_cheat_request_noop",
-      "reference": "D03250",
-      "reference_policy": "one canonical definition",
-      "declarations": [
-        "D03250",
-        "D03815",
-        "D05837"
-      ],
-      "assessments": [
-        {
-          "declaration": "D03250",
-          "classification": "compatible",
-          "reason": "Compatible parsed type under the established /AL defaults, incomplete array/record or old-style prototype rules."
-        },
-        {
-          "declaration": "D03815",
-          "classification": "c",
-          "differences": [
-            {
-              "path": "type.parameters.length",
-              "reference": 0,
-              "other": 1
-            }
-          ],
-          "reason": "Incompatible C access, representation or ABI views; the DOS access types are retained, without inferring a unique historical source type or an allocation extent.",
-          "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty."
-        },
-        {
-          "declaration": "D05837",
-          "classification": "c",
-          "differences": [
-            {
-              "path": "type.parameters.length",
-              "reference": 0,
-              "other": 1
-            }
-          ],
-          "reason": "Incompatible C access, representation or ABI views; the DOS access types are retained, without inferring a unique historical source type or an allocation extent.",
-          "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty."
         }
       ]
     },
@@ -39746,22 +39766,23 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "snd_init_tandy_channels: FAIL [\"length 342 != target 341\", \"bytes differ (first at +0x101, 81 differing)\", \"relocation set differs (3 vs 3)\"]",
-            "snd_init_ps1_channels: FAIL [\"length 192 != target 191\", \"bytes differ (first at +0x8e, 46 differing)\", \"relocation set differs (2 vs 2)\"]",
-            "snd_init_blaster_channels: FAIL [\"length 287 != target 286\", \"bytes differ (first at +0x103, 25 differing)\", \"relocation set differs (5 vs 5)\"]",
-            "snd_shutdown_blaster_output: FAIL [\"length 26 != target 25\", \"bytes differ (first at +0x0, 23 differing)\", \"relocation set differs (2 vs 2)\"]"
+            "snd_init_tandy_channels: FAIL length 342 != target 341; bytes differ (first at +0x101, 81 differing); relocation set differs (3 vs 3)",
+            "snd_init_ps1_channels: FAIL length 192 != target 191; bytes differ (first at +0x8e, 46 differing); relocation set differs (2 vs 2)",
+            "snd_init_blaster_channels: FAIL length 287 != target 286; bytes differ (first at +0x103, 25 differing); relocation set differs (5 vs 5)",
+            "snd_shutdown_blaster_output: FAIL length 26 != target 25; bytes differ (first at +0x0, 23 differing); relocation set differs (2 vs 2)",
+            "extent: FAIL segment length 2430 != extent 2426; claims are not one object placement at the extent start: snd_init_ps1_channels at object offset 0350, extent needs 034F; snd_init_adlib_channels at object offset 0410, extent needs 040E; snd_init_blaster_channels at object offset 04EA, extent needs 04E8; snd_init_regchip_channels at object offset 0609, extent needs 0606; extent relocation set differs (61 vs 61), cross-function relocation order SET_MISMATCH (extent relocation set differs (61 vs 61))"
           ],
           "probe_edits": [
             {
-              "start": 5921,
-              "end": 5925,
+              "start": 6491,
+              "end": 6495,
               "old": "char",
               "new": "int"
             }
           ],
           "probe_module": "root:277E",
-          "probe": "build/workers/integrate-4/drafts/negative-D03167/src/sound/device_channels.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D03167/src/sound/device_channels.json"
+          "probe": "build/workers/win-exact/negative/D03167/src/sound/device_channels.c",
+          "verify_log": "build/workers/win-exact/negative/D03167/src/sound/device_channels.txt"
         },
         {
           "declaration": "D03231",
@@ -41196,7 +41217,8 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "win_SetGroupSelectedState: FAIL [\"length 105 != target 107\", \"bytes differ (first at +0x2c, 54 differing)\", \"relocation set differs (3 vs 3)\"]"
+            "win_SetGroupSelectedState: FAIL length 105 != target 107; bytes differ (first at +0x2c, 54 differing); relocation set differs (3 vs 3)",
+            "extent: FAIL segment length 3816 != extent 3818; claims are not one object placement at the extent start: win_MakeGroupUnselected at object offset 0434, extent needs 0436; win_SetObjVisibleState at object offset 043B, extent needs 043D; win_MakeObjVisible at object offset 048C, extent needs 048E; win_MakeObjInvisible at object offset 0494, extent needs 0496; extent relocation set differs (144 vs 144), cross-function relocation order SET_MISMATCH (extent relocation set differs (144 vs 144))"
           ],
           "probe_edits": [
             {
@@ -41207,8 +41229,8 @@
             }
           ],
           "probe_module": "root:22BF",
-          "probe": "build/workers/integrate-4/drafts/negative-D06868/src/window/object_attributes.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D06868/src/window/object_attributes.json"
+          "probe": "build/workers/win-exact/negative/D06868/src/window/object_attributes.c",
+          "verify_log": "build/workers/win-exact/negative/D06868/src/window/object_attributes.txt"
         }
       ]
     },
@@ -41482,19 +41504,19 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "DrawSpider: FAIL [\"bytes differ (first at +0x44e, 5 differing)\"]"
+            "DrawSpider: FAIL bytes differ (first at +0x44e, 5 differing)"
           ],
           "probe_edits": [
             {
-              "start": 37800,
-              "end": 37814,
+              "start": 36490,
+              "end": 36504,
               "old": "char far *text",
               "new": "..."
             }
           ],
           "probe_module": "root:0250",
-          "probe": "build/workers/decl-reprobe/c/src/ui/edit_view.c",
-          "verify_log": "build/workers/decl-reprobe/c.log"
+          "probe": "build/workers/win-exact/negative/D04115/src/ui/edit_view.c",
+          "verify_log": "build/workers/win-exact/negative/D04115/src/ui/edit_view.txt"
         },
         {
           "declaration": "D04682",
@@ -41526,19 +41548,20 @@
           "modern": "Use fixed DOS widths and explicit per-use access or call adapters; retain the storage registry capacity uncertainty.",
           "proof_kind": "isolated whole-module byte/fixup regression",
           "failure": [
-            "DisplayCard: FAIL [\"bytes differ (first at +0x2cd, 3 differing)\"]"
+            "DisplayCard: FAIL bytes differ (first at +0x2cd, 3 differing)",
+            "extent: FAIL whole object segment at the extent start: bytes differ (first at +0x935, 3 differing), cross-function relocation order GROUPED"
           ],
           "probe_edits": [
             {
-              "start": 9734,
-              "end": 9748,
+              "start": 10342,
+              "end": 10356,
               "old": "char far *text",
               "new": "..."
             }
           ],
           "probe_module": "S23:39C7",
-          "probe": "build/workers/integrate-4/drafts/negative-D04682/src/ui/info_cards.c",
-          "verify_log": "build/workers/integrate-4/drafts/negative-D04682/src/ui/info_cards.json"
+          "probe": "build/workers/win-exact/negative/D04682/src/ui/info_cards.c",
+          "verify_log": "build/workers/win-exact/negative/D04682/src/ui/info_cards.txt"
         }
       ]
     },

@@ -19,8 +19,8 @@ int near minimap_y_scale;
 /*
  * Life-tile identifier used by the editor tile drawing paths.
  */
-unsigned near edit_current_life_tile;
+unsigned near lifeTile;
 /*
  * Terrain-tile identifier used by the editor tile drawing paths.
  */
-unsigned char near edit_current_terrain_tile;
+unsigned char near grndTile;

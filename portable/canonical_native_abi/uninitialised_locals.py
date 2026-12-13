@@ -247,7 +247,7 @@ def verify(rows,expected):
         raise ValueError('automatic-storage site lacks a classification/reason')
 
 
-STAMP_CONTRACT_SHA256='512885377932558de6da254e63e361dc5ae2ac46647cfbffe2b5654c401df8ab'
+STAMP_CONTRACT_SHA256='6f84cc24f411067c1898eeeb1f4918dad41f667ee4ab4aebb949437f306cf6d4'
 
 
 def adapt_reference_residue(source,canonical_source,enabled=True):

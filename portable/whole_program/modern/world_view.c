@@ -16,14 +16,14 @@ extern int16_t tileWidth, tileHeight;
 extern ModernPoint MapPnt;              /* MapPnt */
 extern int16_t edit_view_columns_tiles, edit_view_rows_tiles;    /* editWidth, editHeight */
 extern ModernRect editTileRect;               /* editTileRect */
-extern uint8_t edit_current_terrain_tile;                        /* edit-draw scratch: ground tile */
-extern uint16_t edit_current_life_tile;                       /* edit-draw scratch: life code */
+extern uint8_t grndTile;                        /* edit-draw scratch: ground tile */
+extern uint16_t lifeTile;                       /* edit-draw scratch: life code */
 extern Handle edit_life_tiles_handle, edit_life_alt_tiles_handle;     /* life sprite banks: objects 13, 14 */
 extern int16_t spider_redraw_tile_left, spider_redraw_tile_top;    /* spider cells, 500 = none */
 extern char *editMessage;                          /* edit view status message */
 extern ModernRect map_viewport_rect;               /* mapTileRect */
 extern int16_t mapXsize, mapYsize;    /* mapXsize, mapYsize */
-extern int16_t map_side_margin_pixels;                  /* just */
+extern int16_t just;                  /* just */
 extern int16_t multiplier;                  /* multiplier */
 extern void DoCalcTile(int16_t x, int16_t y);
 
@@ -55,7 +55,7 @@ void modern_world_view(ModernWorldView *view)
 }
 
 /* DoCalcTile reads the plane's map, life and scent arrays and writes only
- * the edit-draw scratch pair edit_current_terrain_tile/edit_current_life_tile (m0250.c:891-992). Restoring the
+ * the edit-draw scratch pair grndTile/lifeTile (m0250.c:891-992). Restoring the
  * pair makes the call read-only, also when a presentation runs between the
  * canonical decode and its compositor call. */
 void modern_world_cell(int x, int y, ModernCell *cell)
@@ -64,13 +64,13 @@ void modern_world_cell(int x, int y, ModernCell *cell)
         const EnhancedSnapshot *f=enhanced_snapshot();
         enhanced_world_cell(f?&f->world:NULL,f?f->world.plane:0,x,y,cell);return;
     }
-    uint8_t ground = edit_current_terrain_tile;
-    uint16_t life = edit_current_life_tile;
+    uint8_t ground = grndTile;
+    uint16_t life = lifeTile;
     DoCalcTile((int16_t)(x - MapPnt.x), (int16_t)(y - MapPnt.y));
-    cell->ground = edit_current_terrain_tile;
-    cell->life = edit_current_life_tile;
-    edit_current_terrain_tile = ground;
-    edit_current_life_tile = life;
+    cell->ground = grndTile;
+    cell->life = lifeTile;
+    grndTile = ground;
+    lifeTile = life;
 }
 
 /* edit_draw_life_and_ground_tile's interpretation of a life code: sprite bank, record index
@@ -107,7 +107,7 @@ int modern_world_cell_pixels(const ModernCell *cell, uint8_t pixels[256])
     unsigned row, x;
     if (!sim_graphics_tile_record(cell->ground, ground)) return 0;
     if (cell->life && (record = life_record(cell->life, &mode)) != NULL) {
-        /* EGA/VGA (gfx_display_mode 0 and 8) composite with gfx_planar_compose_life_hires. */
+        /* EGA/VGA (displayType 0 and 8) composite with gfx_planar_compose_life_hires. */
         sim_graphics_tile_compose(ground, record, mode, SIM_GRAPHICS_TILE_COMPOSE_303F, composed);
         bits = composed;
     }
@@ -147,6 +147,6 @@ void modern_overview_view(ModernOverviewView *view)
     view->tiles = map_viewport_rect;
     view->cell_width = mapXsize;
     view->cell_height = mapYsize;
-    view->pad = map_side_margin_pixels;
+    view->pad = just;
     view->multiplier = multiplier;
 }

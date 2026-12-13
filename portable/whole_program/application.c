@@ -482,7 +482,7 @@ static int install_video(void *context, SimGraphicsDriver *graphics,
         sim_graphics_source_entry_bind(graphics) != SIM_GRAPHICS_OK ||
         sim_graphics_source_capture_bind(graphics) != SIM_GRAPHICS_OK ||
         sim_graphics_source_misc_bind(graphics, retire_display, a) != SIM_GRAPHICS_OK ||
-        portable_text_bitmap_bind_source((uint8_t)gfx_display_mode, NULL, 0) !=
+        portable_text_bitmap_bind_source((uint8_t)displayType, NULL, 0) !=
             PORTABLE_TEXT_BITMAP_OK ||
         sim_graphics_tile_upload_bind(graphics) != SIM_GRAPHICS_TILE_UPLOAD_OK ||
         !portable_ega_map_readback_bind(read_plane, a) ||

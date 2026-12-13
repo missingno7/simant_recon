@@ -80,7 +80,7 @@ void far win_YardClosed(void)
 }
 
 extern void far EraseMapCursor(void);
-extern int far map_yard_redraw_pending;
+extern int far mapForce;
 
 /*
  * Erase the Map cursor, refresh its shared screen viewport rectangle and request a full
@@ -91,7 +91,7 @@ void far win_MapChanged(void)
     if (win_IsWinOpen(WIN_MAP)) {
         EraseMapCursor();
         win_GetObjRect(OBJ_MAP_VIEWPORT, &map_viewport_rect);
-        map_yard_redraw_pending = 1;
+        mapForce = 1;
     }
 }
 

@@ -573,7 +573,7 @@ void far OpenInfoWindow(void)
 
 extern void far clip_Push(void);
 extern char far * far GSaveRect(struct Rect far *);
-extern char near gfx_display_mode;
+extern char near displayType;
 extern int near _foreColor;
 extern void far GBoxFillOutline(int, int, int, int, int);
 extern int far StillDown(void);
@@ -651,7 +651,7 @@ void far PopUpInfoWindow(int x, int top, int bottom, int rez)
         }
         bits = GSaveRect(&frame);
         win_SetColorFromObjNum(OBJ_INFO_CONTENT);
-        if (gfx_display_mode & 1)
+        if (displayType & 1)
             _foreColor = 0x80;
         GBoxFillOutline(frame.left, frame.top, frame.right, frame.bottom, 1);
         win_PrintStyleTextInRect(text, styl, &box, 0, 2, 5, 0);

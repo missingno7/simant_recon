@@ -24,14 +24,14 @@ def convert_window_global_declarations(source: str) -> ConversionResult:
     text = source
     counts: dict[str, int] = {}
     unresolved: list[str] = []
-    (text, counts['signed_profile_declaration']) = re.subn('extern\\s+char\\s+(?:(?:far|near)\\s+)?gfx_display_mode\\s*;', '', text)
-    (text, counts['unsigned_profile_declaration']) = re.subn('extern\\s+(?:unsigned\\s+char|uint8_t)\\s+(?:(?:far|near)\\s+)?gfx_display_mode\\s*;', '', text)
+    (text, counts['signed_profile_declaration']) = re.subn('extern\\s+char\\s+(?:(?:far|near)\\s+)?displayType\\s*;', '', text)
+    (text, counts['unsigned_profile_declaration']) = re.subn('extern\\s+(?:unsigned\\s+char|uint8_t)\\s+(?:(?:far|near)\\s+)?displayType\\s*;', '', text)
     if counts['unsigned_profile_declaration']:
         code = mask_literals(text)
-        if re.search('(?:&\\s*gfx_display_mode|\\bgfx_display_mode\\s*(?:\\+\\+|--|[+\\-*/%&|^]=|=(?!=))|(?:\\+\\+|--)\\s*gfx_display_mode)', code):
-            unresolved.append('unsigned gfx_display_mode consumer has a non-read use')
+        if re.search('(?:&\\s*displayType|\\bdisplayType\\s*(?:\\+\\+|--|[+\\-*/%&|^]=|=(?!=))|(?:\\+\\+|--)\\s*displayType)', code):
+            unresolved.append('unsigned displayType consumer has a non-read use')
         else:
-            text = _rewrite_code_identifier(text, 'gfx_display_mode', '((uint8_t)gfx_display_mode)')
+            text = _rewrite_code_identifier(text, 'displayType', '((uint8_t)displayType)')
     for symbol in ('win_numOfWindows', 'win_numOfColors', 'win_numOfGroups'):
         (text, counts['shared_' + symbol]) = re.subn('extern\\s+(?:int16_t|int)\\s+(?:(?:far|near)\\s+)?' + symbol + '\\s*;', '', text)
     (text, counts['typed_hook_declaration']) = re.subn('extern\\s+void\\s*\\(\\s*(?:(?:far|near)\\s+)?\\*\\s*(?:(?:far|near)\\s+)?win_drawHooks\\s*\\[\\s*\\]\\s*\\)\\s*\\(\\s*(?:int16_t|int)\\s+phase\\s*\\)\\s*;', 'extern SimWindowSourceDrawHook win_drawHooks[SIM_WINDOW_SOURCE_SLOT_COUNT];', text)
@@ -44,7 +44,7 @@ def convert_window_global_declarations(source: str) -> ConversionResult:
             unresolved.append('window_offsets consumer lacked one audited four-word Rect definition')
         if RECT_HEADER not in text:
             text = RECT_HEADER + text
-    if any((name in text for name in ('win_drawHooks', 'win_offsets', 'gfx_display_mode', 'win_numOfWindows', 'win_numOfColors', 'win_numOfGroups'))) and HEADER not in text:
+    if any((name in text for name in ('win_drawHooks', 'win_offsets', 'displayType', 'win_numOfWindows', 'win_numOfColors', 'win_numOfGroups'))) and HEADER not in text:
         text = HEADER + text
     return ConversionResult(text=text, replacements=counts, unresolved=unresolved)
 

@@ -13581,7 +13581,7 @@
           "citation": {
             "path": "src/ui/yard_window.c",
             "line": 241,
-            "anchor": "if (YardMode > YARD_VIEW_STRATEGIC || map_yard_redraw_pending || !(flags & 4) || YardMode != g_2A54) {",
+            "anchor": "if (YardMode > YARD_VIEW_STRATEGIC || mapForce || !(flags & 4) || YardMode != g_2A54) {",
             "function": "win_DrawYardWindow"
           }
         },

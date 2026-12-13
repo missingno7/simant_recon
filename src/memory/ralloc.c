@@ -847,7 +847,7 @@ void far RallocFree(Handle h)
 /*
  * Returns the block?s age relative to the allocator?s next age value; it does not refresh the block. The recorded static call path contains no S/R draw or SaveRec write.
  */
-long far mem_handle_age_delta(Handle h)
+long far RallocAge(Handle h)
 {
     INIT();
     CHECKH(h);

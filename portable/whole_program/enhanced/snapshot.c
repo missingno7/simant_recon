@@ -20,7 +20,7 @@ extern int16_t MapPlane, TERRAINset, YardMode;
 extern uint8_t ELayerMode[], MapMode[];
 extern EnhancedPoint MapPnt, YMapPnt, CurYardPnt;
 extern EnhancedRect editTileRect, map_viewport_rect;
-extern int16_t mapXsize, mapYsize, map_side_margin_pixels, multiplier;
+extern int16_t mapXsize, mapYsize, just, multiplier;
 extern int16_t MePlane, MeLocX, MeLocY, MeType, MeDir, MeBase, MeEgg, MeMode;
 extern int16_t SpidOn, SpidX, SpidY;
 extern int16_t ModeAuto, modeSet, casteSet, g_1B62, g_1B64;
@@ -150,9 +150,9 @@ static void overview_snapshot(EnhancedOverviewSnapshot *o)
     memcpy(o->house_colors,HTab,sizeof(o->house_colors));
     memcpy(o->life_colors,LTab,sizeof(o->life_colors));
     memcpy(o->nest_colors,CTabR,sizeof(o->nest_colors));
-    extern void **map_generated_buffer_handle;extern int16_t SpidDir;
+    extern void **lastMapMapBuf;extern int16_t SpidDir;
     const uint8_t *cells;size_t size;unsigned extent=multiplier==64?4096:8192;
-    if(map_generated_buffer_handle && sim_handles_global_resolve_payload(map_generated_buffer_handle,&cells,&size) && size>=extent){memcpy(o->map_cells,cells,extent);o->map_cells_available=1;}
+    if(lastMapMapBuf && sim_handles_global_resolve_payload(lastMapMapBuf,&cells,&size) && size>=extent){memcpy(o->map_cells,cells,extent);o->map_cells_available=1;}
     extern int16_t enhanced_read_map_frozen(void);
     o->map_frozen=enhanced_read_map_frozen();o->spider_direction=SpidDir;
     extern int16_t FootHere,FootX,FootY,BoyHere,BoyDir,MowX,MowY;
@@ -162,7 +162,7 @@ static void overview_snapshot(EnhancedOverviewSnapshot *o)
     if(BoyMessOn && BoyMsgs) text_copy(o->human_balloon,sizeof(o->human_balloon),BoyMsgs[BoyMsgOffset],SIZE_MAX);
     o->map_mode=word(MapMode); o->yard_mode=YardMode; o->tiles=map_viewport_rect;
     o->cell_width=mapXsize; o->cell_height=mapYsize;
-    o->pad=map_side_margin_pixels; o->multiplier=multiplier;
+    o->pad=just; o->multiplier=multiplier;
     o->yard_selection=YMapPnt; o->current_patch=CurYardPnt;
     memcpy(o->population_black,YMapPopB,192);
     /* Proven YMapPopR adjacency span, kept as its two actual owners. */

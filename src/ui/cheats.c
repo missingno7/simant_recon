@@ -11,7 +11,7 @@
 
 extern int far cheat_key_count;
 extern char far cheat_key_prefix[];
-extern signed char far cheat_code_table[][4];
+extern signed char far Cheats[][4];
 extern int far QueenStorageR;
 extern int far MeLocY;
 extern int far MeLocX;
@@ -32,7 +32,7 @@ extern int far MeHealth;
 
 extern int far WinPrintf(char far * fmt, ...);
 extern void far myBeginSound(int sound, int a, int b);
-extern void far snd_cheat_request_noop(int a);
+extern void far myBeginSoundList(int a);
 extern void far SetMyHealth(int health);
 extern void far PictStrnDialog(int a, int b, int c);
 extern void far UpdateEverything(void);
@@ -61,15 +61,15 @@ void far CheatKeys(int key)
 
     cheat_key_prefix[cheat_key_count] = ~key;
     cheat_key_count++;
-    for (i = 0; cheat_code_table[i][0] != 0; i++) {
-        p = cheat_code_table[i];
+    for (i = 0; Cheats[i][0] != 0; i++) {
+        p = Cheats[i];
         for (j = 0; j < cheat_key_count; j++)
             if (p[j] != cheat_key_prefix[j])
                 break;
         if (j == cheat_key_count)
             break;
     }
-    if (cheat_code_table[i][0] == 0) {
+    if (Cheats[i][0] == 0) {
         for (k = cheat_key_count = 0; k < 4; k++)
             cheat_key_prefix[k] = 0;
         return;
@@ -99,7 +99,7 @@ void far CheatKeys(int key)
         PictStrnDialog(0, STR_GLEN_CAMPBELL_RIDDLE, 0);
         UpdateEverything();
         SetSimCursor(6);
-        snd_cheat_request_noop(0);
+        myBeginSoundList(0);
         SetSimCursor(0);
         PictStrnDialog(0, STR_ELVIS_MINUS_TWO, 0);
         break;

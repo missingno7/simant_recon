@@ -16,6 +16,28 @@ import refresh_pins as pins
 
 
 class PortPinRefresh(unittest.TestCase):
+    def test_owner_rename_updates_its_canonical_extent_declaration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/'src').mkdir()
+            (root/'layout').mkdir()
+            (root/'src/program.json').write_text(json.dumps(dict(modules=[dict(source='src/a.c', lang='c')])))
+            (root/'layout/symbols.json').write_text('{"data": {"fresh": {}}}')
+            (root/'src/a.c').write_text('int fresh[2];')
+            span = root/'spans.json'
+            owner = dict(source='src/a.c', source_sha256='old', bytes=4,
+                         extent_evidence='canonical declaration: int prior[2]')
+            span.write_text(json.dumps(dict(owner_layout={'prior': owner}, aliases={}, spans=[]), indent=2))
+            with patch.object(pins, 'ROOT', root), patch.object(pins, 'SPANS', span), \
+                 patch.object(pins, 'pinned_source', return_value=('base', 'int prior[2];')), \
+                 patch.object(pins, 'recorded_renames', return_value={'prior': 'fresh'}):
+                changed, problems = pins.refresh_spans(False)
+            self.assertTrue(changed)
+            self.assertEqual(problems, [])
+            fact = json.loads(span.read_text())['owner_layout']['fresh']
+            self.assertEqual(fact['extent_evidence'], 'canonical declaration: int fresh[2]')
+            self.assertEqual(fact['bytes'], 4)
+
     def word_fixture(self, directory, body):
         root = Path(directory)
         (root / 'include').mkdir()

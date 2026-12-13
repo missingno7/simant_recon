@@ -111,7 +111,7 @@ struct Rect g_635C = { (int)0x8000, (int)0x8000, (int)0x8000, (int)0x8000 };
 extern void far font_InitFonts(void);
 extern void far win_LockInit(void);
 extern void (far * far win_drawHooks[])(int phase);
-extern char near gfx_display_mode;
+extern char near displayType;
 extern char far * far db_LoadObject(int object, int kind);
 extern char far * far mem_Lock(char far * far *handle);
 extern char far * far * far mem_Unlock(char far * far * handle);
@@ -140,11 +140,11 @@ int far win_LoadAllWindows(void)
     win_LockInit();
     _fmemset(win_drawHooks, 0, 0xb4);
     for (i = 0; i < 45; i++) win_offsets[i] = g_635C;
-    h = db_LoadObject(gfx_display_mode, 9);
+    h = db_LoadObject(displayType, 9);
     if (h) {
         _fmemcpy(win_offsets, mem_Lock(h), 0x140);
         mem_Unlock(h);
-        db_PurgeObject(gfx_display_mode, 9);
+        db_PurgeObject(displayType, 9);
     }
     gr_BitMapSize(&window_scroll_arrow_size, 0x6f);
     h = db_LoadObject(0x80, 0);

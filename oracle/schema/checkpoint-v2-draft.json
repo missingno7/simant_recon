@@ -66,7 +66,7 @@
       "additionalProperties": false,
       "required": ["values", "balloons", "sample_releases"],
       "properties": {
-        "values": {"$ref": "#/$defs/values", "required": ["ui_pending_menu_item", "ColonyUpdateFlag", "map_yard_redraw_pending"]},
+        "values": {"$ref": "#/$defs/values", "required": ["ui_pending_menu_item", "ColonyUpdateFlag", "mapForce"]},
         "balloons": {
           "type": "array",
           "items": {

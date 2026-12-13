@@ -568,7 +568,7 @@ return NULL;
 }
 return mem_Lock(h);
  }
-uint32_t mem_handle_age_delta(char **h){
+uint32_t RallocAge(char **h){
  SimHandleInfo i;
 return sim_handles_info(global_manager(),h,&i)==SIM_HANDLE_OK?i.age-global_manager()->age:0;
  }

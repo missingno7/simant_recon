@@ -52,7 +52,7 @@ extern void far gr_CenterStrInRectClear(struct Rect far *rect, char far *text);
 extern void far clip_Pop(void);
 extern void far font_SetFont(int font);
 extern char far * far db_LoadObject(int object, int kind);
-extern char near gfx_display_mode;
+extern char near displayType;
 extern void far gfx_set_ega_palette(char far *pal, int count);
 extern void far gfx_set_dac_palette(char far *pal, int count);
 extern void far db_ReleaseObject(unsigned object, int kind);
@@ -535,13 +535,13 @@ int _fastcall win_SetPalette(int id)
     p = *h;
     switch (p[1]) {
     case 0:
-        if (gfx_display_mode == 0) {
+        if (displayType == 0) {
             q = p + 2;
             for (i = 0; i < 16; q += 3, i++)
                 pal[i] = ((((q[0] & 0x10) | ((((q[1] & 0x10) | ((q[2] & 0x10) >> 1)) >> 1) | (q[2] & 0x20))) >> 1 | (q[1] & 0x20)) >> 1) | (q[0] & 0x20);
             pal[17] = 0;
             gfx_set_ega_palette(pal, p[0]);
-        } else if (gfx_display_mode == 8) {
+        } else if (displayType == 8) {
             gfx_set_dac_palette(p + 2, p[0]);
         }
         break;
@@ -746,7 +746,7 @@ void far win_ClearObjToEOL(int obj)
     win_LockWin(obj);
     win_GetObjRect(obj, &r);
     c = ((struct Obj far *)win_ObjAddr(obj))->palette;
-    if (gfx_display_mode & 1)
+    if (displayType & 1)
         c = win_colors[c][3];
     else
         c = win_colors[c][2];

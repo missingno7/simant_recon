@@ -1539,7 +1539,7 @@
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "S04:35F5::miniCursorOn": {
+  "S04:35F5::mmapCursorState": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
@@ -2479,7 +2479,7 @@
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "cheat_code_table": {
+  "Cheats": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
@@ -3063,11 +3063,11 @@
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "edit_current_life_tile": {
+  "lifeTile": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "edit_current_terrain_tile": {
+  "grndTile": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
@@ -3114,6 +3114,10 @@
   "fd_3D57_049E": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
+  },
+  "CommandKey": {
+    "category": "game_state",
+    "reason": "Reviewed first word of fd_3D57_0798, tested by AddSomeAnts and DoLifeExchange."
   },
   "fd_3D57_0798": {
     "category": "game_state",
@@ -3187,7 +3191,7 @@
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "map_generated_buffer_handle": {
+  "lastMapMapBuf": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
@@ -3211,7 +3215,7 @@
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "minimap_side_margin_pixels": {
+  "miniJust": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
@@ -3327,11 +3331,11 @@
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "edit_message_deadline": {
+  "editMessageRemoveTime": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "edit_message_dirty": {
+  "editForce": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
@@ -4143,7 +4147,7 @@
     "category": "presentation",
     "reason": "Raster, clipping, glyph or drawing workspace; display state is reported separately."
   },
-  "gfx_display_mode": {
+  "displayType": {
     "category": "presentation",
     "reason": "Raster, clipping, glyph or drawing workspace; display state is reported separately."
   },
@@ -4341,11 +4345,11 @@
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "map_generated_image_handle": {
+  "mapMapBuf": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "map_message_deadline": {
+  "mapMessageRemoveTime": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
@@ -4353,11 +4357,11 @@
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "map_scanline_image_handle": {
+  "mapOutBuf": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "map_side_margin_pixels": {
+  "just": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
@@ -4369,7 +4373,7 @@
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },
-  "map_yard_redraw_pending": {
+  "mapForce": {
     "category": "game_state",
     "reason": "Simulation/control storage or unproven influence: conservatively part of the state verdict."
   },

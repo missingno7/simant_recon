@@ -135,7 +135,7 @@ void far DoTool(int x, int y)
 }
 
 extern void far UpdateEdit(void);
-extern void far edit_post_update_noop(void);
+extern void far DrawEdit(void);
 extern int _fastcall win_IsWinOpen(int win);
 extern void far MakeDMap(int mode);
 extern void far DrawMap(void);
@@ -148,7 +148,7 @@ void far ReDrawMapEdit(int flags)
 {
     if (win_IsWinInFront(WIN_EDIT)) {
         UpdateEdit();
-        edit_post_update_noop();
+        DrawEdit();
         if (!win_IsWinOpen(WIN_MAP))
             return;
         if (flags & 3)
@@ -165,7 +165,7 @@ void far ReDrawMapEdit(int flags)
     if (flags & 3)
         return;
     UpdateEdit();
-    edit_post_update_noop();
+    DrawEdit();
 }
 
 extern int far IsValidA(int x, int y);

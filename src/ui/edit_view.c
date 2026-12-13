@@ -9,7 +9,7 @@
  * Steered functions: edit_redraw_changed_tile.
  *
  * Descriptive symbol notes from DOS (names are ours):
- * edit_post_update_noop: root:0250:0ED2 is empty.
+ * DrawEdit: root:0250:0ED2 is empty.
  */
 
 
@@ -40,7 +40,7 @@ int tileHeight = 16;
 int g_19C2 = 13;
 int g_19C4 = 7;
 /* Borrowed editor-message string pointer, initially null. EditMessage
- * replaces it subject to edit_message_deadline; changed first-row tile
+ * replaces it subject to editMessageRemoveTime; changed first-row tile
  * redraws print it and clear it after expiry. No text is owned by this cell.
  */
 char far *editMessage = 0;
@@ -48,12 +48,12 @@ char far *editMessage = 0;
  * for negative duration, and checks the indefinite sentinel before
  * replacement. DOS: root:15D9:009C EditMessage.
  */
-long edit_message_deadline = 0;
+long editMessageRemoveTime = 0;
 /* EditMessage compares the old and new pointers and writes one here only on
  * change; the name does not infer an unseen renderer. DOS: root:15D9:009C
  * EditMessage.
  */
-int edit_message_dirty = 1;
+int editForce = 1;
 int g_19D0 = 0;
 int g_19D2[8] = { 0, 0, 1, 1, 2, 2, 3, 3 };
 int g_19E2[8] = { 4, 0, 5, 1, 6, 2, 7, 3 };
@@ -180,7 +180,7 @@ void far edit_release_life_tiles(void)
 static int g_1A2E = -1;
 
 extern int far TERRAINset;
-extern char near gfx_display_mode;
+extern char near displayType;
 extern char far * far res_load_firm_object(int object, int kind);
 extern Handle far edit_uploaded_tiles_handle;
 extern void far gfx_planar_upload_tiles(char far *p, unsigned seg, int n);
@@ -203,7 +203,7 @@ void far edit_load_terrain_tiles(int set)
         return;
     g_1A2E = set;
     TERRAINset = set;
-    if ((gfx_display_mode & 1) || gfx_display_mode == 2) {
+    if ((displayType & 1) || displayType == 2) {
         if (edit_terrain_tiles_handle)
             mem_Free(edit_terrain_tiles_handle);
         edit_terrain_tiles_handle = res_load_firm_object(10 - set, 9);
@@ -266,7 +266,7 @@ void far LoadTiles(void)
     edit_life_tiles_handle = 0;
     edit_terrain_tiles_handle = 0;
     edit_load_terrain_tiles(0);
-    switch (gfx_display_mode) {
+    switch (displayType) {
     case 0:
     case 8:
         edit_alloc_tile_ems();
@@ -372,9 +372,9 @@ void far edit_prepare_life_tiles(int which)
         edit_map_tile_ems_for_plane();
 }
 
-extern unsigned char near edit_current_terrain_tile;
+extern unsigned char near grndTile;
 extern void far Punt(char far *format, ...);
-extern unsigned near edit_current_life_tile;
+extern unsigned near lifeTile;
 extern void far gfx_planar_draw_life_ems(int x, int y, int col, int row, char far *p);
 extern void far gfx_planar_draw_life_320(int x, int y, int col, int row, char far *p, int mask);
 extern void far gfx_planar_draw_life_hires(int x, int y, int col, int row, char far *p, int mask);
@@ -393,41 +393,41 @@ void far edit_draw_life_and_ground_tile(int x, int y)
     int mask;
     char far *base;
 
-    row = edit_current_terrain_tile >> 6;
-    col = ((edit_current_terrain_tile & 0x3f) - 0x80) << 7;
-    if (edit_current_terrain_tile >= 0x100)
+    row = grndTile >> 6;
+    col = ((grndTile & 0x3f) - 0x80) << 7;
+    if (grndTile >= 0x100)
         Punt("Tile >= 256 in PutLifeAndTile");
-    if (edit_current_life_tile >= 0x380) {
-        edit_current_life_tile -= 0x280;
+    if (lifeTile >= 0x380) {
+        lifeTile -= 0x280;
         flip = 0;
-    } else if (edit_current_life_tile >= 0x300) {
-        edit_current_life_tile -= 0x200;
+    } else if (lifeTile >= 0x300) {
+        lifeTile -= 0x200;
         flip = 1;
-    } else if (edit_current_life_tile >= 0x200) {
-        edit_current_life_tile -= 0x200;
+    } else if (lifeTile >= 0x200) {
+        lifeTile -= 0x200;
         flip = 1;
     } else {
-        edit_current_life_tile -= 0x100;
+        lifeTile -= 0x100;
         flip = 0;
     }
     if (g_19D0 && edit_tile_renderer_kind == 1) {
-        gfx_planar_draw_life_ems(x & ~0xf, y, col, row, ems_page_frame_pointer + edit_current_life_tile * 0xa0);
+        gfx_planar_draw_life_ems(x & ~0xf, y, col, row, ems_page_frame_pointer + lifeTile * 0xa0);
         return;
     }
     base = *(flip == 1 ? edit_life_tiles_handle : edit_life_alt_tiles_handle);
-    if (edit_current_life_tile >= 0xf0 && edit_current_life_tile <= 0xff)
+    if (lifeTile >= 0xf0 && lifeTile <= 0xff)
         mask = masks[0];
     else
-        mask = masks[edit_current_life_tile >> 7];
+        mask = masks[lifeTile >> 7];
     if (edit_tile_renderer_kind == 1) {
-        if (gfx_display_mode == 4)
-            gfx_planar_draw_life_320(x & ~0xf, y, col, row, base + (edit_current_life_tile & 0x7f) * 0xc0, mask);
+        if (displayType == 4)
+            gfx_planar_draw_life_320(x & ~0xf, y, col, row, base + (lifeTile & 0x7f) * 0xc0, mask);
         else
-            gfx_planar_draw_life_hires(x & ~0xf, y, col, row, base + (edit_current_life_tile & 0x7f) * 0xc0, mask);
+            gfx_planar_draw_life_hires(x & ~0xf, y, col, row, base + (lifeTile & 0x7f) * 0xc0, mask);
     } else if (edit_tile_renderer_kind == 2)
-        gfx_tandy_draw_life_tile(x & ~1, y, *edit_terrain_tiles_handle + edit_current_terrain_tile * 0x48, base + (edit_current_life_tile & 0x7f) * 0x48, mask);
+        gfx_tandy_draw_life_tile(x & ~1, y, *edit_terrain_tiles_handle + grndTile * 0x48, base + (lifeTile & 0x7f) * 0x48, mask);
     else if (edit_tile_renderer_kind == 3)
-        gfx_mono_draw_life_tile(x & ~7, y, *edit_terrain_tiles_handle + (edit_current_terrain_tile << 5), base + (edit_current_life_tile << 5), 0x3000 - ((edit_current_life_tile >> 7) << 12));
+        gfx_mono_draw_life_tile(x & ~7, y, *edit_terrain_tiles_handle + (grndTile << 5), base + (lifeTile << 5), 0x3000 - ((lifeTile >> 7) << 12));
 }
 
 extern void far gfx_planar_compose_life_ems(int col, int row, char far *p);
@@ -450,41 +450,41 @@ void far edit_compose_life_tile(void)
     int mask;
     char far *base;
 
-    row = edit_current_terrain_tile >> 6;
-    col = ((edit_current_terrain_tile & 0x3f) - 0x80) << 7;
-    if (edit_current_terrain_tile >= 0x100)
+    row = grndTile >> 6;
+    col = ((grndTile & 0x3f) - 0x80) << 7;
+    if (grndTile >= 0x100)
         Punt("Tile >= 256 in PutLifeAndTile");
-    if (edit_current_life_tile >= 0x380) {
-        edit_current_life_tile -= 0x280;
+    if (lifeTile >= 0x380) {
+        lifeTile -= 0x280;
         flip = 0;
-    } else if (edit_current_life_tile >= 0x300) {
-        edit_current_life_tile -= 0x200;
+    } else if (lifeTile >= 0x300) {
+        lifeTile -= 0x200;
         flip = 1;
-    } else if (edit_current_life_tile >= 0x200) {
-        edit_current_life_tile -= 0x200;
+    } else if (lifeTile >= 0x200) {
+        lifeTile -= 0x200;
         flip = 1;
     } else {
-        edit_current_life_tile -= 0x100;
+        lifeTile -= 0x100;
         flip = 0;
     }
     if (g_19D0 && edit_tile_renderer_kind == 1) {
-        gfx_planar_compose_life_ems(col, row, ems_page_frame_pointer + edit_current_life_tile * 0xa0);
+        gfx_planar_compose_life_ems(col, row, ems_page_frame_pointer + lifeTile * 0xa0);
         return;
     }
     base = *(flip == 1 ? edit_life_tiles_handle : edit_life_alt_tiles_handle);
-    if (edit_current_life_tile >= 0xf0 && edit_current_life_tile <= 0xff)
+    if (lifeTile >= 0xf0 && lifeTile <= 0xff)
         mask = masks[0];
     else
-        mask = masks[edit_current_life_tile >> 7];
+        mask = masks[lifeTile >> 7];
     if (edit_tile_renderer_kind == 1) {
-        if (gfx_display_mode == 4)
-            gfx_planar_compose_life_320(col, row, base + (edit_current_life_tile & 0x7f) * 0xc0, mask);
+        if (displayType == 4)
+            gfx_planar_compose_life_320(col, row, base + (lifeTile & 0x7f) * 0xc0, mask);
         else
-            gfx_planar_compose_life_hires(col, row, base + (edit_current_life_tile & 0x7f) * 0xc0, mask);
+            gfx_planar_compose_life_hires(col, row, base + (lifeTile & 0x7f) * 0xc0, mask);
     } else if (edit_tile_renderer_kind == 2)
-        gfx_tandy_compose_life_tile(*edit_terrain_tiles_handle + edit_current_terrain_tile * 0x48, base + (edit_current_life_tile & 0x7f) * 0x48, mask);
+        gfx_tandy_compose_life_tile(*edit_terrain_tiles_handle + grndTile * 0x48, base + (lifeTile & 0x7f) * 0x48, mask);
     else if (edit_tile_renderer_kind == 3)
-        gfx_mono_compose_life_tile(*edit_terrain_tiles_handle + (edit_current_terrain_tile << 5), base + (edit_current_life_tile << 5), 0x3000 - ((edit_current_life_tile >> 7) << 12));
+        gfx_mono_compose_life_tile(*edit_terrain_tiles_handle + (grndTile << 5), base + (lifeTile << 5), 0x3000 - ((lifeTile >> 7) << 12));
 }
 
 extern void (far * near gfx_put_cached_tile_hook)(int x, int y, int offset);
@@ -495,17 +495,17 @@ extern void (far * near gfx_put_picture_hook)(int x, int y, char far *p, int w, 
  */
 void far edit_draw_ground_tile(int x, int y)
 {
-    if (edit_current_terrain_tile >= 0x100)
+    if (grndTile >= 0x100)
         Punt("PutTile grndTile > 0x100");
     switch (edit_tile_renderer_kind) {
     case 1:
-        (*gfx_put_cached_tile_hook)(x, y, (edit_current_terrain_tile - 0x300) << 5);
+        (*gfx_put_cached_tile_hook)(x, y, (grndTile - 0x300) << 5);
         break;
     case 2:
-        (*gfx_put_picture_hook)(x & ~1, y, *edit_terrain_tiles_handle + edit_current_terrain_tile * 0x48, 12, 12);
+        (*gfx_put_picture_hook)(x & ~1, y, *edit_terrain_tiles_handle + grndTile * 0x48, 12, 12);
         break;
     case 3:
-        (*gfx_put_picture_hook)(x & ~0xf, y, *edit_terrain_tiles_handle + (edit_current_terrain_tile << 5), 16, 16);
+        (*gfx_put_picture_hook)(x & ~0xf, y, *edit_terrain_tiles_handle + (grndTile << 5), 16, 16);
         break;
     }
 }
@@ -521,13 +521,13 @@ void far edit_copy_ground_tile(void)
 {
     switch (edit_tile_renderer_kind) {
     case 1:
-        gfx_planar_read_tile_plane(edit_current_terrain_tile >> 6, ((edit_current_terrain_tile & 0x3f) - 0x80) << 7);
+        gfx_planar_read_tile_plane(grndTile >> 6, ((grndTile & 0x3f) - 0x80) << 7);
         break;
     case 2:
-        _fmemcpy(gfx_row_scratch, *edit_terrain_tiles_handle + edit_current_terrain_tile * 0x48, 0x48);
+        _fmemcpy(gfx_row_scratch, *edit_terrain_tiles_handle + grndTile * 0x48, 0x48);
         break;
     case 3:
-        _fmemcpy(gfx_row_scratch, *edit_terrain_tiles_handle + (edit_current_terrain_tile << 5), 0x20);
+        _fmemcpy(gfx_row_scratch, *edit_terrain_tiles_handle + (grndTile << 5), 0x20);
         break;
     }
 }
@@ -702,7 +702,7 @@ void far win_EditChanged(void)
     edit_view_columns_tiles = (editTileRect.right - editTileRect.left) / tileWidth;
     edit_view_rows_tiles = (editTileRect.bottom - editTileRect.top) / tileHeight + 1;
     edit_invalidate_life_cache();
-    edit_message_dirty = 1;
+    editForce = 1;
     BoundEditPosition();
 }
 
@@ -765,7 +765,7 @@ void far UpdateEditWindow(void)
 /*
  * Empty DOS post-Edit-update hook with no additional state or RNG effect.
  */
-void far edit_post_update_noop(void)
+void far DrawEdit(void)
 {
 }
 
@@ -888,8 +888,8 @@ void far DoCalcTile(int x, int y)
         mx += 0x40;
         my &= 0x3f;
     }
-    edit_current_terrain_tile = 0;
-    edit_current_life_tile = 0;
+    grndTile = 0;
+    lifeTile = 0;
     switch (MapPlane) {
     case MAP_PLANE_YARD:
     case MAP_PLANE_SURFACE:
@@ -914,66 +914,66 @@ void far DoCalcTile(int x, int y)
             goto noscent;
         }
         if (v > 0x10)
-            edit_current_terrain_tile = ((v >> 4) & 0x1f) - 0x10;
+            grndTile = ((v >> 4) & 0x1f) - 0x10;
         else
-            edit_current_terrain_tile = 0;
+            grndTile = 0;
 noscent:
-        if (edit_current_terrain_tile == 0)
-            edit_current_terrain_tile = MapA[mx][my];
+        if (grndTile == 0)
+            grndTile = MapA[mx][my];
         v = LifeA[mx][my];
         if (v == 0)
             return;
         if (v == 0xff) {
-            edit_current_life_tile = MeBase + MeType + 0x380;
+            lifeTile = MeBase + MeType + 0x380;
             if (MeType < 8)
-                edit_current_life_tile += MeEgg;
+                lifeTile += MeEgg;
             else
-                edit_current_life_tile += MeDir;
+                lifeTile += MeDir;
         } else if (v == 0xfe)
-            edit_current_life_tile = MeBase + MeDir + MeType + 0x388;
+            lifeTile = MeBase + MeDir + MeType + 0x388;
         else
-            edit_current_life_tile = v + 0x100;
+            lifeTile = v + 0x100;
         break;
     case MAP_PLANE_BLACK_NEST:
         mx &= 0x3f;
-        edit_current_terrain_tile = MapB[mx][my] - 0x70;
+        grndTile = MapB[mx][my] - 0x70;
         v = LifeB[mx][my];
         if (v == 0)
             return;
         switch (v) {
         case 0xfe:
-            edit_current_life_tile = MeBase + MeDir + MeType + 0x308;
+            lifeTile = MeBase + MeDir + MeType + 0x308;
             break;
         case 0xff:
-            edit_current_life_tile = MeBase + MeType + 0x300;
+            lifeTile = MeBase + MeType + 0x300;
             if (MeType < 8)
-                edit_current_life_tile += MeEgg;
+                lifeTile += MeEgg;
             else
-                edit_current_life_tile += MeDir;
+                lifeTile += MeDir;
             break;
         default:
-            edit_current_life_tile = v + 0x200;
+            lifeTile = v + 0x200;
         }
         break;
     case MAP_PLANE_RED_NEST:
         mx &= 0x3f;
-        edit_current_terrain_tile = MapR[mx][my] - 0x70;
+        grndTile = MapR[mx][my] - 0x70;
         v = LifeR[mx][my];
         if (v == 0)
             return;
         switch (v) {
         case 0xfe:
-            edit_current_life_tile = MeBase + MeDir + MeType + 0x308;
+            lifeTile = MeBase + MeDir + MeType + 0x308;
             break;
         case 0xff:
-            edit_current_life_tile = MeBase + MeType + 0x300;
+            lifeTile = MeBase + MeType + 0x300;
             if (MeType < 8)
-                edit_current_life_tile += MeEgg;
+                lifeTile += MeEgg;
             else
-                edit_current_life_tile += MeDir;
+                lifeTile += MeDir;
             break;
         default:
-            edit_current_life_tile = v + 0x200;
+            lifeTile = v + 0x200;
         }
         break;
     }
@@ -1008,13 +1008,13 @@ void far edit_redraw_changed_tile(int x, int y)
         edit_cached_life_tiles[0][i]++;
         return;
     }
-    if (edit_cached_life_tiles[0][i] != edit_current_life_tile || edit_cached_terrain_tiles[i] != edit_current_terrain_tile || (row == 0 && edit_message_dirty != 0)) {
-        if (edit_current_life_tile)
+    if (edit_cached_life_tiles[0][i] != lifeTile || edit_cached_terrain_tiles[i] != grndTile || (row == 0 && editForce != 0)) {
+        if (lifeTile)
             edit_draw_life_and_ground_tile(tileWidth * x + editTileRect.left, tileHeight * row + editTileRect.top);
         else
             edit_draw_ground_tile(tileWidth * x + editTileRect.left, row * tileHeight + editTileRect.top);
-        edit_cached_life_tiles[0][i] = edit_current_life_tile;
-        edit_cached_terrain_tiles[i] = edit_current_terrain_tile;
+        edit_cached_life_tiles[0][i] = lifeTile;
+        edit_cached_terrain_tiles[i] = grndTile;
     }
 }
 
@@ -1063,9 +1063,9 @@ void far edit_render_viewport(void)
     clip_Push();
     edit_set_viewport_clip();
     if (editMessage) {
-        if (TickCount() > edit_message_deadline) {
+        if (TickCount() > editMessageRemoveTime) {
             if (editMessage)
-                edit_message_dirty = 1;
+                editForce = 1;
             editMessage = 0;
         } else {
             win_SetColorNum(3);
@@ -1108,7 +1108,7 @@ void far edit_render_viewport(void)
         mem_Free(balBufHandle);
     }
     clip_Pop();
-    edit_message_dirty = 0;
+    editForce = 0;
 }
 
 extern int far MeHealth;
@@ -1154,7 +1154,7 @@ void far DrawEditGraphs(void)
         r.top = r.bottom - (int)(h * frac / 0x10000L);
         if (r.top < r.bottom) {
             GRectFill(&r, _foreColor);
-            if ((gfx_display_mode & 1) && i == 0) {
+            if ((displayType & 1) && i == 0) {
                 (*gfx_set_attributes_hook)(0, 0, 0);
                 GRectOutline(&r, 1);
                 win_SetColorFromObjNum(obj);
@@ -1227,7 +1227,7 @@ void far PreDrawSpider(void)
     py = y * tileHeight;
     sx = SpidX;
     sy = SpidY;
-    if (gfx_display_mode == 2) {
+    if (displayType == 2) {
         sx = sx * 3 / 4;
         sy = sy * 3 / 4;
     }
@@ -1302,7 +1302,7 @@ void far DrawSpider(void)
 
     px = MapPnt.x * tileWidth;
     py = MapPnt.y * tileHeight;
-    if (gfx_display_mode == 2) {
+    if (displayType == 2) {
         sx = SpidX * 3 / 4;
         modx = sx % 12;
         mody = (SpidY * 3 / 4) % 12;
@@ -1341,7 +1341,7 @@ void far DrawSpider(void)
             DoCalcTile(tx, ty);
             if (idx >= 0 && idx < 1200)
                 edit_cached_life_tiles[0][idx] = -1;
-            if (edit_current_life_tile)
+            if (lifeTile)
                 edit_compose_life_tile();
             else
                 edit_copy_ground_tile();
@@ -1349,11 +1349,11 @@ void far DrawSpider(void)
         }
     }
     edit_restore_tile_ems_map();
-    (gfx_display_mode & 1) ? gfx_buffer_line_target(&spider_composite_bitmap, 0) : (gfx_display_mode == 2 ? gfx_buffer_line_target(&spider_composite_bitmap, 1) : gfx_buffer_line_target(&spider_composite_bitmap, 2));
+    (displayType & 1) ? gfx_buffer_line_target(&spider_composite_bitmap, 0) : (displayType == 2 ? gfx_buffer_line_target(&spider_composite_bitmap, 1) : gfx_buffer_line_target(&spider_composite_bitmap, 2));
     if (SMode == 5) {
         lx = DBodX[Scycle] + 0x30;
         ly = DBodY[Scycle] + 0x30;
-        if (gfx_display_mode == 2) {
+        if (displayType == 2) {
             lx = lx * 3 / 4 + modx;
             ly = ly * 3 / 4 + mody;
         } else {
@@ -1364,7 +1364,7 @@ void far DrawSpider(void)
     } else {
         lx = BodX[SpidDir] + 0x30;
         ly = BodY[SpidDir] + 0x30;
-        if (gfx_display_mode == 2) {
+        if (displayType == 2) {
             anim_bitmap_to_buffer(lx = lx * 3 / 4 + modx, ly = ly * 3 / 4 + mody, &spider_composite_bitmap, SpidDir + PIC_SPIDER_DIRECTION_FRAME_BASE);
             DrawLegs((modx + 0x24) * 4 / 3, (mody + 0x24) * 4 / 3, SpidDir, Scycle & 7);
             DrawPalps((modx + 0x24) * 4 / 3, (mody + 0x24) * 4 / 3, SpidDir);
@@ -1443,7 +1443,7 @@ void far edit_draw_foot_mower_overlays(void)
  */
 void far ed_MoveTo(int x, int y)
 {
-    if (gfx_display_mode == 2) {
+    if (displayType == 2) {
         x = x * 3 / 4;
         y = y * 3 / 4;
     }
@@ -1459,7 +1459,7 @@ extern void far gfx_buffer_line(int x0, int y0, int x1, int y1, int color);
  */
 void far ed_LineTo(int x, int y)
 {
-    if (gfx_display_mode == 2) {
+    if (displayType == 2) {
         x = x * 3 / 4;
         y = y * 3 / 4;
     }
@@ -2242,7 +2242,7 @@ void far DrawBalloons(void)
             idx = ty * 40 + balTileRect.left;
             for (tx = balTileRect.left, col = 0; col < wt; col++, tx++, dst += bpp, idx++) {
                 DoCalcTile(tx, ty);
-                if (edit_current_life_tile)
+                if (lifeTile)
                     edit_compose_life_tile();
                 else
                     edit_copy_ground_tile();

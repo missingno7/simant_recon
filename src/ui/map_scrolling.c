@@ -243,7 +243,7 @@ extern int far EditRows;
 extern Point far BMapPnt;
 extern Point far RMapPnt;
 extern void far UpdateEdit(void);
-extern void far edit_post_update_noop(void);
+extern void far DrawEdit(void);
 
 /*
  * Store both camera-center coordinates for the selected surface/nest plane and update
@@ -266,7 +266,7 @@ void far FinishDiagStep(void)
         break;
     }
     UpdateEdit();
-    edit_post_update_noop();
+    DrawEdit();
 }
 
 /*
@@ -287,7 +287,7 @@ void far FinishHorzStep(void)
         break;
     }
     UpdateEdit();
-    edit_post_update_noop();
+    DrawEdit();
 }
 
 /*
@@ -308,7 +308,7 @@ void far FinishVertStep(void)
         break;
     }
     UpdateEdit();
-    edit_post_update_noop();
+    DrawEdit();
 }
 
 int (far *g_1832[8])(int step) = {

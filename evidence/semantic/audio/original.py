@@ -87,7 +87,7 @@ def gates():
     for mode in (0, -1, 6):
         callbacks = dict(snd_probe_preferred_device=stub(0, 4),
                          snd_initialize_device_channels=stub(2), WinPrintf=stub(0))
-        vm, _, calls = run("snd_init_driver_once", setup={"snd_requested_driver_mode": mode},
+        vm, _, calls = run("snd_Install", setup={"snd_requested_driver_mode": mode},
                            callbacks=callbacks)
         expect(vm.word(addr("snd_interface_initialized")), int(bool(mode)), "latch")
         expected = [("snd_probe_preferred_device",)] if mode == -1 else []
@@ -144,8 +144,8 @@ def gates():
             expect(vm.read(addr("LastThemeTime"), 4), words(7203 if admitted else 0, 0), "theme clock")
             expect(("snd_load_and_start_song", 10003) in calls, bool(admitted and music), "theme request")
 
-    for name in ("mySoundIsDone", "snd_cheat_request_noop", "snd_yellow_ant_hook_noop",
-                 "snd_antlion_effect_noop"):
+    for name in ("mySoundIsDone", "myBeginSoundList", "myServiceSong",
+                 "myBeginSoundSection"):
         vm, value, _ = run(name, setup=dict(snd_interface_initialized=1, midi_playback_state=1))
         expect(vm.written, set(), name)
         if name == "mySoundIsDone":
@@ -333,7 +333,7 @@ def timers():
     expect(vm.read(0x20, 4), vector, "fast IRQ vector")
     expect(vm.io, [("out", 67, 1, 54), ("out", 64, 1, 214), ("out", 64, 1, 0)], "PIT reset")
     # Use a registered callback address as old_int8. Both paths pop IP, CS and FLAGS.
-    hook = "snd_yellow_ant_hook_noop"
+    hook = "myServiceSong"
     saved = words(function(hook)["off"], function(hook)["seg"])
     for entry, playing, stage, remaining, serviced, chained, after in (
         (two, True, 2, 1, False, True, 306),

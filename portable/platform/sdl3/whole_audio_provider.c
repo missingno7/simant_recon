@@ -3,7 +3,7 @@
 #include <string.h>
 #include <SDL3/SDL.h>
 /* The existing native alias inventory exports snd_requested_driver_mode as
- * snd_requested_driver_mode (the same storage read by converted snd_init_driver_once). */
+ * snd_requested_driver_mode (the same storage read by converted snd_Install). */
 extern int16_t snd_requested_driver_mode, snd_interface_initialized;
 static void observe_playback(void *context,uint64_t ns,unsigned kind,unsigned channel,unsigned object) {
     PortableSdl3WholeAudio *a=context;

@@ -28,11 +28,11 @@ def refresh(entry, width, display, pending, expired, flag):
                      TickCount=b.Callback(0, lambda *_: (100, 0)),
                      win_GetObjRect=b.Callback(2, lambda m, a: m.write(a[1]*16+a[0], words(0, 0, 1, 1)), pop=4),
                      gr_BitMapSize=b.Callback(2, lambda m, a: m.write(a[1]*16+a[0], words(2, 2))))
-    values = dict(YardMode=3, map_yard_redraw_pending=pending, ColonyUpdateFlag=flag,
+    values = dict(YardMode=3, mapForce=pending, ColonyUpdateFlag=flag,
                   gfx_screen_width_pixels=width, newMapForce=1, simulation_lfsr_state=19)
     writes = [(addr(k), words(v)) for k, v in values.items()]
-    writes.extend([(addr('mapMessage'), words(1, 0)), (addr('gfx_display_mode'), bytes([display])),
-                   (addr('map_message_deadline'), words(99 if expired else 100, 0)),
+    writes.extend([(addr('mapMessage'), words(1, 0)), (addr('displayType'), bytes([display])),
+                   (addr('mapMessageRemoveTime'), words(99 if expired else 100, 0)),
                    (addr('YMapPopB'), b'\x08'), (addr('YMapPopR'), b'\x04')])
     vm.run(b.Case(entry, writes=writes, callbacks=callbacks, return_kind='void'))
     # Check each run independently, including shared effects that would
@@ -112,7 +112,7 @@ def startup(env, tail=b'', save=True):
     # the allocated frame are boundaries. Do not initialize the slot.
     m = Startup(machine('main').pair)
     stubs = ('mem_init_ems_heap _open _close _signal res_install_cache_hook bios_probe_reset_disks '
-             'IBMInitStuff db_SetDataBase snd_init_driver_once LoadMonoPats ShowIntro CustomerIDDialog '
+             'IBMInitStuff db_SetDataBase snd_Install LoadMonoPats ShowIntro CustomerIDDialog '
              'NewGame MacTickCount win_NoWindowsShouldBeLocked snd_service_pending DoAntSim win_IsWinOpen')
     m.stubs = {addr(name) for name in stubs.split()}
     m.handles, m.save_registers = [], save

@@ -21,34 +21,34 @@ extern void far clip_SubExclude(struct Rect far *rect);
 
 extern int far OptionStates[];
 extern char far * far editMessage;
-extern long far edit_message_deadline;
+extern long far editMessageRemoveTime;
 extern long far TickCount(void);
-extern int far edit_message_dirty;
-extern long far map_message_deadline;
+extern int far editForce;
+extern long far mapMessageRemoveTime;
 extern char far * far mapMessage;
-extern int far map_yard_redraw_pending;
+extern int far mapForce;
 
 void far EditMessage(char far *message, long duration, int mode)
 {
     if (mode == 0 && (OptionStates[4] == 0 || editMessage != 0L)) {
-        if (message != 0L || edit_message_deadline != 0x7fffffffL)
+        if (message != 0L || editMessageRemoveTime != 0x7fffffffL)
             return;
     }
     if (duration >= 0L)
-        edit_message_deadline = TickCount() + (duration * 3L) / 2L;
+        editMessageRemoveTime = TickCount() + (duration * 3L) / 2L;
     else
-        edit_message_deadline = 0x7fffffffL;
+        editMessageRemoveTime = 0x7fffffffL;
     if (message != editMessage) {
         editMessage = message;
-        edit_message_dirty = 1;
+        editForce = 1;
     }
     if (duration >= 0L)
-        map_message_deadline = TickCount() + (duration * 3L) / 2L;
+        mapMessageRemoveTime = TickCount() + (duration * 3L) / 2L;
     else
-        map_message_deadline = 0x7fffffffL;
+        mapMessageRemoveTime = 0x7fffffffL;
     if (message != mapMessage) {
         mapMessage = message;
-        map_yard_redraw_pending = 1;
+        mapForce = 1;
     }
 }
 

@@ -49,7 +49,7 @@ def check_load_sites():
             require(int(kind, 0) != 11, f"Review kind 11 load {site}")
             if int(kind, 0) == 9:
                 selectors.add((path.name, obj))
-    expected = {("game_strings.c", "1000"), ("lifecycle.c", "gfx_display_mode")}
+    expected = {("game_strings.c", "1000"), ("lifecycle.c", "displayType")}
     expected.update(("font_setup.c", k) for k in ("0x13", "0x14", "0x15"))
     expected.update(("edit_view.c", k) for k in ("10 - set", "13", "14", "i + 15"))
     require(selectors == expected, f"Review HEXA selectors {selectors ^ expected}")

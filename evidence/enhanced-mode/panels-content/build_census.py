@@ -381,9 +381,9 @@ modal(0x1f00,'AboutDialog',
 w=byid[0x2100];w['features']=['record-primitives','text-button','measured-text-lines','modal-schema']
 w['summary']='Three real text buttons are data-driven. Source loads message kind10 id (0x41-which)*2 and directly wraps it into 2101; 2102 is a layout/anchor object. Low-res outline is another source draw operation.'
 setproc(0x2101,proc('ui_prompt_save_discard_cancel',['src/startup/game_session.c:194','src/startup/game_session.c:203'],
-    ['which argument','kind 10 resource id (0x41-which)*2','gfx_display_mode/screen width'],[],
+    ['which argument','kind 10 resource id (0x41-which)*2','displayType/screen width'],[],
     ['Prompt which/message resource ID or copied final wrapped text; not panels.prompt/EditMessage'],
-    'win_PrintTextInRect into 2101; optional 2-pixel outline when gfx_display_mode&1. which=0 for LoadGame, 1 for MenuQuit.'))
+    'win_PrintTextInRect into 2101; optional 2-pixel outline when displayType&1. which=0 for LoadGame, 1 for MenuQuit.'))
 for code,key,result in [(0x2103,'Return or D/d',0),(0x2104,'S/s',1),(0x2105,'Escape or C/c',2)]:
     setaction(code,'click text button; '+key,'ui_prompt_save_discard_cancel for(;;)',
         f'Return {result}: '+['discard','save','cancel'][result]+'; unlock/release message resource, close window. Return is discard, not Save.',

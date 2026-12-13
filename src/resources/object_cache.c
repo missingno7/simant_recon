@@ -30,7 +30,7 @@ typedef CacheTable far * far *CacheHandle;
 
 extern char far * far * far Ralloc(long size, int flags, char far * name);
 extern void far RallocFree(char far * far * handle);
-extern long far mem_handle_age_delta(char far * far * handle);
+extern long far RallocAge(char far * far * handle);
 extern void far RallocFreshen(char far * far * handle);
 extern int far RallocType(char far * far * handle);
 extern int far RallocFreed(char far * far * handle);
@@ -265,7 +265,7 @@ int far ch_DumpOldest(CacheHandle table)
     if (tp->used) {
         while (count--) {
             if (kp->k.id != -1) {
-                age = mem_handle_age_delta(hp->h);
+                age = RallocAge(hp->h);
                 if (age > oldest && RallocType(hp->h) == 3 && !mem_LockLevel(hp->h)) {
                     oldest = age;
                     oldH = hp;

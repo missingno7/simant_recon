@@ -90,8 +90,10 @@ def validate(directory,scenario):
     if manifest.get('variant')=='sound-off':
         if not data.get('modifier_byte_reads'):
             raise ValueError('Pre-fix sound-off reference omits direct BIOS modifier-byte admission; use build/reference/sound-off-identity')
-        from .sound_off import configuration_receipt
-        if manifest.get('sound_configuration')!=configuration_receipt((ROOT/'assets/SIMANT.CFG').read_bytes()):
+        from .sound_off import configuration_receipt, matches_configuration
+        current = configuration_receipt((ROOT/'assets/SIMANT.CFG').read_bytes())
+        code = json.loads((ROOT/'layout/symbols.json').read_text())['code']
+        if not matches_configuration(manifest.get('sound_configuration'), current, code):
             raise ValueError('Changed no-sound configuration policy')
         if execution.get('sound_configuration')!=manifest['sound_configuration']:
             raise ValueError('DOS sound selection differs')

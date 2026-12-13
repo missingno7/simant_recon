@@ -1,8 +1,7 @@
 """Only explicitly recovered far-data names contribute to the checksum diagnostic.
 
-The legacy 64-run result also counted symbols with no recorded name kind. That absence is not
-evidence that a spelling came from the original, so the exact 64-run result is no longer an
-acceptance condition.
+The legacy calculation also counted symbols with no recorded name kind. This
+snapshot tracks the explicitly recovered subset as new evidence changes it.
 """
 from pathlib import Path
 import sys
@@ -17,8 +16,10 @@ class FarCommunalRun(unittest.TestCase):
     def test_checksum_diagnostic_uses_only_recovered_names(self):
         rows = c.objects()
         named = [name for _, name, ok in rows if ok]
-        self.assertEqual(len(named), 265)
-        self.assertEqual(c.run_count(named), 63)
+        # A further 35 names in this range now have explicit Win16 evidence.
+        # The run count pins this inventory, without proving the linker order.
+        self.assertEqual(len(named), 300)
+        self.assertEqual(c.run_count(named), 64)
 
     def test_every_unnamed_object_has_a_bucket_constraint(self):
         for row in c.buckets(c.objects()):

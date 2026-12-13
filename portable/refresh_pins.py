@@ -178,6 +178,8 @@ def refresh_spans(check):
         path = paths[0]
         if name != old_name or path != fact['source']:
             changed.append(f'owner identity {old_name} -> {name} in {path}')
+        if name != old_name and fact.get('extent_evidence', '').startswith('canonical declaration: '):
+            fact['extent_evidence'] = rename(fact['extent_evidence'], {old_name: name})
         fact['source'] = path
         current = sha_text(path)
         if current != fact['source_sha256']:

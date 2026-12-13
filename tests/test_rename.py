@@ -28,6 +28,42 @@ def row(old='old', new='fresh', kind='descriptive'):
 
 
 class TokenControls(unittest.TestCase):
+    def test_review_rationale_follows_identifier_references_only(self):
+        row = dict(reason='Reads old_id and old_id_count in the old view.')
+        doc = dict(schema='simant-semantic-overrides-v1', functions={'f': row}, data={})
+        raw, count = r.carry_classification_reviews(
+            r.json_bytes(doc), {}, {'old_id': 'new_id', 'old': 'new'}, {})
+        self.assertEqual(count, 0)
+        self.assertEqual(json.loads(raw)['functions']['f']['reason'],
+                         'Reads new_id and old_id_count in the old view.')
+
+    def test_classification_reviews_require_exact_replay_on_the_pinned_source(self):
+        before = b'int old_id = 1; /* old_id */\nchar *s = "old_id";\n'
+        after = b'int fresh = 1; /* fresh */\nchar *s = "old_id";\n'
+        asm = b'call _old_id\n'
+        def review(path, source):
+            return dict(reason='original review', review_source=dict(path=path, sha256=canonical.sha(source)))
+        doc = dict(schema='simant-semantic-overrides-v1',
+                   functions={'root:1234:0000': review('u.c', before), 'other': review('v.asm', asm)},
+                   data={'old_id': review('u.c', before), 'unchanged': review('w.c', before)})
+        def carry(c=after, a=b'call _fresh\n'):
+            return r.carry_classification_reviews(r.json_bytes(doc), {'u.c': (before, c), 'v.asm': (asm, a)},
+                                                  {'old_id': 'fresh'}, {'_old_id': '_fresh'})
+        raw, count = carry()
+        self.assertEqual(count, 3)
+        updated = json.loads(raw)
+        self.assertEqual(updated['data'], {'fresh': review('u.c', after),
+                                           'unchanged': doc['data']['unchanged']})
+        self.assertEqual(updated['functions']['root:1234:0000'], review('u.c', after))
+        self.assertEqual(updated['functions']['other'], review('v.asm', b'call _fresh\n'))
+        for bad in (after.replace(b'1', b'2'), after.replace(b'old_id', b'fresh'),
+                    after.replace(b'/* fresh */', b'/* unrelated */'), after + b'int extra;'):
+            with self.assertRaisesRegex(r.RenameError, 'manual review: u.c, v.asm'):
+                carry(bad, b'jmp _fresh\n')
+        doc['data']['old_id']['review_source']['sha256'] = '0' * 64
+        with self.assertRaisesRegex(r.RenameError, 'manual review: u.c'):
+            carry()
+
     def test_representation_metadata_requires_existing_exact_address_binding(self):
         registry = {'data': {'old': {'seg': 0x1000, 'off': 6},
                              'owner': {'seg': 0x1000, 'off': 0}}}

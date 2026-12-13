@@ -13440,7 +13440,7 @@
           "citation": {
             "path": "src/ui/yard_window.c",
             "line": 241,
-            "anchor": "if (YardMode > YARD_VIEW_STRATEGIC || map_yard_redraw_pending || !(flags & 4) || YardMode != g_2A54) {",
+            "anchor": "if (YardMode > YARD_VIEW_STRATEGIC || mapForce || !(flags & 4) || YardMode != g_2A54) {",
             "function": "win_DrawYardWindow"
           }
         },
@@ -13669,7 +13669,7 @@
     {
       "function": "AnimYellowFight",
       "path": "src/simulation/yellow_ant.c",
-      "normalized_tokens_sha256": "0366683fb35ba264a5a2e13830ea07ad9b253ca964986c56fbec117e08343ec0",
+      "normalized_tokens_sha256": "97066dccde6d5c0337437d2d0eaa389cd76420deadef48dbf64014f1b774c604",
       "original_sha256": "b5e562b101f820145e9edf2092bd50b9b9570711f8eae27b67beb9948457a050",
       "original_extent": {
         "unit": "S25",
@@ -13813,7 +13813,7 @@
     {
       "function": "DoCalcTile",
       "path": "src/ui/edit_view.c",
-      "normalized_tokens_sha256": "d874b632f857c492c6d8c8fcbdcc06e9cae2eea90bbef66b14ff0c7da528dc00",
+      "normalized_tokens_sha256": "b9e494343f886c84f427ce39747a579bd24183c6e73e1f81d97c645fa33335c0",
       "original_sha256": "57b49c7faea4f58c169ef9e6bd9a334055f88060d0ff6c72316897e0b8ccb37b",
       "original_extent": {
         "unit": "root",
@@ -13849,7 +13849,7 @@
     {
       "function": "DoLaserFire",
       "path": "src/ui/yellow_commands.c",
-      "normalized_tokens_sha256": "0419684a0f4e7aacc4ea9848330ce6138caee92dbf66d768e63d68cd8c806170",
+      "normalized_tokens_sha256": "c1066309c12974e0cd263695c69f8ddf42413034ce6a4126b199d57e0077aba7",
       "original_sha256": "a3a243bfc3e2593e9315e236ebe7a215324a3600a9e8bb2ee7b9aef8e5118e2e",
       "original_extent": {
         "unit": "S22",
@@ -13933,7 +13933,7 @@
     {
       "function": "DrawBalloons",
       "path": "src/ui/edit_view.c",
-      "normalized_tokens_sha256": "f6c45d933d4bc04bca34bf3fb7fe20308ecc015e8e2b698b4602703797db160a",
+      "normalized_tokens_sha256": "c30313fd1fe84b756f6a9a7c575b14a6f7ce5e054b07a5dc118c52c3ac13bd94",
       "original_sha256": "01de7093e277111b16f32f040f34862177e20ad2e5ee5d0c4a8ca52b52cfde04",
       "original_extent": {
         "unit": "root",
@@ -14006,7 +14006,7 @@
     {
       "function": "DrawSpider",
       "path": "src/ui/edit_view.c",
-      "normalized_tokens_sha256": "c44a02a39e169a196f2680ee499c7114f4ce8b72e115c1e8aea77ce5d0c24ed8",
+      "normalized_tokens_sha256": "bf36399bea8bdcde22bffd7d455de6d110333a58c091ed9003f99edac8c47794",
       "original_sha256": "8dd6e981d93377f763d6ede6e05e68569b6efe25afc2943cf4d0657250d72ae1",
       "original_extent": {
         "unit": "root",
@@ -14054,7 +14054,7 @@
     {
       "function": "EditMessage",
       "path": "src/ui/ribbon_messages.c",
-      "normalized_tokens_sha256": "e6680557fb33d26c0866baedce942380bdfacd23f3380369915897898d859a17",
+      "normalized_tokens_sha256": "3f9039a607431c8123f50044d39d0dfd3dbe91c69809a586b86acbf2f84fddba",
       "original_sha256": "f8ed95091e3a0e875cc44738a6492a8e0c715ff2293bd0b35e7a4c23ce73a96e",
       "original_extent": {
         "unit": "root",
@@ -14234,7 +14234,7 @@
     {
       "function": "FinishDiagStep",
       "path": "src/ui/map_scrolling.c",
-      "normalized_tokens_sha256": "22a17566adeb01d7f4ecb309d95ebdc38404481f9dbfc2c237ea7a0577814381",
+      "normalized_tokens_sha256": "52b10f9cfd8cd2c596563c8908283db606eb979f8376971749712268ac3b7347",
       "original_sha256": "c7beb3e6e05074e0fdabcc4d630faeb124dace72c56d4ce0cc0331d01751aa65",
       "original_extent": {
         "unit": "root",
@@ -14246,7 +14246,7 @@
     {
       "function": "FinishHorzStep",
       "path": "src/ui/map_scrolling.c",
-      "normalized_tokens_sha256": "3e8359e0d36e4396bf4a61be7b652f690baf6cc9f2f0419f342175599cf4fd40",
+      "normalized_tokens_sha256": "1550bd5590553d2ad98f5d2506b2ba4672340c559bbd608a84d15237fb7a082e",
       "original_sha256": "0ad049945f25b05e8d9f66705bfaac7e16d38bd14bc30f6d95aac7b66164f1a5",
       "original_extent": {
         "unit": "root",
@@ -14258,7 +14258,7 @@
     {
       "function": "FinishVertStep",
       "path": "src/ui/map_scrolling.c",
-      "normalized_tokens_sha256": "367fa52fe0b7422f497cf7c072b26efa10196a146990c99bca735ffea61723a4",
+      "normalized_tokens_sha256": "2af08d13da50be3f084ff7ea58c3e0ae9363b16b73971008c00c4120683adc98",
       "original_sha256": "ceda0d2e861be12f32aeb3751ec1f33c84e3933ec0d9fae643c9664f3f0fc80e",
       "original_extent": {
         "unit": "root",
@@ -14474,7 +14474,7 @@
     {
       "function": "Mini_DrawMapI",
       "path": "src/ui/minimap.c",
-      "normalized_tokens_sha256": "e16fd72751693a62bcf17e0d0a792a9d634c59bdbb1ee02187fbd02405adc1b9",
+      "normalized_tokens_sha256": "5fba284830030324be4049b9dc3cfaa00bf1b576065a79ff0fa3a9c60a1290fa",
       "original_sha256": "6aeaaddd72b7e1e55b8e1b3253fb1fbd93c69fde48a74a7e6d1f6ef25ac3605f",
       "original_extent": {
         "unit": "S04",
@@ -14546,7 +14546,7 @@
     {
       "function": "PreDrawSpider",
       "path": "src/ui/edit_view.c",
-      "normalized_tokens_sha256": "a0f91514cead2f689b2cb3c61cd5b635b0ace0b5896df560a7cc926870257980",
+      "normalized_tokens_sha256": "88c2857824ff4449835cba5132340d1340aa46be1af1f2c6cd272f1c34cba448",
       "original_sha256": "7b86eb024326df9f8956a6b1a9d7b483d67ea00f4ffb58cb926d5256be674fbd",
       "original_extent": {
         "unit": "root",
@@ -14762,7 +14762,7 @@
     {
       "function": "SetMapPlaneLocation",
       "path": "src/ui/view_commands.c",
-      "normalized_tokens_sha256": "f5429ab3882bbc09ac91c0eec1de0aefd95d6a805157aa2bb436b54f87bd5c8e",
+      "normalized_tokens_sha256": "604205f9ee962c89e7bda20af9c70053400c836f2590b4f3395bee118e8ab3df",
       "original_sha256": "791fd7c0e9c5aef3c7de04ae78bb5546c849b430db522ebaf6c58a98145c1aec",
       "original_extent": {
         "unit": "root",
@@ -15086,7 +15086,7 @@
     {
       "function": "edit_render_viewport",
       "path": "src/ui/edit_view.c",
-      "normalized_tokens_sha256": "0319d497069eed78650f4339768bad2532a2d465a7e761ad7b840e2b79aec5d8",
+      "normalized_tokens_sha256": "cdd83630f5b721bcbc73f3870fe6d70ce9340154c8f27a9f9a62270fda0f64b4",
       "original_sha256": "1d5843d5861d9448a3b4d6d4d790844be0b8f27d8d68ea534a362397744da785",
       "original_extent": {
         "unit": "root",
@@ -15122,7 +15122,7 @@
     {
       "function": "main",
       "path": "src/startup/main.c",
-      "normalized_tokens_sha256": "02d5512b04bc04ec3858decaaa2f37f239ce1f2fc52d3dbc90e54516db766a4e",
+      "normalized_tokens_sha256": "a425ec384b209c99a7284bf48ae84f8df362b65ade8ef181867cac7296ccd5f5",
       "original_sha256": "0bceb5e9ffcd1a8d8af9e21747df86bd26514fc82218a0df1669d411ea2e3968",
       "original_extent": {
         "unit": "root",
@@ -15134,7 +15134,7 @@
     {
       "function": "map_expand_scent_colours",
       "path": "src/ui/map_window.c",
-      "normalized_tokens_sha256": "75fac9474618349f1a21d0538523bd344a8cf5fc95cbeba74f8596fa372b5ed7",
+      "normalized_tokens_sha256": "a445cb3b21b510cabcd16a92a774192d1eb60ab3c7a6a1482b3737285a1b587b",
       "original_sha256": "2388fa247ce116b5676288ada24bb78a60477531cf779ada1f9e38a9da6f9ecc",
       "original_extent": {
         "unit": "S12",
@@ -15146,7 +15146,7 @@
     {
       "function": "map_generate_nest_colours",
       "path": "src/ui/map_window.c",
-      "normalized_tokens_sha256": "b6d92951efe4365b850627f1cab5e289304d85a72c9b9af8323be43dec9f676a",
+      "normalized_tokens_sha256": "2c7e197af53270153957ff4aa08531803a6021b4972619668f5c665d40d29919",
       "original_sha256": "d542f26667ea35522bbfde6b00a356ab209e5b84b7e1f90f1c5aa132ccb95b45",
       "original_extent": {
         "unit": "S12",
@@ -15158,7 +15158,7 @@
     {
       "function": "map_generate_surface_colours",
       "path": "src/ui/map_window.c",
-      "normalized_tokens_sha256": "65cc142ddfa7f98b91562996c8d9f02a9d4da5a21f9564c24603157a09872429",
+      "normalized_tokens_sha256": "302c911157bb17657c5529cd8e32b4e60ea268a5720a7351a122e77d0f68fd26",
       "original_sha256": "7e0161ce33a1e704d89899ab28d8f477b170504bac782a4f558464c9a6686805",
       "original_extent": {
         "unit": "S12",
@@ -15170,7 +15170,7 @@
     {
       "function": "map_render_immediate",
       "path": "src/ui/map_window.c",
-      "normalized_tokens_sha256": "51a8c29d3e84c52f698d65a66a3a5afcde7c3f9191930ba060edf57f4871604f",
+      "normalized_tokens_sha256": "8a362c2011479ce360ded7b18f26fd4363d8ff9c03de201dce2085e5b14018b2",
       "original_sha256": "f5295884dd2d26bef2001d0f8c2411fd02ad503c4374fbf47b21ef66aa8d5e2f",
       "original_extent": {
         "unit": "S12",
@@ -15302,7 +15302,7 @@
     {
       "function": "ui_prompt_save_discard_cancel",
       "path": "src/startup/game_session.c",
-      "normalized_tokens_sha256": "2253dffc6da342a4d5caf40ddd1c6e442363e50f89de3bf89bbcc8087a4b2c38",
+      "normalized_tokens_sha256": "958688264074a0ef09f8fcacad40e7c4cb7bdf238d10ad75de031d5b0c414aa3",
       "original_sha256": "912450009f3c4f904632acedd47f436192c476beba6b8140bde9686f6c718060",
       "original_extent": {
         "unit": "S15",
@@ -15374,7 +15374,7 @@
     {
       "function": "win_DrawYardWindow",
       "path": "src/ui/yard_window.c",
-      "normalized_tokens_sha256": "355c571ef507e9458681f81dbcdadcaf6fb677d675bc533ccf859be1f5cb6079",
+      "normalized_tokens_sha256": "fe2f655f36a68ae1ae5dc373c7d00f6387596e06a0f7fb3deb6da316a7c789cd",
       "original_sha256": "0a967814df06c0e9f34a021bc42a70d3d362d0a690f63ba8ed8cc3002b5925fc",
       "original_extent": {
         "unit": "S13",
@@ -15398,7 +15398,7 @@
     {
       "function": "yard_update_message",
       "path": "src/ui/yard_window.c",
-      "normalized_tokens_sha256": "ac5fe6d76d5219c46a519023fa9ad1056798fdf665c79d770946716632ac06b4",
+      "normalized_tokens_sha256": "363be6926770085993a3bbe754a8eefc71c75439ece2ef4465180ba87363704f",
       "original_sha256": "569e0ec2d1c5537bd8953b6f46cbb7aa36146b7179082cb9c2fcd92291dcc6fa",
       "original_extent": {
         "unit": "S13",
@@ -15544,7 +15544,7 @@
             47,
             154
           ],
-          "sha256": "752c488a21612f3cbcaf877b10e4f8397f9cf59ba58fc136fd7cc10b2515313a"
+          "sha256": "4335b6f1a37e768db4b42e1e55ac14797b18567f14b7166cc40e9219f9e8ed0c"
         },
         {
           "path": "src/startup/main.c",
@@ -15552,7 +15552,7 @@
             125,
             171
           ],
-          "sha256": "028a5b763506e8c2e46f5f3350a73658f6813039f7ad59f61a3b4f30de4e101e"
+          "sha256": "8ef38d51107d144c81c5f4bb0ec8a6349afd1ea8256d50d2b074ce69df494528"
         }
       ]
     },
@@ -15693,7 +15693,7 @@
             873,
             993
           ],
-          "sha256": "c2ffa316c39cd0e8c8c6d21af13161ffae49b2945331ccc4bb24a7ddb4a41dfe"
+          "sha256": "332598b132e34b032bb6039259e1a7645c701b888a59acf2ea0df2202bb2fe3c"
         },
         {
           "path": "tools/behavior_suites/render_small.py",
@@ -15701,7 +15701,7 @@
             154,
             255
           ],
-          "sha256": "5852046c111858b514a1367e6ee872097c0caec0a22a7acca452b84857e9e6be"
+          "sha256": "21223822455854d72b0e41a34d5d651b42a370ea4299a63f3ac4621f35924ae7"
         },
         {
           "path": "tools/behavior_suites/render_closure.py",
@@ -15789,7 +15789,7 @@
             2154,
             2266
           ],
-          "sha256": "0f577f5ae67243b0fb873fb86bc1745b2b56416c27c2cbbe23d7dff5ea389b04"
+          "sha256": "77f15ad0787d541894aa5c74dca7e938aa9090b97fcf48b3a297b04057f1bbf4"
         },
         {
           "path": "src/ui/edit_view.c",
@@ -15821,7 +15821,7 @@
             49,
             142
           ],
-          "sha256": "b99f4a8f0c7ea4dc246214d98a531f42c78c3f2d17cf52de00b7f61c91756dcf"
+          "sha256": "3759befaa50919d1a05d75e59cef1327fb69ef0f7a74367210390fb89733d2f4"
         }
       ]
     }

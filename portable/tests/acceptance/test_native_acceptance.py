@@ -9,6 +9,29 @@ from .state_schema import ROOT,acceptance
 from .step_state import fingerprint
 
 class Controls(unittest.TestCase):
+    def test_sound_receipt_accepts_only_registered_name_changes(self):
+        from .sound_off import matches_configuration
+        code = {'Install': {'history': [{'was': 'previous_name'}]}}
+        current = dict(source_evidence=['audio.c:Install'], selected_sha256='pinned')
+        prior = dict(current, source_evidence=['audio.c:previous_name'])
+        self.assertTrue(matches_configuration(prior, current, code))
+        for bad in (dict(prior, selected_sha256='changed'), dict(prior, source_evidence=[]),
+                    dict(prior, source_evidence=['wrong.c:previous_name']),
+                    dict(prior, source_evidence=['audio.c:unrelated'])):
+            self.assertFalse(matches_configuration(bad, current, code))
+
+    def test_zero_offset_field_keeps_its_reviewed_width(self):
+        from unittest.mock import patch
+        from . import native_schema
+        with tempfile.TemporaryDirectory() as directory, patch.object(native_schema, 'symbols_for') as symbols:
+            symbols.return_value.variable.return_value = (1000, 8, False, None)
+            field = dict(owner='block', field_of='block', offset=0, bytes=2)
+            specs = {'block': {}, 'first': field, 'invalid': dict(field, bytes=9)}
+            views = native_schema.native_views(None, specs, Path(directory)/'spans.json')
+            self.assertEqual(views['first'], dict(status='OK', address=1000, bytes=2))
+            self.assertEqual(views['block']['bytes'], 8)
+            self.assertEqual(views['invalid']['status'], 'UNAVAILABLE')
+
     def test_recipe_key_names(self):
         """Real SDL lookup and scans for tick-recipe aliases."""
         with tempfile.TemporaryDirectory() as directory:

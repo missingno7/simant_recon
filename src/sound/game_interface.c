@@ -8,15 +8,15 @@
  * Guards one-time sound setup and later sound/music requests.
  *
  * Descriptive symbol notes from DOS (names are ours):
- * snd_cheat_request_noop: root:00DF:00E0 is empty; CheatKeys and MysteryButton pass 0 or 1.
- * snd_yellow_ant_hook_noop: root:00DF:015C is empty and called by
+ * myBeginSoundList: root:00DF:00E0 is empty; CheatKeys and MysteryButton pass 0 or 1.
+ * myServiceSong: root:00DF:015C is empty and called by
  *   AnimYellowFight/AnimYellowInsane; no parameters consumed or sound state changed.
- * snd_antlion_effect_noop: root:00DF:0164 is empty; DoAntLions calls it with 26h,0,0,0,6000L,10.
+ * myBeginSoundSection: root:00DF:0164 is empty; DoAntLions calls it with 26h,0,0,0,6000L,10.
  */
 #include "game_ids.h"
 
 
-/* One-time sound setup latch: 0 initially; snd_init_driver_once sets 1
+/* One-time sound setup latch: 0 initially; snd_Install sets 1
  * after driver setup, but mode 0 leaves it clear. myBeginSong, myBeginSound
  * and completion/effect wrappers use it to admit requests.
  */
@@ -31,7 +31,7 @@ extern int far * snd_capabilities_pointer;
 /*
  * Chooses the requested or probed sound driver, prints its reported channel counts, and sets the initialization latch after setup; mode zero returns without initializing. The recorded static call path contains no S/R draw or SaveRec write.
  */
-void far snd_init_driver_once(void)
+void far snd_Install(void)
 {
     if (snd_interface_initialized)
         return;
@@ -51,7 +51,7 @@ void far snd_init_driver_once(void)
 /*
  * Emit the music-init diagnostic through WinPrintf.
  */
-void far snd_log_music_init(void)
+void far MusicInit(void)
 {
     WinPrintf("MUSIC INIT!");
 }
@@ -82,7 +82,7 @@ void far myBeginSong(int song)
 /*
  * Returns without handling cheat sound requests; the DOS hook has no audio or game-state effect. The recorded static call path contains no S/R draw or SaveRec write.
  */
-void far snd_cheat_request_noop(void)
+void far myBeginSoundList(void)
 {
 }
 
@@ -128,14 +128,14 @@ int far mySongIsDone(void)
 /*
  * Returns without sound work when the yellow-ant animation invokes this hook. The recorded static call path contains no S/R draw or SaveRec write.
  */
-void far snd_yellow_ant_hook_noop(void)
+void far myServiceSong(void)
 {
 }
 
 /*
  * Returns without sound work when the antlion simulation requests this hook. The recorded static call path contains no S/R draw or SaveRec write.
  */
-void far snd_antlion_effect_noop(void)
+void far myBeginSoundSection(void)
 {
 }
 

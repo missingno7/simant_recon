@@ -261,8 +261,8 @@ void __wrap_enhanced_execute_next(void) {
         if(test_event==0xe518){
             /* Shipped four-key cheat, through the source keyboard transaction;
              * no QueenStorage write or fabricated save fixture. */
-            extern char cheat_code_table[][4];
-            for(int i=0;i<4;++i){int key=(unsigned char)~cheat_code_table[15][i];SDL_Event e={.type=SDL_EVENT_KEY_DOWN};e.key.key=key;e.key.scancode=SDL_SCANCODE_A+key-'a';e.key.down=1;SDL_PushEvent(&e);e.type=SDL_EVENT_KEY_UP;e.key.down=0;SDL_PushEvent(&e);}
+            extern char Cheats[][4];
+            for(int i=0;i<4;++i){int key=(unsigned char)~Cheats[15][i];SDL_Event e={.type=SDL_EVENT_KEY_DOWN};e.key.key=key;e.key.scancode=SDL_SCANCODE_A+key-'a';e.key.down=1;SDL_PushEvent(&e);e.type=SDL_EVENT_KEY_UP;e.key.down=0;SDL_PushEvent(&e);}
             enhanced_submit_event(0xfd21,0,0,0);
         }
     }

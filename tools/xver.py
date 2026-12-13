@@ -470,7 +470,8 @@ def build() -> int:
     (FEATURES / "w16_features.json").write_text(json.dumps(w16, indent=0))
     raw = json.loads(DECISIONS.read_text())["pairs"] if DECISIONS.exists() else {}
     by_addr = {r["address"]: n for n, r in dos.items()}
-    decisions = {by_addr.get(k, k): v for k, v in raw.items()}
+    # Field and object decisions share the name registry but have no code edges.
+    decisions = {by_addr.get(k, k): v for k, v in raw.items() if not k.startswith("data:")}
     pairs = rank(dos, w16, decisions)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     counts = Counter(p["confidence"] for p in pairs)

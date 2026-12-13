@@ -132,7 +132,7 @@ def yard():
     for is_open in (False, True):
         state = swarm | msg | dict(CatOn=0, BirdOn=0, BoyHere=0, BoyFrame=0, GamePaused=1, RainOn=1,
                                    ForSaleState=0, ColonyUpdateFlag=1, SwarmCntB=2, YardMode=0,
-                                   newMapForce=1, map_yard_redraw_pending=1, mapMessage=1, map_message_deadline=39)
+                                   newMapForce=1, mapForce=1, mapMessage=1, mapMessageRemoveTime=39)
         yield Case("ribbons-and-colony-redraw", f"window-admission-{is_open}", "DrawYard", model.yard_redraw,
                    state, services="yard", external={"yard_open": is_open})
 
@@ -204,7 +204,7 @@ def balloons():
     ):
         yield Case("spider-palps", label, "DrawPalps", model.palps, dict(SMode=s_mode, MeSMode=me_mode),
                    (48, 48, 0), services="palps", s=seed)
-    spider_view = dict(MapPlane=1, MapPnt=[2, 2], SpidOn=1, SpidX=160, SpidY=160, gfx_display_mode=0,
+    spider_view = dict(MapPlane=1, MapPnt=[2, 2], SpidOn=1, SpidX=160, SpidY=160, displayType=0,
                        tileWidth=16, tileHeight=16, edit_view_columns_tiles=8, edit_view_rows_tiles=8,
                        spider_composite_rect=[0, 0, 0, 0], spider_composite_bitmap=[0, 0],
                        spider_redraw_tile_left=0, spider_redraw_tile_top=0)
@@ -212,7 +212,7 @@ def balloons():
         ("anchor-upper-inclusive", {}), ("past-right-edge", {"SpidX": 161}),
         ("past-lower-edge", {"SpidY": 161}), ("anchor-origin", {"SpidX": 32, "SpidY": 32}),
         ("nest-view", {"MapPlane": 2}), ("spider-absent", {"SpidOn": 0}),
-        ("scaled-anchor", {"gfx_display_mode": 2, "tileWidth": 12, "tileHeight": 12, "SpidX": 161}),
+        ("scaled-anchor", {"displayType": 2, "tileWidth": 12, "tileHeight": 12, "SpidX": 161}),
     ):
         yield Case("spider-palps", label, "PreDrawSpider", model.admit_spider, spider_view | changes)
     spider = queue | dict(SillySoundsOptionStorage=1, SMode=2, MeSMode=0, LastSMode=2, SpidDir=2,
@@ -232,21 +232,21 @@ def misc():
         (1, 5, 0, 1), (2, -2, 1, 0), (2, 8, 0, 0), (0, -2, 0, 0),
     ):
         inputs = dict(OptionStates=[0, 0, 0, 0, options], editMessage=0, mapMessage=0,
-                      edit_message_deadline=0x7FFFFFFF, map_message_deadline=0x7FFFFFFF,
-                      edit_message_dirty=0, map_yard_redraw_pending=0)
+                      editMessageRemoveTime=0x7FFFFFFF, mapMessageRemoveTime=0x7FFFFFFF,
+                      editForce=0, mapForce=0)
         yield Case("ribbons-and-colony-redraw", f"post-ribbon-{value}-{duration}", "EditMessage",
                    model.ribbon_message, inputs, (value, 0, duration & 65535, (duration >> 16) & 65535, mode),
                    model_args=(value, duration, mode))
     for now in (40, 41):
         yield Case("ribbons-and-colony-redraw", f"expire-yard-{now}", "yard_update_message", model.yard_ribbon,
-                   dict(mapMessage=1, map_message_deadline=40, map_yard_redraw_pending=0, YardMode=2), soft=now)
+                   dict(mapMessage=1, mapMessageRemoveTime=40, mapForce=0, YardMode=2), soft=now)
         yield Case("ribbons-and-colony-redraw", f"expire-edit-{now}", "edit_render_viewport", model.edit_ribbon,
-                   dict(editMessage=1, edit_message_deadline=40, edit_message_dirty=1),
+                   dict(editMessage=1, editMessageRemoveTime=40, editForce=1),
                    soft=now, services="edit-ribbon")
     for mode, now in ((1, 40), (1, 41), (0, 41)):
         yield Case("ribbons-and-colony-redraw", f"expire-map-{mode}-{now}", "map_render_immediate",
-                   model.map_ribbon, dict(MapMode=mode, mapMessage=1, map_message_deadline=40,
-                                          newMapForce=1, map_yard_redraw_pending=0),
+                   model.map_ribbon, dict(MapMode=mode, mapMessage=1, mapMessageRemoveTime=40,
+                                          newMapForce=1, mapForce=0),
                    soft=now, services="map-ribbon")
     for now, index in ((7299, 2), (7300, 2), (7301, 0)):
         yield Case("music-service-and-irq", f"theme-{now}", "TryAntTheme", model.theme,
@@ -353,8 +353,8 @@ def commands():
                    mac=now, services="tutor")
     for value in (0, 1):
         state = dict(GamePaused=1 - value, CurGameTool=2, OptionStates=[0] * 5, editMessage=1, mapMessage=1,
-                     edit_message_deadline=41, map_message_deadline=41, edit_message_dirty=0,
-                     map_yard_redraw_pending=0)
+                     editMessageRemoveTime=41, mapMessageRemoveTime=41, editForce=0,
+                     mapForce=0)
         yield Case("input-and-controls", f"set-pause-{value}", "SetPause", model.pause, state, (value,),
                    services="pause")
     for family, entry, base_code in (("caste", "ProcCasteEvent", 0x1303), ("mode", "ProcModeEvent", 0x1203)):

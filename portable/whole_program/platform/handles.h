@@ -115,7 +115,7 @@ int16_t mem_compact_any_region(void);
 int32_t RallocMemoryFree(void);
 int32_t RallocMemorySoft(void);
 char *mem_move_high_and_lock(char **handle);
-uint32_t mem_handle_age_delta(char **handle);
+uint32_t RallocAge(char **handle);
 void RallocFreshen(char **handle);
 void RallocSetType(char **handle, int16_t flags);
 char **mem_unlock_encoded_handle(char **handle);

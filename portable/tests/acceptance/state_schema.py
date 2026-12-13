@@ -52,6 +52,12 @@ def inventory(project=ROOT, oracle_root=ROOT, dos_report=None, native_build=None
             if alias.get('view',{}).get('DOS_view_extent_bytes') is not None:
                 item['bytes']=alias['view']['DOS_view_extent_bytes']
             result[name]=item
+        if alias.get('view',{}).get('kind')=='field_of' and name in result:
+            field=json.loads((project/'layout/symbols.json').read_text())['data'][name]
+            if (field['field_of']!=target or field['alias_offset']!=result[name]['offset']
+                    or field['size']<=0):
+                raise ValueError('Inconsistent reviewed field '+name)
+            result[name].update(bytes=field['size'], field_of=target)
     if native_build is not None:
         facts_path=Path(native_build)/'asm-data-facts.json'
         if facts_path.is_file():

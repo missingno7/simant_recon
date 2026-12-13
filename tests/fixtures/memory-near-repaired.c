@@ -720,7 +720,7 @@ void far RallocFree(Handle h)
     mem_release_handle_slot(h);
 }
 
-long far mem_handle_age_delta(Handle h)
+long far RallocAge(Handle h)
 {
     INIT();
     CHECKH(h);

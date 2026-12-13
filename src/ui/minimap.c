@@ -20,7 +20,7 @@
 
 #include "event.h"
 
-static int miniCursorOn = 0;
+static int mmapCursorState = 0;
 static int subMenus[8] = { -1, WIN_WALL_TOOL_MENU, WIN_DIG_TOOL_MENU, WIN_ANT_TOOL_MENU, WIN_FOOD_TOOL_MENU, WIN_SCENT_TOOL_MENU, WIN_KILL_TOOL_MENU, -1 };
 
 
@@ -69,18 +69,18 @@ extern void far DrawMapCursor(void);
 extern void far GetMousePos(struct Pt far *pt);
 extern int far myButton(void);
 extern void far OpenEditWindow(void);
-extern char near gfx_display_mode;
+extern char near displayType;
 extern void far gfx_planar_map64_pack8(char far *src, char far *dst);
 extern void far gfx_planar_map128_pack8(char far *src, char far *dst);
 extern void far Windows_MakeTable1x1(char far *src, char far *dst, int mult);
 extern void far WindowsMono_MakeTable2x2b(char far *src, char far *dst, int y);
 extern void far WindowsMono_MakeTable2x2a(char far *src, char far *dst, int y);
 extern struct Rect far miniMapRect;
-extern int far minimap_side_margin_pixels;
+extern int far miniJust;
 extern int far mapMem;
 extern char far * far * far mem_Alloc(long size, int flag, char far * name);
-extern char far * far map_scanline_image_handle;
-extern char far * far map_generated_image_handle;
+extern char far * far mapOutBuf;
+extern char far * far mapMapBuf;
 extern void far map_generate_surface_colours(void);
 extern void far map_generate_nest_colours(void);
 extern int near minimap_x_scale;
@@ -231,7 +231,7 @@ void far MapAreaEvent(struct Event far *ev)
  */
 void far Mini_MakeTable(char far *src, char far *dst, int y)
 {
-    switch (gfx_display_mode) {
+    switch (displayType) {
     case 0:
     case 4:
     case 8:
@@ -269,17 +269,17 @@ void far Mini_DrawMapI(void)
 
     win_GetObjRect(OBJ_MINIMAP_VIEWPORT, &miniMapRect);
     multiplier = 0x80;
-    minimap_side_margin_pixels = 0;
+    miniJust = 0;
     if (mapMem == 0) {
-        map_scanline_image_handle = mem_Alloc(0x400L, 1, "Map window image");
-        map_generated_image_handle = mem_Alloc(0x2000L, 1, "Generated map window");
+        mapOutBuf = mem_Alloc(0x400L, 1, "Map window image");
+        mapMapBuf = mem_Alloc(0x2000L, 1, "Generated map window");
     }
     if (MapPlane < MAP_PLANE_BLACK_NEST)
         map_generate_surface_colours();
     if (MapPlane > MAP_PLANE_SURFACE && MapPlane < 4) {
         map_generate_nest_colours();
         multiplier = 0x40;
-        minimap_side_margin_pixels = minimap_x_scale << 5;
+        miniJust = minimap_x_scale << 5;
     }
     switch (MapMode) {
     case MAP_MODE_BLACK_NEST_SCENT:
@@ -298,23 +298,23 @@ void far Mini_DrawMapI(void)
         map_expand_scent_colours(PherMapA);
         break;
     }
-    (*gfx_fill_rect_hook)(miniMapRect.left, miniMapRect.top, miniMapRect.left + minimap_side_margin_pixels,
+    (*gfx_fill_rect_hook)(miniMapRect.left, miniMapRect.top, miniMapRect.left + miniJust,
               miniMapRect.bottom, ConvColor(15));
-    (*gfx_fill_rect_hook)(miniMapRect.right - minimap_side_margin_pixels - 1, miniMapRect.top, miniMapRect.right,
+    (*gfx_fill_rect_hook)(miniMapRect.right - miniJust - 1, miniMapRect.top, miniMapRect.right,
               miniMapRect.bottom, ConvColor(15));
-    table = mem_Lock(map_generated_image_handle);
-    line = mem_Lock(map_scanline_image_handle);
+    table = mem_Lock(mapMapBuf);
+    line = mem_Lock(mapOutBuf);
     n = 64;
     y = miniMapRect.top;
     for (i = 0; i < n; i++, y += minimap_y_scale) {
         Mini_MakeTable(table + multiplier * i, line, y);
-        (*gfx_put_picture_hook)(miniMapRect.left + minimap_side_margin_pixels, y, line, multiplier * minimap_x_scale, minimap_y_scale);
+        (*gfx_put_picture_hook)(miniMapRect.left + miniJust, y, line, multiplier * minimap_x_scale, minimap_y_scale);
     }
-    mem_Unlock(map_scanline_image_handle);
-    mem_Unlock(map_generated_image_handle);
+    mem_Unlock(mapOutBuf);
+    mem_Unlock(mapMapBuf);
     if (mapMem == 0) {
-        mem_Free(map_scanline_image_handle);
-        mem_Free(map_generated_image_handle);
+        mem_Free(mapOutBuf);
+        mem_Free(mapMapBuf);
     }
 }
 
@@ -330,7 +330,7 @@ void far OpenMiniMapWin(void)
     int x;
     int y;
 
-    if (gfx_display_mode & 1)
+    if (displayType & 1)
         minimap_x_scale = minimap_y_scale = 2;
     else
         minimap_x_scale = minimap_y_scale = 1;
@@ -381,12 +381,12 @@ void far OpenMiniMapWin(void)
  */
 void far DrawMiniMapCursor(void)
 {
-    miniMapCursorRect.left = MapPnt[0] * minimap_x_scale + miniMapRect.left + minimap_side_margin_pixels;
+    miniMapCursorRect.left = MapPnt[0] * minimap_x_scale + miniMapRect.left + miniJust;
     miniMapCursorRect.top = MapPnt[1] * minimap_y_scale + miniMapRect.top;
     miniMapCursorRect.bottom = miniMapCursorRect.top + edit_view_rows_tiles * minimap_y_scale;
     miniMapCursorRect.right = miniMapCursorRect.left + edit_view_columns_tiles * minimap_x_scale;
     GRectInvOutline(&miniMapCursorRect, 1);
-    miniCursorOn = 1;
+    mmapCursorState = 1;
 }
 
 /*
@@ -396,14 +396,14 @@ void far DrawMiniMapCursor(void)
 void far EraseMiniMapCursor(void)
 {
     GRectInvOutline(&miniMapCursorRect, 1);
-    miniCursorOn = 0;
+    mmapCursorState = 0;
 }
 
 /* Shows the minimap cursor if it is hidden and hides it if it is shown. No caller is
  * recorded in the DOS code (a menu or key handler may reach it through a table). */
 void far ToggleMiniMapCursor(void)
 {
-    if (miniCursorOn)
+    if (mmapCursorState)
         EraseMiniMapCursor();
     else
         DrawMiniMapCursor();

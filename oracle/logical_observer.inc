@@ -264,7 +264,7 @@ static void check_triangle(const Command &c) {
 static void cheat_key(const Command &c) {
     if (word("cheat_key_count") != (int)key_count || mem_readd(addr("keyBuffer")) ||
         mem_readb(addr("pending")) || word("input_event_ring_state")) stop("cheat-prefix");
-    const auto row = addr("cheat_code_table")+4*c.code;
+    const auto row = addr("Cheats")+4*c.code;
     if (!mem_readb(row)) stop("cheat-row");
     push_key(mem_readb(row + key_count++) ^ 255);
 }

@@ -73,7 +73,7 @@ def _map_cursor_case(label, xorigin, yorigin, width, height, sx, sy,
         (b.symbol_address("map_viewport_rect"), _w(left) + _w(top) + _w(left + 320) + _w(top + 200)),
         (b.symbol_address("mapXsize"), _w(sx)),
         (b.symbol_address("mapYsize"), _w(sy)),
-        (b.symbol_address("map_side_margin_pixels"), _w(offset)),
+        (b.symbol_address("just"), _w(offset)),
         (b.symbol_address("edit_view_columns_tiles"), _w(width)),
         (b.symbol_address("edit_view_rows_tiles"), _w(height)),
     ]
@@ -141,9 +141,9 @@ def _project_map_draw_intent(machine, args):
     """Project draw arguments together with all implicit helper input globals."""
     word = lambda name: machine.word(behavior.symbol_address(name))
     clip = list(struct.unpack("<4h", machine.read(behavior.symbol_address("editTileRect"), 8)))
-    return {"xy": list(args), "tile": word("edit_current_terrain_tile"), "life_or_draw_code": word("edit_current_life_tile"),
+    return {"xy": list(args), "tile": word("grndTile"), "life_or_draw_code": word("lifeTile"),
             "plane": word("MapPlane"), "mode": word("edit_tile_renderer_kind"),
-            "display_family": machine.read(behavior.symbol_address("gfx_display_mode"), 1)[0],
+            "display_family": machine.read(behavior.symbol_address("displayType"), 1)[0],
             "tile_scale": [word("tileWidth"), word("tileHeight")], "clip_rect": clip,
             "g_19D0": machine.word(memory_suite.dga(0x19D0)),
             "tile_buffer_pointers": machine.read(behavior.symbol_address("edit_life_tiles_handle"), 8).hex(),
@@ -159,11 +159,11 @@ def _mapdata_case(label, target, x, y, plane, view, tile, life, cache=-1, tileca
     writes = [
         (b.symbol_address("MapPlane"), _w(plane)), (b.symbol_address("ELayerMode"), _w(view)),
         (b.symbol_address("MapPnt"), _w(0) + _w(0)),
-        (b.symbol_address("edit_current_terrain_tile"), _w(0x7777)), (b.symbol_address("edit_current_life_tile"), _w(0x6666)),
+        (b.symbol_address("grndTile"), _w(0x7777)), (b.symbol_address("lifeTile"), _w(0x6666)),
         (b.symbol_address("MeBase"), _w(2)), (b.symbol_address("MeType"), _w(3)),
         (b.symbol_address("MeEgg"), _w(4)), (b.symbol_address("MeDir"), _w(5)),
         (b.symbol_address("tileWidth"), _w(16)), (b.symbol_address("tileHeight"), _w(16)),
-        (b.symbol_address("edit_message_dirty"), _w(topflag)),
+        (b.symbol_address("editForce"), _w(topflag)),
         (b.symbol_address("edit_cached_life_tiles"), _w(cache) * 1200),
         (b.symbol_address("edit_cached_terrain_tiles"), bytes([tilecache & 255]) * 1200),
     ]
@@ -175,7 +175,7 @@ def _mapdata_case(label, target, x, y, plane, view, tile, life, cache=-1, tileca
         safe_base = 0xA300
         writes += [
             (b.symbol_address("edit_tile_renderer_kind"), _w(0)),
-            (b.symbol_address("gfx_display_mode"), b"\0"),
+            (b.symbol_address("displayType"), b"\0"),
             (memory_suite.dga(0x19D0), _w(0)),
             (b.symbol_address("edit_life_tiles_handle"), _w(0) + _w(safe_base) + _w(0) + _w(safe_base)),
             (b.symbol_address("edit_terrain_tiles_handle"), _w(0) + _w(safe_base)),
@@ -205,15 +205,15 @@ def _mapdata_case(label, target, x, y, plane, view, tile, life, cache=-1, tileca
                           "edit_draw_ground_tile": b.Callback(2, project=_project_map_draw_intent)})
     else:
         callbacks.update({"edit_draw_life_and_ground_tile": _callback(2, _noop), "edit_draw_ground_tile": _callback(2, _noop)})
-    observe = [_range("edit_current_terrain_tile", 2), _range("edit_current_life_tile", 2), _range("MapPlane", 2),
-               _range("edit_tile_renderer_kind", 2), _range("gfx_display_mode", 1),
+    observe = [_range("grndTile", 2), _range("lifeTile", 2), _range("MapPlane", 2),
+               _range("edit_tile_renderer_kind", 2), _range("displayType", 1),
                b.Range("g_19D0", memory_suite.dga(0x19D0), 2),
                _range("edit_life_tiles_handle", 8), _range("edit_terrain_tiles_handle", 4),
                _range("editTileRect", 8), _range("gfx_put_picture_hook", 4), _range("gfx_put_cached_tile_hook", 4),
                _range("edit_cached_life_tiles", 2400), _range("edit_cached_terrain_tiles", 1200)]
     return b.Case(label, args=[x, y], writes=writes, observe=observe, callbacks=callbacks,
         return_kind="void", metadata={"suite": SUITE,
-        "contract": (f"{target} selected cell and cache effects; edit_redraw_changed_tile executes original helper bodies and captures normalized draw intent from x/y plus pre-entry edit_current_terrain_tile, edit_current_life_tile, plane, mode and render globals" if target == "edit_redraw_changed_tile" else f"{target} selected cell, life/view partitions and map state effects"),
+        "contract": (f"{target} selected cell and cache effects; edit_redraw_changed_tile executes original helper bodies and captures normalized draw intent from x/y plus pre-entry grndTile, lifeTile, plane, mode and render globals" if target == "edit_redraw_changed_tile" else f"{target} selected cell, life/view partitions and map state effects"),
         "host_boundary": ("edit_draw_life_and_ground_tile/edit_draw_ground_tile trace-and-pass-through; mode 0 avoids hardware dispatch, not helper state transitions; Punt guarded by safe domain" if target == "edit_redraw_changed_tile" else "Punt invalid-state boundary guarded by safe directed/randomized domain")})
 
 
@@ -357,8 +357,8 @@ def _bitmap_printf_project(machine, args):
 
 
 def _render_tile(machine, args):
-    tile = {"tile": machine.word(behavior.symbol_address("edit_current_terrain_tile")),
-            "life": machine.word(behavior.symbol_address("edit_current_life_tile")),
+    tile = {"tile": machine.word(behavior.symbol_address("grndTile")),
+            "life": machine.word(behavior.symbol_address("lifeTile")),
             "plane": machine.word(behavior.symbol_address("MapPlane"))}
     machine.state.setdefault("tile_render_requests", []).append(tile)
     bpp = machine.state["tile_bytes"]
@@ -587,7 +587,7 @@ def _pic_case(label, pic_type, mode, x, y, width, height, *, available=True, dis
         raise ValueError(f"bitmap fixture exceeds picture Ralloc block ({len(picture)} bytes)")
     writes = list(arena.writes) + [
         (pic_seg * 16 + pic_off, picture + bytes(224 - len(picture))),
-        (b.symbol_address("gfx_display_mode"), bytes([display & 255])),
+        (b.symbol_address("displayType"), bytes([display & 255])),
         (b.symbol_address("gfx_picture_size_hook"), struct.pack("<HH", b.symbol("edit_draw_life_and_ground_tile")["off"], b.symbol("edit_draw_life_and_ground_tile")["seg"])),
         (b.symbol_address("gfx_capture_rect_hook"), struct.pack("<HH", b.symbol("edit_scroll_and_redraw")["off"], b.symbol("edit_scroll_and_redraw")["seg"])),
     ]
@@ -612,7 +612,7 @@ def _pic_case(label, pic_type, mode, x, y, width, height, *, available=True, dis
             b.Range("heap", memory_suite.HEAP_SEG * 16, 0x100 * 16),
             b.Range("handle_table", memory_suite.HANDLE_SEG * 16 + memory_suite.MASTER_START,
                     memory_suite.MASTER_CAPACITY * 4),
-            _range("gfx_display_mode", 1), b.Range("screen_size_callback", b.symbol_address("gfx_picture_size_hook"), 4),
+            _range("displayType", 1), b.Range("screen_size_callback", b.symbol_address("gfx_picture_size_hook"), 4),
             b.Range("screen_copy_callback", b.symbol_address("gfx_capture_rect_hook"), 4)],
         callbacks=callbacks, return_kind="s16",
         state={"resource_handle": handle, "resource_available": available, "display": display,

@@ -145,7 +145,8 @@ def native_views(executable, specs, span_path):
                 result[name] = dict(status='EXCLUDED_POINTER', reason='Address/handle/callback representation')
                 continue
             offset = spec.get('offset', 0)
-            length = spec.get('bytes', 0) if offset or not size else size
+            # A field can start at byte zero without covering the entire owner.
+            length = spec.get('bytes', 0) if offset or not size or 'field_of' in spec else size
             if length <= 0 or size and offset + length > size:
                 raise ValueError('Unsupported native extent')
             result[name] = dict(status='OK', address=address + offset, bytes=length)

@@ -12,7 +12,7 @@
  * Names follow the Win16 reconstruction where the pairing is proven by the
  * shared formulas (MapPnt = MapPnt, editWidth/editHeight =
  * edit_view_columns_tiles/10DE, editTileRect = editTileRect, mapTileRect = map_viewport_rect,
- * mapXsize/mapYsize = mapXsize/3858, just = map_side_margin_pixels). */
+ * mapXsize/mapYsize = mapXsize/3858, just = just). */
 
 enum { MODERN_TILE_SIZE = 16 };
 
@@ -33,7 +33,7 @@ typedef struct ModernWorldView {
 void modern_world_view(ModernWorldView *view);
 
 /* Canonical cell codes, as DoCalcTile computes them for the edit view:
- * ground tile (edit_current_terrain_tile) and life code (edit_current_life_tile: 0 none, +0x100 surface,
+ * ground tile (grndTile) and life code (lifeTile: 0 none, +0x100 surface,
  * +0x200 nest, 0x300/0x380 bases for the player's ant). */
 typedef struct ModernCell { uint8_t ground; uint16_t life; } ModernCell;
 /* World tile (x, y), 0 <= y < 64, on the current plane. */

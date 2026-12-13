@@ -97,7 +97,7 @@ int16_t gfx_probe_display_adapters(void)
 {
     (void)require_binding();
     /* The virtual adapter can provide VGA. f_205F uses this descriptor only
-     * when canonical ReadConfig/argv leave gfx_display_mode in autodetect mode. A
+     * when canonical ReadConfig/argv leave displayType in autodetect mode. A
      * configured or command-line source mode remains authoritative. */
     return (int16_t)0x0305;
 }

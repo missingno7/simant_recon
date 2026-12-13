@@ -56,7 +56,7 @@ extern void far clip_SubExclude(struct Rect far *rect);
 extern void far win_redraw_desktop_menu(void);
 extern void far mem_Unlock(char far * far *handle);
 
-extern char near gfx_display_mode;
+extern char near displayType;
 extern int near _foreColor;
 extern char near gfx_font_height_pixels;
 extern int near gfx_background_colour;
@@ -110,7 +110,7 @@ void _fastcall gr_JustifyStrInRect(int mode, struct Rect far *rect, char far *te
 void _fastcall win_SetColorNum(int color)
 {
     colorEntry = win_colors[color];
-    if ((gfx_display_mode & 1) == 0)
+    if ((displayType & 1) == 0)
         (*gfx_set_attributes_hook)(colorEntry[0] * 0x101, colorEntry[2] * 0x101, colorEntry[0] * 0x101);
     else
         (*gfx_set_attributes_hook)(colorEntry[0] * 0x101, colorEntry[3] * 0x101, colorEntry[0] * 0x101);
@@ -125,7 +125,7 @@ void _fastcall win_SetColorFromObj(char far *obj)
         colorEntry = win_colors[obj[0x27]]; /* Known type-dependent palette/bitmap selection; earlier shared tag changes exact code or original declaration context is unresolved. */
     else
         colorEntry = win_colors[obj[0x26]]; /* Known type-dependent palette/bitmap selection; earlier shared tag changes exact code or original declaration context is unresolved. */
-    if ((gfx_display_mode & 1) == 0)
+    if ((displayType & 1) == 0)
         (*gfx_set_attributes_hook)(colorEntry[0] * 0x101, colorEntry[2] * 0x101, colorEntry[0] * 0x101);
     else
         (*gfx_set_attributes_hook)(colorEntry[0] * 0x101, colorEntry[3] * 0x101, colorEntry[0] * 0x101);
@@ -146,7 +146,7 @@ void _fastcall win_SetColorFromObjNum(int obj)
  */
 void _fastcall win_RectFill(struct Rect far *rect)
 {
-    if (colorEntry[2] != colorEntry[3] && (gfx_display_mode & 1) == 0) {
+    if (colorEntry[2] != colorEntry[3] && (displayType & 1) == 0) {
         (*gfx_set_attributes_hook)(colorEntry[3] * 0x101, colorEntry[2] * 0x101, colorEntry[0] * 0x101);
         (*gfx_pattern_rect_hook)(rect->left, rect->top, rect->right, rect->bottom, 0);
         (*gfx_set_attributes_hook)(colorEntry[0] * 0x101, colorEntry[2] * 0x101, colorEntry[0] * 0x101);
@@ -238,7 +238,7 @@ void _fastcall win_DrawButtonBorder(char far *obj)
     } else {
         (*gfx_set_attributes_hook)(entry[0] * 0x101, entry[0] * 0x101, entry[0] * 0x101);
         GRectOutline(rect, 3);
-        if ((gfx_display_mode & 1) == 0) {
+        if ((displayType & 1) == 0) {
             (*gfx_set_attributes_hook)(entry[3] * 0x101, entry[3] * 0x101, entry[1] * 0x101);
             GRectOutline(rect, 2);
         }
@@ -390,7 +390,7 @@ void _fastcall win_draw_frame_controls(char far *w)
     rect.left += m;
     rect.right -= m;
     rect.top += m;
-    if (gfx_display_mode & 1)
+    if (displayType & 1)
         (*gfx_set_attributes_hook)(0, 0, 0x40);
     if (((struct Win far *)w)->flags & 4) {
         win_DrawBitMap(rect.left, rect.top, 0x64);

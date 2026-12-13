@@ -157,7 +157,7 @@ void far win_outline_obj_rect(int obj, int color, int width)
     GRectOutline(&r, width);
 }
 
-extern char near gfx_display_mode;
+extern char near displayType;
 extern void (far * near gfx_put_cached_tile_hook)(int x, int y, int offset);
 extern char far * far * far ui_icon_bitmap_handle;
 extern void (far * near gfx_put_picture_hook)(int x, int y, char far *p, int w, int h);
@@ -170,8 +170,8 @@ void far gfx_draw_tile_at_obj(int obj, int n)
     struct Rect r;
 
     win_GetObjRect(obj, &r);
-    if (!(gfx_display_mode & 1)) {
-        if (gfx_display_mode & 2)
+    if (!(displayType & 1)) {
+        if (displayType & 2)
             gfx_put_picture_hook(r.left, r.top, *ui_icon_bitmap_handle + (n << 5), 8, 8);
         else
             gfx_put_cached_tile_hook(r.left, r.top, (n << g_62C0) + g_62BE);
@@ -186,10 +186,10 @@ void far gfx_draw_tile_at_obj(int obj, int n)
  */
 void far gfx_draw_tile_at(int x, int y, int n)
 {
-    if (!(gfx_display_mode & 1)) {
-        if (gfx_display_mode == 6)
+    if (!(displayType & 1)) {
+        if (displayType == 6)
             gfx_put_picture_hook(x, y, *ui_icon_bitmap_handle + (n << 5), 8, 8);
-        else if (gfx_display_mode == 2)
+        else if (displayType == 2)
             gfx_put_picture_hook(x, y, *ui_icon_bitmap_handle + (n << 5), 8, 8);
         else
             gfx_put_cached_tile_hook(x, y, (n << g_62C0) + g_62BE);

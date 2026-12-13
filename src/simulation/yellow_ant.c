@@ -335,7 +335,7 @@ void far DoAntSimY(void)
 extern int _fastcall win_IsWinInFront(int v);
 extern long far MacTickCount(void);
 extern void far myDelay(long);
-extern void far snd_yellow_ant_hook_noop(void);
+extern void far myServiceSong(void);
 extern int far SRand2(void);
 extern int far mySongIsDone(void);
 extern void far SetMap(int plane, int x, int y, int value);
@@ -382,7 +382,7 @@ void far AnimYellowFight(int plane, int x, int y, int dir, int type, int kind)
         while (MacTickCount() <= t)
             myDelay(1L);
         t = MacTickCount() + 6;
-        snd_yellow_ant_hook_noop();
+        myServiceSong();
         if (kind == 0 && SRand2())
             myBeginSound(SND_FIGHT, 0x32c8, 0x7e);
         if (kind == 10) {
@@ -446,7 +446,7 @@ void far AnimYellowInsane(int plane, int x, int y, int dir, int type)
         while (MacTickCount() <= t)
             myDelay(1L);
         t = MacTickCount() + 3;
-        snd_yellow_ant_hook_noop();
+        myServiceSong();
         if ((int)GetDis(x, y, svX, svY) == 0 && count - i - 1 != 0)
             d = GetBestDir(plane, x, y, RRand(7) + x - 3, RRand(7) + y - 3);
         else

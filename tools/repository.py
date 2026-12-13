@@ -579,7 +579,11 @@ def write_status():
     data_rows = [n for n, r in symbols['data'].items() if not r.get('alias_of')]
     data_named = sum(1 for n in data_rows if not placeholder_data.match(n))
     decisions = json.loads((ROOT / 'evidence/cross_version/decisions.json').read_text())['pairs']
-    confirmed = sum(1 for v in decisions.values() if v.get('confidence') == 'CONFIRMED')
+    # Explicit data decisions can name a field of an opaque object or a file
+    # static. Check the actual spelling and address, including placed definitions.
+    data_names = {(rec['seg'], rec['off'], name) for name, rec in symbols['data'].items()}
+    data_names.update((r['seg'], r['off'], r['name'])
+                      for r in semantic.file_definitions(program, manifest, symbols))
     # A confirmed pair is pending only while the DOS object at its address still has an
     # address-based identifier.  Keys are UNIT:SEG:OFF; data pairs use the data segment.
     primary = {}
@@ -592,6 +596,8 @@ def write_status():
 
     def pair_pending(key):
         unit, seg, off = key.split(':')
+        if unit == 'data':
+            return (int(seg, 16), int(off, 16), decisions[key]['win16'].removeprefix('_')) not in data_names
         hit = primary.get((unit, int(seg, 16), int(off, 16)))
         return hit is None or bool(hit[1].match(hit[0]))
 

@@ -24,7 +24,7 @@
 static int g_298E = 0;
 /* Map redraw carry flag, initially zero. map_render_immediate clears it
  * before drawing; DrawMapFoot can set it to 1 after invalidating the cached
- * image. At the end it becomes the next map_yard_redraw_pending value.
+ * image. At the end it becomes the next mapForce value.
  */
 int newMapForce = 0;
 static int g_2992 = -1;
@@ -37,17 +37,17 @@ int mapMem = 0;
 static int g_2998 = -1;
 /* Borrowed map/yard message string pointer stored in a DOS long, zero
  * when absent. EditMessage/yard_update_message install it; map rendering
- * clears it after map_message_deadline and redraws the affected top rows.
+ * clears it after mapMessageRemoveTime and redraws the affected top rows.
  */
 long mapMessage = 0;
 /*
  * Map/yard message expiry in TickCount units; LONG_MAX means indefinite.
  */
-long map_message_deadline = 0;
+long mapMessageRemoveTime = 0;
 /*
  * Forces map and yard refresh after message or view changes.
  */
-int map_yard_redraw_pending = 0;
+int mapForce = 0;
 static int g_29A4 = 0;
 
 /*
@@ -62,8 +62,8 @@ extern long far RallocMemoryFree(void);
 extern long far RallocMemorySoft(void);
 extern int far WinPrintf(char far * format, ...);
 extern char far * far * far mem_Alloc(long size, int kind, char far *name);
-extern char far * far * far map_generated_buffer_handle;
-extern char near gfx_display_mode;
+extern char far * far * far lastMapMapBuf;
+extern char near displayType;
 extern int far mapXsize;
 extern int far mapYsize;
 extern void (far * far map_wide_row_converter)();
@@ -83,8 +83,8 @@ extern void far gfx_planar_map64_pack4();
 void far InitMapFunctions(void)
 {
     WinPrintf("\nFREE+SOFT AT INITMAP=%ld", RallocMemoryFree() + RallocMemorySoft());
-    map_generated_buffer_handle = mem_Alloc(0x2000L, 1, "Generated buffer window");
-    switch (gfx_display_mode) {
+    lastMapMapBuf = mem_Alloc(0x2000L, 1, "Generated buffer window");
+    switch (displayType) {
     case 0:
     case 8:
         mapXsize = 4;
@@ -182,7 +182,7 @@ extern int far MapPnt[2];
 extern struct Rect far map_viewport_rect;
 extern struct Rect far mapCursorRect;
 extern int far edit_view_rows_tiles;
-extern int far map_side_margin_pixels;
+extern int far just;
 extern int far edit_view_columns_tiles;
 extern void far GRectInvOutline(struct Rect far *rect, int width);
 extern void far clip_Pop(void);
@@ -191,7 +191,7 @@ extern void far clip_Pop(void);
 extern int far multiplier;
 extern void far win_MapChanged(void);
 extern int far MapMode;
-extern char far * far * far map_generated_image_handle;
+extern char far * far * far mapMapBuf;
 extern char far * far mem_Lock(char far * far *handle);
 extern char far * far * far mem_Unlock(char far * far * handle);
 extern unsigned char far LifeA[128][64];
@@ -217,7 +217,7 @@ extern void far font_SetFont(int font);
 extern void far win_PrintfAtObj(int obj, char far *format, ...);
 extern int far HealthB;
 extern void far win_DrawHBar(int obj, long fraction);
-extern char far * far * far map_scanline_image_handle;
+extern char far * far * far mapOutBuf;
 extern void far Punt(char far *msg);
 extern unsigned char far PherMapBN[];
 extern unsigned char far PherMapBT[];
@@ -267,7 +267,7 @@ void far DrawMapCursor(void)
     clip_SetWin(0x100);
     mapCursorRect.top = mapYsize * MapPnt[1] + map_viewport_rect.top;
     mapCursorRect.bottom = mapCursorRect.top + mapYsize * edit_view_rows_tiles;
-    mapCursorRect.left = mapXsize * MapPnt[0] + map_viewport_rect.left + map_side_margin_pixels;
+    mapCursorRect.left = mapXsize * MapPnt[0] + map_viewport_rect.left + just;
     mapCursorRect.right = mapCursorRect.left + mapXsize * edit_view_columns_tiles;
     GRectInvOutline(&mapCursorRect, 2);
     g_298E = 1;
@@ -342,14 +342,14 @@ void far map_generate_surface_colours(void)
         g_2992 = MapMode;
         fresh = 0;
     }
-    buf = (unsigned char far *)mem_Lock(map_generated_image_handle);
+    buf = (unsigned char far *)mem_Lock(mapMapBuf);
     if (fresh) {
-        _fmemcpy(buf, mem_Lock(map_generated_buffer_handle), 0x2000);
-        mem_Unlock(map_generated_buffer_handle);
+        _fmemcpy(buf, mem_Lock(lastMapMapBuf), 0x2000);
+        mem_Unlock(lastMapMapBuf);
     }
     p = &LifeA[0][0];
     q = &MapA[0][0];
-    if (!(gfx_display_mode & 1)) {
+    if (!(displayType & 1)) {
         if (TERRAINset == 1) {
             for (x = 0; x < 64; x++, p -= 0x1fff, q -= 0x1fff)
                 for (y = 0; y < 128; y++, p += 64, q += 64) {
@@ -378,7 +378,7 @@ void far map_generate_surface_colours(void)
                 }
         }
     }
-    mem_Unlock(map_generated_image_handle);
+    mem_Unlock(mapMapBuf);
 }
 
 
@@ -392,9 +392,9 @@ void far map_expand_scent_colours(unsigned char far *src)
     int x, y, i;
     unsigned char c;
 
-    buf = (unsigned char far *)mem_Lock(map_generated_image_handle);
+    buf = (unsigned char far *)mem_Lock(mapMapBuf);
     g_2992 = MapMode;
-    if (gfx_display_mode & 1) {
+    if (displayType & 1) {
         for (x = 0; x < 32; x++)
             for (y = 0; y < 64; y++) {
                 i = ((x << 7) + y) << 1;
@@ -415,7 +415,7 @@ void far map_expand_scent_colours(unsigned char far *src)
                 buf[i + 0x80] = c; buf[i + 0x81] = c;
             }
     }
-    mem_Unlock(map_generated_image_handle);
+    mem_Unlock(mapMapBuf);
 }
 
 
@@ -437,10 +437,10 @@ void far map_generate_nest_colours(void)
         g_2992 = MapMode;
         fresh = 0;
     }
-    buf = (unsigned char far *)mem_Lock(map_generated_image_handle);
+    buf = (unsigned char far *)mem_Lock(mapMapBuf);
     if (fresh) {
-        _fmemcpy(buf, mem_Lock(map_generated_buffer_handle), 0x2000);
-        mem_Unlock(map_generated_buffer_handle);
+        _fmemcpy(buf, mem_Lock(lastMapMapBuf), 0x2000);
+        mem_Unlock(lastMapMapBuf);
     }
     if (MapMode == MAP_MODE_RED_NEST) {
         p = &LifeR[0][0];
@@ -449,7 +449,7 @@ void far map_generate_nest_colours(void)
         p = &LifeB[0][0];
         q = &MapB[0][0];
     }
-    if (gfx_display_mode & 1) {
+    if (displayType & 1) {
         for (x = 0; x < 64; x++, p -= 0xfff, q -= 0xfff)
             for (y = 0; y < 64; y++, p += 64, q += 64) {
                 c = *p;
@@ -484,7 +484,7 @@ void far map_generate_nest_colours(void)
                 }
             }
     }
-    mem_Unlock(map_generated_image_handle);
+    mem_Unlock(mapMapBuf);
 }
 
 
@@ -536,9 +536,9 @@ void far map_render_immediate(void)
         return;
     }
     multiplier = 0x80;
-    map_side_margin_pixels = newMapForce = 0;
-    map_scanline_image_handle = mem_Alloc(0x400L, 1, "Map window image");
-    map_generated_image_handle = mem_Alloc(0x2000L, 1, "Generated map window");
+    just = newMapForce = 0;
+    mapOutBuf = mem_Alloc(0x400L, 1, "Map window image");
+    mapMapBuf = mem_Alloc(0x2000L, 1, "Generated map window");
     if (MapMode != g_2992)
         win_MapChanged();
     switch (MapMode) {
@@ -552,7 +552,7 @@ void far map_render_immediate(void)
     case MAP_MODE_RED_NEST:
         map_generate_nest_colours();
         multiplier = 0x40;
-        map_side_margin_pixels = mapXsize << 5;
+        just = mapXsize << 5;
         break;
     case MAP_MODE_BLACK_NEST_SCENT:
         map_expand_scent_colours(PherMapBN);
@@ -574,13 +574,13 @@ void far map_render_immediate(void)
     if (n > 64)
         WinPrintf("\nYMAXCOUNT =%d!!!!!", n);
     n = 64;
-    (*gfx_fill_rect_hook)(map_viewport_rect.left, map_viewport_rect.top, map_viewport_rect.left + map_side_margin_pixels,
+    (*gfx_fill_rect_hook)(map_viewport_rect.left, map_viewport_rect.top, map_viewport_rect.left + just,
               map_viewport_rect.bottom, ConvColor(15));
-    (*gfx_fill_rect_hook)(map_viewport_rect.right - map_side_margin_pixels, map_viewport_rect.top, map_viewport_rect.right,
+    (*gfx_fill_rect_hook)(map_viewport_rect.right - just, map_viewport_rect.top, map_viewport_rect.right,
               map_viewport_rect.bottom, ConvColor(15));
     EraseMapCursor();
     if (mapMessage) {
-        if (TickCount() > map_message_deadline) {
+        if (TickCount() > mapMessageRemoveTime) {
             if (mapMessage)
                 g_29A4 = 1;
             mapMessage = 0;
@@ -591,20 +591,20 @@ void far map_render_immediate(void)
     }
     clip_Push();
     clip_SubInclude(&map_viewport_rect);
-    img = mem_Lock(map_generated_image_handle);
-    gen = mem_Lock(map_scanline_image_handle);
+    img = mem_Lock(mapMapBuf);
+    gen = mem_Lock(mapOutBuf);
     if (SpidOn && !g_2994 && MapPlane == MAP_PLANE_SURFACE) {
         sx = SpidX >> 4;
         sy = SpidY >> 4;
     } else
         sy = 0x7fff;
-    old = mem_Lock(map_generated_buffer_handle);
+    old = mem_Lock(lastMapMapBuf);
     y = map_viewport_rect.top;
     for (row = 0, off = 0; row < n; row++, y += mapYsize) {
-        if (_fmemcmp(old + off, img + off, multiplier) || map_yard_redraw_pending || (row < 8 && g_29A4)) {
+        if (_fmemcmp(old + off, img + off, multiplier) || mapForce || (row < 8 && g_29A4)) {
             _fmemcpy(old + off, img + off, multiplier);
             map_dispatch_scaled_bitmap(img + off, gen, y);
-            (*gfx_put_picture_hook)(map_viewport_rect.left + map_side_margin_pixels, y, gen, multiplier * mapXsize, mapYsize);
+            (*gfx_put_picture_hook)(map_viewport_rect.left + just, y, gen, multiplier * mapXsize, mapYsize);
         }
         off += multiplier;
         if (sy != 0x7fff && sy + 4 <= row) {
@@ -614,16 +614,16 @@ void far map_render_immediate(void)
     }
     if (sy != 0x7fff)
         DrawMapSpider(sx, sy, SpidDir);
-    mem_Unlock(map_generated_buffer_handle);
-    mem_Unlock(map_scanline_image_handle);
-    mem_Unlock(map_generated_image_handle);
-    mem_Free(map_scanline_image_handle);
-    mem_Free(map_generated_image_handle);
+    mem_Unlock(lastMapMapBuf);
+    mem_Unlock(mapOutBuf);
+    mem_Unlock(mapMapBuf);
+    mem_Free(mapOutBuf);
+    mem_Free(mapMapBuf);
     if (MapPlane == MAP_PLANE_SURFACE && !g_2994)
         DrawMapFoot();
     DrawMapCursor();
     clip_Pop();
-    map_yard_redraw_pending = newMapForce;
+    mapForce = newMapForce;
     g_29A4 = 0;
 }
 
@@ -686,8 +686,8 @@ void far DrawMapSpider(int x, int y, int kind)
     }
     win_DrawBitMap(x + map_viewport_rect.left, ys + map_viewport_rect.top, kind + PIC_MAP_SPIDER_FRAME_BASE);
     y -= 2;
-    if (map_generated_buffer_handle) {
-        p = (unsigned char far *)mem_Lock(map_generated_buffer_handle);
+    if (lastMapMapBuf) {
+        p = (unsigned char far *)mem_Lock(lastMapMapBuf);
         p += multiplier * y;
         for (x = y + 5; y < x; y++, p += multiplier) {
             if (y >= 64)
@@ -695,7 +695,7 @@ void far DrawMapSpider(int x, int y, int kind)
             if (y >= 0)
                 *p = 0xff;
         }
-        mem_Unlock(map_generated_buffer_handle);
+        mem_Unlock(lastMapMapBuf);
     }
 }
 
@@ -728,8 +728,8 @@ void far DrawMapFoot(void)
         win_DrawBitMap(x + map_viewport_rect.left, y + map_viewport_rect.top, (BoyDir & 1) + PIC_MAP_FOOT_ALTERNATE_BASE);
     }
     y = FootY;
-    if (map_generated_buffer_handle) {
-        p = (unsigned char far *)mem_Lock(map_generated_buffer_handle);
+    if (lastMapMapBuf) {
+        p = (unsigned char far *)mem_Lock(lastMapMapBuf);
         p += multiplier * y;
         for (end = y + 8; y < end; y++, p += multiplier) {
             if (y >= 64)
@@ -737,7 +737,7 @@ void far DrawMapFoot(void)
             if (y >= 0)
                 *p = 0xff;
         }
-        mem_Unlock(map_generated_buffer_handle);
+        mem_Unlock(lastMapMapBuf);
     }
     newMapForce = 1;
 }

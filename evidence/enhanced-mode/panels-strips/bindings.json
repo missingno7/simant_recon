@@ -137,7 +137,7 @@
           "MapPnt",
           "ELayerMode",
           "editMessage",
-          "edit_message_deadline"
+          "editMessageRemoveTime"
         ],
         "snapshot_field": "world (viewport, cell layers and status)"
       }
@@ -653,7 +653,7 @@
         "rule": "Fill upward in the object rectangle, using 16.16 fraction (MeHealth<<16)/100 and integer truncation. Palette row 4 foreground is yellow in the reference; remainder is that row's mode-specific background. Monochrome yellow filled segment gets width-1 outline with attributes (0,0,0). Shipped palette FG/BG color-mode indices are 1/12.",
         "source_vars": [
           "MeHealth",
-          "gfx_display_mode"
+          "displayType"
         ],
         "snapshot_field": "panels.health_yellow"
       },
@@ -696,7 +696,7 @@
         "rule": "Fill upward in the object rectangle, using 16.16 fraction (HealthB<<16)/100 and integer truncation. Palette row 9 foreground is black in the reference; remainder is that row's mode-specific background. Shipped palette FG/BG color-mode indices are 15/12.",
         "source_vars": [
           "HealthB",
-          "gfx_display_mode"
+          "displayType"
         ],
         "snapshot_field": "panels.health_black"
       },
@@ -739,7 +739,7 @@
         "rule": "Fill upward in the object rectangle, using 16.16 fraction (HealthR<<16)/100 and integer truncation. Palette row 10 foreground is red in the reference; remainder is that row's mode-specific background. Raw source value, including red when RpopT is zero. Shipped palette FG/BG color-mode indices are 3/12.",
         "source_vars": [
           "HealthR",
-          "gfx_display_mode"
+          "displayType"
         ],
         "snapshot_field": "panels.health_red"
       }
@@ -922,7 +922,7 @@
           "MapPlane",
           "g_2994",
           "mapMessage",
-          "map_message_deadline"
+          "mapMessageRemoveTime"
         ],
         "snapshot_field": "overview (map_mode, map_cells, map_frozen, tiles, message)"
       }
@@ -2831,9 +2831,9 @@
         "source_vars": [
           "YardMode",
           "mapMessage",
-          "map_message_deadline",
-          "map_yard_redraw_pending",
-          "gfx_display_mode",
+          "mapMessageRemoveTime",
+          "mapForce",
+          "displayType",
           "gfx_screen_width_pixels"
         ],
         "snapshot_field": "overview.message and overview.yard_mode"
@@ -2868,8 +2868,8 @@
         "source_vars": [
           "YardMode",
           "gfx_screen_width_pixels",
-          "gfx_display_mode",
-          "map_yard_redraw_pending",
+          "displayType",
+          "mapForce",
           "g_2A54"
         ],
         "snapshot_field": null

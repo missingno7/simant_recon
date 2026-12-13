@@ -1000,12 +1000,12 @@
             "length": 2
           },
           {
-            "name": "_edit_current_life_tile",
+            "name": "_lifeTile",
             "kind": "near",
             "length": 2
           },
           {
-            "name": "_edit_current_terrain_tile",
+            "name": "_grndTile",
             "kind": "near",
             "length": 1
           }
@@ -1031,16 +1031,16 @@
           "initialization": "MSC_startup_zero_common_storage"
         },
         {
-          "name": "edit_current_life_tile",
-          "DOS_public": "_edit_current_life_tile",
-          "C_declaration": "unsigned near edit_current_life_tile;",
+          "name": "lifeTile",
+          "DOS_public": "_lifeTile",
+          "C_declaration": "unsigned near lifeTile;",
           "DOS_extent_bytes": 2,
           "initialization": "MSC_startup_zero_common_storage"
         },
         {
-          "name": "edit_current_terrain_tile",
-          "DOS_public": "_edit_current_terrain_tile",
-          "C_declaration": "unsigned char near edit_current_terrain_tile;",
+          "name": "grndTile",
+          "DOS_public": "_grndTile",
+          "C_declaration": "unsigned char near grndTile;",
           "DOS_extent_bytes": 1,
           "initialization": "MSC_startup_zero_common_storage"
         }
@@ -4630,7 +4630,7 @@
         "communals": [],
         "publics": [
           {
-            "name": "_gfx_display_mode",
+            "name": "_displayType",
             "segment": "_DATA",
             "offset": 0
           }
@@ -4643,9 +4643,9 @@
       },
       "owners": [
         {
-          "name": "gfx_display_mode",
-          "DOS_public": "_gfx_display_mode",
-          "C_declaration": "char near gfx_display_mode = -1;",
+          "name": "displayType",
+          "DOS_public": "_displayType",
+          "C_declaration": "char near displayType = -1;",
           "DOS_extent_bytes": 1,
           "initialization": "MSC_startup_zero_common_storage"
         }
@@ -6146,42 +6146,42 @@
               "source": "src/ui/edit_view.c",
               "line": 801,
               "function": "DoCalcTile",
-              "expression": "edit_current_life_tile = MeBase + MeType + 0x380;",
+              "expression": "lifeTile = MeBase + MeType + 0x380;",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 807,
               "function": "DoCalcTile",
-              "expression": "edit_current_life_tile = MeBase + MeDir + MeType + 0x388;",
+              "expression": "lifeTile = MeBase + MeDir + MeType + 0x388;",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 819,
               "function": "DoCalcTile",
-              "expression": "edit_current_life_tile = MeBase + MeDir + MeType + 0x308;",
+              "expression": "lifeTile = MeBase + MeDir + MeType + 0x308;",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 822,
               "function": "DoCalcTile",
-              "expression": "edit_current_life_tile = MeBase + MeType + 0x300;",
+              "expression": "lifeTile = MeBase + MeType + 0x300;",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 840,
               "function": "DoCalcTile",
-              "expression": "edit_current_life_tile = MeBase + MeDir + MeType + 0x308;",
+              "expression": "lifeTile = MeBase + MeDir + MeType + 0x308;",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 843,
               "function": "DoCalcTile",
-              "expression": "edit_current_life_tile = MeBase + MeType + 0x300;",
+              "expression": "lifeTile = MeBase + MeType + 0x300;",
               "access": "read"
             },
             {
@@ -6454,21 +6454,21 @@
               "source": "src/ui/edit_view.c",
               "line": 803,
               "function": "DoCalcTile",
-              "expression": "edit_current_life_tile += MeEgg;",
+              "expression": "lifeTile += MeEgg;",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 824,
               "function": "DoCalcTile",
-              "expression": "edit_current_life_tile += MeEgg;",
+              "expression": "lifeTile += MeEgg;",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 845,
               "function": "DoCalcTile",
-              "expression": "edit_current_life_tile += MeEgg;",
+              "expression": "lifeTile += MeEgg;",
               "access": "read"
             },
             {
@@ -14273,56 +14273,56 @@
               "source": "src/ui/edit_view.c",
               "line": 365,
               "function": "edit_draw_life_and_ground_tile",
-              "expression": "gfx_tandy_draw_life_tile(x & ~1, y, *edit_terrain_tiles_handle + edit_current_terrain_tile * 0x48, base + (edit_current_life_tile & 0x7f) * 0x48, mask);",
+              "expression": "gfx_tandy_draw_life_tile(x & ~1, y, *edit_terrain_tiles_handle + grndTile * 0x48, base + (lifeTile & 0x7f) * 0x48, mask);",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 367,
               "function": "edit_draw_life_and_ground_tile",
-              "expression": "gfx_mono_draw_life_tile(x & ~7, y, *edit_terrain_tiles_handle + (edit_current_terrain_tile << 5), base + (edit_current_life_tile << 5), 0x3000 - ((edit_current_life_tile >> 7) << 12));",
+              "expression": "gfx_mono_draw_life_tile(x & ~7, y, *edit_terrain_tiles_handle + (grndTile << 5), base + (lifeTile << 5), 0x3000 - ((lifeTile >> 7) << 12));",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 417,
               "function": "edit_compose_life_tile",
-              "expression": "gfx_tandy_compose_life_tile(*edit_terrain_tiles_handle + edit_current_terrain_tile * 0x48, base + (edit_current_life_tile & 0x7f) * 0x48, mask);",
+              "expression": "gfx_tandy_compose_life_tile(*edit_terrain_tiles_handle + grndTile * 0x48, base + (lifeTile & 0x7f) * 0x48, mask);",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 419,
               "function": "edit_compose_life_tile",
-              "expression": "gfx_mono_compose_life_tile(*edit_terrain_tiles_handle + (edit_current_terrain_tile << 5), base + (edit_current_life_tile << 5), 0x3000 - ((edit_current_life_tile >> 7) << 12));",
+              "expression": "gfx_mono_compose_life_tile(*edit_terrain_tiles_handle + (grndTile << 5), base + (lifeTile << 5), 0x3000 - ((lifeTile >> 7) << 12));",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 437,
               "function": "edit_draw_ground_tile",
-              "expression": "(*gfx_put_picture_hook)(x & ~1, y, *edit_terrain_tiles_handle + edit_current_terrain_tile * 0x48, 12, 12);",
+              "expression": "(*gfx_put_picture_hook)(x & ~1, y, *edit_terrain_tiles_handle + grndTile * 0x48, 12, 12);",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 440,
               "function": "edit_draw_ground_tile",
-              "expression": "(*gfx_put_picture_hook)(x & ~0xf, y, *edit_terrain_tiles_handle + (edit_current_terrain_tile << 5), 16, 16);",
+              "expression": "(*gfx_put_picture_hook)(x & ~0xf, y, *edit_terrain_tiles_handle + (grndTile << 5), 16, 16);",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 455,
               "function": "edit_copy_ground_tile",
-              "expression": "_fmemcpy(gfx_row_scratch, *edit_terrain_tiles_handle + edit_current_terrain_tile * 0x48, 0x48);",
+              "expression": "_fmemcpy(gfx_row_scratch, *edit_terrain_tiles_handle + grndTile * 0x48, 0x48);",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 458,
               "function": "edit_copy_ground_tile",
-              "expression": "_fmemcpy(gfx_row_scratch, *edit_terrain_tiles_handle + (edit_current_terrain_tile << 5), 0x20);",
+              "expression": "_fmemcpy(gfx_row_scratch, *edit_terrain_tiles_handle + (grndTile << 5), 0x20);",
               "access": "read"
             }
           ],
@@ -14588,7 +14588,7 @@
             "element_size": 1
           },
           {
-            "name": "_map_side_margin_pixels",
+            "name": "_just",
             "kind": "far",
             "length": 2,
             "count": 2,
@@ -14840,7 +14840,7 @@
               "source": "src/ui/map_window.c",
               "line": 245,
               "function": "DrawMapCursor",
-              "expression": "mapCursorRect.left = mapXsize * MapPnt[0] + map_viewport_rect.left + map_side_margin_pixels;",
+              "expression": "mapCursorRect.left = mapXsize * MapPnt[0] + map_viewport_rect.left + just;",
               "access": "write"
             },
             {
@@ -14928,7 +14928,7 @@
               "source": "src/ui/map_window.c",
               "line": 245,
               "function": "DrawMapCursor",
-              "expression": "mapCursorRect.left = mapXsize * MapPnt[0] + map_viewport_rect.left + map_side_margin_pixels;",
+              "expression": "mapCursorRect.left = mapXsize * MapPnt[0] + map_viewport_rect.left + just;",
               "access": "read"
             },
             {
@@ -14942,14 +14942,14 @@
               "source": "src/ui/map_window.c",
               "line": 502,
               "function": "map_render_immediate",
-              "expression": "map_side_margin_pixels = mapXsize << 5;",
+              "expression": "just = mapXsize << 5;",
               "access": "read"
             },
             {
               "source": "src/ui/map_window.c",
               "line": 554,
               "function": "map_render_immediate",
-              "expression": "(*gfx_put_picture_hook)(map_viewport_rect.left + map_side_margin_pixels, y, gen, multiplier * mapXsize, mapYsize);",
+              "expression": "(*gfx_put_picture_hook)(map_viewport_rect.left + just, y, gen, multiplier * mapXsize, mapYsize);",
               "access": "read"
             },
             {
@@ -15073,7 +15073,7 @@
               "source": "src/ui/map_window.c",
               "line": 554,
               "function": "map_render_immediate",
-              "expression": "(*gfx_put_picture_hook)(map_viewport_rect.left + map_side_margin_pixels, y, gen, multiplier * mapXsize, mapYsize);",
+              "expression": "(*gfx_put_picture_hook)(map_viewport_rect.left + just, y, gen, multiplier * mapXsize, mapYsize);",
               "access": "read"
             },
             {
@@ -15176,9 +15176,9 @@
           "access_scope": "Direct lexical accesses and recorded address uses in all canonical game C/ASM modules. Indirect writes through passed pointers are not classified as direct writers."
         },
         {
-          "name": "map_side_margin_pixels",
-          "DOS_public": "_map_side_margin_pixels",
-          "C_declaration": "int far map_side_margin_pixels;",
+          "name": "just",
+          "DOS_public": "_just",
+          "C_declaration": "int far just;",
           "DOS_extent_bytes": 2,
           "initialization": "MSC_startup_zero_common_storage",
           "logical_owner": "ui",
@@ -15191,42 +15191,42 @@
               "source": "src/ui/map_window.c",
               "line": 245,
               "function": "DrawMapCursor",
-              "expression": "mapCursorRect.left = mapXsize * MapPnt[0] + map_viewport_rect.left + map_side_margin_pixels;",
+              "expression": "mapCursorRect.left = mapXsize * MapPnt[0] + map_viewport_rect.left + just;",
               "access": "read"
             },
             {
               "source": "src/ui/map_window.c",
               "line": 486,
               "function": "map_render_immediate",
-              "expression": "map_side_margin_pixels = newMapForce = 0;",
+              "expression": "just = newMapForce = 0;",
               "access": "write"
             },
             {
               "source": "src/ui/map_window.c",
               "line": 502,
               "function": "map_render_immediate",
-              "expression": "map_side_margin_pixels = mapXsize << 5;",
+              "expression": "just = mapXsize << 5;",
               "access": "write"
             },
             {
               "source": "src/ui/map_window.c",
               "line": 524,
               "function": "map_render_immediate",
-              "expression": "(*gfx_fill_rect_hook)(map_viewport_rect.left, map_viewport_rect.top, map_viewport_rect.left + map_side_margin_pixels,",
+              "expression": "(*gfx_fill_rect_hook)(map_viewport_rect.left, map_viewport_rect.top, map_viewport_rect.left + just,",
               "access": "read"
             },
             {
               "source": "src/ui/map_window.c",
               "line": 526,
               "function": "map_render_immediate",
-              "expression": "(*gfx_fill_rect_hook)(map_viewport_rect.right - map_side_margin_pixels, map_viewport_rect.top, map_viewport_rect.right,",
+              "expression": "(*gfx_fill_rect_hook)(map_viewport_rect.right - just, map_viewport_rect.top, map_viewport_rect.right,",
               "access": "read"
             },
             {
               "source": "src/ui/map_window.c",
               "line": 554,
               "function": "map_render_immediate",
-              "expression": "(*gfx_put_picture_hook)(map_viewport_rect.left + map_side_margin_pixels, y, gen, multiplier * mapXsize, mapYsize);",
+              "expression": "(*gfx_put_picture_hook)(map_viewport_rect.left + just, y, gen, multiplier * mapXsize, mapYsize);",
               "access": "read"
             }
           ],
@@ -15531,7 +15531,7 @@
               "source": "src/ui/map_window.c",
               "line": 551,
               "function": "map_render_immediate",
-              "expression": "if (_fmemcmp(old + off, img + off, multiplier) || map_yard_redraw_pending || (row < 8 && g_29A4)) {",
+              "expression": "if (_fmemcmp(old + off, img + off, multiplier) || mapForce || (row < 8 && g_29A4)) {",
               "access": "read"
             },
             {
@@ -15545,7 +15545,7 @@
               "source": "src/ui/map_window.c",
               "line": 554,
               "function": "map_render_immediate",
-              "expression": "(*gfx_put_picture_hook)(map_viewport_rect.left + map_side_margin_pixels, y, gen, multiplier * mapXsize, mapYsize);",
+              "expression": "(*gfx_put_picture_hook)(map_viewport_rect.left + just, y, gen, multiplier * mapXsize, mapYsize);",
               "access": "read"
             },
             {
@@ -16114,14 +16114,14 @@
         "data_only": true,
         "communals": [
           {
-            "name": "_map_generated_image_handle",
+            "name": "_mapMapBuf",
             "kind": "far",
             "length": 4,
             "count": 4,
             "element_size": 1
           },
           {
-            "name": "_map_scanline_image_handle",
+            "name": "_mapOutBuf",
             "kind": "far",
             "length": 4,
             "count": 4,
@@ -16135,16 +16135,16 @@
       },
       "owners": [
         {
-          "name": "map_generated_image_handle",
-          "DOS_public": "_map_generated_image_handle",
-          "C_declaration": "Handle far map_generated_image_handle;",
+          "name": "mapMapBuf",
+          "DOS_public": "_mapMapBuf",
+          "C_declaration": "Handle far mapMapBuf;",
           "DOS_extent_bytes": 4,
           "initialization": "MSC_startup_zero_common_storage"
         },
         {
-          "name": "map_scanline_image_handle",
-          "DOS_public": "_map_scanline_image_handle",
-          "C_declaration": "Handle far map_scanline_image_handle;",
+          "name": "mapOutBuf",
+          "DOS_public": "_mapOutBuf",
+          "C_declaration": "Handle far mapOutBuf;",
           "DOS_extent_bytes": 4,
           "initialization": "MSC_startup_zero_common_storage"
         }
@@ -16562,14 +16562,14 @@
               "source": "src/ui/edit_view.c",
               "line": 885,
               "function": "edit_redraw_changed_tile",
-              "expression": "if (edit_cached_life_tiles[0][i] != edit_current_life_tile || edit_cached_terrain_tiles[i] != edit_current_terrain_tile || (row == 0 && g_19CE != 0)) {",
+              "expression": "if (edit_cached_life_tiles[0][i] != lifeTile || edit_cached_terrain_tiles[i] != grndTile || (row == 0 && g_19CE != 0)) {",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 890,
               "function": "edit_redraw_changed_tile",
-              "expression": "edit_cached_life_tiles[0][i] = edit_current_life_tile;",
+              "expression": "edit_cached_life_tiles[0][i] = lifeTile;",
               "access": "write"
             },
             {
@@ -16618,14 +16618,14 @@
               "source": "src/ui/edit_view.c",
               "line": 885,
               "function": "edit_redraw_changed_tile",
-              "expression": "if (edit_cached_life_tiles[0][i] != edit_current_life_tile || edit_cached_terrain_tiles[i] != edit_current_terrain_tile || (row == 0 && g_19CE != 0)) {",
+              "expression": "if (edit_cached_life_tiles[0][i] != lifeTile || edit_cached_terrain_tiles[i] != grndTile || (row == 0 && g_19CE != 0)) {",
               "access": "read"
             },
             {
               "source": "src/ui/edit_view.c",
               "line": 891,
               "function": "edit_redraw_changed_tile",
-              "expression": "edit_cached_terrain_tiles[i] = edit_current_terrain_tile;",
+              "expression": "edit_cached_terrain_tiles[i] = grndTile;",
               "access": "write"
             }
           ],
