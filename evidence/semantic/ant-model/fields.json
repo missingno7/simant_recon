@@ -16018,24 +16018,32 @@
       "historical_owner": "Unproven unless separately established by canonical module placement; modern source file grouping is inferred."
     },
     {
-      "meaning": "Snapshot target packed type; movement compares (snapshot^current)&0xf0, not full byte.",
-      "units": "code or tile coordinate",
+      "meaning": "VERIFIED: processEdit stores a packed target. DoAntMoveY rechecks slot bounds and the high nibble only. Among initial bytes passing the shift-target byte tests, exactly 8..15 (black egg carriers) also match an in-bound tombstone T=0. A red carrier can match a red egg but never zero.",
+      "units": "packed T snapshot",
       "valid_range": "0..255",
       "sentinels": {},
-      "initialization_and_lifetime": "Player command/movement lifetime; see direct readers/writers and SaveRec below. Reset does not imply every target snapshot is erased.",
+      "initialization_and_lifetime": "VERIFIED: a black player selects command 4 for a black carrier. Starvation can clear BlistT without shrinking ListIndexB before DoAntMoveY. If still adjacent on the same plane and GetDir returns 2..8, command 4 can write T=1..7 into the cleared slot and Life, preserving the old M and S. This conditional store is not evidence of a birth.",
       "citations": [
-        {
-          "path": "src/simulation/yellow_ant.c",
-          "line": 104,
-          "text": "void far DoAntMoveY(void)"
-        },
-        {
-          "path": "src/ui/yellow_commands.c",
-          "line": 320,
-          "text": "void far ResetYellowVars(int plane, int x, int y)"
-        }
+        {"path": "src/ui/yellow_commands.c", "line": 126, "text": "(life & 0x7f) >= 8 && !IsYellowAnt(life)"},
+        {"path": "src/ui/yellow_commands.c", "line": 127, "text": "MeTargIndex = FindAntIndex(MapPlane, x, y, life)"},
+        {"path": "src/ui/yellow_commands.c", "line": 129, "text": "MeCmd = ((MeColor ^ life) & 0x80) ? 3 : 4;"},
+        {"path": "src/ui/yellow_commands.c", "line": 130, "text": "MeTargLife = life;"},
+        {"path": "src/simulation/surface_ants.c", "line": 208, "text": "DoAntSimB();"},
+        {"path": "src/simulation/surface_ants.c", "line": 212, "text": "DoAntMoveY();"},
+        {"path": "src/simulation/black_nest.c", "line": 103, "text": "SRand32() > HealthB"},
+        {"path": "src/simulation/black_nest.c", "line": 104, "text": "BlistT[Tindex] = 0;"},
+        {"path": "src/simulation/life_tiles.c", "line": 168, "text": "if (index < 0 || index >= ListIndexB)"},
+        {"path": "src/simulation/life_tiles.c", "line": 172, "text": "*attribute = BlistT[index];"},
+        {"path": "src/simulation/life_tiles.c", "line": 184, "text": "return 1;"},
+        {"path": "src/simulation/yellow_ant.c", "line": 125, "text": "GetAntIndex(MeTargLifePlane, MeTargIndex, &tx, &ty, &tattr, &tstate, &tdir)"},
+        {"path": "src/simulation/yellow_ant.c", "line": 126, "text": "((MeTargLife ^ tattr) & 0xf0) != 0"},
+        {"path": "src/simulation/yellow_ant.c", "line": 256, "text": "d = GetDir(tx, ty, MeLocX, MeLocY) - 1;"},
+        {"path": "src/simulation/yellow_ant.c", "line": 257, "text": "d >= 0 && (tattr & 0x70) != 0x60"},
+        {"path": "src/simulation/yellow_ant.c", "line": 258, "text": "tattr = (tattr & ANT_TYPE_WITHOUT_DIRECTION_MASK) | d;"},
+        {"path": "src/simulation/yellow_ant.c", "line": 259, "text": "SetAntIndex(MePlane, MeTargIndex, tx, ty, tattr, tstate, tdir);"},
+        {"path": "src/simulation/yellow_ant.c", "line": 260, "text": "SetLife(MePlane, tx, ty, tattr);"}
       ],
-      "unknowns": [],
+      "unknowns": ["INFERRED: a stale carrier order can produce a historical defect. Ordinary joint reach of the selection, death, adjacency and rewrite is unknown. A matching slot need not be the same individual."],
       "kind": "global",
       "name": "MeTargLife",
       "name_policy": "Existing canonical spelling; this packet claims no new recovered names.",
@@ -20166,21 +20174,33 @@
       "historical_owner": "Unproven unless separately established by canonical module placement; modern source file grouping is inferred."
     },
     {
-      "meaning": "Packed egg byte retained after PickupMyEgg removes its list entry; DropMyEgg passes it to AddAntToList.",
-      "units": "packed egg type",
-      "valid_range": "black1..7 or red0x81..0x87",
+      "meaning": "VERIFIED: PickupMyEgg can store an egg T. Both DoLifeExchange branches for caste 1 instead copy the entire slot S, including any nesting phase. DropMyEgg passes the word as T with M=8 and S=0. MeType==8 gates the drop, not the payload value.",
+      "units": "byte payload in a saved word",
+      "valid_range": "VERIFIED: ordinary IsThisEgg accepts 1..7 and 0x81..0x87. Exchange copies an unsigned byte without that range test. This does not establish all 256 inputs in play.",
       "sentinels": {
-        "0xfd": "no egg"
+        "0xfd": "Reset value. Payload alone does not establish whether the player carries an egg."
       },
-      "initialization_and_lifetime": "Saved if SaveRec below is present; direct producers/consumers enumerated below.",
+      "initialization_and_lifetime": "VERIFIED: logical-v2 colony-starvation steps 259..260, black nest slot 3, has T=8, M=1, Life=8 and S changing from 7 to 15. DoNestingB separates age 7 and phase 1. Conditional on successful exchange and black-nest drop at that phase, T=15 still dispatches SimEggB. Its first eligible increment gives 16, missing the low-nibble hatch test. Normalizing to 7 would test for hatching immediately.",
       "citations": [
-        {
-          "path": "src/simulation/life_tiles.c",
-          "line": 1029,
-          "text": "MeEggCarried = 0xfd;"
-        }
+        {"path": "src/simulation/black_nest.c", "line": 744, "text": "load = BlistS[Tindex] & 7;"},
+        {"path": "src/simulation/black_nest.c", "line": 751, "text": "BlistS[Tindex] = load | 8;"},
+        {"path": "src/simulation/life_tiles.c", "line": 174, "text": "*direction = BlistS[index];"},
+        {"path": "src/simulation/life_tiles.c", "line": 396, "text": "if (normalized >= 1 && normalized <= 7) return 1;"},
+        {"path": "src/simulation/life_tiles.c", "line": 761, "text": "GetAntIndex(plane, index, &lifeField, &column, &attribute, &state, &direction);"},
+        {"path": "src/simulation/life_tiles.c", "line": 762, "text": "MeEggCarried = direction;"},
+        {"path": "src/simulation/life_tiles.c", "line": 797, "text": "GetAntIndex(plane, index, &lifeField, &column, &attribute, &state, &direction);"},
+        {"path": "src/simulation/life_tiles.c", "line": 798, "text": "MeEggCarried = direction;"},
+        {"path": "src/simulation/life_tiles.c", "line": 993, "text": "if (MeType != 8)"},
+        {"path": "src/simulation/life_tiles.c", "line": 1024, "text": "done = AddAntToList(plane, nx, ny, MeEggCarried, 8, 0);"},
+        {"path": "src/simulation/life_tiles.c", "line": 1029, "text": "MeEggCarried = 0xfd;"},
+        {"path": "src/simulation/life_tiles.c", "line": 1225, "text": "MeEggCarried = egg;"},
+        {"path": "src/simulation/ant_lists.c", "line": 295, "text": "BlistM[n] = mode;"},
+        {"path": "src/simulation/ant_lists.c", "line": 296, "text": "BlistT[n] = type;"},
+        {"path": "src/simulation/black_nest.c", "line": 135, "text": "SimEggB(x, y);"},
+        {"path": "src/simulation/black_nest.c", "line": 436, "text": "attr++;"},
+        {"path": "src/simulation/black_nest.c", "line": 437, "text": "if ((attr & 0xf) == 8) {"}
       ],
-      "unknowns": [],
+      "unknowns": ["INFERRED: phase leakage is a historical defect. Intent and an ordinary exchange through drop from this observed carrier remain unverified. See state/verify.py --suite for the precondition only."],
       "kind": "global",
       "name": "MeEggCarried",
       "name_policy": "Existing canonical spelling; this packet claims no new recovered names.",

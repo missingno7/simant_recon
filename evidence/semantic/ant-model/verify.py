@@ -363,10 +363,37 @@ def graph_body_hash(function, raw):
     return hashlib.sha256(' '.join(spelled_value(t.text) for t in tokens).encode()).hexdigest()
 
 
+def check_target_bytes():
+    """Finite byte-domain proof only. The slot must still be in bounds."""
+    def body(file, name):
+        return next(f['code'] for f in functions(ROOT / 'src' / file) if f['function'] == name)
+
+    admission = body('ui/yellow_commands.c', 'processEdit')
+    move = body('simulation/yellow_ant.c', 'DoAntMoveY')
+    get = body('simulation/life_tiles.c', 'GetAntIndex')
+    markers = body('simulation/life_tiles.c', 'IsYellowAnt')
+    assert 'if (value != 0xff && value != 0xfe) return 0;' in markers
+    assert '(life & 0x7f) >= 8 && !IsYellowAnt(life)' in admission
+    assert '((MeTargLife ^ tattr) & 0xf0) != 0' in move
+    # Check that GetAntIndex does not reject zero T or filter slots by mode.
+    assert re.findall(r'if\s*\(([^()]*)\)', get) == [
+        'list <= 1', 'index < 0 || index >= ListIndexA', 'list == 2',
+        'index < 0 || index >= ListIndexB', 'index < 0 || index >= ListIndexR']
+    assert re.findall(r'\*attribute = (\w+)\[index\];', get) == ['AlistT', 'BlistT', 'RlistT']
+    eligible = [t for t in range(256) if t & 0x7f >= 8 and t not in (0xff, 0xfe)]
+    accepted = {old: {new for new in range(256) if (old ^ new) & 0xf0 == 0}
+                for old in eligible}
+    assert len(accepted) == 238 and all(len(row) == 16 for row in accepted.values())
+    assert [old for old, row in accepted.items() if 0 in row] == list(range(8, 16))
+    assert accepted[0x88] == set(range(0x80, 0x90))
+    assert accepted[0x10] == set(range(0x10, 0x20))
+
+
 def main():
     fields=json.loads((HERE/'fields.json').read_text())
     states=json.loads((HERE/'state-machines.json').read_text())
     count=check_citations(fields)+check_citations(states)
+    check_target_bytes()
     globals_=[r for r in fields['records'] if r['kind']=='global']
     owned=['ant_counts_timer','ant_locations','caste_counts','caste_histogram','list_counts','mode_counts',
            'player_colony','dead_ant_positions','swarm_buffers','yellow_movement','transfer_flag']

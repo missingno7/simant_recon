@@ -371,8 +371,10 @@
       "additionalProperties": false
     },
     "stateMachines": {
-      "type": "object", "required": ["schema", "machines", "execution_schedule"],
+      "type": "object", "required": ["schema", "machines", "execution_schedule", "entity_lifecycle"],
       "properties": {"schema": {"const": "simant-semantic-export-state-machines-v1"}, "machines": {"type": "array", "items": {"type": "object", "required": ["registry", "machine"]}},
+        "entity_lifecycle": {"type": "object", "required": ["schema", "operations", "replay", "VERIFIED", "INFERRED"],
+          "properties": {"schema": {"const": "simant-entity-lifecycle-v1"}, "operations": {"type": "object", "minProperties": 1}}},
         "execution_schedule": {"type": "object", "required": ["cross_edition"],
           "properties": {"cross_edition": {"type": "object", "required": ["units", "records", "revisions", "scope"]}}}},
       "additionalProperties": false
@@ -408,22 +410,50 @@
       "properties": {"schema": {"const": "simant-semantic-export-resources-v1"}, "resource_kinds": {"type": "array", "items": {"type": "object", "required": ["id", "name", "description", "documentation_status", "source"]}}},
       "additionalProperties": false
     },
+    "contentRaster": {
+      "type": "object", "required": ["sha256"],
+      "properties": {
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "size": {"$ref": "#/$defs/contentRange"},
+        "mask": {"enum": ["opaque", "replace", "replace_then_prefix_xor", "cursor_and", "cursor_xor"]},
+        "depth": {"enum": [1, 4]}, "stride": {"enum": [128, 160, 192]}, "count": {"enum": [128, 256]},
+        "entries": {"type": "integer"}, "type": {"enum": [0, 1]}
+      },
+      "oneOf": [{"required": ["size", "mask", "depth"]}, {"required": ["size", "mask", "stride", "count"]}, {"required": ["entries", "type"]}],
+      "additionalProperties": false
+    },
     "contentRecord": {
       "type": "object", "required": ["database", "kind", "id"],
       "properties": {
         "database": {"enum": ["HCEGANT", "SHARED", "SOUND"]},
         "kind": {"type": "integer"}, "id": {"type": "integer"},
         "tile": {"$ref": "#/$defs/contentRange"}, "string": {"$ref": "#/$defs/contentRange"},
-        "frame": {"type": "integer"}, "object": {"type": "integer"}, "chunk": {"type": "integer"}
-      }
+        "frame": {"type": "integer"}, "object": {"type": "integer"}, "chunk": {"type": "integer"},
+        "raster": {"$ref": "#/$defs/contentRaster"},
+        "anchor": {"type": "string"},
+        "offset": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer"}}
+      },
+      "dependentRequired": {"offset": ["anchor"], "anchor": ["offset"]},
+      "if": {"properties": {"kind": {"enum": [2, 7, 8, 15]}}},
+      "then": {"required": ["raster"]}
     },
     "contentRange": {
       "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}
     },
     "content": {
-      "type": "object", "required": ["schema", "vocabulary", "tables", "items", "bindings", "unassigned", "lookupScope", "cross_edition"],
+      "type": "object", "required": ["schema", "vocabulary", "tables", "items", "bindings", "unassigned", "lookupScope", "cross_edition", "artwork"],
       "properties": {
         "schema": {"const": "simant-semantic-export-content-v1"},
+        "artwork": {
+          "type": "object",
+          "required": ["version", "status", "scope", "units", "source", "palette", "mask", "detail", "consumers", "unknowns", "consumerSha256"],
+          "properties": {
+            "version": {"const": 1}, "status": {"enum": ["VERIFIED", "INFERRED"]},
+            "consumerSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "consumers": {"type": "array", "minItems": 1, "items": {"required": ["path", "line", "function"]}},
+            "detail": {"type": "array", "items": {"type": "string"}}
+          }
+        },
         "cross_edition": {"type": "object", "required": ["schema", "provenance", "records", "tutorial", "help"],
           "properties": {
             "schema": {"const": "simant-dos-win16-content-v1"},

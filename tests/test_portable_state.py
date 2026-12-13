@@ -14,6 +14,15 @@ from evidence.semantic.state import transfer, verify
 
 
 class PortableState(unittest.TestCase):
+    def test_save_omission_checks_overlapping_storage_under_other_names(self):
+        registry = {"objects": [{"absent_from_save": ["tail"]}]}
+        rows = [dict(id="tail", image_relative=32, length=160)]
+        verify.check_absences(registry, rows, [("prefix", 0, 32)])
+        with self.assertRaisesRegex(ValueError, "SaveRec overlaps tail"):
+            verify.check_absences(registry, rows, [("prefix", 0, 33)])
+        with self.assertRaisesRegex(ValueError, "Unknown unsaved global"):
+            verify.check_absences(registry, [], [])
+
     def test_registry_rejects_duplicate_and_unknown_classes_and_stale_citations(self):
         registry = json.loads(state.REGISTRY.read_text())
         registry["objects"][0]["reads"][0][1] += 1

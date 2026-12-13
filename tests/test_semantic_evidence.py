@@ -46,6 +46,12 @@ class SemanticEvidence(unittest.TestCase):
                      *windows_args('--win16'))
         self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
 
+    @unittest.skipUnless(ORACLE.exists(), 'requires shipped databases and DOS executable')
+    def test_artwork_pixels(self):
+        result = run(ROOT / 'evidence/semantic/content/render.py')
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+        self.assertIn('0 differences', result.stdout)
+
     def test_game_model_registries(self):
         extra = ['--original'] if ORACLE.exists() else []
         result = run(ROOT / 'evidence/semantic/game-model/verify.py', '--negative-controls', *extra)

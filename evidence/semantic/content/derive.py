@@ -130,7 +130,7 @@ def selectors():
     tables["hole_border_tile_ids"] = table("hole_border_tile_ids", "simulation/digging")
     tables["lionRing"] = table("lionRing", "simulation/yard_creatures", 0x1b92)
     for line in source("src/simulation/yard.c"):
-        m = re.search(r"\b(dog[CD]|nodeLen|nodeNext\d|kidF\d+|outF|outNext|outChance|frameDir|stepAnim|dirFrame)\[.*?/\* ([0-9A-F]+)", line)
+        m = re.search(r"\b(dog[A-D]|nodeLen|nodeNext\d|kid[FXY]\d+|out[FXY]|outNext|outChance|frameDir|stepAnim|dirFrame)\[.*?/\* ([0-9A-F]+)", line)
         if m:
             tables[m[1]] = table(m[1], "simulation/yard", int(m[2], 16))
     for name, addr in (("g_2ACA", 0x2aca), ("g_2AD2", 0x2ad2)):
@@ -169,7 +169,7 @@ def life_variants(mapping):
 
 
 def house_patches():
-    """Read MakeHousePatch's selector dispatch without retaining DOS positions."""
+    """Keep the original cell extents and stamp origins, in overwrite order."""
     body = source("src/simulation/map_patches.c")[cite("MakeHousePatch")["line"]:]
     patches, cases, calls = {}, [], []
     for line in body:
@@ -180,15 +180,14 @@ def house_patches():
             cases.append("default")
         call = re.search(r"^\s+(\w+)\((.*)\);", line)
         if cases and call:
-            role = call[1]
-            if role in ("FillMap", "FillMapLegs"):
-                role += "(" + call[2].split(", ")[-1] + ")"
-            calls.append(role)
+            calls.append(dict(operation=call[1], args=[int(x, 0) for x in call[2].split(", ") if x]))
         if "break;" in line:
             for n in cases:
                 patches[n] = calls
             cases, calls = [], []
-    return patches
+    return dict(byPatch={n: [op["operation"] + (f'({op["args"][4]})' if op["operation"].startswith("Fill") else "")
+                             for op in steps] for n, steps in patches.items()},
+                argumentsByPatch={n: [op["args"] for op in steps] for n, steps in patches.items()})
 
 
 def yard_indices(name, frame):
@@ -255,7 +254,7 @@ def tiles(items):
         "SetAntLion", "KillAntLion", "DoPillar")
     add("terrain.house.objects", "House floor, fittings and object stamps in MapA", [key(H, 9, 9)],
         dict(selection="n = (patchX << 4) + patchY. House through 37, else yard. Calls by n in order. Fill arguments denote tile.",
-             byPatch=house_patches(), stamps="plugV, plugH, knob, penny, clip indexed [row][column]. Only clip skips zero.",
+             **house_patches(), stamps="plugV, plugH, knob, penny, clip indexed [row][column]. Only clip skips zero.",
              corpses="8 + floor * 4 + (type != 0) * 2 + SRand1(2), floor 0..3",
              food="24 + floor * 4 + units - 1, units 1..4. DropFoodA increments through group boundaries up to 39.",
              holeByFloor={"0": 134, "2": 138, "3": 138, "94..97": "+34", "102": 133, "104": 132},
@@ -388,7 +387,7 @@ def tiles(items):
     items["yard.human"]["mapping"].update(standingBase=20, mowerBias=100, hidden=-1,
                                            outsideDirections=["N", "E", "S", "W"])
     items["yard.mower"]["mapping"].update(activeBoyHere=[3, 4], byBoyFrame={"1": [103, 105], "2": [109, 111]})
-    for name, rule, fn in (("for_sale", "ForSaleState", "DrawForSale"), ("rain", "RainOn, 15 retained drops", "DrawRain"),
+    for name, rule, fn in (("for_sale", "ForSaleState", "DrawForSale"), ("rain", "RainOn, 14 drops in 15 allocated slots", "DrawRain"),
                            ("black_swarm", "MapMode zero, min(SwarmCntB, QueenStorageB, 16) particles", "DrawSwarm"), ("red_swarm", "MapMode zero, min(SwarmCntR, QueenStorageR, 16) particles", "DrawSwarm")):
         sprite("yard." + name, "PIC_YARD_" + name.upper(), [0], rule, "Draw_SimYard", fn)
 
@@ -401,8 +400,11 @@ def build():
     messages(items)
     cards(items)
     other(items)
-    return dict(schema="simant-semantic-export-content-v1", vocabulary="Descriptive. Index ranges inclusive. Frame numbers are offsets from the named base.",
-                tables=selectors(), items=items, **coverage(items))
+    import artwork
+    doc = dict(schema="simant-semantic-export-content-v1", vocabulary="Descriptive. Index ranges inclusive. Frame numbers are offsets from the named base.",
+               tables=selectors(), items=items, **coverage(items))
+    artwork.extend(doc, sys.modules[__name__])
+    return doc
 
 
 def label(symbol):

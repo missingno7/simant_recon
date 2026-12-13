@@ -1,0 +1,5644 @@
+{
+  "schema": "simant-entity-lifecycle-v1",
+  "scope": "Keys are DOS function:first-last inclusive. Reads and writes denote relevant records, including conditional paths. Called operations compose at the call site. A/B/R denote parallel X,Y,T,M,S records, Me the player globals, lions the LionList arrays. Order refers to storage. Dispatch and reference rules below apply to every entry unless explicitly overridden.",
+  "VERIFIED": {
+    "dispatch": "DoAntSim:179-217, DoAntSimA:311-398, DoAntSimB:40-55, DoAntSimR:115-130. Descending predecrement Tindex snapshots each bound separately.",
+    "references": "CompactListA:42-63, CompactListB:67-88, CompactListR:92-113, RemoveFromAList:117-132 and KillAntLion:336-351 do not remap external references. DoAntMoveY:124-146 checks GetAntIndex bounds then XOR mask 240. MoveSpider:249-276,323-345 checks high nibble without ListIndexA. Either can follow a different body. ResetYellowVars:320-336 stops movement without erasing MeTargIndex. YellowFight:514-522 resets matching attack on victory. Recruit:333-375, RecruitRed:428-455 and DoRecruitAnt:1060-1120 use modes and direction fields without follower indices.",
+    "save": "src/ui/save_load.c:924-1233 stores 1000/500/500 column bytes, bounds, player, targets, creatures and population bytes. No ID column. See LoadGame and DoLoadInitializations.",
+    "observation": "oracle/snapshot.py:312-345 exposes active extent and nulls, not eliminated slots, stale bytes, command-time writes or individual IDs. A step is an endpoint, not a transaction log.",
+    "hit_clock": "logical-hits.log and receipt line_hits / extra_line_hits use completed steps. An entry at N first occurs before snapshot N+1. A previously observed first hit cannot establish a second invocation."
+  },
+  "INFERRED": {
+    "invariants": [
+      "Use unique nonrecycled IDs per timeline. At a completed operation exactly one owning location per live ID. A part, Life overlay, control link, target, census and save copy are not additional owners.",
+      "Mirror the bound including holes. Null T and excluded tails have no owner. Stable rank = number of preceding nonzero T before pack. Erase shifts even holes. Never sort or swap with last. Carry cargo and part associations with the owner.",
+      "Use one transient binding while a source and destination coexist or both are absent. Commit or abort by actual writes, including partial failure. Resolve a fight at winner selection and never count animation expiry as another kill.",
+      "Keep raw orders, followers, cursors and attack tests exactly as stored. Lookup ID only after DOS resolves the current index. Never write a repaired index back. Apply nested commands and resets before resuming the interrupted loop.",
+      "Track terrain-only provenance only for witnessed seeds or payloads. Treat marker collisions and stale tail reads as evidence gaps. Never match individuals by coordinates alone.",
+      "Births are unique and disjoint from prior IDs. Each retirement consumes one prior or just-born ID exactly once. Next = (prior union births) minus destroyed and aggregated IDs. Compare all proxy locations as well. Loading a known checkpoint branches from that checkpoint.",
+      "Replay tests endpoint consistency only. All candidate assignments are inferred. Multiple candidates and unsupported deltas must be reported. A missing step cannot be repaired by assigning a generic birth or death."
+    ]
+  },
+  "replay": {
+    "planes": {
+      "surface": "A",
+      "black_nest": "B",
+      "red_nest": "R"
+    },
+    "castes": {
+      "egg": 0,
+      "carrier": 1,
+      "worker": 2,
+      "founder": 8,
+      "head": 12,
+      "tail": 13,
+      "fight": 14
+    },
+    "families": [
+      [
+        1,
+        2,
+        3,
+        5
+      ],
+      [
+        6,
+        7,
+        9
+      ]
+    ],
+    "player_modes": {
+      "ant": 0,
+      "spider": 1,
+      "absent": 2
+    },
+    "actors": {
+      "spider": [
+        "present",
+        "MoveSpider"
+      ],
+      "pillar": [
+        "present",
+        "DoPillar"
+      ],
+      "bird": [
+        "active",
+        "SimBird"
+      ],
+      "cat": [
+        "active",
+        "SimCat"
+      ]
+    },
+    "yard": [
+      "dog",
+      "boy",
+      "cat",
+      "bird"
+    ],
+    "sow_indices": [
+      0,
+      1,
+      2
+    ],
+    "sources": {
+      "add_ants": [
+        "AddBlackAnts",
+        "AddRedAnts"
+      ],
+      "experiment": [
+        "ExpAddAnt"
+      ],
+      "create_black_queen": [
+        "MakeBlkQueen"
+      ],
+      "create_red_queen": [
+        "MakeRedQueen"
+      ],
+      "black_eggs": [
+        "CheatKeys"
+      ],
+      "red_eggs": [
+        "CheatKeys"
+      ]
+    },
+    "ordinary_step": {
+      "delta_modulus": 256,
+      "axis_steps": [
+        0,
+        1,
+        255
+      ],
+      "order": [
+        "surface",
+        "black_nest",
+        "red_nest"
+      ],
+      "initiator_mode": 19,
+      "drowning_mode": 17,
+      "laser_mode": 8,
+      "red_queen_spill": {
+        "stride": 64,
+        "first_column": 64,
+        "column_length": 1001,
+        "colony_bit": 128,
+        "directions": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "evidence": "evidence/semantic/world-model/queen_live.py, oracle/invariants.py:59-93"
+      }
+    },
+    "loss": {
+      "expired": {
+        "A": "DoAntSimA",
+        "B": "DoNestAntB:99-108",
+        "R": "DoNestAntR:148-157"
+      },
+      "invader_egg": {
+        "B": "DoNestAntB:181-187",
+        "R": "DoNestAntR:229-234"
+      },
+      "foreign_black_egg": "DoNestAntR:216-220",
+      "spider": "MoveSpider",
+      "foot": "FootFall",
+      "mower": "MowerFall",
+      "laser": "SpiderScan",
+      "player_win": "YellowFight",
+      "surface_collision": "StartFightA"
+    },
+    "editor": {
+      "ant": "ExpAddAnt",
+      "kill": "ExpKillAnts",
+      "exchange": "DoLifeExchange:716-815",
+      "switch": {
+        "edit": "EditToolsMenu",
+        "map": "MapToolsMenu"
+      },
+      "spider_exchange": "DoLifeExchange:678-715"
+    },
+    "limits": {
+      "INFERRED": "The initial boundary is attributed to the observed generation path. Hidden births and deaths with no endpoint effect and identical-body substitutions cannot be excluded. First hits bound earliest use only. The test reports ambiguous candidates and rejects unmatched owners. Captures contain no native identity or persistent egg genealogy."
+    },
+    "witnesses": [
+      {
+        "scenario": "brood-carry",
+        "tick": 351,
+        "operation": "PickupMyEgg",
+        "VERIFIED": "B15 disappears and Me changes from worker to egg carrier.",
+        "first_lines": [
+          1226
+        ]
+      },
+      {
+        "scenario": "brood-carry",
+        "tick": 361,
+        "operation": "DropMyEgg",
+        "VERIFIED": "B17 appears and Me returns to worker.",
+        "first_lines": [
+          1028
+        ]
+      },
+      {
+        "scenario": "brood-carry",
+        "tick": 367,
+        "operation": "LoadGame",
+        "VERIFIED": "Game time moves from 366 to 354 after restoring the save at 353.",
+        "first_lines": [
+          123,
+          140,
+          155,
+          157,
+          156
+        ]
+      },
+      {
+        "scenario": "colony-starvation",
+        "tick": 1926,
+        "operation": "DoNestingB",
+        "VERIFIED": "B12 caste 1 S13 becomes worker and B3 becomes caste 1 S5 at (38,10). Two appended B slots are null."
+      },
+      {
+        "scenario": "exchange-queen",
+        "tick": 2,
+        "operation": "DoLifeExchange",
+        "VERIFIED": "B0 and B1 become null, B2 worker appears and player is caste 12."
+      },
+      {
+        "scenario": "full-founding-flight",
+        "tick": 56,
+        "operation": "YellowBirth",
+        "VERIFIED": "B0 and B1 are queen head and tail, player changes from 8 to 2.",
+        "first_lines": [
+          402,
+          415,
+          434,
+          425
+        ]
+      },
+      {
+        "scenario": "player-ant-lion",
+        "tick": 69,
+        "operation": "YellowDeath",
+        "VERIFIED": "B4 disappears, Me changes from surface (56,29) to B (34,9).",
+        "first_lines": [
+          626,
+          630
+        ]
+      },
+      {
+        "scenario": "experimental-red-raid",
+        "tick": 23,
+        "operation": "DoNestFightB",
+        "VERIFIED": "B0 fight with zero S becomes null.",
+        "first_lines": [
+          353,
+          359
+        ]
+      },
+      {
+        "scenario": "experimental-speech",
+        "tick": 35,
+        "operation": "DoFightA",
+        "VERIFIED": "A4 remains a fight after S changes from 241 to 0."
+      },
+      {
+        "scenario": "experimental-speech",
+        "tick": 46,
+        "operation": "DoFightA",
+        "VERIFIED": "A4 with zero S becomes null."
+      },
+      {
+        "scenario": "queen-live-tail",
+        "tick": 621,
+        "operation": "StartFightA",
+        "VERIFIED": "A1 at (234,8) disappears. Additional ordered visits in evidence/semantic/world-model/queen_live.py:176-188."
+      },
+      {
+        "scenario": "full-relocation",
+        "tick": 45,
+        "operation": "XferPatch",
+        "VERIFIED": "Active patch changes and cycle is zero after relocation.",
+        "first_lines": [
+          488,
+          498,
+          500
+        ]
+      },
+      {
+        "scenario": "full-victory",
+        "tick": 2191,
+        "operation": "MoveSpider",
+        "VERIFIED": "M16 A4 disappears, spider pursuing index 4 switches to feeding, black eaten count rises and black swarm stays at 5."
+      },
+      {
+        "scenario": "surface-pursuit",
+        "tick": 168,
+        "operation": "YellowDeath",
+        "VERIFIED": "At 159 B9 is an age 1 egg at (35,10). Pack at 160 reduces 11 slots to 9. B0..8 are unchanged from 167 to 168. Receipt line_hits at completed step 167 includes yellow_commands.c:626,630,402,434. Me now at (35,10), MeEgg=7.",
+        "INFERRED": "The inclusive search consumed the stale copy B9. Its former owner survived compaction in B7. Allocate a fresh Me owner without consuming B7.",
+        "effect": "created",
+        "first_lines": [
+          626,
+          630
+        ]
+      }
+    ]
+  },
+  "operations": {
+    "AddAntLion:179-198": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "LionIndex",
+        "MapA"
+      ],
+      "writes": [
+        "lions",
+        "LionIndex",
+        "MapA"
+      ],
+      "order": "append",
+      "VERIFIED": "Stamp center and ring then X,Y,M,S,T at bound. Only advance below 9.",
+      "INFERRED": {
+        "identity": [
+          "created"
+        ],
+        "rule": "Allocate below 9 only. Storage index 9 and its tile can exist outside traversal."
+      },
+      "limit": 9,
+      "anchor": "c2186c7404b12449"
+    },
+    "AddAntToAList:268-282": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "arguments",
+        "ListIndexA"
+      ],
+      "writes": [
+        "A",
+        "LifeA",
+        "ListIndexA"
+      ],
+      "order": "append",
+      "VERIFIED": "If below capacity write X,Y,M,T,S then Life then increase bound even for type zero. No vacancy search.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "same",
+          "proxied"
+        ],
+        "rule": "Bind pending transfer, part or released proxy first. Otherwise allocate only for a new nonzero body. No insertion at capacity."
+      },
+      "limit": 1000,
+      "anchor": "8791581c9cae7f50"
+    },
+    "AddAntToBList:286-300": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "arguments",
+        "ListIndexB"
+      ],
+      "writes": [
+        "B",
+        "LifeB",
+        "ListIndexB"
+      ],
+      "order": "append",
+      "VERIFIED": "If below capacity write X,Y,M,T,S then Life then increase bound even for type zero. No vacancy search.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "same",
+          "proxied"
+        ],
+        "rule": "Bind pending transfer, part or released proxy first. Otherwise allocate only for a new nonzero body. No insertion at capacity."
+      },
+      "limit": 500,
+      "anchor": "10bfe11c399f3161"
+    },
+    "AddAntToList:334-356": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "arguments",
+        "ListIndexA",
+        "ListIndexB",
+        "ListIndexR"
+      ],
+      "writes": [
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "append",
+      "VERIFIED": "Check plane capacity then call plane add, restamp on success.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "same",
+          "proxied"
+        ],
+        "rule": "Consume caller binding once, not again on second Life write."
+      },
+      "anchor": "423ac4e3f476dae8"
+    },
+    "AddAntToRList:304-318": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "arguments",
+        "ListIndexR"
+      ],
+      "writes": [
+        "R",
+        "LifeR",
+        "ListIndexR"
+      ],
+      "order": "append",
+      "VERIFIED": "If below capacity write X,Y,M,T,S then Life then increase bound even for type zero. No vacancy search.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "same",
+          "proxied"
+        ],
+        "rule": "Bind pending transfer, part or released proxy first. Otherwise allocate only for a new nonzero body. No insertion at capacity."
+      },
+      "limit": 500,
+      "anchor": "b5e365266f02665a"
+    },
+    "AddBlackAnts:763-797": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "MapA",
+        "LifeA"
+      ],
+      "writes": [
+        "LifeA",
+        "A"
+      ],
+      "order": "append",
+      "VERIFIED": "Scan placement sites for open Life. Stamp randomized worker or soldier before calling append.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "proxied"
+        ],
+        "rule": "Create at stamp then bind once if appended. Capacity can leave tile-only Life."
+      },
+      "anchor": "488855789f48156a"
+    },
+    "AddRandAntLion:158-172": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "MapA"
+      ],
+      "writes": [
+        "lions",
+        "MapA"
+      ],
+      "order": "append",
+      "VERIFIED": "At most 200 attempts, relax clear area after 100 then AddAntLion.",
+      "INFERRED": {
+        "identity": [
+          "created"
+        ],
+        "rule": "No ID on failed search."
+      },
+      "anchor": "e0a1dbcfbc031bd7"
+    },
+    "AddRedAnts:802-836": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "MapA",
+        "LifeA"
+      ],
+      "writes": [
+        "LifeA",
+        "A"
+      ],
+      "order": "append",
+      "VERIFIED": "Scan placement sites for open Life. Stamp randomized worker or soldier before calling append.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "proxied"
+        ],
+        "rule": "Create at stamp then bind once if appended. Capacity can leave tile-only Life."
+      },
+      "anchor": "5b3d2d4f964ee4ab"
+    },
+    "AddSomeAnts:28-46": {
+      "path": "src/ui/view_commands.c",
+      "reads": [
+        "count"
+      ],
+      "writes": [
+        "A"
+      ],
+      "order": "append",
+      "VERIFIED": "Calls colour adder with remaining space or 32.",
+      "INFERRED": {
+        "identity": [
+          "created"
+        ],
+        "rule": "Allocate at placement."
+      },
+      "anchor": "6766bee00510277d"
+    },
+    "AnimYellowFight:348-412": {
+      "path": "src/simulation/yellow_ant.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR",
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Temporary movement and tile writes, then clear marker and restore saved plane, position, type and direction.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner through all frames. Do not recover hidden Life occupants by guessing."
+      },
+      "anchor": "6875b5026a6814f9"
+    },
+    "AnimYellowInsane:423-470": {
+      "path": "src/simulation/yellow_ant.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR",
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Temporary movement and tile writes, then clear marker and restore saved plane, position, type and direction.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner through all frames. Do not recover hidden Life occupants by guessing."
+      },
+      "anchor": "22a7337a227304fd"
+    },
+    "BuildAntListA:347-368": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "LifeA"
+      ],
+      "writes": [
+        "ListIndexA",
+        "A"
+      ],
+      "order": "rebuild",
+      "VERIFIED": "Zero bound. Scan x then y, nonzero non-yellow bytes become slots M=2 S=0. Counter advances only below ANT_SURFACE_REBUILD_LIMIT. Further hits overwrite one excluded slot.",
+      "INFERRED": {
+        "identity": [
+          "proxied",
+          "created",
+          "destroyed"
+        ],
+        "rule": "Consume each generated Life seed once. Lose prior list provenance. Excess bytes stay tile-only."
+      },
+      "limit": 997,
+      "anchor": "b3e6adb190a386c6"
+    },
+    "CheatKeys:57-201": {
+      "path": "src/ui/cheats.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "B",
+        "R",
+        "YMapPopB",
+        "YMapPopR",
+        "QueenStorageB",
+        "QueenStorageR"
+      ],
+      "order": "dispatch",
+      "VERIFIED": "Queen at player x+2 without edge guard, or 16 egg attempts around player. Stock and yard cheats write counters directly.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "aggregated"
+        ],
+        "rule": "Use constructors for local births. Count changes have no individual. Out-of-range Life writes can displace surface coordinates without replacing their owners."
+      },
+      "anchor": "b88ffd4f386687ba"
+    },
+    "CheckNestFightB:367-387": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB",
+        "Me"
+      ],
+      "writes": [
+        "B",
+        "LifeB",
+        "Me"
+      ],
+      "order": "rewrite",
+      "VERIFIED": "Yellow calls YellowFight. Exact opposing slot becomes fight with S=GetWinner. This routine does not clear attacking Tindex.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied",
+          "created",
+          "destroyed"
+        ],
+        "rule": "If defender wins keep defender there. If attacker wins and also survives in own slot, retire defender and start a distinct derived proxy in defender slot. Biological continuity UNKNOWN. Never duplicate attacker ID."
+      },
+      "anchor": "fc72db61c07c2638"
+    },
+    "CheckNestFightR:410-432": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR",
+        "Me"
+      ],
+      "writes": [
+        "R",
+        "LifeR",
+        "Me"
+      ],
+      "order": "rewrite",
+      "VERIFIED": "Yellow calls YellowFight. Exact opposing slot becomes fight with S=GetWinner. This routine does not clear attacking Tindex.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied",
+          "created",
+          "destroyed"
+        ],
+        "rule": "If defender wins keep defender there. If attacker wins and also survives in own slot, retire defender and start a distinct derived proxy in defender slot. Biological continuity UNKNOWN. Never duplicate attacker ID."
+      },
+      "anchor": "3a0a5967857f7a64"
+    },
+    "ClearLife:528-535": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "writes": [
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Update occupancy without editing list slots.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Life alone does not grant another owner. Preserve distinct hidden bodies."
+      },
+      "anchor": "7f4498f63a2da95a"
+    },
+    "ClearLifeB:321-332": {
+      "path": "src/ui/experiment_tools.c",
+      "reads": [
+        "B"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Reverse clear every live slot at coordinates then clear Life. Called on occupied fill path.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "d1ca6d9c7f8094f6"
+    },
+    "ClearLifeR:343-354": {
+      "path": "src/ui/experiment_tools.c",
+      "reads": [
+        "R"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Reverse clear every live slot at coordinates then clear Life. Called on occupied fill path.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "0da08b66dc7a3122"
+    },
+    "ClearListB:371-374": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "B"
+      ],
+      "writes": [
+        "ListIndexB"
+      ],
+      "order": "reset",
+      "VERIFIED": "Bound reset alone. Storage and Life untouched.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Discard all bindings in this plane. Residual bytes are insufficient to resume individuals."
+      },
+      "anchor": "72c7341ddc5155fa"
+    },
+    "ClearListR:377-380": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "R"
+      ],
+      "writes": [
+        "ListIndexR"
+      ],
+      "order": "reset",
+      "VERIFIED": "Bound reset alone. Storage and Life untouched.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Discard all bindings in this plane. Residual bytes are insufficient to resume individuals."
+      },
+      "anchor": "808f34632f0e00dc"
+    },
+    "ClearMyLife:539-544": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "writes": [
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Update occupancy without editing list slots.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Life alone does not grant another owner. Preserve distinct hidden bodies."
+      },
+      "anchor": "bea78cb4dbc70a7c"
+    },
+    "ClrArrays:866-916": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "session"
+      ],
+      "writes": [
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR",
+        "YMapPopB",
+        "YMapPopR"
+      ],
+      "order": "reset",
+      "VERIFIED": "Clears list T,M,S regions and yard populations during regeneration.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Invalidate old owners. Wait for new bounds."
+      },
+      "anchor": "54d4723b260fdd7f"
+    },
+    "ClrModePop:254-266": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "FlyAwayB",
+        "FlyAwayR"
+      ],
+      "writes": [
+        "FlyAwayB",
+        "FlyAwayR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Both nonzero counters decrement before ant passes.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "df6dc6618f69fc4a"
+    },
+    "CompactListA:42-63": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "A",
+        "ListIndexA"
+      ],
+      "writes": [
+        "A",
+        "ListIndexA"
+      ],
+      "order": "stable-filter",
+      "VERIFIED": "Forward scan. For each nonzero T copy T,X,Y,M,S down by prior zeros then lower bound. No Life, tail or external index writes.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Move owners and parts to rank among live slots. Leave zero owners above the new bound even where bytes repeat."
+      },
+      "anchor": "decee0082f683e0b"
+    },
+    "CompactListB:67-88": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "B",
+        "ListIndexB"
+      ],
+      "writes": [
+        "B",
+        "ListIndexB"
+      ],
+      "order": "stable-filter",
+      "VERIFIED": "Forward scan. For each nonzero T copy T,X,Y,M,S down by prior zeros then lower bound. No Life, tail or external index writes.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Move owners and parts to rank among live slots. Leave zero owners above the new bound even where bytes repeat."
+      },
+      "anchor": "4fbe600459328a27"
+    },
+    "CompactListR:92-113": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "R",
+        "ListIndexR"
+      ],
+      "writes": [
+        "R",
+        "ListIndexR"
+      ],
+      "order": "stable-filter",
+      "VERIFIED": "Forward scan. For each nonzero T copy T,X,Y,M,S down by prior zeros then lower bound. No Life, tail or external index writes.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Move owners and parts to rank among live slots. Leave zero owners above the new bound even where bytes repeat."
+      },
+      "anchor": "13787a376edfef22"
+    },
+    "CountAnts:108-174": {
+      "path": "src/simulation/food_water_counts.c",
+      "reads": [
+        "A",
+        "B",
+        "R",
+        "Me"
+      ],
+      "writes": [
+        "CastePopB",
+        "CastePopR",
+        "BpopT",
+        "RpopT",
+        "red_yard_population_tail"
+      ],
+      "order": "descending",
+      "VERIFIED": "Count live T in A,B,R then mode 0 player. Totals exclude eggs, tails and fights. Last red queen loss can seed remote population.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "aggregated"
+        ],
+        "rule": "Census is a projection. Never delete uncounted owners."
+      },
+      "anchor": "7465446866690a74"
+    },
+    "DeadAntHere:1242-1278": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "DdPtr",
+        "DeadX",
+        "DeadY",
+        "MapA"
+      ],
+      "writes": [
+        "DdPtr",
+        "DeadX",
+        "DeadY",
+        "MapA",
+        "LifeA"
+      ],
+      "order": "ring",
+      "VERIFIED": "Advance modulo 100, conditionally erase old terrain, record new coordinate and possible corpse graphic, clear Life. No list removal.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Never bind a live owner to a corpse or infer death from this call alone."
+      },
+      "anchor": "058eecabf7f8ef88"
+    },
+    "DoAntLions:205-313": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "lions",
+        "LifeA",
+        "A",
+        "Me"
+      ],
+      "writes": [
+        "lions",
+        "A",
+        "LifeA",
+        "Me"
+      ],
+      "order": "ascending-mutable",
+      "VERIFIED": "If empty may replenish and return. Walk forward to live bound. Wait probes center and random neighbor. Yellow calls YellowDeath, other Life uses reverse live lookup then RemoveFromAList on hit. Eaten score can advance on miss. At seven neighbors kill active pit. Retraction can append after count low nibble 15.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "created",
+          "destroyed"
+        ],
+        "rule": "Preserve ID through phases including T=0. After erase next shifted pit is skipped. Appended pit can run this pass."
+      },
+      "anchor": "76f85bbe8ae8b131",
+      "active": 1,
+      "prey_hold": 50
+    },
+    "DoAntMoveY:104-271": {
+      "path": "src/simulation/yellow_ant.c",
+      "reads": [
+        "Me",
+        "A",
+        "B",
+        "R"
+      ],
+      "writes": [
+        "Me",
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "For commands >=3 read saved plane/index with bounds and high nibble check. Update goals or finish or reject. Move, cross holes or tile 20. Attack calls YellowFight, food request may rewrite facing at same index on MePlane. Reset on completion then check electrocution.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "5a357ab4ad145bd4",
+      "target_mask": 240
+    },
+    "DoAntSim:179-217": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "Cycle"
+      ],
+      "writes": [
+        "Cycle",
+        "GameTime",
+        "Tindex"
+      ],
+      "order": "dispatch",
+      "VERIFIED": "Advance cycle and game time before conditional work. Test game over after Feedback.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Use call order including reentrant deaths. Do not iterate a table of IDs."
+      },
+      "phases": [
+        "FeedAnts/64",
+        "DoSmells/32",
+        "DoSimYard",
+        "DoWater",
+        "DoAntLions",
+        "MoveSpider",
+        "DoPillar/odd",
+        "GetStrategy",
+        "ClrModePop",
+        "DoAntSimA",
+        "DoAntSimB",
+        "DoAntSimR",
+        "DoAntSimY",
+        "TallyModePop",
+        "DoAntMoveY",
+        "Feedback",
+        "EndGameDialog/over"
+      ],
+      "anchor": "7c1343d39635c013",
+      "wrap_after": 4096
+    },
+    "DoAntSimA:311-398": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "HealthB",
+        "HealthR"
+      ],
+      "writes": [
+        "Tindex",
+        "A",
+        "LifeA",
+        "DeadX",
+        "DeadY",
+        "BAntsExpired"
+      ],
+      "order": "descending",
+      "VERIFIED": "Start at bound. Predecrement, draw even for zeros. Starvation calls DeadAntHere then zeroes T and increments black expired even for red, then skip zero or dispatch by M.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Release starvation casualties before mode handling. Do not use score colour to select victims."
+      },
+      "anchor": "be330bae3e6c104f"
+    },
+    "DoAntSimB:40-55": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "ListIndexB",
+        "B"
+      ],
+      "writes": [
+        "Tindex"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Capture bound once, decrement shared Tindex before each read. Dispatch live slots only.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Include arrivals from earlier passes. Skip own new tail and egg appends until next pass."
+      },
+      "anchor": "5741bc64b48e675e"
+    },
+    "DoAntSimR:115-130": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "ListIndexR",
+        "R"
+      ],
+      "writes": [
+        "Tindex"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Capture bound once, decrement shared Tindex before each read. Dispatch live slots only.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Include arrivals from earlier passes. Skip own new tail and egg appends until next pass."
+      },
+      "anchor": "c05269941d5f9036"
+    },
+    "DoAntSimY:287-333": {
+      "path": "src/simulation/yellow_ant.c",
+      "reads": [
+        "Me",
+        "Cycle"
+      ],
+      "writes": [
+        "Me",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "append",
+      "VERIFIED": "Mode 0 restamps and charges health. Nest queen every 16 cycles can PlaceEgg by colour two cells behind with raw 1 even for red. Debit follows. Zero health countdown can call YellowDeath.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "same",
+          "destroyed"
+        ],
+        "rule": "New egg only on live append. Red nest foreign byte may die next pass."
+      },
+      "anchor": "d989903dd8824bbf"
+    },
+    "DoAttackAnt:1290-1344": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Check hole before stripping load in local type. Move and turn writes use normalized caste. StartFightA reads slot type.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Retain body and retire cargo only when actually discarded."
+      },
+      "anchor": "da5445c67f7f1bef"
+    },
+    "DoDefendNest:545-557": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "PherMapBN",
+        "PherMapRN"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Delegate to nestward or random surface handling by scent.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "adee0c586a6876c2"
+    },
+    "DoDigInB:926-981": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "writes": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "For worker or soldier successful excavation adds 24 and sets M5. Clear origin before destination fight check, update coordinates on accepted move.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "2f25329ed450dff8"
+    },
+    "DoDigInR:834-886": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "writes": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "For worker or soldier successful excavation adds 24 and sets M5. Clear origin before destination fight check, update coordinates on accepted move.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "7d3ab8d73dabb4b1"
+    },
+    "DoDigInR:887-893": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "MapR",
+        "LifeR"
+      ],
+      "writes": [
+        "R",
+        "LifeR",
+        "B",
+        "LifeB"
+      ],
+      "order": "tombstone-append",
+      "VERIFIED": "After move, tile 20 clears R and appends randomized red worker or soldier in B at same coordinates M3 S0. Stamps LifeB even if full.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed",
+          "proxied"
+        ],
+        "rule": "Move the digger on success. Failure leaves only LifeB without a simulation slot. End proxy on overwrite."
+      },
+      "anchor": "222e015491d7da70"
+    },
+    "DoDigOutAntA:705-762": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Random dirt release subtracts 24 from caste 5 or 9, chooses mode and clears S. Otherwise move or turn.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "6e6016b8a94962e6"
+    },
+    "DoDigOutB:990-1035": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "writes": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Exit at row zero or update direction and move after barriers and combat. Obstruction can strip dirt and restore dig mode.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "55924a5e72b1675d"
+    },
+    "DoDigOutR:899-945": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "writes": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Exit at row zero or update direction and move after barriers and combat. Obstruction can strip dirt and restore dig mode.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "075fb7022c63b83e"
+    },
+    "DoDrownB:290-307": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "MapB"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Dry tile below 20 changes mode. Wet turn restamps then random kill clears Life and T.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Retain until actual zero, then retire."
+      },
+      "anchor": "d806371a5834231d"
+    },
+    "DoDrownR:352-368": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "MapR"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Dry tile below 20 changes mode. Wet turn restamps then random kill clears Life and T.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Retain until actual zero, then retire."
+      },
+      "anchor": "d47da8a3ebb948cd"
+    },
+    "DoFightA:1219-1236": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A"
+      ],
+      "writes": [
+        "A",
+        "LifeA",
+        "DeadX",
+        "DeadY"
+      ],
+      "order": "rewrite",
+      "VERIFIED": "Rewrite frame then sometimes restore S into T, reset mode and S and call DeadAntHere which clears Life. If S itself encodes another fight, release can leave caste 14 and S zero. Further release can zero T.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "End proxy without second casualty. A restored zero ends binding."
+      },
+      "anchor": "b2667b1222eb71cd"
+    },
+    "DoFoodInB:878-914": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "writes": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Move inward, exit or fight, alternatively DropFood then select new mode.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "72b19807d3eae31e"
+    },
+    "DoFoodInR:792-828": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "writes": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Move inward, exit or fight, alternatively DropFood then select new mode.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "77897e4ac2cceda3"
+    },
+    "DoForageAnt:955-1055": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "writes": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Hole transfer precedes movement. Food pickup turns 2/6 into 3/7 with M3 S200. Otherwise turns, movement or encounters operate on current slot.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "78075d18e514498c"
+    },
+    "DoHealthSetY:316-323": {
+      "path": "src/ui/editor_menus.c",
+      "reads": [
+        "event"
+      ],
+      "writes": [
+        "MeWarnHealth"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Update player health warning from control position.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "601a247890fd6a83"
+    },
+    "DoLifeExchange:678-715": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me",
+        "spider",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "writes": [
+        "A",
+        "B",
+        "R",
+        "Me",
+        "spider",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "append",
+      "VERIFIED": "Empty surface near spider appends prior ant and optional tail before clearing Me markers and taking spider control. No MeMode guard. No rollback on failed second append.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied",
+          "created"
+        ],
+        "rule": "Release same ant to list, bind control to existing spider. If already controlling spider or a partial failure leaves two records, extra body has no unique antecedent and needs fresh ID."
+      },
+      "anchor": "999d7346196f6e27"
+    },
+    "DoLifeExchange:716-815": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me",
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "writes": [
+        "Me",
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "tombstone-append",
+      "VERIFIED": "Resolve head and optional tail by reverse exact lookup, normalize dirt. Incoming carrier copies S to MeEggCarried. Clear selected slots before appending outgoing mode 0 body using incoming colony and optional tail. Spider or editor has no outgoing ant. Failure does not undo stores. Finally set Me and markers. Selected queen tail lookup need not succeed. Successful ant exchange from MeMode 0 does not call ResetYellowVars.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied",
+          "destroyed",
+          "created"
+        ],
+        "rule": "Transfer selected body and payload to Me, outgoing body to its append. Control itself is not a body. On partial failure retire unbound selection, assign fresh ID to any extra live copy. Missing tail is not a second selection. S is raw scratch. MeEggCarried may include black phase bits or arbitrary red S. Do not equate it with a validated egg age."
+      },
+      "anchor": "c0558b5bad6477f7"
+    },
+    "DoLoadInitializations:588-620": {
+      "path": "src/ui/save_load.c",
+      "reads": [
+        "A",
+        "B",
+        "R",
+        "Me"
+      ],
+      "writes": [
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Clear Life then stamp A,B,R descending from bound inclusive through zero including tombstones. Stamp active Me last then recount.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Do not allocate from these writes. Index bound may be stale or unsaved."
+      },
+      "anchor": "b3f3dfb962985c34"
+    },
+    "DoNestAntB:150-154": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "FlyAwayB"
+      ],
+      "writes": [
+        "B"
+      ],
+      "order": "in-place",
+      "VERIFIED": "In resident mode 14 call random movement then if flight counter above 100 set mode 15 at Tindex.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Mode write alone does not revive a removed owner."
+      },
+      "anchor": "bbf3f478233c73da"
+    },
+    "DoNestAntB:178-195": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "tombstone-rewrite",
+      "VERIFIED": "Foreign branch checks occupant. For a queen head KillTail receives the matched index itself before GetWinner. Clear invader, store winner in resident S, fight T and M10 there. If defender has a lower index it can resolve before this pass ends.",
+      "INFERRED": {
+        "identity": [
+          "proxied",
+          "destroyed"
+        ],
+        "rule": "Retire loser and hold winner in fight slot. If head was zeroed before selection do not infer a live queen from zero S."
+      },
+      "anchor": "9cc75fed11a67fc2"
+    },
+    "DoNestAntB:181-187": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Invading ant finds exact colocated egg, changes mode to 3, ORs bit 3 into its own type and zeros egg.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "d742bf3a5a2ad56c"
+    },
+    "DoNestAntB:99-108": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "HealthB"
+      ],
+      "writes": [
+        "B",
+        "LifeB",
+        "BAntsExpired"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Resident starvation before dispatch after mode tally. Excludes M9 only.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "17542e5a974f00c8"
+    },
+    "DoNestAntR:148-157": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "HealthR"
+      ],
+      "writes": [
+        "R",
+        "LifeR",
+        "RAntsExpired"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Resident starvation before dispatch after mode tally. Excludes M9 only.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "0305352094c5fc14"
+    },
+    "DoNestAntR:195-199": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "FlyAwayR"
+      ],
+      "writes": [
+        "R"
+      ],
+      "order": "in-place",
+      "VERIFIED": "In resident mode 14 call random movement then if flight counter above 100 set mode 15 at Tindex.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Mode write alone does not revive a removed owner."
+      },
+      "anchor": "b6a69f05b5bb1e6a"
+    },
+    "DoNestAntR:216-220": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Foreign type below 8 clears T and Life before combat.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "3fd3bd949d9c0126"
+    },
+    "DoNestAntR:226-241": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "tombstone-rewrite",
+      "VERIFIED": "Foreign branch checks occupant. For a queen head KillTail receives the matched index itself before GetWinner. Clear invader, store winner in resident S, fight T and M10 there. If defender has a lower index it can resolve before this pass ends.",
+      "INFERRED": {
+        "identity": [
+          "proxied",
+          "destroyed"
+        ],
+        "rule": "Retire loser and hold winner in fight slot. If head was zeroed before selection do not infer a live queen from zero S."
+      },
+      "anchor": "5e44c71845b18e26"
+    },
+    "DoNestAntR:229-234": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Invading ant finds exact colocated egg, changes mode to 3, ORs bit 3 into its own type and zeros egg.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "7e69c03143cc843e"
+    },
+    "DoNestFightB:347-362": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "rewrite-append",
+      "VERIFIED": "Change fight frame then on release restore S as T, append tail for queen head, choose mode. S remains.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Resolve proxy in place unless zero. Attach successful new tail as part."
+      },
+      "anchor": "baabe24fc19bd918"
+    },
+    "DoNestFightR:391-405": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "rewrite-append",
+      "VERIFIED": "Change fight frame then on release restore S as T, append tail for queen head, choose mode. S remains.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Resolve proxy in place unless zero. Attach successful new tail as part."
+      },
+      "anchor": "4e95274f6c3c685e"
+    },
+    "DoNestingB:734-798": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Non-transfer paths can switch mode and try direction then random fallback.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep carrier through phase and direction changes, apply pickup and deposit branches separately."
+      },
+      "anchor": "38ff7b3dea5cc86f"
+    },
+    "DoNestingB:748-765": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "append",
+      "VERIFIED": "Add 8 to carrier, PlaceEggB(S&7), restamp worker, S=8. Choose mode regardless of capacity. A lower index worker can take this newly appended egg in the same pass.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied",
+          "destroyed"
+        ],
+        "rule": "Move cargo to appended egg if live. Otherwise retire cargo. Red continuity inferred from custody only."
+      },
+      "anchor": "2f4a138b1553a833"
+    },
+    "DoNestingB:776-782": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB"
+      ],
+      "writes": [
+        "B"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Worker finds exact egg at own coordinates and zeroes egg T, subtracts 8 from worker. S receives cell, Life not cleared.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied"
+        ],
+        "rule": "Worker remains. Move brood under worker ID. Low three S bits hold payload."
+      },
+      "anchor": "b2e42ed951ae5536",
+      "age_mask": 7
+    },
+    "DoNestingR:678-718": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Non-transfer paths can switch mode and try direction then random fallback.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep carrier through phase and direction changes, apply pickup and deposit branches separately."
+      },
+      "anchor": "b3d02e0b29c303a1"
+    },
+    "DoNestingR:685-695": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "append",
+      "VERIFIED": "Add 8 to carrier, restamp worker then PlaceEggR(130), S=0. Choose mode regardless of capacity.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied",
+          "destroyed"
+        ],
+        "rule": "Move cargo to appended egg if live. Otherwise retire cargo. Red continuity inferred from custody only."
+      },
+      "anchor": "fe1773afac7b5cdb",
+      "deposit_age": 2
+    },
+    "DoNestingR:696-704": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR"
+      ],
+      "writes": [
+        "R"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Worker finds exact egg at own coordinates and zeroes egg T, subtracts 8 from worker. No egg age saved.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied"
+        ],
+        "rule": "Worker remains. Move brood under worker ID. Only loaded caste witnesses custody. Original egg attributes lost."
+      },
+      "anchor": "0d3cc59e229a1067"
+    },
+    "DoPillar:375-494": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "pillar",
+        "LifeA",
+        "MapA"
+      ],
+      "writes": [
+        "pillar",
+        "sow",
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "House returns. Run DoSow first. Absent spawns via MakeAPill then phase 4. Blocked with more than five occupied nearby dies to food. Otherwise advance segments, move head at zero, clear state beyond extended boundary.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "created",
+          "destroyed"
+        ],
+        "rule": "One caterpillar per active interval. No identity for segment or underlay tiles."
+      },
+      "anchor": "c2065de061d9cbf8"
+    },
+    "DoPreLoadInits:573-580": {
+      "path": "src/ui/save_load.c",
+      "reads": [
+        "session"
+      ],
+      "writes": [
+        "session"
+      ],
+      "order": "reset",
+      "VERIFIED": "Set transfer state then RandYard before reading.",
+      "INFERRED": {
+        "identity": [
+          "destroyed",
+          "created"
+        ],
+        "rule": "Treat this generated world as temporary, not a source of restored identity."
+      },
+      "anchor": "3b0923a442353bbc"
+    },
+    "DoRandAntA:564-642": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "writes": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Hole transfer precedes movement. Food pickup turns 2/6 into 3/7 with M3 S200. Otherwise turns, movement or encounters operate on current slot.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "a92057f9d93d83de"
+    },
+    "DoRandAntAA:648-699": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Use selected direction or turn at current coordinates. Empty-cell moves rewrite destination and clear origin. Apply combat separately.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "37c2427fa6719c39"
+    },
+    "DoRandB:312-321": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Mode-specific rest or random handling checks nest combat and can reassign the mode.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "c384b4b00c6ac5c2"
+    },
+    "DoRandR:373-382": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Mode-specific rest or random handling checks nest combat and can reassign the mode.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "a43c3a2fb01a83fd"
+    },
+    "DoRecruitAnt:1060-1120": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Use selected direction or turn at current coordinates. Empty-cell moves rewrite destination and clear origin. Apply combat separately.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "f6a14d35bdf8dc9e"
+    },
+    "DoRecruitN:326-337": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "Me"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "When player leaves B follow dig-out logic, otherwise check combat then try movement.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "c339c5991b9d3ece"
+    },
+    "DoRedInitiator:69-118": {
+      "path": "src/simulation/red_initiator.c",
+      "reads": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Use selected direction or turn at current coordinates. Empty-cell moves rewrite destination and clear origin. Apply combat separately.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "3b0665d19bda04d1"
+    },
+    "DoRepoExit:493-512": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "FlyAwayB",
+        "FlyAwayR"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Call movement first then test current type and flight counter for M15 or M16. Can write mode on a tombstone.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "761213528c5eef83"
+    },
+    "DoRepoFly:517-541": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "SwarmCntB",
+        "SwarmCntR"
+      ],
+      "writes": [
+        "A",
+        "LifeA",
+        "SwarmCntB",
+        "SwarmCntR",
+        "QueenStorageB",
+        "QueenStorageR"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Mode 16 succeeds on zero random draw with colony swarm below 50. Clear T and Life. Only game type 2 adds one to matching swarm and sometimes one stored queen.",
+      "INFERRED": {
+        "identity": [
+          "aggregated",
+          "destroyed"
+        ],
+        "rule": "Full Game dissolves into SwarmCntB/R. Else retire without count. Neither counter identifies a mate or a future queen."
+      },
+      "mode": 16,
+      "game": 2,
+      "limit": 50,
+      "anchor": "9d6680ca7528cd2f"
+    },
+    "DoRepoLoit:475-488": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "FlyAwayB",
+        "FlyAwayR"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Call movement first then test current type and flight counter for M15 or M16. Can write mode on a tombstone.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "8b1cfa2dfad3ff67"
+    },
+    "DoRestAnt:457-470": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A"
+      ],
+      "writes": [
+        "A"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Hole transfer or possible mode 2.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "222f7c7548233201"
+    },
+    "DoRestB:267-281": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Mode-specific rest or random handling checks nest combat and can reassign the mode.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "a561494bbe500678"
+    },
+    "DoRestR:333-347": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Mode-specific rest or random handling checks nest combat and can reassign the mode.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "8831899c38f4129d"
+    },
+    "DoReturnFoodAnt:912-949": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "MapA"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Hole transfer first, otherwise blocked turn or advance even onto occupied Life.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "66de92b8e3ae7da7"
+    },
+    "DoSimYard:229-244": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "YardCycle",
+        "NodeNum",
+        "ForSaleState"
+      ],
+      "writes": [
+        "YardCycle"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Advance yard cycle then indoor or outdoor boy, bird, cat, conditional dog, rain and colonies.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "43e5c1a72e5e86a1"
+    },
+    "DoSmells:223-250": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "Cycle",
+        "A",
+        "B",
+        "R"
+      ],
+      "writes": [
+        "A",
+        "B",
+        "R"
+      ],
+      "order": "stable-filter",
+      "VERIFIED": "Called every 32 cycles. Low seven bits 0 pack A before census, 32 pack B before holes, 64 census only, 96 pack R before holes.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Apply before yard hazards and list passes."
+      },
+      "period": 128,
+      "pack": {
+        "surface": 0,
+        "black_nest": 32,
+        "red_nest": 96
+      },
+      "anchor": "788349f796df34b8"
+    },
+    "DoSow:109-137": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "sow",
+        "MapA",
+        "LifeA"
+      ],
+      "writes": [
+        "sow",
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Visit 0,1,2. Move on vacant passable cells after turn, restore old underlay before saving next.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "bd3edb84908217cc"
+    },
+    "DoToAlarm:848-903": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Use selected direction or turn at current coordinates. Empty-cell moves rewrite destination and clear origin. Apply combat separately.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "920172d16377745f"
+    },
+    "DoToNestAnt:768-842": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "writes": [
+        "A",
+        "LifeA",
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Hole transfer precedes movement. Food pickup turns 2/6 into 3/7 with M3 S200. Otherwise turns, movement or encounters operate on current slot.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "7cf57f815754c474"
+    },
+    "DoTroph:908-918": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "MoveMyLife to adjacent cell facing donor then EatMyFood(1).",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "d1931cb55ca9c990"
+    },
+    "DrawSimKid:332-385": {
+      "path": "src/ui/yard_window.c",
+      "reads": [
+        "boy"
+      ],
+      "writes": [
+        "boy"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Drawing can clear BoyMessOn when speech expires.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "ca81334fb7dbf078"
+    },
+    "DrawSpider:1285-1397": {
+      "path": "src/ui/edit_view.c",
+      "reads": [
+        "spider"
+      ],
+      "writes": [
+        "spider"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Rendering can update SpidBalloonTicks. No body replacement.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "b4a278c50a27bd67"
+    },
+    "DrawSwarm:733-793": {
+      "path": "src/ui/yard_window.c",
+      "reads": [
+        "SwarmCntB",
+        "SwarmCntR",
+        "QueenStorageB",
+        "QueenStorageR"
+      ],
+      "writes": [
+        "SwarmX",
+        "SwarmY"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Draw loops consume counters and update offsets.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Offsets are presentation slots, never ant identities."
+      },
+      "anchor": "0556bd496bb02a61"
+    },
+    "DropFoodB:392-410": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "writes": [
+        "B",
+        "LifeB",
+        "MapB",
+        "FoodB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Map increments only where possible, total increments regardless, clear load bit when set.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "5f032c3c7ffa03db"
+    },
+    "DropFoodR:437-455": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "writes": [
+        "R",
+        "LifeR",
+        "MapR",
+        "FoodR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Map increments only where possible, total increments regardless, clear load bit when set.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "425292d367e237cf"
+    },
+    "DropMyEgg:984-1035": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "append",
+      "VERIFIED": "Search neighbors then current cell. Successful AddAntToList uses raw MeEggCarried M8. Unless Shift+Alt reset body to worker and payload 253.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied",
+          "created"
+        ],
+        "rule": "Rebind cargo only once. If retained, subsequent copy needs fresh identity. Unusable payload is not evidence of a particular egg."
+      },
+      "anchor": "d29ffc26761af490"
+    },
+    "DropMyFood:822-890": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "MapA",
+        "MapB",
+        "MapR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Successful placement can retain load under Shift+Alt.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep carrier. Repeated placement does not duplicate ant."
+      },
+      "anchor": "6624ebc7798a5fae"
+    },
+    "DropMyObject:1285-1298": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Dispatch types 8, 24/56 and 40/72 to egg, food and rock drop respectively.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "29b13979820c2136"
+    },
+    "DropMyRock:917-979": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "MapA",
+        "MapB",
+        "MapR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Successful placement can retain load under Shift+Alt.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep carrier. Repeated placement does not duplicate ant."
+      },
+      "anchor": "d624fea3c30e0bd1"
+    },
+    "DrownBList:181-198": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "B",
+        "y"
+      ],
+      "writes": [
+        "B"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Reverse row scan assigns M17 to nonzero castes 1..11. No immediate casualty.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "93de6c0b887a99da"
+    },
+    "DrownRList:202-219": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "R",
+        "y"
+      ],
+      "writes": [
+        "R"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Reverse row scan assigns M17 to nonzero castes 1..11. No immediate casualty.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "20f86eb121c651ab"
+    },
+    "EatMyFood:1173-1206": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Update health or feeding state directly or through feeding helpers.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "692fb44ae8222056"
+    },
+    "EditToolsMenu:79-125": {
+      "path": "src/ui/editor_menus.c",
+      "reads": [
+        "Me",
+        "CurGameType"
+      ],
+      "writes": [
+        "Me",
+        "spider"
+      ],
+      "order": "reset",
+      "VERIFIED": "Entering experimental clears markers and sets mode 2. Returning to Quick calls InitYelloAnt.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "destroyed"
+        ],
+        "rule": "Retire abandoned ant. Create a fresh body on return. Apply InitSpider separately if called."
+      },
+      "anchor": "cee0c9dc651baea4"
+    },
+    "EndMigrate:1383-1402": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "YMapPopB"
+      ],
+      "writes": [
+        "YMapPopB"
+      ],
+      "order": "debit-credit",
+      "VERIFIED": "Move half to destination subject to cap 250.",
+      "INFERRED": {
+        "identity": [
+          "aggregated"
+        ],
+        "rule": "Count only. No live transfer inferred from helper."
+      },
+      "anchor": "3aa06c27934322f5"
+    },
+    "EnterNest:553-576": {
+      "path": "src/simulation/yellow_ant.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Clear old marker. x>64 selects red, else black. Old y becomes x, y is 2 for queen else 1. Dig and stamp direction 4.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "95a301a36d100d2d"
+    },
+    "ExchangeLives:639-654": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "arguments"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Call DoLifeExchange before ending transfer mode on success.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Only the inner writes determine binding. Failure does not roll back."
+      },
+      "anchor": "df86e5936b5b21c5"
+    },
+    "ExitHole:225-264": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "arguments",
+        "A",
+        "MapA"
+      ],
+      "writes": [
+        "A",
+        "ListIndexA"
+      ],
+      "order": "write-before-pack",
+      "VERIFIED": "First valid neighbor with MapA below 80. No neighbor returns zero. Write at old bound without Life, retain S for M6 else initialize. At 1000 compact after writing, return success even if still full. Otherwise increment bound.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed",
+          "created"
+        ],
+        "rule": "Below cap bind exiting owner. At cap retire it. If pack made space the promoted byte is stale, allocate fresh only if T nonzero. Never alias the previous tail owner."
+      },
+      "anchor": "f87717a76e4582d5"
+    },
+    "ExitNest:583-637": {
+      "path": "src/simulation/yellow_ant.c",
+      "reads": [
+        "Me",
+        "HoleMapB",
+        "HoleMapR"
+      ],
+      "writes": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Clear marker, resolve or create exit, search neighbors at one or two steps, fallback wraps x. Stamp surface.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "e201705d4b6c4f00"
+    },
+    "ExpAddAnt:367-405": {
+      "path": "src/ui/experiment_tools.c",
+      "reads": [
+        "MapPlane",
+        "MapA",
+        "MapB",
+        "MapR"
+      ],
+      "writes": [
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "append",
+      "VERIFIED": "Random facing worker. Clear surface or nonzero nest row, dig if needed. M2 except foreign nest M7.",
+      "INFERRED": {
+        "identity": [
+          "created"
+        ],
+        "rule": "Allocate only at successful append."
+      },
+      "anchor": "13c33b06fbee9d76"
+    },
+    "ExpDig:241-310": {
+      "path": "src/ui/experiment_tools.c",
+      "reads": [
+        "MapPlane",
+        "LifeB",
+        "LifeR"
+      ],
+      "writes": [
+        "B",
+        "R",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Fill branch conditionally calls ClearLifeB or R before filling along path.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "8b5f0e083628b968"
+    },
+    "ExpKillAnts:482-541": {
+      "path": "src/ui/experiment_tools.c",
+      "reads": [
+        "MapPlane",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "writes": [
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR",
+        "spider",
+        "lions"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Eight exact or scatter trials. Reverse live surface or exact nest lookup. Surface also checks spider and pit.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "693a6ecf7a4cc558"
+    },
+    "FillDirtB:674-695": {
+      "path": "src/ui/experiment_tools.c",
+      "reads": [
+        "MapB"
+      ],
+      "writes": [
+        "LifeB",
+        "MapB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Clear Life after filling terrain. Clears no additional slots.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "e8c85ed873aefd98"
+    },
+    "FillDirtR:707-728": {
+      "path": "src/ui/experiment_tools.c",
+      "reads": [
+        "MapR"
+      ],
+      "writes": [
+        "LifeR",
+        "MapR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Clear Life after filling terrain. Clears no additional slots.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "afccceec891224a2"
+    },
+    "FindAntIndex:258-288": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "A",
+        "B",
+        "R"
+      ],
+      "writes": [
+        "index"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Descending exact coordinate and attribute lookup, planes <=1 select A.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "b2692d68d1e3e677"
+    },
+    "FindEggAt:1099-1121": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "LifeA",
+        "LifeB",
+        "LifeR",
+        "A",
+        "B",
+        "R"
+      ],
+      "writes": [
+        "index"
+      ],
+      "order": "in-place",
+      "VERIFIED": "If visible egg return byte even on failed index lookup. Else reverse masked range 1..7.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "ab1fd39ff5eba8f1"
+    },
+    "FindInAList:136-147": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "A"
+      ],
+      "writes": [
+        "result"
+      ],
+      "order": "descending",
+      "VERIFIED": "Last coordinate match with nonzero T.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Resolve in current storage. A match does not imply ownership of Life."
+      },
+      "anchor": "cc5166344cd55d10"
+    },
+    "FindInBList:151-162": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "B"
+      ],
+      "writes": [
+        "result"
+      ],
+      "order": "descending",
+      "VERIFIED": "Last coordinate match with exact T, including zero.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Resolve in current storage. A match does not imply ownership of Life."
+      },
+      "anchor": "da2baa2b2abeccc9"
+    },
+    "FindInRList:166-177": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "R"
+      ],
+      "writes": [
+        "result"
+      ],
+      "order": "descending",
+      "VERIFIED": "Last coordinate match with exact T, including zero.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Resolve in current storage. A match does not imply ownership of Life."
+      },
+      "anchor": "1774d3aa95158c98"
+    },
+    "FindLifeIndex:222-254": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "A",
+        "B",
+        "R"
+      ],
+      "writes": [
+        "index"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Descending coordinate and masked attribute range lookup.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "0066f6f640ea8ad5"
+    },
+    "FollowBoyDir:996-1016": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "boy",
+        "dog",
+        "cat"
+      ],
+      "writes": [
+        "result"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Compute dog direction for caller.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep dog across inactive steps."
+      },
+      "anchor": "913b4582af1f3823"
+    },
+    "FollowCatDir:1020-1026": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "boy",
+        "dog",
+        "cat"
+      ],
+      "writes": [
+        "result"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Compute dog direction for caller.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep dog across inactive steps."
+      },
+      "anchor": "1240d0b5d68d60bb"
+    },
+    "FootFall:1059-1092": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "LifeA",
+        "A",
+        "Me",
+        "SuserX",
+        "SuserY"
+      ],
+      "writes": [
+        "A",
+        "LifeA",
+        "Me",
+        "spider"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Raster footprint accepts y through 127. Reverse live surface match gets corpse then zero. YellowDeath(5) for yellow. Separate spider test uses user destination and can call death again.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "7bd5822f3aa803e5"
+    },
+    "ForceModeA:272-299": {
+      "path": "src/simulation/strategy.c",
+      "reads": [
+        "A",
+        "Me"
+      ],
+      "writes": [
+        "A",
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Strips caste loads, resets M,S and can encode coarse player position in S. No egg append.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Dispose of brood on unload. No follower pointer."
+      },
+      "anchor": "cd06fd9dcae54087"
+    },
+    "ForceModeB:304-329": {
+      "path": "src/simulation/strategy.c",
+      "reads": [
+        "B",
+        "Me"
+      ],
+      "writes": [
+        "B"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Strips caste loads, resets M,S and can encode coarse player position in S. No egg append.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Dispose of brood on unload. No follower pointer."
+      },
+      "anchor": "a9f9493f4209ca8f"
+    },
+    "GenerateTutorial:443-458": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "tutorial"
+      ],
+      "writes": [
+        "A",
+        "YMapPopB",
+        "YMapPopR"
+      ],
+      "order": "append",
+      "VERIFIED": "Add black then red ants and assign tutorial population bytes.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "aggregated"
+        ],
+        "rule": "Only appended slots are individuals."
+      },
+      "anchor": "bcfdb575e9e1f653"
+    },
+    "GetAntIndex:156-185": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "A",
+        "B",
+        "R"
+      ],
+      "writes": [
+        "result"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Bounded read of five columns including tombstones.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "fea7fc8564b76fd2"
+    },
+    "GetFromAlist:322-342": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "A",
+        "colony"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "erase",
+      "VERIFIED": "Reverse first live colony match calls RemoveFromAList only if i nonzero. Slot zero survives.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "67410554d784fc21"
+    },
+    "GetMowDir:471-491": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "boy"
+      ],
+      "writes": [
+        "boy"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Choose next mower direction or change boy state.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "b07bf1ee41812ad7"
+    },
+    "GetMyBestDir:862-875": {
+      "path": "src/simulation/yellow_ant.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Start detour only on blocked result and sentinel -2. Continued detour decrements countdown.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "5f29db944c8d3353"
+    },
+    "GetMyInitialRandDir:851-857": {
+      "path": "src/simulation/yellow_ant.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Set detour heading, countdown 16 and rotation zero before probing.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "3f0b7518ae40aeb3"
+    },
+    "GetMyNextRandDirs:832-844": {
+      "path": "src/simulation/yellow_ant.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Continue detour or reset countdown to -1 then use direct targeting.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "b220ad38fa9144c3"
+    },
+    "GetMyRandDirs:722-795": {
+      "path": "src/simulation/yellow_ant.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "MeCrazyDir",
+        "MeCrazyRot"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Search neighbors excluding previous site. Update steering direction and rotation through pointers.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "5bee35ae2ac55b0d"
+    },
+    "GetOutB:1068-1097": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "HoleMapB"
+      ],
+      "writes": [
+        "B",
+        "A",
+        "LifeB"
+      ],
+      "order": "suspend-append",
+      "VERIFIED": "On exit attempt save T and zero it, make missing hole, call ExitHole with randomized direction and M,S. Success clears nest Life. Failure restores T with mode zero. Nonexit path can retry movement.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Hold owner during call. On success bind only to a committed append. Restore on failure, retire on false success."
+      },
+      "anchor": "0cdc4e8d7b7ef906"
+    },
+    "GetOutR:951-980": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "HoleMapR"
+      ],
+      "writes": [
+        "R",
+        "A",
+        "LifeR"
+      ],
+      "order": "suspend-append",
+      "VERIFIED": "On exit attempt save T and zero it, make missing hole, call ExitHole with randomized direction and M,S. Success clears nest Life. Failure restores T with mode zero. Nonexit path can retry movement.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Hold owner during call. On success bind only to a committed append. Restore on failure, retire on false success."
+      },
+      "anchor": "39b8faf15a1765b3"
+    },
+    "GetWinner:1181-1214": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "a",
+        "b"
+      ],
+      "writes": [
+        "result",
+        "scores"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Returns an input packed byte using invincibility or combat odds.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Use winning branch, not byte equality when inputs collide. Equal-byte provenance UNKNOWN from snapshot."
+      },
+      "anchor": "e0b29164ae1619f3"
+    },
+    "GiveLesson:110-308": {
+      "path": "src/simulation/tutorial.c",
+      "reads": [
+        "lesson"
+      ],
+      "writes": [
+        "A"
+      ],
+      "order": "append",
+      "VERIFIED": "Specific lesson branches call AddBlackAnts for 10 or 80.",
+      "INFERRED": {
+        "identity": [
+          "created"
+        ],
+        "rule": "Allocate only at actual placement."
+      },
+      "anchor": "54f9456fdb60c606"
+    },
+    "GoInNest:1125-1146": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "HoleMapB",
+        "HoleMapR"
+      ],
+      "writes": [
+        "B",
+        "R",
+        "A",
+        "LifeB",
+        "LifeR",
+        "LifeA"
+      ],
+      "order": "compact-append-tombstone",
+      "VERIFIED": "x<64 chooses B else R. Compact destination only if full, abort if still full. Append at (y,1) with direction 4 and M,S, optionally dig, zero source T then Life.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Transfer a single owner on successful insertion. Nest may immediately move, die or exit in this step."
+      },
+      "split": 64,
+      "row": 1,
+      "anchor": "effe0be642d571b0"
+    },
+    "GstrR:229-258": {
+      "path": "src/simulation/strategy.c",
+      "reads": [
+        "CastePopR",
+        "FlyAwayR"
+      ],
+      "writes": [
+        "FlyAwayR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Idle red flight starts at 200 above 20 reproductives.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "b670042872fa7760"
+    },
+    "InitAntLions:142-153": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "count"
+      ],
+      "writes": [
+        "lions",
+        "LionIndex"
+      ],
+      "order": "reset",
+      "VERIFIED": "Zero traversal and eaten count, attempt up to ten random placements and keep requested count.",
+      "INFERRED": {
+        "identity": [
+          "destroyed",
+          "created"
+        ],
+        "rule": "Retire old pits then bind committed additions only."
+      },
+      "anchor": "b26e8b0f589e58ef"
+    },
+    "InitPillar:356-369": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "TERRAINset"
+      ],
+      "writes": [
+        "pillar",
+        "sow"
+      ],
+      "order": "reset",
+      "VERIFIED": "Zero state, coordinates and six underlay slots. Initialize sow on yard.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "No caterpillar until activation. On house patches preserve all three sow records as dormant. On yard preserve only slot 0."
+      },
+      "anchor": "8114b2e3a636c66c",
+      "sow_terrain": 0
+    },
+    "InitSimVars:202-212": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "session"
+      ],
+      "writes": [
+        "SwarmCntB",
+        "SwarmCntR",
+        "QueenStorageB",
+        "QueenStorageR"
+      ],
+      "order": "reset",
+      "VERIFIED": "Zero flight and stored counts.",
+      "INFERRED": {
+        "identity": [
+          "aggregated"
+        ],
+        "rule": "No named bodies."
+      },
+      "anchor": "4d5e86912f00e6cc"
+    },
+    "InitSimYard:180-222": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "session"
+      ],
+      "writes": [
+        "boy",
+        "dog",
+        "bird",
+        "cat",
+        "foot"
+      ],
+      "order": "reset",
+      "VERIFIED": "Initialize boy, dog, foot and mower state. Disable bird and cat.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "destroyed"
+        ],
+        "rule": "New yard owns one boy and one dog. Foot and mower are projections, not extra creatures."
+      },
+      "anchor": "8b68b92bee583cbf"
+    },
+    "InitSow:85-104": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "MapA"
+      ],
+      "writes": [
+        "sow",
+        "MapA"
+      ],
+      "order": "descending",
+      "VERIFIED": "Place and save underlay for slots 2 then 1. Slot 0 untouched.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "destroyed"
+        ],
+        "rule": "Restart only 2 and 1. Track slot 0 as implicit initial state on first use, preserve across patch resets."
+      },
+      "anchor": "f0732a91f23d3e87"
+    },
+    "InitSpider:36-56": {
+      "path": "src/simulation/spider.c",
+      "reads": [
+        "CurGameType"
+      ],
+      "writes": [
+        "spider",
+        "Starg",
+        "StargLife"
+      ],
+      "order": "reset",
+      "VERIFIED": "Reset position, mode, prey, counters. SpidOn equals one for nonzero game type.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "destroyed"
+        ],
+        "rule": "Retire previous spider on reset. Allocate only when active."
+      },
+      "anchor": "2712585bd572488a"
+    },
+    "InitYelloAnt:543-589": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "CurGameType",
+        "MeNestStarted",
+        "RebornX",
+        "RebornY"
+      ],
+      "writes": [
+        "Me",
+        "LifeA",
+        "LifeB"
+      ],
+      "order": "reset",
+      "VERIFIED": "Reset player health and egg payload. Experiment sets mode 2, otherwise worker at rebirth coordinates or unestablished Full new queen on surface. Reset orders.",
+      "INFERRED": {
+        "identity": [
+          "created"
+        ],
+        "rule": "Create only for active ant control."
+      },
+      "anchor": "71ec10d3a5fb9712"
+    },
+    "IsItHole:1348-1365": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "MapA",
+        "TERRAINset"
+      ],
+      "writes": [
+        "result"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Require valid surface coordinates. Yard checks 80 and house checks 128..143.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Do not identify a surface entrance by its correspondence array alone."
+      },
+      "anchor": "e0871befc1f9b10d"
+    },
+    "KillAntLion:336-351": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "lions",
+        "index"
+      ],
+      "writes": [
+        "lions",
+        "MapA",
+        "LionIndex"
+      ],
+      "order": "erase",
+      "VERIFIED": "Stamp 63, lower positive bound then shift X,Y,T,M,S left. No cursor adjustment. Index from FindInLionList can be -1 on miss.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "cb93bf6559d5bf30"
+    },
+    "KillSomeAnts:59-90": {
+      "path": "src/ui/view_commands.c",
+      "reads": [
+        "A"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "pack-kill-pack",
+      "VERIFIED": "Pack and recount first. Reverse by requested colour, red excludes yellow coordinates, stop after 51 kills. Pack and recount again.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "433c54158fbca023",
+      "quota": 51
+    },
+    "KillSpider:443-448": {
+      "path": "src/simulation/spider.c",
+      "reads": [
+        "spider"
+      ],
+      "writes": [
+        "spider"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Set mode 5, countdown 500 and reset animation without clearing SpidOn.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep dying record until actual disappearance."
+      },
+      "anchor": "46157529cdf1d324"
+    },
+    "KillTailB:635-638": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Clears supplied index and Life directly. Does not search for a tail.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "b4a826ad84bc2fef"
+    },
+    "KillTailR:592-596": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Clears supplied index and Life directly. Does not search for a tail.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "2cce5cbc589929f5"
+    },
+    "LeaveNestB:1045-1061": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "HoleMapB"
+      ],
+      "writes": [
+        "B",
+        "A",
+        "LifeB"
+      ],
+      "order": "suspend-append",
+      "VERIFIED": "On exit attempt save T and zero it, make missing hole, call ExitHole with randomized direction and M,S. Success clears nest Life. Failure restores T with mode zero.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Hold owner during call. On success bind only to a committed append. Restore on failure, retire on false success."
+      },
+      "anchor": "4a640e91cb66eeaa"
+    },
+    "LoadGame:113-162": {
+      "path": "src/ui/save_load.c",
+      "reads": [
+        "file"
+      ],
+      "writes": [
+        "session"
+      ],
+      "order": "replace",
+      "VERIFIED": "Open, preinitialize, read table sequentially. Short read invalidates game without rollback. Success pauses then rebuilds occupancy.",
+      "INFERRED": {
+        "identity": [
+          "destroyed",
+          "created",
+          "same"
+        ],
+        "rule": "Restore shadow checkpoint on a known save branch. Unpaired DOS file loses identity, start new namespace. Never carry the replaced timeline forward."
+      },
+      "anchor": "9f6801797c36e25b"
+    },
+    "LostHeadB:642-661": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB"
+      ],
+      "writes": [
+        "result"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Test expected facing-relative counterpart in Life first then exact list.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Do not change parent on marker alone."
+      },
+      "anchor": "df7e78ff28feff2f"
+    },
+    "LostHeadR:600-619": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR"
+      ],
+      "writes": [
+        "result"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Test expected facing-relative counterpart in Life first then exact list.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Do not change parent on marker alone."
+      },
+      "anchor": "168b9929f9592215"
+    },
+    "LostTailB:665-684": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB"
+      ],
+      "writes": [
+        "result"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Test expected facing-relative counterpart in Life first then exact list.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Do not change parent on marker alone."
+      },
+      "anchor": "0387235443040d57"
+    },
+    "LostTailR:623-642": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR"
+      ],
+      "writes": [
+        "result"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Test expected facing-relative counterpart in Life first then exact list.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Do not change parent on marker alone."
+      },
+      "anchor": "ce8e3ce0efc6bf2a"
+    },
+    "MaintainSwarm:1125-1154": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "SwarmCntB",
+        "SwarmCntR",
+        "QueenStorageB",
+        "QueenStorageR"
+      ],
+      "writes": [
+        "SwarmCntB",
+        "SwarmCntR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Positive counts decay by a quarter or one. Apply queen floor even to zero then cap at 50.",
+      "INFERRED": {
+        "identity": [
+          "aggregated"
+        ],
+        "rule": "No roster or survivor order."
+      },
+      "anchor": "770db9335b106f3b"
+    },
+    "MakeAPill:522-550": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "MapA"
+      ],
+      "writes": [
+        "pillar",
+        "MapA"
+      ],
+      "order": "spawn",
+      "VERIFIED": "Select direction and edge, store underlay then place head.",
+      "INFERRED": {
+        "identity": [
+          "created"
+        ],
+        "rule": "Commit on PillarState activation in caller."
+      },
+      "anchor": "05d48e30da056663"
+    },
+    "MakeBark:1031-1048": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "dog"
+      ],
+      "writes": [
+        "dog"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Admitted bark updates the dog deadline.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "17db2e4315819eee"
+    },
+    "MakeBlkQueen:624-635": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "B"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "append",
+      "VERIFIED": "Dig three cells then append head followed by tail opposite facing, M9. Queen counter increments even if either append failed.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "proxied"
+        ],
+        "rule": "One new owner on head unless transferred founder. Tail is an optional part. Never infer success from count."
+      },
+      "anchor": "e3f4b9179b6bb8e9"
+    },
+    "MakeHousePatch:70-135": {
+      "path": "src/simulation/map_patches.c",
+      "reads": [
+        "TERRAINset"
+      ],
+      "writes": [
+        "lions",
+        "pillar",
+        "sow"
+      ],
+      "order": "reset",
+      "VERIFIED": "Initialize pits then reset pillar during terrain generation.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "destroyed"
+        ],
+        "rule": "Use actual creature initialization, not terrain graphics."
+      },
+      "anchor": "d626281455ff079e"
+    },
+    "MakeNewTailB:618-631": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "append",
+      "VERIFIED": "Append T+8 behind restored head in mode 9 if space.",
+      "INFERRED": {
+        "identity": [
+          "proxied"
+        ],
+        "rule": "Part refers to head. No additional queen."
+      },
+      "anchor": "c6d5efc0cc532b7a"
+    },
+    "MakeNewTailR:575-588": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "append",
+      "VERIFIED": "Append T+8 behind restored head in mode 9 if space.",
+      "INFERRED": {
+        "identity": [
+          "proxied"
+        ],
+        "rule": "Part refers to head. No additional queen."
+      },
+      "anchor": "cca020db68d841ae"
+    },
+    "MakePillFood:587-609": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "pillar",
+        "MapA"
+      ],
+      "writes": [
+        "pillar",
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Manipulate the caterpillar footprint or saved terrain.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Do not count covered cells as other caterpillars."
+      },
+      "anchor": "853e20a83d59add5"
+    },
+    "MakeRedInitiator:23-43": {
+      "path": "src/simulation/red_initiator.c",
+      "reads": [
+        "A",
+        "BpopT"
+      ],
+      "writes": [
+        "A",
+        "RedTask",
+        "RedInitOn"
+      ],
+      "order": "descending",
+      "VERIFIED": "If black total at least 30 rewrite last red T to 176 M19 S0, without restamping Life or checking caste.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Same slot becomes initiator. Discard any overwritten cargo or fight payload. No distinct leader body."
+      },
+      "anchor": "5d4fd503f422b9da",
+      "minimum": 30
+    },
+    "MakeRedQueen:666-677": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "R"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "append",
+      "VERIFIED": "Dig three cells then append head followed by tail opposite facing, M9. Queen counter increments even if either append failed.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "proxied"
+        ],
+        "rule": "One new owner on head unless transferred founder. Tail is an optional part. Never infer success from count."
+      },
+      "anchor": "16b35d4d92dfdd12"
+    },
+    "MakeYardPatch:447-493": {
+      "path": "src/simulation/map_patches.c",
+      "reads": [
+        "TERRAINset"
+      ],
+      "writes": [
+        "lions",
+        "pillar",
+        "sow"
+      ],
+      "order": "reset",
+      "VERIFIED": "Initialize pits then reset pillar during terrain generation.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "destroyed"
+        ],
+        "rule": "Use actual creature initialization, not terrain graphics."
+      },
+      "anchor": "a3a84d49094e85a6"
+    },
+    "MapToYellowAnt:750-771": {
+      "path": "src/ui/map_window.c",
+      "reads": [
+        "modifiers",
+        "event"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "dispatch",
+      "VERIFIED": "Side determined by click half. Modified command selects KillSomeAnts or AddSomeAnts.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "destroyed"
+        ],
+        "rule": "Apply each admitted edit in command order."
+      },
+      "anchor": "50b7480d0b44e244"
+    },
+    "MapToolsMenu:123-177": {
+      "path": "src/ui/minimap.c",
+      "reads": [
+        "Me",
+        "CurGameType"
+      ],
+      "writes": [
+        "Me",
+        "spider"
+      ],
+      "order": "reset",
+      "VERIFIED": "Entering experimental clears markers and sets mode 2. Returning to Quick calls InitYelloAnt.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "destroyed"
+        ],
+        "rule": "Retire abandoned ant. Create a fresh body on return. Apply InitSpider separately if called."
+      },
+      "anchor": "256287ae96c9004c"
+    },
+    "MoveMyLife:576-580": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Clear prior occupancy then call SetMyLife.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "8a34bdf07b9cb26c"
+    },
+    "MoveSpider:108-414": {
+      "path": "src/simulation/spider.c",
+      "reads": [
+        "spider",
+        "Me",
+        "A",
+        "Starg",
+        "StargLife"
+      ],
+      "writes": [
+        "spider",
+        "A",
+        "LifeA",
+        "Me"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Controlled motion may return early. Encirclement starts dying and can call YellowDeath. Pursuit and feeding test raw slot high nibble without active bound check. Feed clears prey Life then T or calls YellowDeath(1). Dying expiry drops food three times, off-map or house tile >144 turns off.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Follow active spider independently of control. Retire only on off. Retire actually addressed live prey. A stale tail write alone owns no prey."
+      },
+      "prey_mask": 240,
+      "anchor": "4cba1c74ea6ff298"
+    },
+    "MoveSpider:160-176": {
+      "path": "src/simulation/spider.c",
+      "reads": [
+        "spider",
+        "CurGameType"
+      ],
+      "writes": [
+        "spider"
+      ],
+      "order": "spawn",
+      "VERIFIED": "Off and nonzero game type can enter on a random edge in mode 1.",
+      "INFERRED": {
+        "identity": [
+          "created"
+        ],
+        "rule": "Fresh spider at activation."
+      },
+      "anchor": "d0b9db8a480bf927"
+    },
+    "MowerFall:1103-1120": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "A",
+        "Me",
+        "spider"
+      ],
+      "writes": [
+        "A",
+        "LifeA",
+        "Me",
+        "spider"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Outside tutorial reverse scan kills on nonzero SRand4. Then independent spider and surface player tests including YellowDeath(6).",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "ebfc02c648407a2e"
+    },
+    "MysteryButton:656-720": {
+      "path": "src/ui/view_commands.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "A",
+        "LifeA"
+      ],
+      "order": "dispatch",
+      "VERIFIED": "Random branch can call same colour AddSomeAnts or KillSomeAnts twice or set spider command mode.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "created",
+          "destroyed"
+        ],
+        "rule": "Re-evaluate capacity and indices between calls."
+      },
+      "anchor": "1ab1b0c949b4def9"
+    },
+    "NewGame:295-354": {
+      "path": "src/startup/game_session.c",
+      "reads": [
+        "scenario"
+      ],
+      "writes": [
+        "session"
+      ],
+      "order": "reset",
+      "VERIFIED": "Successful new scenario resets tools and calls RandYard. Load choice delegates to LoadGame.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "destroyed"
+        ],
+        "rule": "New scenario starts an independent identity scope."
+      },
+      "anchor": "021a8faf6f8b301d"
+    },
+    "PickupMyEgg:1211-1233": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me",
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "writes": [
+        "Me",
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Reset payload to 253 before lookup. Clear matched slot and possibly Life. At health >=10 store byte and caste 1. Hungry player consumes it instead.",
+      "INFERRED": {
+        "identity": [
+          "proxied",
+          "destroyed",
+          "created"
+        ],
+        "rule": "Transfer selected egg to carrier, or retire on consumption. A tile-only pickup without prior binding has unknown provenance. Discard prior overwritten payload."
+      },
+      "anchor": "95e9950c8c93876f"
+    },
+    "PickupMyFood:1239-1280": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me",
+        "MapA",
+        "MapB",
+        "MapR"
+      ],
+      "writes": [
+        "Me",
+        "MapA",
+        "MapB",
+        "MapR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Successful load changes player caste. Food can instead be eaten.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep carrier. Terrain items have no original ant ID."
+      },
+      "anchor": "358ce8af8dacde4a"
+    },
+    "PickupMyObject:1303-1316": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Reject loaded player then try egg, rock, food in order, stopping at first success.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "e6a2b397b52c7c2d"
+    },
+    "PickupMyRock:1040-1094": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me",
+        "MapA",
+        "MapB",
+        "MapR"
+      ],
+      "writes": [
+        "Me",
+        "MapA",
+        "MapB",
+        "MapR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Successful load changes player caste. Food can instead be eaten.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep carrier. Terrain items have no original ant ID."
+      },
+      "anchor": "dd8235c59ad73f73"
+    },
+    "PlaceBlackQueen:594-619": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "MapB",
+        "MapR"
+      ],
+      "writes": [
+        "B",
+        "R"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Choose queen placement and call corresponding queen constructor.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Defer allocation to head append."
+      },
+      "anchor": "21bd5e8c9881d685"
+    },
+    "PlaceEggB:474-481": {
+      "path": "src/simulation/food_water_counts.c",
+      "reads": [
+        "arguments",
+        "ListIndexB"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "append",
+      "VERIFIED": "If below 500 and in bounds dig, append M8 S0 and stamp life.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "proxied"
+        ],
+        "rule": "Use pending brood token for a drop, otherwise create at committed nonzero slot only."
+      },
+      "anchor": "04aeddd39326302d"
+    },
+    "PlaceEggR:486-493": {
+      "path": "src/simulation/food_water_counts.c",
+      "reads": [
+        "arguments",
+        "ListIndexR"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "append",
+      "VERIFIED": "If below 500 and in bounds dig, append M8 S0 and stamp life.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "proxied"
+        ],
+        "rule": "Use pending brood token for a drop, otherwise create at committed nonzero slot only."
+      },
+      "anchor": "3b24678f3444597e"
+    },
+    "PlaceQueenInYard:532-638": {
+      "path": "src/ui/view_commands.c",
+      "reads": [
+        "QueenStorageB",
+        "YMapPopB"
+      ],
+      "writes": [
+        "QueenStorageB",
+        "YMapPopB"
+      ],
+      "order": "debit-credit",
+      "VERIFIED": "Accepted placement decrements stock then increments black population byte.",
+      "INFERRED": {
+        "identity": [
+          "aggregated"
+        ],
+        "rule": "No named swarm member survives."
+      },
+      "anchor": "e66bdc5501d74463"
+    },
+    "PlaceRedQueen:640-661": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "MapB",
+        "MapR"
+      ],
+      "writes": [
+        "B",
+        "R"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Choose queen placement and call corresponding queen constructor.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Defer allocation to head append."
+      },
+      "anchor": "e72b0bad99b9746e"
+    },
+    "ProcYardEvent:88-145": {
+      "path": "src/ui/yard_window.c",
+      "reads": [
+        "Me",
+        "CastePopB"
+      ],
+      "writes": [
+        "FlyAwayB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Full Game mating with positive adjusted male plus new queen census sets 200. Player male or new queen subtracted.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "bb14b332c84b9a8a"
+    },
+    "QueenMoveB:581-612": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "After successful head motion clear expected old tail Life, reverse exact lookup, move found part to old head and turn it.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Link tail by actual lookup, not by adjacent indices. Distinct collisions remain ambiguous."
+      },
+      "anchor": "0dfaffb8ae07c5fa"
+    },
+    "QueenMoveR:540-571": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "After successful head motion clear expected old tail Life, reverse exact lookup, move found part to old head and turn it.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Link tail by actual lookup, not by adjacent indices. Distinct collisions remain ambiguous."
+      },
+      "anchor": "3bbbb0193ab0a3f9"
+    },
+    "RaidInB:224-245": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "writes": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Steal nest food, set M3 and bit 3, or try directions and restamp.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "7655df1c9998977b"
+    },
+    "RaidInR:264-284": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "writes": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Steal nest food, set M3 and bit 3, or try directions and restamp.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "cd07446180eeeef1"
+    },
+    "RaidOutB:250-263": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Try exit direction then random fallback, restamp on failed attempts.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "5734ffe0964c9e97"
+    },
+    "RaidOutR:315-328": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Try exit direction then random fallback, restamp on failed attempts.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "aae9aa126aeedb62"
+    },
+    "RandWorld:221-379": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "seed",
+        "blackSize",
+        "redSize"
+      ],
+      "writes": [
+        "LifeA",
+        "LifeB",
+        "LifeR",
+        "A",
+        "B",
+        "R",
+        "Me",
+        "spider",
+        "lions",
+        "pillar",
+        "sow"
+      ],
+      "order": "rebuild",
+      "VERIFIED": "Initialize spider and map creatures. Increase each size by floor(size/4). Clear Life. Random black then red LifeA placements can miss. BuildAntListA, clear B then R, reset queen counters, place red then black queens if populated, initialize Me, reset cycle, census.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "proxied",
+          "destroyed"
+        ],
+        "rule": "Allocate fresh seed tokens on successful placements, bind by surface rebuild order. No linkage to prior occupants of this patch."
+      },
+      "anchor": "9ade28ea1389c51c"
+    },
+    "RandYard:384-438": {
+      "path": "src/simulation/world_generation.c",
+      "reads": [
+        "CurGameType"
+      ],
+      "writes": [
+        "session"
+      ],
+      "order": "reset",
+      "VERIFIED": "Clear arrays, init yard actors, reset time, generate seeds. Full starts black size 0 otherwise 1, red 1.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "destroyed"
+        ],
+        "rule": "Retire previous session before generation."
+      },
+      "anchor": "8679f7c4b339f196"
+    },
+    "Recruit:333-375": {
+      "path": "src/simulation/strategy.c",
+      "reads": [
+        "A",
+        "B",
+        "count"
+      ],
+      "writes": [
+        "A",
+        "B"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Reverse A then B. Black live caste 2/6 outside mode 6 takes M6 S0 until quota.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Follower is a mode on this body. Never bind to a leader slot."
+      },
+      "anchor": "24623fb52a9a5819"
+    },
+    "RecruitRed:428-455": {
+      "path": "src/simulation/strategy.c",
+      "reads": [
+        "A",
+        "count"
+      ],
+      "writes": [
+        "A"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Reverse red workers and soldiers excluding modes 19 and 6. Write M6 S0 to quota.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "1a7f659015c02db8"
+    },
+    "RemoveFromAList:117-132": {
+      "path": "src/simulation/ant_lists.c",
+      "reads": [
+        "A",
+        "index"
+      ],
+      "writes": [
+        "LifeA",
+        "A",
+        "ListIndexA"
+      ],
+      "order": "erase",
+      "VERIFIED": "Clear Life then decrement bound if positive. BlockMove following X,Y,M,T,S down one including zeros. No slot fixups.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire index then move all later owner cells left one. Clear final owner only."
+      },
+      "anchor": "8a0a7e873863fa46"
+    },
+    "ReplacePillarMap:510-518": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "pillar",
+        "MapA"
+      ],
+      "writes": [
+        "pillar",
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Manipulate the caterpillar footprint or saved terrain.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Do not count covered cells as other caterpillars."
+      },
+      "anchor": "c534b85f49e77589"
+    },
+    "Reproduce:1339-1365": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "x",
+        "y",
+        "colony"
+      ],
+      "writes": [
+        "YMapPopB",
+        "YMapPopR"
+      ],
+      "order": "increment",
+      "VERIFIED": "Clamp random destination, skip same site else increment selected byte.",
+      "INFERRED": {
+        "identity": [
+          "aggregated"
+        ],
+        "rule": "No local queen transfer even if it hits active patch."
+      },
+      "anchor": "55b598d831aad541"
+    },
+    "ResetYellowVars:320-336": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "arguments"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Reset position, goal and movement counters, command and movement flag. No target index rewrite.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "e5a7b5b7955f57d3"
+    },
+    "SaveGame:170-229": {
+      "path": "src/ui/save_load.c",
+      "reads": [
+        "save_record_table"
+      ],
+      "writes": [
+        "file"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Serialize table in order, test write result against -1.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Checkpoint owners, parts, proxies, counters and allocator alongside native state. Save alone keeps current owners."
+      },
+      "anchor": "6a784198908bcbb5"
+    },
+    "SendBoyMsg:250-257": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "message"
+      ],
+      "writes": [
+        "boy"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Set message deadline, flag and text offset.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "a893afaee13e088b"
+    },
+    "SetAlarmDropState:930-949": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "MeDropAlarm"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Enable only for controlled ant at surface, or disable.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "65489ac43e48d709"
+    },
+    "SetAntIndex:189-217": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "arguments",
+        "ListIndexA",
+        "ListIndexB",
+        "ListIndexR"
+      ],
+      "writes": [
+        "A",
+        "B",
+        "R"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Reject outside active bound, else replace all five bytes. No Life repair.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied",
+          "destroyed"
+        ],
+        "rule": "Zero removes binding into caller custody or retires it. Nonzero direction edit retains owner."
+      },
+      "anchor": "d178e935ab5e83f0"
+    },
+    "SetAntLion:317-320": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "lions"
+      ],
+      "writes": [
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Stamp pit phase from record. No ownership change.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "e50c5cab7c285409"
+    },
+    "SetGoalsY:342-358": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "arguments"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Normalize yard to surface, set coordinates and reset detour. Nest rows below two clamp target x to 1..62.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "27c70b50df8d6a94"
+    },
+    "SetLife:361-386": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "writes": [
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Update occupancy without editing list slots.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Life alone does not grant another owner. Preserve distinct hidden bodies."
+      },
+      "anchor": "44d3f1bde815e045"
+    },
+    "SetMyHealth:1152-1168": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Update health or feeding state directly or through feeding helpers.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "27424fa79ec24733"
+    },
+    "SetMyLife:557-571": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me",
+        "arguments"
+      ],
+      "writes": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Valid placement stamps Life and queen tail for type 96. Nonzero updates Me coordinates, type, plane and direction.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Player owns mode 0 body. Markers 255 and queen 254 are views of one body."
+      },
+      "anchor": "fe4d04d829ad9fc6"
+    },
+    "SetQueenTail:548-552": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "writes": [
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Update occupancy without editing list slots.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Life alone does not grant another owner. Preserve distinct hidden bodies."
+      },
+      "anchor": "b4a28dd541b58c21"
+    },
+    "SimBird:786-848": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "bird",
+        "SwarmCntB",
+        "SwarmCntR",
+        "QueenStorageB",
+        "QueenStorageR"
+      ],
+      "writes": [
+        "bird",
+        "SwarmCntB",
+        "SwarmCntR",
+        "QueenStorageB",
+        "QueenStorageR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Inactive timer can spawn at edge. Active motion can leave bounds or reach goal and subtract ceiling eighths from positive counts then turn away.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "same",
+          "destroyed",
+          "aggregated"
+        ],
+        "rule": "Track one visit. No individual can be recovered from prey counts."
+      },
+      "anchor": "7e10e15b55ec137f",
+      "divisor": 8
+    },
+    "SimCat:863-938": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "cat",
+        "dog",
+        "boy"
+      ],
+      "writes": [
+        "cat"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Timer starts walking. Sit and chase states stay active. End of chase clears CatOn.",
+      "INFERRED": {
+        "identity": [
+          "created",
+          "same",
+          "destroyed"
+        ],
+        "rule": "Track active visit only. Same animal on return UNKNOWN."
+      },
+      "anchor": "697a6170c1271b3d"
+    },
+    "SimColonies:1180-1310": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "BpopT",
+        "RpopT",
+        "CurYardPnt",
+        "YMapPopB",
+        "YMapPopR"
+      ],
+      "writes": [
+        "YMapPopB",
+        "YMapPopR",
+        "QueenStorageB",
+        "QueenStorageR"
+      ],
+      "order": "x-then-y",
+      "VERIFIED": "Each 32 yard cycles maintain swarm then mirror masked capped totals on active patch. Skip active in neighbor simulation. Remote cells grow, compete, vanish or reproduce. Red extinction at x=11 can change loop y and seed row zero. Delayed reproduction spends stored queens even on failed spread.",
+      "INFERRED": {
+        "identity": [
+          "aggregated"
+        ],
+        "rule": "Count updates never consume live local owners or designate individuals at destination."
+      },
+      "period": 32,
+      "anchor": "b42acf941486963a",
+      "limit": 250,
+      "mask": 1023
+    },
+    "SimDog:951-991": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "boy",
+        "dog",
+        "cat"
+      ],
+      "writes": [
+        "dog"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Yard motion or direction update.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep dog across inactive steps."
+      },
+      "anchor": "e686193f71f9be1d"
+    },
+    "SimEggA:402-416": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Restamp then random expiry clears T and Life. No hatch.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "e488977ef9e467b8"
+    },
+    "SimEggB:423-456": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "Cycle"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Mask 31 for BpopT<=2 else 127. On cycle gate increment age. At low nibble 8 MakeMe selects hatch or manual failure zeros T. Restamp Life and T, zero S even off gate.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Hatch continues egg in its slot. Only zero loses the owner."
+      },
+      "ages": [
+        1,
+        7
+      ],
+      "periods": [
+        32,
+        128
+      ],
+      "anchor": "c0f41339c00a18da"
+    },
+    "SimEggR:460-485": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "Cycle"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Mask 31 for RpopT==1 else 127. On cycle gate increment age. At low nibble 8 strategic table selects red hatch. Restamp Life and T, zero S even off gate.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Hatch continues egg in its slot. Only zero loses the owner."
+      },
+      "ages": [
+        1,
+        7
+      ],
+      "periods": [
+        32,
+        128
+      ],
+      "anchor": "26e0d71c6932b5d1"
+    },
+    "SimKidInside:562-768": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "boy",
+        "LifeA",
+        "A",
+        "Me"
+      ],
+      "writes": [
+        "boy",
+        "foot",
+        "A",
+        "LifeA",
+        "Me",
+        "spider"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Indoor script updates actor. Spray path calls FootFall then samples surface coordinates, clearing reverse live matches after corpse writes. Can kill spider or call YellowDeath(9).",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Keep actor. Retire each actual sample casualty."
+      },
+      "anchor": "758b5170d8afa1a6"
+    },
+    "SimKidOutside:291-466": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "boy",
+        "CurYardPnt",
+        "YMapPopB",
+        "YMapPopR"
+      ],
+      "writes": [
+        "boy",
+        "foot",
+        "YMapPopB",
+        "YMapPopR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Outside movement projects foot on current patch then FootFall before optional MowerFall. Remote mowing subtracts floor(count/4) per colour.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "aggregated"
+        ],
+        "rule": "Boy remains through movement and mowing. Remote populations have counts only."
+      },
+      "anchor": "9c0c838e76d2479b"
+    },
+    "SimQueenA:420-436": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "LifeA"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "Restamp. A tail with lost head clears Life and T. No laying.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "fbf27efa238c6bb8"
+    },
+    "SimQueenB:478-512": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "HealthB",
+        "LifeB"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Head random health check can clear it. Successful QueenMove returns early. Otherwise LostTail can clear head. Tail restamps then checks LostHead only with positive queen count.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Head owns individual, orphan tail may persist as a part with no live parent. Life or exact list match can satisfy adjacency."
+      },
+      "anchor": "e06366e0b35f0a04"
+    },
+    "SimQueenB:513-525": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "HealthB",
+        "Cycle"
+      ],
+      "writes": [
+        "B",
+        "LastBlackEgg"
+      ],
+      "order": "append",
+      "VERIFIED": "In bounds behind tail store last site. Every 16 cycles on health draw call PlaceEggB with 1 then debit food even if append rejected.",
+      "INFERRED": {
+        "identity": [
+          "created"
+        ],
+        "rule": "Allocate separate egg only after successful append. Counter and last site do not prove a birth."
+      },
+      "period": 16,
+      "anchor": "761ce695f494090c"
+    },
+    "SimQueenR:491-523": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "HealthR",
+        "LifeR"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Head random health check can clear it. Successful QueenMove returns early. Otherwise LostTail can clear head. Tail restamps then checks LostHead only with positive queen count.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Head owns individual, orphan tail may persist as a part with no live parent. Life or exact list match can satisfy adjacency."
+      },
+      "anchor": "b537dd2575eab665"
+    },
+    "SimQueenR:524-535": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "HealthR",
+        "Cycle"
+      ],
+      "writes": [
+        "R",
+        "LastRedEgg"
+      ],
+      "order": "append",
+      "VERIFIED": "In bounds behind tail store last site. Every 16 cycles on health draw call PlaceEggR with 129 then debit food even if append rejected.",
+      "INFERRED": {
+        "identity": [
+          "created"
+        ],
+        "rule": "Allocate separate egg only after successful append. Counter and last site do not prove a birth."
+      },
+      "period": 16,
+      "anchor": "f4a60db66d1d48c4"
+    },
+    "SpecialXfer:730-783": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "YMapPopB"
+      ],
+      "writes": [
+        "YMapPopB",
+        "CurYardPnt"
+      ],
+      "order": "reset",
+      "VERIFIED": "Zero current black count before waiting for populated selection and calling XferPatch.",
+      "INFERRED": {
+        "identity": [
+          "aggregated",
+          "destroyed"
+        ],
+        "rule": "No replacement owner until regeneration."
+      },
+      "anchor": "f1e6e0d3c2bc599d"
+    },
+    "SpiderScan:513-546": {
+      "path": "src/simulation/spider.c",
+      "reads": [
+        "spider",
+        "LifeA",
+        "A"
+      ],
+      "writes": [
+        "LifeA",
+        "A"
+      ],
+      "order": "tombstone",
+      "VERIFIED": "First exact ray lookup can clear both Life and T then write corpse. DOS has no dying guard here.",
+      "INFERRED": {
+        "identity": [
+          "destroyed"
+        ],
+        "rule": "Retire the actual affected owner, including dependent cargo without a separate release. A part or marker alone owns no individual."
+      },
+      "anchor": "1f8aa117c13d63c7"
+    },
+    "StartFightA:1151-1169": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "A",
+        "LifeA"
+      ],
+      "writes": [
+        "A",
+        "LifeA"
+      ],
+      "order": "tombstone-rewrite",
+      "VERIFIED": "Save attacker then zero T and old Life before reverse live lookup at destination. On hit put winner colony plus 112 in target, M10 S=winner. Miss loses attacker.",
+      "INFERRED": {
+        "identity": [
+          "proxied",
+          "destroyed"
+        ],
+        "rule": "Winner alone occupies target proxy. Retire loser immediately. Repeated fights can overwrite a previous proxy and lose its payload. A subsequent empty payload is a proxy without recoverable winning type. Do not fabricate a second owner."
+      },
+      "anchor": "beebf004d0668a70"
+    },
+    "StartMigrate:1372-1380": {
+      "path": "src/simulation/yard.c",
+      "reads": [
+        "YMapPopB"
+      ],
+      "writes": [
+        "MigrateX",
+        "MigrateY"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Select source coordinates. Invalid x can still be read.",
+      "INFERRED": {
+        "identity": [
+          "aggregated"
+        ],
+        "rule": "No migration until EndMigrate. No caller assumed."
+      },
+      "anchor": "30a42f610bb2a442"
+    },
+    "StayInR:289-310": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "writes": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Steal nest food, set M3 and bit 3, or try directions and restamp.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "b24e09d706f5ef2f"
+    },
+    "StorePillarMap:498-506": {
+      "path": "src/simulation/yard_creatures.c",
+      "reads": [
+        "pillar",
+        "MapA"
+      ],
+      "writes": [
+        "pillar",
+        "MapA"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Manipulate the caterpillar footprint or saved terrain.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Do not count covered cells as other caterpillars."
+      },
+      "anchor": "eb3ec82a85e98d96"
+    },
+    "TallyModePop:270-286": {
+      "path": "src/simulation/surface_ants.c",
+      "reads": [
+        "TemBModePop",
+        "TemRModePop"
+      ],
+      "writes": [
+        "ModePopB",
+        "ModePopR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Tally mode groups then call MakeRedInitiator when red mode 19 count is zero.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "0ce2db872a6008c3"
+    },
+    "TryMoveDirB:694-725": {
+      "path": "src/simulation/black_nest.c",
+      "reads": [
+        "B",
+        "LifeB",
+        "MapB"
+      ],
+      "writes": [
+        "B",
+        "LifeB"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Check bounds and terrain. Above top row calls GetOut. Otherwise rewrite Life, coordinates and direction at Tindex. Other occupants can be obscured.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "d6f34b36376362a1"
+    },
+    "TryMoveDirR:647-672": {
+      "path": "src/simulation/red_nest.c",
+      "reads": [
+        "R",
+        "LifeR",
+        "MapR"
+      ],
+      "writes": [
+        "R",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Check bounds and terrain. Above top row calls GetOut. Otherwise rewrite Life, coordinates and direction at Tindex. Other occupants can be obscured.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "691e50c55cd20ef2"
+    },
+    "TryMyDropOrLift:1488-1518": {
+      "path": "src/simulation/life_tiles.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Loaded attempts drop. Failed pickup can dig and enter. Successful pickup turns and applies pending meal.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "374e0df33cafd2b2"
+    },
+    "UnRecruit:380-424": {
+      "path": "src/simulation/strategy.c",
+      "reads": [
+        "A",
+        "B",
+        "R",
+        "TemBModePop"
+      ],
+      "writes": [
+        "A",
+        "B",
+        "R"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Reverse A,B,R. Budget is half temporary recruits or temporary recruits plus 100. Black mode 6 becomes 0, or 7 in R. S retained.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "6c1f6cd1fc2e1c40"
+    },
+    "UnRecruitRed:459-471": {
+      "path": "src/simulation/strategy.c",
+      "reads": [
+        "A"
+      ],
+      "writes": [
+        "A"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Reverse red M6 to M0. No S repair.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "7c307a65a46e1a58"
+    },
+    "XferPatch:469-506": {
+      "path": "src/ui/view_commands.c",
+      "reads": [
+        "YMapPopB",
+        "YMapPopR",
+        "YMapSeeds",
+        "Me"
+      ],
+      "writes": [
+        "CurYardPnt",
+        "A",
+        "B",
+        "R",
+        "Me",
+        "spider",
+        "pillar",
+        "lions",
+        "sow",
+        "SwarmCntB",
+        "SwarmCntR",
+        "QueenStorageB",
+        "QueenStorageR"
+      ],
+      "order": "reset",
+      "VERIFIED": "After guards select destination, clear queen and swarm counts, set nest started, call RandWorld with seed[y][x] and populations[x][y]. No final outgoing census.",
+      "INFERRED": {
+        "identity": [
+          "aggregated",
+          "destroyed",
+          "created"
+        ],
+        "rule": "Retire local identities including Me. Only last YMapPopB/R summaries can remain and they can be stale. No one-to-one debit. Preserve yard actors."
+      },
+      "anchor": "f55bc4f254fcb34d"
+    },
+    "YardArea:972-993": {
+      "path": "src/ui/yard_window.c",
+      "reads": [
+        "event"
+      ],
+      "writes": [
+        "YMapPnt"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Select patch, double click calls XferPatch.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Selection alone does not switch owner namespaces."
+      },
+      "anchor": "df0c60eb66a8a191"
+    },
+    "YellowBirth:392-480": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "Me",
+        "arguments"
+      ],
+      "writes": [
+        "Me",
+        "LifeA",
+        "LifeB",
+        "LifeR",
+        "B",
+        "R"
+      ],
+      "order": "conditional-append",
+      "VERIFIED": "Mode 0 ages MeEgg 1..7 then stamps requested caste. Other mode stamps Me as queen and animates separate Life-only egg, appends queen head and tail, sets new Me worker.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied",
+          "created"
+        ],
+        "rule": "Mode 0 preserves selected brood. Founding transfers founder ID to committed head and allocates one child on egg tile then moves it into Me. No additional birth for the tail."
+      },
+      "anchor": "1304080c5c33a3fc"
+    },
+    "YellowCommand:1039-1107": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Queen conversion calls YellowBirth only in black nest y>=3. Recruit, release and spider orders delegate or toggle command state.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "25c1e2a1d537be38"
+    },
+    "YellowCommandKey:957-1026": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "spider"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Dispatch by key and control mode. Stop resets player motion or sets spider destination to current location and SMode zero.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep the current owner. Apply called operations separately."
+      },
+      "anchor": "faa4eee360124bd1"
+    },
+    "YellowDeath:535-624": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "release",
+      "VERIFIED": "Try cargo drop first for loaded mode 0, normalize on failure. Cause-specific animation and counters, clear player marker for mode 0, release followers and alarm.",
+      "INFERRED": {
+        "identity": [
+          "destroyed",
+          "proxied"
+        ],
+        "rule": "End old controlled ant and unplaced payload. Spider lifetime follows its own state."
+      },
+      "anchor": "962d4bc409d79e5f"
+    },
+    "YellowDeath:625-710": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "B",
+        "A",
+        "R",
+        "Me"
+      ],
+      "writes": [
+        "Me",
+        "B",
+        "A",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "descending-inclusive",
+      "VERIFIED": "Search from bound through 0 for B type 1..7 then B,A,R type 8..103. Zero chosen T and Life. Egg uses YellowBirth(0), adult reuses type with MeDir and resets orders. Missing can end game or SpecialXfer. Experimental fallthrough can read unset life. Adult transfer does not copy slot S to MeEggCarried.",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "proxied",
+          "created"
+        ],
+        "rule": "Use selected live owner, never deceased ID. Inclusive stale slot has no owner so materialization needs fresh ID. Experimental undefined input UNKNOWN. Adult cargo provenance can be lost. Terminal Me fields may remain."
+      },
+      "search": [
+        "black_nest",
+        "surface",
+        "red_nest"
+      ],
+      "anchor": "ee4252df4b9f8492"
+    },
+    "YellowFight:489-529": {
+      "path": "src/simulation/yellow_ant.c",
+      "reads": [
+        "Me",
+        "A",
+        "B",
+        "R"
+      ],
+      "writes": [
+        "Me",
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "order": "conditional-tombstone",
+      "VERIFIED": "Clear occupancy, compare winner with MeType, animate. Player win restamps, optionally records corpse, zeroes opponent and resets matching command 3. Loss restores opponent Life then YellowDeath(0).",
+      "INFERRED": {
+        "identity": [
+          "same",
+          "destroyed"
+        ],
+        "rule": "Use actual compare branch. Apply replacement separately."
+      },
+      "anchor": "5c91277d2cc15b54"
+    },
+    "processEdit:81-174": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "Me",
+        "A",
+        "B",
+        "R",
+        "LifeA",
+        "LifeB",
+        "LifeR"
+      ],
+      "writes": [
+        "Me"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Exact click lookup saves raw index, type, plane, coordinates and command 3 or 4 then sets goals.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "3120a16c368efd97"
+    },
+    "processSpider:263-302": {
+      "path": "src/ui/yellow_commands.c",
+      "reads": [
+        "Me",
+        "A"
+      ],
+      "writes": [
+        "Starg",
+        "StargLife",
+        "SMode"
+      ],
+      "order": "in-place",
+      "VERIFIED": "Order saves prey slot or resets target. Uses surface coordinates.",
+      "INFERRED": {
+        "identity": [
+          "same"
+        ],
+        "rule": "Keep owner and position in sequence. Apply any called operation at its call site."
+      },
+      "anchor": "3eccecefb103247f"
+    }
+  }
+}

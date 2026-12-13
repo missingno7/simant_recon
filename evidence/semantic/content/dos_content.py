@@ -29,7 +29,9 @@ def check(doc):
         indices = row["indices"]
         equal(name + " extent", len(indices), math.prod(row["shape"]))
         width = row["width"]
-        expected = b.words(*indices) if width == 2 else bytes(indices)
+        if width == 1 and any(not -128 <= i <= 255 for i in indices):
+            raise ValueError(f"{name} outside byte range")
+        expected = b.words(*indices) if width == 2 else bytes(i + 256 if i < 0 else i for i in indices)
         equal(name, vm.read(at, len(expected)), expected)
         count += len(indices)
 
@@ -245,8 +247,60 @@ def check(doc):
             calls += 1
     terrain = check_terrain(doc, b, machine, address)
     sprites = check_sprites(doc, b, machine, word, address, ds)
+    phases = check_phases(items, b, machine, address, word, byte)
     cards = check_cards(doc, b, machine("DisplayCard"))
-    return dict(original=exe.sha256, table_entries=count, calls=calls, terrain=terrain, sprites=sprites, cards=cards)
+    return dict(original=exe.sha256, table_entries=count, calls=calls, terrain=terrain, sprites=sprites,
+                phases=phases, cards=cards)
+
+
+def check_phases(items, b, machine, address, word, byte):
+    """Test animation clocks at the simulation boundary, independent of redraws."""
+    calls = 0
+    brood = items["life.nest"]["mapping"]["brood"]
+    for colony in "BR":
+        vm = machine("SimEgg" + colony)
+        age = 3 + (128 if colony == "R" else 0)
+        for pop in (1, 2, 3):
+            mask = brood["fastMask" if pop == 1 or (pop == 2 and colony == "B") else "mask"]
+            for cycle in (31, 32, 63, 64, 127, 128):
+                writes = [word(colony+"popT", pop), word("Tindex", 0), word("Cycle", cycle),
+                          byte(colony+"listT", age), word("SillySoundsOptionStorage", 0)]
+                vm.run(b.Case("age", writes=writes, args=[0, 0], return_kind="void"))
+                equal("brood phase", vm.read(address("Life"+colony), 1)[0], age + (cycle & mask == 0))
+                calls += 1
+    vm = machine("SimDog")
+    callbacks = {"SRand1": b.Callback(1, lambda vm, args: 1)}
+    for heading, seq in enumerate(items["yard.dog"]["mapping"]["byDirection"]):
+        for cycle in range(4):
+            writes = [word("DogDir", heading), word("YardCycle", cycle), word("DogTurnCnt", 3),
+                      word("DogX", 270), word("DogY", 130)]
+            vm.run(b.Case("dog", writes=writes, callbacks=callbacks, return_kind="void"))
+            equal("dog phase", vm.word(address("DogFrame")), seq[cycle % len(seq)])
+            calls += 1
+    vm = machine("SimBird")
+    bird = items["yard.bird"]["mapping"]
+    for state in (1, 2):
+        frame = bird["enter"]
+        for expected in bird["repeat"]:
+            writes = [word("BirdOn", state), word("BirdFrame", frame), word("BirdGoalX", 300),
+                      word("BirdX", 50), word("BirdY", 90)]
+            vm.run(b.Case("bird", writes=writes, return_kind="void"))
+            equal("bird phase", vm.word(address("BirdFrame")), expected)
+            frame = expected
+            calls += 1
+    vm = machine("SimCat")
+    cat = items["yard.cat"]["mapping"]
+    for direction, walk in cat["walking"].items():
+        for state, seq in ((1, walk), (2, cat["state2"]), (3, dict(enter=20, repeat=cat["state3"][1:]))):
+            frames = [seq["enter"]] + seq["repeat"] * (1 if state == 3 else 2)
+            for i, current in enumerate(frames[:-1]):
+                writes = [word("CatOn", state), word("CatDir", int(direction)), word("CatFrame", current),
+                          word("CatCycle", i), word("CatX", 300), word("MapMode", 1)]
+                vm.run(b.Case("cat", writes=writes, return_kind="void",
+                              callbacks={"SRand16": b.Callback(0, lambda vm, args: 1)}))
+                equal("cat phase", vm.word(address("CatFrame")), frames[i+1])
+                calls += 1
+    return calls
 
 
 def check_terrain(doc, b, machine, address):
@@ -261,7 +315,8 @@ def check_terrain(doc, b, machine, address):
     calls = 1
     vm = machine("MakeHousePatch")
     ops = {op.split("(")[0] for steps in house["byPatch"].values() for op in steps}
-    callbacks = {fn: b.Callback(5 if fn.startswith("Fill") else 0, lambda vm, args: None)
+    callbacks = {fn: b.Callback(5 if fn.startswith("Fill") else 2 if fn in ("MakePenny", "MakeClip") else 0,
+                                lambda vm, args: None)
                  for fn in ops | {"InitPillar", "InitAntLions"}}
     for n in range(38):
         vm.run(b.Case(f"patch {n}", args=[n], writes=[(address("TERRAINset"), b.words(1))],
@@ -269,8 +324,25 @@ def check_terrain(doc, b, machine, address):
         actual = [r["name"] + (f'({r["args"][4]})' if r["name"].startswith("Fill") else "")
                   for r in vm.trace if r["name"] in ops]
         equal(f"patch {n}", actual, house["byPatch"].get(str(n), house["byPatch"]["default"]))
+        arguments = house["argumentsByPatch"]
+        equal(f"patch {n} coordinates", [r["args"] for r in vm.trace if r["name"] in ops],
+              arguments.get(str(n), arguments["default"]))
         calls += 1
     data = doc["items"]["terrain.yard"]["mapping"]
+    vm = machine("CanBeHouseHole")
+    for value in range(256):
+        result = vm.run(b.Case("hole", args=[value]))
+        equal("house hole", result["return"], house["holeTiles"].get(str(value), 0))
+        calls += 1
+    vm = machine("ConnectWall")
+    centre = address("MapA") + 10 * 64 + 10
+    for mask, tile in enumerate(doc["items"]["terrain.yard.objects"]["mapping"]["wallByMask"]):
+        writes = [(centre, bytes([96]))]
+        for bit, offset in enumerate((-1, 64, 1, -64)):
+            writes.append((centre+offset, bytes([103 if mask & (1 << bit) else 95])))
+        vm.run(b.Case("wall", args=[10, 10], writes=writes, return_kind="void"))
+        equal("wall mask", vm.read(centre, 1)[0], tile)
+        calls += 1
     ids = data["nestRoles"]
     for colony in ("B", "R"):
         vm = machine("SmoothEdges" + colony)
@@ -320,6 +392,7 @@ def check_sprites(doc, b, machine, word, address, ds):
                 setup.extend((word(prefix + "X", 100), word(prefix + "Y", 100)))
                 cases = [([word(prefix + "Frame", r["frame"])], r) for r in items["yard." + name]["records"]]
             elif name == "mower":
+                setup.extend((word("BoyX", 0), word("BoyY", 0)))
                 mower = items["yard.mower"]
                 active = mower["mapping"]["activeBoyHere"]
                 cases = []
@@ -335,31 +408,83 @@ def check_sprites(doc, b, machine, word, address, ds):
                 draws.clear()
                 vm.run(b.Case(entry, writes=setup + writes, callbacks=callbacks, return_kind="void"))
                 equal(entry + " picture", [draw[2] for draw in draws], [r["id"]] if r else [])
-                if prefix and name != "bird":
-                    x, y = (offsets[i] + 100 for i in r["anchorIndices"]) if "anchorIndices" in r else (100, 100)
+                if r:
+                    x, y = r["offset"]
+                    if prefix:
+                        x, y = x + 100, y + 100
                     expected = ((x >> 1) + 5, (y >> 1) + 6) if width == 320 else (x, y)
-                    equal(f'{entry} anchor {r["frame"]}', draws[0][:2], expected)
+                    if name == "for_sale" and width == 320:
+                        expected = (90, 99)
+                    equal(f'{entry} anchor {r["frame"]}', draws[0][:2], tuple(v & 65535 for v in expected))
                 calls += 1
     for entry in ("DrawMapFoot", "DrawMapSpider"):
         vm = machine(entry)
-        callbacks = {"win_DrawBitMap": b.Callback(0, lambda vm, args: draws.append(args[0]), register_args=("bx",))}
+        callbacks = {"win_DrawBitMap": b.Callback(0, lambda vm, args: draws.append(args),
+                                                   register_args=("ax", "dx", "bx"))}
         for width in (320, 640):
-            setup = [word("gfx_screen_width_pixels", width), (address("lastMapMapBuf"), bytes(4))]
+            setup = [word("gfx_screen_width_pixels", width), (address("lastMapMapBuf"), bytes(4)),
+                     (address("map_viewport_rect"), b.words(10, 20, 300, 180)),
+                     word("FootX", 9), word("FootY", 11), word("MowX", 4), word("MowY", 7)]
+
+            def at(name, frame, x, y):
+                record = items["map." + name]["records"][frame]
+                dx, dy = record["offset"]
+                scale = 2 if width == 320 else 4
+                return [10 + x*scale + dx, 20 + y*scale + dy, record["id"]]
+
             for i in range(24 if entry == "DrawMapFoot" else 8):
                 draws.clear()
                 if entry == "DrawMapFoot":
                     state, heading = divmod(i, 4)
                     args, writes = [], [word("FootHere", 1), word("BoyHere", state), word("BoyDir", heading)]
-                    expected = [items["map.foot"]["records"][heading]["id"]]
+                    expected = [at("foot", heading, 9, 11)]
                     if state in (3, 4):
-                        expected.append(items["map.mower"]["records"][heading & 1]["id"])
+                        expected.append(at("mower", heading & 1, 4, 7))
                 else:
-                    args, writes = [10, 10, i], []
-                    expected = [items["map.spider"]["records"][i]["id"]]
+                    args, writes = [13, 14, i], []
+                    expected = [at("spider", i, 13, 14)]
                 vm.run(b.Case(entry, args=args, writes=setup + writes, callbacks=callbacks, return_kind="void"))
                 equal(entry, draws, expected)
                 calls += 1
-    return calls
+    # A nonzero viewport and alternating extrema separate x and y. Check
+    # both the number of admitted drops and which RNG range each uses.
+    draws.clear()
+    rain = items["yard.rain"]
+    m = rain["mapping"]
+    bounds = []
+
+    def roll(vm, args):
+        bounds.append(args[0])
+        return args[0]-1 if (len(bounds)-1) % 4 in (1, 2) else 0
+
+    setup = [word("gfx_screen_width_pixels", 640), (address("map_viewport_rect"), b.words(10, 20, 600, 300))]
+    callbacks = {"hanim_AddAnimObject": b.Callback(6, lambda vm, args: draws.append(args[2:])),
+                 "SRand1": b.Callback(1, roll)}
+    vm = machine("DrawRain")
+    vm.run(b.Case("rain", writes=setup + [(address("yard_rain_anim_indices"), b.words(*([-1]*15)))],
+                  callbacks=callbacks, return_kind="void"))
+    equal("rain rolls", bounds, [m[k][1]-m[k][0]+1 for k in ("x", "y")] * m["count"])
+    equal("rain placement", draws, [[10+m["x"][i%2], 20+m["y"][1-i%2], rain["records"][0]["id"], m["priority"]]
+                                    for i in range(m["count"])])
+    draws.clear()
+    bounds.clear()
+    vm = machine("DrawSwarm")
+    writes = [word("MapMode", 0), (address("CurYardPnt"), b.words(5, 6))]
+    expected = []
+    for colour, suffix, stock in (("black", "B", 2), ("red", "R", 3)):
+        swarm = items[f"yard.{colour}_swarm"]
+        m = swarm["mapping"]
+        writes.extend([word("SwarmCnt"+suffix, 4), word("QueenStorage"+suffix, stock),
+                       (address(f"yard_{colour}_swarm_anim_indices"), b.words(*([-1]*17))),
+                       (address("SwarmX"+suffix), bytes(16)), (address("SwarmY"+suffix), bytes(16))])
+        x, y = [m["patchOrigin"][a] + 5*m["stepX"][a] + 6*m["stepY"][a] for a in range(2)]
+        for i in range(stock):
+            delta = 1 if len(expected) % 2 else -1
+            expected.append([10+x+delta, 20+y-delta, swarm["records"][0]["id"], 65535])
+    vm.run(b.Case("swarm", writes=setup + writes, callbacks=callbacks, return_kind="void"))
+    equal("swarm rolls", bounds, [3, 3]*len(expected))
+    equal("swarm placement", draws, expected)
+    return calls + 2
 
 
 def check_cards(doc, b, vm):

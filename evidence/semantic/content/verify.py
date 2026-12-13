@@ -75,6 +75,8 @@ def citation(ref):
 
 def check(doc):
     records = d.records()
+    for ref in doc["artwork"]["consumers"]:
+        citation(ref)
     used, skipped, controls = set(), set(), set()
     packed = {}
     linked = []

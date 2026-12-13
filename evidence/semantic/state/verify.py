@@ -3,9 +3,11 @@
 Optional --capture DIR --step N also checks the actual v1 export against
 the census and validates the portable document. --report build/... writes
 the generated class, reader and omission joins without any captured bytes.
+--suite DIR checks occupancy, carrier, pursuit and transfer witnesses in logical-v2 captures.
 """
 import argparse
 import ast
+import hashlib
 from collections import Counter
 from functools import cache
 import json
@@ -60,10 +62,34 @@ def contracts(registry):
     return len(seen)
 
 
-def extent_ids(rows):
+def check_death_sites(registry, graph):
+    """Keep distinct source continuations even when MSC merges the far calls."""
+    contract = next(item for item in registry["objects"] if item["id"] == "death-continuation")
+    cited = {(path, line) for path, line, text in contract["reads"] if text.startswith("YellowDeath(")}
+    functions = {row["id"]: row for row in graph["functions"]}
+    death = next(key for key, row in functions.items() if row["name"] == "YellowDeath")
+    callers = [edge for edge in graph["edges"] if edge["target"] == death and edge["kind"] == "call"]
+    sites = {(functions[edge["source"]]["source"], line)
+             for edge in callers for line in edge["evidence"]["source"]}
+    require(len(callers) == 8 and len(cited) == 12 and sites == cited, "YellowDeath continuations")
+
+
+def check_absences(registry, rows, saved):
+    """A missing SaveRec name alone cannot exclude an overlapping record."""
+    views = {row["id"]: row for row in rows}
+    for item in registry["objects"]:
+        for name in item.get("absent_from_save", []):
+            require(name in views, "Unknown unsaved global " + name)
+            row = views[name]
+            require(not checkpoint.save_coverage(row["image_relative"], row["length"], saved),
+                    "SaveRec overlaps " + name)
+
+
+def extent_ids(rows, registry):
     """Derive the full-frame view universe without requiring a capture in git."""
     binding = decode.bind_image().binding
     saved = tuple(checkpoint.saved_spans(binding, 0))
+    check_absences(registry, rows, saved)
     ids = {"save:" + name for name, _, _ in saved}
     ids.update("live:" + f.symbol for f in decode.LIFE)
     ids.update("runtime:" + name for name in binding.runtime)
@@ -231,7 +257,8 @@ def validate_views(doc, classes, registry):
 def verify(registry, capture_dir=None, step=None):
     count = contracts(registry)
     graph, rows = checkpoint.inventory()
-    ids = extent_ids(rows)
+    check_death_sites(registry, graph)
+    ids = extent_ids(rows, registry)
     require(len(rows) == len({row["id"] for row in rows}) == len(graph["data"]), "Global coverage")
     classes = portable.classify(rows, [{"id": name} for name in ids], registry)
     require(classes.keys() == ids, "Stale private record")
@@ -261,15 +288,88 @@ def verify(registry, capture_dir=None, step=None):
     return dict(summary=summary, classes=classes, global_citations=readers, omissions=results)
 
 
+def original_frames(suite, case, steps):
+    """Stream the entire pinned file, decoding only the requested post-step frames."""
+    pin = read(EVIDENCE / "scheduling/logical-results.json")[case]
+    directory = suite / case
+    require(read(directory / "receipt.json")["target"] == "original", "Wrong lane " + case)
+    digest = hashlib.sha256()
+    frames = {}
+    with (directory / "snapshots.jsonl").open("rb") as stream:
+        for step, line in enumerate(stream, 1):
+            digest.update(line)
+            if step in steps:
+                frame = json.loads(line)
+                require(frame["phase"] == "after_step" and frame["tick"] == step, "Wrong step")
+                frames[step] = frame
+    require(digest.hexdigest() == pin["snapshots_sha256"] and frames.keys() == set(steps),
+            "Stale or incomplete capture " + case)
+    return frames
+
+
+def check_witnesses(suite):
+    pursuit = original_frames(suite, "full-founding-flight", {580, 581, 582})
+    for step, mode, target in ((580, 2, 7), (581, 2, 7), (582, 0, -2)):
+        spider = pursuit[step]["creatures"]["spider"]
+        slots = pursuit[step]["ants"]["surface"]
+        require((spider["mode"], spider["target"], spider["target_life"]) == (mode, target, 39)
+                and len(slots) == 11, "Spider pursuit at step " + str(step))
+        if step == 580:
+            require((slots[7]["colony"], slots[7]["caste"], slots[7]["direction"]) ==
+                    ("black", 4, "N"), "Live prey")
+        else:
+            require(slots[7] is None, "Expected tombstone")
+    relocation = original_frames(suite, "full-relocation", {44, 45})
+    for step, patch, old_population, cycle in ((44, [11, 8], 1, 44), (45, [8, 6], 0, 0)):
+        frame = relocation[step]
+        yard = frame["yard"]
+        require(yard["active_patch"] == patch and yard["viewed_patch"] == [8, 6]
+                and yard["black_populations"][11][8] == old_population
+                and yard["black_populations"][8][6] == 7 and frame["game"]["patch_transfer"] == 0
+                and frame["clocks"]["cycle"] == cycle and frame["clocks"]["game_time"] == step,
+                "Transfer latch at step " + str(step))
+    frames = original_frames(suite, "brood-carry", {91, 92, 93, 95, 96, 97, 137})
+    for plane, step, x, y, color in (("red_nest", 92, 40, 11, "red"),
+                                      ("black_nest", 96, 35, 9, "black")):
+        for tick in (step - 1, step, step + 1):
+            frame = frames[tick]
+            life = frame["world"]["life"][plane]
+            before = tick < step
+            direction = "E" if before else "W"
+            for slot, col in enumerate((x + int(before), x + int(not before))):
+                ant = frame["ants"][plane][slot]
+                require((ant["x"], ant["y"], ant["caste"], ant["colony"], ant["mode"],
+                         ant["direction"]) == (col, y, 12 + slot, color, 9, direction),
+                        f"Queen slot {plane} {tick} {slot}")
+                packed = (128 if color == "red" else 0) | ((12 + slot) << 3) | snapshot.DIRECTIONS.index(direction)
+                expected = 0 if tick == step and slot == 0 else packed
+                require(life[col][y] == expected, f"Queen occupancy {plane} {tick} {slot}")
+            require(frame["player"]["caste"] != 12 and
+                    (frame["player"]["x"], frame["player"]["y"]) != (x, y), "Player overlay")
+    ant = frames[137]["ants"]["surface"][2]
+    require((ant["x"], ant["y"], ant["caste"], ant["mode"]) == (121, 31, 8, 14)
+            and frames[137]["world"]["life"]["surface"][121][31] == 0, "Surface occupancy")
+    for tick, frame in original_frames(suite, "colony-starvation", {259, 260}).items():
+        carrier = frame["ants"]["black_nest"][3]
+        require((carrier["x"], carrier["y"], carrier["colony"], carrier["caste"],
+                 carrier["direction"], carrier["mode"]) == (35, 9, "black", 1, "N", 1)
+                and frame["world"]["life"]["black_nest"][35][9] == 8
+                and carrier["scratch"]["value"] == (7 if tick == 259 else 15), "Carrier phase")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--step", type=int)
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--suite", type=Path)
     args = parser.parse_args()
     if (args.capture is None) != (args.step is None):
         parser.error("--capture and --step must be used together")
     result = verify(read(portable.REGISTRY), args.capture, args.step)
+    if args.suite:
+        check_witnesses(args.suite)
+        print("PASS: original pursuit, relocation, queen reversals, surface occupancy and carrier phase")
     if args.report:
         out = capture.run.observation_path(args.report)
         out.parent.mkdir(parents=True, exist_ok=True)

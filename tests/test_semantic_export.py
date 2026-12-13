@@ -339,6 +339,12 @@ class SemanticExport(unittest.TestCase):
         self.assertEqual(items["terrain.house"]["records"][0]["id"], 9)
         self.assertEqual(items["life.surface"]["mapping"]["compact"], 14)
         self.assertEqual(items["life.nest"]["mapping"]["emsBase"], 18)
+        self.assertEqual(doc["artwork"]["version"], 1)
+        self.assertEqual(items["life.nest"]["mapping"]["byCaste"]["ANT_CASTE_SOLDIER_WITH_FOOD"]["tiles"],
+                         list(range(56, 64)))
+        self.assertEqual(items["yard.rain"]["mapping"]["count"], 14)
+        self.assertEqual(items["yard.bird"]["records"][1]["offset"], [-9, -1])
+        self.assertEqual(items["spider.live"]["mapping"]["legPaths"]["shape"], [8, 8, 8, 3, 2])
         self.assertEqual(items["window.map"]["objects"][2]["symbol"], "OBJ_MAP_VIEWPORT")
         self.assertEqual(items["info.start"]["records"][0]["id"], 128)
         self.assertTrue(any(r["database"] == "SHARED" and r["kind"] == 9 and r["id"] == 1001
