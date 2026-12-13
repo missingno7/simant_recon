@@ -1,0 +1,51 @@
+{
+  "profile": "logical-v2",
+  "description": "Seed 139 equivalent. Type QEEN twice from (64,32) and let the black nest populate slot 96. Follow the affected worker through compaction until its record clears at step 621.",
+  "steps": 624,
+  "seeds": {
+    "S": 37304,
+    "R": 1442853007,
+    "startup_ticks": [
+      3926618255,
+      3071713412,
+      1472571889
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "after_step": 0,
+      "speed": "ultra"
+    },
+    {
+      "command": "open",
+      "after_step": 0,
+      "window": "map"
+    },
+    {
+      "command": "cheat",
+      "after_step": 16,
+      "name": "add_ants",
+      "color": "black"
+    },
+    {
+      "command": "cheat",
+      "after_step": 19,
+      "name": "create_red_queen"
+    },
+    {
+      "command": "cheat",
+      "after_step": 58,
+      "name": "open_black_nest"
+    },
+    {
+      "command": "cheat",
+      "after_step": 94,
+      "name": "create_red_queen"
+    }
+  ]
+}

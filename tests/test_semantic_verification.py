@@ -112,6 +112,45 @@ class StatisticsTests(unittest.TestCase):
 
 
 class InvariantTests(unittest.TestCase):
+    def test_surface_spill_requires_the_addressed_slot_axis_and_byte(self):
+        for col, y, caste, direction, slot, axis, value in (
+                (65, 32, 13, "E", 96, "x", 234), (64, 1, 12, "E", 1, "x", 226),
+                (79, 53, 12, "E", 12, "y", 226), (64, 3, 13, "W", 3, "x", 238)):
+            queen = dict(colony="red", mode=9, caste=caste, direction=direction, x=col, y=y)
+            deposits = invariants.surface_deposits({"red_nest": [None, queen]})
+            self.assertEqual(deposits, {(slot, axis, value)})
+            ant = dict(x=22, y=26)
+            ant[axis] = value
+            self.assertTrue(invariants.live_position("surface", ant, slot, deposits))
+            self.assertFalse(invariants.live_position("surface", ant, slot+1, deposits))
+            for other in (value-1, float(value), 256):
+                self.assertFalse(invariants.live_position("surface", {**ant, axis: other}, slot, deposits))
+            self.assertFalse(invariants.live_position("surface", dict(x=value, y=value), slot, deposits))
+
+    def test_spill_can_move_after_compaction_but_cannot_jump_or_change_colour(self):
+        a = row()
+        a["clocks"]["cycle"] = 127
+        for side in a["score"].values():
+            side["ants_eaten"] = 0
+        worker = dict(plane="surface", colony="black", x=234, y=17, caste=2, mode=2)
+        a["ants"]["surface"] = [None, worker]
+        a["ants"]["red_nest"] = [dict(plane="red_nest", colony="red", mode=9, caste=13,
+                                       direction="E", x=64, y=1)]
+        b = copy.deepcopy(a)
+        b.update(tick=2, clocks=dict(game_time=2, cycle=128))
+        def failures(**changes):
+            b["ants"]["surface"] = [{**worker, "x": 233, "y": 16, **changes}]
+            return invariants.report([a, b])["checks"]["live_position"]["violations"]
+        self.assertEqual(failures(), 0)
+        self.assertEqual(failures(x=232), 1)
+        self.assertEqual(failures(colony="red"), 1)
+        b["clocks"]["cycle"] = 129
+        self.assertEqual(failures(), 1)
+        b["score"]["black"]["ants_eaten"] += 1
+        self.assertEqual(failures(), 0)
+        b["clocks"]["game_time"] = 3
+        self.assertEqual(failures(), 1)
+
     def test_only_queen_spills_extend_nest_columns(self):
         for color in ("black", "red"):
             nest = color + "_nest"

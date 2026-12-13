@@ -1,0 +1,81 @@
+{
+  "profile": "logical-v2",
+  "description": "Seed 464 equivalent. Exchange at (62,1) and return to Experimental before QEEN. Follow the live red worker in slot 1 through (226,29) in mode 4. The compacted worker walks back into range at step 816.",
+  "steps": 818,
+  "seeds": {
+    "S": 53577,
+    "R": 4291162464,
+    "startup_ticks": [
+      1615928087,
+      3126996327,
+      474193590
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "after_step": 0,
+      "speed": "ultra"
+    },
+    {
+      "command": "open",
+      "after_step": 0,
+      "window": "map"
+    },
+    {
+      "command": "cheat",
+      "after_step": 1,
+      "name": "add_ants",
+      "color": "red"
+    },
+    {
+      "command": "center_tile",
+      "after_step": 2,
+      "x": 64,
+      "y": 8
+    },
+    {
+      "command": "tool",
+      "after_step": 2,
+      "tool": "ant",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 2,
+      "x": 62,
+      "y": 1
+    },
+    {
+      "command": "switch_tools",
+      "after_step": 2,
+      "window": "edit",
+      "experimental": false
+    },
+    {
+      "command": "exchange_begin_or_cancel",
+      "after_step": 2
+    },
+    {
+      "command": "exchange",
+      "after_step": 2,
+      "x": 62,
+      "y": 1
+    },
+    {
+      "command": "switch_tools",
+      "after_step": 2,
+      "window": "edit",
+      "experimental": true
+    },
+    {
+      "command": "cheat",
+      "after_step": 2,
+      "name": "create_red_queen"
+    }
+  ]
+}

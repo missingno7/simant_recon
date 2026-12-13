@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .compare import differences, field_name, observations, sequence
-from .snapshot import PLANES
+from .snapshot import DIRECTIONS, PLANES
 from .verification import CONTROLLED, INPUTS, describe as verification
 
 ANT = "evidence/semantic/ant-model/fields.json"
@@ -41,13 +41,66 @@ def integer(value, low, high):
     return type(value) is int and low <= value <= high
 
 
-def live_position(plane, ant):
+def surface_deposits(ants):
+    """Possible same-snapshot queen bytes, keyed by surface slot and axis.
+
+    LifeB precedes LifeR, then AlistX and AlistY (1001 bytes apiece).
+    Only red segments can deposit a byte above the surface X limit.
+    """
+    deposits = set()
+    for queen in ants["red_nest"]:
+        if (queen is None or queen["mode"] != 9 or queen["caste"] not in (12, 13)
+                or queen["x"] < 64 or not live_position("red_nest", queen)):
+            continue
+        axis, slot = divmod(64 * (queen["x"] - 64) + queen["y"], 1001)
+        if axis < 2:
+            value = 128 + 8 * queen["caste"] + DIRECTIONS.index(queen["direction"])
+            deposits.add((slot, "xy"[axis], value))
+    return deposits
+
+
+def eaten(snapshot):
+    return sum(snapshot["score"][side]["ants_eaten"] for side in ("black", "red"))
+
+
+def surface_exceptions(snapshot, previous=None):
+    """Follow a witnessed spill one surface turn, including CompactListA.
+
+    Previous holds only validated out-of-range slots and their live ranks.
+    No identity is inferred across loads, arbitrary shuffles or skipped turns.
+    """
+    allowed = surface_deposits(snapshot["ants"])
+    clock = snapshot["clocks"]
+    if not previous or clock["game_time"] != previous[0] + 1:
+        return allowed
+    slots = snapshot["ants"]["surface"]
+    # DoAntLions can call RemoveFromAList before surface dispatch. The
+    # counter delta bounds possible left shifts, it doesn't prove a kill.
+    shifts = max(0, eaten(snapshot) - previous[1])
+    for i, rank, old in previous[2]:
+        start = rank if clock["cycle"] & 127 == 0 else i
+        for j in range(start, max(-1, start - shifts - 1), -1):
+            if j >= len(slots) or not slots[j] or slots[j]["colony"] != old["colony"]:
+                continue
+            ant = slots[j]
+            if all(integer(ant[k], 0, 255) and
+                   ((ant[k] - old[k]) % 256 in (0, 1, 255) or (j, k, ant[k]) in allowed)
+                   for k in "xy"):
+                for k, limit in (("x", 127), ("y", 63)):
+                    if old[k] > limit:
+                        allowed.add((j, k, ant[k]))
+    return allowed
+
+
+def live_position(plane, ant, slot=None, deposits=()):
     """Check list coordinates, including CheatKeys.queen-right-edge."""
     x = ant["x"]
+    if plane == "surface":
+        return all(integer(ant[k], 0, limit) or
+                   (integer(ant[k], limit + 1, 255) and (slot, k, ant[k]) in deposits)
+                   for k, limit in (("x", 127), ("y", 63)))
     if not integer(ant["y"], 0, 63):
         return False
-    if plane == "surface":
-        return integer(x, 0, 127)
     if integer(x, 0, 63):
         return True
     # The cheat accepts even surface coordinates. A head starts at p+2
@@ -73,19 +126,26 @@ def census(snapshot):
             for colony, table in counts.items()}
 
 
-def check(snapshot):
+def check(snapshot, *, previous=None, carry=None):
     """Emit every applicable assertion, including checks whose scope is a hypothesis."""
     expected_caste = census(snapshot)
+    deposits = surface_exceptions(snapshot, previous)
     for plane in PLANES:
         width = 128 if plane == "surface" else 64
         slots = snapshot["ants"][plane]
         yield "list_extent", plane, len(slots) <= LIMITS[plane], len(slots)
+        rank = 0
         for i, ant in enumerate(slots):
             if ant is None:
                 continue
             path = f"ants.{plane}[{i}]"
             coordinate = [ant["x"], ant["y"]]
-            yield "live_position", path, live_position(plane, ant), coordinate
+            valid = live_position(plane, ant, i, deposits)
+            yield "live_position", path, valid, coordinate
+            if (carry is not None and plane == "surface" and valid
+                    and (ant["x"] > 127 or ant["y"] > 63)):
+                carry.append((i, rank, ant))
+            rank += 1
             live = (ant["colony"] != "black" or ant["caste"] != 0 or bool(ant["egg_age"])
                     or bool(ant["fight_frame"]))
             yield "tombstone_projection", path, live and ant["plane"] == plane, ant
@@ -148,9 +208,12 @@ def report(rows, saved=None, *, inputs=(CONTROLLED,)):
                 violations[name] += 1
                 first.setdefault(name, {"tick": tick, "field": location, "actual": actual})
 
+    previous = None
     for row in observations(rows):
         total += 1
-        add(check(row), row["tick"])
+        carry = []
+        add(check(row, previous=previous, carry=carry), row["tick"])
+        previous = (row["clocks"]["game_time"], eaten(row), carry) if carry else None
         if saved is not None:
             add(roundtrip(saved, row), row["tick"])
     if not total:

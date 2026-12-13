@@ -1,0 +1,81 @@
+{
+  "profile": "logical-v2",
+  "description": "Seed 1287 equivalent. Exchange at (77,53) and type QEEN in Experimental. Follow the black soldier in slot 12 through (22,226) and the next compaction. The displaced soldier wraps Y from 255 to zero at step 199.",
+  "steps": 202,
+  "seeds": {
+    "S": 12345,
+    "R": 2774132318,
+    "startup_ticks": [
+      2,
+      3,
+      6
+    ]
+  },
+  "commands": [
+    {
+      "command": "new_game",
+      "game": "experimental"
+    },
+    {
+      "command": "speed",
+      "after_step": 0,
+      "speed": "ultra"
+    },
+    {
+      "command": "open",
+      "after_step": 0,
+      "window": "map"
+    },
+    {
+      "command": "cheat",
+      "after_step": 0,
+      "name": "add_ants",
+      "color": "black"
+    },
+    {
+      "command": "center_tile",
+      "after_step": 1,
+      "x": 79,
+      "y": 56
+    },
+    {
+      "command": "tool",
+      "after_step": 1,
+      "tool": "ant",
+      "subtype": 0
+    },
+    {
+      "command": "experiment",
+      "after_step": 1,
+      "x": 77,
+      "y": 53
+    },
+    {
+      "command": "switch_tools",
+      "after_step": 1,
+      "window": "edit",
+      "experimental": false
+    },
+    {
+      "command": "exchange_begin_or_cancel",
+      "after_step": 1
+    },
+    {
+      "command": "exchange",
+      "after_step": 1,
+      "x": 77,
+      "y": 53
+    },
+    {
+      "command": "switch_tools",
+      "after_step": 1,
+      "window": "edit",
+      "experimental": true
+    },
+    {
+      "command": "cheat",
+      "after_step": 1,
+      "name": "create_red_queen"
+    }
+  ]
+}

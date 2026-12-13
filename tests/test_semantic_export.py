@@ -111,8 +111,28 @@ class SemanticExport(unittest.TestCase):
                 lines = (ROOT / ref["file"]).read_text(encoding="latin1").splitlines()
                 self.assertIn(ref["anchor"], lines[ref["line"] - 1], ref)
 
+    def test_live_surface_turns_on_original(self):
+        run = subprocess.run([sys.executable, "evidence/semantic/world-model/queen_live.py"],
+                             cwd=ROOT, capture_output=True, text=True, timeout=120)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
     def test_queen_spills_and_selector_verdicts(self):
         cases = {e["id"]: e for e in self.topics["contracts"]["edge_cases"]}
+        live = cases["DoAntSimA.queen-live-slot"]
+        self.assertEqual(live["verdict"], "reachable")
+        self.assertEqual(cases["DoAntSimA.queen-machine-bytes"]["verdict"], "excluded")
+        spills = {w["base"]: w["ranges"] for w in live["byte_windows"]}
+        for base, offset, target, index in (
+                ("MapA", 64*234+26, "MapR", 2714), ("LifeA", 64*226+29, "LifeR", 2205),
+                ("LifeA", 64*22+226, "LifeA", 1634), ("LifeA", 64*256+27, "AlistX", 27),
+                ("PherMapA", 3643, "PherMapF", 1595), ("PherMapBN", 3749, "PherMapBT", 1701),
+                ("PherMapBT", 3757, "PherMapRN", 1709), ("PherMapRN", 2048, None, None),
+                ("PherMapRN", 3630, "PherMapRT", 1581), ("PherMapRN", 3937, "YMapSeeds", 0),
+                ("PherMapRT", 2610, None, None), ("PherMapRT", 2623, None, None),
+                ("PherMapRT", 3623, "save_record_table", 999)):
+            self.assertEqual([(r["global_id"], r["byte_index"] + offset - r["first"] if r["global_id"] else None)
+                              for r in spills[base] if r["first"] <= offset <= r["last"]],
+                             [(target, index)], (base, offset))
         self.assertEqual(cases["main.yard-stamp"]["verdict"], "reachable")
         self.assertEqual(cases["GetSM.invalid-scent"]["verdict"], "excluded")
         self.assertEqual(cases["MagnifyMenu.yard-plane"]["verdict"], "reachable")

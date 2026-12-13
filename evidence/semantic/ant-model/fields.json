@@ -174,7 +174,7 @@
     {
       "meaning": "surface list horizontal tile coordinate, indexed by list slot; not an ant identity.",
       "units": "tiles",
-      "valid_range": "Normally 0..127. CheatKeys.queen-right-edge can overwrite even inactive slots through LifeR, including 226 and 234 for a red queen.",
+      "valid_range": "Normally 0..127. CheatKeys.queen-right-edge writes through LifeR into active or inactive slots. A displaced ant can retain an out-of-range byte after compaction. See DoAntSimA.queen-live-slot.",
       "sentinels": {},
       "initialization_and_lifetime": "Initialized to zero in maps_lists.c. AddAntToAList writes all five fields then increments count. Compaction copies live records and leaves tail residue; SaveRec saves 1000 of 1001 storage slots. ClrArrays clears T/M/S through saved extent, not X/Y or extra slot. Load restores saved bytes and reconstructs Life maps; no stable identity survives compaction.",
       "citations": [
@@ -681,7 +681,7 @@
     {
       "meaning": "surface list vertical tile coordinate, indexed by list slot.",
       "units": "tiles",
-      "valid_range": "0..63",
+      "valid_range": "Normally 0..63. LifeR spills beyond AlistX into AlistY. A displaced ant can walk through 255 and wrap to zero. See DoAntSimA.queen-live-slot.",
       "sentinels": {},
       "initialization_and_lifetime": "Initialized to zero in maps_lists.c. AddAntToAList writes all five fields then increments count. Compaction copies live records and leaves tail residue; SaveRec saves 1000 of 1001 storage slots. ClrArrays clears T/M/S through saved extent, not X/Y or extra slot. Load restores saved bytes and reconstructs Life maps; no stable identity survives compaction.",
       "citations": [

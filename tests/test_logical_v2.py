@@ -240,6 +240,48 @@ class CaptureChecks:
             self.assertIn(f"{step} fn:{name}", lines)
 
 
+@unittest.skipUnless((HANDOFF / "queen-live-tail/snapshots.jsonl").is_file(), "requires queen live captures")
+class QueenLiveTest(CaptureChecks, unittest.TestCase):
+    def test_tail_rewrites_x_but_leaves_the_move_and_scent_in_other_grids(self):
+        case = "queen-live-tail"
+        self.hits(case, 19, "CheatKeys")
+        before, hit, moved, compact, again, last, gone = self.samples(case, 123, 124, 125, 128, 256, 620, 621)
+        self.assertEqual(len(before["ants"]["surface"]), 96)
+        self.assertEqual([(a["x"], a["y"]) for a in hit["ants"]["red_nest"] if a and a["x"] >= 64],
+                         [(66, 32), (65, 32)] * 2)
+        self.assertEqual([(r["ants"]["surface"][i]["x"], r["ants"]["surface"][i]["y"])
+                          for r, i in [(hit, 96), (moved, 96), (compact, 29), (again, 1), (last, 1)]],
+                         [(234, 17), (234, 17), (233, 16), (233, 13), (234, 8)])
+        self.assertEqual([(r["world"]["life"]["red_nest"][41][17],
+                           r["world"]["pheromones"]["surface"]["black_trail"][52][8])
+                          for r in (hit, moved)], [(0, 0), (22, 119)])
+        self.assertEqual([(r["world"]["life"]["red_nest"][42][8],
+                           r["world"]["life"]["red_nest"][41][9])
+                          for r in (last, gone)], [(22, 133), (0, 133)])
+        self.assertIsNone(gone["ants"]["surface"][1])
+
+    def test_homing_worker_walks_back_into_range(self):
+        case = "queen-live-homing"
+        self.hits(case, 2, "CheatKeys")
+        hit, turn, shifted, edge, valid = self.samples(case, 47, 48, 512, 815, 816)
+        ant = hit["ants"]["surface"][1]
+        self.assertEqual((ant["x"], ant["y"], ant["mode"], ant["direction"]), (226, 29, 4, "S"))
+        self.assertEqual([r["world"]["life"]["red_nest"][34][29] for r in (hit, turn)], [148, 147])
+        self.assertEqual([a["mode"] for a in shifted["ants"]["surface"][:2]], [4, 2])
+        self.assertEqual([r["ants"]["surface"][0]["x"] for r in (shifted, edge, valid)], [226, 128, 127])
+
+    def test_row_wrap_follows_the_untruncated_life_store(self):
+        case = "queen-live-row"
+        self.hits(case, 1, "CheatKeys")
+        hit, turn, shifted, edge, wrap = self.samples(case, 52, 53, 128, 198, 199)
+        ant = hit["ants"]["surface"][12]
+        self.assertEqual((ant["x"], ant["y"], ant["mode"], ant["direction"]), (22, 226, 2, "SE"))
+        self.assertEqual([r["world"]["life"]["surface"][25][34] for r in (hit, turn)], [0, 52])
+        self.assertEqual([r["ants"]["surface"][4]["y"] for r in (shifted, edge, wrap)], [226, 255, 0])
+        self.assertEqual(wrap["ants"]["surface"][4]["x"], 48)
+        self.assertEqual([wrap["world"]["life"]["surface"][x][0] for x in (48, 52)], [0, 52])
+
+
 @unittest.skipUnless((HANDOFF / "load-yard-over-map/schedule.json").is_file(), "requires edge captures")
 class EdgeTest(CaptureChecks, unittest.TestCase):
     def commands(self, case):

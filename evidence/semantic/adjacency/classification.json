@@ -2763,7 +2763,7 @@
       "movement": "Each resident segment consumes S(256). If the head draws zero on S(64), zero health clears the head T and its Life byte before the starvation notice. Otherwise try to move. From x>=65 no single step can enter the nest. GetBestDir returns -2 for a distinct goal and QueenMove draws S(8). From 64 a westward move can return to 63. On success QueenMove clears the old tail cell and moves a matching list tail to the old head cell. A straight west reversal clears the newly written head byte at 63, leaving the head in the list and the west-facing tail at 64.",
       "load": "Clear all three life grids first. Replay A, B, R in that order, each from ListIndex down through zero inclusive, writing even zero T. Thus red deposits can overwrite black spills (including the unused red slot at 0,0), and red spills write AlistX after the surface rebuild. Restore the player only in mode 0, then run FullCount and SetDefaultWindows.",
       "reachability": "The ordinary key pump tests CheatKeys before shortcuts, without plane, mode, pause, view or game-type gates. A worker exchange can occupy either column on surface (1) or either nest (2,3). Experimental placement admits nest columns 62 and 63 below the entrance row. Returning to Quick permits body transfer. Row zero can come from surface coordinates. A controlled spider supplies surface coordinates. The verifier also exchanges into a nearby spider on the surface and switches each worker case to Experimental through Edit object 7 before dispatching QEEN. Quick to Experimental removes the marker but retains the coordinates in mode 2. Fresh Experimental starts at (64,32). Yard view 0 is not a separate player grid.",
-      "witness": "In paused play exchange into a listed black worker at (63,12) on any local plane, then type QEEN. With room for two, AlistX[76]=226 and AlistX[12]=234. The verifier runs the exchange and keyboard dispatch, then independently traces every spill read and store at both columns for all rows, with hole, dirt and non-dirt bytes. Black at (62,54), S=16 and both spilled terrain bytes 32 also exercises the red connection. In cheat-black-queen-edge and cheat-red-queen-edge Experimental starts at (64,32). Both pairs survive 20 steps with save after 2 and load after 4. Black writes LifeR[2][32]=98 and LifeR[1][32]=106. Red writes AlistX[160]=226 and AlistX[96]=234 in A.ANT. Continued play is established for these runs, with no general guarantee for overwritten active records. In cheat-queen-crossing, Quick surface x=62 then 63 produces black and red heads at 64 and 65. After reload the black head turns west at step 188. LifeB[63][32] goes 106, 0, 102 over steps 187..189 while LifeR[0][32] goes 98, 110, 110.",
+      "witness": "In paused play exchange into a listed black worker at (63,12) on any local plane, then type QEEN. With room for two, AlistX[76]=226 and AlistX[12]=234. The verifier runs the exchange and keyboard dispatch, then independently traces every spill read and store at both columns for all rows, with hole, dirt and non-dirt bytes. Black at (62,54), S=16 and both spilled terrain bytes 32 also exercises the red connection. In cheat-black-queen-edge and cheat-red-queen-edge Experimental starts at (64,32). Both pairs survive 20 steps with save after 2 and load after 4. Black writes LifeR[2][32]=98 and LifeR[1][32]=106. Red writes AlistX[160]=226 and AlistX[96]=234 in A.ANT. For active surface coordinates see DoAntSimA.queen-live-slot and its machine-byte exclusion. In cheat-queen-crossing, Quick surface x=62 then 63 produces black and red heads at 64 and 65. After reload the black head turns west at step 188. LifeB[63][32] goes 106, 0, 102 over steps 187..189 while LifeR[0][32] goes 98, 110, 110.",
       "check": "python evidence/semantic/world-model/queen_edge.py",
       "byte_windows": [
         {
@@ -3104,6 +3104,398 @@
           "anchor": "SetDefaultWindows();"
         }
       ]
+    },
+    {
+      "id": "DoAntSimA.queen-live-slot",
+      "verdict": "reachable",
+      "rule": "Keep the five surface columns as shared 1001-byte arrays. CheatKeys.queen-right-edge writes immediately, even before the next surface turn. Later DoAntSimA runs before B and R. It reads the actual unsigned X,Y in descending slot order after the ordinary mortality gate. A queen can overwrite a moved or newly appended record again later in that step. No position repair, expiry or clearing of the original surface marker follows from changing a coordinate byte.",
+      "scope": "For LifeR use k=64*(column-64)+row. AlistX[k] at 0..1000, AlistY[k-1001] at 1001..2001. East head and tail write 226 and 234, a tail turned SW/W/NW at 64 writes 237/238/239. LifeB first crosses LifeR and only reaches AlistX at 128..129, depositing 98 or 106. The original black controls at player x=125,126,127 and y=1 leave live AlistX[1] at 3,98,106 respectively. Other columns and reload follow CheatKeys.queen-right-edge.",
+      "tile": "For each actual current or proposed tile use d=64*x+y, including y>=64. MapA and LifeA use their own bytes below 8192, MapB and LifeB at d-8192, MapR and LifeR at d-12288, ExitMapB and AlistX at d-16384. Compute neighbours as ints. Store only the low byte in each list coordinate on movement. The windows cover 0..256 on each axis including one positive step. A flat offset can be in range when a subscript is not.",
+      "dispatch": "IsItHole rejects invalid positions without reading MapA. Bounce and GetForageDir test equality with edges 0/127 and 0/63. Mode 4 uses GetNestDir for its own side, attack for the opposite side. Forage checks rest then alarm before caste and trail. Recruit checks alarm then defence. Only the eight scent neighbours wrap each axis with 63 and 31. Preserve normal branch and draw order.",
+      "scents": "Use h=32*(x>>1)+(y>>1) for unmasked current reads and deposits, with the actual arguments (failed forage passes already halved coordinates to DecTSmell). For h=2048..4095, alarm A reaches F, BN reaches BT and BT reaches RN at h-2048. RN has one alignment byte before RT and reaches RT[h-2049] for 2049..3936. From 3937 the 16-bit offset wraps to YMapSeeds[h-3937]. RT uses its own frame. See DoAntSimA.queen-machine-bytes before accessing gaps or SaveRec. Apply the same aliases to AlarmHere2, JamScent maxima and DecTSmell nonzero decrements. Keep F mutable.",
+      "writes": "For the ordinary movement branch read destination terrain then Life. A barrier or friendly collision can turn and stamp current Life. A free move writes destination Life and T, clears old Life and updates coordinates. Return-food skips the occupancy test. Preserve normal pickup, ForceModeA, combat and corpse writes through the same windows. StartFightA clears the attacker even if no surface list opponent matches the aliased neighbour. Map and Edit draw the grids, so stale markers and writes into another plane can show there. Do not draw directly from the bad list coordinates.",
+      "lifetime": "live_position is a snapshot diagnostic. Require a matching live segment, axis and byte for a fresh exception. For an implementation track the affected byte with the record through movement, stable compaction and left shifts. Forget it on replacement, clearing or return to range. A snapshot stream can only check compatible continuity. It cannot confer permanent exemption on the slot. Compaction may expose a second victim.",
+      "first_reads": {
+        "GetNestDir.RN": {
+          "464": "PherMapRT+1581",
+          "735": "PherMapRT+1582",
+          "1014": "PherMapRT+1710"
+        },
+        "GetNestDir.BN": {
+          "810": "PherMapBT+1585",
+          "1045": "PherMapBT+1701"
+        },
+        "DoForageAnt.A": {
+          "1035": "PherMapF+1708",
+          "1042": "PherMapF+1719"
+        },
+        "DoRecruitAnt.A": {
+          "1054": "PherMapF+1595"
+        }
+      },
+      "witness": "Experimental logical-v2 equivalents, not the random command tapes. queen-live-tail uses QEEN after 19 and 94. At 124 slot 96 becomes (234,17). At 125 it leaves LifeR[41][17]=22 and raises PherMapBT[52][8] to 119. The tail resets X. Compactions at 128 and 256 move it to 29 then 1. Slot 1 is live at (234,8) at 620 and empty at 621. The only adjacent enemy is a red egg at LifeR[41][9]=133, corresponding to (233,9). StartFightA clears the attacker and LifeR[42][8]. FindInAList finds no surface opponent, so GetWinner never runs for that encounter. queen-live-homing has slot 1 (226,29), M4 T148 at 47. LifeR[34][29] changes 148 to 147 at 48. The worker shifts to 0 at 512, walks from X128 to 127 at 816. queen-live-row has slot 12 (22,226), M2 T51 at 52. Surface offset 1634 is (25,34), alarm and black trail use offset 465. Shifted to 4 at 128, it moves from (48,255) to (48,0) at 199, stamping LifeA[52][0]. Each run continues past the event. The separate late-append probe calls QEEN, appends the reported (3,26), M2 T17 at slot 96, then runs R, A, R. X goes 234,235,234. LifeA[3][26] stays 17 and LifeR[43][26] becomes 18. The first_reads keys are soak seeds, checked with isolated turns.",
+      "check": "python evidence/semantic/world-model/queen_live.py",
+      "byte_windows": [
+        {
+          "base": "LifeA",
+          "first": 0,
+          "last": 16640
+        },
+        {
+          "base": "MapA",
+          "first": 0,
+          "last": 16640
+        },
+        {
+          "base": "PherMapA",
+          "first": 0,
+          "last": 4224
+        },
+        {
+          "base": "PherMapBN",
+          "first": 0,
+          "last": 4224
+        },
+        {
+          "base": "PherMapBT",
+          "first": 0,
+          "last": 4224
+        },
+        {
+          "base": "PherMapRN",
+          "first": 0,
+          "last": 4224
+        },
+        {
+          "base": "PherMapRT",
+          "first": 0,
+          "last": 4224
+        }
+      ],
+      "drawing": "DoCalcTile takes a viewport coordinate. For ordinary nonzero markers below 254 add 0x100 on the surface, 0x200 in a nest. Original selector controls after movement return 0x216 at red (41,17) and 0x134 at surface (25,35). A bad list byte does not move or discard the marker at the former tile.",
+      "diagnostic": "python evidence/semantic/world-model/queen_live.py --observer RECEIPT --out FRESH_WORKER_DIRECTORY",
+      "citations": [
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 54,
+          "anchor": "AlistX[j] = AlistX[i];"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 127,
+          "anchor": "BlockMove(&AlistX[next], &AlistX[index], count);"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 275,
+          "anchor": "AlistX[n] = x;"
+        },
+        {
+          "file": "src/simulation/ant_lists.c",
+          "line": 280,
+          "anchor": "LifeA[x][y] = type;"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 501,
+          "anchor": "LifeB[x][y] = t;"
+        },
+        {
+          "file": "src/simulation/black_nest.c",
+          "line": 506,
+          "anchor": "LifeB[x][y] = t;"
+        },
+        {
+          "file": "src/simulation/food_water_counts.c",
+          "line": 344,
+          "anchor": "MapA[x][y] = SRand16();"
+        },
+        {
+          "file": "src/simulation/pheromones.c",
+          "line": 180,
+          "anchor": "v = PherMapA[x][y];"
+        },
+        {
+          "file": "src/simulation/pheromones.c",
+          "line": 194,
+          "anchor": "PherMapBN[x >> 1][y >> 1] = scent;"
+        },
+        {
+          "file": "src/simulation/pheromones.c",
+          "line": 205,
+          "anchor": "PherMapRN[x >> 1][y >> 1] = scent;"
+        },
+        {
+          "file": "src/simulation/pheromones.c",
+          "line": 227,
+          "anchor": "PherMapRT[x >> 1][y >> 1] = scent;"
+        },
+        {
+          "file": "src/simulation/pheromones.c",
+          "line": 241,
+          "anchor": "PherMapRT[xh][yh]--;"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 513,
+          "anchor": "LifeR[x][y] = type;"
+        },
+        {
+          "file": "src/simulation/red_nest.c",
+          "line": 518,
+          "anchor": "LifeR[x][y] = type;"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 283,
+          "anchor": "if (MapA[AlistX[index]][AlistY[index]] < 0x48)"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 546,
+          "anchor": "current = PherMapRT[xCell][yCell];"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 548,
+          "anchor": "current = PherMapBT[xCell][yCell];"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 554,
+          "anchor": "nx &= 0x3f;"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 556,
+          "anchor": "ny &= 0x1f;"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 596,
+          "anchor": "current = PherMapRN[xCell][yCell];"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 598,
+          "anchor": "current = PherMapBN[xCell][yCell];"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 743,
+          "anchor": "if (x == 0x7f) {"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 207,
+          "anchor": "DoAntSimA();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 209,
+          "anchor": "DoAntSimR();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 227,
+          "anchor": "CompactListA();"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 327,
+          "anchor": "DeadAntHere(AlistX[Tindex], AlistY[Tindex],"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 789,
+          "anchor": "dir = GetNestDir(x, y, attribute & ANT_DIRECTION_MASK, attribute);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 930,
+          "anchor": "ndir = GetNestDir(x, y, attribute & ANT_DIRECTION_MASK, attribute);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 980,
+          "anchor": "if (PherMapA[x >> 1][y >> 1] != 0) {"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 996,
+          "anchor": "DecTSmell(x >> 1, y >> 1, attribute & ANT_COLONY_RED_BIT);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1021,
+          "anchor": "AlistT[index] = LifeA[nx][ny] = dir | flags;"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1022,
+          "anchor": "LifeA[x][y] = 0;"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1030,
+          "anchor": "JamScentBN(nx, ny, AlistS[index]);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1032,
+          "anchor": "DecTSmell(nx, ny, attribute & ANT_COLONY_RED_BIT);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1054,
+          "anchor": "StartFightA(index, x, y, nx, ny);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1079,
+          "anchor": "if (PherMapA[x >> 1][y >> 1] != 0)"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1158,
+          "anchor": "AlistT[ant] = 0;"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1159,
+          "anchor": "LifeA[x][y] = 0;"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1160,
+          "anchor": "loser = FindInAList(nx, ny);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1162,
+          "anchor": "winner = GetWinner(AlistT[loser], type);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1258,
+          "anchor": "if (MapA[x][y] < 0x18) {"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1313,
+          "anchor": "dir = GetNestDir(x, y, attribute & ANT_DIRECTION_MASK, attribute ^ 0x80);"
+        },
+        {
+          "file": "src/simulation/surface_ants.c",
+          "line": 1352,
+          "anchor": "if (IsValidA(x, y) == 0)"
+        },
+        {
+          "file": "src/simulation/yard_creatures.c",
+          "line": 263,
+          "anchor": "RemoveFromAList(j);"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 923,
+          "anchor": "v = LifeA[mx][my];"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 935,
+          "anchor": "edit_current_life_tile = v + 0x100;"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 961,
+          "anchor": "v = LifeR[mx][my];"
+        },
+        {
+          "file": "src/ui/edit_view.c",
+          "line": 976,
+          "anchor": "edit_current_life_tile = v + 0x200;"
+        },
+        {
+          "file": "src/ui/map_window.c",
+          "line": 350,
+          "anchor": "p = &LifeA[0][0];"
+        }
+      ]
+    },
+    {
+      "id": "DoAntSimA.queen-machine-bytes",
+      "verdict": "excluded",
+      "writers": [
+        "SimQueenR can redirect a live coordinate before a scent access. JamScentRN and JamScentBT can raise the shared alignment byte. JamScentRT can raise a byte in the second gap or the table. DecTSmell decrements nonzero trail bytes through either BT or RT.",
+        "The DOS loader relocates the segment word of each live descriptor. The loaded high and low bytes must be available before applying the trail operation."
+      ],
+      "guard": "Exclude from portable state-only equivalence at the first executed access to a null window range (BT h=4096, RN h=2048 or RT h=2610..2623), or the first read/modify of a relocated SaveRec segment byte without the loaded image base. For RT h>=2624 set j=h-2624. Segment bytes are j%8 in {6,7} of records 0..306. Reject any later save/load using a changed descriptor unless its transfer is explicitly modelled.",
+      "rule": "The DOS turns stay inside the loaded game area. The gaps are outside named objects. The original image starts these alignment bytes at zero. A model including link fill must keep changes to it. BT+4096 and RN+2048 share the same byte. RT h=2048..2303 aliases SavedGameHeader, 2304..2609 dos_files_shortage_format and 2624 onward save_record_table. Within each 8-byte record the little-endian pairs are size, count, pointer offset, relocated segment. Preserve mutations. The first six bytes require the DOS layout but no load paragraph. If the table is unavailable stop at its first access. Do not substitute a native pointer.",
+      "witness": "In queen-live-homing a second red ant occupies slot 1 after compaction. The original full-memory samples show DecTSmell changing table+1000 (record 125 size) from 2 to 1 at 513 and table+999 (record 124 segment high byte) from 69 to 68 at 514, destination (226,15). The latter depends on the load paragraph. The 768 dump retains changes. No save command follows. Logical snapshot equality excludes the descriptor table and does not prove equal relocated bytes. The gap controls use isolated turns at (128,1) and (162,36). No gap encounter is claimed in these recipes.",
+      "check": "python evidence/semantic/world-model/queen_live.py",
+      "citations": [
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 84,
+          "anchor": "unsigned char far PherMapRN[2048] = { 0 };"
+        },
+        {
+          "file": "src/simulation/maps_lists.c",
+          "line": 87,
+          "anchor": "unsigned char far PherMapRT[0x800] = { 0 };"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 31,
+          "anchor": "struct SaveRec {"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 32,
+          "anchor": "int size;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 33,
+          "anchor": "int count;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 34,
+          "anchor": "void far *data;"
+        },
+        {
+          "file": "src/ui/save_load.c",
+          "line": 924,
+          "anchor": "struct SaveRec far save_record_table[308] = {"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 546,
+          "anchor": "current = PherMapRT[xCell][yCell];"
+        },
+        {
+          "file": "src/simulation/strategy.c",
+          "line": 596,
+          "anchor": "current = PherMapRN[xCell][yCell];"
+        },
+        {
+          "file": "src/simulation/pheromones.c",
+          "line": 225,
+          "anchor": "v = PherMapRT[x >> 1][y >> 1];"
+        },
+        {
+          "file": "src/simulation/pheromones.c",
+          "line": 240,
+          "anchor": "if (PherMapRT[xh][yh] != 0)"
+        },
+        {
+          "file": "src/simulation/pheromones.c",
+          "line": 241,
+          "anchor": "PherMapRT[xh][yh]--;"
+        }
+      ],
+      "diagnostic": "python evidence/semantic/world-model/queen_live.py --observer RECEIPT --out FRESH_WORKER_DIRECTORY"
     },
     {
       "id": "processEdit.cross-plane-walk",
